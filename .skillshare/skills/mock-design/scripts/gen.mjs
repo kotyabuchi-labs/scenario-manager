@@ -54,11 +54,7 @@ const nav = [
   item('scenario', 'シナリオ', 'MainGreen.dc.html'),
   item('session', 'セッション', 'SessionsMain.dc.html'),
   item('recruit', '募集', 'RecruitMain.dc.html'),
-  ...(guest
-    ? []
-    : [
-        item('me', 'マイページ', 'UserDetail.dc.html'),
-      ]),
+  ...(guest ? [] : [item('me', 'マイページ', 'UserDetail.dc.html')]),
   '    <div style="flex-grow: 1"></div>',
   item('feedback', 'フィードバック', 'FeedbackMain.dc.html'),
   ...(guest ? [] : [item('settings', '設定', 'Profile.dc.html')]),
