@@ -1,11 +1,6 @@
 # フィードバックへの投票 要件定義書
 
-<!--
-requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 6.2, 10.2, 10.4）を、
-共通テンプレートの形で書き直したもの。requirements-feedback.md の該当箇所は、このファイルへのリンクに置き換える。
--->
-
-- 状態: 一部実装済み（統合のときの投票の引き継ぎは未実装）
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
 - 関連する計画: docs/plans/done/home-feedback-mock-redesign.md
 
@@ -15,27 +10,33 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 
 ## 2. 利用者と権限
 
+フィードバックを見られる利用者（閲覧の権限）は `requirements-feedback.md` 6.1 に従う。表は概要で、約束の正本は下の criteria。
+
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
-| 未ログイン | なし（一覧・詳細ともログインの案内が出る） | 票を見る、投票する |
+| 未ログイン | なし | 投票する |
 | ログイン済み（MEMBER） | 自分の票を入れる・取り消す | 他人の票を入れる・消す、票数を直接書き換える |
-| 運営（MODERATOR） | MEMBER と同じ | MEMBER と同じ（票数を直接書き換えられるのは統合の処理だけ） |
+| 運営（MODERATOR） | MEMBER と同じ | MEMBER と同じ |
 
 ```criteria
 - id: feedback.vote.access.guest-hidden
-  kind: constraint
+  kind: behavior
   status: active
-  statement: 未ログインの利用者がフィードバックの一覧または詳細を開くと、ログインの案内が出て、投票ボタンは表示されない
+  statement: 未ログインの利用者には、一覧と詳細のどちらにも投票ボタンが表示されない
 - id: feedback.vote.access.action-requires-login
-  kind: constraint
+  kind: authorization
   status: active
   statement: ログインしていない呼び出しで投票の操作を実行すると「ログインが必要です」のエラーを返し、票は記録されない
 - id: feedback.vote.access.own-vote-only
-  kind: constraint
+  kind: authorization
   status: active
-  statement: ログイン済みの利用者は、自分の票だけを追加・取り消しできる。他の利用者として票を追加・削除しようとすると拒否され、票は変わらない
+  statement: ログイン済みの利用者が、他の利用者の票として票を追加しようとすると拒否され、票は記録されない
+- id: feedback.vote.access.others-vote-not-removable
+  kind: authorization
+  status: active
+  statement: ログイン済みの利用者が、他の利用者の票を削除しようとすると拒否され、その票は残る
 - id: feedback.vote.access.count-not-writable
-  kind: constraint
+  kind: authorization
   status: active
   statement: 利用者が票数を直接書き換えようとすると拒否され、票数は変わらない
 ```
@@ -46,13 +47,14 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 
 - 一覧のカードと詳細の見出しにある投票ボタン
 - 票の追加・取り消しと票数の表示
-- 一覧の「投票数順」の並び
+- 一覧の「投票数順」の並び（既定の並び順）
 - 投稿や利用者を削除したときの票の扱い
 - 投稿を統合したときの票の引き継ぎ
 
 ### 範囲外
 
-- 投票した人への通知（`requirements-notifications.md` で作らないと決めている）
+- フィードバックの閲覧の権限（`requirements-feedback.md` 6.1）
+- 投票した人への通知（`requirements-feedback.md` 5.2 で Phase 2 後期に回している。`requirements-notifications.md` も同じ扱い）
 - 運営ダッシュボードの「総投票」の集計（`requirements-feedback.md` 4.2）
 
 ## 4. 利用者の流れ
@@ -63,12 +65,12 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 2. 同じ要望があれば、カードか詳細の投票ボタンを押す
    - 未投票なら票が入る
    - 投票済みなら票が取り消される
-3. 一覧を「投票数順」にすると、票の多い要望から並ぶ
+3. 一覧は既定で「投票数順」に並び、票の多い要望から見られる
 
 運営:
 
 1. 一覧を「投票数順」で見て、票の多い要望から対応を検討する
-2. 同じ要望の投稿を統合すると、統合元の票が統合先に移る（未実装）
+2. 同じ要望の投稿を統合すると、統合元の票が統合先に移る
 
 ## 5. 機能要件
 
@@ -78,15 +80,27 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 - id: feedback.vote.toggle.add
   kind: behavior
   status: active
-  statement: 未投票の利用者が投票ボタンを押すと、票数が1増えてボタンが選択済みになり、ページを再読み込みしても同じ表示になる
+  statement: 未投票の利用者が投票ボタンを押すと、票数が1増えて表示され、ボタンが選択済みになる
+- id: feedback.vote.toggle.add-persists
+  kind: behavior
+  status: active
+  statement: 投票したあとにページを再読み込みしても、増えた票数と選択済みのボタンが表示される
 - id: feedback.vote.toggle.remove
   kind: behavior
   status: active
-  statement: 投票済みの利用者が投票ボタンを押すと、票数が1減ってボタンが未選択になり、ページを再読み込みしても同じ表示になる
+  statement: 投票済みの利用者が投票ボタンを押すと、票数が1減って表示され、ボタンが未選択になる
+- id: feedback.vote.toggle.remove-persists
+  kind: behavior
+  status: active
+  statement: 投票を取り消したあとにページを再読み込みしても、減った票数と未選択のボタンが表示される
 - id: feedback.vote.toggle.immediate
   kind: behavior
   status: active
-  statement: 投票ボタンを押すと、サーバーの応答を待たずに票数と選択状態が変わる。応答が返るまでは、もう一度押しても受け付けない
+  statement: 投票ボタンを押すと、サーバーの応答を待たずに票数と選択状態が変わる
+- id: feedback.vote.toggle.no-double-submit
+  kind: behavior
+  status: active
+  statement: 投票ボタンを押してからサーバーの応答が返るまでに、もう一度押しても投票の操作は送られない
 ```
 
 ### 5.2 一覧と詳細の表示
@@ -109,6 +123,10 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 ### 5.3 並び順
 
 ```criteria
+- id: feedback.vote.sort.default
+  kind: behavior
+  status: active
+  statement: 並び順を指定せずに一覧を開くと、「投票数順」で並ぶ
 - id: feedback.vote.sort.by-count
   kind: behavior
   status: active
@@ -130,26 +148,28 @@ requirements-feedback.md の投票に関する記述（1.2, 3.3, 3.4, 4.3, 6.1, 
 - id: feedback.vote.one-per-user
   kind: invariant
   status: active
-  statement: 同じ利用者が同じ投稿に持つ票は1票まで。どの画面・どの経路から何度操作しても2票目は作られない
+  statement: 同じ利用者が同じ投稿に持つ票は1票まで。どの経路から2票目を作ろうとしても作られない
 - id: feedback.vote.count-matches-votes
   kind: invariant
   status: active
-  statement: 投稿に表示する票数は、その投稿に付いている票の件数と一致し、0未満にならない
+  statement: 投稿の票数は、その投稿に付いている票の件数と一致し、0未満にならない
 - id: feedback.vote.cascade.feedback-deleted
-  kind: behavior
+  kind: invariant
   status: active
   statement: 投稿を削除すると、その投稿への票もすべて削除される
 - id: feedback.vote.cascade.user-deleted
-  kind: behavior
+  kind: invariant
   status: active
-  statement: 利用者を削除すると、その利用者の票がすべて削除され、票を入れていた各投稿の票数が1ずつ減る
+  statement: 利用者を削除すると、その利用者の票がすべて削除される
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+表は概要で、約束の正本は下の criteria。
+
 | 入力項目 | 条件 | 違反したときの扱い |
 |---------|------|-------------------|
-| 投稿の ID | ULID の形式 | 「無効なフィードバックIDです」のエラーを返し、票は記録されない |
+| 投稿の ID | ULID の形式 | エラーを返し、票は記録しない |
 
 ```criteria
 - id: feedback.vote.validation.invalid-id

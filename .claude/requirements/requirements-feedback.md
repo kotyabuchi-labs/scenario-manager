@@ -285,11 +285,7 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 | 投稿日時 | 相対時間（3日前 等） |
 | コメント数 | コメントがある場合のみ表示 |
 
-**投票ボタンのアクセシビリティ**:
-- 最小タップ領域: 44x44px（WCAG 2.5.8 AA準拠）
-- 投票済み状態: primary色でハイライト、`aria-pressed="true"` を設定
-- 未投票状態: デフォルト色、`aria-pressed="false"` を設定
-- 投票数の変化: `aria-live="polite"` でスクリーンリーダーに通知
+**投票ボタン**: [requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする（表示・操作・アクセシビリティ）。
 
 **フィルタ・ソート**:
 | 条件 | 選択肢 |
@@ -298,7 +294,7 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 | タブ | すべて / 自分の投稿 |
 | ステータス | デフォルトは対応予定・対応中・完了のみ。トグルで検討中も表示 |
 | 検索 | タイトル・説明の部分一致 |
-| ソート | 投票数順（デフォルト） / 新着順 / コメント数順 |
+| ソート | 投票数順（既定。[requirements-feedback-vote.md](requirements-feedback-vote.md) 5.3） / 新着順 / コメント数順 |
 
 **表示件数**:
 - 初期表示: 20件
@@ -352,11 +348,7 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**投票機能**:
-- 楽観的更新パターンで実装（10.2参照）
-- 1ユーザー1フィードバックにつき1票
-- 再クリックで投票取り消し
-- 投票ボタン: 最小44x44px、`aria-pressed` で状態表現
+**投票機能**: [requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする。
 
 **コメント機能**:
 - 運営コメントは `Seal` アイコン + 「運営」バッジ付きで視覚的に区別
@@ -448,13 +440,10 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 - クリック時にモーダル表示
 - マージ先のフィードバックを検索・選択
 - マージ実行は Supabase RPC（PostgreSQL関数）でアトミックに処理:
-  1. 元の `feedback_votes` からマージ先に未投票のユーザーのみ INSERT
-  2. 元の `feedback_votes` を DELETE
-  3. マージ先の `vote_count` を再計算（COUNT クエリ）
-  4. 元のフィードバックのステータスを DUPLICATE に変更
-  5. `mergedIntoId` にマージ先IDを設定
-  6. 投稿者に通知
-- ※ 同一ユーザーがマージ元・先の両方に投票済みの場合は重複を除外
+  1. 票をマージ先に引き継ぐ（約束は [requirements-feedback-vote.md](requirements-feedback-vote.md) 5.4 を正とする）
+  2. 元のフィードバックのステータスを DUPLICATE に変更
+  3. `mergedIntoId` にマージ先IDを設定
+  4. 投稿者に通知
 
 **公式コメント**:
 - 詳細ページから投稿
@@ -527,7 +516,7 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 | フィードバック一覧閲覧 | ✕ | ○ | ○ |
 | フィードバック詳細閲覧 | ✕ | ○ | ○ |
 | フィードバック投稿 | ✕ | ○ | ○ |
-| 投票 | ✕ | ○ | ○ |
+| 投票（[requirements-feedback-vote.md](requirements-feedback-vote.md) 2） | ✕ | ○ | ○ |
 | コメント投稿 | ✕ | ○ | ○ |
 | 自分の投稿を編集 | - | ○※ | ○ |
 | ステータス・優先度変更 | ✕ | ✕ | ○ |
@@ -548,7 +537,7 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 |------|------|----------------|
 | フィードバック投稿 | 1ユーザーあたり1日10件まで | 「本日の投稿上限（10件）に達しました。明日再度お試しください」 |
 | コメント投稿 | 1ユーザーあたり1時間20件まで | 「コメントの投稿上限に達しました。しばらくお待ちください」 |
-| 投票 | 制限なし（1フィードバック1票の制約のみ） | - |
+| 投票 | 制限なし（[requirements-feedback-vote.md](requirements-feedback-vote.md) 9） | - |
 
 ### 6.3 コンテンツフィルタリング
 
@@ -654,28 +643,7 @@ US-F13: MODERATORとして、不適切なフィードバックを削除できる
 
 ### 10.2 投票の実装
 
-```typescript
-// 楽観的更新パターン（CLAUDE.md準拠）
-// useOptimistic は1オブジェクトにまとめてロールバック時の整合性を確保
-const [optimistic, setOptimistic] = useOptimistic(
-  { hasVoted, voteCount },
-  (state, newHasVoted: boolean) => ({
-    hasVoted: newHasVoted,
-    voteCount: newHasVoted ? state.voteCount + 1 : state.voteCount - 1,
-  })
-)
-
-const handleVote = () => {
-  setOptimistic(!optimistic.hasVoted)
-  startTransition(async () => {
-    await toggleFeedbackVote(feedbackId)
-  })
-}
-```
-
-**アクセシビリティ**:
-- 投票ボタン: `<button aria-pressed={optimistic.hasVoted} aria-label="投票">`
-- 投票数表示: `<span aria-live="polite">{optimistic.voteCount}票</span>`
+[requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする。
 
 ### 10.3 browserInfo の収集
 
@@ -694,29 +662,7 @@ const collectBrowserInfo = () => ({
 
 ### 10.4 voteCount の整合性保証（DBトリガー）
 
-`feedback_votes` テーブルの INSERT/DELETE をトリガーに `feedbacks.vote_count` を自動更新する。
-
-```sql
--- PostgreSQL トリガー関数
-CREATE OR REPLACE FUNCTION update_feedback_vote_count()
-RETURNS TRIGGER AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    UPDATE feedbacks SET vote_count = vote_count + 1 WHERE feedback_id = NEW.feedback_id;
-  ELSIF TG_OP = 'DELETE' THEN
-    UPDATE feedbacks SET vote_count = vote_count - 1 WHERE feedback_id = OLD.feedback_id;
-  END IF;
-  RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
-
--- トリガー設定
-CREATE TRIGGER feedback_votes_count_trigger
-AFTER INSERT OR DELETE ON feedback_votes
-FOR EACH ROW EXECUTE FUNCTION update_feedback_vote_count();
-```
-
-これによりアプリケーション層での `vote_count` 更新は不要。同時投票時のレースコンディションも防止される。
+[requirements-feedback-vote.md](requirements-feedback-vote.md) の 6（不変条件）と 9（決定事項）を正とする。トリガーの定義は `supabase/migrations` にある。
 
 ---
 
