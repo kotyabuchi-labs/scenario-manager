@@ -94,6 +94,10 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/app/(main)/feedback/__tests__/toggleVote.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、投票のトグルが投票済みなら削除だけ・未投票なら追加だけを送ることを検証する。"
+    },
+    {
       "path": "src/app/(main)/home/__tests__/adapter.test.ts",
       "reason": "Supabase SDKのfetchをvi.fnに固定し、ホームのクエリ条件と応答の整形を検証する。"
     },
