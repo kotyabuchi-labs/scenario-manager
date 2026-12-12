@@ -54,15 +54,17 @@ Planエージェントは以下を実行する：
 
 ## TDDワークフローとの統合
 
+流れの全体は `tdd-workflow.md`。計画は、要件定義と画面モックのあと、criteria のループの前に置く。
+
 ```
-/requirements → 画面モック（Claude Artifact） → [Plan] → /gen-test → ...
+/requirements → 画面モック（Claude Artifact） → [Plan] → /exec-plan（Batch ごとに criteria を1件ずつ /gen-test → 内側の TDD）
                                                   ↑
                                              複雑な機能のみ
 ```
 
 **使い分け**:
-- 単純な機能: `/requirements` → 画面モック → 直接TDD
-- 複雑な機能: `/requirements` → 画面モック → `Plan`（モックの URL を Context に記載） → TDD
+- 単純な機能: `/requirements` → 画面モック → criteria のループを直接回す
+- 複雑な機能: `/requirements` → 画面モック → `Plan`（モックの URL を Context に記載し、Step ごとに満たす criteria の ID を書く） → `/exec-plan`
 
 Planエージェントを挟むことで：
 - 要件の抜け漏れを発見
@@ -114,14 +116,14 @@ Batch 単位で小さくレビュー・コミットすることで、問題を�
 **重要**: `/review-diff` は HEAD からの未コミット差分をレビューするため、**コミット前に実行**すること。
 
 ```
-Batch 1 実装
-  → pnpm check + pnpm vitest
+Batch 1 実装（criteria を1件ずつ: 受け入れテスト → 内側の TDD）
+  → pnpm check + pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow
   → /review-diff（未コミット差分をレビュー）
   → 指摘修正
   → git commit（レビュー通過後にコミット）
   ↓
 Batch 2 実装
-  → pnpm check + pnpm vitest
+  → pnpm check + pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow
   → /review-diff（未コミット差分をレビュー）
   → 指摘修正
   → git commit（レビュー通過後にコミット）
@@ -142,7 +144,7 @@ Batch 2 実装
 `/exec-plan` スキルは Batch 完了ごとに以下を自動実行する:
 
 1. `pnpm check` でlint/format確認
-2. `pnpm vitest` でテスト実行（関連テストがある場合）
+2. `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` で品質ゲートを実行（全件 shadow は計367登録と本番ビルドを流して重いので、PR の前に1回だけ。`tdd-workflow.md` の⑥）
 3. レビュールール判定（ファイル数・行数の閾値チェック）
 4. 閾値超えの場合 `/review-diff` を実行（未コミット状態で）
 5. 指摘があれば修正

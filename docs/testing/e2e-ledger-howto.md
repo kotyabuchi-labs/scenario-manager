@@ -26,7 +26,7 @@
 | `app` | `playwright.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
 | `isolated` | `playwright.isolated.config.ts`（`e2e/isolated/`） | `chromium` `mobile-chrome` | `next-production` | 自分専用のデータを作って変更・権限を確かめる |
 | `storybook` | `.storybook/playwright.config.ts` | `""`（空文字） | `storybook` | 部品・ページの状態の見た目と操作 |
-| `integration` | `vitest.integration.config.ts` | `integration` | `vitest-node` | Action・RPC を DB 付きで直接呼ぶ |
+| `integration` | `vitest.integration.verified.config.ts` | `integration` | `vitest-node` | Action・RPC を DB 付きで直接呼ぶ |
 
 ### 観点（`aspect`）
 

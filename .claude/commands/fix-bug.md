@@ -91,11 +91,18 @@ description: バグ修正をTDDアプローチで行う。テストケースの�
 
 ### Phase 2: テストケースの見直し（重要）
 
+#### Step 2.0: 関係する criteria を探す
+
+バグが要件定義書（新形式）のどの criteria に反しているかを探す。
+
+- 反している criteria があれば、再現テストはその criteria の受け入れテストとして、kind の層で書く（`/gen-test` の Step 2）。既に受け入れテストがあるのに通っていたなら、そのテストが結果を見ていなかったことになるので、そのテストを直す。
+- 当てはまる criteria が無ければ、約束が書かれていなかったことになる。再現テストを書いて直したうえで、`/requirements refine` で criteria を足す。
+
 #### Step 2.1: 既存テストの確認
 
 ```bash
 # 関連するテストファイルを確認
-pnpm vitest run <related-test-file>
+pnpm vitest <related-test-file>
 ```
 
 #### Step 2.2: テスト不足の分析
@@ -154,7 +161,7 @@ describe('searchFormSchema', () => {
 #### Step 3.2: テストが失敗することを確認
 
 ```bash
-pnpm vitest run <test-file>
+pnpm vitest <test-file>
 ```
 
 **重要**: テストが失敗しない場合、再現テストが正しくない可能性がある
@@ -179,7 +186,7 @@ const optionalNumber = z.coerce.number().optional();
 
 // After（修正）
 const optionalNumber = z.preprocess(
-  (val) => (val === '' || val == null) ? undefined : val,
+  (val) => (val === '' || isNil(val)) ? undefined : val,
   z.coerce.number().optional(),
 );
 ```
@@ -187,7 +194,7 @@ const optionalNumber = z.preprocess(
 #### Step 4.2: テストがパスすることを確認
 
 ```bash
-pnpm vitest run <test-file>
+pnpm vitest <test-file>
 ```
 
 ```
@@ -199,7 +206,7 @@ pnpm vitest run <test-file>
 #### Step 4.3: 全テストの実行
 
 ```bash
-pnpm vitest run
+pnpm vitest
 ```
 
 他のテストを壊していないことを確認。
@@ -230,7 +237,7 @@ describe('T-VAL-3: 空文字列の変換（BUG-123で追加）', () => {
 
 ```bash
 # 全テストがパスすることを確認
-pnpm vitest run
+pnpm vitest
 
 # Lintチェック
 pnpm check
@@ -272,9 +279,6 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
 
 バグが GitHub Issue に起票されていた場合は、修正内容と追加したテストを Issue にコメントし、マージ後に閉じる（`gh issue comment` / `gh issue close`）。
 
-------|:-------:|:--------:|:--------:|:-------:|:---------:|------|
-| searchFormSchema | ✅ | ✅ | ✅ | ✅ | ✅ | 完了（BUG-123追加テスト含む） |
-```
 
 ---
 
@@ -306,7 +310,7 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
 
 ### 再現が難しい場合
 
-1. **ログ追加**: 一時的にconsole.logで状態を確認
+1. **ログ追加**: 一時的に LogTape の `logger.debug` で状態を確認し、修正後に消す（`logging.md`）
 2. **条件の絞り込み**: どの条件で発生するか特定
 3. **最小再現コード**: 最小限のコードでバグを再現
 4. **環境差異の確認**: 開発環境と本番環境の違い
@@ -335,7 +339,6 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
 | ファイル | 用途 |
 |----------|------|
 | `.skillshare/skills/gen-test/SKILL.md` | テスト生成スキル（層の選び方・台帳の書き方） |
-| `.claude/agents/tdd-implementer.md` | Green フェーズの実装エージェント |
 | `CLAUDE.md` | コーディング規約 |
 | `vitest.config.ts` | Vitest設定 |
 
