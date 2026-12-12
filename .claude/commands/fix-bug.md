@@ -334,7 +334,7 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
 
 | ファイル | 用途 |
 |----------|------|
-| `.claude/commands/gen-test.md` | テスト生成スキル |
+| `.skillshare/skills/gen-test/SKILL.md` | テスト生成スキル（層の選び方・台帳の書き方） |
 | `.claude/agents/tdd-implementer.md` | Green フェーズの実装エージェント |
 | `CLAUDE.md` | コーディング規約 |
 | `vitest.config.ts` | Vitest設定 |
