@@ -8,6 +8,7 @@
     "exec-plan": "622ba817ff3e2c1bdb1a1836b4a247e89941e886be876836dcdd25341100407a",
     "find-duplicates": "3967f10311503866959f0568f506ec46d618f7fe3bbbf5cdc167c25ee00e9b77",
     "pr-writing": "e601463391c7b82e8e53045c5b812616db5521e61e2bf3b9c507fbaabc5e7f85",
+    "requirements": "310c57ff498145074729107b06c044b18005cd3e9305a43cc7d334f3a43d4d4f",
     "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
     "review-impl": "b9979f8952e39feaedf44af6265aa0b6d1cf6599822208379e6ca3a06d7e7755",
     "review-plan": "8234a004a2408cceb90af3b9c555436d146223b22af26f4275aad9742c0a39ec",
@@ -16,20 +17,21 @@
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
   "mtimes": {
-    "agentation": 1796954805395252500,
-    "apply-plan-review": 1796954805396757300,
-    "apply-review": 1796954805396757300,
-    "audit-test-overlap": 1796954805398269500,
-    "build-feature": 1796954869880843600,
-    "exec-plan": 1796954870071866500,
-    "find-duplicates": 1796954805401891300,
-    "pr-writing": 1796954862403014700,
-    "review-diff": 1796954805410890100,
-    "review-impl": 1796954870264969800,
-    "review-plan": 1796954870450446000,
-    "supabase-migrate": 1796954805413987700,
-    "supabase-postgres-best-practices": 1796954805433025700,
-    "web-design-guidelines": 1796954805434025700
+    "agentation": 1796975247205149700,
+    "apply-plan-review": 1796975247205149700,
+    "apply-review": 1796975247206149900,
+    "audit-test-overlap": 1796975247207148700,
+    "build-feature": 1796975247208149400,
+    "exec-plan": 1796975247209148200,
+    "find-duplicates": 1796975247210149300,
+    "pr-writing": 1796975247220155200,
+    "requirements": 1797050446290115900,
+    "review-diff": 1796975247221154800,
+    "review-impl": 1796975247221154800,
+    "review-plan": 1796975247222154500,
+    "supabase-migrate": 1796975247223156500,
+    "supabase-postgres-best-practices": 1796975247239859600,
+    "web-design-guidelines": 1796975247241365100
   },
   "naming": {
     "agentation": "flat",
@@ -40,6 +42,7 @@
     "exec-plan": "flat",
     "find-duplicates": "flat",
     "pr-writing": "flat",
+    "requirements": "flat",
     "review-diff": "flat",
     "review-impl": "flat",
     "review-plan": "flat",
@@ -56,6 +59,7 @@
     "exec-plan": "exec-plan",
     "find-duplicates": "find-duplicates",
     "pr-writing": "pr-writing",
+    "requirements": "requirements",
     "review-diff": "review-diff",
     "review-impl": "review-impl",
     "review-plan": "review-plan",
@@ -63,5 +67,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-11T11:09:04.7673832+09:00"
+  "updated_at": "2026-12-12T13:54:03.5332012+09:00"
 }
