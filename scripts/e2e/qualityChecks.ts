@@ -7,15 +7,15 @@ import {
 
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
   [
     'typecheck',
-    'typescript/bin/tsc',
+    '@typescript/native/bin/tsc',
     ['--noEmit'],
-    'next typegen && tsc --noEmit',
+    'next typegen && node node_modules/@typescript/native/bin/tsc --noEmit',
   ],
   [
     'test:unit',
@@ -34,6 +34,19 @@ const packageScripts = z.object({ scripts: z.record(z.string(), z.string()) });
 
 type QualityCheck = (typeof CHECKS)[number][0];
 type QualityCheckStatus = 'running' | 'passed' | 'failed';
+
+/**
+ * `exports` で bin を公開しないパッケージ（TypeScript 7 等）もあるため、
+ * package.json の位置からエントリーのパスを組み立てる。
+ */
+const resolveEntry = (require: NodeJS.Require, entry: string) => {
+  const segments = entry.split('/');
+  const name = segments.slice(0, entry.startsWith('@') ? 2 : 1).join('/');
+  return join(
+    dirname(require.resolve(`${name}/package.json`)),
+    entry.slice(name.length + 1),
+  );
+};
 
 /** 固定の検査名。CLIの引数とCIのquality jobのmatrixはこの名前と一致させる。 */
 export const QUALITY_CHECK_NAMES = CHECKS.map(([name]) => name);
@@ -81,7 +94,7 @@ export const runQualityChecks = async (input: {
             },
           );
         }
-        await runLocalCommand('node', [require.resolve(entry), ...args], {
+        await runLocalCommand('node', [resolveEntry(require, entry), ...args], {
           cwd: root,
           env,
           signal,
