@@ -1,7 +1,7 @@
-id: relation.notifications.user_id
+id: relation.notifications.recipient_id
 kind: Relation
-name: user_id → users.user_id
-description: public.notifications.user_id は public.users.user_id を参照する。
+name: recipient_id → users.user_id
+description: public.notifications.recipient_id は public.users.user_id を参照する。
 parentId: entity.notifications
 properties:
   implementation:

@@ -27,6 +27,12 @@ vi.mock('../../e2e/fixtures/legacyContext', () => ({
 const roots: string[] = [];
 const ID = '01J00000000000000000000001';
 const ACTOR = '01J00000000000000000000002';
+const NOTIFICATION_ID = '22222222-2222-4222-8222-222222222222';
+// 主キーは ULID を既定にし、ULID でない列だけを決め打ちにする
+const PRIMARY_VALUES: Record<string, string> = {
+  user_id: ACTOR,
+  notification_id: NOTIFICATION_ID,
+};
 const OTHER = '01J00000000000000000000999';
 const START = '2026-11-05T00:00:00.000Z';
 const CREATED = '2026-11-05T00:01:00.000Z';
@@ -98,8 +104,7 @@ const setup = async () => {
       created_at: CREATED,
       private_text: 'private-body',
     };
-    for (const key of definition.primary)
-      row[key] = key === 'user_id' ? ACTOR : ID;
+    for (const key of definition.primary) row[key] = PRIMARY_VALUES[key] ?? ID;
     if (!isNil(definition.owner)) row[definition.owner] = ACTOR;
     rows.set(table, [row]);
   }
@@ -232,7 +237,7 @@ describe('local専用UI session cleanup', () => {
         : naive;
     }
     await cleanupLegacySession(value.connection, value.context, ID);
-    expect(value.deleted).toHaveLength(8);
+    expect(value.deleted).toHaveLength(9);
     expect(value.deleted.at(-1)?.filters.created_at).toBe(naive);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
       status: 'passed',
@@ -240,7 +245,7 @@ describe('local専用UI session cleanup', () => {
     });
   });
 
-  it('対応7テーブルがfixture保護一覧と固定catalogのincoming FKに完全一致する', () => {
+  it('対応8テーブルがfixture保護一覧と固定catalogのincoming FKに完全一致する', () => {
     const expected = EXPECTED_ENVIRONMENT_CATALOG.constraints
       .filter(
         (entry) =>
@@ -257,7 +262,7 @@ describe('local専用UI session cleanup', () => {
         .map((entry) => entry.table)
         .sort(),
     ).toEqual(expected);
-    expect(expected).toHaveLength(7);
+    expect(expected).toHaveLength(8);
   });
 
   it('全子観測と専用計画保存後にexact削除し、本文を保存しない', async () => {
@@ -277,7 +282,7 @@ describe('local専用UI session cleanup', () => {
           targets: expect.any(Array),
           remaining: expect.any(Array),
         });
-        expect(JSON.parse(snapshots.at(-1) ?? '{}').targets).toHaveLength(8);
+        expect(JSON.parse(snapshots.at(-1) ?? '{}').targets).toHaveLength(9);
         expect(
           tables.every((table) =>
             value.observed.some(
@@ -288,7 +293,7 @@ describe('local専用UI session cleanup', () => {
       }
     };
     await cleanupLegacySession(value.connection, value.context, ID);
-    expect(value.deleted).toHaveLength(8);
+    expect(value.deleted).toHaveLength(9);
     expect(value.deleted.at(-1)?.table).toBe('game_sessions');
     for (const query of value.deleted.filter(
       (entry) => entry.table !== 'game_sessions',
@@ -439,7 +444,7 @@ describe('local専用UI session cleanup', () => {
     await expect(
       cleanupLegacySession(value.connection, value.context, ID),
     ).rejects.toThrow('delete:game_sessions');
-    expect(value.deleted).toHaveLength(7);
+    expect(value.deleted).toHaveLength(8);
   });
 
   it('不存在は再実行として成功し、観測エラーは不在にしない', async () => {

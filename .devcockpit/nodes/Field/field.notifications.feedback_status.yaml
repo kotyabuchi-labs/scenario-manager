@@ -1,10 +1,10 @@
-id: field.notifications.link_url
+id: field.notifications.feedback_status
 kind: Field
-name: link_url
-description: public.notifications.link_url
+name: feedback_status
+description: public.notifications.feedback_status
 parentId: entity.notifications
 properties:
-  dataType: string | null
+  dataType: Database['public']['Enums']['feedback_status'] | null
   required: false
   implementation:
     - file: src/db/types.ts

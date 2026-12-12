@@ -1,11 +1,11 @@
-id: field.notifications.title
+id: field.notifications.actor_id
 kind: Field
-name: title
-description: public.notifications.title
+name: actor_id
+description: public.notifications.actor_id
 parentId: entity.notifications
 properties:
-  dataType: string
-  required: true
+  dataType: string | null
+  required: false
   implementation:
     - file: src/db/types.ts
       confidence: 1

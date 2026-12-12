@@ -1,7 +1,7 @@
-id: field.notifications.updated_at
+id: field.notifications.recipient_id
 kind: Field
-name: updated_at
-description: public.notifications.updated_at
+name: recipient_id
+description: public.notifications.recipient_id
 parentId: entity.notifications
 properties:
   dataType: string

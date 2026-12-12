@@ -71,6 +71,16 @@ export const LEGACY_SESSION_CHILDREN = {
     owner: 'user_id',
     schema: z.object({ ...user, scenario_id: z.ulid() }),
   },
+  // 通知は本人あて（受け手）のものだけを消す。ほかの利用者あての通知があれば、所有条件で止める
+  notifications: {
+    primary: ['notification_id'],
+    owner: 'recipient_id',
+    schema: z.object({
+      ...common,
+      notification_id: z.uuid(),
+      recipient_id: z.ulid(),
+    }),
+  },
 } as const satisfies Definition;
 
 type LegacySessionChildTable = keyof typeof LEGACY_SESSION_CHILDREN;

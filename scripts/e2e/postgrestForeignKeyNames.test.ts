@@ -17,6 +17,8 @@ const mappings = [
     /\('([a-z_]+)', '([a-z_]+)', '([a-z_]+)', '([^']+)'\)/gu,
   ),
 ];
+// 追補のあとで作り直したテーブル。最新の catalog には旧 FK が無い（20261212090000_recreate_notifications.sql）
+const RECREATED_TABLES = new Set(['notifications']);
 const canonical = (sql: string) =>
   sql
     .replaceAll('"', '')
@@ -51,6 +53,10 @@ describe('確認済cloud FK名への追補migration', () => {
           entry.type === 'f' &&
           entry.name === cloudName,
       );
+      if (RECREATED_TABLES.has(table)) {
+        expect(evidence).toHaveLength(0);
+        continue;
+      }
       expect(evidence).toHaveLength(1);
       expect(canonical(evidence[0]?.definition ?? '')).toBe(
         canonical(definition),

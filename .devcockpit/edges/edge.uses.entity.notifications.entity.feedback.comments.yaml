@@ -1,0 +1,6 @@
+id: edge.uses.entity.notifications.entity.feedback.comments
+kind: uses
+source: entity.notifications
+target: entity.feedback_comments
+label: comment_id
+properties: {}

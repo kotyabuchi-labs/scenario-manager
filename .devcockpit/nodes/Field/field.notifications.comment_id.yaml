@@ -1,11 +1,11 @@
-id: field.notifications.user_id
+id: field.notifications.comment_id
 kind: Field
-name: user_id
-description: public.notifications.user_id
+name: comment_id
+description: public.notifications.comment_id
 parentId: entity.notifications
 properties:
-  dataType: string
-  required: true
+  dataType: string | null
+  required: false
   implementation:
     - file: src/db/types.ts
       confidence: 1

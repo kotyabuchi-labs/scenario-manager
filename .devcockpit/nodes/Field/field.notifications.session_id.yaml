@@ -1,11 +1,11 @@
-id: field.notifications.message
+id: field.notifications.session_id
 kind: Field
-name: message
-description: public.notifications.message
+name: session_id
+description: public.notifications.session_id
 parentId: entity.notifications
 properties:
-  dataType: string
-  required: true
+  dataType: string | null
+  required: false
   implementation:
     - file: src/db/types.ts
       confidence: 1

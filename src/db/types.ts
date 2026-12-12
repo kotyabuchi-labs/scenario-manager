@@ -374,45 +374,82 @@ export type Database = {
       };
       notifications: {
         Row: {
+          actor_id: string | null;
+          comment_id: string | null;
           created_at: string;
+          feedback_id: string | null;
+          feedback_status:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read: boolean;
-          link_url: string | null;
-          message: string;
           notification_id: string;
-          title: string;
+          recipient_id: string;
+          session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
-          updated_at: string;
-          user_id: string;
         };
         Insert: {
+          actor_id?: string | null;
+          comment_id?: string | null;
           created_at?: string;
+          feedback_id?: string | null;
+          feedback_status?:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read?: boolean;
-          link_url?: string | null;
-          message: string;
-          notification_id: string;
-          title: string;
+          notification_id?: string;
+          recipient_id: string;
+          session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
-          updated_at?: string;
-          user_id: string;
         };
         Update: {
+          actor_id?: string | null;
+          comment_id?: string | null;
           created_at?: string;
+          feedback_id?: string | null;
+          feedback_status?:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read?: boolean;
-          link_url?: string | null;
-          message?: string;
           notification_id?: string;
-          title?: string;
+          recipient_id?: string;
+          session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
-          updated_at?: string;
-          user_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'notifications_user_id_fkey';
-            columns: ['user_id'];
+            foreignKeyName: 'notifications_actor_id_fkey';
+            columns: ['actor_id'];
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedback_comments';
+            referencedColumns: ['comment_id'];
+          },
+          {
+            foreignKeyName: 'notifications_feedback_id_fkey';
+            columns: ['feedback_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedbacks';
+            referencedColumns: ['feedback_id'];
+          },
+          {
+            foreignKeyName: 'notifications_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'notifications_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
           },
         ];
       };
@@ -1103,9 +1140,16 @@ export type Database = {
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
       notification_type:
+        | 'APPLICATION_RECEIVED'
+        | 'APPLICATION_APPROVED'
+        | 'PARTICIPANT_ADDED'
+        | 'PARTICIPANT_WITHDRAWN'
+        | 'SCHEDULE_REQUESTED_ON_APPROVAL'
+        | 'DATE_CONFIRMED'
+        | 'SESSION_CANCELLED'
+        | 'CHARACTER_SHEET_REQUESTED'
         | 'FEEDBACK_STATUS_CHANGED'
-        | 'FEEDBACK_COMMENT'
-        | 'FEEDBACK_MERGED';
+        | 'FEEDBACK_COMMENT';
       participant_status: 'PENDING' | 'CONFIRMED' | 'WITHDRAWN';
       participant_type: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
       role: 'MODERATOR' | 'MEMBER';
@@ -1265,9 +1309,16 @@ export const Constants = {
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
       notification_type: [
+        'APPLICATION_RECEIVED',
+        'APPLICATION_APPROVED',
+        'PARTICIPANT_ADDED',
+        'PARTICIPANT_WITHDRAWN',
+        'SCHEDULE_REQUESTED_ON_APPROVAL',
+        'DATE_CONFIRMED',
+        'SESSION_CANCELLED',
+        'CHARACTER_SHEET_REQUESTED',
         'FEEDBACK_STATUS_CHANGED',
         'FEEDBACK_COMMENT',
-        'FEEDBACK_MERGED',
       ],
       participant_status: ['PENDING', 'CONFIRMED', 'WITHDRAWN'],
       participant_type: ['KEEPER', 'PLAYER', 'SPECTATOR'],
