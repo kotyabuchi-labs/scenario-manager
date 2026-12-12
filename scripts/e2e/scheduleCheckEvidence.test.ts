@@ -235,6 +235,21 @@ describe('日程・参加申請・投票のbrowser実行証跡', () => {
     expect(codes(input)).toEqual(['APPLICATION_SCENARIO_OWNER_MISMATCH']);
   });
 
+  it('申請の操作でトリガーが作った通知がjournalにあっても照合を通す', () => {
+    const { input, data } = fixture();
+    const { journal, actors } = at(data, 4);
+    journal.resources.push({
+      resource: {
+        kind: 'notifications',
+        id: '22222222-2222-4222-8222-222222222222',
+        recipientId: at(actors, 0).appUserId,
+        actorId: at(actors, 1).appUserId,
+      },
+      status: 'removed',
+    });
+    expect(codes(input)).toEqual([]);
+  });
+
   it('申請fixtureに同じ所有セッションの日程候補が混入しても拒否する', () => {
     const { input, data } = fixture();
     const { journal, actors } = at(data, 4);

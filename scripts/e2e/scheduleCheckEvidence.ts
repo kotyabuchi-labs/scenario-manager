@@ -9,6 +9,7 @@ import {
   fixtureOwnerSchema,
   fixtureResourceKey,
 } from '../../e2e/fixtures/fixtureSchema';
+import { APPLICATION_RESOURCE_KINDS } from './evidence/applicationResources';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -25,13 +26,6 @@ const APPLICATION_ROLES = [
   'outsider',
 ];
 const FEEDBACK_VOTE_ROLES = ['creator-only', 'outsider'];
-const APPLICATION_RESOURCE_KINDS = new Set([
-  'auth-user',
-  'users',
-  'scenarios',
-  'game_sessions',
-  'session_participants',
-]);
 const control = (values: { type: string }[]) =>
   values.some(({ type }) => ['skip', 'fixme', 'fail'].includes(type));
 

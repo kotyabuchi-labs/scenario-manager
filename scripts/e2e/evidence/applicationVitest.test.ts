@@ -39,6 +39,30 @@ describe('参加申請・取消のintegration証拠', () => {
     }
   });
 
+  it('申請の操作でトリガーが作った通知がjournalにあっても照合を通す', () => {
+    const input = integrationResultFixture({ includeApplication: true });
+    const { journal, meta } = application(input);
+    const creator = meta.actors.find(({ kind }) => kind === 'creator-only');
+    const applicant = meta.actors.find(({ kind }) => kind === 'applicant');
+    if (
+      isNil(creator) ||
+      creator.kind === 'anonymous' ||
+      isNil(applicant) ||
+      applicant.kind === 'anonymous'
+    )
+      throw new Error('申請fixtureのactorが不足しています');
+    journal.resources.push({
+      resource: {
+        kind: 'notifications',
+        id: '22222222-2222-4222-8222-222222222222',
+        recipientId: creator.appUserId,
+        actorId: applicant.appUserId,
+      },
+      status: 'removed',
+    });
+    expect(validateIntegrationEvidence(input).issues).toEqual([]);
+  });
+
   it('日程fixtureやkeeperのrosterを申請の証拠として借用しない', () => {
     for (const fault of ['fixture', 'roster']) {
       const input = integrationResultFixture({ includeApplication: true });

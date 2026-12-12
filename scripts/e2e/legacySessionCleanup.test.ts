@@ -380,6 +380,19 @@ describe('local専用UI session cleanup', () => {
     expect(value.deleted).toEqual([]);
   });
 
+  it('所有sessionへの操作でできた、actor以外が受け手の通知も消す', async () => {
+    // 承認や参加者の追加では、GMの操作で申請者あての通知ができる。
+    const value = await setup();
+    const notification = value.rows.get('notifications')?.[0];
+    if (isNil(notification)) throw new Error('fixture不足');
+    notification.recipient_id = OTHER;
+    await cleanupLegacySession(value.connection, value.context, ID);
+    expect(value.deleted.map((entry) => entry.table)).toContain(
+      'notifications',
+    );
+    expect(value.rows.get('notifications')).toEqual([]);
+  });
+
   it('別sessionの返却行をDB応答からそのまま所有扱いしない', async () => {
     const value = await setup();
     value.controls.override = (query, matches) =>

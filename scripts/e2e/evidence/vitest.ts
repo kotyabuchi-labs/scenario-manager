@@ -14,6 +14,7 @@ import {
   integrationExpectationSchema,
   integrationReportSchema,
 } from '../integrationSchema';
+import { APPLICATION_RESOURCE_KINDS } from './applicationResources';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -173,14 +174,11 @@ const checkAttempt = (
       participantResources.some(({ sessionId }) => sessionId !== sessionIds[0])
     )
       add('SESSION_ACTOR_MISMATCH', id);
-    const allowed = new Set([
-      'auth-user',
-      'users',
-      'scenarios',
-      'game_sessions',
-      'session_participants',
-    ]);
-    if (journal.resources.some(({ resource }) => !allowed.has(resource.kind)))
+    if (
+      journal.resources.some(
+        ({ resource }) => !APPLICATION_RESOURCE_KINDS.has(resource.kind),
+      )
+    )
       add('FIXTURE_RESOURCES_MISMATCH', id);
   }
   const roles = new Set(meta.actorBindings.map(({ role }) => role));

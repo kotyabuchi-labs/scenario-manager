@@ -82,6 +82,13 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     sessionId: ulid,
     createdBy: ulid,
   }),
+  // トリガーが作る。操作した人は退会で null になる。
+  z.strictObject({
+    kind: z.literal('notifications'),
+    id: uuid,
+    recipientId: ulid,
+    actorId: ulid.nullable(),
+  }),
 ]);
 
 /** DBの主キーだけから種類付きの識別子を作る。名前prefixは使用しない。 */
@@ -192,7 +199,9 @@ export const fixtureManifestSchema = z
           has('users', resource.userId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           has('game_sessions', resource.sessionId) &&
-          has('users', resource.createdBy));
+          has('users', resource.createdBy)) ||
+        (resource.kind === 'notifications' &&
+          has('users', resource.recipientId));
       if (!valid)
         context.addIssue({
           code: 'custom',

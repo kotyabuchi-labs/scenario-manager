@@ -71,15 +71,12 @@ export const LEGACY_SESSION_CHILDREN = {
     owner: 'user_id',
     schema: z.object({ ...user, scenario_id: z.ulid() }),
   },
-  // 通知は本人あて（受け手）のものだけを消す。ほかの利用者あての通知があれば、所有条件で止める
+  // 通知は所有sessionへの操作から作られ、受け手はactor以外にもなる（承認なら申請者）。
+  // sessionの所有と作成時刻で照合し、受け手では照合しない。
   notifications: {
     primary: ['notification_id'],
-    owner: 'recipient_id',
-    schema: z.object({
-      ...common,
-      notification_id: z.uuid(),
-      recipient_id: z.ulid(),
-    }),
+    owner: null,
+    schema: z.object({ ...common, notification_id: z.uuid() }),
   },
 } as const satisfies Definition;
 

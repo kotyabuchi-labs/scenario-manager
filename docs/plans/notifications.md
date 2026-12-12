@@ -141,19 +141,19 @@
 
 ### Step 2-1. 通知を fixture の資源にし、親の下で集めて消す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/fixtures/fixtureSchema.ts`、`fixtureChildren.ts`、`fixtureCleanup.ts`、`e2e/fixtures/legacySessionCleanup.ts`、`scripts/e2e/` の後始末のテスト
 - 変更内容:
   - 資源の種類 `notifications`（`id: uuid`、`recipientId`、`actorId`）と、受け手の users への依存を足す
   - `collectFixtureChildren` で通知を集め、親より先に消す。users の下では受け手（`recipient_id`）と操作した人（`actor_id`）の両方で集める。game_sessions と feedbacks の下でも集める（コメントの通知は `feedback_id` を持つので、フィードバックの下で集まる）
-  - 旧 E2E の後始末（`legacySessionCleanup.ts`）が、セッションに残った通知で止まらないようにする。旧 E2E の操作で通知ができるか（service_role の書き込みなら作られない）を、この Step で確かめる
+  - 旧 E2E の後始末（`legacySessionCleanup.ts`）が、セッションに残った通知で止まらないようにする。旧 E2E は画面から操作するので、トリガーができれば通知は作られる。受け手は actor 以外にもなる（承認なら申請者）ため、`LEGACY_SESSION_CHILDREN` の通知は所有者の列を持たせず（`owner: null`）、セッションの所有と作成時刻で照合する
   - 受け手が所有外なら OWNERSHIP_MISMATCH にする
 
 ### Step 2-2. 既存の申請 fixture の照合で通知の資源を許す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/evidence/vitest.ts`（統合）、`scripts/e2e/scheduleCheckEvidence.ts`（isolated。`APPLICATION_RESOURCE_KIND_MISMATCH` の許す種類）とそれぞれのテスト
