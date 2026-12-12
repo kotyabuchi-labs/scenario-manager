@@ -29,7 +29,27 @@
 
 1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
 2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程と参加申請しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
-3. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、ユーザーに確認してからにする
+3. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、ユーザーに確認してからにする。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
+
+### DB のスキーマを変えるとき
+
+テーブル・列・制約・enum・ポリシー・関数を足す・変える・消すと、マイグレーションのほかに次も直す。どれが当たるかは計画の時点で決め、準備の Step のファイル一覧に載せる（2026-12 の通知の作り直しでは、計画に無かったファイルがテストの失敗で後から見つかった）。
+
+| 直すもの | 当たるとき |
+|---------|-----------|
+| `src/db/types.ts`（生成物の形のまま） | 必ず |
+| `src/db/enum.ts`・`src/db/helpers.ts` | enum・行の型を使っているとき |
+| `scripts/e2e/environmentCatalogExpected.ts`（catalog の期待値） | 必ず。値の取り方は下 |
+| `scripts/e2e/environmentCatalog.test.ts` | テーブル・列・制約・ポリシー・関数・トリガーの件数が変わるとき（件数を直書きしている） |
+| `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
+| `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
+| `scripts/e2e/postgrestForeignKeyNames.test.ts` | 名前をそろえた外部キー（`20261104162014`）のテーブルを消す・作り直すとき |
+
+マイグレーションを書いたら、次の順で確かめる。
+
+1. `pnpm e2e:environment:check` を流す。専用のローカル Supabase に migration と seed を流し、catalog を期待値と比べる（数分。品質ゲートの実行中は流さない）。終了時に表示される `workdir`（`test-results/environments/run-<ID>/`）の `catalog-check.json` にずれ、`catalog.json` に実際の値がある。ずれを読み、意図した変更だけであることを確かめてから、実際の値を期待値に写す。Postgres が整形した表記（CHECK の式など）は推測で書かず、`catalog.json` から写す
+2. 型の生成物は手元で作る道具が無い（上の検査は終わると DB を消す）。`supabase gen types` が出す形（列の名前順・`Insert` の省略可・`Relationships`）に合わせて手で書き、リモートに適用するときに `/supabase-migrate` が生成し直した結果と比べる
+3. `pnpm typecheck` と `pnpm test:e2e-tools` を流す
 
 ## criteria の1件のループ
 
@@ -52,8 +72,18 @@ criteria を1件選ぶ
 1. **テストを1本だけ書き、期待した理由で失敗することを確かめる。** 失敗の内容（import できない、値が違う、要素が無い）を読んでから実装に進む。
 2. **そのテストを通す最小の実装をする。** 確信が無ければ仮実装（決め打ちの値）で通し、2本目のテストで一般化する（三角測量）。自明なら最初から本実装してよい。
 3. **すべてのテストが通ったまま整える。** 重複・名前・責務の分け方を直す。整えている間は振る舞いを変えない。
-4. 1〜3を、受け入れテストが通るまで繰り返す。実行は対象のファイルだけ（`pnpm vitest <ファイル>`）にして、1回を秒単位に保つ。外側が isolated・統合・Storybook のときは、それらは数分かかるので、内側の Red → Green のたびには流さない。内側のテストがそろったところで外側を流して確かめる。
+4. 1〜3を、受け入れテストが通るまで繰り返す。実行は対象のファイルだけ（コマンドは下の表）にして、1回を秒単位に保つ。外側が isolated・統合・Storybook のときは、それらは数分かかるので、内側の Red → Green のたびには流さない。内側のテストがそろったところで外側を流して確かめる。
 5. 次のテストの候補を思いついたら、メモにして今のテストを先に終わらせる。
+
+対象のファイルだけを流すコマンドは、置き場所で違う。`pnpm vitest` は `vitest.config.ts` の対象（`src/` の unit・component）しか拾わず、ほかの場所のファイルを渡すと「No test files found」で止まる。
+
+| 置き場所 | コマンド |
+|---------|---------|
+| `src/` の unit・component | `pnpm vitest <ファイル>` |
+| `scripts/e2e/`（抽出・台帳・環境の道具） | `pnpm exec vitest run --config scripts/e2e/vitest.config.ts <ファイル>` |
+| 統合テスト | 専用の DB が要るので1本ずつは流さない。`pnpm test:integration:local`（`testing-patterns.md`） |
+
+並行作業中は `--maxWorkers=2` を付ける。
 
 t_wada 流の `tdd` スキルが使える環境では、それに従ってよい（上の決まりと同じ考え方）。
 
