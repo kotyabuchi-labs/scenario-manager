@@ -51,8 +51,8 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
    @@SCRIPT
    class Component extends DCLogic { renderVals() { … } }
    ```
-   - `nav`: `home` / `scenario` / `session` / `recruit` / `notice` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
-   - `guest: true` で未ログインのサイドメニュー（通知・マイページ・設定を出さない）。
+   - `nav`: `home` / `scenario` / `session` / `recruit` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
+   - `guest: true` で未ログインのサイドメニュー（マイページ・設定を出さない）。通知はサイドメニューに無く、ヘッダーのベルだけが入口（通知のボードは `none`）。
 2. 組み立てる: `node .claude/skills/mock-design/scripts/gen.mjs <画面名> <scratchpad の project フォルダ>`
 3. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `hlist` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
 

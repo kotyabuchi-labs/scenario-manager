@@ -1,7 +1,7 @@
 @@META {"title":"サービスについて（淡い緑）","nav":"none","guest":true}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">サービスについて</p>
       <div style="flex-grow: 1"></div>
       <a href="Home.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px"><span class="u">Discordでログイン</span></a>
@@ -61,7 +61,7 @@
 
         <aside style="flex: 0 0 200px; position: sticky; top: 0">
           <nav aria-label="このページの目次" class="toc" style="padding: 6px 4px">
-            <a href="#sec-what">できること</a>
+            <a aria-current="location" href="#sec-what">できること</a>
             <a href="#sec-contact">ご意見・不具合の報告</a>
             <a href="#sec-copyright">権利表記</a>
           </nav>
@@ -72,7 +72,7 @@
 @@SCRIPT
 class Component extends DCLogic {
   renderVals() {
-    const accent = this.props.accent ?? '#151f18';
+    const accent = this.props.accent ?? '#26593b';
     return {
       accent,
       features: [
