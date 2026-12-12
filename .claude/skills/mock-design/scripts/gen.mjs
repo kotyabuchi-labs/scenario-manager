@@ -30,8 +30,6 @@ const icon = {
     '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path>',
   recruit:
     '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M17 9a4 4 0 0 1 0 6"></path>',
-  notice:
-    '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>',
   me: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
   feedback:
     '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z"></path><path d="M8.5 9h7M8.5 12h4"></path>',
@@ -46,7 +44,7 @@ const item = (k, label, href) => {
   const bg = on ? 'background: #e6ebe8; color: #151e18' : 'color: #303d34';
   return `    <a href="${href}" aria-label="${label}"${cur} style="width: 56px; height: 56px; border-radius: 18px; ${bg}; display: flex; align-items: center; justify-content: center">${svg(k)}</a>`;
 };
-// 未ログインでは「通知」「マイページ」を出さない
+// 未ログインでは「マイページ」を出さない（通知の入口はヘッダーのベルだけ）
 const guest = meta.guest === true;
 const nav = [
   '  <!-- SideMenu -->',
@@ -59,7 +57,6 @@ const nav = [
   ...(guest
     ? []
     : [
-        item('notice', '通知', 'Notifications.dc.html'),
         item('me', 'マイページ', 'UserDetail.dc.html'),
       ]),
   '    <div style="flex-grow: 1"></div>',

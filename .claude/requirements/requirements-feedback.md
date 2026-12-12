@@ -103,9 +103,7 @@
 | isRead | boolean | ○ | 既読フラグ（デフォルト: false） |
 | createdAt | timestamp | ○ | 作成日時 |
 
-**通知テーブルの肥大化対策**:
-- 30日以上経過した既読通知を定期削除（pg_cron）
-- 未読通知が100件を超えたら古いものから既読にする
+> テーブルの列・保存期間・作り方は `requirements-notifications.md` を正とする（作成から半年で既読・未読を問わず削除。未読の上限は設けない）。
 
 ### 2.5 Enum定義
 
@@ -459,6 +457,8 @@ Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types t
 ## 5. 通知機能
 
 ### 5.1 システム内通知
+
+> 通知の出来事と画面は `requirements-notifications.md` を正とする。
 
 **通知センター**: ヘッダーのベルアイコン
 

@@ -9,8 +9,8 @@
     "exec-plan": "254f98a246a9d3b0bf843fb2761e300202843f9d327c5c3dd5cfa333a3786ea7",
     "find-duplicates": "3967f10311503866959f0568f506ec46d618f7fe3bbbf5cdc167c25ee00e9b77",
     "gen-test": "9a0852dbaabe4c331b8b1faa0929f614e193f45e602e9fec18bea8961f095219",
-    "mock-design": "0f056424d2ac614b5cbb3b4450a2fa48190c7034675d0718d1ba9b36e9fb1cd5",
-    "requirements": "e568a2d5ed8d4f77a68222c1d35f1edcdccf424ee28efb4365eb1d400d63b06a",
+    "mock-design": "1f6e6d58f1671c8b36fea7019cd7fe773f38a99a5d800defdcd68b98d82e2cbf",
+    "requirements": "7da03481405ab5b263bf406adbdb1d7cba66fcbea95fcd24df0db0fafb5b139f",
     "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
     "review-impl": "b9979f8952e39feaedf44af6265aa0b6d1cf6599822208379e6ca3a06d7e7755",
     "review-plan": "8234a004a2408cceb90af3b9c555436d146223b22af26f4275aad9742c0a39ec",
@@ -28,8 +28,8 @@
     "exec-plan": 1797062356121367300,
     "find-duplicates": 1796975247210149300,
     "gen-test": 1797062343154771100,
-    "mock-design": 1796975247219155400,
-    "requirements": 1797062393896341600,
+    "mock-design": 1797064048324883500,
+    "requirements": 1797063316822968300,
     "review-diff": 1796975247221154800,
     "review-impl": 1796975247221154800,
     "review-plan": 1796975247222154500,
@@ -75,5 +75,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-12T17:02:07.6937892+09:00"
+  "updated_at": "2026-12-12T17:33:08.745256+09:00"
 }
