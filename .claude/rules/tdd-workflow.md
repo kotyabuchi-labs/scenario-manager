@@ -87,6 +87,8 @@
 └── components/                 # 共通コンポーネントの仕様
 ```
 
+新しく書く・書き直す要件定義書は `.claude/templates/requirements-template.md` の形にする（受け入れ条件を ```criteria ブロックに書き、ID でテストと結ぶ）。書き方と調査の手順は `/requirements` スキルにある。
+
 ## スキル使い分けガイド
 
 | 状況 | 使用するスキル | 理由 |
