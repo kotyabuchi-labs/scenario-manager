@@ -30,6 +30,7 @@
     "e2e:ledger:staged": "tsx scripts/e2e/stagedLedger.ts",
     "e2e:inventory": "tsx scripts/e2e/inventory.ts",
     "e2e:ledger:check": "tsx scripts/e2e/ledgerCheck.ts",
+    "req-viewer": "node scripts/req-viewer/build.mjs",
     "e2e:verify": "tsx scripts/e2e/run.ts",
     "e2e:verify:all": "tsx scripts/e2e/run.ts --all",
     "e2e:verify:changed": "tsx scripts/e2e/run.ts --changed",
