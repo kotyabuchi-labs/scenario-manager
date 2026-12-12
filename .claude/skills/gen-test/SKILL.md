@@ -56,18 +56,21 @@ criteria の kind から層を1つ決める。1つの層で確かめられない
 | 部品・ページの状態の見た目と操作（実ブラウザ、Story ごと） | Storybook | `.storybook/tests/*.spec.ts` | 要る | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | Action・RPC の保存・権限・RLS・入力の拒否・原子性 | 統合（`db-test-files.json` の `verifiedFiles`。台帳の profile と project は `integration`） | `src/**/__tests__/*.integration.test.ts`（名前は慣習で、分類は登録で決まる） | 要る | `pnpm e2e:verify:changed --base <比較元> --no-shadow` |
 | 画面を通した操作の往復、利用者ごとの見え方 | isolated E2E | `e2e/isolated/*.spec.ts` | 要る | 同上 |
+| アプリの操作から呼べない DB の中の処理（外部キーの連鎖、定期処理の関数） | DB（pgTAP） | `supabase/tests/*.test.sql` | 未定（下の注意） | 未定（下の注意） |
 
 criteria の kind からの層（invariant と authorization は下限。それより下の層のテストでは満たした数に入らない）:
 
 | kind | 層 |
 |------|-------|
 | behavior（画面の結果） | 操作の直後の表示は component / Storybook。再読み込み後の永続化と、別の画面への反映は isolated |
-| invariant（どの経路でも成り立つデータの状態） | 統合だけ（DB の制約・トリガー・連鎖で守るので、DB を通さないと確かめられない。画面からの E2E では「どの経路からでも」を示せない） |
+| invariant（どの経路でも成り立つデータの状態） | 統合だけ（DB の制約・トリガー・連鎖で守るので、DB を通さないと確かめられない。画面からの E2E では「どの経路からでも」を示せない）。アプリに入口の無い削除の連鎖と定期処理だけは DB（pgTAP） |
 | authorization（直接呼ばれても拒否する） | 統合だけ（`authorization`・`rls` の観点） |
 | constraint の上限（文字数・件数） | 入力の検証は単体（Zod）。DB の CHECK・RPC で守る上限は統合 |
 | constraint の回数の制限（1日N回など） | 統合（サーバーで数えて拒否するため） |
 | constraint のアクセシビリティ | component / Storybook |
 | constraint の対応環境（スマホなど） | Storybook か isolated の project（`mobile-chrome`） |
+
+**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す（別の計画 `docs/plans/pgtap-quality-gate.md` で足す予定）。仕組みが無いうちは、この層の criteria は不足として残す。
 
 アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
 
