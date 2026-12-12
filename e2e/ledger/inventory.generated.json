@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "ffd421208ce1f8d2ec42534dfb3ede1a143ec2343e414d35b80d24224fbf148e",
+    "fingerprint": "76b9d444a8a026f7faa7f9c1942adfcdf1576a04db7e51b1251c79e1a6482af5",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -270,7 +270,7 @@
       },
       {
         "path": "src/app/(main)/feedback/adapter.ts",
-        "hash": "52095869e2a85345e412de84d744d6350cfa6baea0264a4770b447b68f5fc3fb"
+        "hash": "a3a01b5743d0b7e473ce1fcca3c4634abb7c6ae050f82ff59ae881b9c4917bd7"
       },
       {
         "path": "src/app/(main)/feedback/feedbackQueries.ts",
@@ -290,7 +290,7 @@
       },
       {
         "path": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "hash": "644ec25faffb5d86237208162f5dae313ce117b1da2aeeebf6ee789c74a020b6"
+        "hash": "38470328df15f5411f69109cdf318fdfa048c7a6b74d867fb74c58a686c56d85"
       },
       {
         "path": "src/app/(main)/feedback/interface.ts",
@@ -5357,7 +5357,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 640,
+        "line": 642,
         "column": 38
       },
       "symbol": "checkCommentRateLimit",
@@ -5368,7 +5368,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 606,
+        "line": 608,
         "column": 39
       },
       "symbol": "checkFeedbackRateLimit",
@@ -5379,7 +5379,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 489,
+        "line": 491,
         "column": 31
       },
       "symbol": "collectScreenshotKeys",
@@ -5390,7 +5390,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 353,
+        "line": 355,
         "column": 38
       },
       "symbol": "createFeedbackComment",
@@ -5412,7 +5412,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 496,
+        "line": 498,
         "column": 31
       },
       "symbol": "deleteFeedback",
@@ -5423,7 +5423,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 229,
+        "line": 231,
         "column": 32
       },
       "symbol": "getFeedbackById",
@@ -5445,7 +5445,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 474,
+        "line": 476,
         "column": 42
       },
       "symbol": "isScreenshotKeyReferenced",
@@ -5456,7 +5456,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 448,
+        "line": 450,
         "column": 35
       },
       "symbol": "lookupScreenshotReference",
@@ -5522,7 +5522,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 306,
+        "line": 308,
         "column": 35
       },
       "symbol": "toggleFeedbackVote",
@@ -5533,7 +5533,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 557,
+        "line": 559,
         "column": 31
       },
       "symbol": "updateFeedback",
@@ -5544,7 +5544,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 386,
+        "line": 388,
         "column": 37
       },
       "symbol": "updateFeedbackStatus",
@@ -5665,7 +5665,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 29,
+        "line": 30,
         "column": 18
       },
       "symbol": "toggle",
@@ -29270,7 +29270,7 @@
       "kind": "table",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 258,
+        "line": 260,
         "column": 7
       },
       "symbol": "feedback_comments",
@@ -29282,7 +29282,7 @@
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
         "line": 202,
-        "column": 37
+        "column": 56
       },
       "symbol": "feedback_votes",
       "slots": []
@@ -31309,7 +31309,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 644,
+        "line": 646,
         "column": 28
       }
     },
@@ -31319,7 +31319,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 654,
+        "line": 656,
         "column": 14
       }
     },
@@ -31329,7 +31329,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 665,
+        "line": 667,
         "column": 12
       }
     },
@@ -31339,7 +31339,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 660,
+        "line": 662,
         "column": 12
       }
     },
@@ -31349,7 +31349,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 647,
+        "line": 649,
         "column": 36
       }
     },
@@ -31359,7 +31359,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 610,
+        "line": 612,
         "column": 28
       }
     },
@@ -31369,7 +31369,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 620,
+        "line": 622,
         "column": 14
       }
     },
@@ -31379,7 +31379,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 631,
+        "line": 633,
         "column": 12
       }
     },
@@ -31389,7 +31389,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 626,
+        "line": 628,
         "column": 12
       }
     },
@@ -31399,7 +31399,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 613,
+        "line": 615,
         "column": 36
       }
     },
@@ -31409,7 +31409,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 360,
+        "line": 362,
         "column": 28
       }
     },
@@ -31419,7 +31419,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 372,
+        "line": 374,
         "column": 14
       }
     },
@@ -31429,7 +31429,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 377,
+        "line": 379,
         "column": 12
       }
     },
@@ -31439,7 +31439,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 375,
+        "line": 377,
         "column": 12
       }
     },
@@ -31449,7 +31449,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 363,
+        "line": 365,
         "column": 29
       }
     },
@@ -31459,7 +31459,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 532,
+        "line": 534,
         "column": 23
       }
     },
@@ -31469,7 +31469,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 534,
+        "line": 536,
         "column": 31
       }
     },
@@ -31479,7 +31479,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 541,
+        "line": 543,
         "column": 29
       }
     },
@@ -31489,18 +31489,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 501,
+        "line": 503,
         "column": 28
-      }
-    },
-    {
-      "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 511,
-        "column": 14
       }
     },
     {
@@ -31529,8 +31519,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 527,
-        "column": 31
+        "line": 517,
+        "column": 14
       }
     },
     {
@@ -31540,12 +31530,32 @@
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
         "line": 529,
+        "column": 31
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 531,
         "column": 14
       }
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
       "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 550,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
+      "to": "function:src/types/result.ts#ok",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
@@ -31555,21 +31565,11 @@
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
-      "to": "function:src/types/result.ts#ok",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 546,
-        "column": 12
-      }
-    },
-    {
-      "from": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
       "to": "table:feedbacks",
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 504,
+        "line": 506,
         "column": 38
       }
     },
@@ -31579,7 +31579,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 518,
+        "line": 520,
         "column": 52
       }
     },
@@ -31589,7 +31589,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 290,
+        "line": 292,
         "column": 7
       }
     },
@@ -31599,7 +31599,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 234,
+        "line": 236,
         "column": 28
       }
     },
@@ -31609,7 +31609,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 282,
+        "line": 284,
         "column": 29
       }
     },
@@ -31619,7 +31619,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 295,
+        "line": 297,
         "column": 9
       }
     },
@@ -31629,7 +31629,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 249,
+        "line": 251,
         "column": 14
       }
     },
@@ -31639,7 +31639,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 299,
+        "line": 301,
         "column": 12
       }
     },
@@ -31649,7 +31649,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 253,
+        "line": 255,
         "column": 14
       }
     },
@@ -31659,7 +31659,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 289,
+        "line": 291,
         "column": 12
       }
     },
@@ -31669,7 +31669,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 258,
+        "line": 260,
         "column": 7
       }
     },
@@ -31679,7 +31679,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 266,
+        "line": 268,
         "column": 11
       }
     },
@@ -31689,7 +31689,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 236,
+        "line": 238,
         "column": 35
       }
     },
@@ -31699,7 +31699,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 273,
+        "line": 275,
         "column": 7
       }
     },
@@ -31769,7 +31769,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 477,
+        "line": 479,
         "column": 27
       }
     },
@@ -31779,7 +31779,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 452,
+        "line": 454,
         "column": 28
       }
     },
@@ -31789,7 +31789,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 459,
+        "line": 461,
         "column": 31
       }
     },
@@ -31799,7 +31799,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 462,
+        "line": 464,
         "column": 12
       }
     },
@@ -31809,7 +31809,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 460,
+        "line": 462,
         "column": 12
       }
     },
@@ -31819,7 +31819,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 453,
+        "line": 455,
         "column": 35
       }
     },
@@ -31849,7 +31849,17 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 222,
+        "line": 208,
+        "column": 30
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#searchFeedbacks",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 224,
         "column": 12
       }
     },
@@ -31859,7 +31869,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 217,
+        "line": 219,
         "column": 12
       }
     },
@@ -31870,7 +31880,7 @@
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
         "line": 202,
-        "column": 37
+        "column": 56
       }
     },
     {
@@ -31929,7 +31939,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 311,
+        "line": 313,
         "column": 28
       }
     },
@@ -31939,7 +31949,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 330,
+        "line": 332,
         "column": 16
       }
     },
@@ -31949,13 +31959,33 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 342,
+        "line": 344,
         "column": 14
       }
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
       "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 348,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 334,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
+      "to": "function:src/types/result.ts#ok",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
@@ -31965,31 +31995,11 @@
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
-      "to": "function:src/types/result.ts#ok",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 332,
-        "column": 14
-      }
-    },
-    {
-      "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
-      "to": "function:src/types/result.ts#ok",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 344,
-        "column": 12
-      }
-    },
-    {
-      "from": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
       "to": "table:feedback_votes",
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 314,
+        "line": 316,
         "column": 38
       }
     },
@@ -31999,7 +32009,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 323,
+        "line": 325,
         "column": 31
       }
     },
@@ -32009,7 +32019,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 336,
+        "line": 338,
         "column": 29
       }
     },
@@ -32019,18 +32029,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 563,
+        "line": 565,
         "column": 28
-      }
-    },
-    {
-      "from": "function:src/app/(main)/feedback/adapter.ts#updateFeedback",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 573,
-        "column": 14
       }
     },
     {
@@ -32059,7 +32059,17 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 594,
+        "line": 579,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#updateFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/feedback/adapter.ts",
+        "line": 596,
         "column": 23
       }
     },
@@ -32069,7 +32079,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 597,
+        "line": 599,
         "column": 12
       }
     },
@@ -32079,7 +32089,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 595,
+        "line": 597,
         "column": 12
       }
     },
@@ -32089,7 +32099,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 566,
+        "line": 568,
         "column": 38
       }
     },
@@ -32099,7 +32109,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 584,
+        "line": 586,
         "column": 29
       }
     },
@@ -32109,7 +32119,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 393,
+        "line": 395,
         "column": 28
       }
     },
@@ -32119,7 +32129,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 411,
+        "line": 413,
         "column": 25
       }
     },
@@ -32129,7 +32139,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 413,
+        "line": 415,
         "column": 16
       }
     },
@@ -32139,7 +32149,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 432,
+        "line": 434,
         "column": 14
       }
     },
@@ -32149,7 +32159,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 435,
+        "line": 437,
         "column": 14
       }
     },
@@ -32159,7 +32169,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 440,
+        "line": 442,
         "column": 12
       }
     },
@@ -32169,7 +32179,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 438,
+        "line": 440,
         "column": 12
       }
     },
@@ -32179,7 +32189,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 406,
+        "line": 408,
         "column": 37
       }
     },
@@ -32189,7 +32199,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 421,
+        "line": 423,
         "column": 20
       }
     },
@@ -32279,7 +32289,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 29,
+        "line": 30,
         "column": 18
       }
     },
@@ -61949,7 +61959,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 640,
+        "line": 642,
         "column": 38
       }
     },
@@ -61959,7 +61969,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 606,
+        "line": 608,
         "column": 39
       }
     },
@@ -61969,7 +61979,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 489,
+        "line": 491,
         "column": 31
       }
     },
@@ -61979,7 +61989,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 353,
+        "line": 355,
         "column": 38
       }
     },
@@ -61999,7 +62009,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 496,
+        "line": 498,
         "column": 31
       }
     },
@@ -62009,7 +62019,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 229,
+        "line": 231,
         "column": 32
       }
     },
@@ -62029,7 +62039,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 474,
+        "line": 476,
         "column": 42
       }
     },
@@ -62039,7 +62049,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 448,
+        "line": 450,
         "column": 35
       }
     },
@@ -62059,7 +62069,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 285,
+        "line": 287,
         "column": 7
       }
     },
@@ -62089,7 +62099,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 214,
+        "line": 216,
         "column": 7
       }
     },
@@ -62119,7 +62129,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 306,
+        "line": 308,
         "column": 35
       }
     },
@@ -62129,7 +62139,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 557,
+        "line": 559,
         "column": 31
       }
     },
@@ -62139,7 +62149,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 386,
+        "line": 388,
         "column": 37
       }
     },
@@ -62149,7 +62159,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/adapter.ts",
-        "line": 446,
+        "line": 448,
         "column": 16
       }
     },
@@ -62349,8 +62359,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 32,
-        "column": 28
+        "line": 36,
+        "column": 30
       }
     },
     {
@@ -62369,7 +62379,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 29,
+        "line": 30,
         "column": 18
       }
     },
@@ -62399,8 +62409,8 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 31,
-        "column": 7
+        "line": 35,
+        "column": 9
       }
     },
     {
@@ -122221,8 +122231,8 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-        "line": 31,
-        "column": 7
+        "line": 35,
+        "column": 9
       },
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/hooks/useVoteToggle.ts#useVoteToggle/toggle",
@@ -228401,7 +228411,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 640,
+          "line": 642,
           "column": 38
         },
         "kind": "symbol"
@@ -228410,7 +228420,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 606,
+          "line": 608,
           "column": 39
         },
         "kind": "symbol"
@@ -228419,7 +228429,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#collectScreenshotKeys",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 489,
+          "line": 491,
           "column": 31
         },
         "kind": "symbol"
@@ -228428,7 +228438,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#createFeedbackComment",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 353,
+          "line": 355,
           "column": 38
         },
         "kind": "symbol"
@@ -228446,7 +228456,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#deleteFeedback",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 496,
+          "line": 498,
           "column": 31
         },
         "kind": "symbol"
@@ -228455,7 +228465,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#getFeedbackById",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 229,
+          "line": 231,
           "column": 32
         },
         "kind": "symbol"
@@ -228473,7 +228483,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#isScreenshotKeyReferenced",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 474,
+          "line": 476,
           "column": 42
         },
         "kind": "symbol"
@@ -228482,7 +228492,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#lookupScreenshotReference",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 448,
+          "line": 450,
           "column": 35
         },
         "kind": "symbol"
@@ -228536,7 +228546,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#toggleFeedbackVote",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 306,
+          "line": 308,
           "column": 35
         },
         "kind": "symbol"
@@ -228545,7 +228555,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#updateFeedback",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 557,
+          "line": 559,
           "column": 31
         },
         "kind": "symbol"
@@ -228554,7 +228564,7 @@
         "id": "function:src/app/(main)/feedback/adapter.ts#updateFeedbackStatus",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 386,
+          "line": 388,
           "column": 37
         },
         "kind": "symbol"
@@ -228653,7 +228663,7 @@
         "id": "function:src/app/(main)/feedback/hooks/useVoteToggle.ts#useVoteToggle/toggle",
         "source": {
           "file": "src/app/(main)/feedback/hooks/useVoteToggle.ts",
-          "line": 29,
+          "line": 30,
           "column": 18
         },
         "kind": "symbol"
@@ -264167,7 +264177,7 @@
         "id": "table:feedback_comments",
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
-          "line": 258,
+          "line": 260,
           "column": 7
         },
         "kind": "symbol"
@@ -264177,7 +264187,7 @@
         "source": {
           "file": "src/app/(main)/feedback/adapter.ts",
           "line": 202,
-          "column": 37
+          "column": 56
         },
         "kind": "symbol"
       },

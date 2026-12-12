@@ -199,11 +199,13 @@ export const searchFeedbacks = async (
     let votedIds = new Set<string>();
     if (!isNil(userId) && data && data.length > 0) {
       const feedbackIds = data.map((f) => f.feedback_id);
-      const { data: votes } = await supabase
+      const { data: votes, error: votesError } = await supabase
         .from('feedback_votes')
         .select('feedback_id')
         .eq('user_id', userId)
         .in('feedback_id', feedbackIds);
+
+      if (votesError) return err(new Error(votesError.message));
 
       if (votes) {
         votedIds = new Set(votes.map((v) => v.feedback_id));
