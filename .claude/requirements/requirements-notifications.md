@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」ボードと、全画面のヘッダーの簡易通知）
-- 関連する計画: なし
+- 関連する計画: [docs/plans/notifications.md](../../docs/plans/notifications.md)
 
 ## 1. 目的
 
@@ -70,7 +70,7 @@
 
 - アプリの外への通知（Discord ボットなど）。Issue #32 で作る。前日・当日・1週間前のリマインダーと、種類ごとの受け取り設定もそこで決める
 - 動画リンクの登録の通知。動画リンクの登録（Issue #20）といっしょに作る
-- 参加申請の却下の通知。今は却下の仕組みが無い。却下を作るときに足す
+- 参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。却下を知らせるなら、対象の持ち方から決め直す
 - 投票した人への通知（`requirements-feedback-vote.md` の範囲。今は作らない）
 
 ## 4. 利用者の流れ
@@ -99,7 +99,7 @@ GM（募集したセッションの作成者）:
 
 ### 5.1 ヘッダーのベル
 
-未読の件数は、画面を移るとき（サーバーで描画するとき）に取り直す。開いている画面の件数は、ほかの人の操作では変わらない（`notifications.decision.count-refresh-on-navigation`）。
+未読の件数は、画面を移るたびにベルが取り直す。開いている画面の件数は、ほかの人の操作では変わらない（`notifications.decision.count-refresh-on-navigation`）。
 
 ```criteria
 - id: notifications.bell.badge-count
@@ -239,7 +239,7 @@ GM（募集したセッションの作成者）:
   statement: 日程が調整中の「深海卓」で申請が承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」と表示される
 - id: notifications.display.schedule-requested-on-reschedule
   kind: behavior
-  status: active
+  status: planned
   statement: 「深海卓」の日程の再調整が始まった通知は、1行目に「「深海卓」の日程を調整し直します。スケジュールを出してください」と表示される
 - id: notifications.display.date-confirmed
   kind: behavior
@@ -263,8 +263,12 @@ GM（募集したセッションの作成者）:
   statement: 「スマホで募集を絞り込みたい」に運営がコメントした通知は、1行目に「「スマホで募集を絞り込みたい」に運営がコメントしました」、2行目にそのコメントの本文の先頭が表示される
 - id: notifications.display.feedback-merged
   kind: behavior
-  status: active
+  status: planned
   statement: 「通知を一覧で見たい」が「通知の画面がほしい」に統合された通知は、1行目に「「通知を一覧で見たい」が似た投稿に統合されました」、2行目に「通知の画面がほしい」が表示される
+- id: notifications.display.actor-deleted
+  kind: behavior
+  status: active
+  statement: 参加を申請した人が退会したあとの、参加申請が届いた通知は、1行目に「退会したユーザーが「夜明けのない図書館」に参加を申請しました」と表示される
 - id: notifications.display.unread-label
   kind: behavior
   status: active
@@ -327,7 +331,7 @@ GM（募集したセッションの作成者）:
   statement: 承認される前の申請を申請者が取り下げても、通知は作られない
 - id: notifications.create.schedule-requested-on-reschedule
   kind: invariant
-  status: active
+  status: planned
   statement: 確定していた日程の再調整が始まると、確定した参加者それぞれに、スケジュールの提出を依頼する通知が1件ずつ作られる
 - id: notifications.create.date-confirmed
   kind: invariant
@@ -355,7 +359,7 @@ GM（募集したセッションの作成者）:
   statement: 運営以外の利用者がフィードバックにコメントを書いても、通知は作られない
 - id: notifications.create.feedback-merged
   kind: invariant
-  status: active
+  status: planned
   statement: フィードバックがほかの投稿に統合されると、統合された側の投稿者に、統合の通知が1件作られる
 - id: notifications.create.no-self-notice
   kind: invariant
@@ -372,7 +376,11 @@ GM（募集したセッションの作成者）:
 - id: notifications.lifecycle.target-deleted
   kind: invariant
   status: active
-  statement: 通知の対象のセッション・フィードバック・コメントが削除されると、その対象の通知もすべて削除される
+  statement: 通知の対象のセッション・コメントが削除されると、その対象の通知もすべて削除される
+- id: notifications.lifecycle.feedback-deleted
+  kind: invariant
+  status: active
+  statement: 投稿者がフィードバックを削除すると、そのフィードバックとそのコメントの通知もすべて削除される
 - id: notifications.lifecycle.recipient-deleted
   kind: invariant
   status: active
@@ -437,8 +445,8 @@ GM（募集したセッションの作成者）:
   reason: アプリ内だけだと、アプリを開いた人にしか見えず役に立たない。外部に届けられるようになったときに作る
 - id: notifications.decision.count-refresh-on-navigation
   status: accepted
-  decision: 未読の件数は画面を移るとき（サーバーで描画するとき）だけ取り直す
-  reason: いちばん単純で、問い合わせも増えない
+  decision: 未読の件数は画面を移るたびにベルが取り直す。開いている画面の件数を、ほかの人の操作で即座に変えることはしない
+  reason: いちばん単純で、問い合わせも増えない。ベルは共通のレイアウトにあり、レイアウトはクライアントでの画面移動では描き直されないので、ベルの側で取り直す
   rejected:
     - 一定間隔で取り直す: 問い合わせが増える
     - Realtime で受け取る: 仕組みが増える。アプリ内だけの通知では即時性の利得が小さい
@@ -474,6 +482,22 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 通知には種類・操作した人・対象だけを持たせ、文言と移る先は表示するときに組み立てる
   reason: DB に日本語の文言を書かない。セッション名などを変えても、過去の通知の表示が追従する
+- id: notifications.decision.status-kept-on-notice
+  status: accepted
+  decision: フィードバックの状態が変わった通知だけは、変わった後の状態を通知に持たせる（text-built-on-display の例外）
+  reason: 表示するときの状態で組み立てると、対応中から完了に進んだあと、同じ投稿の過去の通知がすべて「完了になりました」になる。状態は enum の値なので、DB に日本語は書かない
+- id: notifications.decision.recreate-table
+  status: accepted
+  decision: 今の通知のテーブル（title・message・link_url 列と、FEEDBACK の3値だけの種類）は作り直す
+  reason: text-built-on-display と矛盾する。書き込む処理が無いので行は無く、後方互換も残さない
+- id: notifications.decision.actor-deleted
+  status: accepted
+  decision: 出来事を起こした人が退会しても通知は残し、名前の代わりに「退会したユーザー」と表示する
+  reason: 申請や辞退があったこと自体は、受け手にとって意味が残る。2026-12-12 に利用者が決めた
+- id: notifications.decision.no-trigger-operation-yet
+  status: accepted
+  decision: フィードバックの統合の通知と、日程の再調整のスケジュールの依頼は、その操作がアプリにできるまで作らない（criteria は planned）
+  reason: 統合はアプリに操作が無く、運営がダッシュボードで直接書き換えている。確定した日程を調整中に戻す操作も無い。操作した人が分からない書き込みでは通知を作らない（自分への通知を避けられず、テストの fixture でも通知ができてしまう）。2026-12-12 に利用者が決めた
 - id: notifications.decision.second-line-from-target
   status: accepted
   decision: 行の2行目は、対象から組み立てられる補足だけを出す（日程の日時、コメントの本文の先頭、統合先の題名）。そのため、コメントの通知はどのコメントかを持つ
@@ -523,6 +547,6 @@ GM（募集したセッションの作成者）:
 | 「今週」と「それより前」の境目 | 今日から数えて7日以内を「今週」にする / 月曜始まりの暦の週にする | 通知の画面を作る前 |
 | 通知の画面の件数が多いときの扱い | 一定件数ごとに続きを読み込む / 180日分をすべて出す | 通知の画面を作る前 |
 | バッジの件数の上限表示 | 「99+」のように上限を設ける / そのまま出す | ベルを作る前 |
-| 操作した人が退会したときの表示 | 「退会したユーザー」と出す / その通知も消す | 通知の画面を作る前 |
 | 既読にする操作・キャラシの登録を促す操作が失敗したときのエラーの出し方 | 画面の上部にメッセージ / 行の近くにメッセージ | 実装の前 |
+| 取り下げと再申請を繰り返したときの申請の通知 | 1回ごとに作る（今の決まり） / 同じ申請者・同じセッションで短い間隔の重複を作らない | 運用で問題が出たとき |
 | キャラシが未登録のプレイヤーがいないときの、登録を促すボタン | 出さない / 押せない状態で出す | セッション詳細を直す前 |
