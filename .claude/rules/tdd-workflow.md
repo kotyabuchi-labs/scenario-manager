@@ -1,61 +1,85 @@
 # TDD Development（テスト駆動開発）
 
-このプロジェクトはTDD（テスト駆動開発）手法を採用している。
+要件定義書の受け入れ条件（criteria）を1件ずつ、外側の受け入れテストと内側の TDD の二重ループで実装する。この節が、新しい機能を PR にするまでの流れの正本。
 
-## 開発フロー
+## 全体の流れ
 
 ```
-/requirements → 画面モック → [Plan] → /gen-test → /implement-tests → /refactor
-    ↓              ↓           ↓          ↓              ↓               ↓
- 要件定義       UIデザイン    実装計画      Red           Green          Refactor
- (仕様策定)   (Claude Artifact) (docs/plans/) (失敗テスト)   (最小実装)     (品質改善)
+① /requirements → ② /mock-design → ③ 計画（Plan → /review-plan）
+→ ④ Batch ごとに［criteria を1件ずつ: 受け入れテスト（Red）→ 内側の TDD → 受け入れテストが通る → 整える］→ Batch の締め
+→ ⑤ 最終確認 → ⑥ main の取り込み・push・PR
 ```
 
-**Note**: `[Plan]`は複雑な機能（3ファイル以上、100行以上）の場合のみ。詳細は`plan-mode.md`を参照。
+| 段 | すること | 担当 |
+|----|---------|------|
+| ① 要件定義 | `/requirements` で要件定義書（`.claude/templates/requirements-template.md` の形）を書く。criteria の一覧が、そのまま**テストリスト**になる。テストと台帳はまだ作らない | Claude とユーザーの対話 |
+| ② 画面モック | `/mock-design` で Artifact の画面モックを作り、承認をもらう。URL を要件定義書の「画面モック」に書く。モックで約束が増えたら①に戻る | 同上 |
+| ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
+| ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
+| ⑤ 最終確認 | 最終 Batch のコミットの前に `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
+| ⑥ PR | push の前に最新の main を取り込み、`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。`gh pr create` | メインの Claude |
 
-## UI開発フロー（Design First）
+小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 
-**UIを含む機能開発では、Claude で作った画面モック（Artifact）を元に計画を立て、Storybook で照合しながら実装する。**
+## 台帳と fixture の準備
 
-1. **要件定義** (`/requirements`) - ユーザーと対話しながら詳細仕様を策定
-2. **画面モック** (`/mock-design`) - Claude の Artifact で画面モックを作り、ユーザーに確認・承認してもらう
-3. **計画** - モックの URL を計画書（`docs/plans/`）の Context に記載し、モックとの差分を Batch / Step に分解する
-4. **実装** - Storybook でモックと見比べながら1ユニットずつ実装する（TDD: `/gen-test` → `/implement-tests` → `/refactor`）
+新しいページ・Server Action・RPC を足すと、`pnpm e2e:ledger:update` が入口（`page:…`・`action:…#…`・`surface:…`）を抽出する。入口ごとに契約が要り、不足が比較元より増えると品質ゲートが `NEW_PENDING_ITEM` で止まる（`docs/testing/e2e-ledger-howto.md`）。criteria の受け入れテストだけでは、criteria に対応しない入口（ページの `render`、補助のボタンなど）が埋まらない。
+
+計画では次を決めておく。
+
+1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
+2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程と参加申請しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
+3. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、ユーザーに確認してからにする
+
+## criteria の1件のループ
+
+```
+criteria を1件選ぶ
+  1. /gen-test <criteria の ID>: 層を決め、受け入れテストを1本書く（Red）。台帳の対象の層なら契約・case・tag も書く
+  2. 内側の TDD: 受け入れテストが通るまで、単体・コンポーネントのテストを1本ずつ Red → Green → 整える
+  3. 受け入れテストが通る（Green）→ 全体を整える → 次の criteria へ
+```
+
+- **外側（受け入れテスト）** は criteria を満たしたかの判定で、criteria と結ぶ。層は criteria の kind で決まる（`/gen-test` の Step 2）。
+- **内側のテスト** は実装の設計を駆動するためのもので、criteria とは結ばない。実装の都合で分けたりまとめたりしてよい。
+- 外側の層が単体・コンポーネントのとき（操作の直後の表示、入力の上限など）は、受け入れテストがそのまま内側のテストになり、ループは1つで済む。
+- 受け入れテストを書いた時点で、Storybook の層なら Story が、コンポーネントの層なら部品の import 先が要る。無ければ、その不在が Red になる（Story は内側の TDD で部品と一緒に作る。`react-rules.md` のとおり部品とページの Story は必須）。
+
+## 内側の TDD の決まり
+
+内側はメインの Claude が自分で回す。サブエージェントや Codex に任せない（テストを書きながら設計を学び、次のテストを変えるのがこのループの目的なので、書き手を分けると成り立たない）。
+
+1. **テストを1本だけ書き、期待した理由で失敗することを確かめる。** 失敗の内容（import できない、値が違う、要素が無い）を読んでから実装に進む。
+2. **そのテストを通す最小の実装をする。** 確信が無ければ仮実装（決め打ちの値）で通し、2本目のテストで一般化する（三角測量）。自明なら最初から本実装してよい。
+3. **すべてのテストが通ったまま整える。** 重複・名前・責務の分け方を直す。整えている間は振る舞いを変えない。
+4. 1〜3を、受け入れテストが通るまで繰り返す。実行は対象のファイルだけ（`pnpm vitest <ファイル>`）にして、1回を秒単位に保つ。外側が isolated・統合・Storybook のときは、それらは数分かかるので、内側の Red → Green のたびには流さない。内側のテストがそろったところで外側を流して確かめる。
+5. 次のテストの候補を思いついたら、メモにして今のテストを先に終わらせる。
+
+t_wada 流の `tdd` スキルが使える環境では、それに従ってよい（上の決まりと同じ考え方）。
+
+## Codex ハーネスとの関係
+
+要件定義書の criteria から作る実装には、Codex ハーネス（`codex-harness.md`）を使わない。ハーネスは、要件定義書の無い実装（開発用のスクリプト、機械的な移行・置き換え）に使う。
 
 ## デザインの管理
 
 - 正本は **Claude の Artifact で作った画面モック**（現行はフロストトーン: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92）。作る・直す・点検するときは `/mock-design` スキルを使う。
-- モックの URL は、それを使う計画書の Context に書く。
+- モックの URL は、要件定義書の「画面モック」と、それを使う計画書の Context に書く。
 - 実装の見た目の確認は Storybook（ページ全体の Story を含む。`react-rules.md`）で行い、モックと照合する。
 - 静的なモックの HTML をリポジトリに置く場合は `docs/designs/mocks/` 配下に置く。
 
-## TDDスキル・エージェント一覧
+## スキル一覧
 
-| 名前 | 種別 | フェーズ | 説明 |
-|------|------|---------|------|
-| `/requirements` | スキル | 要件定義 | ユーザーと対話しながら詳細仕様を策定 |
-| `/mock-design` | スキル | 画面モック | Artifact の画面モックをトーンと統一ルールに沿って作る・直す・点検する |
-| `Plan` | エージェント | 計画 | 複雑な機能の実装計画を設計（3ファイル以上、100行以上の変更） |
-| `/gen-test` | スキル | Red | 要件定義書から失敗するテストを生成 |
-| `tdd-implementer` | エージェント | Green | テストを通過させる最小限の実装（自律実行） |
-| `tdd-refactorer` | エージェント | Refactor | テストを維持しながらコード品質を改善（自律実行） |
-| `/fix-bug` | スキル | バグ修正 | テストケース見直し → 再現テスト → 修正 |
-| `/exec-plan` | スキル | 実装 | 計画をTodoList化してサブエージェントで順次実装 |
-
-**スキル vs エージェントの使い分け**:
-- スキル: ユーザーとの対話が必要（確認・選択）
-- エージェント: 自律実行可能（明確なゴールがある）
-
-## 適用場面
-
-| 場面 | Design First | 直接実装 |
-|------|:------------:|:--------:|
-| 新規画面の開発 | ○ | - |
-| 複雑なコンポーネント | ○ | - |
-| UIリニューアル | ○ | - |
-| 軽微なスタイル修正 | ○ | - |
-| ロジックのみの変更 | - | ○ |
-| 既存パターンの再利用 | - | ○ |
+| 名前 | 種別 | 段 | 説明 |
+|------|------|----|------|
+| `/requirements` | スキル | ① | 要件定義書を書く・書き直す・補う |
+| `/mock-design` | スキル | ② | Artifact の画面モックを作る・直す・点検する |
+| `Plan` | エージェント | ③ | 実装計画を設計する（3ファイル以上、100行以上の変更） |
+| `/review-plan` | スキル | ③ | 計画をレビューする |
+| `/exec-plan` | スキル | ④ | 計画の Batch ごとに criteria のループを回し、締めでゲート・レビュー・コミット |
+| `/gen-test` | スキル | ④ | criteria を1件受け取り、受け入れテストを1本書く（Red） |
+| `/review-diff` | スキル | ④⑤ | 未コミット差分をレビューする |
+| `/fix-bug` | スキル | バグ修正 | 再現テスト → 修正 |
 
 ## 進捗追跡
 
@@ -80,20 +104,19 @@
 
 ```
 .claude/requirements/
-├── requirements-v1.md          # プロジェクト全体の基本要件
-├── requirements-feedback.md    # フィードバック機能
-├── requirements-session-flow.md # セッションフロー
-├── requirements-review-ui.md   # レビューUI
-└── components/                 # 共通コンポーネントの仕様
+├── requirements-{機能}.md          # 機能ごと
+├── requirements-{機能}-{話題}.md   # 機能の中の大きな話題（投票など）
+└── components/                     # 共通コンポーネントの仕様（旧形式）
 ```
 
-新しく書く・書き直す要件定義書は `.claude/templates/requirements-template.md` の形にする（受け入れ条件を ```criteria ブロックに書き、ID でテストと結ぶ）。書き方と調査の手順は `/requirements` スキルにある。
+新しく書く・書き直す要件定義書は `.claude/templates/requirements-template.md` の形にする。旧形式の文書（ブロックが無いもの）は、その機能に取りかかるときに `/requirements` で書き直す。
 
 ## スキル使い分けガイド
 
-| 状況 | 使用するスキル | 理由 |
-|------|---------------|------|
-| 新機能の開発 | `/requirements` → `/gen-test` → `/implement-tests` → `/refactor` | TDDフローで品質を担保 |
-| バグ修正 | `/fix-bug` | 再現テスト作成 → 修正でバグ再発を防止 |
-| コーディング規約チェック | `/review-fix` | `coding-standards.md`準拠の確認・自動修正 |
-| アドホックな問題解決 | `/serena` | TDDに乗らない調査・設計・実装 |
+| 状況 | 使用するスキル |
+|------|---------------|
+| 新機能の開発 | 上の「全体の流れ」 |
+| バグ修正 | `/fix-bug` |
+| 要件定義書の無い実装（開発用スクリプト・機械的な移行） | `/codex-implement` か直接実装 |
+| コーディング規約チェック | `/review-fix` |
+| アドホックな問題解決 | `/serena` |

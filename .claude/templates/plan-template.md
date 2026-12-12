@@ -14,6 +14,9 @@
 
 {実装開始前に必要な条件。不要なら「なし」と記載}
 
+- 要件定義書: `.claude/requirements/requirements-{機能}.md`（新形式。criteria の ID を下の Step で使う。要件定義書の無い計画は「なし」）
+- 台帳と fixture: 足す入口と、契約を書く Step／使う fixture と actor（足りなければ fixture を足す Batch を先に置く）。`tdd-workflow.md` の「台帳と fixture の準備」
+
 - 環境: ...
 - データ: ...
 - 事前実装: ...
@@ -26,19 +29,25 @@
 
 ### Step 1-1. {ステップ名}
 
+- [ ] 完了
+
 {実装内容の詳細}
 
+- 満たす criteria: `{criteria の ID}`, ...（準備の Step なら「なし（準備）」。/exec-plan はこの順に1件ずつ受け入れテスト → 内側の TDD で進める）
 - 対象ファイル: `path/to/file.ts`
 - 変更内容: ...
 
 ### Step 1-2. {ステップ名}
 
+- [ ] 完了
+
 {実装内容の詳細}
 
 ### Review Checkpoint: Batch 1
 
+- [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -47,19 +56,24 @@
 
 ### Step 2-1. {ステップ名}
 
+- [ ] 完了
+
 {実装内容の詳細}
 
 ### Step 2-2. {ステップ名}
+
+- [ ] 完了
 
 {実装内容の詳細}
 
 ### Review Checkpoint: Batch 2
 
+- [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
-- [ ] コミット作成
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正 → 追加コミット
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [ ] `/review-diff` 実行（最終 Batch は必須）
+- [ ] 指摘修正
+- [ ] レビュー通過後にコミット作成
 
 ---
 
@@ -82,9 +96,10 @@
 ### 自動テスト
 
 ```bash
-pnpm vitest run path/to/test
-pnpm exec playwright test path/to/e2e
+pnpm quality:changed --base $(git merge-base origin/main HEAD)
 ```
+
+- 要件定義書の active な criteria が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
 
 ### 手動テスト
 

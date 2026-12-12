@@ -21,7 +21,7 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 |------|------|------|
 | 結ぶ向き | テスト（または case）から criteria を指す。criteria からテストは指さない | テストは増減が多い。要件の文書をテストの増減で書き換えずに済む。台帳の `checks` が入口を指すのと同じ向き |
 | 台帳の layer（browser・storybook・integration） | `caseSchema` に `satisfies: string[]`（任意）を足す。要素は criteria の ID の正規表現で検査する | case が既に test と入口を結んでいる。test ごとに書くより重複が少ない |
-| 台帳の対象外の層（unit・unit-dom・component） | `it` / `test` の options に `meta: { criteria: ['…'] }` を書く | 統合テストの `meta: { ledger }` と同じ書き方。語は要件定義書のブロック名に合わせる（台帳の `contract.requirements` と混同しないため） |
+| 台帳の対象外の層（unit・unit-dom・component） | 受け入れテスト（`/gen-test` が書いたもの）だけ、`it` / `test` の options に `meta: { criteria: ['…'] }` を書く。内側の TDD で書いたテストには付けない | 統合テストの `meta: { ledger }` と同じ書き方。語は要件定義書のブロック名に合わせる（台帳の `contract.requirements` と混同しないため）。内側のテストは実装の都合で分けたりまとめたりするので、criteria と結ぶと整えるときの足かせになる（`tdd-workflow.md`） |
 | unit・component の読み取り（ユーザー決定） | TypeScript の構文木で読む（`testClassification.ts` と同じ compiler API）。`meta.criteria` は文字列リテラルの配列だけを許し、それ以外の書き方はエラーにする | Vitest の収集は jsdom・setup・副作用の封鎖・約290件の逐次収集が要り、静的ゲートが重くなる。構文木なら読み漏れをエラーで止められる |
 | 数えないテスト | `skip` / `only` / `todo` / `fails` / `each`、`describe` に付けた `meta.criteria` はエラーにする | skip したテストに ID を付けるだけで約束を満たした扱いになるのを防ぐ（統合テストの登録と同じ考え方） |
 | 判定 | active な criteria ごとに、`implemented` の case の `satisfies` か、数えるテストの `meta.criteria` が1件以上あること。指している ID は存在し、retired・planned でないこと | `planned` の case は数えない |
@@ -144,8 +144,8 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 
 ### Step 3-5. 投票の既存テストを結ぶ
 
-- 対象ファイル: `e2e/ledger/scenarios/feedback-vote.json`、`src/app/(main)/feedback/__tests__/toggleVote.test.ts`、`e2e/ledger/criteria-pending.json`
-- 変更内容: `feedback-vote-round-trip` に、E2E が statement 全体を確かめている criteria だけを `satisfies` で書く（実装の前に spec を読み直して決める。候補は `feedback.vote.toggle.add`・`feedback.vote.toggle.add-persists`・`feedback.vote.toggle.remove`・`feedback.vote.toggle.remove-persists`）。`toggleVote.test.ts` には `meta: { criteria: ['feedback.vote.one-per-user'] }` を付ける。ただし層の下限で満たした数に入らず、不足として基準ファイルに残る（DB の主キーを確かめる統合テストは、統合の fixture が日程と参加申請に限られるため今は書けない）。残りの不足を基準ファイルに記録する。
+- 対象ファイル: `e2e/ledger/scenarios/feedback-vote.json`、`e2e/ledger/criteria-pending.json`
+- 変更内容: `feedback-vote-round-trip` に、E2E が statement 全体を確かめている criteria だけを `satisfies` で書く（実装の前に spec を読み直して決める。候補は `feedback.vote.toggle.add`・`feedback.vote.toggle.add-persists`・`feedback.vote.toggle.remove`・`feedback.vote.toggle.remove-persists`）。`toggleVote.test.ts` は `feedback.vote.one-per-user`（invariant）の受け入れテストにならない（層の下限）ので結ばず、`feedback.vote.one-per-user` は不足として基準ファイルに残す（DB の主キーを確かめる統合テストは、統合の fixture が日程と参加申請に限られるため今は書けない）。残りの不足を基準ファイルに記録する。
 
 ### Step 3-6. 手順書・ルール・テンプレート
 
@@ -192,7 +192,6 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 | `e2e/ledger/criteria-pending.json` | 新規（自動生成） | 3a, 3b |
 | `scripts/e2e/staticGate.test.ts` ほか、`StaticState` を使うテスト5件 | 変更 | 3a |
 | `e2e/ledger/scenarios/feedback-vote.json` | 変更 | 3b |
-| `src/app/(main)/feedback/__tests__/toggleVote.test.ts` | 変更 | 3b |
 | `docs/testing/e2e-ledger-howto.md` | 変更 | 3b |
 | `e2e/ledger/README.md` | 変更 | 3b |
 | `.claude/rules/testing-patterns.md`、`AGENTS.md` | 変更 | 3b |

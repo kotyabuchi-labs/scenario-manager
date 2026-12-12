@@ -108,14 +108,14 @@ src/
 |--------|---------|------|
 | `/requirements` | 要件定義 | 詳細仕様の策定 |
 | `/mock-design` | 画面モック | フロストトーンの画面モックを、トーンと全画面の統一ルールに沿って作る・直す・点検する |
-| `/gen-test` | Red | 失敗するテストを生成 |
+| `/gen-test` | Red | criteria を1件受け取り、受け入れテストを1本書く（内側の TDD は続けて自分で回す。`tdd-workflow.md`） |
 | `/fix-bug` | バグ修正 | 再現テスト → 修正 |
 | `/review-fix` | レビュー | コード規約準拠チェック |
 | `/review-diff` | レビュー | 未コミット差分の多角的レビュー |
 | `/review-plan` | レビュー | 実装計画の多角的レビュー |
 | `/apply-review` | レビュー反映 | コードレビュー指摘をコードに反映 |
 | `/apply-plan-review` | レビュー反映 | 計画レビュー指摘を計画に反映 |
-| `/exec-plan` | 実装 | 計画をTodoList化して順次実装 |
+| `/exec-plan` | 実装 | 計画の Batch ごとに criteria のループを回し、締めでゲート・レビュー・コミット |
 | `/codex-implement` | 実装 | Codex CLIに実装させるハーネスを起動（`codex-harness.md`） |
 | `/find-duplicates` | 保守 | 重複コード検出・リファクタリング提案 |
 | `/serena` | 汎用 | 調査・設計・実装 |
