@@ -1,13 +1,13 @@
 import { forwardRef } from 'react';
 import { ark } from '@ark-ui/react/factory';
-import { styled } from 'styled-system/jsx';
 
 import { Spinner } from '../spinner/spinner';
 import { iconButtonClassName } from './styles';
 
+import { styled } from '@/styled-system/jsx';
 import { button } from '@/styled-system/recipes';
 
-import type { ComponentProps } from 'styled-system/types';
+import type { ComponentProps } from '@/styled-system/types';
 
 type IconButtonProps = {
   loading?: boolean;

@@ -7,8 +7,14 @@ import {
   type RefAttributes,
   useContext,
 } from 'react';
-import { cx } from 'styled-system/css';
-import { isCssProperty, type StyledComponent, styled } from 'styled-system/jsx';
+
+// biome-ignore lint/style/noRestrictedImports: スタイル定義ではなく、レシピのクラス名を合成する cx だけを使う
+import { cx } from '@/styled-system/css';
+import {
+  isCssProperty,
+  type StyledComponent,
+  styled,
+} from '@/styled-system/jsx';
 
 type Props = Record<string, unknown>;
 type Recipe = {

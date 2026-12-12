@@ -722,6 +722,10 @@ export default function Page() { return <>
         'export declare function styled(tag: unknown, recipe: unknown): any;',
       'styled-system/types/index.d.ts':
         'export type ComponentProps<T> = {children?: unknown};',
+      'src/styled-system/jsx/index.ts':
+        "export { styled } from '../../../styled-system/jsx';",
+      'src/styled-system/types/index.ts':
+        "export type { ComponentProps } from '../../../styled-system/types';",
       'src/components/elements/button/button.tsx': buttonSource,
       [PAGE]: `import {Button} from "@/components/elements/button/button";
 const Child = ({run}: {run: () => void}) => <span id="component" onClick={run}/>;
