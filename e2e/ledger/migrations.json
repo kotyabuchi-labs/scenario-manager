@@ -590,6 +590,17 @@
           "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
         }
       ]
+    },
+    {
+      "base": "bc03115b47e22a00abff6540a0bf7cf692f80b15",
+      "policy": [
+        {
+          "deltaId": "b3cdb80936d1d3f3f82215e4b8b72acf5c2a777c0d81ba9737eae07578823fe7",
+          "reason": "新しく足したセッション作成RPCの契約。SECURITY DEFINERのRPCはテーブルのRLSを評価しないため、日程のRPCの契約と同じくrlsを対象外とし、本人一致と匿名のEXECUTE拒否はauthorizationで検証する。",
+          "reference": "e2e/ledger/contracts/session-create.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }
