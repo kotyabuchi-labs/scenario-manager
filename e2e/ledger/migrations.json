@@ -601,6 +601,27 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "271d2406a14710597ca611208b1d14c16ec08bec",
+      "policy": [
+        {
+          "deltaId": "9e250ecc39e757f906e20ad2d2aba8bd06f463be190185d00c7d45a4c1c95b2e",
+          "reason": "申請のpersistに、通知のfixtureで作成者への参加申請の通知（新規の申請と辞退後の再申請）を確かめる変種を足した。既存の申請の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-received"
+        },
+        {
+          "deltaId": "b09d0d34d2fee220f403c34538c58bad24a806d8cebbac0dbbadd4fe9c3eb319",
+          "reason": "承認のpersistに、通知のfixtureで日程の状態ごとに申請者への通知の種類を確かめる2つの変種を足した。既存の承認の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-approved"
+        },
+        {
+          "deltaId": "8233e5bb092d6643079d6953e301b34c01ccccd7b9a93d9ab3f3dab64d766716",
+          "reason": "セッション作成RPCのpersistに、招待した参加者への参加者に追加された通知を確かめる変種を足した。既存の作成の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-participant-added"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

@@ -52,6 +52,55 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 申請者が申請し、作成者に参加申請が届いた通知ができる。申請者の参加の行は Action が作る。
+  'notifications-create-application-received': {
+    operators: {
+      'notify-creator': 'applicant',
+      'notify-creator-on-reapply': 'applicant',
+    },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者が fixture の申請者を承認する。日程の状態で通知の種類が分かれる（確定した日程の枠は fixture が作る）。
+  'notifications-create-application-approved': {
+    operators: { 'schedule-confirmed': 'creator-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  'notifications-create-schedule-requested-on-approval': {
+    operators: { 'schedule-adjusting': 'creator-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者が承認済み参加者を招待してセッションを作り、招待された人に通知ができる。
+  'notifications-create-participant-added': {
+    operators: { 'invited-player': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

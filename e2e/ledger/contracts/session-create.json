@@ -6,8 +6,9 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "作成者の利用者JWTでRPCを直接呼ぶ。fixtureがreserveしたIDでRECRUITING/PUBLICのセッションができ、作成者がKEEPER、招待メンバーがPLAYERのCONFIRMEDで参加し、keeper_idは作成者になる。最大人数と、トリガーが招待のPLAYERを差し引いたあとの残りの席を、作成者の新しいリクエストから再取得して確認する。",
+        "expectation": "作成者の利用者JWTでRPCを直接呼ぶ。fixtureがreserveしたIDでRECRUITING/PUBLICのセッションができ、作成者がKEEPER、招待メンバーがPLAYERのCONFIRMEDで参加し、keeper_idは作成者になる。最大人数と、トリガーが招待のPLAYERを差し引いたあとの残りの席を、作成者の新しいリクエストから再取得して確認する。招待した承認済みのPLAYERにだけ参加者に追加された通知（PARTICIPANT_ADDED、操作した人は作成者）が1件でき、作成者自身を含むほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.participant-added",
           "docs/plans/notifications.md#step-9-1-create_session_transaction-の契約とテスト",
           "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:89-370",
           "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql:103-106"
@@ -18,6 +19,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "invited-player",
             "actorBindings": [
               {
                 "role": "operator",

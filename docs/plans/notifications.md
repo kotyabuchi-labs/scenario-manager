@@ -371,35 +371,37 @@
 
 ### Step 10-1. 参加申請が届いた通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.application-received`
 - 対象ファイル: `supabase/migrations/<タイムスタンプ>_notify_participation.sql`（新規。`create_notification` と `session_participants` のトリガー）、`src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts`（新規）、`scripts/e2e/db-test-files.json`、台帳、catalog の期待値、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容: `applyToSessionAction` を申請者の JWT で呼び、作成者に1件できることを確かめる
+- 実装メモ: 辞退した人の再申請（WITHDRAWN → PENDING の UPDATE）も申請なので、同じ case の2つ目の変種（`notify-creator-on-reapply`）で確かめた。通知の関数は `20261213090000_notify_participation.sql`。受け手のほかの利用者に通知が無いことは `readOtherUsersNotifications`（`integrationFixture.ts`）で確かめる
 
 ### Step 10-2. 承認の通知（調整中ならスケジュールの依頼だけ）
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.application-approved`, `notifications.create.schedule-requested-on-approval`
 - 変更内容: `approveApplicationAction` を `schedule_phase` が CONFIRMED と ADJUSTING の2通りで呼ぶ
 
 ### Step 10-3. 参加者に追加された通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.participant-added`
 - 変更内容: `createSessionAction` はセッションの ULID をサーバーの中で作るので、fixture の journal（reserve してから作る）と両立しない。代わりに、作成者の JWT で RPC `create_session_transaction` を、fixture が reserve した `p_game_session_id` と招待メンバーを渡して呼ぶ（台帳の入口は `rpc:create_session_transaction`）。招待された人にだけ1件でき、作成者にはできないことを確かめる。RPC が作る参加者の行（作成者と招待メンバー）は、Step 4-1 の options で呼ぶ前に reserve し、呼んだ後に journal に record する
+- 実装メモ: RPC の補助関数を使うので、受け入れテストは `createSessionTransaction.integration.test.ts` に置いた
 
 ### Review Checkpoint: Batch 10
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 11: 参加の出来事の通知（辞退・取り下げ・共通の決まり）
 

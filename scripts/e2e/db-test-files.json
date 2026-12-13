@@ -80,6 +80,10 @@
       "reason": "所有fixtureと実利用者JWTで、辞退Actionの本人拘束、辞退理由の検証と辞退後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/createSessionTransaction.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、セッション作成RPCの本人拘束、匿名拒否と失敗時の全rollbackを検証する。"
     },

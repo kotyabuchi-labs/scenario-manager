@@ -2,7 +2,12 @@ import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  readNotifications,
+  readOtherUsersNotifications,
+  sessionNotice,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 
 import type { Database } from '@/db/types';
 import type { CreateSessionRpcArgs } from '../new/adapter';
@@ -204,6 +209,54 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
           expect(result.error?.code).toBe('23505');
           expect(await snapshot(fixture)).toEqual(EMPTY);
           completeIntegrationCheck(evidence, TARGET, 'atomicity');
+        },
+        { session: 'reserve-for-rpc' },
+      );
+    },
+  );
+
+  test(
+    '招待されて参加者に加わった人にだけ、参加者に追加された通知が1件できる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'notifications-create-participant-added',
+          variant: 'invited-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', kind: 'creator-only' }],
+        async (fixture, evidence) => {
+          const { actors, session } = fixture;
+          const result = await callRpc(
+            actors['creator-only'],
+            rpcArguments(fixture, [
+              {
+                userId: actors['confirmed-player'].identity.appUserId,
+                participantType: 'PLAYER',
+              },
+            ]),
+          );
+          expect(result.error).toBeNull();
+          await session.recordCreated();
+
+          // 作成者自身の参加者の行も同時にできるが、自分の操作なので作成者には通知を作らない
+          expect(await readNotifications(actors['confirmed-player'])).toEqual([
+            sessionNotice(
+              fixture,
+              'confirmed-player',
+              'creator-only',
+              'PARTICIPANT_ADDED',
+            ),
+          ]);
+          expect(
+            await readOtherUsersNotifications(actors, 'confirmed-player'),
+          ).toEqual([]);
+          completeIntegrationCheck(evidence, TARGET, 'persist');
         },
         { session: 'reserve-for-rpc' },
       );

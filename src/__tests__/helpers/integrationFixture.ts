@@ -20,6 +20,7 @@ import { withIntegrationRequest } from './integrationRequest';
 
 import type { TestContext } from 'vitest';
 import type { AvailabilityTimeBlockInput } from '@/app/(main)/sessions/[id]/schedule/availability/interface';
+import type { Database } from '@/db/types';
 import type {
   ApplicationActors,
   CaseActors,
@@ -269,6 +270,41 @@ export const readNotifications = async (
   return result.data;
 };
 
+/** セッションの通知1件の形。受け手・操作した人・種類のほかに、フィードバックの対象は持たない。 */
+export const sessionNotice = (
+  {
+    actors,
+    session,
+  }: Pick<NotificationIntegrationFixture, 'actors' | 'session'>,
+  recipient: NotificationUser,
+  actor: NotificationUser,
+  type: Database['public']['Enums']['notification_type'],
+) =>
+  expect.objectContaining({
+    recipient_id: actors[recipient].identity.appUserId,
+    actor_id: actors[actor].identity.appUserId,
+    type,
+    session_id: session.sessionId,
+    feedback_id: null,
+    comment_id: null,
+    feedback_status: null,
+  });
+
+/** 受け手のほかの利用者に見える通知を、利用者ごとのJWTで読んで1つの配列にまとめる。 */
+export const readOtherUsersNotifications = async (
+  actors: NotificationActors,
+  recipient: NotificationUser,
+) => {
+  const users = (Object.keys(actors) as (keyof NotificationActors)[]).filter(
+    (kind): kind is NotificationUser =>
+      kind !== 'anonymous' && kind !== recipient,
+  );
+  const notifications = await Promise.all(
+    users.map((kind) => readNotifications(actors[kind])),
+  );
+  return notifications.flat();
+};
+
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
 type IntegrationBindings<Kind extends string> = readonly {
   role: string;
@@ -439,4 +475,8 @@ export const withNotificationIntegrationFixture = (
       createNotificationRuntimeFixture(connection, journal, options, evidence),
   );
 
-export type { IntegrationFixture };
+export type {
+  IntegrationFixture,
+  NotificationIntegrationFixture,
+  NotificationUser,
+};

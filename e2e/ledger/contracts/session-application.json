@@ -6,12 +6,13 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。通知のfixtureでは、申請者の申請でセッションの作成者に参加申請が届いた通知（APPLICATION_RECEIVED、操作した人は申請者）が1件でき、辞退した申請者の再申請でももう1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",
           "docs/plans/e2e-ledger-rollout.md#step-6-2-uiとintegrationの証拠を接続",
           "src/app/(main)/sessions/[id]/actions.ts:325",
-          "src/app/(main)/sessions/participantAdapter.ts:84"
+          "src/app/(main)/sessions/participantAdapter.ts:84",
+          ".claude/requirements/requirements-notifications.md#notifications.create.application-received"
         ],
         "executions": [
           {
@@ -67,6 +68,30 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-on-reapply",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
               }
             ]
           }
@@ -314,8 +339,10 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.application-approved",
+          ".claude/requirements/requirements-notifications.md#notifications.create.schedule-requested-on-approval",
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
           "src/app/(main)/sessions/participantAdapter.ts:182"
@@ -326,6 +353,30 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-confirmed",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-adjusting",
             "actorBindings": [
               {
                 "role": "operator",
