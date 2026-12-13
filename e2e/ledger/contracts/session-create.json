@@ -1,0 +1,111 @@
+[
+  {
+    "target": "rpc:create_session_transaction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "作成者の利用者JWTでRPCを直接呼ぶ。fixtureがreserveしたIDでRECRUITING/PUBLICのセッションができ、作成者がKEEPER、招待メンバーがPLAYERのCONFIRMEDで参加し、keeper_idは作成者になる。最大人数と、トリガーが招待のPLAYERを差し引いたあとの残りの席を、作成者の新しいリクエストから再取得して確認する。",
+        "basis": [
+          "docs/plans/notifications.md#step-9-1-create_session_transaction-の契約とテスト",
+          "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:89-370",
+          "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql:103-106"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "p_user_idが利用者JWTの本人と一致するときだけ作る。作成者本人は成功し、キーパーのJWTで作成者の利用者IDを名乗る呼び出しは本人不一致で拒否し、匿名は0033でEXECUTEを外したため権限エラーで拒否する。拒否時はセッションも参加者も作らない。",
+        "basis": [
+          "docs/plans/notifications.md#step-9-1-create_session_transaction-の契約とテスト",
+          "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:89-370",
+          "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql:103-106"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "actor-mismatch",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "同じ利用者を2回招待すると、セッションのINSERTのあとで参加者の主キー違反になる。RPCの失敗後に、セッションも作成者の参加行も残らない。",
+        "basis": [
+          "docs/plans/notifications.md#step-9-1-create_session_transaction-の契約とテスト",
+          "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:89-370",
+          "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql:103-106"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "duplicate-invited",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "rls",
+        "reason": "このRPCはSECURITY DEFINERであり、利用者のテーブルRLSを直接評価する経路ではない。p_user_idと利用者JWTの一致、および匿名のEXECUTE拒否をauthorization観点で検証する。",
+        "reference": "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:117-136"
+      }
+    ]
+  }
+]

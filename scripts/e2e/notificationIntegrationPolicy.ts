@@ -29,7 +29,30 @@ export const NOTIFICATION_USER_KINDS = [
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
   Record<string, NotificationCaseDefinition>
-> = {};
+> = {
+  // セッション作成の RPC。fixture は ID を reserve し、作成者と招待した承認済み参加者の行を RPC が作る。
+  'session-create-rpc': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  'session-create-rpc-deny': {
+    operators: { anonymous: 'anonymous', 'actor-mismatch': 'keeper-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  'session-create-rpc-atomic': {
+    operators: { 'duplicate-invited': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+};
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */
 export const notificationCaseDefinition = (caseId: string) =>

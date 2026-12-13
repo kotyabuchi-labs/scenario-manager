@@ -349,7 +349,10 @@
 
 ### Step 9-1. `create_session_transaction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
+  - case: `session-create-rpc`（作成者）、`session-create-rpc-deny`（匿名・キーパーが作成者を名乗る本人不一致）、`session-create-rpc-atomic`（同じ利用者を2回招待し、参加者の主キー違反で全体が戻る）
+  - rls は、日程の RPC の契約と同じく notApplicable にした（SECURITY DEFINER で、テーブルの RLS を評価する経路ではない）。未ログインの拒否は authorization で確かめる
+  - 生成型が null を表せない引数は、`sessions/new/adapter.ts` の `CreateSessionRpcArgs` を書き出して使う
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/sessions/__tests__/createSessionTransaction.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）

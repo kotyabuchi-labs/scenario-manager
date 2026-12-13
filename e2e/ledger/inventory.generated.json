@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "d258913fdbbe23c07e8f483e8abd5225468278d731ed94fa5b2a19bfc2ed02e5",
+    "fingerprint": "95884b6d3fea92b9754ae74348db9d193e1665f5faad1bae39318446c0a17d74",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2066,7 +2066,7 @@
       },
       {
         "path": "src/app/(main)/sessions/new/adapter.ts",
-        "hash": "31662369d5b05f8d41abe67e79039e36a04bb7d1395c802d2c7dad2d8d9087b8"
+        "hash": "23e573820a878bd6019009f68502f9c4eeaf303a497d16374afc6fb43e7a21ef"
       },
       {
         "path": "src/app/(main)/sessions/new/creationSections.ts",
@@ -13475,7 +13475,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 97,
+        "line": 100,
         "column": 30
       },
       "symbol": "createSession",
@@ -13486,7 +13486,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 208,
+        "line": 211,
         "column": 31
       },
       "symbol": "getSessionById",
@@ -29226,7 +29226,7 @@
       "kind": "rpc",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 167,
+        "line": 170,
         "column": 65
       },
       "symbol": "create_session_transaction",
@@ -49069,7 +49069,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 102,
+        "line": 105,
         "column": 28
       }
     },
@@ -49079,7 +49079,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 183,
+        "line": 186,
         "column": 21
       }
     },
@@ -49089,7 +49089,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 115,
+        "line": 118,
         "column": 14
       }
     },
@@ -49099,7 +49099,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 173,
+        "line": 176,
         "column": 14
       }
     },
@@ -49109,7 +49109,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 180,
+        "line": 183,
         "column": 14
       }
     },
@@ -49119,7 +49119,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 199,
+        "line": 202,
         "column": 12
       }
     },
@@ -49129,7 +49129,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 185,
+        "line": 188,
         "column": 12
       }
     },
@@ -49139,7 +49139,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 167,
+        "line": 170,
         "column": 65
       }
     },
@@ -49149,7 +49149,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 108,
+        "line": 111,
         "column": 34
       }
     },
@@ -49159,7 +49159,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 212,
+        "line": 215,
         "column": 28
       }
     },
@@ -49169,7 +49169,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 237,
+        "line": 240,
         "column": 15
       }
     },
@@ -49179,7 +49179,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 230,
+        "line": 233,
         "column": 14
       }
     },
@@ -49189,7 +49189,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 271,
+        "line": 274,
         "column": 12
       }
     },
@@ -49199,7 +49199,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 234,
+        "line": 237,
         "column": 14
       }
     },
@@ -49209,7 +49209,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 242,
+        "line": 245,
         "column": 12
       }
     },
@@ -49219,7 +49219,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 214,
+        "line": 217,
         "column": 44
       }
     },
@@ -98879,7 +98879,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 97,
+        "line": 100,
         "column": 30
       }
     },
@@ -98889,7 +98889,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/new/adapter.ts",
-        "line": 208,
+        "line": 211,
         "column": 31
       }
     },
@@ -236933,7 +236933,7 @@
         "id": "function:src/app/(main)/sessions/new/adapter.ts#createSession",
         "source": {
           "file": "src/app/(main)/sessions/new/adapter.ts",
-          "line": 97,
+          "line": 100,
           "column": 30
         },
         "kind": "symbol"
@@ -236942,7 +236942,7 @@
         "id": "function:src/app/(main)/sessions/new/adapter.ts#getSessionById",
         "source": {
           "file": "src/app/(main)/sessions/new/adapter.ts",
-          "line": 208,
+          "line": 211,
           "column": 31
         },
         "kind": "symbol"
@@ -252566,7 +252566,7 @@
         "id": "rpc:create_session_transaction",
         "source": {
           "file": "src/app/(main)/sessions/new/adapter.ts",
-          "line": 167,
+          "line": 170,
           "column": 65
         },
         "kind": "symbol"
