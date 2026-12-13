@@ -434,20 +434,21 @@
 
 ### Step 12-1. `cancelSessionAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/integrationExpectations.ts`（申請の fixture の case の期待値。`APPLICATION_VARIANT_ACTORS` などに行を足す）
 - 変更内容（統合。fixture は既存の `session-application`（通知の fixture に頼らず、準備の Batch を先に進められる）。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（中止の状態になる）、authorization（未ログインと、作成者・GM 以外の中止を拒む）、validation（中止の理由が500文字を超えるときを拒む）
+- 実装メモ: 申請の fixture には GM がいない（keeper_id は NULL）ので、成功は作成者、拒否は匿名・非参加者・確定した参加者で確かめた。契約は `e2e/ledger/contracts/session-cancel.json`、case は `scenarios/session-cancel.json`
 
 ### Review Checkpoint: Batch 12
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 12 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 13）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 12 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 13）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 13: 状態の変更の既存の入口の契約（準備）
 

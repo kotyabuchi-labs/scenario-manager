@@ -7,14 +7,14 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の60条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の65条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(60);
+    expect(expected).toHaveLength(65);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
-    expect(applications).toHaveLength(22);
+    expect(applications).toHaveLength(27);
     expect(
       applications.find(({ claim }) => claim.variant === 'outsider-self')
         ?.actorBindings,
@@ -134,6 +134,9 @@ describe('integration必要集合', () => {
     'session-withdraw',
     'session-withdraw-deny',
     'session-withdraw-invalid',
+    'session-cancel',
+    'session-cancel-deny',
+    'session-cancel-invalid',
     'session-create-rpc',
     'session-create-rpc-deny',
     'session-create-rpc-atomic',

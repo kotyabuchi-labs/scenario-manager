@@ -38,6 +38,13 @@ export const APPLICATION_VARIANT_ACTORS = {
     'empty-reason': 'confirmed-player',
     'reason-too-long': 'confirmed-player',
   },
+  'session-cancel': { 'creator-only': 'creator-only' },
+  'session-cancel-deny': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-cancel-invalid': { 'reason-too-long': 'creator-only' },
 } as const;
 
 /** 申請fixtureの固定case・variantに対応する実行主体を返す。 */
