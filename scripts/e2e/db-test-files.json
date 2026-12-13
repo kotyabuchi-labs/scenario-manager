@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/withdrawFromSession.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、辞退Actionの本人拘束、辞退理由の検証と辞退後の再取得を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationCancel.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請取消Actionの本人行削除、拒否と他人行の保持を検証する。"
     },

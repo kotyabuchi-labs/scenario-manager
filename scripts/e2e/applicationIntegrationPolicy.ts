@@ -32,6 +32,12 @@ export const APPLICATION_VARIANT_ACTORS = {
     'session-id': 'creator-only',
     'applicant-id': 'creator-only',
   },
+  'session-withdraw': { 'confirmed-player': 'confirmed-player' },
+  'session-withdraw-deny': { anonymous: 'anonymous', outsider: 'outsider' },
+  'session-withdraw-invalid': {
+    'empty-reason': 'confirmed-player',
+    'reason-too-long': 'confirmed-player',
+  },
 } as const;
 
 /** 申請fixtureの固定case・variantに対応する実行主体を返す。 */

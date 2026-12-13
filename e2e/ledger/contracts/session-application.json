@@ -445,5 +445,120 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。辞退後の提出済みスケジュールの削除はbest-effortで、fixtureに提出が無いため観測しない。Action境界の観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ActionはCookieから解決した本人の参加だけを辞退させ、他人を指す入力は無い。承認済みの本人は成功し、匿名はログイン要求、そのセッションに参加していない人は非参加で拒否する。拒否時は参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "空白だけの辞退理由と201文字の辞退理由を理由別に拒否し、参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "empty-reason",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "reason-too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

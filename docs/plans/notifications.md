@@ -328,7 +328,9 @@
 
 ### Step 8-1. `withdrawFromSessionAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
+  - case: `session-withdraw`（承認済み参加者。残りの席がトリガーで1つ戻ることも確かめる）、`session-withdraw-deny`（匿名・非参加者）、`session-withdraw-invalid`（空白だけ・201文字の辞退理由）
+  - 件数を直書きしている `integrationExpectations.test.ts`・`testClassification.test.ts` も直した
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/sessions/[id]/__tests__/withdrawFromSession.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/integrationExpectations.ts`（申請の fixture の case の期待値。`APPLICATION_VARIANT_ACTORS` などに行を足す）
