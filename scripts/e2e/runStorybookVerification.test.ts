@@ -19,6 +19,10 @@ vi.mock('./environmentCommands', async (original) => ({
   ...(await original<typeof import('./environmentCommands')>()),
   runLocalCommand: vi.fn(),
 }));
+vi.mock('./gateQueue', () => ({
+  ensureGateQueue: vi.fn(async () => {}),
+  reportGatePhase: vi.fn(),
+}));
 vi.mock('./playwrightSourceMaps', () => ({
   playwrightSourceMapOptions: vi.fn(async () => ({
     args: ['--enable-source-maps', '--require', 'source-map-adapter.cjs'],
