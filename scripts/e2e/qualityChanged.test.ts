@@ -500,7 +500,8 @@ it('指定した検査だけを固定順で実行し、未指定の検査も固�
     JSON.stringify({
       scripts: {
         'check:ci': 'biome check',
-        typecheck: 'next typegen && tsc --noEmit',
+        typecheck:
+          'next typegen && node node_modules/@typescript/native/bin/tsc --noEmit',
         'test:unit': 'vitest run --passWithNoTests',
         'test:e2e-tools': 'vitest run --config scripts/e2e/vitest.config.ts',
       },

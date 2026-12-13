@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { reportGateStage } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
 import { runIntegrationEnvironment } from './runIntegrationCheck';
 import { runIsolatedCheck } from './runIsolatedCheck';
@@ -146,6 +147,7 @@ export const runVerificationStages = async (input: {
   };
   const announce = (id: string) => {
     signal.throwIfAborted();
+    reportGateStage(id);
     try {
       process.stderr.write(
         `[e2e-verify] ${JSON.stringify({ stage: id, verificationId: input.context.verificationId })}\n`,

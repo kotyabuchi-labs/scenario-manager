@@ -31,7 +31,7 @@ const sameFile = (left: BigIntStats, right: BigIntStats) =>
   left.dev === right.dev && left.ino === right.ino;
 
 /** registryとworktreeの各祖先を検査する。親はOS tmpの物理pathを渡す。 */
-const plainDirectory = async (input: string, create: boolean) => {
+export const plainDirectory = async (input: string, create: boolean) => {
   if (!isAbsolute(input) || input.split(/[\\/]/).includes('..'))
     throw new Error('環境lockのdirectoryは逸脱のない絶対pathが必要です');
   const directory = resolve(input);

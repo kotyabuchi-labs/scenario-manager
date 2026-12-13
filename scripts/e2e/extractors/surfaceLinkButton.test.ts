@@ -28,6 +28,8 @@ const inspect = (source: string, wrapper = linkButton) => {
       'export declare const button: unknown;',
     'styled-system/jsx/index.d.ts':
       'export declare function styled(tag: unknown, recipe: unknown): unknown;',
+    'src/styled-system/jsx/index.ts':
+      "export { styled } from '../../../styled-system/jsx';",
     'node_modules/next/link.d.ts':
       'declare const Link: unknown; export default Link; export type LinkProps<T> = { href: T };',
   });
@@ -122,13 +124,13 @@ export default function Page() {
   it.each([
     [
       '別のstyled',
-      "import { styled } from 'styled-system/jsx';",
+      "import { styled } from '@/styled-system/jsx';",
       'const styled = (_link: unknown, _recipe: unknown) => () => null;',
     ],
     [
       '型専用のstyled',
-      "import { styled } from 'styled-system/jsx';",
-      "import type { styled } from 'styled-system/jsx';",
+      "import { styled } from '@/styled-system/jsx';",
+      "import type { styled } from '@/styled-system/jsx';",
     ],
     [
       '別のLink',

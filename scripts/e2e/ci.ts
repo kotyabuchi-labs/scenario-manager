@@ -1,4 +1,5 @@
 import { aggregateCiVerification } from './ciAggregate';
+import { readCiFailedCheck } from './ciCheckFailure';
 import { writeCiArtifact } from './ciContext';
 import { advanceCiProgress, createCiFailure } from './ciDiagnostics';
 import { ciShardIdSchema } from './ciPartitionSchema';
@@ -105,6 +106,7 @@ export const runCiCli = async (
       env,
       interrupted: controller.signal.aborted,
       surfaceReplay: readSurfaceReplayDiagnostic(error),
+      failedCheck: readCiFailedCheck(error),
     });
     if (directory) {
       try {
