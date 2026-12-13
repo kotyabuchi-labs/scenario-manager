@@ -105,8 +105,7 @@ export const advanceCiProgress = (
 ): CiProgressUpdate => {
   const next = ciProgressSchema.safeParse(rawUpdate);
   if (!next.success) return previous;
-  const { phase, verificationId, issueCount, cleanup, failedTests } =
-    next.data;
+  const { phase, verificationId, issueCount, cleanup, failedTests } = next.data;
   return {
     phase,
     verificationId: verificationId ?? previous.verificationId,

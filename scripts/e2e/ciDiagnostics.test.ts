@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { expect, it } from 'vitest';
 
 import {
@@ -122,6 +123,9 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
   const { plan } = verificationFixture();
   const [first, second] = plan.requirements;
   const [extra] = plan.allowedExtraTests;
+  if (isNil(first) || isNil(second) || isNil(extra)) {
+    throw new Error('fixture不足');
+  }
   const failedTests = toPublicFailedTests(
     [
       { code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key },
@@ -157,6 +161,7 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
 it('公開する失敗テストは20件までに切り詰め、絶対パスは出さない', () => {
   const { plan } = verificationFixture();
   const [base] = plan.requirements;
+  if (isNil(base)) throw new Error('fixture不足');
   const requirements = Array.from({ length: 25 }, (_, index) => ({
     ...base,
     key: `key-${index}`,
@@ -214,7 +219,7 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
     createCiFailure({
       job: 'required',
       progress: receipt,
-      env: {},
+      env: process.env,
       interrupted: false,
     }),
   ).toMatchObject({ phase: 'receipt', failedTests });
