@@ -143,6 +143,16 @@ describe('enterGateQueue', () => {
     expect(await settled(waiting, 2_000)).toBe(true);
   });
 
+  it('札が消えて並びを追い越されても、実行中の待受がある限り始めない', async () => {
+    const first = await enter();
+    const { unlink } = await import('node:fs/promises');
+    await unlink(join(registryRoot, 'seq-0000000001.json'));
+    const second = enter(undefined, { pollMs: 60_000, noticeMs: 60_000 });
+    expect(await settled(second, 300)).toBe(false);
+    first.release();
+    expect(await settled(second, 1_000)).toBe(true);
+  });
+
   it('待っている間に中断すると自分の札を消す', async () => {
     await enter();
     const controller = new AbortController();

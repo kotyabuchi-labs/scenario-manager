@@ -50,6 +50,7 @@ const ticketSchema = z.strictObject({
   command: z.string().min(1),
   arrivedAt: z.string().min(1),
 });
+/** 実行中の持ち主の記録。表示用で、排他は待受の名前で守る。 */
 const activeSchema = z.strictObject({
   schemaVersion: z.literal(1),
   ticketId: z.string().regex(/^[0-9a-f]{16}$/),
@@ -98,11 +99,19 @@ const errorCode = (error: unknown) =>
 
 const seqName = (seq: number) => `seq-${String(seq).padStart(10, '0')}.json`;
 
-/** 札の持ち主が待ち受ける場所。Windowsは名前付きpipe、それ以外はregistry内のUnix socket。 */
-const endpointFor = (registryRoot: string, ticketId: string) =>
-  process.platform === 'win32'
-    ? `\\\\.\\pipe\\sm-gate-${createHash('sha256').update(registryRoot).digest('hex').slice(0, 12)}-${ticketId}`
-    : join(registryRoot, `${ticketId}.sock`);
+/**
+ * 持ち主が待ち受ける場所。Windowsは名前付きpipe、Linuxはabstract socket（fileを作らず、
+ * processの終了でOSが消す）。どちらも同じ名前で2つ目は待ち受けられない。
+ */
+const endpointFor = (registryRoot: string, name: string) => {
+  const key = `sm-gate-${createHash('sha256').update(registryRoot).digest('hex').slice(0, 12)}-${name}`;
+  if (process.platform === 'win32') return `\\\\.\\pipe\\${key}`;
+  if (process.platform === 'linux') return `\0${key}`;
+  return join(registryRoot, `${name}.sock`);
+};
+/** socket fileを使う環境（Windows・Linux以外）だけ、残ったfileを片付ける必要がある。 */
+const usesSocketFile = () =>
+  process.platform !== 'win32' && process.platform !== 'linux';
 
 /** 既定の置き場所。同じユーザーのOS tempを共有するworktreeが同じ並びに入る。 */
 const defaultRegistryRoot = async () =>
@@ -144,6 +153,7 @@ const probe = (endpoint: string) =>
 /**
  * 前の持ち主へつないだまま、切れる・時間切れ・中断のどれかまで待つ。
  * 持ち主のprocessが終わるとOSが接続を閉じるため、終了にすぐ気づける。
+ * つなげなかったときは、持ち主がいないと分かる場合だけすぐ戻り、それ以外は時間切れまで待つ。
  */
 const watch = (
   endpoint: string | null,
@@ -156,6 +166,7 @@ const watch = (
       return;
     }
     const socket = isNil(endpoint) ? null : createConnection(endpoint);
+    let isConnected = false;
     const finish = (error?: unknown) => {
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
@@ -166,8 +177,15 @@ const watch = (
     const onAbort = () => finish(signal?.reason ?? new Error('中断しました'));
     const timer = setTimeout(() => finish(), timeoutMs);
     signal?.addEventListener('abort', onAbort, { once: true });
-    socket?.once('close', () => finish());
-    socket?.once('error', () => finish());
+    socket?.once('connect', () => {
+      isConnected = true;
+    });
+    socket?.once('close', () => {
+      if (isConnected) finish();
+    });
+    socket?.once('error', (error) => {
+      if (isConnected || DEAD_CODES.has(errorCode(error))) finish();
+    });
   });
 
 const readEntries = async (registryRoot: string) => {
@@ -211,16 +229,25 @@ const parseFile = async <T>(path: string, schema: z.ZodType<T>) => {
   }
 };
 
-/** 読んだときと中身が同じときだけ消す。持ち主が差し替えた後のfileは消さない。 */
+/** Windowsでウイルス対策や他processの読み取りが一瞬開いているだけのときの拒否。 */
+const TRANSIENT_CODES = new Set(['EPERM', 'EACCES', 'EBUSY']);
+
+/**
+ * 読んだときと中身が同じときだけ消す。消せなかったら次の読み直しで再試行する。
+ * 札は並び順の表示だけに使い、排他は待受の名前で守るため、ここで競合しても2つは進まない。
+ */
 const removeIfUnchanged = async (path: string, contents: string) => {
-  const current = await readFile(path, 'utf8').catch(() => null);
+  const current = await readFile(path, 'utf8').catch((error: unknown) =>
+    hasCode(error, 'ENOENT') ? null : '',
+  );
   if (current !== contents) return;
   await unlink(path).catch((error: unknown) => {
-    if (!hasCode(error, 'ENOENT')) throw error;
+    if (!hasCode(error, 'ENOENT') && !TRANSIENT_CODES.has(errorCode(error)))
+      throw error;
   });
 };
 
-/** 持ち主の待受を始めてから札を作る。札があれば待受も作られていたことになる。 */
+/** 待ち受ける。同じ名前が使われていれば EADDRINUSE で失敗する。 */
 const listen = (endpoint: string) =>
   new Promise<{ server: Server; sockets: Set<Socket> }>((fulfill, reject) => {
     const sockets = new Set<Socket>();
@@ -234,11 +261,30 @@ const listen = (endpoint: string) =>
     server.once('error', reject);
     server.listen(endpoint, () => {
       server.removeListener('error', reject);
+      // 待受を始めたあとのerrorで process を落とさない。
+      server.on('error', () => {});
       server.unref();
       fulfill({ server, sockets });
     });
   });
 
+const closeListener = ({
+  server,
+  sockets,
+}: {
+  server: Server;
+  sockets: Set<Socket>;
+}) => {
+  // 後ろの実行が切断で気づけるよう、つながっている接続を先に切る。
+  for (const socket of sockets) socket.destroy();
+  server.close();
+};
+
+/**
+ * 連番は既存の最大＋1。札が消えると番号は再利用されるため、読んでから作るまでが遅れた
+ * 実行は、先に並んだ実行より小さい番号を取りうる。順番が1つ前後するだけで、同時実行は
+ * 実行中の待受の排他が防ぐ。
+ */
 const createTicket = async (
   registryRoot: string,
   base: Omit<Ticket, 'seq'>,
@@ -264,25 +310,29 @@ const createTicket = async (
   }
 };
 
-const tryCreateActive = async (path: string, contents: string) => {
+/**
+ * 実行中の待受を取る。取れたら自分が実行中。OSが同じ名前の待受を1つしか許さず、
+ * 持ち主が死ぬと解放するため、fileの消し合いで2つが進むことはない。
+ */
+const tryAcquireActive = async (endpoint: string) => {
   try {
-    const handle = await open(path, 'wx', 0o600);
-    try {
-      await handle.writeFile(contents, 'utf8');
-    } finally {
-      await handle.close();
-    }
-    return true;
+    return await listen(endpoint);
   } catch (error) {
-    if (hasCode(error, 'EEXIST')) return false;
-    throw error;
+    if (!hasCode(error, 'EADDRINUSE')) throw error;
+    // socket fileを使う環境だけ、死んだ持ち主のfileが残って取れないことがある。
+    if (usesSocketFile() && (await probe(endpoint)) === 'dead') {
+      await unlink(endpoint).catch(() => {});
+      return listen(endpoint).catch(() => null);
+    }
+    return null;
   }
 };
 
 /**
- * 札を作って先頭になるまで待ち、実行中の印（active.json）を取る。
- * 返した release か process の終了で札と印を消す。強制終了で残った札は、後ろの実行が
- * 持ち主の待受につながらないことを確かめてから消す。
+ * 札を作って先頭になるまで待ち、実行中の待受を取る。返した release か process の終了で
+ * 札と待受を手放す。強制終了で残った札は、後ろの実行が持ち主の待受につながらないことを
+ * 確かめてから消す。SIGINTなどで exit handler が動かずに終わっても、OSが待受を閉じるので
+ * 後ろは進め、残った札もそのときに片付く。
  */
 const enterGateQueue = async (options: GateQueueOptions) => {
   const registryRoot = await plainDirectory(options.registryRoot, true);
@@ -291,46 +341,45 @@ const enterGateQueue = async (options: GateQueueOptions) => {
   const noticeMs = options.noticeMs ?? DEFAULT_NOTICE_MS;
   const ticketId = randomBytes(8).toString('hex');
   const endpoint = endpointFor(registryRoot, ticketId);
+  const activeEndpoint = endpointFor(registryRoot, 'active');
   const activePath = join(registryRoot, ACTIVE_FILE);
+  const statusPath = join(registryRoot, statusName(ticketId));
   const activeContents = `${JSON.stringify({ schemaVersion: 1, ticketId })}\n`;
-  const { server, sockets } = await listen(endpoint);
+  // 札より先に待ち受ける。札があれば待受も作られていたことになる。
+  const ticketListener = await listen(endpoint);
+  let activeListener: Awaited<ReturnType<typeof listen>> | null = null;
   let own: { path: string; contents: string; ticket: Ticket } | null = null;
-  let hasActive = false;
   let released = false;
 
-  /** 自分の札と印だけを同期で消す。exit handlerからも呼ぶ。 */
+  /** 自分の札・印・待受だけを同期で手放す。exit handlerからも呼ぶ。 */
   const releaseSync = () => {
     if (released) return;
     released = true;
     process.removeListener('exit', releaseSync);
-    const removeOwn = (path: string, contents: string) => {
+    const removeOwn = (path: string, contents?: string) => {
       try {
-        if (readFileSync(path, 'utf8') === contents) unlinkSync(path);
+        if (isNil(contents) || readFileSync(path, 'utf8') === contents)
+          unlinkSync(path);
       } catch {
         // 既に消えている・読めない札は、後ろの実行の生存確認で回収される。
       }
     };
-    if (hasActive) removeOwn(activePath, activeContents);
-    try {
-      unlinkSync(join(registryRoot, statusName(ticketId)));
-    } catch {
-      // 状態の表示用fileは、無くても並びには影響しない。
+    if (!isNil(activeListener)) {
+      removeOwn(activePath, activeContents);
+      removeOwn(statusPath);
     }
     if (!isNil(own)) removeOwn(own.path, own.contents);
-    // 後ろの実行が切断で気づけるよう、つながっている接続を先に切る。
-    for (const socket of sockets) socket.destroy();
-    server.close();
-    if (process.platform !== 'win32')
-      try {
-        unlinkSync(endpoint);
-      } catch {
-        // socket fileが残っても、ECONNREFUSEDで死んだと判断される。
-      }
+    if (!isNil(activeListener)) closeListener(activeListener);
+    closeListener(ticketListener);
+    if (usesSocketFile()) {
+      if (!isNil(activeListener)) removeOwn(activeEndpoint);
+      removeOwn(endpoint);
+    }
   };
   process.once('exit', releaseSync);
 
   const startedAt = performance.now();
-  /** 中身の読めない札・印を、同じ中身のまま最初に見た時刻。 */
+  /** 中身の読めない札を、同じ中身のまま最初に見た時刻。 */
   const unreadableSince = new Map<string, { contents: string; at: number }>();
   /** 読めないまま猶予を過ぎたら、書き込み途中で落ちた持ち主のものとして扱う。 */
   const isAbandoned = (path: string, contents: string) => {
@@ -353,6 +402,12 @@ const enterGateQueue = async (options: GateQueueOptions) => {
     });
     const mySeq = own.ticket.seq;
     let lastNotice = Number.NEGATIVE_INFINITY;
+    const notify = (notice: GateQueueNotice) => {
+      const now = performance.now();
+      if (now - lastNotice < noticeMs) return;
+      lastNotice = now;
+      options.onNotice?.(notice);
+    };
     for (;;) {
       options.signal?.throwIfAborted();
       const entries = await readEntries(registryRoot);
@@ -365,97 +420,85 @@ const enterGateQueue = async (options: GateQueueOptions) => {
           : await probe(endpointFor(registryRoot, entry.ticket.ticketId));
         if (liveness === 'dead') {
           await removeIfUnchanged(entry.path, entry.contents);
-          if (!isNil(entry.ticket))
+          if (!isNil(entry.ticket)) {
             await unlink(
               join(registryRoot, statusName(entry.ticket.ticketId)),
             ).catch(() => {});
+            if (usesSocketFile())
+              await unlink(
+                endpointFor(registryRoot, entry.ticket.ticketId),
+              ).catch(() => {});
+          }
         } else ahead.push(entry);
       }
 
-      let blocker: Entry | { ticketId: string } | null = ahead.at(-1) ?? null;
-      if (isNil(blocker) && existsSync(join(registryRoot, PAUSE_FILE))) {
-        const now = performance.now();
-        if (now - lastNotice >= noticeMs) {
-          lastNotice = now;
-          options.onNotice?.({ kind: 'paused', waitedMs: now - startedAt });
-        }
+      const nearest = ahead.at(-1);
+      if (!isNil(nearest)) {
+        notify({
+          kind: 'waiting',
+          position: ahead.length + 1,
+          ahead: nearest.ticket ?? null,
+          waitedMs: performance.now() - startedAt,
+        });
+        // 読めない札は待受が分からないため、書き込みの完了を待って読み直す。
+        await watch(
+          isNil(nearest.ticket)
+            ? null
+            : endpointFor(registryRoot, nearest.ticket.ticketId),
+          isNil(nearest.ticket)
+            ? Math.min(UNREADABLE_RETRY_MS, pollMs)
+            : Math.min(pollMs, noticeMs),
+          options.signal,
+        );
+        continue;
+      }
+
+      if (existsSync(join(registryRoot, PAUSE_FILE))) {
+        notify({ kind: 'paused', waitedMs: performance.now() - startedAt });
         await watch(null, Math.min(PAUSE_POLL_MS, pollMs), options.signal);
         continue;
       }
-      if (isNil(blocker)) {
-        if (await tryCreateActive(activePath, activeContents)) {
-          hasActive = true;
-          options.onNotice?.({
-            kind: 'acquired',
-            waitedMs: performance.now() - startedAt,
+
+      activeListener = await tryAcquireActive(activeEndpoint);
+      if (!isNil(activeListener)) {
+        // 表示用の記録。排他は待受が守るので、上書きしてよい。
+        await writeFile(activePath, activeContents, { mode: 0o600 }).catch(
+          () => {},
+        );
+        options.onNotice?.({
+          kind: 'acquired',
+          waitedMs: performance.now() - startedAt,
+        });
+        const acquiredAt = new Date().toISOString();
+        /** 表示用に今の段を書く。失敗しても実行は止めない。 */
+        const report = async (stage: string) => {
+          if (released) return;
+          const status = statusSchema.parse({
+            schemaVersion: 1,
+            stage,
+            startedAt: acquiredAt,
+            updatedAt: new Date().toISOString(),
           });
-          const statusPath = join(registryRoot, statusName(ticketId));
-          const acquiredAt = new Date().toISOString();
-          /** 表示用に今の段を書く。失敗しても実行は止めない。 */
-          const report = async (stage: string) => {
-            if (released) return;
-            const status = statusSchema.parse({
-              schemaVersion: 1,
-              stage,
-              startedAt: acquiredAt,
-              updatedAt: new Date().toISOString(),
-            });
-            await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
-              mode: 0o600,
-            }).catch(() => {});
-          };
-          return { ticket: own.ticket, release: releaseSync, report };
-        }
-        const activeText = await readFile(activePath, 'utf8').catch(() => null);
-        if (isNil(activeText)) continue;
-        const active = (() => {
-          try {
-            return activeSchema.safeParse(JSON.parse(activeText));
-          } catch {
-            return null;
-          }
-        })();
-        if (active?.success) {
-          const liveness = await probe(
-            endpointFor(registryRoot, active.data.ticketId),
-          );
-          if (liveness === 'dead') {
-            await removeIfUnchanged(activePath, activeText);
-            continue;
-          }
-          blocker = { ticketId: active.data.ticketId };
-        } else if (isAbandoned(activePath, activeText)) {
-          await removeIfUnchanged(activePath, activeText);
-          continue;
-        } else blocker = { ticketId: '' };
+          await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
+            mode: 0o600,
+          }).catch(() => {});
+          // 書いている間に手放していたら、残さない。
+          if (released) await unlink(statusPath).catch(() => {});
+        };
+        return { ticket: own.ticket, release: releaseSync, report };
       }
 
-      const now = performance.now();
-      if (now - lastNotice >= noticeMs) {
-        lastNotice = now;
-        const aheadTicket =
-          'path' in blocker
-            ? (blocker.ticket ?? null)
-            : (entries.find(
-                ({ ticket }) => ticket?.ticketId === blocker.ticketId,
-              )?.ticket ?? null);
-        options.onNotice?.({
-          kind: 'waiting',
-          position: ahead.length + 1,
-          ahead: aheadTicket,
-          waitedMs: now - startedAt,
-        });
-      }
-      const blockerId =
-        'path' in blocker ? blocker.ticket?.ticketId : blocker.ticketId;
-      const isUnreadable = isNil(blockerId) || blockerId === '';
-      await watch(
-        isUnreadable ? null : endpointFor(registryRoot, blockerId),
-        isUnreadable
-          ? Math.min(UNREADABLE_RETRY_MS, pollMs)
-          : Math.min(pollMs, noticeMs),
-        options.signal,
-      );
+      // 先に並んでいない実行（番号の再利用で追い越された・キュー外）が実行中。
+      const active = await parseFile(activePath, activeSchema);
+      notify({
+        kind: 'waiting',
+        position: 1,
+        ahead:
+          entries.find(({ ticket }) => ticket?.ticketId === active?.ticketId)
+            ?.ticket ?? null,
+        waitedMs: performance.now() - startedAt,
+      });
+      await watch(activeEndpoint, Math.min(pollMs, noticeMs), options.signal);
     }
   } catch (error) {
     releaseSync();
@@ -557,6 +600,8 @@ const stageText = () =>
 /**
  * process内で1回だけ並ぶ。2回目以降は最初の結果を待つだけで、順番は process の終了まで持つ。
  * 段や検証の終わりで手放さないため、1回の実行の段の合間に別の実行が割り込まない。
+ * 待つのを止めるのは最初の呼び出しの signal。同じ待ちを共有する2つ目の呼び出しも、
+ * 最初の呼び出しが中断されれば一緒に失敗する（どちらも同じ実行の中断のため）。
  */
 const ensureGateQueue = async (input: {
   worktreeRoot: string;
