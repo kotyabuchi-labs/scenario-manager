@@ -235,7 +235,10 @@
 
 ### Step 5-1. 照合を fixture の種類で分け、通知の決まりを足す
 
-- [ ] 完了
+- [x] 完了
+  - 実装: 決まりの表は `notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES`（今は空）。照合の本体は `scripts/e2e/evidence/notificationJournal.ts` の `checkNotificationJournal` で、case の定義を引数に受け取るので、表が空のうちから単体テストで決まりごとの反例を確かめた（決まりを1つずつ外すとテストが落ちることも確かめた）。`vitest.ts` は fixture の種類で分け、日程と参加申請の照合（`checkSessionFixture`）は中身を変えず、操作した actor の照合（`checkBindings`）を共通にした
+  - 公式コメントは、Action がサーバーで作ったコメントと journal の上で見分けられないので、運営のコメントが1件以上あることを求める
+  - 運営の role が MODERATOR であることは journal に載らないので、照合では確かめない。actor を作るとき（`createNotificationActors`）に、返った role を確かめて違えば止める
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/evidence/vitest.ts`、`scripts/e2e/integrationExpectations.ts`（`:93-99` が fixture を2種類に決め打ちしている）、`scripts/e2e/integrationSchema.ts`（`:129`）、`scripts/e2e/notificationIntegrationPolicy.ts`（新規）、それぞれのテスト
@@ -257,7 +260,7 @@
 
 ### Step 5-2. 台帳の fixture を登録する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/ledger/fixtures.json`、`.skillshare/skills/gen-test/SKILL.md`（統合で使える fixture に `notification` と呼び出し口を足し、`pnpm skills:sync`）

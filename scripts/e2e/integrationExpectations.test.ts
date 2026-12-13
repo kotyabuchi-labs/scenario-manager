@@ -164,6 +164,18 @@ describe('integration必要集合', () => {
     expect(() => createIntegrationExpectations(ledger, collection)).toThrow();
   });
 
+  it('通知の表に無いcaseを通知fixtureとして受け付けない', async () => {
+    const { ledger, collection } = await integrationLedgerFixture();
+    const item = ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === 'schedule-action-allow');
+    if (!item) throw new Error('日程fixture不足');
+    item.fixture = 'notification';
+    expect(() => createIntegrationExpectations(ledger, collection)).toThrow(
+      'caseとfixture',
+    );
+  });
+
   it('caseを残して1つの申請variantと実登録だけを減らしても拒否する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const item = ledger.scenarios

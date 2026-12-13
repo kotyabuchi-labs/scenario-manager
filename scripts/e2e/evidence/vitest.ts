@@ -14,7 +14,9 @@ import {
   integrationExpectationSchema,
   integrationReportSchema,
 } from '../integrationSchema';
+import { notificationCaseDefinition } from '../notificationIntegrationPolicy';
 import { APPLICATION_RESOURCE_KINDS } from './applicationResources';
+import { checkNotificationJournal } from './notificationJournal';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -89,11 +91,40 @@ const checkAttempt = (
   )
     add('CHECKS_INCOMPLETE', id);
   const isApplication = expected.fixture === 'session-application';
+  const isNotification = expected.fixture === 'notification';
+  const notification = notificationCaseDefinition(expected.claim.caseId);
   if (
     Object.hasOwn(APPLICATION_VARIANT_ACTORS, expected.claim.caseId) !==
-    isApplication
+      isApplication ||
+    isNil(notification) === isNotification
   )
     add('FIXTURE_KIND_MISMATCH', id);
+  if (isNotification) {
+    // 表に無い case は上で拒否した。照合する定義が無いので、資源は照合しない。
+    if (!isNil(notification))
+      checkNotificationJournal(
+        {
+          definition: notification,
+          claim: expected.claim,
+          actorBindings: expected.actorBindings,
+          actors: meta.actors,
+          resources: journal.resources,
+        },
+        (code) => add(code, id),
+      );
+  } else checkSessionFixture(meta, expected, journal, add);
+  checkBindings(meta, expected, journal, add);
+};
+
+/** 日程と参加申請のfixtureのactorと資源を照合する。 */
+const checkSessionFixture = (
+  meta: IntegrationAttemptMeta,
+  expected: IntegrationExpectation,
+  journal: Journal,
+  add: Add,
+) => {
+  const id = expected.test.testId;
+  const isApplication = expected.fixture === 'session-application';
   const rosterKinds = [
     'anonymous',
     'creator-only',
@@ -181,6 +212,26 @@ const checkAttempt = (
     )
       add('FIXTURE_RESOURCES_MISMATCH', id);
   }
+  const count = (kind: string) =>
+    journal.resources.filter(({ resource }) => resource.kind === kind).length;
+  if (
+    count('auth-user') !== 4 ||
+    count('users') !== 4 ||
+    count('game_sessions') !== 1 ||
+    count('scenarios') !== 1 ||
+    count('session_participants') !== participantKinds?.length
+  )
+    add('FIXTURE_RESOURCES_MISMATCH', id);
+};
+
+/** 操作したactorを、期待値とjournalの利用者に照合する。fixtureの種類によらない。 */
+const checkBindings = (
+  meta: IntegrationAttemptMeta,
+  expected: IntegrationExpectation,
+  journal: Journal,
+  add: Add,
+) => {
+  const id = expected.test.testId;
   const roles = new Set(meta.actorBindings.map(({ role }) => role));
   if (
     roles.size !== meta.actorBindings.length ||
@@ -237,16 +288,6 @@ const checkAttempt = (
       )
         add('ACTOR_IDENTITY_COLLISION', id);
     }
-  const count = (kind: string) =>
-    journal.resources.filter(({ resource }) => resource.kind === kind).length;
-  if (
-    count('auth-user') !== 4 ||
-    count('users') !== 4 ||
-    count('game_sessions') !== 1 ||
-    count('scenarios') !== 1 ||
-    count('session_participants') !== participantKinds?.length
-  )
-    add('FIXTURE_RESOURCES_MISMATCH', id);
 };
 
 /** Vitest標準の結果と、assertion後の自己申告fixture/checkmetaを独立に照合する。test本文の正しさ自体は証明しない。 */

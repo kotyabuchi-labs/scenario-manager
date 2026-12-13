@@ -63,6 +63,30 @@ describe('参加申請・取消のintegration証拠', () => {
     expect(validateIntegrationEvidence(input).issues).toEqual([]);
   });
 
+  it('表に無いcaseを通知fixtureの証拠として通さない', () => {
+    for (const caseId of [
+      'schedule-action-allow',
+      'session-application-apply',
+    ]) {
+      const input = integrationResultFixture({ includeApplication: true });
+      const expected = input.expected.find(
+        ({ claim }) => claim.caseId === caseId,
+      );
+      if (isNil(expected)) throw new Error('証拠fixtureが不足しています');
+      expected.fixture = 'notification';
+      expect(codes(input)).toContain('FIXTURE_KIND_MISMATCH');
+    }
+  });
+
+  it('Objectの既定の名前のcaseも、例外で止まらず通知fixtureとして拒否する', () => {
+    const input = integrationResultFixture({ includeApplication: true });
+    const expected = input.expected[0];
+    if (isNil(expected)) throw new Error('証拠fixtureが不足しています');
+    expected.fixture = 'notification';
+    expected.claim.caseId = 'constructor';
+    expect(codes(input)).toContain('FIXTURE_KIND_MISMATCH');
+  });
+
   it('日程fixtureやkeeperのrosterを申請の証拠として借用しない', () => {
     for (const fault of ['fixture', 'roster']) {
       const input = integrationResultFixture({ includeApplication: true });

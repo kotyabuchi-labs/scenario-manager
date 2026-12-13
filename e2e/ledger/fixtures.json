@@ -28,6 +28,18 @@
     ]
   },
   {
+    "id": "notification",
+    "actors": [
+      "anonymous",
+      "creator-only",
+      "keeper-only",
+      "applicant",
+      "confirmed-player",
+      "outsider",
+      "moderator"
+    ]
+  },
+  {
     "id": "scenario-stories",
     "actors": []
   },
