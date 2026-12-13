@@ -30,6 +30,7 @@ const RECEIPT = 'test-results/quality/legacy-run.json';
 export const LEGACY_FAILURE_LOG = 'test-results/quality/legacy-failure.log';
 const DISCOVERY = 'test-results/quality/legacy-run-discovery.json';
 const LOCAL_VARIABLES = [
+  'SCENARIO_E2E_BUILD_ID',
   'SCENARIO_E2E_RUN_ID',
   'SCENARIO_E2E_CREDENTIALS',
   'SCENARIO_E2E_LEGACY_CONTEXT',

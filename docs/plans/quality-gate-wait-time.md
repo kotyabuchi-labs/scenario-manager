@@ -108,6 +108,7 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 
 - 2 回の `supabase start`（`test:integration:local` を 2 回など）で、`NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` の SHA-256 を比べる。値そのものはログに出さない。
 - 同じなら、検証の中で 1 回のビルドを使い回せる。違うなら、この SHA-256 をビルドの鍵に含め、鍵が変わったときだけビルドし直す（Batch 3 の形はそのまま）。結果をこの計画書に追記する。
+- **結果（2026-12-13、PC）**: `test:integration:local` の 2 回（run `6fdee8599492` と `fb85d01a673b`、別々の `supabase start`）で、専用環境の秘密設定（`connection.private.json`）の `apiUrl` と `anonKey` の SHA-256 は、どちらも 2 回で一致した（`apiUrl` は `a1ceceae…`、`anonKey` は `bf1725a8…`）。値そのものはログにも記録にも出していない。検証の中で 1 回のビルドを使い回せる。ただし Batch 2 の所有者は、鍵（この 2 つの SHA-256）が同じことを毎回確かめる（違えば失敗にする）。
 
 ### Step 1-2. ビルド ID で置き場所とヘッダーを決める
 

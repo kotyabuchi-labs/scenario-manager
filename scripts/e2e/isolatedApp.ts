@@ -6,7 +6,7 @@ import { runLocalCommand } from './environmentCommands';
 import { assertFixtureConnection } from './environmentCredentials';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
@@ -71,6 +71,7 @@ type AppContext = {
 /** build/server/testへはOS起動条件と明示したlocal公開設定だけを渡す。 */
 export const isolatedAppEnvironment = (
   connection: FixtureConnection,
+  buildId: string,
   source: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv => {
   assertFixtureConnection(connection);
@@ -83,6 +84,7 @@ export const isolatedAppEnvironment = (
     NO_COLOR: '1',
     NEXT_TELEMETRY_DISABLED: '1',
     SCENARIO_E2E_BUILD: '1',
+    SCENARIO_E2E_BUILD_ID: buildId,
     SCENARIO_E2E_RUN_ID: connection.manifest.runId,
     // Next 16.5.1のloadEnvConfig/processEnv境界。版固定と実@next/env回帰で保証する。
     __NEXT_PROCESSED_ENV: 'true',
@@ -175,7 +177,7 @@ const wait = (signal: AbortSignal) =>
     signal.addEventListener('abort', abort, { once: true });
     if (signal.aborted) abort();
   });
-const ready = async (runId: string, signal: AbortSignal) => {
+const ready = async (buildId: string, signal: AbortSignal) => {
   const deadline = AbortSignal.timeout(READINESS_TIMEOUT_MS);
   const combined = AbortSignal.any([signal, deadline]);
   while (!combined.aborted) {
@@ -188,7 +190,8 @@ const ready = async (runId: string, signal: AbortSignal) => {
         ]),
       });
       const isReady =
-        response.ok && response.headers.get('x-scenario-e2e-run-id') === runId;
+        response.ok &&
+        response.headers.get('x-scenario-e2e-build-id') === buildId;
       await response.body?.cancel();
       if (isReady) return;
     } catch {
@@ -207,6 +210,7 @@ export const withIsolatedApp = async (
   onProgress?: (value: AppProgress) => void | Promise<void>,
 ): Promise<void> => {
   const { manifest } = connection;
+  const buildId = randomBytes(6).toString('hex');
   const notify = (phase: AppProgress['phase']) => {
     try {
       // 表示用callbackの同期・非同期失敗で処理や所有processの終了確認を中断しない。
@@ -240,7 +244,7 @@ export const withIsolatedApp = async (
       writeArtifact(
         manifest.worktreeRoot,
         statusFile,
-        `${JSON.stringify({ schemaVersion: 1, runId: manifest.runId, phase, status, failures, nextEnvChanged }, null, 2)}\n`,
+        `${JSON.stringify({ schemaVersion: 1, runId: manifest.runId, buildId, phase, status, failures, nextEnvChanged }, null, 2)}\n`,
       );
   };
   try {
@@ -268,18 +272,30 @@ export const withIsolatedApp = async (
     const distRoot = join(manifest.worktreeRoot, '.next-e2e');
     await mkdir(distRoot, { recursive: true });
     await plainDirectory(distRoot);
-    await mkdir(join(distRoot, `run-${manifest.runId}`));
+    const buildName = `build-${buildId}`;
+    await mkdir(join(distRoot, buildName));
     statusFile = relative(
       manifest.worktreeRoot,
       join(appDirectory, 'status.json'),
     );
-    // Turbopackでも解決できるよう、run内configからの相対pathで統一する。
-    const configRoot = relative(appDirectory, manifest.worktreeRoot).replaceAll(
-      '\\',
-      '/',
+    const buildsRoot = join(
+      manifest.worktreeRoot,
+      'test-results',
+      'environments',
+      'builds',
     );
+    await mkdir(buildsRoot, { recursive: true });
+    await plainDirectory(buildsRoot);
+    const buildConfigDirectory = join(buildsRoot, buildId);
+    await mkdir(buildConfigDirectory, { mode: 0o700 });
+    await plainDirectory(buildConfigDirectory);
+    // WindowsのTurbopackでも解決できるよう、ビルド用tsconfigからの相対パスで統一する。
+    const configRoot = relative(
+      buildConfigDirectory,
+      manifest.worktreeRoot,
+    ).replaceAll('\\', '/');
     await writeFile(
-      join(appDirectory, 'tsconfig.json'),
+      join(buildConfigDirectory, 'tsconfig.json'),
       JSON.stringify(
         {
           extends: `${configRoot}/tsconfig.json`,
@@ -288,7 +304,7 @@ export const withIsolatedApp = async (
             'src/**/*.ts',
             'src/**/*.tsx',
             'next.config.ts',
-            `.next-e2e/run-${manifest.runId}/types/**/*.ts`,
+            `.next-e2e/${buildName}/types/**/*.ts`,
           ].map((file) => `${configRoot}/${file}`),
           exclude: [
             'node_modules',
@@ -305,7 +321,7 @@ export const withIsolatedApp = async (
     );
     nextEnvBefore = readArtifact(manifest.worktreeRoot, 'next-env.d.ts');
     hasCapturedInputs = true;
-    const env = isolatedAppEnvironment(connection);
+    const env = isolatedAppEnvironment(connection, buildId);
     phase = 'build';
     save('running');
     notify('build');
@@ -342,7 +358,7 @@ export const withIsolatedApp = async (
         controller.abort();
       }
     });
-    await ready(manifest.runId, controller.signal);
+    await ready(buildId, controller.signal);
     controller.signal.throwIfAborted();
     phase = 'operation';
     save('running');

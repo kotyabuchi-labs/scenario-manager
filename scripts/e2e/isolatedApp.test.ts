@@ -2,11 +2,17 @@ import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture } from './fixtures/isolatedApp';
+import { appFixture, readBuildId } from './fixtures/isolatedApp';
 import { withIsolatedApp } from './isolatedApp';
 
 import { EventEmitter } from 'node:events';
-import { readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -38,7 +44,9 @@ const setup = () => {
       async () =>
         new Response('ready', {
           headers: {
-            'x-scenario-e2e-run-id': fixture.connection.manifest.runId,
+            'x-scenario-e2e-build-id': readBuildId(
+              vi.mocked(runLocalCommand).mock.calls,
+            ),
           },
         }),
     ),
@@ -99,12 +107,20 @@ describe('所有Next production process', () => {
     expect(operation).toHaveBeenCalledTimes(1);
     expect(server.didClose).toBe(true);
     expect(network.closes).toBe(2);
-    expect(vi.mocked(runLocalCommand).mock.calls).toEqual([
+    const calls = vi.mocked(runLocalCommand).mock.calls;
+    const buildId = readBuildId(calls);
+    expect(buildId).toMatch(/^[a-f0-9]{12}$/);
+    const env = expect.objectContaining({
+      SCENARIO_E2E_BUILD_ID: buildId,
+      SCENARIO_E2E_RUN_ID: fixture.connection.manifest.runId,
+    });
+    expect(calls).toEqual([
       [
         'node',
         [fixture.nextCLI, 'build'],
         expect.objectContaining({
           cwd: fixture.root,
+          env,
           log: join(fixture.workdir, 'app', 'build.private.log'),
         }),
       ],
@@ -119,22 +135,23 @@ describe('所有Next production process', () => {
           '23100',
         ],
         expect.objectContaining({
+          env,
           shouldAllowAbort: true,
           log: join(fixture.workdir, 'app', 'server.private.log'),
         }),
       ],
     ]);
-    expect(vi.mocked(runLocalCommand).mock.calls[0]?.[2]).not.toHaveProperty(
-      'shouldAllowAbort',
-    );
+    expect(calls[0]?.[2]).not.toHaveProperty('shouldAllowAbort');
     expect(fixture.readStatus()).toMatchObject({
+      runId: fixture.connection.manifest.runId,
+      buildId,
       status: 'passed',
       phase: 'finished',
       failures: [],
     });
   });
 
-  it('run専用tsconfigは相対pathで作成し、元configの保持とnext-env生成変更を記録する', async () => {
+  it('ビルドID別に出力先と相対パスのtsconfigを用意し、元configを保つ', async () => {
     const fixture = setup();
     const original = '{"compilerOptions":{"strict":true}}';
     writeFileSync(join(fixture.root, 'tsconfig.json'), original);
@@ -142,9 +159,11 @@ describe('所有Next production process', () => {
     mockCommands();
     const command = vi.mocked(runLocalCommand).getMockImplementation();
     if (isNil(command)) throw new Error('command mockがありません。');
-    vi.mocked(runLocalCommand).mockImplementation(async (...args) => {
-      if (args[1][1] === 'build')
-        writeFileSync(join(fixture.root, 'next-env.d.ts'), '// generated');
+    vi.mocked(runLocalCommand).mockImplementationOnce(async (...args) => {
+      const buildId = readBuildId([args]);
+      const distDir = join(fixture.root, '.next-e2e', `build-${buildId}`);
+      expect(statSync(distDir).isDirectory()).toBe(true);
+      writeFileSync(join(fixture.root, 'next-env.d.ts'), '// generated');
       return command(...args);
     });
     await withIsolatedApp(
@@ -152,9 +171,16 @@ describe('所有Next production process', () => {
       new AbortController().signal,
       async () => {},
     );
-    const config: unknown = JSON.parse(
-      readFileSync(join(fixture.workdir, 'app', 'tsconfig.json'), 'utf8'),
+    const buildId = readBuildId(vi.mocked(runLocalCommand).mock.calls);
+    const configPath = join(
+      fixture.root,
+      'test-results',
+      'environments',
+      'builds',
+      buildId,
+      'tsconfig.json',
     );
+    const config: unknown = JSON.parse(readFileSync(configPath, 'utf8'));
     const root = '../../../..';
     expect(config).toMatchObject({
       extends: `${root}/tsconfig.json`,
@@ -163,7 +189,7 @@ describe('所有Next production process', () => {
         `${root}/src/**/*.ts`,
         `${root}/src/**/*.tsx`,
         `${root}/next.config.ts`,
-        `${root}/.next-e2e/run-${fixture.connection.manifest.runId}/types/**/*.ts`,
+        `${root}/.next-e2e/build-${buildId}/types/**/*.ts`,
       ],
       exclude: [
         `${root}/node_modules`,
@@ -325,7 +351,7 @@ describe('所有Next production process', () => {
     expect(operation).not.toHaveBeenCalled();
   });
 
-  it('同runの古いbuild出力を再利用しない', async () => {
+  it('同じrunのapp保存先が存在する場合は再起動しない', async () => {
     const fixture = setup();
     mockCommands();
     await withIsolatedApp(

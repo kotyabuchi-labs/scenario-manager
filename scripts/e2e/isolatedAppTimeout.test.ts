@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture } from './fixtures/isolatedApp';
+import { appFixture, readBuildId } from './fixtures/isolatedApp';
 import { withIsolatedApp } from './isolatedApp';
 
 import { EventEmitter } from 'node:events';
@@ -88,7 +88,10 @@ describe('期限と協調中断', () => {
     expect(runLocalCommand).toHaveBeenCalledTimes(1);
   });
 
-  it('別run応答をreadinessに採用せず90秒後に所有serverを停止する', async () => {
+  it.each([
+    '別のビルドID',
+    'run IDのみ',
+  ])('%sの応答ではreadinessが90秒で失敗する', async (kind) => {
     const fixture = setup();
     const started = gate();
     let hasClosed = false;
@@ -110,10 +113,20 @@ describe('期限と協調中断', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
+        const headers = new Headers();
+        if (kind === '別のビルドID') {
+          const buildId = readBuildId(vi.mocked(runLocalCommand).mock.calls);
+          const foreignId =
+            buildId === '012345abcdef' ? 'fedcba654321' : '012345abcdef';
+          headers.set('x-scenario-e2e-build-id', foreignId);
+        } else {
+          headers.set(
+            'x-scenario-e2e-run-id',
+            fixture.connection.manifest.runId,
+          );
+        }
         started.announce();
-        return new Response('foreign app', {
-          headers: { 'x-scenario-e2e-run-id': 'another-run' },
-        });
+        return new Response('foreign app', { headers });
       }),
     );
     const operation = vi.fn();
@@ -125,7 +138,9 @@ describe('期限と協調中断', () => {
       ),
     ).rejects.toThrow('readiness');
     await started.promise;
-    await vi.advanceTimersByTimeAsync(90_000);
+    await vi.advanceTimersByTimeAsync(89_999);
+    expect(hasClosed).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
     await assertion;
     expect(hasClosed).toBe(true);
     expect(operation).not.toHaveBeenCalled();
@@ -161,7 +176,9 @@ describe('期限と協調中断', () => {
         async () =>
           new Response('ready', {
             headers: {
-              'x-scenario-e2e-run-id': fixture.connection.manifest.runId,
+              'x-scenario-e2e-build-id': readBuildId(
+                vi.mocked(runLocalCommand).mock.calls,
+              ),
             },
           }),
       ),

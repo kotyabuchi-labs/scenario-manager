@@ -227,6 +227,7 @@ beforeEach(() => {
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   vi.spyOn(process, 'once');
   for (const key of [
+    'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
     'SCENARIO_E2E_LEGACY_CONTEXT',
@@ -565,6 +566,7 @@ describe('legacy実行の集約と中断', () => {
   });
 
   it.each([
+    'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
     'SCENARIO_E2E_LEGACY_CONTEXT',

@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture } from './fixtures/isolatedApp';
+import { appFixture, readBuildId } from './fixtures/isolatedApp';
 import { withIsolatedApp } from './isolatedApp';
 
 import { EventEmitter } from 'node:events';
@@ -58,7 +58,9 @@ const setup = () => {
       async () =>
         new Response('ready', {
           headers: {
-            'x-scenario-e2e-run-id': fixture.connection.manifest.runId,
+            'x-scenario-e2e-build-id': readBuildId(
+              vi.mocked(runLocalCommand).mock.calls,
+            ),
           },
         }),
     ),
