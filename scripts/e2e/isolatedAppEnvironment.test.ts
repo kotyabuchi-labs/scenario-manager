@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureContext } from './fixtures/fixtureApi';
-import { isolatedAppEnvironment } from './isolatedApp';
+import { isolatedAppEnvironment } from './verificationAppBuild';
 
 import { execFileSync } from 'node:child_process';
 import {

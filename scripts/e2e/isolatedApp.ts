@@ -5,37 +5,26 @@ import { ISOLATED_APP_PORT } from '../../e2e/isolatedRuntime';
 import { runLocalCommand } from './environmentCommands';
 import { assertFixtureConnection } from './environmentCredentials';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
+import {
+  assertPlainAppDirectory,
+  isolatedAppEnvironment,
+} from './verificationAppBuild';
 
-import { createHash, randomBytes } from 'node:crypto';
-import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { lstat, mkdir, readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { basename, dirname, join, relative } from 'node:path';
 
 import type { FixtureConnection } from './environmentCredentials';
+import type { VerificationAppBuild } from './verificationAppBuild';
 
 /** probeとNext runnerが共同で予約する専用アプリport。 */
 export const APP_PORT = ISOLATED_APP_PORT;
 const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
-const NEXT_VERSION = '16.5.1';
-const BUILD_TIMEOUT_MS = 20 * 60_000;
 const READINESS_TIMEOUT_MS = 90_000;
 const OPERATION_TIMEOUT_MS = 20 * 60_000;
 const REQUEST_TIMEOUT_MS = 2_000;
 const POLL_INTERVAL_MS = 250;
-const OS_KEYS = new Set([
-  'PATH',
-  'PATHEXT',
-  'SYSTEMROOT',
-  'WINDIR',
-  'COMSPEC',
-  'TEMP',
-  'TMP',
-  'USERPROFILE',
-  'APPDATA',
-  'LOCALAPPDATA',
-  'HOME',
-]);
 const lockFileSchema = z.object({
   path: z.string(),
   dev: z.string(),
@@ -66,31 +55,6 @@ type AppContext = {
   baseURL: string;
   env: NodeJS.ProcessEnv;
   signal: AbortSignal;
-};
-
-/** build/server/testへはOS起動条件と明示したlocal公開設定だけを渡す。 */
-export const isolatedAppEnvironment = (
-  connection: FixtureConnection,
-  buildId: string,
-  source: NodeJS.ProcessEnv = process.env,
-): NodeJS.ProcessEnv => {
-  assertFixtureConnection(connection);
-  const env = { ...source };
-  for (const key of Object.keys(env))
-    if (!OS_KEYS.has(key.toUpperCase())) Reflect.deleteProperty(env, key);
-  return Object.assign(env, {
-    NODE_ENV: 'production',
-    CI: '1',
-    NO_COLOR: '1',
-    NEXT_TELEMETRY_DISABLED: '1',
-    SCENARIO_E2E_BUILD: '1',
-    SCENARIO_E2E_BUILD_ID: buildId,
-    SCENARIO_E2E_RUN_ID: connection.manifest.runId,
-    // Next 16.5.1のloadEnvConfig/processEnv境界。版固定と実@next/env回帰で保証する。
-    __NEXT_PROCESSED_ENV: 'true',
-    NEXT_PUBLIC_SUPABASE_URL: connection.manifest.apiUrl,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: connection.anonKey,
-  });
 };
 
 const assertReservations = async (connection: FixtureConnection) => {
@@ -155,15 +119,6 @@ const assertFreePort = async () => {
     );
   });
 };
-const plainDirectory = async (path: string) => {
-  const stat = await lstat(path);
-  if (
-    !stat.isDirectory() ||
-    stat.isSymbolicLink() ||
-    (await realpath(path)) !== path
-  )
-    throw new Error('appの保存先は物理directoryに限定してください。');
-};
 const wait = (signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const abort = () => {
@@ -202,15 +157,16 @@ const ready = async (buildId: string, signal: AbortSignal) => {
   throw new Error('appのreadiness期限を超過または中断しました。');
 };
 
-/** 予約済み所有環境で本番build/startを行い、operationとserverの終了確認後だけ返す。 */
+/** 予約済みの環境で所有者のビルドを起動し、処理とサーバーが終了してから返す。 */
 export const withIsolatedApp = async (
   connection: FixtureConnection,
+  appBuild: VerificationAppBuild,
   signal: AbortSignal,
   operation: (context: AppContext) => Promise<void>,
   onProgress?: (value: AppProgress) => void | Promise<void>,
 ): Promise<void> => {
   const { manifest } = connection;
-  const buildId = randomBytes(6).toString('hex');
+  const { buildId } = appBuild;
   const notify = (phase: AppProgress['phase']) => {
     try {
       // 表示用callbackの同期・非同期失敗で処理や所有processの終了確認を中断しない。
@@ -223,8 +179,6 @@ export const withIsolatedApp = async (
   };
   let phase = 'preflight';
   let statusFile: string | undefined;
-  let nextEnvBefore: string | undefined;
-  let hasCapturedInputs = false;
   let nextEnvChanged: boolean | null = null;
   const failures: string[] = [];
   const causes: unknown[] = [];
@@ -244,95 +198,35 @@ export const withIsolatedApp = async (
       writeArtifact(
         manifest.worktreeRoot,
         statusFile,
-        `${JSON.stringify({ schemaVersion: 1, runId: manifest.runId, buildId, phase, status, failures, nextEnvChanged }, null, 2)}\n`,
+        `${JSON.stringify({ schemaVersion: 1, runId: manifest.runId, buildId, phase, status, failures, nextEnvChanged: status === 'running' ? null : nextEnvChanged }, null, 2)}\n`,
       );
   };
   try {
     if (signal.aborted) abort();
     controller.signal.throwIfAborted();
     assertFixtureConnection(connection);
-    await plainDirectory(manifest.worktreeRoot);
-    await plainDirectory(manifest.workdir);
+    await assertPlainAppDirectory(manifest.worktreeRoot);
+    await assertPlainAppDirectory(manifest.workdir);
     await assertReservations(connection);
     await assertFreePort();
-    const require = createRequire(join(manifest.worktreeRoot, 'package.json'));
-    const nextPackage = z
-      .object({ version: z.literal(NEXT_VERSION) })
-      .parse(
-        JSON.parse(
-          await readFile(require.resolve('next/package.json'), 'utf8'),
-        ),
-      );
-    if (nextPackage.version !== NEXT_VERSION)
-      throw new Error('Nextの版が不正です。');
-    const nextCLI = require.resolve('next/dist/bin/next');
     const appDirectory = join(manifest.workdir, 'app');
     await mkdir(appDirectory, { mode: 0o700 });
-    await plainDirectory(appDirectory);
-    const distRoot = join(manifest.worktreeRoot, '.next-e2e');
-    await mkdir(distRoot, { recursive: true });
-    await plainDirectory(distRoot);
-    const buildName = `build-${buildId}`;
-    await mkdir(join(distRoot, buildName));
+    await assertPlainAppDirectory(appDirectory);
     statusFile = relative(
       manifest.worktreeRoot,
       join(appDirectory, 'status.json'),
     );
-    const buildsRoot = join(
-      manifest.worktreeRoot,
-      'test-results',
-      'environments',
-      'builds',
-    );
-    await mkdir(buildsRoot, { recursive: true });
-    await plainDirectory(buildsRoot);
-    const buildConfigDirectory = join(buildsRoot, buildId);
-    await mkdir(buildConfigDirectory, { mode: 0o700 });
-    await plainDirectory(buildConfigDirectory);
-    // WindowsのTurbopackでも解決できるよう、ビルド用tsconfigからの相対パスで統一する。
-    const configRoot = relative(
-      buildConfigDirectory,
-      manifest.worktreeRoot,
-    ).replaceAll('\\', '/');
-    await writeFile(
-      join(buildConfigDirectory, 'tsconfig.json'),
-      JSON.stringify(
-        {
-          extends: `${configRoot}/tsconfig.json`,
-          include: [
-            'next-env.d.ts',
-            'src/**/*.ts',
-            'src/**/*.tsx',
-            'next.config.ts',
-            `.next-e2e/${buildName}/types/**/*.ts`,
-          ].map((file) => `${configRoot}/${file}`),
-          exclude: [
-            'node_modules',
-            'test-results',
-            'styled-system/**/*.d.ts',
-            'styled-system/**/*.js',
-            'styled-system/**/*.mjs',
-          ].map((file) => `${configRoot}/${file}`),
-        },
-        null,
-        2,
-      ),
-      { flag: 'wx', mode: 0o600 },
-    );
-    nextEnvBefore = readArtifact(manifest.worktreeRoot, 'next-env.d.ts');
-    hasCapturedInputs = true;
     const env = isolatedAppEnvironment(connection, buildId);
-    phase = 'build';
-    save('running');
-    notify('build');
-    deadline = setTimeout(() => controller.abort(), BUILD_TIMEOUT_MS);
-    await runLocalCommand('node', [nextCLI, 'build'], {
-      cwd: manifest.worktreeRoot,
-      env,
+    const build = await appBuild.build(connection, {
       signal: controller.signal,
       log: join(appDirectory, 'build.private.log'),
+      onBuild: () => {
+        phase = 'build';
+        save('running');
+        notify('build');
+      },
     });
-    clearTimeout(deadline);
+    nextEnvChanged = build.nextEnvChanged;
     controller.signal.throwIfAborted();
     await assertFreePort();
     phase = 'readiness';
@@ -340,7 +234,14 @@ export const withIsolatedApp = async (
     notify('readiness');
     serverResult = runLocalCommand(
       'node',
-      [nextCLI, 'start', '--hostname', '127.0.0.1', '--port', String(APP_PORT)],
+      [
+        build.nextCLI,
+        'start',
+        '--hostname',
+        '127.0.0.1',
+        '--port',
+        String(APP_PORT),
+      ],
       {
         cwd: manifest.worktreeRoot,
         env,
@@ -384,12 +285,9 @@ export const withIsolatedApp = async (
     if (!isNil(serverResult) && !(await serverResult))
       failures.push('server-stop');
     signal.removeEventListener('abort', abort);
+    if (phase === 'build') nextEnvChanged ??= appBuild.nextEnvChanged;
     phase = 'finished';
     try {
-      if (hasCapturedInputs)
-        nextEnvChanged =
-          readArtifact(manifest.worktreeRoot, 'next-env.d.ts') !==
-          nextEnvBefore;
       save(failures.length === 0 ? 'passed' : 'failed');
     } catch {
       failures.push('report');

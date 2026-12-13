@@ -104,6 +104,7 @@ export const setupLegacyProjectRun = async () => {
   const control = {
     seedFailure: false,
     appFailure: false,
+    buildDisposalFailure: false,
     browserFailure: false,
     report: 'valid' as 'valid' | 'missing' | 'malformed' | 'invalid',
     uiFailure: false,
@@ -114,6 +115,7 @@ export const setupLegacyProjectRun = async () => {
   const cleanupStarted = gate();
   const cleanupPending = gate();
   let shouldWaitForCleanup = false;
+  const disposeBuild = vi.fn();
   vi.mocked(createLegacySelection).mockReturnValue({
     project: input.project,
     entries: [],
@@ -151,8 +153,16 @@ export const setupLegacyProjectRun = async () => {
     },
   );
   vi.mocked(withIsolatedApp).mockImplementation(
-    async (_connection, signal, operation, progress) => {
+    async (_connection, appBuild, signal, operation, progress) => {
       events.push('app-open');
+      const dispose = appBuild.dispose;
+      vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+        expect(events.at(-1)).toBe('app-close');
+        disposeBuild();
+        if (control.buildDisposalFailure)
+          throw new Error('private-build-dispose-error');
+        await dispose();
+      });
       try {
         await progress?.({ phase: 'build', runId: connection.manifest.runId });
         if (control.appFailure) throw new Error('private-app-error');
@@ -282,6 +292,7 @@ export const setupLegacyProjectRun = async () => {
     input,
     events,
     control,
+    disposeBuild,
     results,
     credentials,
     cleanupStarted,

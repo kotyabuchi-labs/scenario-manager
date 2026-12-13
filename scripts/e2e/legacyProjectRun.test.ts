@@ -256,6 +256,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(value.root, value.input, signal);
     expect(output.status).toBe('passed');
     expect(output.results).toEqual(value.results);
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(value.events).toEqual([
       'environment-open',
       'credentials',
@@ -430,6 +431,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(output.failurePhases).toContain('build');
     expect(value.events.slice(-5)).toEqual([
       'app-close',
@@ -439,6 +441,33 @@ describe('legacy projectの障害伝播と後始末', () => {
       'environment-close',
     ]);
     expect(runLocalCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    false,
+    true,
+  ])('ビルド成果物を削除できないとprojectを失敗にする（app失敗: %s）', async (appFailed) => {
+    const value = await setup();
+    value.control.appFailure = appFailed;
+    value.control.buildDisposalFailure = true;
+    const output = await runLegacyProject(
+      value.root,
+      value.input,
+      new AbortController().signal,
+    );
+    expect(output).toMatchObject({
+      status: 'failed',
+      failurePhases: appFailed ? ['build', 'build-dispose'] : ['build-dispose'],
+      cleanup: { status: 'complete' },
+      environment: { passed: false, cleanup: null },
+    });
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
+    expect(value.events.at(-1)).toBe('environment-close');
+    expect(existsSync(value.credentials)).toBe(false);
+    const log = readFileSync(join(value.workdir, 'legacy-failure.log'), 'utf8');
+    expect(log).toContain('private-build-dispose-error');
+    expect(log.includes('private-app-error')).toBe(appFailed);
+    expect(JSON.stringify(output)).not.toContain('private-build-dispose-error');
   });
 
   it.each([

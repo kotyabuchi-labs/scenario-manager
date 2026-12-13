@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { withIsolatedApp } from '../isolatedApp';
+import { createVerificationAppBuild } from '../verificationAppBuild';
 import { fixtureContext } from './fixtureApi';
 
 import { createHash } from 'node:crypto';
@@ -15,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import type { runLocalCommand } from '../environmentCommands';
+import type { AppContext, AppProgress } from '../isolatedApp';
 
 /** モックの起動応答に、ビルドコマンドが受け取ったIDを使う。 */
 export const readBuildId = (
@@ -94,4 +97,28 @@ export const appFixture = () => {
     nextPackage,
     readStatus,
   };
+};
+
+/** 専用アプリを実行し、サーバーの終了を待ってから所有ビルドを破棄する。 */
+export const ownedAppFixture = () => {
+  const fixture = appFixture();
+  const appBuild = createVerificationAppBuild(fixture.root);
+  const runApp = async (
+    signal: AbortSignal,
+    operation: (context: AppContext) => Promise<void>,
+    onProgress?: (value: AppProgress) => void | Promise<void>,
+  ) => {
+    try {
+      await withIsolatedApp(
+        fixture.connection,
+        appBuild,
+        signal,
+        operation,
+        onProgress,
+      );
+    } finally {
+      await appBuild.dispose();
+    }
+  };
+  return { ...fixture, appBuild, runApp };
 };

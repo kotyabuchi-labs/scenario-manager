@@ -83,7 +83,9 @@ const setup = () => {
     });
   const state = {
     hasAppClosed: false,
+    hasDisposedBuild: false,
     hasEnvironmentClosed: false,
+    shouldFailBuildDisposal: false,
     shouldFailBrowser: false,
     shouldWriteReport: true,
     shouldFailCredentials: false,
@@ -147,8 +149,17 @@ const setup = () => {
     return '';
   });
   vi.mocked(withIsolatedApp).mockImplementation(
-    async (_connection, signal, operation, progress) => {
+    async (_connection, appBuild, signal, operation, progress) => {
       expect(receipt()).toMatchObject({ status: 'running', phase: 'app' });
+      const dispose = appBuild.dispose;
+      vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+        expect(state.hasAppClosed).toBe(true);
+        expect(existsSync(file)).toBe(true);
+        state.hasDisposedBuild = true;
+        if (state.shouldFailBuildDisposal)
+          throw new Error('private-build-dispose-error');
+        await dispose();
+      });
       try {
         for (const phase of ['build', 'readiness'] as const) {
           await progress?.({ phase, runId: manifest.runId });
@@ -272,6 +283,7 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
       true,
     );
     expect(existsSync(value.file)).toBe(false);
+    expect(value.state.hasDisposedBuild).toBe(true);
     const runner = vi
       .mocked(runLocalCommand)
       .mock.calls.find(([tool]) => tool === 'node');
@@ -390,6 +402,34 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
     expect(value.state.hasEnvironmentClosed).toBe(true);
     expect(JSON.stringify(value.receipt())).not.toContain(
       'private-credentials-error',
+    );
+  });
+
+  it.each([
+    false,
+    true,
+  ])('ビルド成果物を削除できないと検証を失敗にする（browser失敗: %s）', async (browserFailed) => {
+    const value = setup();
+    value.releaseAll();
+    value.state.shouldFailBuildDisposal = true;
+    value.state.shouldFailBrowser = browserFailed;
+    expect(await runFixtureCheck(value.root)).toMatchObject({
+      status: 'failed',
+      // 先に失敗した段があれば、その名前を後始末の失敗で上書きしない。
+      phase: browserFailed ? 'evidence' : 'build-dispose',
+      environment: { passed: false, cleanup: null },
+    });
+    expect(value.state.hasDisposedBuild).toBe(true);
+    expect(value.state.hasEnvironmentClosed).toBe(true);
+    expect(existsSync(value.file)).toBe(false);
+    const log = readFileSync(
+      join(value.workdir, 'isolated-failure.private.log'),
+      'utf8',
+    );
+    expect(log).toContain('private-build-dispose-error');
+    expect(log.includes('browser runnerが失敗しました')).toBe(browserFailed);
+    expect(JSON.stringify(value.receipt())).not.toContain(
+      'private-build-dispose-error',
     );
   });
 });

@@ -2,11 +2,13 @@ import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture, readBuildId } from './fixtures/isolatedApp';
+import { ownedAppFixture, readBuildId } from './fixtures/isolatedApp';
 import { withIsolatedApp } from './isolatedApp';
+import { createVerificationAppBuild } from './verificationAppBuild';
 
 import { EventEmitter } from 'node:events';
 import {
+  existsSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -14,7 +16,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const network = vi.hoisted(() => ({ isOccupied: false, closes: 0 }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
@@ -36,7 +38,7 @@ vi.mock('node:net', () => ({
 }));
 const roots: string[] = [];
 const setup = () => {
-  const fixture = appFixture();
+  const fixture = ownedAppFixture();
   roots.push(fixture.root);
   vi.stubGlobal(
     'fetch',
@@ -99,17 +101,25 @@ describe('所有Next production process', () => {
       );
       expect(context.env).not.toHaveProperty('SUPABASE_SERVICE_ROLE_KEY');
     });
-    await withIsolatedApp(
-      fixture.connection,
-      new AbortController().signal,
-      operation,
-    );
+    try {
+      await withIsolatedApp(
+        fixture.connection,
+        fixture.appBuild,
+        new AbortController().signal,
+        operation,
+      );
+      expect(existsSync(fixture.appBuild.distDirectory)).toBe(true);
+      expect(existsSync(fixture.appBuild.tsconfigPath)).toBe(true);
+    } finally {
+      await fixture.appBuild.dispose();
+    }
     expect(operation).toHaveBeenCalledTimes(1);
     expect(server.didClose).toBe(true);
     expect(network.closes).toBe(2);
     const calls = vi.mocked(runLocalCommand).mock.calls;
     const buildId = readBuildId(calls);
     expect(buildId).toMatch(/^[a-f0-9]{12}$/);
+    expect(buildId).toBe(fixture.appBuild.buildId);
     const env = expect.objectContaining({
       SCENARIO_E2E_BUILD_ID: buildId,
       SCENARIO_E2E_RUN_ID: fixture.connection.manifest.runId,
@@ -166,38 +176,37 @@ describe('所有Next production process', () => {
       writeFileSync(join(fixture.root, 'next-env.d.ts'), '// generated');
       return command(...args);
     });
-    await withIsolatedApp(
-      fixture.connection,
-      new AbortController().signal,
-      async () => {},
-    );
-    const buildId = readBuildId(vi.mocked(runLocalCommand).mock.calls);
-    const configPath = join(
-      fixture.root,
-      'test-results',
-      'environments',
-      'builds',
-      buildId,
-      'tsconfig.json',
-    );
-    const config: unknown = JSON.parse(readFileSync(configPath, 'utf8'));
+    const { buildId, tsconfigPath } = fixture.appBuild;
     const root = '../../../..';
-    expect(config).toMatchObject({
-      extends: `${root}/tsconfig.json`,
-      include: [
-        `${root}/next-env.d.ts`,
-        `${root}/src/**/*.ts`,
-        `${root}/src/**/*.tsx`,
-        `${root}/next.config.ts`,
-        `${root}/.next-e2e/build-${buildId}/types/**/*.ts`,
-      ],
-      exclude: [
-        `${root}/node_modules`,
-        `${root}/test-results`,
-        `${root}/styled-system/**/*.d.ts`,
-        `${root}/styled-system/**/*.js`,
-        `${root}/styled-system/**/*.mjs`,
-      ],
+    expect(tsconfigPath).toBe(
+      join(
+        fixture.root,
+        'test-results',
+        'environments',
+        'builds',
+        buildId,
+        'tsconfig.json',
+      ),
+    );
+    await fixture.runApp(new AbortController().signal, async () => {
+      const config: unknown = JSON.parse(readFileSync(tsconfigPath, 'utf8'));
+      expect(config).toMatchObject({
+        extends: `${root}/tsconfig.json`,
+        include: [
+          `${root}/next-env.d.ts`,
+          `${root}/src/**/*.ts`,
+          `${root}/src/**/*.tsx`,
+          `${root}/next.config.ts`,
+          `${root}/.next-e2e/build-${buildId}/types/**/*.ts`,
+        ],
+        exclude: [
+          `${root}/node_modules`,
+          `${root}/test-results`,
+          `${root}/styled-system/**/*.d.ts`,
+          `${root}/styled-system/**/*.js`,
+          `${root}/styled-system/**/*.mjs`,
+        ],
+      });
     });
     expect(readFileSync(join(fixture.root, 'tsconfig.json'), 'utf8')).toBe(
       original,
@@ -225,18 +234,20 @@ describe('所有Next production process', () => {
       },
     );
     let hasReturned = false;
-    const result = withIsolatedApp(
-      fixture.connection,
-      new AbortController().signal,
-      async () => {},
-    ).then(() => {
-      hasReturned = true;
-    });
+    const result = fixture
+      .runApp(new AbortController().signal, async () => {})
+      .then(() => {
+        hasReturned = true;
+      });
     await stopping;
     expect(hasReturned).toBe(false);
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(true);
+    expect(existsSync(fixture.appBuild.tsconfigPath)).toBe(true);
     close();
     await result;
     expect(hasReturned).toBe(true);
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(fixture.appBuild.tsconfigPath))).toBe(false);
   });
 
   it('operation失敗とserver log/停止失敗を両方報告しraw errorを公開しない', async () => {
@@ -253,13 +264,11 @@ describe('所有Next production process', () => {
         );
       },
     );
-    const error = await withIsolatedApp(
-      fixture.connection,
-      new AbortController().signal,
-      async () => {
+    const error = await fixture
+      .runApp(new AbortController().signal, async () => {
         throw new Error('private-operation-secret');
-      },
-    ).catch((value: unknown) => value);
+      })
+      .catch((value: unknown) => value);
     expect(String(error)).toContain('operation, server-stop');
     expect(String(error)).not.toContain('secret');
     expect(fixture.readStatus()).toMatchObject({
@@ -273,41 +282,62 @@ describe('所有Next production process', () => {
     const server = mockCommands();
     let hasOperationClosed = false;
     await expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        async ({ signal }) => {
-          await new Promise<void>((resolve) => {
-            signal.addEventListener(
-              'abort',
-              () => {
-                hasOperationClosed = true;
-                resolve();
-              },
-              { once: true },
-            );
-            server.finishServer();
-          });
-        },
-      ),
+      fixture.runApp(new AbortController().signal, async ({ signal }) => {
+        await new Promise<void>((resolve) => {
+          signal.addEventListener(
+            'abort',
+            () => {
+              hasOperationClosed = true;
+              resolve();
+            },
+            { once: true },
+          );
+          server.finishServer();
+        });
+      }),
     ).rejects.toThrow('server-exit');
     expect(hasOperationClosed).toBe(true);
   });
 
   it('build失敗ではstartせず、秘密を含む子errorを段階に置き換える', async () => {
     const fixture = setup();
-    vi.mocked(runLocalCommand).mockRejectedValueOnce(
-      new Error('private-build-secret'),
-    );
+    vi.mocked(runLocalCommand).mockImplementationOnce(async () => {
+      writeFileSync(join(fixture.root, 'next-env.d.ts'), '// generated');
+      throw new Error('private-build-secret');
+    });
     await expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        async () => {},
-      ),
+      fixture.runApp(new AbortController().signal, async () => {}),
     ).rejects.toThrow('build');
     expect(runLocalCommand).toHaveBeenCalledTimes(1);
+    expect(fixture.readStatus()).toMatchObject({
+      status: 'failed',
+      nextEnvChanged: true,
+    });
     expect(JSON.stringify(fixture.readStatus())).not.toContain('secret');
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(fixture.appBuild.tsconfigPath))).toBe(false);
+  });
+
+  it('next startの失敗後はoperationへ進まず、所有ビルドを破棄する', async () => {
+    const fixture = setup();
+    vi.mocked(runLocalCommand)
+      .mockResolvedValueOnce('')
+      .mockRejectedValueOnce(new Error('private-server-error'));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('starting')),
+    );
+    const operation = vi.fn();
+    await expect(
+      fixture.runApp(new AbortController().signal, operation),
+    ).rejects.toThrow('server-exit');
+    expect(operation).not.toHaveBeenCalled();
+    expect(fixture.readStatus()).toMatchObject({
+      status: 'failed',
+      failures: ['server-exit', 'readiness', 'server-stop'],
+    });
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(fixture.appBuild.tsconfigPath))).toBe(false);
   });
 
   it.each([
@@ -340,11 +370,7 @@ describe('所有Next production process', () => {
     if (fault === 'occupied') network.isOccupied = true;
     const operation = vi.fn();
     await expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        operation,
-      ),
+      fixture.runApp(new AbortController().signal, operation),
     ).rejects.toThrow('preflight');
     expect(runLocalCommand).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
@@ -354,18 +380,16 @@ describe('所有Next production process', () => {
   it('同じrunのapp保存先が存在する場合は再起動しない', async () => {
     const fixture = setup();
     mockCommands();
-    await withIsolatedApp(
-      fixture.connection,
-      new AbortController().signal,
-      async () => {},
-    );
+    await fixture.runApp(new AbortController().signal, async () => {});
     vi.mocked(runLocalCommand).mockClear();
+    const otherBuild = createVerificationAppBuild(fixture.root);
     await expect(
       withIsolatedApp(
         fixture.connection,
+        otherBuild,
         new AbortController().signal,
         async () => {},
-      ),
+      ).finally(() => otherBuild.dispose()),
     ).rejects.toThrow('preflight');
     expect(runLocalCommand).not.toHaveBeenCalled();
   });
@@ -375,7 +399,7 @@ describe('所有Next production process', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      withIsolatedApp(fixture.connection, controller.signal, async () => {}),
+      fixture.runApp(controller.signal, async () => {}),
     ).rejects.toThrow('preflight');
     expect(runLocalCommand).not.toHaveBeenCalled();
   });
@@ -390,11 +414,7 @@ describe('所有Next production process', () => {
     record.ino = '0';
     fixture.saveRuntime();
     await expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        async () => {},
-      ),
+      fixture.runApp(new AbortController().signal, async () => {}),
     ).rejects.toThrow('preflight');
     expect(runLocalCommand).not.toHaveBeenCalled();
   });

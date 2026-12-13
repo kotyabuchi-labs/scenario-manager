@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture, readBuildId } from './fixtures/isolatedApp';
-import { withIsolatedApp } from './isolatedApp';
+import { ownedAppFixture, readBuildId } from './fixtures/isolatedApp';
 
 import { EventEmitter } from 'node:events';
-import { realpathSync, rmSync } from 'node:fs';
+import { existsSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 vi.mock('node:net', () => ({
@@ -23,7 +22,7 @@ vi.mock('node:net', () => ({
 }));
 const roots: string[] = [];
 const setup = () => {
-  const fixture = appFixture();
+  const fixture = ownedAppFixture();
   roots.push(fixture.root);
   return fixture;
 };
@@ -55,9 +54,13 @@ afterEach(() => {
 });
 
 describe('期限と協調中断', () => {
-  it('build期限で所有buildをabortし、その終了後に失敗を返す', async () => {
+  it.each([
+    '期限',
+    '呼び出し元の中断',
+  ])('build中の%sでビルド終了後に出力を破棄する', async (mode) => {
     const fixture = setup();
     const started = gate();
+    const controller = new AbortController();
     let hasClosed = false;
     vi.mocked(runLocalCommand).mockImplementation(
       async (_tool, _args, options) => {
@@ -75,25 +78,26 @@ describe('期限と協調中断', () => {
       },
     );
     const assertion = expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        async () => {},
-      ),
+      fixture.runApp(controller.signal, async () => {}),
     ).rejects.toThrow('build');
     await started.promise;
-    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    if (mode === '期限') await vi.advanceTimersByTimeAsync(20 * 60_000);
+    else controller.abort();
     await assertion;
     expect(hasClosed).toBe(true);
     expect(runLocalCommand).toHaveBeenCalledTimes(1);
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(fixture.appBuild.tsconfigPath))).toBe(false);
   });
 
   it.each([
     '別のビルドID',
     'run IDのみ',
-  ])('%sの応答ではreadinessが90秒で失敗する', async (kind) => {
+    '起動中の中断',
+  ])('%sではreadinessが失敗し、サーバー停止後に出力を破棄する', async (kind) => {
     const fixture = setup();
     const started = gate();
+    const controller = new AbortController();
     let hasClosed = false;
     vi.mocked(runLocalCommand).mockImplementation(
       async (_tool, args, options) => {
@@ -131,19 +135,20 @@ describe('期限と協調中断', () => {
     );
     const operation = vi.fn();
     const assertion = expect(
-      withIsolatedApp(
-        fixture.connection,
-        new AbortController().signal,
-        operation,
-      ),
+      fixture.runApp(controller.signal, operation),
     ).rejects.toThrow('readiness');
     await started.promise;
-    await vi.advanceTimersByTimeAsync(89_999);
-    expect(hasClosed).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
+    if (kind === '起動中の中断') controller.abort();
+    else {
+      await vi.advanceTimersByTimeAsync(89_999);
+      expect(hasClosed).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+    }
     await assertion;
     expect(hasClosed).toBe(true);
     expect(operation).not.toHaveBeenCalled();
+    expect(existsSync(fixture.appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(fixture.appBuild.tsconfigPath))).toBe(false);
   });
 
   it.each([
@@ -184,23 +189,19 @@ describe('期限と協調中断', () => {
       ),
     );
     const assertion = expect(
-      withIsolatedApp(
-        fixture.connection,
-        controller.signal,
-        async ({ signal }) => {
-          started.announce();
-          await new Promise<void>((resolve) =>
-            signal.addEventListener(
-              'abort',
-              () => {
-                hasOperationClosed = true;
-                resolve();
-              },
-              { once: true },
-            ),
-          );
-        },
-      ),
+      fixture.runApp(controller.signal, async ({ signal }) => {
+        started.announce();
+        await new Promise<void>((resolve) =>
+          signal.addEventListener(
+            'abort',
+            () => {
+              hasOperationClosed = true;
+              resolve();
+            },
+            { once: true },
+          ),
+        );
+      }),
     ).rejects.toThrow('operation');
     await started.promise;
     if (mode === 'caller') controller.abort();

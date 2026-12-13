@@ -27,6 +27,7 @@ import { readArtifact } from './ledgerArtifacts';
 import { parseLegacyProjectResults } from './legacyResults';
 import { createLegacySelection } from './legacySelection';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
+import { createVerificationAppBuild } from './verificationAppBuild';
 import {
   type VerificationStageHooks,
   verificationEnvironment,
@@ -162,11 +163,15 @@ export const runLegacyProject = async (
             journal,
             seed.actor,
             async (contextFile, context) => {
+              const appBuild = createVerificationAppBuild(
+                manifest.worktreeRoot,
+              );
               const operationFailures: unknown[] = [];
               let browserFailed = false;
               try {
                 await withIsolatedApp(
                   connection,
+                  appBuild,
                   environmentSignal,
                   async (app) => {
                     const parent = join(root, 'test-results', 'legacy');
@@ -251,6 +256,12 @@ export const runLegacyProject = async (
                   state.failurePhases.push(state.phase);
                 operationFailures.push(error);
               } finally {
+                try {
+                  await appBuild.dispose();
+                } catch (error) {
+                  state.failurePhases.push('build-dispose');
+                  operationFailures.push(error);
+                }
                 progress('ui-cleanup');
                 for (const cleanup of [
                   cleanupLegacySessions,
