@@ -1,0 +1,617 @@
+import { isNil } from 'ramda';
+import { z } from 'zod';
+
+import { plainDirectory } from './environmentLock';
+
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, unlinkSync } from 'node:fs';
+import {
+  open,
+  readdir,
+  readFile,
+  realpath,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
+import { createConnection, createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+
+import type { Server, Socket } from 'node:net';
+
+/** 同じPCのworktree間で、固定portとDockerを使う実行を1件ずつ到着順に進める。 */
+const REGISTRY_NAME = 'scenario-manager-gate-queue-v1';
+const TICKET_PATTERN = /^seq-(\d{10})\.json$/;
+const ACTIVE_FILE = 'active.json';
+/** あるあいだは新しい実行を始めない印。実行中のものは最後まで続ける。 */
+const PAUSE_FILE = 'paused.json';
+/** 一時停止中に再開を確かめる間隔。 */
+const PAUSE_POLL_MS = 2_000;
+const statusName = (ticketId: string) => `status-${ticketId}.json`;
+/** 前の実行の切断を取りこぼしたときに備えて、並びを読み直す間隔。 */
+const DEFAULT_POLL_MS = 30_000;
+/** 待ち状況を表示する間隔。 */
+const DEFAULT_NOTICE_MS = 15_000;
+/** 生死の確認でつなぐときの上限。超えたら生きているとみなす。 */
+const PROBE_TIMEOUT_MS = 5_000;
+/** 中身の読めない札・印が同じまま続いたら、書き込み途中で持ち主が落ちたとみなす時間。 */
+const UNREADABLE_GRACE_MS = 60_000;
+/** 中身の読めない札を見たときに、書き込みの完了を待って読み直す間隔。 */
+const UNREADABLE_RETRY_MS = 1_000;
+/** つなげなかったときに、持ち主がいないと判断できるエラー。 */
+const DEAD_CODES = new Set(['ENOENT', 'ECONNREFUSED']);
+
+const ticketSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  ticketId: z.string().regex(/^[0-9a-f]{16}$/),
+  seq: z.number().int().positive(),
+  pid: z.number().int().positive(),
+  worktreeRoot: z.string().min(1),
+  command: z.string().min(1),
+  arrivedAt: z.string().min(1),
+});
+const activeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  ticketId: z.string().regex(/^[0-9a-f]{16}$/),
+});
+const pauseSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  pausedAt: z.string().min(1),
+});
+const statusSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  stage: z.string(),
+  startedAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+type Ticket = z.infer<typeof ticketSchema>;
+/** 並びの1件。中身を読めない札は生死を確かめられないため、生きているものとして扱う。 */
+type Entry = { path: string; seq: number; contents: string; ticket?: Ticket };
+type Liveness = 'alive' | 'dead' | 'unknown';
+
+type GateQueueNotice =
+  | {
+      kind: 'waiting';
+      position: number;
+      ahead: Ticket | null;
+      waitedMs: number;
+    }
+  | { kind: 'paused'; waitedMs: number }
+  | { kind: 'acquired'; waitedMs: number };
+
+type GateQueueOptions = {
+  registryRoot: string;
+  worktreeRoot: string;
+  command: string;
+  signal?: AbortSignal;
+  pollMs?: number;
+  noticeMs?: number;
+  unreadableGraceMs?: number;
+  onNotice?: (notice: GateQueueNotice) => void;
+};
+
+const hasCode = (error: unknown, code: string) =>
+  error instanceof Error && 'code' in error && error.code === code;
+const errorCode = (error: unknown) =>
+  error instanceof Error && 'code' in error ? String(error.code) : '';
+
+const seqName = (seq: number) => `seq-${String(seq).padStart(10, '0')}.json`;
+
+/** 札の持ち主が待ち受ける場所。Windowsは名前付きpipe、それ以外はregistry内のUnix socket。 */
+const endpointFor = (registryRoot: string, ticketId: string) =>
+  process.platform === 'win32'
+    ? `\\\\.\\pipe\\sm-gate-${createHash('sha256').update(registryRoot).digest('hex').slice(0, 12)}-${ticketId}`
+    : join(registryRoot, `${ticketId}.sock`);
+
+/** 既定の置き場所。同じユーザーのOS tempを共有するworktreeが同じ並びに入る。 */
+const defaultRegistryRoot = async () =>
+  join(await realpath(tmpdir()), REGISTRY_NAME);
+
+const delay = (milliseconds: number, signal?: AbortSignal) =>
+  new Promise<void>((fulfill, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      fulfill();
+    }, milliseconds);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+/** つながれば生きている。ENOENT・ECONNREFUSEDだけを死んだと判断し、それ以外は不明とする。 */
+const probe = (endpoint: string) =>
+  new Promise<Liveness>((fulfill) => {
+    const socket = createConnection(endpoint);
+    const finish = (value: Liveness) => {
+      clearTimeout(timer);
+      socket.destroy();
+      fulfill(value);
+    };
+    const timer = setTimeout(() => finish('unknown'), PROBE_TIMEOUT_MS);
+    socket.once('connect', () => finish('alive'));
+    socket.once('error', (error) =>
+      finish(DEAD_CODES.has(errorCode(error)) ? 'dead' : 'unknown'),
+    );
+  });
+
+/**
+ * 前の持ち主へつないだまま、切れる・時間切れ・中断のどれかまで待つ。
+ * 持ち主のprocessが終わるとOSが接続を閉じるため、終了にすぐ気づける。
+ */
+const watch = (
+  endpoint: string | null,
+  timeoutMs: number,
+  signal?: AbortSignal,
+) =>
+  new Promise<void>((fulfill, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const socket = isNil(endpoint) ? null : createConnection(endpoint);
+    const finish = (error?: unknown) => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      socket?.destroy();
+      if (isNil(error)) fulfill();
+      else reject(error);
+    };
+    const onAbort = () => finish(signal?.reason ?? new Error('中断しました'));
+    const timer = setTimeout(() => finish(), timeoutMs);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    socket?.once('close', () => finish());
+    socket?.once('error', () => finish());
+  });
+
+const readEntries = async (registryRoot: string) => {
+  const entries: Entry[] = [];
+  for (const name of await readdir(registryRoot)) {
+    const match = TICKET_PATTERN.exec(name);
+    if (isNil(match)) continue;
+    const path = join(registryRoot, name);
+    // 消えた札だけを飛ばす。一時的に読めない札は、生きている札として並びに残す。
+    const contents = await readFile(path, 'utf8').catch((error: unknown) =>
+      hasCode(error, 'ENOENT') ? null : '',
+    );
+    if (isNil(contents)) continue;
+    const parsed = (() => {
+      try {
+        return ticketSchema.safeParse(JSON.parse(contents));
+      } catch {
+        return null;
+      }
+    })();
+    entries.push({
+      path,
+      seq: Number(match[1]),
+      contents,
+      ...(parsed?.success && parsed.data.seq === Number(match[1])
+        ? { ticket: parsed.data }
+        : {}),
+    });
+  }
+  return entries.sort((left, right) => left.seq - right.seq);
+};
+
+const parseFile = async <T>(path: string, schema: z.ZodType<T>) => {
+  const text = await readFile(path, 'utf8').catch(() => null);
+  if (isNil(text)) return null;
+  try {
+    const parsed = schema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+};
+
+/** 読んだときと中身が同じときだけ消す。持ち主が差し替えた後のfileは消さない。 */
+const removeIfUnchanged = async (path: string, contents: string) => {
+  const current = await readFile(path, 'utf8').catch(() => null);
+  if (current !== contents) return;
+  await unlink(path).catch((error: unknown) => {
+    if (!hasCode(error, 'ENOENT')) throw error;
+  });
+};
+
+/** 持ち主の待受を始めてから札を作る。札があれば待受も作られていたことになる。 */
+const listen = (endpoint: string) =>
+  new Promise<{ server: Server; sockets: Set<Socket> }>((fulfill, reject) => {
+    const sockets = new Set<Socket>();
+    const server = createServer((socket) => {
+      sockets.add(socket);
+      // 後ろの実行がつないでいても、この process の終了を妨げない。
+      socket.unref();
+      socket.on('error', () => {});
+      socket.once('close', () => sockets.delete(socket));
+    });
+    server.once('error', reject);
+    server.listen(endpoint, () => {
+      server.removeListener('error', reject);
+      server.unref();
+      fulfill({ server, sockets });
+    });
+  });
+
+const createTicket = async (
+  registryRoot: string,
+  base: Omit<Ticket, 'seq'>,
+) => {
+  const existing = await readEntries(registryRoot);
+  let seq = (existing.at(-1)?.seq ?? 0) + 1;
+  for (;;) {
+    const path = join(registryRoot, seqName(seq));
+    const ticket = ticketSchema.parse({ ...base, seq });
+    const contents = `${JSON.stringify(ticket)}\n`;
+    try {
+      const handle = await open(path, 'wx', 0o600);
+      try {
+        await handle.writeFile(contents, 'utf8');
+      } finally {
+        await handle.close();
+      }
+      return { path, contents, ticket };
+    } catch (error) {
+      if (!hasCode(error, 'EEXIST')) throw error;
+      seq += 1;
+    }
+  }
+};
+
+const tryCreateActive = async (path: string, contents: string) => {
+  try {
+    const handle = await open(path, 'wx', 0o600);
+    try {
+      await handle.writeFile(contents, 'utf8');
+    } finally {
+      await handle.close();
+    }
+    return true;
+  } catch (error) {
+    if (hasCode(error, 'EEXIST')) return false;
+    throw error;
+  }
+};
+
+/**
+ * 札を作って先頭になるまで待ち、実行中の印（active.json）を取る。
+ * 返した release か process の終了で札と印を消す。強制終了で残った札は、後ろの実行が
+ * 持ち主の待受につながらないことを確かめてから消す。
+ */
+const enterGateQueue = async (options: GateQueueOptions) => {
+  const registryRoot = await plainDirectory(options.registryRoot, true);
+  const worktreeRoot = await realpath(options.worktreeRoot);
+  const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
+  const noticeMs = options.noticeMs ?? DEFAULT_NOTICE_MS;
+  const ticketId = randomBytes(8).toString('hex');
+  const endpoint = endpointFor(registryRoot, ticketId);
+  const activePath = join(registryRoot, ACTIVE_FILE);
+  const activeContents = `${JSON.stringify({ schemaVersion: 1, ticketId })}\n`;
+  const { server, sockets } = await listen(endpoint);
+  let own: { path: string; contents: string; ticket: Ticket } | null = null;
+  let hasActive = false;
+  let released = false;
+
+  /** 自分の札と印だけを同期で消す。exit handlerからも呼ぶ。 */
+  const releaseSync = () => {
+    if (released) return;
+    released = true;
+    process.removeListener('exit', releaseSync);
+    const removeOwn = (path: string, contents: string) => {
+      try {
+        if (readFileSync(path, 'utf8') === contents) unlinkSync(path);
+      } catch {
+        // 既に消えている・読めない札は、後ろの実行の生存確認で回収される。
+      }
+    };
+    if (hasActive) removeOwn(activePath, activeContents);
+    try {
+      unlinkSync(join(registryRoot, statusName(ticketId)));
+    } catch {
+      // 状態の表示用fileは、無くても並びには影響しない。
+    }
+    if (!isNil(own)) removeOwn(own.path, own.contents);
+    // 後ろの実行が切断で気づけるよう、つながっている接続を先に切る。
+    for (const socket of sockets) socket.destroy();
+    server.close();
+    if (process.platform !== 'win32')
+      try {
+        unlinkSync(endpoint);
+      } catch {
+        // socket fileが残っても、ECONNREFUSEDで死んだと判断される。
+      }
+  };
+  process.once('exit', releaseSync);
+
+  const startedAt = performance.now();
+  /** 中身の読めない札・印を、同じ中身のまま最初に見た時刻。 */
+  const unreadableSince = new Map<string, { contents: string; at: number }>();
+  /** 読めないまま猶予を過ぎたら、書き込み途中で落ちた持ち主のものとして扱う。 */
+  const isAbandoned = (path: string, contents: string) => {
+    const now = performance.now();
+    const seen = unreadableSince.get(path);
+    if (isNil(seen) || seen.contents !== contents) {
+      unreadableSince.set(path, { contents, at: now });
+      return false;
+    }
+    return now - seen.at >= (options.unreadableGraceMs ?? UNREADABLE_GRACE_MS);
+  };
+  try {
+    own = await createTicket(registryRoot, {
+      schemaVersion: 1,
+      ticketId,
+      pid: process.pid,
+      worktreeRoot,
+      command: options.command,
+      arrivedAt: new Date().toISOString(),
+    });
+    const mySeq = own.ticket.seq;
+    let lastNotice = Number.NEGATIVE_INFINITY;
+    for (;;) {
+      options.signal?.throwIfAborted();
+      const entries = await readEntries(registryRoot);
+      const ahead: Entry[] = [];
+      for (const entry of entries.filter(({ seq }) => seq < mySeq)) {
+        const liveness = isNil(entry.ticket)
+          ? isAbandoned(entry.path, entry.contents)
+            ? 'dead'
+            : 'unknown'
+          : await probe(endpointFor(registryRoot, entry.ticket.ticketId));
+        if (liveness === 'dead') {
+          await removeIfUnchanged(entry.path, entry.contents);
+          if (!isNil(entry.ticket))
+            await unlink(
+              join(registryRoot, statusName(entry.ticket.ticketId)),
+            ).catch(() => {});
+        } else ahead.push(entry);
+      }
+
+      let blocker: Entry | { ticketId: string } | null = ahead.at(-1) ?? null;
+      if (isNil(blocker) && existsSync(join(registryRoot, PAUSE_FILE))) {
+        const now = performance.now();
+        if (now - lastNotice >= noticeMs) {
+          lastNotice = now;
+          options.onNotice?.({ kind: 'paused', waitedMs: now - startedAt });
+        }
+        await watch(null, Math.min(PAUSE_POLL_MS, pollMs), options.signal);
+        continue;
+      }
+      if (isNil(blocker)) {
+        if (await tryCreateActive(activePath, activeContents)) {
+          hasActive = true;
+          options.onNotice?.({
+            kind: 'acquired',
+            waitedMs: performance.now() - startedAt,
+          });
+          const statusPath = join(registryRoot, statusName(ticketId));
+          const acquiredAt = new Date().toISOString();
+          /** 表示用に今の段を書く。失敗しても実行は止めない。 */
+          const report = async (stage: string) => {
+            if (released) return;
+            const status = statusSchema.parse({
+              schemaVersion: 1,
+              stage,
+              startedAt: acquiredAt,
+              updatedAt: new Date().toISOString(),
+            });
+            await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
+              mode: 0o600,
+            }).catch(() => {});
+          };
+          return { ticket: own.ticket, release: releaseSync, report };
+        }
+        const activeText = await readFile(activePath, 'utf8').catch(() => null);
+        if (isNil(activeText)) continue;
+        const active = (() => {
+          try {
+            return activeSchema.safeParse(JSON.parse(activeText));
+          } catch {
+            return null;
+          }
+        })();
+        if (active?.success) {
+          const liveness = await probe(
+            endpointFor(registryRoot, active.data.ticketId),
+          );
+          if (liveness === 'dead') {
+            await removeIfUnchanged(activePath, activeText);
+            continue;
+          }
+          blocker = { ticketId: active.data.ticketId };
+        } else if (isAbandoned(activePath, activeText)) {
+          await removeIfUnchanged(activePath, activeText);
+          continue;
+        } else blocker = { ticketId: '' };
+      }
+
+      const now = performance.now();
+      if (now - lastNotice >= noticeMs) {
+        lastNotice = now;
+        const aheadTicket =
+          'path' in blocker
+            ? (blocker.ticket ?? null)
+            : (entries.find(
+                ({ ticket }) => ticket?.ticketId === blocker.ticketId,
+              )?.ticket ?? null);
+        options.onNotice?.({
+          kind: 'waiting',
+          position: ahead.length + 1,
+          ahead: aheadTicket,
+          waitedMs: now - startedAt,
+        });
+      }
+      const blockerId =
+        'path' in blocker ? blocker.ticket?.ticketId : blocker.ticketId;
+      const isUnreadable = isNil(blockerId) || blockerId === '';
+      await watch(
+        isUnreadable ? null : endpointFor(registryRoot, blockerId),
+        isUnreadable
+          ? Math.min(UNREADABLE_RETRY_MS, pollMs)
+          : Math.min(pollMs, noticeMs),
+        options.signal,
+      );
+    }
+  } catch (error) {
+    releaseSync();
+    throw error;
+  }
+};
+
+/** 並びと状態を読むだけの一覧。`pnpm gate:queue` が使う。札や印は消さない。 */
+const listGateQueue = async (registryRoot?: string) => {
+  const root = registryRoot ?? (await defaultRegistryRoot());
+  const entries = await readEntries(root).catch((error: unknown) => {
+    if (hasCode(error, 'ENOENT')) return [];
+    throw error;
+  });
+  const active = await parseFile(join(root, ACTIVE_FILE), activeSchema);
+  const paused = await parseFile(join(root, PAUSE_FILE), pauseSchema);
+  return {
+    pausedAt: paused?.pausedAt ?? null,
+    entries: await Promise.all(
+      entries.map(async (entry) => ({
+        seq: entry.seq,
+        ticket: entry.ticket ?? null,
+        liveness: isNil(entry.ticket)
+          ? ('unknown' as const)
+          : await probe(endpointFor(root, entry.ticket.ticketId)),
+        isActive:
+          !isNil(entry.ticket) && entry.ticket.ticketId === active?.ticketId,
+        status: isNil(entry.ticket)
+          ? null
+          : await parseFile(
+              join(root, statusName(entry.ticket.ticketId)),
+              statusSchema,
+            ),
+      })),
+    ),
+  };
+};
+
+/** 新しい実行を始めないようにする。実行中のものは止めずに最後まで続ける。 */
+const pauseGateQueue = async (registryRoot?: string) => {
+  const root = await plainDirectory(
+    registryRoot ?? (await defaultRegistryRoot()),
+    true,
+  );
+  const contents = `${JSON.stringify({ schemaVersion: 1, pausedAt: new Date().toISOString() })}\n`;
+  try {
+    await writeFile(join(root, PAUSE_FILE), contents, {
+      flag: 'wx',
+      mode: 0o600,
+    });
+    return 'paused' as const;
+  } catch (error) {
+    if (hasCode(error, 'EEXIST')) return 'already-paused' as const;
+    throw error;
+  }
+};
+
+/** 一時停止を解く。待っている先頭の実行は数秒以内に始まる。 */
+const resumeGateQueue = async (registryRoot?: string) => {
+  const root = registryRoot ?? (await defaultRegistryRoot());
+  try {
+    await unlink(join(root, PAUSE_FILE));
+    return 'resumed' as const;
+  } catch (error) {
+    if (hasCode(error, 'ENOENT')) return 'not-paused' as const;
+    throw error;
+  }
+};
+
+const minutes = (milliseconds: number) => Math.floor(milliseconds / 60_000);
+
+/** 待ち状況を人が読める1行にする。 */
+const describeNotice = (notice: GateQueueNotice) => {
+  if (notice.kind === 'acquired')
+    return notice.waitedMs < 1_000
+      ? '[gate-queue] 順番が来たので開始します。'
+      : `[gate-queue] 順番が来たので開始します（${minutes(notice.waitedMs)}分待ちました）。`;
+  if (notice.kind === 'paused')
+    return `[gate-queue] キューが一時停止中のため、開始を待っています（${minutes(notice.waitedMs)}分経過）。再開は pnpm gate:queue resume。Ctrl+C で並ぶのをやめます。`;
+  const ahead = isNil(notice.ahead)
+    ? '前の実行'
+    : `前: ${basename(notice.ahead.worktreeRoot)} の ${notice.ahead.command}（${new Date(
+        notice.ahead.arrivedAt,
+      ).toLocaleTimeString('ja-JP', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })} に並んだ）`;
+  return `[gate-queue] 順番待ち ${notice.position}番目／${ahead}／${minutes(notice.waitedMs)}分経過。待っている間はこの worktree を編集しないでください（INPUT_UNSTABLE になります）。Ctrl+C で並ぶのをやめます。`;
+};
+
+type Held = Awaited<ReturnType<typeof enterGateQueue>>;
+let current: Promise<Held> | null = null;
+/** 順番が来る前に告げられた段も、順番が来たときに書けるよう覚えておく。 */
+let latestStage: string = process.env.npm_lifecycle_event ?? '実行中';
+let latestPhase: string | null = null;
+const stageText = () =>
+  isNil(latestPhase) ? latestStage : `${latestStage}（${latestPhase}）`;
+
+/**
+ * process内で1回だけ並ぶ。2回目以降は最初の結果を待つだけで、順番は process の終了まで持つ。
+ * 段や検証の終わりで手放さないため、1回の実行の段の合間に別の実行が割り込まない。
+ */
+const ensureGateQueue = async (input: {
+  worktreeRoot: string;
+  signal?: AbortSignal;
+}) => {
+  current ??= (async () => {
+    const held = await enterGateQueue({
+      registryRoot: await defaultRegistryRoot(),
+      worktreeRoot: input.worktreeRoot,
+      command:
+        process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? 'node'),
+      ...(isNil(input.signal) ? {} : { signal: input.signal }),
+      onNotice: (notice) => {
+        try {
+          process.stderr.write(`${describeNotice(notice)}\n`);
+        } catch {
+          // 表示の失敗で順番待ちを止めない。
+        }
+      },
+    });
+    await held.report(stageText());
+    return held;
+  })().catch((error: unknown) => {
+    // 中断などで並べなかったときは、次の呼び出しで並び直せるようにする。
+    current = null;
+    throw error;
+  });
+  await current;
+};
+
+/** 今の段を `pnpm gate:queue` に表示する。順番を持つ前なら、持ったときに書く。 */
+const reportGateStage = (stage: string) => {
+  latestStage = stage;
+  latestPhase = null;
+  const text = stageText();
+  void current?.then((held) => held.report(text)).catch(() => {});
+};
+
+/** 段の中の進み具合（環境の起動・テスト・後片付けなど）を添える。 */
+const reportGatePhase = (phase: string) => {
+  latestPhase = phase;
+  const text = stageText();
+  void current?.then((held) => held.report(text)).catch(() => {});
+};
+
+export {
+  defaultRegistryRoot,
+  delay,
+  describeNotice,
+  ensureGateQueue,
+  enterGateQueue,
+  listGateQueue,
+  pauseGateQueue,
+  reportGatePhase,
+  reportGateStage,
+  resumeGateQueue,
+};
+export type { GateQueueNotice, GateQueueOptions };

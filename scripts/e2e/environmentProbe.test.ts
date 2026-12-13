@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ENVIRONMENT_CATALOG_QUERY } from './environmentCatalog';
 import { EXPECTED_ENVIRONMENT_CATALOG } from './environmentCatalogExpected';
 import { runLocalCommand } from './environmentCommands';
+import { EnvironmentLockError } from './environmentDiagnostic';
 import { createDockerDriver } from './environmentDocker';
 import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
@@ -18,6 +19,7 @@ import {
   startCalls,
   workdir,
 } from './fixtures/environment/probe';
+import { delay, ensureGateQueue } from './gateQueue';
 
 import { getEventListeners } from 'node:events';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -30,6 +32,11 @@ vi.mock('./environmentCommands', async (original) => ({
 vi.mock('./environmentDocker', () => ({ createDockerDriver: vi.fn() }));
 vi.mock('./environmentInputs', () => ({ prepareEnvironmentInputs: vi.fn() }));
 vi.mock('./environmentLock', () => ({ acquireEnvironmentLock: vi.fn() }));
+vi.mock('./gateQueue', () => ({
+  delay: vi.fn(async () => {}),
+  ensureGateQueue: vi.fn(async () => {}),
+  reportGatePhase: vi.fn(),
+}));
 
 describe('probeEnvironmentの診断と中断境界', () => {
   it('replay成功・catalog一致・認可未検証を区別して記録する', async () => {
@@ -118,6 +125,48 @@ describe('probeEnvironmentの診断と中断境界', () => {
     await expect(probeEnvironment(root)).rejects.toThrow('lock conflict');
     expect(prepareEnvironmentInputs).not.toHaveBeenCalled();
     expect(startCalls()).toHaveLength(0);
+  });
+
+  it('順番待ちに並んでから環境lockを取る', async () => {
+    const order: string[] = [];
+    vi.mocked(ensureGateQueue).mockImplementationOnce(async () => {
+      order.push('queue');
+    });
+    const acquire = vi.mocked(acquireEnvironmentLock).getMockImplementation();
+    if (isNil(acquire)) throw new Error('fixtureが未初期化です。');
+    vi.mocked(acquireEnvironmentLock).mockImplementationOnce(
+      async (...args) => {
+        order.push('lock');
+        return acquire(...args);
+      },
+    );
+    await probeEnvironment(root);
+    expect(order).toEqual(['queue', 'lock']);
+  });
+
+  it('環境lockが残っていれば消さずに待って取り直す', async () => {
+    const stderr = vi
+      .spyOn(process.stderr, 'write')
+      .mockImplementation(() => true);
+    try {
+      vi.mocked(acquireEnvironmentLock).mockRejectedValueOnce(
+        new EnvironmentLockError('lock-file', new Error('EEXIST')),
+      );
+      await probeEnvironment(root);
+      expect(acquireEnvironmentLock).toHaveBeenCalledTimes(2);
+      expect(delay).toHaveBeenCalledTimes(1);
+      expect(stderr.mock.calls.flat().join('')).toContain('取り直しを待ちます');
+    } finally {
+      stderr.mockRestore();
+    }
+  });
+
+  it('port予約の失敗は待たずに失敗する', async () => {
+    vi.mocked(acquireEnvironmentLock).mockRejectedValueOnce(
+      new EnvironmentLockError('port-bind', new Error('EADDRINUSE')),
+    );
+    await expect(probeEnvironment(root)).rejects.toThrow('EADDRINUSE');
+    expect(delay).not.toHaveBeenCalled();
   });
 
   it('入力作成失敗で取得済みlockを解放する', async () => {

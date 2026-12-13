@@ -27,6 +27,11 @@ vi.mock('./environmentCommands', async (original) => ({
 vi.mock('./environmentDocker', () => ({ createDockerDriver: vi.fn() }));
 vi.mock('./environmentInputs', () => ({ prepareEnvironmentInputs: vi.fn() }));
 vi.mock('./environmentLock', () => ({ acquireEnvironmentLock: vi.fn() }));
+vi.mock('./gateQueue', () => ({
+  delay: vi.fn(async () => {}),
+  ensureGateQueue: vi.fn(async () => {}),
+  reportGatePhase: vi.fn(),
+}));
 
 const key = (role: string) =>
   `header.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.signature`;

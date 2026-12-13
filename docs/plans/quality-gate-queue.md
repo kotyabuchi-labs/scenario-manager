@@ -24,6 +24,8 @@ lock ファイルを「持つ」だけの仕組みでは順番が決まらない
 | 待ち状況の表示 | 待っている間、15秒ごとに「順番待ち 2番目／前: `<worktree名>` の `quality:changed`（10:32 開始、12分経過）／待っている間はこの worktree を編集しないでください」を標準エラーへ出す。`pnpm gate:queue` で一覧を見られる | 何を待っているか分かれば、待つか止めるかを判断できる。待っている間の編集は、待ち終わってから INPUT_UNSTABLE で落ちる |
 | 中断 | 待っている間の Ctrl+C（SIGINT/SIGTERM）と AbortSignal で札を消して抜ける。終了時は `exit` で消す。Windows でツリーごと殺されて札が残っても、生存判定で次の実行が消す | finally を保証できない経路も、待つ側の判定で回収できる |
 | 置き場所 | OS temp の `scenario-manager-gate-queue-v1/`。`environmentLock.ts` の `plainDirectory`（symlink・junction の拒否）を書き出して使い回す | 環境 lock と分け、同じ安全検査を通す |
+| 一時停止 | `pnpm gate:queue pause` で `paused.json` を置き、あるあいだは先頭でも新しい実行を始めない（並ぶことはできる）。**実行中のものは止めずに最後まで続ける**。`pnpm gate:queue resume` で消すと、待っている先頭が2秒以内に始まる | 実行中を強制終了すると環境 lock と Docker が残り、自動回収しない方針と噛み合わない。すぐ止めたいときはそのターミナルで Ctrl+C すれば協調中断で後片付けまで進む |
+| 状態の表示 | `pnpm gate:queue`（= `status`）で、一時停止の有無、実行中の1件（worktree・コマンド・今の段と環境の進み具合・開始時刻と経過）、待機中の各件（順番・並んだ時刻・待ち時間）、生死を出す。実行中の段は持ち主が `status-<札ID>.json` に書く（temp に置くので INPUT_UNSTABLE にならない） | 何が動いていて、あとどれだけ並んでいるかを一目で見る |
 | 子プロセス | 子プロセスから runner を呼ぶ経路は無いため、札を子へ引き継ぐ仕組みは作らない | 今の要件に無い仕組みを足さない |
 | ライブラリ | 自作（Node 標準の `fs`・`net` だけ） | `package.json` に lock・キューのライブラリは無い。`proper-lockfile` などは相互排他だけで、待ち順は再試行の運次第になり FIFO を満たさない |
 
@@ -67,7 +69,8 @@ lock ファイルを「持つ」だけの仕組みでは順番が決まらない
 
 ### Step 2-2. `pnpm gate:queue`
 
-- 札を並び順に表示する（worktree 名、コマンド、開始時刻、経過、生死、実行中か）。
+- `status`（既定）: 一時停止の有無と、札を並び順に表示する（worktree 名、コマンド、実行中の段、開始時刻、経過、生死）。
+- `pause` / `resume`: 一時停止と再開。
 
 ### Step 2-3. ドキュメント
 
