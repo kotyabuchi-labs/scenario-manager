@@ -24,6 +24,8 @@ export const fixtureActorSchema = z.discriminatedUnion('kind', [
       'applicant',
       'confirmed-player',
       'outsider',
+      // 通知のcaseだけで作る。users.role が MODERATOR になる。
+      'moderator',
     ]),
     authUserId: uuid,
     appUserId: ulid,
@@ -54,6 +56,13 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     kind: z.literal('feedback_votes'),
     feedbackId: ulid,
     userId: ulid,
+  }),
+  // 状態を変えるとトリガーが作る。変えた人は退会で null になる。
+  z.strictObject({
+    kind: z.literal('feedback_status_history'),
+    feedbackId: ulid,
+    changedAt: z.iso.datetime({ offset: true }),
+    changedBy: ulid.nullable(),
   }),
   z.strictObject({
     kind: z.literal('game_sessions'),
@@ -98,6 +107,8 @@ export const fixtureResourceKey = (resource: FixtureResource): string => {
       return `${resource.kind}:${resource.sessionId}:${resource.userId}`;
     case 'feedback_votes':
       return `${resource.kind}:${resource.feedbackId}:${resource.userId}`;
+    case 'feedback_status_history':
+      return `${resource.kind}:${resource.feedbackId}:${resource.changedAt}`;
     case 'user_scenario_preferences':
       return `${resource.kind}:${resource.scenarioId}:${resource.userId}`;
     case 'scenario_tags':
@@ -197,6 +208,8 @@ export const fixtureManifestSchema = z
           resource.kind === 'feedback_votes') &&
           has('feedbacks', resource.feedbackId) &&
           has('users', resource.userId)) ||
+        (resource.kind === 'feedback_status_history' &&
+          has('feedbacks', resource.feedbackId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           has('game_sessions', resource.sessionId) &&
           has('users', resource.createdBy)) ||

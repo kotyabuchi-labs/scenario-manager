@@ -26,6 +26,7 @@ const ORDER: FixtureResource['kind'][] = [
   'notifications',
   'feedback_comments',
   'feedback_votes',
+  'feedback_status_history',
   'feedbacks',
   'game_schedule_time_blocks',
   'session_availability_time_blocks',
@@ -55,6 +56,11 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { comment_id: resource.id };
     case 'feedback_votes':
       return { feedback_id: resource.feedbackId, user_id: resource.userId };
+    case 'feedback_status_history':
+      return {
+        feedback_id: resource.feedbackId,
+        changed_at: resource.changedAt,
+      };
     case 'game_sessions':
       return { game_session_id: resource.id };
     case 'session_participants':
@@ -82,6 +88,7 @@ const identity = (resource: RowResource): Record<string, string> => {
     case 'scenario_tags':
     case 'session_participants':
     case 'feedback_votes':
+    case 'feedback_status_history':
     case 'user_scenario_preferences':
       return key;
     case 'feedbacks':
@@ -124,6 +131,9 @@ const dependencies = (resource: FixtureResource): string[] => {
     case 'feedback_comments':
     case 'feedback_votes':
       return [`feedbacks:${resource.feedbackId}`, `users:${resource.userId}`];
+    // 履歴はフィードバックのもの。変えた人は別caseの運営でもよい。
+    case 'feedback_status_history':
+      return [`feedbacks:${resource.feedbackId}`];
     case 'scenarios':
     case 'game_sessions':
       return [`users:${resource.createdBy}`];

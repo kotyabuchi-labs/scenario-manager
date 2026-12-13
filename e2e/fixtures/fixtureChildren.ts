@@ -14,6 +14,7 @@ type ChildTable =
   | 'session_availability_time_blocks'
   | 'feedback_comments'
   | 'feedback_votes'
+  | 'feedback_status_history'
   | 'notifications';
 type ChildSource = { table: ChildTable; column: string };
 
@@ -23,6 +24,7 @@ const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
     users: [
       { table: 'notifications', column: 'recipient_id' },
       { table: 'notifications', column: 'actor_id' },
+      { table: 'feedback_status_history', column: 'changed_by' },
     ],
     game_sessions: [
       { table: 'game_schedule_time_blocks', column: 'session_id' },
@@ -32,6 +34,7 @@ const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
     feedbacks: [
       { table: 'feedback_comments', column: 'feedback_id' },
       { table: 'feedback_votes', column: 'feedback_id' },
+      { table: 'feedback_status_history', column: 'feedback_id' },
       { table: 'notifications', column: 'feedback_id' },
     ],
   };
@@ -64,6 +67,13 @@ const toResource = (table: ChildTable, data: Record<string, unknown>) => {
         kind: table,
         feedbackId: data.feedback_id,
         userId: data.user_id,
+      };
+    case 'feedback_status_history':
+      return {
+        kind: table,
+        feedbackId: data.feedback_id,
+        changedAt: data.changed_at,
+        changedBy: data.changed_by,
       };
     case 'notifications':
       return {

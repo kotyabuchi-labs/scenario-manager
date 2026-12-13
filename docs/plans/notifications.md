@@ -173,19 +173,20 @@
 
 ### Step 3-1. 運営の actor と、通知の fixture の actor の組を足す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `e2e/fixtures/fixtureSchema.ts`（actor の種類に `moderator`、fixture の種類に `notification`）、`e2e/fixtures/actors.ts`（`createNotificationActors`。運営は `users.role` を `MODERATOR` にする）、`scripts/e2e/integrationSchema.ts`、各テスト
-- 変更内容: 下の「通知の fixture の照合の決まり」の actor を作れるようにする。既存の5種類の組は変えない
+- 対象ファイル: `e2e/fixtures/fixtureSchema.ts`（actor の種類に `moderator`）、`e2e/fixtures/actors.ts`（`createNotificationActors`。運営は `users.role` を `MODERATOR` にし、保存された role も照合する）、`scripts/e2e/actors.test.ts`
+- 変更内容: Batch 5 の表の actor を作れるようにする。既存の組は変えない。統合の fixture の種類 `notification`（`integrationSchema.ts`）は、照合の分岐と一緒に Step 5-1 で足す（分岐が無いまま足すと `schedule` として照合されるため）
 
 ### Step 3-2. フィードバックの資源を統合の通知 fixture で使えるようにする
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/fixtures/fixtureChildren.ts`・`fixtureCleanup.ts`、`scripts/e2e/` の後始末のテスト
 - 変更内容: `feedbacks`・`feedback_comments`・`feedback_votes` の資源の種類は既にある（`fixtureSchema.ts:46-57`、`fixtureCleanup.ts:26-28`）。統合の通知 fixture で使うときの、通知との後始末の順（通知 → 投票・コメント → 状態の履歴 → フィードバック → 利用者）を決める。運営が状態を変えるとできる `feedback_status_history`（`0030`）は、フィードバックの子として集めて消す
+  - 実装: `feedback_status_history` を資源の種類にした（主キーはフィードバックと変更日時、依存はフィードバックだけ）。フィードバックの下と、変えた人（`changed_by`）の利用者の下で集める。別の case のフィードバックの履歴が所有の利用者を指していれば、所有の不一致として利用者を残す
 - 検証: `pnpm test:e2e-tools`
 
 ### Review Checkpoint: Batch 3
@@ -482,6 +483,7 @@
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容（統合。fixture は通知の fixture。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（状態が変わり、履歴が残る）、authorization（運営以外を拒む）、validation（知らない状態を拒む）
+- 確かめること: 実 DB で状態の履歴ができる最初の case なので、後始末が履歴を `changed_at` の文字列で exact に消せること（PostgREST が返す表記のまま照合している。Batch 3 はモックでしか確かめていない）を、fixture の後始末の結果（cleanup が complete）で確かめる
 
 ### Review Checkpoint: Batch 15
 
