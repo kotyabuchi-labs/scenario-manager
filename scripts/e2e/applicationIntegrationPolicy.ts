@@ -21,6 +21,17 @@ export const APPLICATION_VARIANT_ACTORS = {
     'confirmed-player': 'confirmed-player',
   },
   'session-application-cancel-invalid': { 'non-object': 'applicant' },
+  'session-application-approve': { 'creator-only': 'creator-only' },
+  'session-application-approve-deny': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    applicant: 'applicant',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-application-approve-invalid': {
+    'session-id': 'creator-only',
+    'applicant-id': 'creator-only',
+  },
 } as const;
 
 /** 申請fixtureの固定case・variantに対応する実行主体を返す。 */
@@ -46,7 +57,8 @@ export const applicationIntegrationParticipants = (
   if (claim.caseId === 'session-application-apply') kinds.push(actor);
   else if (
     claim.caseId === 'session-application-apply-invalid' ||
-    claim.caseId.startsWith('session-application-cancel')
+    claim.caseId.startsWith('session-application-cancel') ||
+    claim.caseId.startsWith('session-application-approve')
   )
     kinds.push('applicant');
   return kinds;

@@ -306,5 +306,144 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "session-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

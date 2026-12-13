@@ -306,7 +306,10 @@
 
 ### Step 7-1. `approveApplicationAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
+  - case: `session-application-approve`（作成者）、`session-application-approve-deny`（匿名・非参加者・申請者本人・承認済み参加者）、`session-application-approve-invalid`（セッション ID・申請者 ID）。拒否の文言は既存のまま、ID の検証の文言は「無効なセッションIDです」「無効な利用者IDです」
+  - 承認すると残りの席がトリガーで1つ減ることも確かめる。`rejectApplicationAction` の契約はこの計画の範囲外なので不足のまま残す
+  - 件数を直書きしている `integrationExpectations.test.ts`（必要条件の数）と `testClassification.test.ts`（検証済みの DB テストの数）も直した
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: `e2e/ledger/contracts/` の該当の契約、`e2e/ledger/scenarios/`、`src/app/(main)/sessions/[id]/applications/__tests__/approveApplication.integration.test.ts`（新規）、`scripts/e2e/db-test-files.json`、`scripts/e2e/integrationExpectations.ts`（申請の fixture の case の期待値。`APPLICATION_VARIANT_ACTORS` などに行を足す）

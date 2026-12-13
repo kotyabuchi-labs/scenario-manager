@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "dcd282912d1b6a102b6dbf9b0174c769b83032fb66798ebed5634ebebd67dddb",
+    "fingerprint": "d258913fdbbe23c07e8f483e8abd5225468278d731ed94fa5b2a19bfc2ed02e5",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1282,7 +1282,7 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "hash": "fa1622ddcf541b3f94bd0124b5382d194b0a00c239d1c9f0d1a1e90e0e309c34"
+        "hash": "555821aba622957e397eb2fc23a4fdd3443b5d6c47492cdf91eaa277d3aceb11"
       },
       {
         "path": "src/app/(main)/sessions/[id]/applications/adapter.ts",
@@ -4317,7 +4317,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 22,
+        "line": 23,
         "column": 14
       },
       "symbol": "approveApplicationAction",
@@ -4328,7 +4328,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 54,
+        "line": 62,
         "column": 14
       },
       "symbol": "rejectApplicationAction",
@@ -10318,7 +10318,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 22,
+        "line": 23,
         "column": 41
       },
       "symbol": "approveApplicationAction",
@@ -10329,7 +10329,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 54,
+        "line": 62,
         "column": 40
       },
       "symbol": "rejectApplicationAction",
@@ -29679,7 +29679,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 22,
+        "line": 23,
         "column": 14
       }
     },
@@ -29689,7 +29689,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 54,
+        "line": 62,
         "column": 14
       }
     },
@@ -42439,7 +42439,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 27,
+        "line": 35,
         "column": 26
       }
     },
@@ -42449,7 +42449,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 37,
+        "line": 45,
         "column": 26
       }
     },
@@ -42459,7 +42459,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 32,
+        "line": 40,
         "column": 33
       }
     },
@@ -42469,17 +42469,57 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 44,
+        "line": 52,
         "column": 5
       }
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+      "to": "function:src/lib/validateUlid.ts#isValidUlid",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 27,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+      "to": "function:src/lib/validateUlid.ts#isValidUlid",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 30,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 29,
+        "line": 28,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 31,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 37,
         "column": 14
       }
     },
@@ -42489,7 +42529,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 34,
+        "line": 42,
         "column": 14
       }
     },
@@ -42499,7 +42539,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 40,
+        "line": 48,
         "column": 14
       }
     },
@@ -42509,7 +42549,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 47,
+        "line": 55,
         "column": 12
       }
     },
@@ -42519,7 +42559,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 45,
+        "line": 53,
         "column": 12
       }
     },
@@ -42529,7 +42569,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 59,
+        "line": 74,
         "column": 26
       }
     },
@@ -42539,7 +42579,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 64,
+        "line": 79,
         "column": 33
       }
     },
@@ -42549,7 +42589,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 69,
+        "line": 84,
         "column": 26
       }
     },
@@ -42559,27 +42599,57 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 76,
+        "line": 91,
         "column": 5
       }
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 61,
-        "column": 14
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
-      "to": "function:src/types/result.ts#err",
+      "to": "function:src/lib/validateUlid.ts#isValidUlid",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
         "line": 66,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+      "to": "function:src/lib/validateUlid.ts#isValidUlid",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 69,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 67,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 70,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 76,
         "column": 14
       }
     },
@@ -42589,7 +42659,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 72,
+        "line": 81,
         "column": 14
       }
     },
@@ -42599,7 +42669,17 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 79,
+        "line": 87,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 94,
         "column": 12
       }
     },
@@ -42609,7 +42689,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 77,
+        "line": 92,
         "column": 12
       }
     },
@@ -83659,7 +83739,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 22,
+        "line": 23,
         "column": 41
       }
     },
@@ -83669,7 +83749,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 54,
+        "line": 62,
         "column": 40
       }
     },
@@ -83679,7 +83759,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-        "line": 17,
+        "line": 18,
         "column": 16
       }
     },
@@ -83725,11 +83805,21 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/applications/actions.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/validateUlid.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
         "line": 15,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/applications/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
+        "line": 16,
         "column": 1
       }
     },
@@ -233783,7 +233873,7 @@
         "id": "function:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-          "line": 22,
+          "line": 23,
           "column": 41
         },
         "kind": "symbol"
@@ -233792,7 +233882,7 @@
         "id": "function:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/applications/actions.ts",
-          "line": 54,
+          "line": 62,
           "column": 40
         },
         "kind": "symbol"
