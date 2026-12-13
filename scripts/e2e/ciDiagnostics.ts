@@ -1,8 +1,11 @@
+import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { ciWorkflowSchema } from './ciPartitionSchema';
 import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
 import { verificationContextSchema } from './verificationSchema';
+
+import type { VerificationPlan } from './verificationSchema';
 
 export const ciJobSchema = z.enum([
   'plan',
@@ -23,12 +26,31 @@ const ciPhaseSchema = z.enum([
   'aggregate',
   'artifacts',
 ]);
+// 実行して落ちたことを示すテスト単位の固定コード。未実行・照合不一致は件数だけで表す。
+const failedTestCodeSchema = z.enum([
+  'REQUIRED_NOT_CLEAN_PASS',
+  'LEGACY_EXTRA_RESULT_FAILED',
+  'VITEST_NOT_CLEAN_PASS',
+]);
+const MAX_FAILED_TESTS = 20;
+const MAX_FAILED_TEST_TEXT = 200;
+const MAX_FAILED_TEST_TITLES = 8;
+const failedTestText = z.string().min(1).max(MAX_FAILED_TEST_TEXT);
+const failedTestSchema = z.strictObject({
+  code: failedTestCodeSchema,
+  profile: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/u),
+  project: z.string().max(MAX_FAILED_TEST_TEXT),
+  // 実行環境の場所を出さないよう、プロジェクト内の相対パスだけを受け入れる。
+  file: failedTestText.regex(/^(?![\\/])(?![A-Za-z]:)/u),
+  titlePath: z.array(failedTestText).min(1).max(MAX_FAILED_TEST_TITLES),
+});
 const ciProgressSchema = z.strictObject({
   phase: ciPhaseSchema,
   verificationId: verificationContextSchema.shape.verificationId.optional(),
   issueCount: z.number().int().nonnegative().optional(),
   // 確認できた場合だけcompleteとする。unknownは回収漏れの断定を含まない。
   cleanup: z.enum(['complete', 'unknown']).optional(),
+  failedTests: z.array(failedTestSchema).max(MAX_FAILED_TESTS).optional(),
 });
 
 type CiJob = z.infer<typeof ciJobSchema>;
@@ -83,13 +105,54 @@ export const advanceCiProgress = (
 ): CiProgressUpdate => {
   const next = ciProgressSchema.safeParse(rawUpdate);
   if (!next.success) return previous;
-  const { phase, verificationId, issueCount, cleanup } = next.data;
+  const { phase, verificationId, issueCount, cleanup, failedTests } =
+    next.data;
   return {
     phase,
     verificationId: verificationId ?? previous.verificationId,
     issueCount: issueCount ?? previous.issueCount,
     cleanup: cleanup ?? previous.cleanup,
+    failedTests: failedTests ?? previous.failedTests,
   };
+};
+
+const clipText = (value: string) =>
+  [...value].slice(0, MAX_FAILED_TEST_TEXT).join('');
+
+/**
+ * 実行して落ちたテストを、計画で宣言済みのものに限って公開診断の形にする。
+ * 名前は列挙時の宣言（リポジトリのテスト定義）から取り、実行時の出力やエラー本文は使わない。
+ */
+export const toPublicFailedTests = (
+  issues: readonly { code: string; subject: string }[],
+  plan: Pick<VerificationPlan, 'requirements' | 'allowedExtraTests'>,
+) => {
+  const declared = new Map(
+    [...plan.requirements, ...plan.allowedExtraTests].map((entry) => [
+      entry.key,
+      entry,
+    ]),
+  );
+  const reported = new Set<string>();
+  const failedTests: z.infer<typeof failedTestSchema>[] = [];
+  for (const { code, subject } of issues) {
+    if (failedTests.length >= MAX_FAILED_TESTS) break;
+    const failure = failedTestCodeSchema.safeParse(code);
+    const entry = declared.get(subject);
+    if (!failure.success || isNil(entry) || reported.has(subject)) continue;
+    reported.add(subject);
+    const failedTest = failedTestSchema.safeParse({
+      code: failure.data,
+      profile: entry.profile,
+      project: clipText(entry.test.project),
+      file: clipText(entry.test.file),
+      titlePath: entry.test.titlePath
+        .slice(-MAX_FAILED_TEST_TITLES)
+        .map(clipText),
+    });
+    if (failedTest.success) failedTests.push(failedTest.data);
+  }
+  return failedTests;
 };
 
 /** 例外・子プロセス出力・イベントpayloadを含まない固定形式の公開診断を作る。 */

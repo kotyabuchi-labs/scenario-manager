@@ -6,6 +6,7 @@ import {
   readCiLedgers,
   writeCiArtifact,
 } from './ciContext';
+import { toPublicFailedTests } from './ciDiagnostics';
 import {
   digestCiFullCollection,
   digestCiPartitionManifest,
@@ -104,7 +105,15 @@ export const runCiShard = async (
   onProgress?.({
     phase: 'receipt',
     verificationId: run.verificationId,
-    ...(run.verification ? { issueCount: run.verification.issues.length } : {}),
+    ...(run.verification
+      ? {
+          issueCount: run.verification.issues.length,
+          failedTests: toPublicFailedTests(
+            run.verification.issues,
+            plans[shard],
+          ),
+        }
+      : {}),
     // 未起動stageやテスト失敗も後始末の照合条件を満たさないため、回収漏れと断定しない。
     cleanup:
       run.execution &&
