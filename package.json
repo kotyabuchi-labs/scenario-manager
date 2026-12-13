@@ -39,6 +39,7 @@
     "e2e:environment:check": "tsx scripts/e2e/environmentReproduce.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:integration:local": "tsx scripts/e2e/integrationCheck.ts",
+    "gate:queue": "tsx scripts/e2e/gateQueueCli.ts",
     "test:e2e:legacy:local": "tsx scripts/e2e/runLegacy.ts",
     "pretest:e2e": "kill-port 3100 9323",
     "test:e2e": "cross-env E2E_PORT=3100 playwright test",
