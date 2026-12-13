@@ -463,12 +463,13 @@
 
 ### Review Checkpoint: Batch 13
 
-- [ ] `pnpm check` 通過
-- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 12 の開始時の HEAD> --no-shadow` 通過（Batch 12〜13 をまとめる。落ちたら直すコミットを足して流し直す）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] 区切りのゲート: `pnpm quality:changed --base <Batch 12 の開始時の HEAD> --no-shadow` 通過（Batch 12〜13 をまとめる。落ちたら直すコミットを足して流し直す）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+- 区切りのゲート: main（順番待ちのキュー）を取り込んだあと、`pnpm quality:changed --base 70586fb1 --no-shadow` が full-required で 531/531 通った（qualityId `bb3deebf88c3`）。それまでの3回は、道具のテストのワーカーとの通信のタイムアウト（2回）と専用環境の取り合い（1回）で落ちた。取り込んだキューのテストが子processの起動の遅さで時間切れになるのを `579df4cf` で直した
 
 ## Batch 14: セッションの状態の通知を作る
 
