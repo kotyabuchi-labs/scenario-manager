@@ -454,11 +454,12 @@
 
 ### Step 13-1. `updateSessionPhaseAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/integrationExpectations.ts`（申請の fixture の case の期待値。`APPLICATION_VARIANT_ACTORS` などに行を足す）
 - 変更内容（統合。fixture は既存の `session-application`（通知の fixture に頼らず、準備の Batch を先に進められる）。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（許された遷移で状態が変わる）、authorization（作成者・GM 以外を拒む）、validation（`VALID_TRANSITIONS` に無い遷移を拒む）。`updateSessionPhaseAction` は `expectedUpdatedAt` を要る（`sessions/[id]/adapter.ts:294-308`）ので、fixture のセッションの `updated_at` を読んで渡す
+- 実装メモ: 入力の検証には、許されない遷移（募集中 → 完了）に加えて、古い `updated_at`（楽観的ロックの競合）の拒否も入れた。契約は `e2e/ledger/contracts/session-phase.json`、case は `scenarios/session-phase.json`
 
 ### Review Checkpoint: Batch 13
 

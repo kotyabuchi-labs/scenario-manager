@@ -45,6 +45,16 @@ export const APPLICATION_VARIANT_ACTORS = {
     'confirmed-player': 'confirmed-player',
   },
   'session-cancel-invalid': { 'reason-too-long': 'creator-only' },
+  'session-phase-update': { 'creator-only': 'creator-only' },
+  'session-phase-update-deny': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-phase-update-invalid': {
+    'forbidden-transition': 'creator-only',
+    'stale-updated-at': 'creator-only',
+  },
 } as const;
 
 /** 申請fixtureの固定case・variantに対応する実行主体を返す。 */

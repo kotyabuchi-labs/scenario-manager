@@ -1,0 +1,129 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "募集中の所有卓で作成者が読み取った更新日時を添えて準備中に変えると、セッションの状態がPREPARATIONになる。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:530",
+          "src/app/(main)/sessions/[id]/adapter.ts:287"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者とGMだけが状態を変えられる。作成者は成功し、匿名はログイン要求、非参加者と確定した参加者は権限なしで拒否する。拒否時はセッションと参加行を保持して再検証を要求しない。申請のfixtureにはGMがいないため、GMの成功は観測しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:530",
+          "src/app/(main)/sessions/[id]/adapter.ts:287"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:530",
+          "src/app/(main)/sessions/[id]/adapter.ts:287"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "forbidden-transition",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "stale-updated-at",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
