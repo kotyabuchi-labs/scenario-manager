@@ -5,6 +5,11 @@ import { z } from 'zod';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { Constants } from '../../src/db/types';
+import { createOwnedRow } from './ownedRow';
+import {
+  createOwnedScenarioSession,
+  FIXTURE_PLAYTIME_MINUTES,
+} from './ownedSession';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -44,9 +49,6 @@ const ACTORS = [
   'outsider',
   'moderator',
 ] as const;
-const PLAYER_CAPACITY = 2;
-const SYSTEM_ID = '00000000000000000000000001';
-const PLAYTIME_MINUTES = 120;
 const MINUTE = 60_000;
 const HALF_HOUR = 30 * MINUTE;
 const WEEK = 7 * 24 * 60 * MINUTE;
@@ -100,56 +102,17 @@ const assertOwnedActors = (
   };
 };
 
-/** reserveしてから1行を作り、返った列が作った値と一致したときだけrecordする。 */
-const createOwned = async (
-  journal: FixtureJournal,
-  resource: FixtureResource,
-  insert: () => PromiseLike<{ error: unknown; data: unknown }>,
-  expected: Record<string, unknown>,
-  failure: string,
-) => {
-  await journal.reserve(resource);
-  const { error, data } = await insert();
-  if (!isNil(error) || !isDeepStrictEqual(data, expected))
-    throw new Error(failure);
-  await journal.record(resource);
-};
-
 const createSession = async (
   admin: Admin,
   journal: FixtureJournal,
   ids: Ids,
   options: z.infer<typeof sessionSchema>,
 ): Promise<SessionFixture> => {
-  const scenarioId = ulid();
-  const sessionId = ulid();
   const start = Math.ceil((Date.now() + WEEK) / HALF_HOUR) * HALF_HOUR;
   const timeBlock = {
     startAt: new Date(start).toISOString(),
-    endAt: new Date(start + PLAYTIME_MINUTES * MINUTE).toISOString(),
+    endAt: new Date(start + FIXTURE_PLAYTIME_MINUTES * MINUTE).toISOString(),
   };
-  await createOwned(
-    journal,
-    { kind: 'scenarios', id: scenarioId, createdBy: ids['creator-only'] },
-    () =>
-      admin
-        .from('scenarios')
-        .insert({
-          scenario_id: scenarioId,
-          scenario_system_id: SYSTEM_ID,
-          created_by_id: ids['creator-only'],
-          name: `E2E notification scenario ${scenarioId}`,
-          source_type: 'manual',
-          min_player: 1,
-          max_player: PLAYER_CAPACITY,
-          min_playtime: PLAYTIME_MINUTES,
-          max_playtime: PLAYTIME_MINUTES,
-        })
-        .select('scenario_id, created_by_id')
-        .single(),
-    { scenario_id: scenarioId, created_by_id: ids['creator-only'] },
-    '通知fixtureのシナリオ作成に失敗しました。',
-  );
   const schedule = options.scheduleConfirmed
     ? {
         schedule_phase: 'CONFIRMED' as const,
@@ -161,34 +124,15 @@ const createSession = async (
         schedule_date: null,
         schedule_confirmed_at: null,
       };
-  await createOwned(
+  const { scenarioId, sessionId } = await createOwnedScenarioSession(
+    admin,
     journal,
-    { kind: 'game_sessions', id: sessionId, createdBy: ids['creator-only'] },
-    () =>
-      admin
-        .from('game_sessions')
-        .insert({
-          game_session_id: sessionId,
-          scenario_id: scenarioId,
-          created_by_id: ids['creator-only'],
-          keeper_id: ids['keeper-only'],
-          session_name: `E2E notification session ${sessionId}`,
-          session_phase: options.phase,
-          visibility: 'PUBLIC',
-          recruited_player_count: PLAYER_CAPACITY,
-          max_participant_count: PLAYER_CAPACITY,
-          remaining_seat_count: PLAYER_CAPACITY,
-          ...schedule,
-        })
-        .select('game_session_id, keeper_id, session_phase, schedule_phase')
-        .single(),
     {
-      game_session_id: sessionId,
-      keeper_id: ids['keeper-only'],
-      session_phase: options.phase,
-      schedule_phase: schedule.schedule_phase,
+      label: '通知',
+      creatorId: ids['creator-only'],
+      keeperId: ids['keeper-only'],
+      session: { session_phase: options.phase, ...schedule },
     },
-    '通知fixtureのセッション作成に失敗しました。',
   );
   const participants: Database['public']['Tables']['session_participants']['Insert'][] =
     [
@@ -222,7 +166,7 @@ const createSession = async (
       applied_at: new Date().toISOString(),
     });
   for (const row of participants)
-    await createOwned(
+    await createOwnedRow(
       journal,
       { kind: 'session_participants', sessionId, userId: row.user_id },
       () =>
@@ -241,7 +185,7 @@ const createSession = async (
     );
   if (options.scheduleConfirmed) {
     const blockId = ulid();
-    await createOwned(
+    await createOwnedRow(
       journal,
       {
         kind: 'game_schedule_time_blocks',
@@ -340,7 +284,7 @@ const createFeedback = async (
   options: z.infer<typeof feedbackSchema>,
 ) => {
   const feedbackId = ulid();
-  await createOwned(
+  await createOwnedRow(
     journal,
     { kind: 'feedbacks', id: feedbackId, userId: ids['creator-only'] },
     () =>
@@ -364,7 +308,7 @@ const createFeedback = async (
     '通知fixtureのフィードバック作成に失敗しました。',
   );
   if (options.vote)
-    await createOwned(
+    await createOwnedRow(
       journal,
       { kind: 'feedback_votes', feedbackId, userId: ids.outsider },
       () =>
@@ -378,7 +322,7 @@ const createFeedback = async (
     );
   const commentId = options.officialComment ? ulid() : null;
   if (!isNil(commentId))
-    await createOwned(
+    await createOwnedRow(
       journal,
       {
         kind: 'feedback_comments',

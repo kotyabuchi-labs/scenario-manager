@@ -40,6 +40,10 @@
     ]
   },
   {
+    "id": "notification-inbox",
+    "actors": ["applicant", "keeper-only"]
+  },
+  {
     "id": "scenario-stories",
     "actors": []
   },

@@ -490,6 +490,33 @@ describe('フィードバック投票のisolated実行証跡', () => {
     expect(codes(input)).toContain('FEEDBACK_VOTE_RESOURCES_MISMATCH');
   });
 
+  it('投票の証跡を通知の受け手のfixtureの証跡として通さない', () => {
+    const { input } = fixture();
+    const expected = input.expected.find(
+      ({ fixture: kind }) => kind === 'feedback-vote',
+    );
+    if (expected === undefined) throw new Error('fixture不足');
+    expected.fixture = 'notification-inbox';
+    expect(codes(input)).toEqual(
+      expect.arrayContaining([
+        'ACTOR_ROLES_MISMATCH',
+        'NOTIFICATION_INBOX_RESOURCES_MISMATCH',
+      ]),
+    );
+  });
+
+  it('通知の表に無いcaseを通知の受け手のfixtureとして受け付けない', () => {
+    const { ledger, discovery } = fixture();
+    const item = ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === 'feedback-vote-round-trip');
+    if (item === undefined) throw new Error('fixture不足');
+    item.fixture = 'notification-inbox';
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'fixture',
+    );
+  });
+
   it('片方の端末を除いた新しい登録を拒否する', () => {
     const { ledger, discovery } = fixture();
     const item = ledger.scenarios

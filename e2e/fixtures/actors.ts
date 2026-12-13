@@ -166,13 +166,29 @@ export const createNotificationActors = async (
   };
 };
 
+/** 通知の画面とベルのisolatedのcaseで、通知の受け手と、通知を作った相手の2人を作る。 */
+export const createNotificationInboxActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return {
+    applicant: await create('applicant'),
+    'keeper-only': await create('keeper-only'),
+  };
+};
+
 type FeedbackVoteActors = Awaited<ReturnType<typeof createFeedbackVoteActors>>;
 type CaseActors = Awaited<ReturnType<typeof createCaseActors>>;
 type ApplicationActors = Awaited<ReturnType<typeof createApplicationActors>>;
 type NotificationActors = Awaited<ReturnType<typeof createNotificationActors>>;
+type NotificationInboxActors = Awaited<
+  ReturnType<typeof createNotificationInboxActors>
+>;
 export type {
   ApplicationActors,
   CaseActors,
   FeedbackVoteActors,
   NotificationActors,
+  NotificationInboxActors,
 };

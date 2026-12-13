@@ -280,7 +280,11 @@
 
 ### Step 6-1. 通知を並べた isolated の fixture と page object を作る
 
-- [ ] 完了
+- [x] 完了
+  - 実装: fixture は `e2e/fixtures/notificationInbox.ts`（受け手の applicant と、通知を作ったキーパーの2人。`notificationInboxTest` の `seedNotificationInbox` を test の中で1回呼んで通知を並べる）。キーパーのシナリオとセッションを1つずつ作り、セッションを対象にした通知だけを作る。参加者の行は、Batch 10 以降のトリガーで通知が増えてベルの件数がずれるので作らない
+  - 照合: 決まりの表は `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES`（今は空。Step 24-3・26-2 で行を足す）、journal の照合は `scripts/e2e/evidence/notificationInboxJournal.ts`
+  - 行の作り方（reserve → 作成 → 照合 → record）は `e2e/fixtures/ownedRow.ts` に切り出し、Batch 4 の fixture と共有した
+  - page object（`e2e/pages/notifications-page.ts`）は、通知の画面（Batch 22）ができる前に作るとセレクタを推測で書くことになるので、最初に使う Step 24-3 で作る
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/fixtures/notification.ts`（isolated 用の seed）、`e2e/fixtures/test.ts`（`notificationTest`）、`e2e/pages/notifications-page.ts`（新規）、`scripts/e2e/scheduleCheckExpectations.ts`（`:76-83`）・`scheduleCheckEvidence.ts`（`:168-175`）とそれぞれのテスト（または isolated の通知用の policy を新しく作る）
@@ -764,7 +768,7 @@
 - [ ] 完了
 
 - 満たす criteria: `notifications.list.open-marks-read-persists`
-- 対象ファイル: `e2e/isolated/notifications.spec.ts`（新規）、台帳
+- 対象ファイル: `e2e/isolated/notifications.spec.ts`（新規）、`e2e/pages/notifications-page.ts`（新規。Step 6-1 から移した）、台帳、`scripts/e2e/notificationIsolatedPolicy.ts`（case の期待値の行）
 
 ### Review Checkpoint: Batch 24
 
@@ -827,7 +831,7 @@
 - [ ] 完了
 
 - 満たす criteria: `notifications.bell.count-on-navigation`, `notifications.bell.mark-all-read-persists`
-- 対象ファイル: `e2e/isolated/notification-bell.spec.ts`（新規）、台帳（ベルの surface の契約）
+- 対象ファイル: `e2e/isolated/notification-bell.spec.ts`（新規）、台帳（ベルの surface の契約）、`scripts/e2e/notificationIsolatedPolicy.ts`（case の期待値の行）
 
 ### Review Checkpoint: Batch 26
 
