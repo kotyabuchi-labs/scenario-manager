@@ -4,6 +4,7 @@ import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
 import { verificationFixture } from './fixtures/verification';
+import { ensureGateQueue } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChanged } from './qualityChanged';
@@ -36,6 +37,10 @@ vi.mock('./environmentCommands', async (original) => ({
   runLocalCommand: vi.fn(),
 }));
 vi.mock('./fingerprint', () => ({ captureInputs: vi.fn() }));
+vi.mock('./gateQueue', () => ({
+  ensureGateQueue: vi.fn(async () => {}),
+  reportGateStage: vi.fn(),
+}));
 vi.mock('./gitSnapshot', () => ({ captureGitSnapshot: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runChangedVerification', () => ({
@@ -248,6 +253,22 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
     'test-results/quality/changed.json',
     expect.stringContaining(result.qualityId),
   );
+});
+
+it('前段も含めて順番待ちに並んでから入力を固定する', async () => {
+  mockSelection('partial', true);
+  const order: string[] = [];
+  vi.mocked(ensureGateQueue).mockImplementation(async () => {
+    order.push('queue');
+  });
+  vi.mocked(captureInputs).mockImplementation(async () => {
+    order.push('inputs');
+    return INPUTS;
+  });
+  await runQualityChanged(ROOT, { base: 'HEAD' });
+  expect(order[0]).toBe('queue');
+  expect(order).toContain('inputs');
+  expect(ensureGateQueue).toHaveBeenCalledTimes(1);
 });
 
 it('差分準備の各段階と子receiptを親へ保存し、安全な内容だけをstderrへ出す', async () => {
