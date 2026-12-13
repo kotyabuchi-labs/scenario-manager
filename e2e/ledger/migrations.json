@@ -622,6 +622,32 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "f6beb9a0478a49ebfcd256d6e6abc1de50aebce0",
+      "policy": [
+        {
+          "deltaId": "4073226af5cd921f4ecd60aa801c4d57a1f1df23f4d04ec2e8e291727b5eb1bc",
+          "reason": "辞退のpersistに、通知のfixtureで確定した参加者の辞退の通知と、承認前の辞退では通知を作らないことを確かめる2つの変種を足した。既存の辞退の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-participant-withdrawn"
+        },
+        {
+          "deltaId": "5793cdba29be74cba9591d97e3cdc140a6f49122d0cdebaceb88d2cef340f0f3",
+          "reason": "取り下げのpersistに、通知のfixtureで取り下げでは通知を作らないことを確かめる変種を足した。既存の取り下げの観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-notice-on-cancel"
+        },
+        {
+          "deltaId": "6961ff16432b57280b01150db999a917bff9dea520167bfafa5673f618bf646c",
+          "reason": "セッション作成RPCのpersistに、作成者自身の参加者の行から本人あての通知ができないことを確かめる変種を足した。既存の作成の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-self-notice"
+        },
+        {
+          "deltaId": "dffa94be60ab96bf1c86063ca20d44a2890b45e3a198ff74b79cf1995af54f1e",
+          "reason": "申請のpersistに、作られた通知が未読で始まることを確かめる変種を足した。既存の申請の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-unread-on-create"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

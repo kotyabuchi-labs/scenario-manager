@@ -101,6 +101,60 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 確定した参加者が辞退し、作成者に辞退の通知ができる。
+  'notifications-create-participant-withdrawn': {
+    operators: { 'notify-creator-on-withdrawal': 'confirmed-player' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
+  'notifications-create-no-notice-on-cancel': {
+    operators: { 'no-notice-on-cancel': 'applicant' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  'notifications-create-no-notice-on-pending-withdrawal': {
+    operators: { 'no-notice-on-pending-withdrawal': 'applicant' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者が承認済み参加者を招待して作る。作成者自身の行からは本人あての通知を作らない。
+  'notifications-create-no-self-notice': {
+    operators: { 'no-self-notice': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 申請者が申請し、作成者の通知が未読で始まる。申請者の参加の行は Action が作る。
+  'notifications-create-unread-on-create': {
+    operators: { 'unread-on-create': 'applicant' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

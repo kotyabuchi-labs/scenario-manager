@@ -407,26 +407,28 @@
 
 ### Step 11-1. 辞退の通知と、取り下げでは作らないこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.participant-withdrawn`, `notifications.create.no-notice-on-application-withdrawal`
 - 変更内容: 確定した参加者の `withdrawFromSessionAction`。申請者の `cancelApplicationAction` と、PENDING からの `withdrawFromSessionAction`
+- 実装メモ: 取り下げの2つの経路は入口が違うので case を分けた（`notifications-create-no-notice-on-cancel`・`-on-pending-withdrawal`）。三角測量で、辞退の分岐を「WITHDRAWN になったら」と書くと申請中の辞退と再申請のテストが落ちることを確かめてから、CONFIRMED → WITHDRAWN に絞った
 
 ### Step 11-2. 自分には作らないことと、未読で始まること
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.no-self-notice`, `notifications.create.unread-on-create`
+- 実装メモ: 自分には作らないことは、セッション作成の RPC で作成者自身の行（確定した参加者の INSERT）から本人あての通知ができないことで確かめる。通知の fixture の RPC の case は招待を1人入れる前提なので、招待ありの形にした（招待した人には届く）
 
 ### Review Checkpoint: Batch 11
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 12: 中止の既存の入口の契約（準備）
 

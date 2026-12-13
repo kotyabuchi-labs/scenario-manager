@@ -66,6 +66,12 @@ BEGIN
       FROM public.game_sessions
       WHERE game_session_id = NEW.session_id;
       PERFORM public.create_notification(v_creator_id, 'APPLICATION_RECEIVED', NEW.session_id);
+    -- 確定した参加者の辞退: 作成者に届く。承認前の申請の辞退では作らない
+    ELSIF OLD.participant_status = 'CONFIRMED' AND NEW.participant_status = 'WITHDRAWN' THEN
+      SELECT created_by_id INTO v_creator_id
+      FROM public.game_sessions
+      WHERE game_session_id = NEW.session_id;
+      PERFORM public.create_notification(v_creator_id, 'PARTICIPANT_WITHDRAWN', NEW.session_id);
     -- 承認: 申請者に届く。日程が調整中なら、承認の通知の代わりにスケジュールの提出を頼む
     ELSIF OLD.participant_status = 'PENDING' AND NEW.participant_status = 'CONFIRMED' THEN
       SELECT schedule_phase INTO v_schedule_phase

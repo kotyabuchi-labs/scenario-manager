@@ -262,4 +262,57 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
       );
     },
   );
+
+  test(
+    '作成者自身の参加者の行からは、作成者本人あての通知ができない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'notifications-create-no-self-notice',
+          variant: 'no-self-notice',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', kind: 'creator-only' }],
+        async (fixture, evidence) => {
+          const { actors, session } = fixture;
+          const creator = actors['creator-only'].identity.appUserId;
+          const result = await callRpc(
+            actors['creator-only'],
+            rpcArguments(fixture, [
+              {
+                userId: actors['confirmed-player'].identity.appUserId,
+                participantType: 'PLAYER',
+              },
+            ]),
+          );
+          expect(result.error).toBeNull();
+          await session.recordCreated();
+
+          // 作成者の行も、招待した人の行と同じく確定した参加者として入る
+          expect((await snapshot(fixture)).participants).toContainEqual({
+            user_id: creator,
+            participant_type: 'KEEPER',
+            participant_status: 'CONFIRMED',
+          });
+          // 招待した人には届くが、操作した本人には作らない
+          expect(await readNotifications(actors['creator-only'])).toEqual([]);
+          expect(await readNotifications(actors['confirmed-player'])).toEqual([
+            sessionNotice(
+              fixture,
+              'confirmed-player',
+              'creator-only',
+              'PARTICIPANT_ADDED',
+            ),
+          ]);
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+        { session: 'reserve-for-rpc' },
+      );
+    },
+  );
 });
