@@ -292,7 +292,7 @@
 ### Review Checkpoint: Batch 6
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行（5ファイル以下・100行以下なら最終 Batch にまとめてよい）
 - [ ] 指摘修正
@@ -311,7 +311,7 @@
 ### Review Checkpoint: Batch 7
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -330,7 +330,7 @@
 ### Review Checkpoint: Batch 8
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -349,7 +349,7 @@
 ### Review Checkpoint: Batch 9
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 6 の開始時の HEAD> --no-shadow` 通過（Batch 6〜9 をまとめる。落ちたら直すコミットを足して流し直す）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -427,7 +427,7 @@
 ### Review Checkpoint: Batch 12
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 13）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -446,7 +446,7 @@
 ### Review Checkpoint: Batch 13
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 12 の開始時の HEAD> --no-shadow` 通過（Batch 12〜13 をまとめる。落ちたら直すコミットを足して流し直す）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -493,7 +493,7 @@
 ### Review Checkpoint: Batch 15
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -512,7 +512,7 @@
 ### Review Checkpoint: Batch 16
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -531,7 +531,7 @@
 ### Review Checkpoint: Batch 17
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（契約の不足が比較元より増えていない）
+- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 15 の開始時の HEAD> --no-shadow` 通過（Batch 15〜17 をまとめる。落ちたら直すコミットを足して流し直す）
 - [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
