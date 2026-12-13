@@ -197,7 +197,9 @@ describe('別processとの順番待ち', () => {
   it('先に並んだ別processを追い越さない', async () => {
     const held = await enter();
     const { acquired } = spawnChild();
-    await new Promise((fulfill) => setTimeout(fulfill, 1_500));
+    // 子processの起動（tsx）の速さに頼らず、子の札ができてから後ろに並ぶ
+    while ((await tickets()).length < 2)
+      await new Promise((fulfill) => setTimeout(fulfill, 50));
     const later = enter();
     held.release();
     await acquired;
