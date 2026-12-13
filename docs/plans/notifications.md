@@ -295,12 +295,12 @@
 
 ### Review Checkpoint: Batch 6
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行（5ファイル以下・100行以下なら最終 Batch にまとめてよい）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行（5ファイル以下・100行以下なら最終 Batch にまとめてよい）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 7: 承認の既存の入口の契約（準備）
 
@@ -317,12 +317,12 @@
 
 ### Review Checkpoint: Batch 7
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 8: 辞退の既存の入口の契約（準備）
 
@@ -338,12 +338,12 @@
 
 ### Review Checkpoint: Batch 8
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト通過（品質ゲートは区切りでまとめる。区切り: Batch 9）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 9: セッション作成の RPC の契約（準備）
 
@@ -360,12 +360,12 @@
 
 ### Review Checkpoint: Batch 9
 
-- [ ] `pnpm check` 通過
-- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 6 の開始時の HEAD> --no-shadow` 通過（Batch 6〜9 をまとめる。落ちたら直すコミットを足して流し直す）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] 区切りのゲート: `pnpm quality:changed --base <Batch 6 の開始時の HEAD> --no-shadow` 通過（Batch 6〜9 をまとめる。落ちたら直すコミットを足して流し直す）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 10: 参加の出来事の通知（申請・承認・追加）
 
