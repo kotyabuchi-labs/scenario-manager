@@ -49,7 +49,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（準備の Batch を区切りでまとめるなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテストに替え、「区切りでまとめる（区切り: Batch N）」と書く。区切りの Batch では `--base <まとめた最初の Batch の開始時の HEAD>` で流す）
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（準備の Batch を区切りでまとめるなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` に替え、「区切りでまとめる（区切り: Batch N）」と書く。区切りの Batch では `--base <まとめた最初の Batch の開始時の HEAD>` で流す）
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成

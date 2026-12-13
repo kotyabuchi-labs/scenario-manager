@@ -145,7 +145,7 @@ Batch 2 実装
 
 | Batch | 締めの確かめ方 |
 |-------|---------------|
-| 準備の Batch（区切りの手前） | `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・（入口や契約を変えたら）`pnpm e2e:ledger:update`・`/review-diff` で確かめてコミットする |
+| 準備の Batch（区切りの手前） | `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・（入口や契約を変えたら）`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>`・`/review-diff` で確かめてコミットする。比較元を直前の HEAD にすると、前の Batch から続く変更（契約から観点を外したときの `MISSING_POLICY_MIGRATION` など）を区切りのゲートまで拾えない |
 | 区切り（計画で決めた準備の Batch の最後） | 上に加えて、`pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を流す。落ちたら直すコミットを足して流し直し、通るまで次の Batch に進まない |
 | criteria の Batch | 従来どおり Batch ごとにゲートを流す |
 
