@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { readCiFailedCheck } from './ciCheckFailure';
 import { assertCiUnchanged, captureCiInputs, readCiContext } from './ciContext';
 import { captureInputs } from './fingerprint';
 import { ciRuntimeFixture } from './fixtures/ciRuntime';
@@ -101,11 +102,19 @@ describe('CI contextの再照合', () => {
         initial,
       ),
     ).rejects.toThrow('変化');
+    await expect(
+      assertCiUnchanged(
+        root,
+        { ...env, GITHUB_RUN_ATTEMPT: '2' },
+        context,
+        initial,
+      ).catch(readCiFailedCheck),
+    ).resolves.toBe('context-changed');
     vi.mocked(captureGitSnapshot).mockReturnValueOnce({
       snapshot: { ...initial.snapshot, digest: '0'.repeat(64) },
     });
     await expect(
-      assertCiUnchanged(root, env, context, initial),
-    ).rejects.toThrow('変化');
+      assertCiUnchanged(root, env, context, initial).catch(readCiFailedCheck),
+    ).resolves.toBe('snapshot-changed');
   });
 });

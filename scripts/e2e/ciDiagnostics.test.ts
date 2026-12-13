@@ -224,3 +224,20 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
     }),
   ).toMatchObject({ phase: 'receipt', failedTests });
 });
+
+it('照合で止まった比較を固定名のときだけ公開する', () => {
+  const failure = (failedCheck: unknown) =>
+    createCiFailure({
+      job: 'required',
+      progress: { phase: 'collection' },
+      env: process.env,
+      interrupted: false,
+      failedCheck,
+    });
+  expect(failure('collection-digest')).toMatchObject({
+    code: 'CI_COLLECTION_FAILED',
+    failedCheck: 'collection-digest',
+  });
+  expect(failure('secret-token')).not.toHaveProperty('failedCheck');
+  expect(failure(undefined)).not.toHaveProperty('failedCheck');
+});

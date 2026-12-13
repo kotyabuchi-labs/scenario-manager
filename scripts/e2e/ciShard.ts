@@ -1,3 +1,4 @@
+import { createCiCheckError } from './ciCheckFailure';
 import {
   assertCiUnchanged,
   captureCiInputs,
@@ -73,15 +74,18 @@ export const runCiShard = async (
     throw new Error(`plannerが空のshardを実行しようとしました: ${shard}`);
   onProgress?.({ phase: 'collection' });
   const prepared = await prepareVerificationDetails(root);
+  // どの比較で外れたかだけを固定名で残し、digestの値や差分は公開診断に出さない。
+  if (prepared.inputs.digest !== manifest.inputsDigest)
+    throw createCiCheckError('inputs-digest');
+  if (digestVerificationPlan(prepared.plan) !== manifest.fullPlanDigest)
+    throw createCiCheckError('plan-digest');
   if (
-    prepared.inputs.digest !== manifest.inputsDigest ||
-    digestVerificationPlan(prepared.plan) !== manifest.fullPlanDigest ||
     digestCiFullCollection(
       prepared.discoveries,
       prepared.integrationCollection,
     ) !== manifest.fullCollectionDigest
   )
-    throw new Error('CI workerの全登録がplannerと一致しません。');
+    throw createCiCheckError('collection-digest');
   const checkpoint = () =>
     assertCiUnchanged(root, env, context, initial).then(() => {});
   await checkpoint();

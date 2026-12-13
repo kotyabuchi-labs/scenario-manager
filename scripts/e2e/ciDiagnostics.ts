@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { ciFailedCheckSchema } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
 import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
 import { verificationContextSchema } from './verificationSchema';
@@ -161,6 +162,7 @@ export const createCiFailure = (input: {
   env: NodeJS.ProcessEnv;
   interrupted: boolean;
   surfaceReplay?: unknown;
+  failedCheck?: unknown;
 }) => {
   const { job, env, interrupted } = input;
   const progress = advanceCiProgress({ phase: 'context' }, input.progress);
@@ -168,6 +170,7 @@ export const createCiFailure = (input: {
     job === 'plan' && progress.phase === 'static-ledger'
       ? surfaceReplayDiagnosticSchema.safeParse(input.surfaceReplay)
       : undefined;
+  const failedCheck = ciFailedCheckSchema.safeParse(input.failedCheck);
   const [code, message] = interrupted
     ? (['CI_INTERRUPTED', 'CI検証は中断されました。'] as const)
     : phaseFailure[progress.phase];
@@ -188,6 +191,7 @@ export const createCiFailure = (input: {
     message,
     ...progress,
     ...(surfaceReplay?.success ? { surfaceReplay: surfaceReplay.data } : {}),
+    ...(failedCheck.success ? { failedCheck: failedCheck.data } : {}),
     ...(workflow.success ? { workflow: workflow.data } : {}),
   };
 };
