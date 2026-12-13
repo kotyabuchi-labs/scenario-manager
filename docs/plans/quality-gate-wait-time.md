@@ -1,0 +1,295 @@
+# 品質ゲート（`pnpm quality:changed`）の待ち時間短縮
+
+## Context
+
+ローカルの品質ゲートは、変更が無くても全件（full-required）になる場合に 43.6 分かかる。どこに時間を使っているかを実測し、効く並列化・重複削減だけを入れる。
+
+### 計測環境
+
+- こちゃぶちさんの PC（Windows 11、論理 16 コア、メモリ 32GB、Docker Desktop / WSL2 は CPU 16・メモリ 15.6GB、`.wslconfig` なし）
+- origin/main `376e84f5` から切った worktree `.claude/worktrees/quality-gate-timing`（2026-12-13）
+- ログ: `.claude/worktrees/qg-timing-logs/`（`summary.tsv`、行ごとに時刻付きの `*.log`、CPU 使用率 `*-cpu.tsv`）。ゲートの記録は worktree の `test-results/verification/c2027e8d58ad/` と `d57a9a7cf51c/`
+- 区間の秒数は、進捗行（`[integration-check]` / `[schedule-check]` / `[legacy-local]` / `[e2e-verify]`）の時刻差と、`test-results/verification/<id>/` のファイル更新時刻から出した
+- 実測は各1回。CI（Linux 4 vCPU）の記録は傾向の確認にだけ使い、ローカルの見積もりには使わない
+
+### 実測 1: ゲート全体（`--base origin/main`、HEAD と同じ → full-required、passed）
+
+合計 **2613.6 秒**。
+
+| 段 | 秒 | 割合 | 内訳（秒） |
+|---|---:|---:|---|
+| 前段 | 521 | 20% | check:ci 16、next typegen 9、typecheck 8、test:unit 258、test:e2e-tools 221、検査の合間（入力の照合など）9 |
+| 選択 | 273 | 10% | static-ledger 76、collection 73、selection 111、準備 13 |
+| integration | 156 | 6% | 準備 14、supabase start 29、credentials 11、テスト 86、後始末 16 |
+| storybook | 271 | 10% | 準備 16、build 約42、playwright 186、後始末 27 |
+| isolated | 234 | 9% | 準備 18、supabase start 29、next build 59、readiness 13、ブラウザー 95、後始末 20 |
+| legacy 4構成 | 1090 | 42% | 1構成あたり start 26〜29、next build 45〜62、ブラウザー 117〜185、準備 約11、後始末 約17 |
+| 締め | 58 | 2% | partial-cleanup-check から receipt まで |
+| 区間の切れ目 | 11 | 0% | 上の区間に入らない合間（ゲートの起動、段の切り替え） |
+
+同じ処理を繰り返している分:
+
+- `next build`: 5 回（isolated 1 + legacy 4）、計約 260 秒。入力は同じソースで、違いは run ID（distDir と応答ヘッダー）だけ。
+- `supabase start`: 6 回、計約 167 秒。
+- stage ごとの準備と後始末: 計約 200 秒。
+
+ビルドのルート一覧では、static（○）は `/_not-found`・`/apple-icon.png`・`/manifest.webmanifest` の 3 つだけで、ほかは dynamic（ƒ）。● は無い。ビルド時に DB を読むページは無い。
+
+### 実測 2: 前段の並列化（案 a）
+
+| 流し方 | 壁時計 | test:unit | test:e2e-tools | 失敗 |
+|---|---:|---:|---:|---|
+| 直列（ほかの負荷なし） | 503.7 | 269.3 | 227.8 | e2e-tools で時間切れ 2 件 |
+| 4 つ同時 | 463.1 | 358.4 | 462.1 | 時間切れ 22 件 |
+| unit と e2e-tools の 2 つ同時（直列の 2 つの和は 497.1） | 494.9 | 367.3 | 494.1 | 時間切れ 44 件 |
+
+並列中の CPU 使用率は平均 93%、ピーク 100%。unit と e2e-tools は、どちらも 1 本で CPU を使い切っている。
+
+### 実測 3: Docker との取り合い（案 b）
+
+| 流し方 | 壁時計 | supabase start | integration のテスト | test:unit |
+|---|---:|---:|---:|---:|
+| integration 単独 | 183.7 | 30 | 85 | — |
+| integration と test:unit を同時 | 314.6 | 51 | 152 | 303.2（単独より +34） |
+
+### 実測 4: Docker を使う stage と Storybook を重ねる（案 c の候補）
+
+| 流し方 | 壁時計 | legacy（chromium） | Storybook |
+|---|---:|---:|---:|
+| 単独で順に | 371.2 | 200.6（start 27、build 45、ブラウザー 104） | 170.6（キャッシュあり。build 8、playwright 162） |
+| 同時 | 303.4 | 302.3（start 32、**build 112**、ブラウザー 123） | 218.1（playwright 200） |
+
+CPU 使用率は平均 78%、ピーク 99%。失敗やタイムアウトは増えず、ロックやポートもぶつからなかった。延びたのは主に legacy の `next build`（+67 秒）。
+
+### 既知の不安定さ（この計画の範囲外）
+
+`test:e2e-tools` を単独で流すと、負荷が無くても実 git を使うテストが時間切れで落ちる。`githubEventStatic.test.ts` の 279 行目のケース（30 秒）が 2 回とも落ちた。ほかに `legacyOrigin.test.ts`・`stagedLedger.test.ts`（5 秒）も落ちた。ゲートの中では通った。前段の並列化を捨てるので、この計画の前提にはしない。別の Issue で扱う。
+
+## 決定事項
+
+| 項目 | 方針 | 理由（実測） |
+|------|------|------|
+| 案 a: 前段 4 つの並列化 | **採らない** | 4 つ同時で −41 秒（直列 503.7 → 463.1）、unit と e2e-tools の 2 つ同時で −2 秒（直列の和 497.1 → 494.9）。そのうえ e2e-tools の時間切れが 2 → 22〜44 件に増える。CPU が平均 93% で頭打ち |
+| 案 b: 前段と並行して `supabase start` | **採らない** | 重ねられるのは最初の start（30 秒）だけ。重ねると start が 51 秒、test:unit が +34 秒に延びる。減っても 10〜30 秒（全体の 1% 前後）で、ロックと回収の経路を増やす割に合わない |
+| 選択（static-ledger〜selection）を前段と重ねる | **採らない** | 前段で CPU が使い切られているので、案 a と同じ理由で縮まない見込み（重ねた計測はしていない） |
+| 案 c-1: `next build` を 1 回の検証で 1 回にする | **採る**（Batch 1〜3） | 5 回で約 260 秒。DB を読むページが無いので、成果物は DB の中身に左右されない。見積もり −200 秒前後 |
+| 案 c-2: Storybook の stage を Docker の stage と並行に流す | **採る**（Batch 4）。ただし Next のビルドが終わってから始める | Storybook は Supabase も 23100 もロックも使わない。重ねて −68 秒（実測、legacy 1 構成と）。重ねて一番延びたのはビルド（45 → 112 秒）なので、ビルドとは重ねない。`next build` は `next-env.d.ts` を書き換えるので、Storybook 側の入力照合と重なると `INPUT_UNSTABLE` になりうる点も避けられる |
+| ビルドの使い回しの範囲 | 1 回の検証（`verificationId`）の中だけ。検証をまたいでキャッシュしない | 毎回いまの入力からビルドする保証を崩さない。`cachedBuild.ts` は検証をまたぐキャッシュなので、isolated の run では使い回しを禁じている。こちらは検証の中の入力が checkpoint で固定されているので、その禁止とは別物。`cachedBuild` の鍵（`computeBuildKey`）は使わない |
+| 共有したビルドの所有確認 | 応答ヘッダー `x-scenario-e2e-run-id` を、ビルド ID の `x-scenario-e2e-build-id` に置き換える。run ごとの所有は、今ある守り（ポートのロック、起動前の `assertFreePort`、前の構成のサーバーが止まったことの確認 `server-stop`）で担保する | middleware で起動時の env を読む案は、`src/` に E2E 用の処理が入るうえ、Next 16.5 で動くか確かめられていない。PID を照合する案は OS ごとの差が大きい |
+| 単独で起動するコマンド | `test:e2e:legacy:local`・`scheduleCheck`・`fixtureCheck` も同じビルドの所有者を通す。単独起動のときは、その呼び出しで 1 回ビルドする | 品質ゲートと単独起動で、ビルドと後始末の経路を 1 つにする |
+| CI | 同じコードで動かす。CI の `E2E required`（4 vCPU）にも Batch 4 の並行が入るので、PR の CI で時間と安定性を確かめる | 経路を分けない。悪化したら Batch 4 を取り下げる |
+| 専用 DB | stage ごとに `supabase start` で空から作る今の形を変えない | Supabase を共有して `db reset` でやり直す案は、`db reset` の時間を測っていない。DB の保証の単位（stage ごと）も変わる。Batch 5 の計測の結果で、別に判断する |
+| shadow の全件実行 | 変えない | partial のときは全件を最初から立て直すので待ち時間が倍になるが、選択の正しさを確かめる仕組みそのもの。Batch 1〜4 の短縮は shadow 側にも同じだけ効く |
+
+### 見積もり（推測。各 Batch の後に実測し直す）
+
+| | 秒 |
+|---|---:|
+| いま（full-required） | 2614 |
+| Batch 1〜3（ビルド 5 → 1 回、1 回 50〜60 秒） | −200 前後 |
+| Batch 4（Storybook を legacy などと重ねる） | −68（実測した 1 組と同じ）〜 −180（Storybook 271 秒の大半が legacy の約 900 秒に隠れ、legacy 側の延びが 1 構成 +19 秒程度に収まった場合） |
+| 合計 | 約 2230〜2350（−10〜−15%） |
+
+legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大要因。ポート 23100 と Supabase のポートが 1 組しかないので、構成どうしを並べるには環境の設計を変える必要がある。この計画では扱わない。
+
+## 前提条件
+
+- 品質ゲートは PC 全体で同時に 1 本だけ流す。計測と検証の前に、ポート 23100・27320〜27322・6007、Supabase のコンテナ、ほかの worktree のゲートのプロセスが無いことを確かめる。
+- 計測ログは worktree の外に置く（worktree の中に置くと入力の固定に引っかかり `INPUT_UNSTABLE` になる）。
+- `next build` の前後で、`NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` が `supabase start` のたびに同じ値になるかを、Batch 1 の最初に確かめる（Step 1-1）。
+
+---
+
+## Batch 1: ビルドの置き場所と所有確認をビルド ID 単位にする（動きは今と同じ）
+
+呼び出しごとに 1 回ビルドする今の動きと、`withIsolatedApp` の引数は変えない。ビルドの置き場所と応答ヘッダーを、run ID ではなくビルド ID で決めるようにする。
+
+### Step 1-1. 埋め込む値が run ごとに同じかを確かめる
+
+- 2 回の `supabase start`（`test:integration:local` を 2 回など）で、`NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` の SHA-256 を比べる。値そのものはログに出さない。
+- 同じなら、検証の中で 1 回のビルドを使い回せる。違うなら、この SHA-256 をビルドの鍵に含め、鍵が変わったときだけビルドし直す（Batch 3 の形はそのまま）。結果をこの計画書に追記する。
+
+### Step 1-2. ビルド ID で置き場所とヘッダーを決める
+
+- 対象ファイル: `next.config.ts`、`scripts/e2e/isolatedApp.ts`、`scripts/e2e/fingerprintNextEnv.ts`、`scripts/e2e/runLegacy.ts`
+- `withIsolatedApp` の中で、ビルド ID（12 桁の16進）を採番する。ビルドと `next start` に `SCENARIO_E2E_BUILD_ID` を渡す。
+- `next.config.ts` は distDir を `.next-e2e/build-<buildId>` にする（形式を検査する）。応答ヘッダーは `x-scenario-e2e-build-id` を返し、readiness はこれがビルド ID と一致するかを見る。起動前の `assertFreePort` とポートのロックはそのまま。
+- `next.config.ts` は `SCENARIO_E2E_RUN_ID` を読まなくなる。Playwright の設定（出力先）、`legacySetup.ts`、`legacyContext.ts` は今どおり `SCENARIO_E2E_RUN_ID` を env から読む。
+- ビルド用の tsconfig は、ビルドの出力先の外に置く（Next はビルドの初めに出力先を空にし、tsconfig も書き換えるため）。置き場所は `test-results/environments/builds/<buildId>/tsconfig.json`。
+- `runLegacy` が親の env に入っていたら拒否する変数の一覧に、`SCENARIO_E2E_BUILD_ID` を足す。
+- `fingerprintNextEnv.ts` の参照先の形式に `build-<id>` を足し、`run-<id>` を消す。
+
+### Step 1-3. テスト
+
+- 対象ファイル: `scripts/e2e/isolatedApp.test.ts`、`scripts/e2e/isolatedAppEnvironment.test.ts`、`scripts/e2e/nextE2eConfig.test.ts`、`scripts/e2e/fingerprint.test.ts`、`scripts/e2e/runLegacy.test.ts`
+- readiness が、ビルド ID の違うヘッダーを受け付けない。
+- distDir と tsconfig の場所が、ビルド ID から決まる。形式の違う ID は `next.config.ts` が拒否する。
+
+### Review Checkpoint: Batch 1
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm vitest` 関連テスト通過（`pnpm test:e2e-tools` の対象ファイル）
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数と全体の時間は今と同じはず）
+- [ ] レビュー通過後にコミット作成
+
+## Batch 2: ビルドの所有者を切り出す（動きは今と同じ）
+
+`withIsolatedApp` の中にあるビルドを、ビルドの所有者に切り出す。この Batch でも、呼び出しごとに 1 回ビルドする。共有は Batch 3 で入れる。
+
+### Step 2-1. ビルドの所有者
+
+- 対象ファイル: `scripts/e2e/verificationAppBuild.ts`（新規）、`scripts/e2e/isolatedApp.ts`
+- 所有者は、ビルド ID、埋め込む値の SHA-256、出力先を持つ。`build(connection)` は初回だけ `next build` し、2 回目以降は鍵が同じことを確かめて同じ出力を返す。
+- `next-env.d.ts` がビルドの前後で変わらないことを確かめる、今の検査を所有者に移す。
+- 後始末: 所有者の `dispose()` で、出力先とビルド用の tsconfig を消す。Windows で消すときの EBUSY は、既存の `renameRetry.ts` と同じ考え方で期限付きで再試行する。消せなければ `dispose()` は例外を投げ、その実行は失敗になる（品質ゲート・CI・`e2e:verify`・単独起動のどの経路でも同じ）。stage ごとの後始末の記録には含めない。
+- `withIsolatedApp` は所有者を引数で受け取り、`next start`・readiness・operation・サーバーの停止だけを行う。
+
+### Step 2-2. 呼び出し元をつなぐ（呼び出しごとに 1 回ビルド）
+
+- 対象ファイル: `scripts/e2e/runIsolatedCheck.ts`、`scripts/e2e/legacyProjectRun.ts`
+- 今の呼び出し元ごとに所有者を作り、`finally` で `dispose()` する。`scheduleCheck.ts`・`fixtureCheck.ts`（`runIsolatedCheck` を単独で呼ぶ）も、この経路でそのまま動く。
+
+### Step 2-3. テスト
+
+- 対象ファイル: `scripts/e2e/verificationAppBuild.test.ts`（新規）、`scripts/e2e/isolatedApp.test.ts`、`scripts/e2e/isolatedAppTimeout.test.ts`、`scripts/e2e/isolatedAppProgress.test.ts`、`scripts/e2e/legacyProjectRun.test.ts`、`scripts/e2e/fixtures/environment/legacyProjectRun.ts`、`scripts/e2e/fixtureCheckProgress.test.ts`
+- 所有者: 2 回目の `build` でビルドが走らない。鍵が違えば失敗する（Step 1-1 の結果次第で、ビルドし直す）。ビルド中・`next start` 中の中断・失敗・時間切れのそれぞれで、出力先が消え、サーバーが止まる。`dispose()` が消せなかったときに、実行が失敗になる。
+
+### Review Checkpoint: Batch 2
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm vitest` 関連テスト通過
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数は今と同じはず）
+- [ ] レビュー通過後にコミット作成
+
+## Batch 3: 1 回の検証でビルドを 1 回にする
+
+### Step 3-1. 検証単位で所有者を共有する
+
+- 対象ファイル: `scripts/e2e/runVerificationStages.ts`、`scripts/e2e/runLegacy.ts`、`scripts/e2e/runIsolatedCheck.ts`、`scripts/e2e/legacyProjectRun.ts`
+- `runVerificationStages` が所有者を 1 つ作り、isolated と legacy の各構成に渡す。stage がすべて終わったら（失敗・中断でも）`finally` で `dispose()` する。CI の `ciShard.ts` も `runVerificationStages` を通るので、同じ動きになる。
+- `runLegacy` を単独で起動したとき（`test:e2e:legacy:local`）は、`runLegacy` が所有者を 1 つ作り、4 構成で共有する。
+- 前の構成のサーバーが止まったことを確かめてから、次の構成の `next start` を始める（今の `server-stop` の確認）。
+
+### Step 3-2. テストと文書
+
+- 対象ファイル: `scripts/e2e/runVerificationStages.test.ts`、`scripts/e2e/runLegacy.test.ts`、`scripts/e2e/legacyProjectRun.test.ts`、`docs/testing/e2e-fixtures.md`（113 行目の `.next-e2e/run-<runId>` の記述）、`.claude/rules/testing-patterns.md`（品質ゲートの流れを 1 行追記）
+- 1 回の検証で、isolated と legacy 4 構成を通してビルドが 1 回だけ呼ばれる。
+- 2 つ目以降の構成での中断・失敗で、出力先が消え、ロックが外れる。
+
+### Step 3-3. 実測
+
+- PC で `pnpm quality:changed --base origin/main` を流す。isolated と legacy の build 区間が最初の 1 回以外は無くなったことを確かめ、全体の秒数を実測 1 と比べて、この計画書に追記する。
+
+### Review Checkpoint: Batch 3
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm vitest` 関連テスト通過
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] `pnpm quality:changed --base <比較元>` 通過と Step 3-3 の実測
+- [ ] レビュー通過後にコミット作成
+
+## Batch 4: Storybook の stage を Docker の stage と並行に流す
+
+`runVerificationStages` は integration → storybook → isolated → legacy の順に 1 つずつ流している。Storybook の stage を、Next のビルドが終わった時点で起動し、Docker を使う stage と並行に流す。
+
+### Step 4-1. stage の並行実行
+
+- 対象ファイル: `scripts/e2e/runVerificationStages.ts`
+- Docker 側は今の順（integration → isolated → legacy）。Batch 3 の所有者がビルドを終えた時点で、Storybook の stage を起動する（Promise として持つ）。ビルドを要する stage が無い計画では、integration の後に起動する。ビルドが失敗した、またはビルドの前に Docker 側が止まった（失敗・中断・`continueAfterFailure` で先へ進んだが isolated・legacy が無くなった）場合も、Docker 側の列が先へ進めなくなった時点で Storybook を起動する（待ち続けない）。
+- 両方の終了を待ってから `{ stages, runs }` を返す。`runs` と `stages` の並びは今の固定順（integration、storybook、isolated、app-*）のまま書き出す。
+- 進捗行 `[e2e-verify]` に、stage の終わりの行（`{"stage":…,"status":"done"}`）を足す。重なりを測るため。
+
+### Step 4-2. checkpoint の順序の検査を、列ごとにする
+
+- 対象ファイル: `scripts/e2e/verificationReceipt.ts`（順序を確かめているのはここだけ。`ciShard.ts`・`ciShardArtifacts.ts` はこの関数を呼ぶだけ）
+- `validateVerificationArtifacts` は、全 stage の checkpoint が固定順に並ぶことを求めている。これを、Docker 側の列（integration → isolated → app-*）と Storybook の列のそれぞれで順序を確かめる形にする。`before-stages` が先頭であること、重複が無いこと、各 stage の中の順（before-environment → before-tests → after-tests → after-cleanup）は今のまま求める。
+- `state.phase` など、checkpoint の名前で上書きされる表示用の値は、並行していても壊れないことを確かめる（記録の正しさには使っていないことをテストで固定する）。
+
+### Step 4-3. 失敗したときにほかを止める
+
+- `continueAfterFailure` が無いとき: どちらかの側が失敗したら、もう一方にも中断を伝える。stage ごとの `AbortController` を、検証の signal と `AbortSignal.any` でつなぐ。中断された側は今の `finally` で後始末する（Storybook は 6007 が空いたことまで確かめる。Docker 側は所有コンテナの回収と後始末の記録まで行う）。
+- 中断された stage は、今の中断と同じく失敗として記録する（`hasReleasedStageResources` は偽になる）。検証は失敗になるので、別の issue コードは足さない。
+- `continueAfterFailure` があるとき（shadow 付きの partial）: 今と同じく、後始末が済んでいればもう一方を続ける。
+
+### Step 4-4. テスト
+
+- 対象ファイル: `scripts/e2e/runVerificationStages.test.ts`、`scripts/e2e/runVerificationSelection.test.ts`、`scripts/e2e/verificationReceipt.test.ts`、`scripts/e2e/ciRuntime.test.ts`
+- Storybook の stage が、ビルドの終了より前には始まらず、Docker 側の終了を待たずに始まる。
+- 片方が失敗・中断・時間切れのそれぞれで、もう一方が止まる。止まった側の後始末（コンテナの回収・ポートの解放・ロックの解放）が記録される。
+- 親の signal での中断（SIGINT 相当）で、両方が後始末まで進む。
+- 列ごとに正しい順の checkpoint は受け付け、列の中で順序が崩れたもの・重複・欠落は拒否する。
+- receipt の stages・runs の並びが、終わった順に関係なく固定である。
+
+### Step 4-5. 実測（PC と CI）
+
+- PC で `pnpm quality:changed --base origin/main` を 3 回流す。全体の秒数、重なった区間、Docker 側の各区間の延び、失敗・時間切れの有無を記録する。
+- PR の CI で、`E2E required`（integration・storybook・isolated を含む）の時間を、直近の 3 回（約 6〜7 分）と比べる。
+- 取り下げの基準: PC の 3 回の中央値が Batch 3 の後より縮まない、3 回のうち 1 回でも失敗・時間切れが出る、または CI の `E2E required` が直近より長くなる・不安定になる。どれかに当たればこの Batch を取り下げる。
+
+### Review Checkpoint: Batch 4
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm vitest` 関連テスト通過
+- [ ] `/review-diff` 実行（並行処理と後始末の経路の変更なので、行数によらず実施）
+- [ ] 指摘修正
+- [ ] Step 4-5 の実測と取り下げ基準の判定
+- [ ] レビュー通過後にコミット作成
+
+## Batch 5: Supabase の共有を判断するための計測（コードは変えない）
+
+### Step 5-1. `supabase db reset` の時間を測る
+
+- PC で、品質ゲートと同じ専用の設定（ポート 27320〜27322）で 1 度 `supabase start` し、`supabase db reset` を 3 回流して秒数を取る。その後、`supabase stop` で回収する。
+- 比べる相手は、stage ごとの start 約 27 秒 + 準備 約 11 秒 + 後始末 約 17 秒（計約 55 秒）。
+- 結果をこの計画書に追記し、共有に変えるか（保証の単位が「stage ごとに start から」から「stage ごとに reset から」に変わる）をユーザーに判断してもらう。この Batch ではコードを変えない。
+
+---
+
+## ファイル一覧
+
+### 新規ファイル
+
+| ファイル | 用途 |
+|---------|------|
+| `scripts/e2e/verificationAppBuild.ts` | Next ビルドの所有者（鍵の検査、1 回だけのビルド、後始末） |
+| `scripts/e2e/verificationAppBuild.test.ts` | 上のテスト |
+
+### 変更ファイル
+
+| Batch | ファイル | 変更内容 |
+|---|---------|---------|
+| 1 | `next.config.ts` | distDir をビルド ID から作り、応答ヘッダーをビルド ID にする。`SCENARIO_E2E_RUN_ID` を読まない |
+| 1 | `scripts/e2e/isolatedApp.ts` | ビルド ID の採番、tsconfig の置き場所、readiness のヘッダー |
+| 1 | `scripts/e2e/fingerprintNextEnv.ts` / `runLegacy.ts` | `build-<id>` の形式、拒否する env の一覧 |
+| 1 | `isolatedApp.test.ts` / `isolatedAppEnvironment.test.ts` / `nextE2eConfig.test.ts` / `fingerprint.test.ts` / `runLegacy.test.ts` | Step 1-3 |
+| 2 | `scripts/e2e/isolatedApp.ts` | ビルドを所有者から受け取り、`next start` と readiness だけを行う |
+| 2 | `scripts/e2e/runIsolatedCheck.ts` / `legacyProjectRun.ts` | 呼び出しごとに所有者を作って渡し、最後に後始末する |
+| 2 | `isolatedApp.test.ts` / `isolatedAppTimeout.test.ts` / `isolatedAppProgress.test.ts` / `legacyProjectRun.test.ts` / `fixtures/environment/legacyProjectRun.ts` / `fixtureCheckProgress.test.ts` | Step 2-3 |
+| 3 | `scripts/e2e/runVerificationStages.ts` / `runLegacy.ts` / `runIsolatedCheck.ts` / `legacyProjectRun.ts` | 検証単位・単独起動単位で所有者を共有する |
+| 3 | `runVerificationStages.test.ts` / `runLegacy.test.ts` / `legacyProjectRun.test.ts` | Step 3-2 |
+| 3 | `docs/testing/e2e-fixtures.md` / `.claude/rules/testing-patterns.md` | ビルドの置き場所と品質ゲートの流れ |
+| 4 | `scripts/e2e/runVerificationStages.ts` | Storybook の stage をビルド後に並行で起動し、失敗時にほかを止める。stage の終わりの進捗行 |
+| 4 | `scripts/e2e/verificationReceipt.ts` | checkpoint の順序の検査を列ごとにする（`ciShard.ts` / `ciShardArtifacts.ts` はこの関数を呼ぶだけなので変えない） |
+| 4 | `runVerificationStages.test.ts` / `runVerificationSelection.test.ts` / `verificationReceipt.test.ts` / `ciRuntime.test.ts` | Step 4-4 |
+
+## 検証方法
+
+### 自動テスト
+
+```bash
+pnpm vitest --config scripts/e2e/vitest.config.ts scripts/e2e/verificationAppBuild.test.ts scripts/e2e/isolatedApp.test.ts scripts/e2e/runVerificationStages.test.ts scripts/e2e/verificationReceipt.test.ts scripts/e2e/runLegacy.test.ts
+pnpm quality:changed --base origin/main
+```
+
+### 手動テスト（PC で。前提条件の空き確認をしてから）
+
+- [ ] Batch 3 後のゲート全体で、`next build` が 1 回だけになっている（進捗行の build 区間）
+- [ ] Batch 4 後のゲート全体で、Storybook の stage がビルドの後に始まり、Docker 側の stage と時刻が重なっている
+- [ ] ゲートの途中（ビルド中、Storybook と legacy の並行中）で Ctrl+C を押し、コンテナ・6007・23100・`.next-e2e/build-*`・ロックが残らない
+- [ ] `pnpm test:e2e:legacy:local` を単独で流し、ビルドが 1 回で、後始末が済む
+- [ ] 全体の秒数を実測 1 の表と比べ、この計画書に追記する
