@@ -202,7 +202,7 @@
 
 ### Step 4-1. 通知の fixture を作る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/fixtures/notification.ts`（新規）
@@ -211,14 +211,16 @@
   - 申請中の参加者、確定した PLAYER（キャラシの登録の有無）
   - 作成者が投稿したフィードバック（状態、第三者の投票）、運営の公式コメント
   - セッションを作らない（`create_session_transaction` で作る case 用。セッションの ID と、RPC が作る参加者の行（作成者・招待メンバー）を reserve して返し、呼んだ後に record する）
+- 実装: options は `session`（既定は募集中。`phase`・`scheduleConfirmed`・`pendingApplicant`・`characterSheetUrl`、または `'reserve-for-rpc'`）と `feedback`（既定は作らない。`status`・`vote`・`officialComment`）。セッションには作成者（観戦）・キーパー・確定した PLAYER を必ず入れる。`'reserve-for-rpc'` の招待メンバーは確定した PLAYER の actor で、返す `recordCreated()` は、RPC が行を作ったことを主キーと作成者で確かめてから record する。単体テストは `scripts/e2e/notificationFixture.test.ts`
 
 ### Step 4-2. 統合テストの呼び出し口を作る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/__tests__/helpers/integrationFixture.ts`（`withNotificationIntegrationFixture` と、actor の JWT で通知を読む `readNotifications`）とそのテスト
 - 変更内容: 既存の `withIntegrationFixture`・`withApplicationIntegrationFixture` と同じく、check の申告と journal の保存を行う
+- 確かめ方: 既存の2つの呼び出し口と同じく、呼び出し口の単体テストは書かず、実際の環境で初めて使う Step 9-1 の統合テストで確かめる（専用の環境が要り、単体テストでは actor・fixture・後始末をすべてモックにすることになるため）
 
 ### Review Checkpoint: Batch 4
 

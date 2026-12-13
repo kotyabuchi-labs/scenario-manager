@@ -5,10 +5,12 @@ import { expect } from 'vitest';
 import {
   createApplicationActors,
   createCaseActors,
+  createNotificationActors,
 } from '../../../e2e/fixtures/actors';
 import { assertActorIdentity } from '../../../e2e/fixtures/authState';
 import { cleanupFixture } from '../../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
+import { createNotificationFixture } from '../../../e2e/fixtures/notification';
 import { createSessionApplicationFixture } from '../../../e2e/fixtures/sessionApplication';
 import { createSessionFixture } from '../../../e2e/fixtures/sessions';
 import { readEnvironmentCredentials } from '../../../scripts/e2e/environmentCredentials';
@@ -21,6 +23,7 @@ import type { AvailabilityTimeBlockInput } from '@/app/(main)/sessions/[id]/sche
 import type {
   ApplicationActors,
   CaseActors,
+  NotificationActors,
 } from '../../../e2e/fixtures/actors';
 import type { FixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
 import type { FixtureConnection } from '../../../scripts/e2e/environmentCredentials';
@@ -225,6 +228,47 @@ const createApplicationRuntimeFixture = async (
 type ApplicationIntegrationFixture = Awaited<
   ReturnType<typeof createApplicationRuntimeFixture>
 >;
+
+const createNotificationRuntimeFixture = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+  options: Parameters<typeof createNotificationFixture>[3],
+  evidence: IntegrationAttemptMeta,
+) => {
+  const actors = await createNotificationActors(connection, journal);
+  evidence.actors = Object.values(actors).map((actor) => actor.identity);
+  const { session, feedback } = await createNotificationFixture(
+    connection,
+    journal,
+    actors,
+    options,
+  );
+  return { actors, session, feedback, journal };
+};
+
+type NotificationIntegrationFixture = Awaited<
+  ReturnType<typeof createNotificationRuntimeFixture>
+>;
+
+type NotificationUser = Exclude<keyof NotificationActors, 'anonymous'>;
+
+/**
+ * 利用者JWTで、本人に見える通知を新しい順に読む。RLSで本人の通知だけが返る。
+ * 1つの操作で作った通知は作成日時が同じになる。その間の並びに意味は無く、IDで並べて毎回同じ順にするだけ。
+ */
+export const readNotifications = async (
+  actor: NotificationActors[NotificationUser],
+) => {
+  const result = await actor.client
+    .from('notifications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .order('notification_id');
+  if (!isNil(result.error) || isNil(result.data))
+    throw new Error('利用者JWTによる通知の観測に失敗しました');
+  return result.data;
+};
+
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
 type IntegrationBindings<Kind extends string> = readonly {
   role: string;
@@ -378,6 +422,21 @@ export const withApplicationIntegrationFixture = (
     operation,
     (connection, journal, evidence) =>
       createApplicationRuntimeFixture(connection, journal, options, evidence),
+  );
+
+/** 通知integrationを既存の所有・認証・証跡境界で実行する。 */
+export const withNotificationIntegrationFixture = (
+  context: TestContext,
+  bindings: IntegrationBindings<keyof NotificationActors>,
+  operation: IntegrationOperation<NotificationIntegrationFixture>,
+  options: Parameters<typeof createNotificationFixture>[3] = {},
+) =>
+  withOwnedIntegrationFixture(
+    context,
+    bindings,
+    operation,
+    (connection, journal, evidence) =>
+      createNotificationRuntimeFixture(connection, journal, options, evidence),
   );
 
 export type { IntegrationFixture };
