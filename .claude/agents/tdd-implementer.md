@@ -103,7 +103,7 @@ iteration: ${iteration + 1}  // 次の呼び出しでカウントアップ
 
 1. `pnpm vitest run` - 全テストパス
 2. `pnpm check` - Lint/Format
-3. `npx tsc --noEmit` - 型チェック
+3. `pnpm typecheck` - 型チェック
 4. `pnpm build` - 本番ビルド
 
 ## 出力形式

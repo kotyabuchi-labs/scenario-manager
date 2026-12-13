@@ -1,9 +1,9 @@
 import Link, { type LinkProps } from 'next/link';
-import { styled } from 'styled-system/jsx';
 
+import { styled } from '@/styled-system/jsx';
 import { button } from '@/styled-system/recipes';
 
-import type { ComponentProps } from 'styled-system/types';
+import type { ComponentProps } from '@/styled-system/types';
 
 const StyledLink = styled(Link, button);
 
