@@ -213,7 +213,6 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
           return Promise.reject(
             new Error('appビルドの公開設定が一致しません。'),
           );
-        options.onBuild?.();
         return attempt.result;
       }
       const result = performBuild(connection, options);
@@ -252,5 +251,17 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
 };
 
 type VerificationAppBuild = ReturnType<typeof createVerificationAppBuild>;
+
+/** 呼び出し元のビルドがあれば借り、ここで作ったビルドだけを破棄する。 */
+export const createVerificationAppBuildScope = (
+  worktreeRoot: string,
+  sharedBuild?: VerificationAppBuild,
+) => {
+  const appBuild = sharedBuild ?? createVerificationAppBuild(worktreeRoot);
+  return {
+    appBuild,
+    dispose: () => (isNil(sharedBuild) ? appBuild.dispose() : undefined),
+  };
+};
 
 export type { VerificationAppBuild };

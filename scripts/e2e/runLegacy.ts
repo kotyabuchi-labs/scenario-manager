@@ -15,6 +15,7 @@ import {
 } from './legacySelection';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { writeProgressStderr } from './progressStderr';
+import { createVerificationAppBuildScope } from './verificationAppBuild';
 
 import { existsSync, rmSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
@@ -24,6 +25,7 @@ import { pathToFileURL } from 'node:url';
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacyProgress } from './legacyProjectRun';
+import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 
 const RECEIPT = 'test-results/quality/legacy-run.json';
@@ -66,16 +68,23 @@ export const describeLegacyResult = (
   return `${lines.join('\n')}\n`;
 };
 
-/** 現在の登録を照合した上で、4 projectを別の所有環境で順に実行する。 */
+/** 現在の登録を照合し、同じビルドで4 projectを別の所有環境で順に実行する。 */
 export const runLegacy = async (
   root: string,
   args: string[] = [],
-  verification?: (project: LegacyProject) => VerificationStageHooks,
+  options: {
+    appBuild?: VerificationAppBuild;
+    verification?: (project: LegacyProject) => VerificationStageHooks;
+  } = {},
 ) => {
   const projects = parseLegacyArguments(args);
   const worktreeRoot = await realpath(root);
   const controller = new AbortController();
   const interrupt = () => controller.abort();
+  let buildScope:
+    | ReturnType<typeof createVerificationAppBuildScope>
+    | undefined;
+  const failures: unknown[] = [];
   const state: {
     status: 'running' | 'passed' | 'partial-passed' | 'failed';
     phase: string;
@@ -152,6 +161,10 @@ export const runLegacy = async (
       DISCOVERY,
       `${JSON.stringify(currentLegacy, null, 2)}\n`,
     );
+    buildScope = createVerificationAppBuildScope(
+      worktreeRoot,
+      options.appBuild,
+    );
     for (const project of projects) {
       controller.signal.throwIfAborted();
       assertLegacySources(worktreeRoot, sources);
@@ -159,9 +172,10 @@ export const runLegacy = async (
       const result = await runLegacyProject(
         worktreeRoot,
         { ...input, project },
+        buildScope.appBuild,
         controller.signal,
         announce,
-        verification?.(project),
+        options.verification?.(project),
       );
       state.projects.push(result);
       if (result.status !== 'passed' && !controller.signal.aborted)
@@ -192,13 +206,40 @@ export const runLegacy = async (
       error,
       state.phase === 'locking',
     );
-    // 公開receiptには載せない原因を、非公開のログに残す
-    writeFailureLog(worktreeRoot, LEGACY_FAILURE_LOG, error);
+    failures.push(error);
     state.status = 'failed';
   } finally {
-    process.removeListener('SIGINT', interrupt);
-    process.removeListener('SIGTERM', interrupt);
+    try {
+      await buildScope?.dispose();
+    } catch (error) {
+      failures.push(error);
+      if (state.status !== 'failed') {
+        state.phase = 'build-dispose';
+        state.failurePhase = state.phase;
+        state.status = 'failed';
+      }
+    } finally {
+      process.removeListener('SIGINT', interrupt);
+      process.removeListener('SIGTERM', interrupt);
+    }
   }
+  if (controller.signal.aborted && state.status !== 'failed') {
+    state.failurePhase = 'interrupted';
+    state.status = 'failed';
+    failures.push(controller.signal.reason);
+  }
+  // 公開receiptには段階名だけを残し、削除失敗を含む原因は非公開ログに保存する。
+  if (failures.length > 0)
+    writeFailureLog(
+      worktreeRoot,
+      LEGACY_FAILURE_LOG,
+      failures.length === 1
+        ? failures[0]
+        : new AggregateError(
+            failures,
+            'legacy実行とビルドの後始末に失敗しました。',
+          ),
+    );
   save();
   return state;
 };

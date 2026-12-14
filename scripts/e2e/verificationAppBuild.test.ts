@@ -58,14 +58,17 @@ describe('検証用Nextビルドの所有者', () => {
       finishBuild = () => resolve('');
     });
     vi.mocked(runLocalCommand).mockReturnValue(blocked);
+    const onBuild = vi.fn();
+    const buildOptions = { ...options, onBuild };
     try {
-      const first = owner.build(connection, options);
-      const concurrent = owner.build(structuredClone(connection), options);
+      const first = owner.build(connection, buildOptions);
+      const concurrent = owner.build(structuredClone(connection), buildOptions);
       finishBuild();
       expect(concurrent).toBe(first);
       const result = await first;
       expect(result).toEqual({ nextCLI, nextEnvChanged: false });
-      expect(await owner.build(connection, options)).toBe(result);
+      expect(await owner.build(connection, buildOptions)).toBe(result);
+      expect(onBuild).toHaveBeenCalledOnce();
       expect(runLocalCommand).toHaveBeenCalledTimes(1);
     } finally {
       finishBuild();

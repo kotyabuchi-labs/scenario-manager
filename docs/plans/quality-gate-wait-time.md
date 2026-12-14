@@ -184,14 +184,28 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 ### Step 3-3. 実測
 
 - PC で `pnpm quality:changed --base origin/main` を流す。isolated と legacy の build 区間が最初の 1 回以外は無くなったことを確かめ、全体の秒数を実測 1 と比べて、この計画書に追記する。
+- **結果（2026-12-14、PC、HEAD `9afc42f8` に Batch 3 の未コミット差分）**: `quality:changed`（full-required、494/494 通過、qualityId `79d4f204b677`、verificationId `907027bb13ef`）は **2315 秒**。順番待ちキュー（#67・#68）で前段から1本ずつ流したので、ほかの worktree の検査とは重なっていない（キューの待ち 2 分 53 秒は含めない）。実測 1（2614 秒）より **−299 秒（−11%）**。
+- ビルドは isolated の 1 回だけ（`[schedule-check]` の `build` から `readiness` まで 46 秒）。legacy の 4 構成は `environment` から `readiness` へ build 区間なしで進んだ。この回のビルドの出力先は検証の終わりに消えていた（`.next-e2e/build-*` に残る 5 つは Batch 1 の回のもの）。
+- 段ごとの時間（時刻付きログ `.claude/worktrees/qg-timing-logs/batch3-gate.log` から）:
+
+| 段 | 秒 |
+|---|---:|
+| 前段（check:ci・typecheck・test:unit・test:e2e-tools） | 542 |
+| 選択（台帳・収集・選択） | 329 |
+| integration | 162 |
+| storybook | 213 |
+| isolated（ビルド 46 秒を含む） | 200 |
+| legacy chromium / mobile-chrome / chromium-auth / mobile-chrome-auth | 178 / 164 / 243 / 約 230 |
+| legacy の合計（ビルドの削除と receipt の照合まで） | 869 |
+| 合計 | 2315 |
 
 ### Review Checkpoint: Batch 3
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] `pnpm quality:changed --base <比較元>` 通過と Step 3-3 の実測
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest` 関連テスト通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] `pnpm quality:changed --base <比較元>` 通過と Step 3-3 の実測
 - [ ] レビュー通過後にコミット作成
 
 ## Batch 4: Storybook の stage を Docker の stage と並行に流す

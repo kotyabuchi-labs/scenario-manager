@@ -27,7 +27,6 @@ import { readArtifact } from './ledgerArtifacts';
 import { parseLegacyProjectResults } from './legacyResults';
 import { createLegacySelection } from './legacySelection';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
-import { createVerificationAppBuild } from './verificationAppBuild';
 import {
   type VerificationStageHooks,
   verificationEnvironment,
@@ -52,6 +51,7 @@ import type {
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacySelectionInput } from './legacySelection';
+import type { VerificationAppBuild } from './verificationAppBuild';
 
 const runtimeSchema = z.object({ dockerHost: z.string() });
 const SCENARIO_FILTER_TAG_CASES = new Set([
@@ -64,10 +64,11 @@ const SCENARIO_FILTER_TAG_CASES = new Set([
 
 type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };
 
-/** projectごとに空DB・actor・state・本番appを作り、全所有物の後始末まで待つ。 */
+/** projectごとに空DB・actor・stateを作り、借りたビルドで起動したappの終了と環境の後始末を待つ。 */
 export const runLegacyProject = async (
   root: string,
   input: LegacySelectionInput & { project: LegacyProject },
+  appBuild: VerificationAppBuild,
   signal: AbortSignal,
   onProgress?: (value: LegacyProgress) => void,
   verification?: VerificationStageHooks,
@@ -163,9 +164,6 @@ export const runLegacyProject = async (
             journal,
             seed.actor,
             async (contextFile, context) => {
-              const appBuild = createVerificationAppBuild(
-                manifest.worktreeRoot,
-              );
               const operationFailures: unknown[] = [];
               let browserFailed = false;
               try {
@@ -256,12 +254,6 @@ export const runLegacyProject = async (
                   state.failurePhases.push(state.phase);
                 operationFailures.push(error);
               } finally {
-                try {
-                  await appBuild.dispose();
-                } catch (error) {
-                  state.failurePhases.push('build-dispose');
-                  operationFailures.push(error);
-                }
                 progress('ui-cleanup');
                 for (const cleanup of [
                   cleanupLegacySessions,

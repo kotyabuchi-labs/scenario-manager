@@ -1,21 +1,39 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { runLocalCommand } from './environmentCommands';
+import { acquireEnvironmentLock } from './environmentLock';
+import { captureInputs } from './fingerprint';
+import { appFixture } from './fixtures/isolatedApp';
 import { verificationFixture } from './fixtures/verification';
 import { runVerificationStages } from './runVerificationStages';
+import * as verificationAppBuild from './verificationAppBuild';
 import {
   prepareVerificationDirectory,
   verificationStagePath,
 } from './verificationContext';
 import { verificationTestKey } from './verificationPlan';
 import { digestVerificationPlan } from './verificationPlanDigest';
+import { runVerification } from './verificationRun';
 import { verificationReportSchema } from './verificationSchema';
 import { verifyResults } from './verifyResults';
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { realpath } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
+import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { prepareVerification } from './prepareVerification';
+import type { runIsolatedCheck } from './runIsolatedCheck';
+import type { runLegacy } from './runLegacy';
+import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 import type { VerificationStageResult } from './verificationSchema';
 
@@ -33,14 +51,14 @@ vi.mock('./runStorybookVerification', () => ({
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
 vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
+vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 
 const roots: string[] = [];
 const setup = () => {
   const base = verificationFixture();
   const source = base.plan.requirements[0];
   if (source === undefined) throw new Error('fixture不足');
-  mkdirSync(resolve('test-results'), { recursive: true });
-  const root = mkdtempSync(resolve('test-results/verification-stage-'));
+  const { root, connection, workdir } = appFixture();
   roots.push(root);
   const { stageId: _stageId, ...context } = base.stage.context;
   prepareVerificationDirectory(root, context.verificationId);
@@ -208,23 +226,18 @@ const setup = () => {
       return result();
     },
   );
+  const legacyResult = (project: LegacyProject) => ({
+    project,
+    status: 'passed',
+    runId: '123456abcdef',
+    environment: structuredClone(environment),
+    results: [{}],
+  });
   mocks.legacy.mockImplementation(
-    async (
-      _root: string,
-      _args: string[],
-      hooks: (
-        project: (typeof legacyProjectSchema.options)[number],
-      ) => VerificationStageHooks,
-    ) => {
+    async (_root: string, _args: string[], { verification }: LegacyOptions) => {
       const projects = legacyProjectSchema.options.map((project) => {
-        closeAndSave(hooks(project));
-        return {
-          project,
-          status: 'passed',
-          runId: '123456abcdef',
-          environment: structuredClone(environment),
-          results: [{}],
-        };
+        closeAndSave(verification(project));
+        return legacyResult(project);
       });
       return { status: 'passed', projects, results: [{}] };
     },
@@ -245,11 +258,29 @@ const setup = () => {
       inputDigestAfter: context.inputDigest,
       stages,
     });
-  return { input, check, closeAndSave, save, result, controller, environment };
+  return {
+    input,
+    check,
+    closeAndSave,
+    save,
+    result,
+    controller,
+    connection,
+    workdir,
+    environment,
+    legacyResult,
+  };
 };
+
+type LegacyOptions = Required<NonNullable<Parameters<typeof runLegacy>[2]>>;
+type IsolatedOptions = Pick<
+  Required<Parameters<typeof runIsolatedCheck>[1]>,
+  'appBuild' | 'verification'
+>;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(runLocalCommand).mockResolvedValue('');
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 });
 afterEach(() => {
@@ -268,7 +299,7 @@ describe('verification stage失敗の保持', () => {
     expect(mocks.legacy).toHaveBeenCalledWith(
       fixture.input.root,
       [],
-      expect.any(Function),
+      expect.objectContaining({ verification: expect.any(Function) }),
     );
   });
 
@@ -462,5 +493,164 @@ describe('verification stage失敗の保持', () => {
       ),
     ).toBe(true);
     expect(mocks.integration).not.toHaveBeenCalled();
+  });
+});
+
+describe('検証内の本番ビルド共有', () => {
+  it.each([
+    ['success', 5],
+    ['isolated-failure', 1],
+    ['legacy-failure', 3],
+    ['legacy-interrupt', 3],
+  ] as const)('%sでも環境lockの解放を待ってビルドを1回破棄する', async (mode, appCount) => {
+    const fixture = setup();
+    const { root } = fixture.input;
+    const registryRoot = join(root, 'stage-locks');
+    const createBuild = vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    );
+    const dispose = vi.fn();
+    const appBuilds: VerificationAppBuild[] = [];
+    const buildAndRun = async (
+      appBuild: VerificationAppBuild,
+      hooks: VerificationStageHooks,
+      status: 'passed' | 'failed',
+    ) => {
+      const { stageId } = hooks.context;
+      appBuilds.push(appBuild);
+      if (appBuilds.length === 1) {
+        const remove = appBuild.dispose;
+        vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+          dispose(readdirSync(registryRoot));
+          await remove();
+        });
+      }
+      const lock = await acquireEnvironmentLock({
+        registryRoot,
+        worktreeRoot: root,
+        repoKey: root,
+        runId: stageId,
+        ownerNonce: stageId,
+        projectId: stageId,
+        ports: [],
+      });
+      try {
+        await appBuild.build(structuredClone(fixture.connection), {
+          signal: hooks.signal,
+          log: join(fixture.workdir, 'build.private.log'),
+        });
+        expect(existsSync(appBuild.distDirectory)).toBe(true);
+        fixture.closeAndSave(hooks);
+        if (mode === 'legacy-interrupt' && stageId === 'app-mobile-chrome')
+          fixture.controller.abort();
+        return hooks.signal.aborted ? 'failed' : status;
+      } finally {
+        await lock.release();
+      }
+    };
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => ({
+        ...fixture.result(),
+        status: await buildAndRun(
+          appBuild,
+          verification,
+          mode === 'isolated-failure' ? 'failed' : 'passed',
+        ),
+      }),
+    );
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { appBuild, verification }: LegacyOptions,
+      ) => {
+        const projects = [];
+        for (const project of legacyProjectSchema.options) {
+          const status = await buildAndRun(
+            appBuild,
+            verification(project),
+            mode === 'legacy-failure' && project === 'mobile-chrome'
+              ? 'failed'
+              : 'passed',
+          );
+          projects.push({ ...fixture.legacyResult(project), status });
+          if (status === 'failed') return { status, projects, results: null };
+        }
+        return { status: 'passed', projects, results: [{}] };
+      },
+    );
+
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    expect(runs).toHaveLength(2 + appCount);
+    expect(runs.at(-1)?.status).toBe(mode === 'success' ? 'passed' : 'failed');
+    if (mode === 'success') expect(fixture.check(stages).issues).toEqual([]);
+    const appBuild = appBuilds[0];
+    if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
+    expect(createBuild).toHaveBeenCalledExactlyOnceWith(root);
+    expect(appBuilds).toHaveLength(appCount);
+    expect(appBuilds.every((build) => build === appBuild)).toBe(true);
+    expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
+      'node',
+      [expect.stringMatching(/[\\/]next$/), 'build'],
+      expect.any(Object),
+    );
+    expect(dispose).toHaveBeenCalledExactlyOnceWith([]);
+    expect(readdirSync(registryRoot)).toEqual([]);
+    expect(existsSync(appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(appBuild.tsconfigPath))).toBe(false);
+  });
+
+  it('appを使わない計画ではビルドの所有者を作らない', async () => {
+    const fixture = setup();
+    const plan = fixture.input.prepared.plan;
+    plan.requirements = plan.requirements.filter(
+      ({ profile }) => profile === 'integration' || profile === 'storybook',
+    );
+    fixture.input.context.selectionDigest = digestVerificationPlan(plan);
+    const createBuild = vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    );
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(runs).toHaveLength(2);
+    expect(createBuild).not.toHaveBeenCalled();
+  });
+
+  it('ビルドの削除失敗を検証全体の失敗として保存し、原因は非公開ログに残す', async () => {
+    const fixture = setup();
+    const root = await realpath(fixture.input.root);
+    const inputs = await captureInputs(root);
+    const create = verificationAppBuild.createVerificationAppBuild;
+    const dispose = vi.fn(async () => {
+      throw new Error('private-build-dispose-error');
+    });
+    vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    ).mockImplementation((root) => ({ ...create(root), dispose }));
+    const listeners = process.listenerCount('SIGINT');
+    const result = await runVerification(root, {
+      prepared: { ...fixture.input.prepared, inputs },
+    });
+    expect(mocks.legacy).toHaveBeenCalledOnce();
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(result).toMatchObject({
+      status: 'failed',
+      failure: 'VERIFICATION_FAILED',
+    });
+    expect(process.listenerCount('SIGINT')).toBe(listeners);
+    const directory = join(
+      root,
+      'test-results',
+      'verification',
+      result.verificationId,
+    );
+    const receipt = readFileSync(join(directory, 'receipt.json'), 'utf8');
+    expect(JSON.parse(receipt)).toEqual(result);
+    expect(receipt).not.toContain('private-build-dispose-error');
+    expect(readFileSync(join(directory, 'failure.log'), 'utf8')).toContain(
+      'private-build-dispose-error',
+    );
   });
 });

@@ -99,6 +99,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const result = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(result.status).toBe('passed');
@@ -142,6 +143,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const running = runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       primary.signal,
       undefined,
       { context, signal: outer.signal, checkpoint: async () => {}, onExit },
@@ -216,6 +218,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       signal,
       undefined,
       { context, signal, checkpoint, onExit },
@@ -250,13 +253,18 @@ describe('legacy projectの障害伝播と後始末', () => {
       });
     }
   });
-  it('app終了→UI行→context/state→seed→credentials→環境の順序で片付けて成功する', async () => {
+  it('借りたビルドを残し、app終了→UI行→context/state→seed→credentials→環境の順に片付ける', async () => {
     const value = await setup();
     const signal = new AbortController().signal;
-    const output = await runLegacyProject(value.root, value.input, signal);
+    const output = await runLegacyProject(
+      value.root,
+      value.input,
+      value.appBuild,
+      signal,
+    );
     expect(output.status).toBe('passed');
     expect(output.results).toEqual(value.results);
-    expect(value.disposeBuild).toHaveBeenCalledOnce();
+    expect(value.disposeBuild).not.toHaveBeenCalled();
     expect(value.events).toEqual([
       'environment-open',
       'credentials',
@@ -304,6 +312,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
       onProgress,
     );
@@ -326,6 +335,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output).toMatchObject({
@@ -359,7 +369,12 @@ describe('legacy projectの障害伝播と後始末', () => {
       throw new Error('e2e/.auth/user.json が既にあります。');
     });
     await expect(
-      runLegacyProject(value.root, value.input, new AbortController().signal),
+      runLegacyProject(
+        value.root,
+        value.input,
+        value.appBuild,
+        new AbortController().signal,
+      ),
     ).rejects.toThrow('e2e/.auth/user.json が既にあります。');
     expect(assertNoLeftoverLegacyState).toHaveBeenCalledWith(value.root);
     expect(probeEnvironment).not.toHaveBeenCalled();
@@ -377,6 +392,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
@@ -403,6 +419,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output).toMatchObject({
@@ -428,10 +445,11 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
-    expect(value.disposeBuild).toHaveBeenCalledOnce();
+    expect(value.disposeBuild).not.toHaveBeenCalled();
     expect(output.failurePhases).toContain('build');
     expect(value.events.slice(-5)).toEqual([
       'app-close',
@@ -441,33 +459,6 @@ describe('legacy projectの障害伝播と後始末', () => {
       'environment-close',
     ]);
     expect(runLocalCommand).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    false,
-    true,
-  ])('ビルド成果物を削除できないとprojectを失敗にする（app失敗: %s）', async (appFailed) => {
-    const value = await setup();
-    value.control.appFailure = appFailed;
-    value.control.buildDisposalFailure = true;
-    const output = await runLegacyProject(
-      value.root,
-      value.input,
-      new AbortController().signal,
-    );
-    expect(output).toMatchObject({
-      status: 'failed',
-      failurePhases: appFailed ? ['build', 'build-dispose'] : ['build-dispose'],
-      cleanup: { status: 'complete' },
-      environment: { passed: false, cleanup: null },
-    });
-    expect(value.disposeBuild).toHaveBeenCalledOnce();
-    expect(value.events.at(-1)).toBe('environment-close');
-    expect(existsSync(value.credentials)).toBe(false);
-    const log = readFileSync(join(value.workdir, 'legacy-failure.log'), 'utf8');
-    expect(log).toContain('private-build-dispose-error');
-    expect(log.includes('private-app-error')).toBe(appFailed);
-    expect(JSON.stringify(output)).not.toContain('private-build-dispose-error');
   });
 
   it.each([
@@ -483,6 +474,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
@@ -514,6 +506,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.failurePhases).toEqual(['evidence']);
@@ -527,6 +520,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
@@ -557,6 +551,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
@@ -573,6 +568,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const running = runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     await value.cleanupStarted.promise;
@@ -594,6 +590,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
       progress,
     );
@@ -620,6 +617,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');
@@ -635,6 +633,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const output = await runLegacyProject(
       value.root,
       value.input,
+      value.appBuild,
       new AbortController().signal,
     );
     expect(output.status).toBe('failed');

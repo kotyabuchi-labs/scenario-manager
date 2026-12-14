@@ -15,7 +15,7 @@ import { APP_PORT, withIsolatedApp } from './isolatedApp';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
 import { preflightPlaywrightSelection } from './preflightPlaywrightSelection';
-import { createVerificationAppBuild } from './verificationAppBuild';
+import { createVerificationAppBuildScope } from './verificationAppBuild';
 import {
   type VerificationStageHooks,
   verificationEnvironment,
@@ -44,6 +44,7 @@ type IsolatedCheckOptions<Evidence> = {
   receipt: string;
   label: string;
   config: string;
+  appBuild?: VerificationAppBuild;
   verification?: VerificationStageHooks;
   selection?: PlaywrightRunnerSelection;
   validate: (input: {
@@ -135,15 +136,20 @@ export const runIsolatedCheck = async <Evidence extends { issues: unknown[] }>(
           },
         );
         const file = writeEnvironmentCredentials(manifest, raw);
-        let appBuild: VerificationAppBuild | undefined;
+        let buildScope:
+          | ReturnType<typeof createVerificationAppBuildScope>
+          | undefined;
         const failures: unknown[] = [];
         try {
           const connection = readEnvironmentCredentials(worktreeRoot, file);
           begin('app');
-          appBuild = createVerificationAppBuild(worktreeRoot);
+          buildScope = createVerificationAppBuildScope(
+            worktreeRoot,
+            options.appBuild,
+          );
           await withIsolatedApp(
             connection,
-            appBuild,
+            buildScope.appBuild,
             signal,
             async (context) => {
               const parent = join(worktreeRoot, 'test-results', 'isolated');
@@ -234,7 +240,7 @@ export const runIsolatedCheck = async <Evidence extends { issues: unknown[] }>(
           failures.push(error);
         } finally {
           try {
-            await appBuild?.dispose();
+            await buildScope?.dispose();
           } catch (error) {
             // 先に失敗した段の名前を残し、後始末だけが失敗したときに限って段を示す。
             if (failures.length === 0) phase = 'build-dispose';

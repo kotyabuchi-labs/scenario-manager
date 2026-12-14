@@ -22,6 +22,7 @@ import { probeEnvironment } from '../../environmentProbe';
 import { withIsolatedApp } from '../../isolatedApp';
 import { parseLegacyProjectResults } from '../../legacyResults';
 import { createLegacySelection } from '../../legacySelection';
+import { createVerificationAppBuild } from '../../verificationAppBuild';
 import { fixtureContext, mockFixtureApi } from '../fixtureApi';
 import { appFixture } from '../isolatedApp';
 
@@ -54,6 +55,8 @@ export const setupLegacyProjectRun = async () => {
   const { connection, workdir } = value;
   // CLIと同じ物理パスを渡し、Windowsの同期realpathとの表記差を避ける。
   const root = await realpath(value.root);
+  const appBuild = createVerificationAppBuild(root);
+  const disposeBuild = vi.spyOn(appBuild, 'dispose');
   const { journal: memory } = fixtureContext(0, 'legacy-suite');
   const owner = {
     ...memory.owner,
@@ -104,7 +107,6 @@ export const setupLegacyProjectRun = async () => {
   const control = {
     seedFailure: false,
     appFailure: false,
-    buildDisposalFailure: false,
     browserFailure: false,
     report: 'valid' as 'valid' | 'missing' | 'malformed' | 'invalid',
     uiFailure: false,
@@ -115,7 +117,6 @@ export const setupLegacyProjectRun = async () => {
   const cleanupStarted = gate();
   const cleanupPending = gate();
   let shouldWaitForCleanup = false;
-  const disposeBuild = vi.fn();
   vi.mocked(createLegacySelection).mockReturnValue({
     project: input.project,
     entries: [],
@@ -153,16 +154,9 @@ export const setupLegacyProjectRun = async () => {
     },
   );
   vi.mocked(withIsolatedApp).mockImplementation(
-    async (_connection, appBuild, signal, operation, progress) => {
+    async (_connection, build, signal, operation, progress) => {
+      expect(build).toBe(appBuild);
       events.push('app-open');
-      const dispose = appBuild.dispose;
-      vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
-        expect(events.at(-1)).toBe('app-close');
-        disposeBuild();
-        if (control.buildDisposalFailure)
-          throw new Error('private-build-dispose-error');
-        await dispose();
-      });
       try {
         await progress?.({ phase: 'build', runId: connection.manifest.runId });
         if (control.appFailure) throw new Error('private-app-error');
@@ -292,6 +286,7 @@ export const setupLegacyProjectRun = async () => {
     input,
     events,
     control,
+    appBuild,
     disposeBuild,
     results,
     credentials,

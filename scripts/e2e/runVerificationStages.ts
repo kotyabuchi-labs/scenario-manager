@@ -8,6 +8,7 @@ import { runIsolatedCheck } from './runIsolatedCheck';
 import { runLegacy } from './runLegacy';
 import { runStorybookVerification } from './runStorybookVerification';
 import { validateScheduleCheckEvidence } from './scheduleCheckEvidence';
+import { createVerificationAppBuild } from './verificationAppBuild';
 import {
   prepareVerificationStage,
   verificationStagePath,
@@ -156,6 +157,10 @@ export const runVerificationStages = async (input: {
       /* 表示失敗で所有環境の後始末を妨げない。 */
     }
   };
+  const hasIsolated = selectedDefinitions.some(({ id }) => id === 'isolated');
+  const hasLegacy = selectedDefinitions.some(({ kind }) => kind === 'legacy');
+  const appBuild =
+    hasIsolated || hasLegacy ? createVerificationAppBuild(root) : undefined;
   try {
     if (stages.some(({ context }) => context.stageId === 'integration')) {
       const integration = stageFor('integration');
@@ -230,7 +235,7 @@ export const runVerificationStages = async (input: {
         return { stages, runs };
     }
 
-    if (stages.some(({ context }) => context.stageId === 'isolated')) {
+    if (hasIsolated && !isNil(appBuild)) {
       const isolated = stageFor('isolated');
       announce('isolated');
       const isolatedSelection = playwrightSelectionFor('isolated');
@@ -239,6 +244,7 @@ export const runVerificationStages = async (input: {
         receipt: 'test-results/quality/schedule-check.json',
         label: 'schedule-check',
         config: 'playwright.isolated.config.ts',
+        appBuild,
         verification: hooksFor(isolated),
         ...(isolatedSelection ? { selection: isolatedSelection } : {}),
         validate: (value) =>
@@ -263,11 +269,12 @@ export const runVerificationStages = async (input: {
       }
     }
 
-    if (stages.some(({ context }) => context.stageId.startsWith('app-'))) {
+    if (hasLegacy && !isNil(appBuild)) {
       announce('app');
-      const legacy = await runLegacy(root, [], (project) =>
-        hooksFor(stageFor(`app-${project}`)),
-      );
+      const legacy = await runLegacy(root, [], {
+        appBuild,
+        verification: (project) => hooksFor(stageFor(`app-${project}`)),
+      });
       for (const project of legacy.projects) {
         const stage = stageFor(`app-${project.project}`);
         readReport(stage);
@@ -290,6 +297,9 @@ export const runVerificationStages = async (input: {
     }
   } catch {
     // 個別ownerのfinally完了後に到達する。未起動行も残して共通checkerへ渡す。
+  } finally {
+    // 各stageの後始末を待ってから消す。削除失敗の原因は呼び出し元が非公開ログに残す。
+    await appBuild?.dispose();
   }
   return { stages, runs };
 };

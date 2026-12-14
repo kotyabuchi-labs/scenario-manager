@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { withIsolatedApp } from '../isolatedApp';
-import { createVerificationAppBuild } from '../verificationAppBuild';
+import { createVerificationAppBuildScope } from '../verificationAppBuild';
 import { fixtureContext } from './fixtureApi';
 
 import { createHash } from 'node:crypto';
@@ -102,7 +102,7 @@ export const appFixture = () => {
 /** 専用アプリを実行し、サーバーの終了を待ってから所有ビルドを破棄する。 */
 export const ownedAppFixture = () => {
   const fixture = appFixture();
-  const appBuild = createVerificationAppBuild(fixture.root);
+  const { appBuild, dispose } = createVerificationAppBuildScope(fixture.root);
   const runApp = async (
     signal: AbortSignal,
     operation: (context: AppContext) => Promise<void>,
@@ -117,7 +117,7 @@ export const ownedAppFixture = () => {
         onProgress,
       );
     } finally {
-      await appBuild.dispose();
+      await dispose();
     }
   };
   return { ...fixture, appBuild, runApp };
