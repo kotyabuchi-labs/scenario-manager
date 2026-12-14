@@ -4,7 +4,7 @@
 
 セッションへの参加申請・承認・日程の確定・中止や、フィードバックへの運営の対応は、相手が画面を開くまで伝わらない。これをヘッダーのベルと通知の画面（`/notifications`）で知らせる（GitHub Issue #21）。
 
-- 要件定義書: `.claude/requirements/requirements-notifications.md`（active な criteria 73件、planned 4件、decisions 22件、未決定事項 6件）
+- 要件定義書: `.claude/requirements/requirements-notifications.md`（active な criteria 78件、planned 4件、decisions 26件、未決定事項 2件）
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 の「通知」「BottomNav」のボードと、全画面のヘッダーの簡易通知。手元の部品は `docs/designs/mocks/frost/parts/Notifications.part.html`・`BottomNav.part.html`・`Applications.part.html`（ベルの `.nbell`）。統一ルールは `.skillshare/skills/mock-design/references/consistency.md` の「簡易通知（ヘッダー）」「通知の行」
 - 今の状態:
   - DB には `notifications` テーブル（`0001`。`title`・`message`・`link_url` 列があり、enum は FEEDBACK の3値だけ）と RLS（`0028`。本人だけが SELECT でき、UPDATE できるのは `is_read`・`updated_at` だけ）しか無い
@@ -39,7 +39,7 @@
 | 文言と移る先 | 純粋関数 `buildNotificationView(row, now)` で、種類・対象・操作した人から1行目・2行目・移る先・種類の言葉・カテゴリを作る | `text-built-on-display`。全種類をコンポーネントの層で確かめられる |
 | 日時の基準 | 「今日・昨日」の区切りとキャラシの依頼の「1日」は Asia/Tokyo の暦日（`getTokyoDate`） | アプリの既存の基準 |
 | URL | `/notifications?category=session\|feedback&view=all`。既定（`category=all`・`view=unread`）は URL に出さない。nuqs の `parseAsStringLiteral(...).withDefault(...)` | `filter-in-url`、`default-unread` |
-| 絞り込みの実行場所 | 180日分をすべて出すならクライアント（shallow）、続きを読み込む方式ならサーバー。**Batch 20 の前に決める** | ## 10「件数が多いとき」で決まる |
+| 一覧の取得と絞り込み | 180日分を1回で取得し（`listNotifications(userId)` は件数で区切らない）、種類と「未読だけ / すべて」の絞り込みはクライアントで行う（nuqs は shallow）。表示は30件ずつで、「もっと見る」で続きを出す | `list-all-show-in-pages`（2026-12-14 に利用者が決めた） |
 | 既読にする | `markNotificationReadAction(id)` と `markAllNotificationsReadAction({ category })`。画面は `useOptimistic` で先に既読を出し、失敗したら戻す。成功したらベルの query を無効にする。1件の既読で0行なら `err`（本人の行が無い）。まとめて既読は0行でも成功（別のタブで先に既読にしていた場合に、表示を戻さない） | `read.rollback-on-failure`、`mark-all-read-scope` |
 | 行を押したとき | 既読にする Action を呼んでから `router.push(移る先)`。既読が失敗しても移る | 移る先を開くことを優先する |
 | PC のパネル | Ark UI の Popover を NotificationBell の中で直接使う | Escape で閉じてフォーカスを戻す動きがある。2つ目の使い手が出るまで汎用部品にしない |
@@ -725,7 +725,7 @@
 
 - [ ] 完了
 
-- 満たす criteria: `notifications.access.guest-page-login-required`, `notifications.list.order-newest`, `notifications.list.group-today-yesterday`
+- 満たす criteria: `notifications.access.guest-page-login-required`, `notifications.list.order-newest`, `notifications.list.group-today-yesterday`, `notifications.list.group-this-week`, `notifications.list.show-more`
 - 対象ファイル:
   - 新規: `src/app/(main)/notifications/page.tsx`・`loading.tsx`・`error.tsx`・`viewModel.ts`・`styles.ts`、`_components/NotificationsContent/NotificationsContent.tsx`・`NotificationList.tsx`
   - Story: `NotificationsPage.stories.tsx`（`Pages/Notifications/一覧`）、`loading.stories.tsx`
@@ -786,7 +786,7 @@
 
 - [ ] 完了
 
-- 満たす criteria: `notifications.list.open-marks-read`, `notifications.read.rollback-on-failure`
+- 満たす criteria: `notifications.list.open-marks-read`, `notifications.read.rollback-on-failure`, `notifications.read.error-message`
 - 変更内容: `useOptimistic` で先に既読を出す。失敗の Story は `beforeEach` で `mocked(markNotificationReadAction).mockResolvedValue(err(...))`。「未読の件数も元に戻る」は、左の列の種類ごとの件数と、Story で QueryClient に値を入れたベルのバッジで確かめる
 
 ### Step 24-3. 押して移ったあとに戻っても既読のまま
@@ -814,7 +814,7 @@
 
 - [ ] 完了
 
-- 満たす criteria: `notifications.bell.badge-count`, `notifications.bell.no-badge-when-zero`, `notifications.a11y.bell-name`, `notifications.access.guest-no-bell`
+- 満たす criteria: `notifications.bell.badge-count`, `notifications.bell.no-badge-when-zero`, `notifications.bell.badge-cap`, `notifications.a11y.bell-name`, `notifications.access.guest-no-bell`
 - 対象ファイル:
   - 新規: `src/components/blocks/NotificationBell/NotificationBell.tsx`・`useNotificationSummary.ts`・`styles.ts`・`NotificationBell.stories.tsx`・`NotificationBell.test.tsx`
   - 変更: `src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx`（UserMenu の左）、`DesktopHeader.test.tsx`（`createQueryTestWrapper` で包む）、`.storybook/components/StoryQueryProvider.tsx`（必要なら、Story ごとに summary の値を入れる口）
@@ -906,7 +906,7 @@
 
 - [ ] 完了
 
-- 満たす criteria: `notifications.access.remind-button-gm-only`, `notifications.remind.sent`, `notifications.remind.once-per-day-message`
+- 満たす criteria: `notifications.access.remind-button-gm-only`, `notifications.remind.sent`, `notifications.remind.once-per-day-message`, `notifications.remind.error-message`
 - 対象ファイル: `src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx`（新規）と stories・test、`ParticipantsSection` 本体、`viewModel.ts`、`.storybook/tests/` の spec、台帳（surface）
 - 変更内容: 見た目はモックの SessionsDetail ボードに従う（手元の部品にはボタンが見当たらない。キャンバスで確かめる）
 
@@ -938,6 +938,7 @@
 | access.remind-gm-only | authorization | 統合 | 27-1 |
 | access.remind-button-gm-only | behavior | comp | 28-1 |
 | bell.badge-count | behavior | comp | 25-1 |
+| bell.badge-cap | behavior | comp | 25-1 |
 | bell.no-badge-when-zero | behavior | comp | 25-1 |
 | bell.count-on-navigation | behavior | iso | 26-2 |
 | bell.panel-latest-five | behavior | SB | 25-2 |
@@ -947,6 +948,8 @@
 | bell.mark-all-read-persists | behavior | iso | 26-2 |
 | list.order-newest | behavior | comp | 22-1 |
 | list.group-today-yesterday | behavior | comp | 22-1 |
+| list.group-this-week | behavior | comp | 22-1 |
+| list.show-more | behavior | comp | 22-1 |
 | list.filter-category | behavior | comp | 23-1 |
 | list.default-unread | behavior | comp | 23-1 |
 | list.filter-all | behavior | comp | 23-1 |
@@ -996,7 +999,9 @@
 | lifecycle.recipient-deleted | invariant | DB（pgTAP。別の計画が前提） | 19-1 |
 | lifecycle.retention | invariant | DB（pgTAP。別の計画が前提） | 19-2 |
 | read.rollback-on-failure | behavior | SB | 24-2 |
+| read.error-message | behavior | SB | 24-2 |
 | remind.once-per-day-message | behavior | SB | 28-1 |
+| remind.error-message | behavior | SB | 28-1 |
 | a11y.bell-name | constraint | comp | 25-1 |
 | a11y.filter-pressed | constraint | comp | 23-1 |
 | a11y.panel-escape | constraint | SB | 25-2 |

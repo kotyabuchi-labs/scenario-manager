@@ -110,6 +110,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 未読の通知が0件のログイン中の利用者には、通知のボタンに件数のバッジが表示されない
+- id: notifications.bell.badge-cap
+  kind: behavior
+  status: active
+  statement: 未読の通知が120件あるログイン中の利用者には、通知のボタンに「99+」のバッジが表示される
 - id: notifications.bell.count-on-navigation
   kind: behavior
   status: active
@@ -147,6 +151,14 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 今日作られた通知は「今日」の見出しの下に、昨日作られた通知は「昨日」の見出しの下に表示される
+- id: notifications.list.group-this-week
+  kind: behavior
+  status: active
+  statement: 6日前に作られた通知は「今週」の見出しの下に、7日前に作られた通知は「それより前」の見出しの下に表示される
+- id: notifications.list.show-more
+  kind: behavior
+  status: active
+  statement: 表示する通知が31件ある利用者が通知の画面を開くと、新しい順に30件が表示され、「もっと見る」を押すと31件目が表示される
 - id: notifications.list.filter-category
   kind: behavior
   status: active
@@ -397,18 +409,26 @@ GM（募集したセッションの作成者）:
 
 | 操作 | 失敗したときの扱い |
 |------|-------------------|
-| 1件を既読にする・すべて既読にする | 表示を未読に戻す。エラーの出し方は ## 10 |
-| キャラシの登録を促す | 同じ日の2回目は「今日はもう送りました」と表示する（制限そのものは ## 8）。それ以外の失敗の出し方は ## 10 |
+| 1件を既読にする・すべて既読にする | 表示を未読に戻し、画面の上部にメッセージを出す |
+| キャラシの登録を促す | 同じ日の2回目は「今日はもう送りました」と表示する（制限そのものは ## 8）。それ以外の失敗は画面の上部にメッセージを出す |
 
 ```criteria
 - id: notifications.read.rollback-on-failure
   kind: behavior
   status: active
   statement: 既読にする操作が失敗すると、既読にした行は未読の表示に戻り、未読の件数も元に戻る
+- id: notifications.read.error-message
+  kind: behavior
+  status: active
+  statement: 既読にする操作が失敗すると、画面の上部に既読にできなかったことを知らせるメッセージが表示される
 - id: notifications.remind.once-per-day-message
   kind: behavior
   status: active
   statement: 同じ日の2回目にキャラシの登録を促すボタンを押すと、「今日はもう送りました」と表示される
+- id: notifications.remind.error-message
+  kind: behavior
+  status: active
+  statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
 ```
 
 ## 8. 非機能要件
@@ -538,15 +558,31 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 参加申請と辞退の通知はセッションの作成者に、キャンセルの通知は確定した参加者と申請中の利用者に、日程の通知は確定した参加者に届ける。承認前の申請の取り下げは通知しない
   reason: 取り下げは承認前なので GM への通知は要らない（requirements-session-flow.md 4章）。キャンセルは、申請中の人も予定を立てているため知らせる
+- id: notifications.decision.list-all-show-in-pages
+  status: accepted
+  decision: 通知の画面は180日分の通知を1回で取得し、種類と「未読だけ / すべて」の絞り込みは画面の中で行う。表示は新しい順に30件ずつで、「もっと見る」で続きを出す
+  reason: 2026-12-14 に利用者が決めた。180日分でも件数は数百件に収まる見込みで、取得は軽い。重いのは行を一度に描くことなので、描く数だけを絞る。全件が手元にあるので、絞り込みにサーバーの仕組みが要らない。押して増やす形は、スクロールで自動に読む形よりキーボードと読み上げで扱いやすい
+  rejected:
+    - 一定件数ごとにサーバーから続きを読み込む: 絞り込みをサーバーで行う仕組みが要り、件数の見込みに対して仕組みが重い
+- id: notifications.decision.this-week-seven-days
+  status: accepted
+  decision: 通知の画面の「今週」は、今日から数えて7日以内（今日と昨日を除く）にする。それより古いものは「それより前」
+  reason: 2026-12-14 に利用者が決めた。月曜に開いても週末の通知が「今週」に残り、見出しの切り替わりで急に古く見えない
+  rejected:
+    - 月曜始まりの暦の週: 月曜の朝に開くと、前日の通知も「それより前」になる
+- id: notifications.decision.badge-cap
+  status: accepted
+  decision: ベルのバッジは、未読が100件以上なら「99+」と表示する。アクセシブル名には正確な件数を入れる
+  reason: 2026-12-14 に利用者が決めた。3桁以上でバッジの幅が崩れないようにする
+- id: notifications.decision.error-at-top
+  status: accepted
+  decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる
+  reason: 2026-12-14 に利用者が決めた。「すべて既読にする」のように行に結びつかない操作の失敗も同じ場所に出せる
 ```
 
 ## 10. 未決定事項
 
 | 項目 | 選択肢 | 決める時期 |
 |------|-------|-----------|
-| 「今週」と「それより前」の境目 | 今日から数えて7日以内を「今週」にする / 月曜始まりの暦の週にする | 通知の画面を作る前 |
-| 通知の画面の件数が多いときの扱い | 一定件数ごとに続きを読み込む / 180日分をすべて出す | 通知の画面を作る前 |
-| バッジの件数の上限表示 | 「99+」のように上限を設ける / そのまま出す | ベルを作る前 |
-| 既読にする操作・キャラシの登録を促す操作が失敗したときのエラーの出し方 | 画面の上部にメッセージ / 行の近くにメッセージ | 実装の前 |
 | 取り下げと再申請を繰り返したときの申請の通知 | 1回ごとに作る（今の決まり） / 同じ申請者・同じセッションで短い間隔の重複を作らない | 運用で問題が出たとき |
 | キャラシが未登録のプレイヤーがいないときの、登録を促すボタン | 出さない / 押せない状態で出す | セッション詳細を直す前 |
