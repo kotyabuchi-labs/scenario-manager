@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/createComment.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、コメントの作成Actionの保存と公式かどうかの判定、未ログインと不正な本文の拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更Actionの保存と状態の履歴、運営以外と知らない状態の拒否を検証する。"
     },

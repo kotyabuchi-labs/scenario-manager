@@ -525,20 +525,21 @@
 
 ### Step 16-1. `createCommentAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/feedback/__tests__/createComment.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容（統合。fixture は通知の fixture。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（コメントが保存される）、authorization（未ログインを拒む。一般の利用者は公式にできない）、validation（空や上限を超える本文を拒む）
+- 実装メモ: 一般の利用者（outsider）と運営の2つの variant で、公式かどうかをサーバーが役割で決めることを確かめた。空白だけと1001文字を拒む。統合テスト 85/85。契約は `e2e/ledger/contracts/feedback-comment.json`
 
 ### Review Checkpoint: Batch 16
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 15 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 15 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 17: フィードバック削除の既存の入口の契約（準備）
 
