@@ -89,6 +89,15 @@ for(const row of rows) test(row.name,${claim},()=>{throw Error('body ran')});`);
     await expect(discoverIntegration({ root })).rejects.toThrow('実行不能');
   }, 45_000);
 
+  it('時間切れは、打ち切った時間を示して失敗する', async () => {
+    const root = fixture(
+      `import {test} from 'vitest';test('case',${claim},()=>{});`,
+    );
+    await expect(discoverIntegration({ root, timeoutMs: 1 })).rejects.toThrow(
+      'Vitest収集を1msで打ち切りました',
+    );
+  }, 45_000);
+
   it('claim欠落をlegacy扱いにせず拒否する', async () => {
     const root = fixture("import {test} from 'vitest';test('case',()=>{});");
     await expect(discoverIntegration({ root })).rejects.toThrow();
