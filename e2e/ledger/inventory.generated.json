@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "7f78432e915c2bd6b6394ee7f0ed01bb4164c9342e68a16b6655518455303373",
+    "fingerprint": "f6e486d187fb794765682f7f81799afc8812ecf75d6b061b855c7341728c8aba",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -409,6 +409,18 @@
         "hash": "2473ac25b3786dadd373cac5f9c06f6008336b784a8ef6658aae07c472646222"
       },
       {
+        "path": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "hash": "9b8e3f732dc0e4718b91428010df7eebffc366d7252784ab39b1b7541e863b08"
+      },
+      {
+        "path": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
+        "hash": "609466ed7e8fdeca22288689b0a2b2570c34c8780c7b3713e6398af4007a1b2d"
+      },
+      {
+        "path": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "hash": "471492b41fd2c330e433070bb5638a1686b5a3bb5ab9c5a9131f1e6d9e15e023"
+      },
+      {
         "path": "src/app/(main)/notifications/actions.ts",
         "hash": "1a98665c2fa98aca562d72a211f61ceb8648df22ae107935ca34ea84fff4206d"
       },
@@ -417,8 +429,20 @@
         "hash": "7d1562a65dcde5cecd52424f7d9312539dd5ebc5e353a30c8bdc729fb163888a"
       },
       {
+        "path": "src/app/(main)/notifications/buildNotificationView.ts",
+        "hash": "3c6a3f5925e6ba95a303f3c1d5e22628490bff79f5a2ff2687bfc643827601f5"
+      },
+      {
+        "path": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "hash": "7f04efd196c12a2ddf0abfaa5588957c45d5e3e295b47e9258dece4a93a5ab57"
+      },
+      {
         "path": "src/app/(main)/notifications/interface.ts",
         "hash": "7277c0cfc585f558ddd0817d1d892a9a6c3d65ddba529688dc7ce64faa804436"
+      },
+      {
+        "path": "src/app/(main)/notifications/notificationHref.ts",
+        "hash": "ca11c354fc1d8b91729ec163960758b17dc9a10fa7b0cc5eef416c29dee7ba83"
       },
       {
         "path": "src/app/(main)/notifications/schema.ts",
@@ -6069,6 +6093,17 @@
       "slots": []
     },
     {
+      "id": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 51,
+        "column": 32
+      },
+      "symbol": "NotificationRow",
+      "slots": []
+    },
+    {
       "id": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
       "kind": "function",
       "source": {
@@ -6143,6 +6178,83 @@
         "column": 37
       },
       "symbol": "markNotificationRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/buildNotificationView.ts#actorName",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 39,
+        "column": 19
+      },
+      "symbol": "actorName",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 105,
+        "column": 38
+      },
+      "symbol": "buildNotificationView",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 43,
+        "column": 27
+      },
+      "symbol": "confirmedSchedule",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/buildNotificationView.ts#isSessionNotificationType",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 33,
+        "column": 35
+      },
+      "symbol": "isSessionNotificationType",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 57,
+        "column": 22
+      },
+      "symbol": "sessionLines",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 17,
+        "column": 39
+      },
+      "symbol": "formatNotificationTime",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/notificationHref.ts#notificationHref",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationHref.ts",
+        "line": 14,
+        "column": 33
+      },
+      "symbol": "notificationHref",
       "slots": []
     },
     {
@@ -20436,6 +20548,36 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/notifications/actions.ts",
       "kind": "module",
       "source": {
@@ -20456,10 +20598,40 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/notifications/interface.ts",
       "kind": "module",
       "source": {
         "file": "src/app/(main)/notifications/interface.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/notificationHref.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationHref.ts",
         "line": 1,
         "column": 1
       },
@@ -33251,6 +33423,46 @@
       }
     },
     {
+      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 55,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 89,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 66,
+        "column": 22
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 74,
+        "column": 24
+      }
+    },
+    {
       "from": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
       "to": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
       "kind": "calls",
@@ -33518,6 +33730,146 @@
         "file": "src/app/(main)/notifications/adapter.ts",
         "line": 74,
         "column": 33
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#isSessionNotificationType",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 111,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 115,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "to": "function:src/app/(main)/notifications/notificationHref.ts#notificationHref",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 116,
+        "column": 13
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "to": "function:src/app/(main)/notifications/notificationHref.ts#notificationHref",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 126,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "to": "function:src/lib/sessionSchedule.ts#formatSessionDateLong",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 53,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "to": "function:src/lib/sessionSchedule.ts#formatSessionTime",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 52,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "to": "function:src/lib/sessionSchedule.ts#getFirstSessionSchedule",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 44,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#actorName",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 66,
+        "column": 19
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#actorName",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 75,
+        "column": 19
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 86,
+        "column": 17
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "to": "function:src/lib/formatters.ts#formatMonthDayJst",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 28,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 22,
+        "column": 23
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 24,
+        "column": 23
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 25,
+        "column": 23
       }
     },
     {
@@ -65061,6 +65413,186 @@
       }
     },
     {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "to": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 51,
+        "column": 32
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
+      "to": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 3,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 37,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 45,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 63,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 70,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 78,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 83,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 92,
+        "column": 42
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 17,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 52,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/index.d.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 17,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "line": 52,
+        "column": 38
+      }
+    },
+    {
       "from": "module:src/app/(main)/notifications/actions.ts",
       "to": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
       "kind": "contains",
@@ -65218,6 +65750,126 @@
         "file": "src/app/(main)/notifications/adapter.ts",
         "line": 6,
         "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#actorName",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 39,
+        "column": 19
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 105,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 43,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#isSessionNotificationType",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 33,
+        "column": 35
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 57,
+        "column": 22
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "module:src/app/(main)/notifications/notificationHref.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "module:src/db/enum.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "to": "module:src/lib/sessionSchedule.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/buildNotificationView.ts",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "to": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 17,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "to": "module:src/lib/formatters.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "to": "module:src/lib/sessionSchedule.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+        "line": 2,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/notificationHref.ts",
+      "to": "function:src/app/(main)/notifications/notificationHref.ts#notificationHref",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationHref.ts",
+        "line": 14,
+        "column": 33
       }
     },
     {
@@ -207230,6 +207882,234 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 34,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "78130f320265814c75cb1c4a1dc4dc1259015bb3a29b2d1ab2ddbce8f580e270",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 36,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "7e326544b1953180868ee9ab43a982f3328348d53672abc9002458ccd475a6d3",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 41,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "bb0425c6735e5fd53e44cf20d3c7baa769e54852849bdfb06625b39f8669d831",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 46,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "e5ab868270d043284ded82ba49e78b3dd2a50c92627016849dadd1c3b4e179f7",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 51,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "dc28c527eb62f345087ffbd288a828d9a4af38ba3011017feb77fa04dfc735fc",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 56,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "2ec8117abe369888ab07a9892de7b20713efbb0b899379777d0710385894c045",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#DateConfirmed"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 61,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "2db54b30231e0cd0e550a852d46678ef52a4f23eb7d4bec60d235e3a5aa56d77",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#SessionCancelled"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 66,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "3ea179c3c34aea4a1b465ac0617113e11d5ae69ad2f1c50bf9d89057bc6f0a3e",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 71,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "be0e5347b952a64e3a249b933b2bfc552985d43d0dc9de0f568c083959512e2c",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ActorDeleted"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 76,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "1c1d2f2ed3ccf361e3a357970e5908fa56153d1097b3917e8354004f933aeb26",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 81,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "d835e73f40222ae2f6cd681edb793ed7d355f1189c3cc9b32ce186c133481aa2",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackComment"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 86,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "688362cb42f8d0cfec68108a39745360140cc80476992ecbcf5125756cf1d097",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#Read"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
           "file": "src/app/(main)/profile/ProfilePage.stories.tsx",
           "line": 103,
           "column": 14
@@ -229832,6 +230712,123 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+          "line": 51,
+          "column": 32
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 56,
+          "column": 28
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 25,
+          "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 40,
+          "column": 34
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 104,
+          "column": 41
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 69,
+          "column": 37
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/buildNotificationView.ts#actorName",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 39,
+          "column": 19
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 105,
+          "column": 38
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/buildNotificationView.ts#confirmedSchedule",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 43,
+          "column": 27
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/buildNotificationView.ts#isSessionNotificationType",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 33,
+          "column": 35
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/buildNotificationView.ts#sessionLines",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 57,
+          "column": 22
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+        "source": {
+          "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+          "line": 17,
+          "column": 39
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/notificationHref.ts#notificationHref",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationHref.ts",
+          "line": 14,
+          "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/profile/ProfilePage.stories.tsx#Failed/beforeEach",
         "source": {
           "file": "src/app/(main)/profile/ProfilePage.stories.tsx",
@@ -244439,6 +245436,87 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/adapter.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/buildNotificationView.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/buildNotificationView.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/formatNotificationTime.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/interface.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/interface.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/notificationHref.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationHref.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/schema.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/schema.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/app/(main)/profile/ProfilePage.stories.tsx",
         "source": {
           "file": "src/app/(main)/profile/ProfilePage.stories.tsx",
@@ -254496,6 +255574,114 @@
         "source": {
           "file": "src/app/(main)/home/_components/UpcomingSessions.stories.tsx",
           "line": 29,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ActorDeleted",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 71,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 36,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 34,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 66,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#DateConfirmed",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 56,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackComment",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 81,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 76,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 41,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 46,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#Read",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 86,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 51,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#SessionCancelled",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
+          "line": 61,
           "column": 14
         },
         "kind": "entry"
@@ -265072,6 +266258,15 @@
           "file": "src/app/(main)/home/adapter.ts",
           "line": 91,
           "column": 35
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "table:notifications",
+        "source": {
+          "file": "src/app/(main)/notifications/adapter.ts",
+          "line": 42,
+          "column": 15
         },
         "kind": "symbol"
       },

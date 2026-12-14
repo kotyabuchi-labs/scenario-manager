@@ -680,7 +680,7 @@
 
 ### Step 21-1. セッションの通知の文言
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.display.application-received`, `notifications.display.application-approved`, `notifications.display.participant-added`, `notifications.display.participant-withdrawn`, `notifications.display.schedule-requested-on-approval`, `notifications.display.date-confirmed`, `notifications.display.session-cancelled`, `notifications.display.character-sheet-requested`, `notifications.display.actor-deleted`
 - 対象ファイル: `src/app/(main)/notifications/buildNotificationView.ts`（新規）と内側のテスト、`_components/NotificationRow/NotificationRow.tsx`・`styles.ts`・`NotificationRow.stories.tsx`・`NotificationRow.test.tsx`（受け入れ。コンポーネントの層）
@@ -688,20 +688,20 @@
 
 ### Step 21-2. フィードバックの通知の文言
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.display.feedback-status-changed`, `notifications.display.feedback-comment`
 - 変更内容: 状態の言葉は、通知に持たせた状態（`status-kept-on-notice`）の `FeedbackStatuses` の label。コメントの先頭は CSS の1行省略で出す
 
 ### Step 21-3. 未読の表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.display.unread-label`
 
 ### Step 21-4. 押したときに移る先
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.link.application-received`, `notifications.link.schedule-requested`, `notifications.link.other-session`, `notifications.link.feedback`
 - 対象ファイル: `src/app/(main)/notifications/notificationHref.ts`（新規）、NotificationRow
