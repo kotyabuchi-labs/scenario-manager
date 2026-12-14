@@ -1,0 +1,70 @@
+[
+  {
+    "scenarioId": "notifications-page",
+    "title": "通知の画面の表示",
+    "cases": [
+      {
+        "caseId": "storybook-notifications-page",
+        "title": "通知の画面・未ログイン・読み込み中・エラーを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/notifications/page.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/notifications/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/notifications/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cd2c96e006a21fe5c2ba3cb3a5b466191c3572f23583c3093e84471330428a91",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e94012aaf89cbeecdca33479a82a8136c83082772ee5b21f174fed36a1891610",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e9b551bc4f685971d66b8f0be8bf6bc90c27b01ef970b3c7ac7cb564e6c37e80",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:491898e3133c65a2691038c5254f5990a57e5f88db13616b6cd8f08940eb5232",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -8086,6 +8086,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "62baaaef0b7d84dd719349eb2a0facaf364b3216bbdd86d0dcf6b3922e487f02",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面・未ログイン・読み込み中・エラーを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "62baaaef0b7d84dd719349eb2a0facaf364b3216bbdd86d0dcf6b3922e487f02",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-page",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/page-primary-actions.spec.ts",
       "titlePath": [
         "シナリオの取り込みで、対応外のURLを読み込むとエラーを出す"

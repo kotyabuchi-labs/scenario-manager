@@ -112,3 +112,47 @@ export const notificationExamples = {
     },
   },
 } satisfies Record<string, NotificationItem>;
+
+/**
+ * 並びとまとまりを確かめるための通知。index ごとに「卓{index}」のセッションの承認の通知を作る。
+ * 文言は「「卓{index}」への参加が承認されました」になる。
+ */
+export const makeApprovedNotification = (
+  index: number,
+  createdAt: string,
+  overrides: Partial<NotificationItem> = {},
+): NotificationItem => ({
+  ...base,
+  notification_id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+  type: 'APPLICATION_APPROVED',
+  is_read: true,
+  created_at: createdAt,
+  session: {
+    game_session_id: `session-${index}`,
+    session_name: `卓${index}`,
+    schedule_blocks: [],
+  },
+  ...overrides,
+});
+
+/** notificationNow（日本時間 2026-12-14 12:00）から見た、日ごとのまとまりを確かめる通知。わざと順を崩して並べる。 */
+export const groupedNotifications = [
+  // 日本時間 12-13 21:40（昨日）
+  makeApprovedNotification(3, '2026-12-13T12:40:00Z'),
+  // 日本時間 12-14 10:24（今日）
+  makeApprovedNotification(1, '2026-12-14T01:24:00Z', { is_read: false }),
+  // 日本時間 12-07 23:00（7日前 → それより前）
+  makeApprovedNotification(5, '2026-12-07T14:00:00Z'),
+  // 日本時間 12-14 09:02（今日）
+  makeApprovedNotification(2, '2026-12-14T00:02:00Z'),
+  // 日本時間 12-08 08:00（6日前 → 今週）
+  makeApprovedNotification(4, '2026-12-07T23:00:00Z'),
+];
+
+/** 31件の通知。1件目がいちばん新しく、1分ずつ古くなる。 */
+export const manyNotifications = Array.from({ length: 31 }, (_, offset) =>
+  makeApprovedNotification(
+    offset + 1,
+    new Date(notificationNow.getTime() - (offset + 1) * 60_000).toISOString(),
+  ),
+);
