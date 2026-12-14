@@ -23,6 +23,8 @@ const PRIORITY_ORDER = ['priority:high', 'priority:mid', 'priority:low'];
 // Claude の調査レポートなど、ワークフローが投稿するコメントの目印
 const REPORT_MARKER = '<!-- issue-pipeline:report -->';
 const WAITING_MARKER = '<!-- issue-pipeline:waiting -->';
+// CI の失敗を Claude が直しにいった回数を数えるため、PR に残すコメントの目印
+const CI_FIX_MARKER = '<!-- issue-pipeline:ci-fix -->';
 
 module.exports = {
   LABELS,
@@ -31,4 +33,5 @@ module.exports = {
   PRIORITY_ORDER,
   REPORT_MARKER,
   WAITING_MARKER,
+  CI_FIX_MARKER,
 };
