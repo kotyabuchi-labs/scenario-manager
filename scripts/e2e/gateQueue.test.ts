@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { describeNotice, enterGateQueue, listGateQueue } from './gateQueue';
 
@@ -36,6 +36,25 @@ const settled = async (promise: Promise<unknown>, milliseconds: number) =>
       setTimeout(() => fulfill(false), milliseconds),
     ),
   ]);
+
+/**
+ * 進むはずの待ちを見張る上限。CPUを取り合っても収まる長さで、読み直し間隔（60秒）よりは
+ * 十分短いので、切断で気づいて進んだことの確認にもなる。
+ */
+const PROCEED_WITHIN_MS = 15_000;
+/** 進まないはずの待ちを見張る時間。負荷で遅れても誤って失敗にはならない。 */
+const IN_PROCESS_TEST_TIMEOUT_MS = 30_000;
+
+// 負荷で待ちが延びても、見張りの上限より先に時間切れにしない。
+vi.setConfig({ testTimeout: IN_PROCESS_TEST_TIMEOUT_MS });
+
+/** 別processを使うテストの上限。CPUを取り合う中でもtsxの起動を待てる長さにする。 */
+const CHILD_TEST_TIMEOUT_MS = 60_000;
+
+const waitUntil = async (condition: () => Promise<boolean>) => {
+  while (!(await condition()))
+    await new Promise((fulfill) => setTimeout(fulfill, 50));
+};
 
 const tickets = async () =>
   (await readdir(registryRoot)).filter((name) => name.startsWith('seq-'));
@@ -87,7 +106,7 @@ describe('enterGateQueue', () => {
     const second = enter(undefined, { pollMs: 60_000, noticeMs: 60_000 });
     expect(await settled(second, 300)).toBe(false);
     first.release();
-    expect(await settled(second, 1_000)).toBe(true);
+    expect(await settled(second, PROCEED_WITHIN_MS)).toBe(true);
   });
 
   it('到着順に進む', async () => {
@@ -140,7 +159,7 @@ describe('enterGateQueue', () => {
     await writeFile(join(registryRoot, 'seq-0000000001.json'), '');
     const waiting = enter(undefined, { unreadableGraceMs: 600 });
     expect(await settled(waiting, 300)).toBe(false);
-    expect(await settled(waiting, 2_000)).toBe(true);
+    expect(await settled(waiting, PROCEED_WITHIN_MS)).toBe(true);
   });
 
   it('札が消えて並びを追い越されても、実行中の待受がある限り始めない', async () => {
@@ -150,7 +169,7 @@ describe('enterGateQueue', () => {
     const second = enter(undefined, { pollMs: 60_000, noticeMs: 60_000 });
     expect(await settled(second, 300)).toBe(false);
     first.release();
-    expect(await settled(second, 1_000)).toBe(true);
+    expect(await settled(second, PROCEED_WITHIN_MS)).toBe(true);
   });
 
   it('待っている間に中断すると自分の札を消す', async () => {
@@ -173,38 +192,49 @@ describe('enterGateQueue', () => {
 });
 
 describe('別processとの順番待ち', () => {
-  it('別processの実行が終わると進む', async () => {
-    const { child, acquired } = spawnChild();
-    await acquired;
-    const waiting = enter();
-    expect(await settled(waiting, 500)).toBe(false);
-    child.kill('SIGTERM');
-    expect(await settled(waiting, 5_000)).toBe(true);
-  }, 20_000);
+  it(
+    '別processの実行が終わると進む',
+    async () => {
+      const { child, acquired } = spawnChild();
+      await acquired;
+      const waiting = enter();
+      expect(await settled(waiting, 500)).toBe(false);
+      child.kill('SIGTERM');
+      expect(await settled(waiting, PROCEED_WITHIN_MS)).toBe(true);
+    },
+    CHILD_TEST_TIMEOUT_MS,
+  );
 
-  it('別processが強制終了されても、残った札を消して進む', async () => {
-    const { child, acquired } = spawnChild();
-    await acquired;
-    const waiting = enter(undefined, { pollMs: 60_000, noticeMs: 60_000 });
-    expect(await settled(waiting, 500)).toBe(false);
-    child.kill('SIGKILL');
-    expect(await settled(waiting, 5_000)).toBe(true);
-    expect(
-      (await listGateQueue(registryRoot)).entries.map(({ seq }) => seq),
-    ).toEqual([2]);
-  }, 20_000);
+  it(
+    '別processが強制終了されても、残った札を消して進む',
+    async () => {
+      const { child, acquired } = spawnChild();
+      await acquired;
+      const waiting = enter(undefined, { pollMs: 60_000, noticeMs: 60_000 });
+      expect(await settled(waiting, 500)).toBe(false);
+      child.kill('SIGKILL');
+      expect(await settled(waiting, PROCEED_WITHIN_MS)).toBe(true);
+      expect(
+        (await listGateQueue(registryRoot)).entries.map(({ seq }) => seq),
+      ).toEqual([2]);
+    },
+    CHILD_TEST_TIMEOUT_MS,
+  );
 
-  it('先に並んだ別processを追い越さない', async () => {
-    const held = await enter();
-    const { acquired } = spawnChild();
-    // 子processの起動（tsx）の速さに頼らず、子の札ができてから後ろに並ぶ
-    while ((await tickets()).length < 2)
-      await new Promise((fulfill) => setTimeout(fulfill, 50));
-    const later = enter();
-    held.release();
-    await acquired;
-    expect(await settled(later, 300)).toBe(false);
-  }, 20_000);
+  it(
+    '先に並んだ別processを追い越さない',
+    async () => {
+      const held = await enter();
+      const { acquired } = spawnChild();
+      // 子processの起動は負荷で遅れるため、固定時間ではなく子の札が並ぶまで待つ。
+      await waitUntil(async () => (await tickets()).length === 2);
+      const later = enter();
+      held.release();
+      await acquired;
+      expect(await settled(later, 300)).toBe(false);
+    },
+    CHILD_TEST_TIMEOUT_MS,
+  );
 });
 
 describe('describeNotice', () => {
@@ -244,7 +274,7 @@ describe('一時停止と状態', () => {
     expect(notices).toContain('paused');
     expect((await listGateQueue(registryRoot)).pausedAt).not.toBeNull();
     expect(await resumeGateQueue(registryRoot)).toBe('resumed');
-    expect(await settled(waiting, 3_000)).toBe(true);
+    expect(await settled(waiting, PROCEED_WITHIN_MS)).toBe(true);
     expect(await resumeGateQueue(registryRoot)).toBe('not-paused');
   });
 
