@@ -16,6 +16,7 @@ import { parseLedger } from './ledger';
 import { readFile } from 'node:fs/promises';
 
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { GitObjectFormat } from './gitObjects';
 
 const approvalSchema = z.strictObject({
   base: gitShaSchema,
@@ -67,10 +68,24 @@ export const resolveRevisions = async ({
   };
 };
 
-const readTree = (root: string, revision: string) => {
+type RevisionTree = {
+  format: GitObjectFormat;
+  entries: ReturnType<typeof readGitTree>;
+};
+
+// commitのSHAは中身を固定するので、同じ版のファイル一覧は1回だけGitから読む。
+// 検査は1回の実行で同じ比較元を何度も読み、そのたびにGitを3回起動していた。
+const trees = new Map<string, RevisionTree>();
+
+const readTree = (root: string, revision: string): RevisionTree => {
+  const key = `${root}\0${revision}`;
+  const cached = trees.get(key);
+  if (!isNil(cached)) return cached;
   const commit = assertGitCommit(root, revision);
   const format = gitObjectFormat(root);
-  return { format, entries: readGitTree(root, format, commit) };
+  const tree = { format, entries: readGitTree(root, format, commit) };
+  trees.set(key, tree);
+  return tree;
 };
 
 const findBlob = (

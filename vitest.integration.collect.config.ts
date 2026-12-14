@@ -6,7 +6,10 @@ export default {
     maxWorkers: 1,
     minWorkers: 1,
     fileParallelism: false,
-    isolate: true,
+    // 収集はtestの中身を流さず登録だけを読むので、fileごとにworkerを作り直さない。
+    // 作り直すとActionの依存をfileの数だけ読み直し、file数に比例して打ち切りの時間に近づく。
+    // 副作用の封鎖はworkerに入れるので、1つのworkerで全fileを読んでも効く。
+    isolate: false,
     environment: 'node',
     includeTaskLocation: true,
     setupFiles: [],

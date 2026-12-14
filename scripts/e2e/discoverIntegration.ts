@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import type { VitestRunnerSelection } from './runnerSelection';
 
 const TIMEOUT_MS = 30_000;
+const STDERR_TAIL_LINES = 20;
 const ENV_NAMES = new Set([
   'PATH',
   'SYSTEMROOT',
@@ -113,7 +114,8 @@ export const discoverIntegration = async ({
   const entry = fileURLToPath(
     new URL('./integrationCollectEntry.mjs', import.meta.url),
   );
-  let failed = false;
+  // 失敗の理由（打ち切りか、子processの終了コードとエラーの末尾か）を残す。
+  let failure: string | undefined;
   await new Promise<void>((done) => {
     execFile(
       process.execPath,
@@ -125,8 +127,11 @@ export const discoverIntegration = async ({
         maxBuffer: 1024 * 1024,
         windowsHide: true,
       },
-      (error) => {
-        failed = !isNil(error);
+      (error, _stdout, stderr) => {
+        if (!isNil(error))
+          failure = error.killed
+            ? `Vitest収集を${timeoutMs}msで打ち切りました`
+            : `Vitest収集に失敗しました（終了コード ${String(error.code)}）\n${stderr.trim().split('\n').slice(-STDERR_TAIL_LINES).join('\n')}`;
         done();
       },
     );
@@ -143,7 +148,7 @@ export const discoverIntegration = async ({
     });
     if (contents.trim()) throw new Error('Vitest収集中の副作用を検出しました');
   }
-  if (failed) throw new Error('Vitest収集に失敗しました');
+  if (!isNil(failure)) throw new Error(failure);
   const collected = collectedSchema.parse(
     JSON.parse(await readFile(join(directory, 'collection.json'), 'utf8')),
   );
