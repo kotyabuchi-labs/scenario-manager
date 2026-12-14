@@ -31,7 +31,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 1. issue を書いて `起票` を付ける（`priority:high` などがあれば優先度順に処理する）
 2. しばらくすると「調査結果（Claude）」がコメントされ、`調査済み` になる
 3. 方針でよければ `承認済み` を付ける。直したいところがあれば、先に issue へコメントで指示を書いてから付ける
-4. 実装が終わると PR ができて `レビュー中` になる。直してほしい点は PR に `@claude ...` とコメントする
+4. 実装が終わると PR ができて `レビュー中` になる。PR の CI が落ちたら Claude が直しにいく（下の「CI が落ちたとき」）。直してほしい点は PR に `@claude ...` とコメントする
 5. PR をマージすると issue が閉じて `完了` になる
 
 `要確認` になったら、Claude のコメントに回答を書いてから、調査からやり直すなら `起票`、実装からなら `承認済み` を付け直す。
@@ -55,6 +55,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 | `.github/workflows/issue-pipeline.yml` | 本体。待ち行列から1件選び、調査または実装をする |
 | `.github/workflows/issue-pipeline-kick.yml` | `起票` / `承認済み` が付いたとき、issue のクローズ、PR のマージで本体を起動する |
 | `.github/workflows/issue-pipeline-pr.yml` | パイプラインの PR が閉じたら issue のラベルを更新する |
+| `.github/workflows/issue-pipeline-ci-fix.yml` | パイプラインの PR で CI（Test）が落ちたら、Claude が直して push する |
 | `.github/workflows/claude.yml` | コメントの `@claude` に応える（PR のレビュー指摘の修正など） |
 | `.github/scripts/issue-pipeline/` | 本体から呼ぶスクリプト（ラベル定義・選択・前提の判定・結果の反映） |
 | `.github/ISSUE_TEMPLATE/task.yml` | issue フォーム「タスク」（前提欄つき） |
@@ -72,6 +73,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 | 本体: 開始・終了 | 本体 | 状態ラベルの付け替え、結果のコメント | GITHUB_TOKEN |
 | 本体: 実装 | 本体 | push と PR の作成 | Claude GitHub App のトークン |
 | 本体: 1件終えた | 本体 | 自分をもう一度起動する | GITHUB_TOKEN |
+| パイプラインの PR の CI が落ちる | CI 修正 | Claude が直して push する（または CI を流し直す） | push は Claude GitHub App、コメント・流し直しは GITHUB_TOKEN |
 | パイプラインの PR が閉じる | PR 連動 | `完了` / `要確認` にする | GITHUB_TOKEN |
 | 3時間ごと | 本体 | 選び直す（取りこぼし対策） | GITHUB_TOKEN |
 
@@ -80,7 +82,20 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 - **権限**: `起票` / `承認済み` を付けたのが書き込み権限のある人（admin / maintain / write）の場合だけ処理する。Claude に渡す issue のコメントも、書き込み権限のある人とパイプライン自身のものだけに絞る（公開リポジトリなので、他人のコメントによるプロンプトインジェクションを防ぐため）。
 - **ラベルとコメントはワークフローが付ける**: Claude には gh での issue 編集を禁止し、結果を JSON（`--json-schema`）で返させる。実装段階では PR が本当にできたかを GitHub に問い合わせてから `レビュー中` にする。
 - **PR は Claude GitHub App のトークンで作る**: `GITHUB_TOKEN` で作った PR では CI（`test.yml`）が動かないため。
-- **この環境でできないこと**: E2E・Supabase・`pnpm quality:changed` は動かない。Claude は `pnpm check` / `pnpm typecheck` / 関係する Vitest まで確認し、残りは PR の CI に任せる。Codex ハーネスも使わない。`.github/workflows/` は Claude GitHub App の権限で変更できない。
+- **品質ゲートは PR の CI に任せる**: 実装の段では E2E と Supabase を使う段（`pnpm quality:changed` を含む）を回さない。同じ検査を CI が流すため、ワークフローの中で二重に回して時間と API 費用を使わない。Claude は `pnpm check` / `pnpm typecheck` / 関係する Vitest に加え、`src`・`e2e`・`supabase` を変えたときは `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base origin/main` まで確認する。Codex ハーネスも使わない。`.github/workflows/` は Claude GitHub App の権限で変更できない。
+- **Claude の作業中は CI の環境変数を外す**: Actions では `CI` と `GITHUB_ACTIONS` が付き、E2E の台帳の道具は CI の検証役として動く（台帳の更新を拒み、比較元を起動イベントから決める）。Claude は変更を書く側なので、`claude-code-action` の `settings` で Claude の作業中だけ両方を空にし、手元と同じ動きにしている（実装の段・CI 修正・`@claude`）。PR の CI（`test.yml`）は変えていない。
+
+### CI が落ちたとき
+
+パイプラインの PR（`claude/pipeline-issue-` で始まる同じリポジトリのブランチ）で Test が落ちると、`issue-pipeline-ci-fix.yml` が動く。
+
+1. 失敗したのが PR の最新の commit で、issue が `レビュー中` のときだけ扱う（人が引き取って `要確認` などにした issue は触らない）
+2. 失敗したジョブのログと CI のアーティファクト（E2E の `failure.json` など）を書き出して Claude に渡す
+3. Claude が原因を直して同じブランチに push する。push で CI がもう一度走る
+4. コードの問題ではない（不安定なテストなど）と Claude が判断したときは、コードを変えずに CI を全部流し直す（失敗したジョブだけの再実行では E2E の集計が落ちるため）
+5. 1つの PR で直しにいくのは2回まで（流し直しも1回と数える）。超えたとき、または直せなかったときは issue を `要確認` にして経緯をコメントする
+
+回数は PR に付くワークフローのコメント（目印 `<!-- issue-pipeline:ci-fix -->`）で数える。GITHUB_TOKEN で流し直した CI が再び落ちても、GitHub の仕様でこのワークフローが起動しないことがある。そのときは PR に `@claude` で頼む。
 
 ## 最初の設定（リポジトリの管理者が1回だけ）
 
@@ -97,11 +112,11 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 
 API は使った分だけ月 $100 のクレジットから引かれる（Claude Opus 5.5 は入力 $4 / 出力 $20、100万トークンあたり）。
 1回あたりの目安は調査で数十セント〜$2、実装で $2〜$8 ほど（issue の大きさで大きく変わる）。実際の額は Console の Usage で確認する。
-暴走を防ぐため、1回の上限を調査 60 ターン・40 分、実装 200 ターン・100 分にしている。
+暴走を防ぐため、1回の上限を調査 60 ターン・40 分、実装 200 ターン・100 分、CI 修正 150 ターン・70 分（1つの PR で2回まで）にしている。
 GitHub Actions の実行時間は公開リポジトリなので無料。
 
 ## 止めたいとき
 
-- 一時停止: GitHub の Actions → Issue Pipeline → 「…」→ Disable workflow（Issue Pipeline Kick も同様）
+- 一時停止: GitHub の Actions → Issue Pipeline → 「…」→ Disable workflow（Issue Pipeline Kick・Issue Pipeline CI Fix も同様）
 - 特定の issue だけ止める: その issue の `起票` / `承認済み` を外す（実行中のものは Actions の画面から Cancel）
 - 実行が途中で強制終了して `調査中` / `作業中` のまま残ったら、ラベルを付け直せばやり直せる
