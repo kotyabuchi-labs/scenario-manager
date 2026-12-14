@@ -128,11 +128,11 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過（`pnpm test:e2e-tools` の対象ファイル）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数と全体の時間は今と同じはず）
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest` 関連テスト通過（`pnpm test:e2e-tools` の対象ファイル）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] `pnpm quality:changed --base <比較元>` 通過（ビルド回数と全体の時間は今と同じはず）
 - [x] レビュー通過後にコミット作成
 
 ## Batch 2: ビルドの所有者を切り出す（動きは今と同じ）
@@ -159,11 +159,11 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数は今と同じはず）
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest` 関連テスト通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] `pnpm quality:changed --base <比較元>` 通過（ビルド回数は今と同じはず）
 - [x] レビュー通過後にコミット作成
 
 ## Batch 3: 1 回の検証でビルドを 1 回にする
@@ -309,6 +309,19 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - PC で、品質ゲートと同じ専用の設定（ポート 27320〜27322）で 1 度 `supabase start` し、`supabase db reset` を 3 回流して秒数を取る。その後、`supabase stop` で回収する。
 - 比べる相手は、stage ごとの start 約 27 秒 + 準備 約 11 秒 + 後始末 約 17 秒（計約 55 秒）。
 - 結果をこの計画書に追記し、共有に変えるか（保証の単位が「stage ごとに start から」から「stage ごとに reset から」に変わる）をユーザーに判断してもらう。この Batch ではコードを変えない。
+- **結果（2026-12-14、PC、HEAD `30fff1d9`、run `dd07542e8c00`）**: キューが空で 27320〜27322 が空いているのを確かめてから、品質ゲートと同じ入口（`probeEnvironment`。キュー・環境 lock・所有 cleanup 付き）の中で測った。計測の台本はリポジトリの外に置き、コードは変えていない。
+
+| 操作 | 秒 |
+|---|---:|
+| `supabase start`（migration・seed まで） | 27.1 |
+| catalog の検査 | 0.2 |
+| `supabase db reset` 1 回目 | 31.3 |
+| `supabase db reset` 2 回目 | 26.5 |
+| `supabase db reset` 3 回目 | 28.5 |
+
+  - `db reset` の中央値は 28.5 秒で、`start`（27.1 秒）とほぼ同じ。共有に変えて浮くのは、stage ごとの準備（約 11 秒）と後始末（約 17 秒）だけ。1 回の検証で Supabase を使う stage は 6 つ（integration・isolated・legacy 4 構成）なので、最大でも 6 × 約 28 秒 ≒ 170 秒。start を reset に置き換える分は縮まない。
+  - **reset は DB の container を作り直す**（ID が `9b5f391e8428` から `0b476a2160d5` に変わった）。所有 cleanup は、journal に無い container を「未知の資源」とみなして自動回収をやめ、`CLEANUP_UNVERIFIED` で止まった。container 5・volume 2・network 1 と port・project・worktree の lock 5 つが残った。ユーザーの承認を得て、`supabase stop --no-backup --workdir` で資源を消し（残り 0 を確認）、runId と ownerNonce の一致を照合した 5 つの lock を手で消した。共有に変えるなら、reset の後に資源を記録し直す仕組みが要る。今の所有の保証（stage ごとに、記録した資源だけを消す）の作り直しになる。
+- **2026-12-14 ユーザー判断: 共有しない**（浮くのは最大約 170 秒で、reset 後の所有の記録と後片付けを作り直す負担に見合わない）。Supabase は stage ごとの起動のままにする。
 
 ---
 
@@ -350,8 +363,8 @@ pnpm quality:changed --base origin/main
 
 ### 手動テスト（PC で。前提条件の空き確認をしてから）
 
-- [ ] Batch 3 後のゲート全体で、`next build` が 1 回だけになっている（進捗行の build 区間）
-- [ ] Batch 4 後のゲート全体で、Storybook の stage がビルドの後に始まり、Docker 側の stage と時刻が重なっている
-- [ ] ゲートの途中（ビルド中、Storybook と legacy の並行中）で Ctrl+C を押し、コンテナ・6007・23100・`.next-e2e/build-*`・ロックが残らない
-- [ ] `pnpm test:e2e:legacy:local` を単独で流し、ビルドが 1 回で、後始末が済む
-- [ ] 全体の秒数を実測 1 の表と比べ、この計画書に追記する
+- [x] Batch 3 後のゲート全体で、`next build` が 1 回だけになっている（進捗行の build 区間）
+- [x] Batch 4 後のゲート全体で、Storybook の stage が isolated の後に始まり、legacy の stage と時刻が重なっている（直した形。PC の 3 回で確認）
+- [ ] ゲートの途中（ビルド中、Storybook と legacy の並行中）で Ctrl+C を押し、コンテナ・6007・23100・`.next-e2e/build-*`・ロックが残らない（未実施）
+- [ ] `pnpm test:e2e:legacy:local` を単独で流し、ビルドが 1 回で、後始末が済む（未実施）
+- [x] 全体の秒数を実測 1 の表と比べ、この計画書に追記する
