@@ -4,6 +4,7 @@ import { inputFingerprintSchema } from './fingerprint';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
 import {
+  hasOrderedCheckpoints,
   loadVerificationArtifacts,
   validateVerificationArtifacts,
 } from './verificationReceipt';
@@ -293,5 +294,70 @@ describe('保存した検証結果の独立照合', () => {
       JSON.stringify(value.receipt),
     );
     expect(() => loadVerificationArtifacts(root, id)).toThrow();
+  });
+});
+
+describe('列ごとのcheckpointの順序', () => {
+  const stages = [
+    { stageId: 'integration', kind: 'integration' },
+    { stageId: 'storybook', kind: 'storybook' },
+    { stageId: 'isolated', kind: 'schedule' },
+  ];
+  const docker = [
+    'integration:before-environment',
+    'integration:before-tests',
+    'integration:after-tests',
+    'integration:after-cleanup',
+    'isolated:before-environment',
+    'isolated:before-tests',
+    'isolated:after-tests',
+    'isolated:after-cleanup',
+  ];
+  const storybook = [
+    'storybook:before-tests',
+    'storybook:after-tests',
+    'storybook:after-cleanup',
+  ];
+
+  it('Storybookの列がDocker側の列と入り混じっても、列ごとに順なら受け付ける', () => {
+    const phases = [
+      'before-stages',
+      ...docker.slice(0, 5),
+      storybook[0],
+      ...docker.slice(5, 7),
+      ...storybook.slice(1),
+      ...docker.slice(7),
+    ].filter((phase) => phase !== undefined);
+    expect(hasOrderedCheckpoints(phases, stages)).toBe(true);
+    expect(
+      hasOrderedCheckpoints(['before-stages', ...storybook, ...docker], stages),
+    ).toBe(true);
+  });
+
+  it.each([
+    [
+      'Storybookの列の中の逆転',
+      [
+        'before-stages',
+        ...docker,
+        'storybook:after-tests',
+        'storybook:before-tests',
+        'storybook:after-cleanup',
+      ],
+    ],
+    [
+      'Docker側の列のstageの逆転',
+      [
+        'before-stages',
+        ...docker.slice(4),
+        ...docker.slice(0, 4),
+        ...storybook,
+      ],
+    ],
+    ['重複', ['before-stages', ...docker, ...storybook, storybook[0] ?? '']],
+    ['欠落', ['before-stages', ...docker, ...storybook.slice(1)]],
+    ['before-stagesが先頭でない', [...docker, 'before-stages', ...storybook]],
+  ])('%sを拒否する', (_label, phases) => {
+    expect(hasOrderedCheckpoints(phases, stages)).toBe(false);
   });
 });

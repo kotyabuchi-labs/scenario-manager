@@ -178,6 +178,10 @@ describe('case所有のsession fixture', () => {
     ).catch((value: unknown) => value);
     expect(error).toBeInstanceOf(Error);
     expect(String(error)).not.toContain('private-db-connection');
+    // 原因の切り分けに使うstatusとcodeだけをcauseに残し、本文は載せない。
+    const cause = error instanceof Error ? error.cause : undefined;
+    expect(String(cause)).toContain('status=400 code=failure');
+    expect(String(cause)).not.toContain('private-db-connection');
     expect(context.journal.snapshot().resources).toContainEqual({
       resource: expect.objectContaining({ kind: table }),
       status: 'reserved',

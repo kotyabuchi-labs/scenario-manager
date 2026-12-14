@@ -2,8 +2,7 @@ import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLocalCommand } from './environmentCommands';
-import { appFixture } from './fixtures/isolatedApp';
-import { withIsolatedApp } from './isolatedApp';
+import { ownedAppFixture, readBuildId } from './fixtures/isolatedApp';
 
 import { EventEmitter } from 'node:events';
 import { realpathSync, rmSync } from 'node:fs';
@@ -33,7 +32,7 @@ const gate = () => {
   return { promise, release };
 };
 const setup = () => {
-  const fixture = appFixture();
+  const fixture = ownedAppFixture();
   roots.push(fixture.root);
   const progress: AppProgress[] = [];
   const state = { hasClosed: false };
@@ -58,7 +57,9 @@ const setup = () => {
       async () =>
         new Response('ready', {
           headers: {
-            'x-scenario-e2e-run-id': fixture.connection.manifest.runId,
+            'x-scenario-e2e-build-id': readBuildId(
+              vi.mocked(runLocalCommand).mock.calls,
+            ),
           },
         }),
     ),
@@ -91,8 +92,7 @@ describe('所有appの進捗通知', () => {
       );
       return command(...args);
     });
-    const running = withIsolatedApp(
-      value.connection,
+    const running = value.runApp(
       new AbortController().signal,
       async () => {
         expect(value.progress.at(-1)?.phase).toBe('operation');
@@ -129,12 +129,7 @@ describe('所有appの進捗通知', () => {
       if (mode === 'throw') throw new Error('private-callback-error');
       return Promise.reject(new Error('private-callback-error'));
     });
-    await withIsolatedApp(
-      value.connection,
-      new AbortController().signal,
-      operation,
-      callback,
-    );
+    await value.runApp(new AbortController().signal, operation, callback);
     expect(callback).toHaveBeenCalledTimes(3);
     expect(operation).toHaveBeenCalledOnce();
     expect(value.state.hasClosed).toBe(true);
@@ -150,8 +145,7 @@ describe('所有appの進捗通知', () => {
   it('callback失敗後もoperation本体の失敗を隠さずserver終了を待つ', async () => {
     const value = setup();
     await expect(
-      withIsolatedApp(
-        value.connection,
+      value.runApp(
         new AbortController().signal,
         async () => {
           throw new Error('private-operation-error');
