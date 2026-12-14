@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の75条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の80条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(75);
+    expect(expected).toHaveLength(80);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -155,6 +155,9 @@ describe('integration必要集合', () => {
     'notifications-create-date-confirmed',
     'notifications-create-session-cancelled',
     'notifications-create-session-cancelled-by-phase',
+    'feedback-status-update',
+    'feedback-status-update-deny',
+    'feedback-status-update-invalid',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)

@@ -504,21 +504,22 @@
 
 ### Step 15-1. `updateStatusAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容（統合。fixture は通知の fixture。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（状態が変わり、履歴が残る）、authorization（運営以外を拒む）、validation（知らない状態を拒む）
 - 確かめること: 実 DB で状態の履歴ができる最初の case なので、後始末が履歴を `changed_at` の文字列で exact に消せること（PostgREST が返す表記のまま照合している。Batch 3 はモックでしか確かめていない）を、fixture の後始末の結果（cleanup が complete）で確かめる
+- 実装メモ: 運営が NEW → IN_PROGRESS に変える成功、匿名・投稿者・非参加者の拒否、知らない状態の拒否を確かめた。統合テスト 80/80 で後始末も完了し、履歴を実 DB で消せることを確かめた。契約は `e2e/ledger/contracts/feedback-status.json`
 
 ### Review Checkpoint: Batch 15
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 15 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 15 の開始時の HEAD>` 通過（品質ゲートは区切りでまとめる。区切り: Batch 17）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 16: コメントの既存の入口の契約（準備）
 

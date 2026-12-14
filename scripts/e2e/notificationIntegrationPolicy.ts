@@ -150,6 +150,32 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // フィードバックの状態の変更。fixture は新規の投稿を作り、状態を変えるのは運営だけ。
+  'feedback-status-update': {
+    operators: { moderator: 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'feedback-status-update-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-status-update-invalid': {
+    operators: { 'unknown-status': 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
   // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
   'notifications-create-no-notice-on-cancel': {
     operators: { 'no-notice-on-cancel': 'applicant' },
