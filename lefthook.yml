@@ -22,6 +22,19 @@ pre-commit:
       run: skillshare sync -p && git add .claude/skills .agents/skills
       fail_text: "スキルの同期に失敗しました。skillshare をインストールしてから pnpm skills:sync を実行してください"
 
+    # 要件と台帳のビュワーのデータ（test-results/req-viewer/data.json）を作り直す。
+    # data.json はコミットしない生成物なので、作り直さないと古いまま残る。実装の行の抜粋も
+    # 表示するため入力は src 全体に及ぶので、絞り込まずに毎回流す（約2秒）。
+    # 生成に失敗してもコミットは止めない（ビュワーは確認用で、コミット内容の検査ではない）。
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました（コミットは続けます）。pnpm req-viewer で確かめてください"
+
+# main を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
+post-merge:
+  jobs:
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました。pnpm req-viewer で確かめてください"
+
 pre-push:
   jobs:
     # CI で落ちるまで気づけない2つを push の前に確かめる（scripts/pre-push-check.mjs）。
