@@ -14,7 +14,7 @@ TDD の最初のフェーズ。ユーザーとの対話とコードの調査か�
 
 - 書式の正本: `.claude/templates/requirements-template.md`（冒頭のコメントに規則がある。このスキルには書き写さない）
 - 調査の情報源と観点: [references/sources.md](references/sources.md)
-- 検査: `scripts/check.mjs`（このスキルのフォルダーにある。リポジトリのルートで実行する）
+- 検査: `pnpm requirements:check`（リポジトリのルートで実行する）
 
 ## 大原則
 
@@ -79,7 +79,7 @@ TDD の最初のフェーズ。ユーザーとの対話とコードの調査か�
 ### Step 5. 検査する
 
 ```bash
-node .claude/skills/requirements/scripts/check.mjs ".claude/requirements/requirements-{機能}.md"
+pnpm requirements:check ".claude/requirements/requirements-{機能}.md"
 ```
 
 確かめること: ID の形式・重複・ファイル名との一致、kind・status の値、節と kind の対応、知らない項目（綴りの誤り）、コメントによる文の切れ、綴りを誤った囲み・HTML コメントの中のブロック、曖昧な語、見出しの題名と順、冒頭の3行、supersededBy の参照先。いつも全ファイルを読み（ID の重複と参照はファイルをまたいで確かめる）、引数のファイルの問題だけを報告する。問題が0件になるまで直す。

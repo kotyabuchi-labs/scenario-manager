@@ -37,7 +37,7 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 1. 引数の ID（例: `feedback.vote.toggle.add-persists`）から要件定義書を決め（ID の先頭がファイル名の機能・話題）、まず検査する。問題があれば `/requirements` で直してから進む。
 
    ```bash
-   node .claude/skills/requirements/scripts/check.mjs ".claude/requirements/requirements-{機能}.md"
+   pnpm requirements:check ".claude/requirements/requirements-{機能}.md"
    ```
 
 2. その criteria が `status: active` であることを確かめる。`planned`・`retired` は書かない。

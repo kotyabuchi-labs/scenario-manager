@@ -13,6 +13,13 @@ const INPUT_DIRECTORIES = new Set([
   'patches',
   '.github',
 ]);
+// .claude からは要件定義書のディレクトリとテンプレートだけを採取する。
+const SCOPED_DIRECTORY_CHILDREN = new Map([
+  ['.claude', ['requirements', 'templates']],
+  ['.claude/templates', ['requirements-template.md']],
+]);
+const REQUIREMENTS_PATH = '.claude/requirements';
+const TEMPLATE_PATH = '.claude/templates/requirements-template.md';
 // nested build/dist等はfixtureや実sourceになり得るので名前だけでは除外しない。
 const EXCLUDED_INPUT_DIRECTORIES = new Set(['e2e/.auth', 'supabase/.temp']);
 const ROOT_SPECIAL_FILES = new Set([
@@ -63,15 +70,20 @@ export const scanInputFiles = async (root: string) => {
     entries.sort((left, right) => comparePaths(left.name, right.name));
     for (const entry of entries) {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const isInputDirectory =
+        INPUT_DIRECTORIES.has(path.toLowerCase()) ||
+        SCOPED_DIRECTORY_CHILDREN.has(path) ||
+        path === REQUIREMENTS_PATH;
       if (
         isSecretOrOutput(entry.name) ||
         ['node_modules', '.git'].includes(entry.name.toLowerCase()) ||
-        EXCLUDED_INPUT_DIRECTORIES.has(path.toLowerCase())
+        EXCLUDED_INPUT_DIRECTORIES.has(path.toLowerCase()) ||
+        SCOPED_DIRECTORY_CHILDREN.get(prefix)?.includes(entry.name) === false
       )
         continue;
       if (
         !prefix &&
-        !INPUT_DIRECTORIES.has(entry.name.toLowerCase()) &&
+        !isInputDirectory &&
         !ROOT_SPECIAL_FILES.has(entry.name) &&
         !ROOT_INPUT_EXTENSION.test(entry.name)
       )
@@ -88,10 +100,14 @@ export const scanInputFiles = async (root: string) => {
       if (stat.isSymbolicLink())
         throw new Error(`入力symlinkは許可されません: ${path}`);
       if (stat.isDirectory()) {
-        if (!prefix && !INPUT_DIRECTORIES.has(entry.name.toLowerCase()))
+        if (!prefix && !isInputDirectory)
           throw new Error(`root設定がdirectoryです: ${path}`);
+        if (path === TEMPLATE_PATH)
+          throw new Error(`要件定義書テンプレートがdirectoryです: ${path}`);
         await visit(absolute, path);
       } else if (stat.isFile()) {
+        if (SCOPED_DIRECTORY_CHILDREN.has(path) || path === REQUIREMENTS_PATH)
+          throw new Error(`要件定義書の入力directoryが通常fileです: ${path}`);
         files.set(path, inputStamp(stat));
       } else throw new Error(`入力が通常fileではありません: ${path}`);
     }
