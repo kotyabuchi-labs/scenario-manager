@@ -31,7 +31,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 1. issue を書いて `起票` を付ける（`priority:high` などがあれば優先度順に処理する）
 2. しばらくすると「調査結果（Claude）」がコメントされ、`調査済み` になる
 3. 方針でよければ `承認済み` を付ける。直したいところがあれば、先に issue へコメントで指示を書いてから付ける
-4. 実装が終わると PR ができて `レビュー中` になる。直してほしい点は PR に `@claude ...` とコメントする
+4. 実装が終わると PR ができて `レビュー中` になる。直してほしい点は PR の会話欄に `@claude ...` とコメントする（コードの行へのレビューコメントでは動かない。下の「認証」参照）
 5. PR をマージすると issue が閉じて `完了` になる
 
 `要確認` になったら、Claude のコメントに回答を書いてから、調査からやり直すなら `起票`、実装からなら `承認済み` を付け直す。
@@ -55,7 +55,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 | `.github/workflows/issue-pipeline.yml` | 本体。待ち行列から1件選び、調査または実装をする |
 | `.github/workflows/issue-pipeline-kick.yml` | `起票` / `承認済み` が付いたとき、issue のクローズ、PR のマージで本体を起動する |
 | `.github/workflows/issue-pipeline-pr.yml` | パイプラインの PR が閉じたら issue のラベルを更新する |
-| `.github/workflows/claude.yml` | コメントの `@claude` に応える（PR のレビュー指摘の修正など） |
+| `.github/workflows/claude.yml` | issue / PR の会話欄の `@claude` に応える（PR の修正依頼など） |
 | `.github/scripts/issue-pipeline/` | 本体から呼ぶスクリプト（ラベル定義・選択・前提の判定・結果の反映） |
 | `.github/ISSUE_TEMPLATE/task.yml` | issue フォーム「タスク」（前提欄つき） |
 | `scripts/issue-pipeline/setup-labels.sh` | ラベルを作る |
@@ -79,6 +79,7 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 - **順番**: `承認済み`（実装）を `起票`（調査）より先に、同じ段階なら `priority:high` → `mid` → `low` → なし、同じ優先度なら古い順。
 - **権限**: `起票` / `承認済み` を付けたのが書き込み権限のある人（admin / maintain / write）の場合だけ処理する。Claude に渡す issue のコメントも、書き込み権限のある人とパイプライン自身のものだけに絞る（公開リポジトリなので、他人のコメントによるプロンプトインジェクションを防ぐため）。
 - **ラベルとコメントはワークフローが付ける**: Claude には gh での issue 編集を禁止し、結果を JSON（`--json-schema`）で返させる。実装段階では PR が本当にできたかを GitHub に問い合わせてから `レビュー中` にする。
+- **認証**: Claude API には APIキーを使わず、Workload Identity Federation で認証する。GitHub が実行ごとに発行する OIDC トークン（`id-token: write`）を、Console のルールに一致した場合だけ Claude API のトークンに交換する。ルールは main ブランチの実行（`repo:kotyabuchi/scenario-manager:ref:refs/heads/main`）だけを通すので、PR のブランチやフォークからは使えない。本体は `workflow_dispatch` / `schedule`、`claude.yml` は `issue_comment` で動き、どれも main 扱いになる。PR のレビューやコード行へのコメント（subject が `pull_request` になる）では動かないため、`claude.yml` はそれらを受け付けない。リポジトリにはキーが無いので、漏れて使い回される心配がない。
 - **PR は Claude GitHub App のトークンで作る**: `GITHUB_TOKEN` で作った PR では CI（`test.yml`）が動かないため。
 - **この環境でできないこと**: E2E・Supabase・`pnpm quality:changed` は動かない。Claude は `pnpm check` / `pnpm typecheck` / 関係する Vitest まで確認し、残りは PR の CI に任せる。Codex ハーネスも使わない。`.github/workflows/` は Claude GitHub App の権限で変更できない。
 
@@ -86,8 +87,23 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 
 1. **Claude の API 組織を作る**: claude.ai の「設定 → 請求 → API クレジット」の「組織を作成」から Claude Console の組織を作る。Max プランの月 $100 の API クレジットがこの組織に入る。
 2. **使いすぎ防止**: Console の Settings → Limits で月の利用上限（spend limit）を **$100** にし、Billing の自動チャージ（auto reload）は切っておく。クレジットを使い切ると API が止まるだけで、追加請求は起きない。
-3. **API キーを作る**: Console の API keys で新しいキーを作る（名前は例えば `scenario-manager-actions`）。
-4. **GitHub に登録する**: リポジトリの Settings → Secrets and variables → Actions → New repository secret で、名前 `ANTHROPIC_API_KEY`、値に 3 のキーを入れる。
+3. **キー不要の接続（Workload Identity Federation）を作る**: APIキーは使わない。GitHub Actions が実行ごとに発行する短命の OIDC トークンを、Claude API のトークンに交換して認証する。
+   1. Console の [Workload identity](https://platform.claude.com/keys/workload-identity) を開き（「Claude API に接続」→「CI パイプライン」からも行ける）、**Connect workload** →「GitHub Actions」を選ぶ
+   2. 発行元（issuer）はそのまま（`https://token.actions.githubusercontent.com`、discovery）
+   3. 一致条件（match）は次のとおりにする。main ブランチで動くこのリポジトリのワークフローだけを通す
+      - subject prefix: `repo:kotyabuchi/scenario-manager:ref:refs/heads/main`
+      - audience: `https://api.anthropic.com`
+      - claims: `repository_owner` = `kotyabuchi`
+   4. サービスアカウントとルールの名前は例えば `scenario-manager-actions`。scope は `workspace:developer`、トークンの寿命は既定（600秒）のままでよい（長い実行でもアクションが自動で取り直す）。ワークスペースは1つに絞る
+   5. 作成後、次の4つの値を控える: 組織 ID（[Organization](https://platform.claude.com/settings/organization) ページ）、ルール ID（`fdrl_...`）、サービスアカウント ID（`svac_...`）、ワークスペース ID（`wrkspc_...`）
+   6. ウィザードは作成後15分間、交換の成功を待つ。ここで動作確認しなくてもよい（ルールの詳細ページからあとで確かめられる）
+4. **GitHub に登録する**: リポジトリの Settings → Secrets and variables → Actions → **Variables** タブ → New repository variable で、次の4つを作る（どれも秘密情報ではないので Secrets ではなく Variables）
+   - `ANTHROPIC_ORGANIZATION_ID`
+   - `ANTHROPIC_FEDERATION_RULE_ID`
+   - `ANTHROPIC_SERVICE_ACCOUNT_ID`
+   - `ANTHROPIC_WORKSPACE_ID`
+
+   この4つが未設定の間、本体は issue を選ばずに終わる（ラベルを付けても失敗にはならず、待つだけ）。
 5. **Claude GitHub App**: https://github.com/apps/claude がこのリポジトリに入っていることを確かめる（入っていなければインストールする）。
 6. **ラベル**: このリポジトリには作成済み（`前提待ち` を含む9つ）。作り直すときや別のリポジトリで使うときは `bash scripts/issue-pipeline/setup-labels.sh` を実行する。
 
