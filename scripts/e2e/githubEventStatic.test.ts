@@ -2,6 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, buildPendingItems } from './baseline';
 import { assertCiStaticReport } from './ciStaticReport';
+import { readRequirements } from './criteria';
+import {
+  behaviorRequirementsFixture,
+  criterionFixture,
+  emptyCriteriaCoverage,
+  emptyCriteriaState,
+  REQUIREMENTS_FILE_FIXTURE,
+} from './fixtures/criteria';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import events from './fixtures/githubEvents.json';
 import { createLedgerFixture } from './fixtures/ledger';
@@ -52,6 +60,7 @@ const createState = (): StaticState => ({
   },
   registrations: 0,
   surfacePending: surfaceLedgerFixture().pending,
+  criteriaState: emptyCriteriaState(),
 });
 
 const createFixture = () => {
@@ -78,6 +87,85 @@ const createFixture = () => {
   };
   return { ...repo, state, save };
 };
+
+describe('比較元のactive criteriaの移行記録', () => {
+  it.each([
+    'planned',
+    'retired',
+    'removed',
+    'legacy',
+  ] as const)('%s への変更に既存のpolicy形式で記録を求める', async (status) => {
+    const { root, state, save, write, commit } = createFixture();
+    const old = criterionFixture();
+    const other = criterionFixture({ id: 'sample.feature.other' });
+    save(state);
+    write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old, other]));
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [old.id, other.id] }),
+    );
+    const base = commit('activeの要件定義書と不足基準');
+
+    const remaining = status === 'legacy' ? [] : [other.id];
+    const requirements =
+      status === 'legacy'
+        ? '# 旧形式の要件定義書'
+        : behaviorRequirementsFixture(
+            status === 'removed' ? [other] : [{ ...old, status }, other],
+          );
+    write(REQUIREMENTS_FILE_FIXTURE, requirements);
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: remaining }),
+    );
+    state.criteriaState.requirements = readRequirements(root);
+    const head = commit('要件を下げる');
+    const check = () =>
+      checkStaticState({ root, state, revisions: { base, head } });
+
+    const result = await check();
+    const changed = result.criteriaCoverage.downgraded.find(
+      ({ id }) => id === old.id,
+    );
+    if (!changed) throw new Error('criteriaの降格が記録されていません');
+    const affected = status === 'legacy' ? [old.id, other.id] : [old.id];
+    expect(result.issues).toHaveLength(affected.length);
+    expect(result.issues).toEqual(
+      expect.arrayContaining(
+        affected.map((id) => ({
+          code: 'MISSING_POLICY_MIGRATION',
+          subject: id,
+          message: expect.stringContaining(REQUIREMENTS_FILE_FIXTURE),
+        })),
+      ),
+    );
+    expect(changed.delta).toMatchObject({
+      kind: 'CRITERION_DOWNGRADED',
+      subject: old.id,
+      before: 'active',
+      after: status === 'removed' || status === 'legacy' ? null : status,
+    });
+
+    write(
+      ARTIFACTS.migrations,
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            base,
+            policy: result.criteriaCoverage.downgraded.map(({ delta }) => ({
+              deltaId: delta.id,
+              reason: '受け入れ条件の対象変更',
+              reference: REQUIREMENTS_FILE_FIXTURE,
+            })),
+            legacy: [],
+          },
+        ],
+      }),
+    );
+    expect((await check()).issues).toEqual([]);
+  });
+});
 
 const resolvePush = (
   root: string,
@@ -145,6 +233,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       ...surfaceLedgerFixture().receipt,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: true,
       historicalComparison: 'unavailable',
     });
@@ -208,6 +297,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       ...surfaceLedgerFixture().receipt,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: true,
       historicalComparison: 'baseline-not-introduced',
     });

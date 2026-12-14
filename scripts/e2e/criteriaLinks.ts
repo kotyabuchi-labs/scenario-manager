@@ -13,8 +13,24 @@ type CriteriaLink = Location & { name: string; id: string };
 type CriteriaLinkProblem = Location & { message: string };
 type CriteriaLinks = { links: CriteriaLink[]; problems: CriteriaLinkProblem[] };
 
+const CRITERIA_TEST_LAYERS = ['unit', 'unit-dom', 'component'] as const;
+type CriteriaTestLayer = (typeof CRITERIA_TEST_LAYERS)[number];
+type ClassifiedCriteriaLinks = {
+  links: (CriteriaLink & { layer: CriteriaTestLayer })[];
+  problems: CriteriaLinkProblem[];
+};
+
 const TEST_NAMES = new Set(['it', 'test']);
 const SUITE_NAMES = new Set(['describe', 'suite']);
+const EXCLUDED_SUITE_MODIFIERS = new Set([
+  'each',
+  'fails',
+  'only',
+  'runIf',
+  'skip',
+  'skipIf',
+  'todo',
+]);
 const INVALID_ARRAY = 'meta.criteria は文字列リテラルの配列にする';
 
 // 条件付きやパラメーター化された呼び出しも、修飾の起点までたどる。
@@ -32,20 +48,99 @@ const callRoot = (input: ts.Expression): string | undefined => {
   return undefined;
 };
 
-const findProperty = (input: ts.Expression | undefined, key: string) => {
-  if (isNil(input)) return undefined;
+type PropertyLookup =
+  | { property: ts.ObjectLiteralElementLike; spread?: ts.SpreadAssignment }
+  | { opaque: ts.Node }
+  | undefined;
+
+// インラインの展開先に目的のキーが無いと分かるときは読み飛ばす。
+const findProperty = (input: ts.Expression, key: string): PropertyLookup => {
   const object = unwrapExpression(input);
-  if (!ts.isObjectLiteralExpression(object)) return undefined;
-  return object.properties.find(({ name }) => {
-    if (isNil(name)) return false;
-    if (ts.isComputedPropertyName(name))
-      return (
-        ts.isStringLiteralLike(name.expression) && name.expression.text === key
-      );
+  if (!ts.isObjectLiteralExpression(object)) return { opaque: object };
+  let found: PropertyLookup;
+  for (const property of object.properties) {
+    if (ts.isSpreadAssignment(property)) {
+      const nested = findProperty(property.expression, key);
+      if (isNil(nested)) continue;
+      if ('opaque' in nested || !isNil(found)) return { opaque: property };
+      found = { property: nested.property, spread: property };
+      continue;
+    }
+    const name = ts.isComputedPropertyName(property.name)
+      ? unwrapExpression(property.name.expression)
+      : property.name;
+    if (ts.isIdentifier(name) && ts.isComputedPropertyName(property.name))
+      return { opaque: property };
+    if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) {
+      if (name.text !== key) continue;
+      if (!isNil(found)) return { opaque: property };
+      found = { property };
+    } else if (!ts.isNumericLiteral(name)) {
+      return { opaque: property };
+    }
+  }
+  return found;
+};
+
+const hasExcludedModifier = (input: ts.Expression): boolean => {
+  const expression = unwrapExpression(input);
+  if (ts.isPropertyAccessExpression(expression))
     return (
-      (ts.isIdentifier(name) || ts.isStringLiteral(name)) && name.text === key
+      EXCLUDED_SUITE_MODIFIERS.has(expression.name.text) ||
+      hasExcludedModifier(expression.expression)
     );
-  });
+  if (ts.isElementAccessExpression(expression)) {
+    const member = unwrapExpression(expression.argumentExpression);
+    return (
+      (ts.isStringLiteralLike(member) &&
+        EXCLUDED_SUITE_MODIFIERS.has(member.text)) ||
+      hasExcludedModifier(expression.expression)
+    );
+  }
+  if (ts.isCallExpression(expression))
+    return hasExcludedModifier(expression.expression);
+  if (ts.isTaggedTemplateExpression(expression))
+    return hasExcludedModifier(expression.tag);
+  return false;
+};
+
+const isInsideExcludedSuite = (call: ts.CallExpression) => {
+  for (let node = call.parent; !isNil(node); node = node.parent) {
+    if (!ts.isCallExpression(node)) continue;
+    const root = callRoot(node.expression);
+    if (
+      !isNil(root) &&
+      SUITE_NAMES.has(root) &&
+      hasExcludedModifier(node.expression)
+    )
+      return true;
+  }
+  return false;
+};
+
+const testOptions = (
+  second: ts.Expression | undefined,
+  third: ts.Expression | undefined,
+) => {
+  if (isNil(second)) return undefined;
+  const argument = unwrapExpression(second);
+  if (ts.isObjectLiteralExpression(argument))
+    return { options: argument, body: third };
+  // 2引数の関数・識別子は通常のコールバックと区別できない。
+  if (isNil(third)) return undefined;
+  const last = unwrapExpression(third);
+  if (
+    ts.isNumericLiteral(last) ||
+    (ts.isIdentifier(last) && last.text === 'undefined')
+  )
+    return undefined;
+  if (
+    ts.isObjectLiteralExpression(last) ||
+    ts.isArrowFunction(argument) ||
+    ts.isFunctionExpression(argument)
+  )
+    return { options: last, body: second };
+  return { options: argument, body: third };
 };
 
 const collectLinks = (
@@ -56,11 +151,11 @@ const collectLinks = (
   const root = callRoot(call.expression);
   if (isNil(root) || (!TEST_NAMES.has(root) && !SUITE_NAMES.has(root))) return;
 
-  const [title, options, body] = call.arguments;
-  const meta = findProperty(options, 'meta');
-  if (isNil(meta) || !ts.isPropertyAssignment(meta)) return;
-  const criteria = findProperty(meta.initializer, 'criteria');
-  if (isNil(criteria)) return;
+  const [title, second, third] = call.arguments;
+  const args = testOptions(second, third);
+  if (isNil(args)) return;
+  const meta = findProperty(args.options, 'meta');
+  if (isNil(meta)) return;
 
   const location = (node: ts.Node): Location => ({
     file: source.fileName,
@@ -69,15 +164,50 @@ const collectLinks = (
   const report = (node: ts.Node, message: string) => {
     result.problems.push({ ...location(node), message });
   };
-  if (!ts.isIdentifier(call.expression) || !TEST_NAMES.has(root)) {
-    report(call, 'meta.criteria は修飾なしの it または test に付ける');
+  if ('opaque' in meta || !ts.isPropertyAssignment(meta.property)) {
+    report(
+      'opaque' in meta ? meta.opaque : meta.property,
+      'meta.criteria の有無を静的に読めない。options と meta はオブジェクトリテラルで書く',
+    );
+    return;
+  }
+  const metadata = unwrapExpression(meta.property.initializer);
+  if (
+    metadata.kind === ts.SyntaxKind.NullKeyword ||
+    (ts.isIdentifier(metadata) && metadata.text === 'undefined')
+  )
+    return;
+  const lookup = findProperty(metadata, 'criteria');
+  if (isNil(lookup)) return;
+  const criteria = 'property' in lookup ? lookup.property : undefined;
+  const opaque =
+    'opaque' in lookup ? lookup.opaque : (lookup.spread ?? meta.spread);
+  if (isNil(criteria) || !isNil(opaque)) {
+    report(
+      opaque ?? metadata,
+      'meta.criteria を静的に読めない。options に直接書く',
+    );
+    return;
+  }
+  const isPlainTest = ts.isIdentifier(call.expression) && TEST_NAMES.has(root);
+  if (!isPlainTest || isInsideExcludedSuite(call)) {
+    const value = ts.isPropertyAssignment(criteria)
+      ? criteria.initializer
+      : undefined;
+    const ids =
+      !isNil(value) && ts.isArrayLiteralExpression(value)
+        ? value.elements.filter(ts.isStringLiteral).map(({ text }) => text)
+        : [];
+    const rule = isPlainTest ? '実行対象' : '修飾なし';
+    const idsAt = ids.length ? `: ${ids.join(', ')}` : '';
+    report(call, `meta.criteria は${rule}の it または test に付ける${idsAt}`);
     return;
   }
   if (isNil(title) || !ts.isStringLiteral(title)) {
     report(call, 'meta.criteria を付けるテストの名前は文字列リテラルにする');
     return;
   }
-  if (isNil(body)) {
+  if (isNil(args.body)) {
     report(call, 'meta.criteria を付けるテストに実行関数が必要');
     return;
   }
@@ -140,7 +270,7 @@ export const readCriteriaLinksFromFiles = (
 };
 
 /** src配下を既存のproject分類にかけ、台帳の対象外のテストから対応を収集する。 */
-export const readCriteriaLinks = (root: string): CriteriaLinks => {
+export const readCriteriaLinks = (root: string): ClassifiedCriteriaLinks => {
   let projects: ReturnType<typeof getTestProjects>;
   try {
     projects = getTestProjects(root);
@@ -157,9 +287,15 @@ export const readCriteriaLinks = (root: string): CriteriaLinks => {
       ],
     };
   }
-  return readCriteriaLinksFromFiles(root, [
-    ...projects.unit,
-    ...projects['unit-dom'],
-    ...projects.component,
-  ]);
+  const layers = CRITERIA_TEST_LAYERS.map((layer) => {
+    const result = readCriteriaLinksFromFiles(root, projects[layer]);
+    return {
+      ...result,
+      links: result.links.map((link) => ({ ...link, layer })),
+    };
+  });
+  return {
+    links: layers.flatMap(({ links }) => links),
+    problems: layers.flatMap(({ problems }) => problems),
+  };
 };

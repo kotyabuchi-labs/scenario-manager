@@ -6,6 +6,14 @@ import {
   buildPendingItems,
   checkBaseline,
 } from './baseline';
+import { readRequirements } from './criteria';
+import {
+  CRITERIA_PENDING_PATH,
+  checkCriteriaPending,
+  evaluateCriteriaCoverage,
+  readCriteriaComparison,
+} from './criteriaCoverage';
+import { readCriteriaLinks } from './criteriaLinks';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
@@ -17,7 +25,7 @@ import {
 } from './githubEventSchema';
 import { impactRulesSchema } from './impactRulesSchema';
 import { buildInventory, serializeInventory } from './inventory';
-import { loadLedger } from './ledger';
+import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
 import {
@@ -56,6 +64,7 @@ export const ARTIFACTS = {
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
+  criteriaPending: CRITERIA_PENDING_PATH,
 } as const;
 export { migrationsSchema };
 const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
@@ -63,6 +72,8 @@ const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
 export const collectStaticState = async (root: string) => {
+  const requirements = readRequirements(root);
+  const testLinks = readCriteriaLinks(root);
   const inventory = buildInventory(
     loadSource(root),
     loadStorySurfaceContext(root),
@@ -74,7 +85,7 @@ export const collectStaticState = async (root: string) => {
     isolatedResult,
     integrationResult,
   ] = await Promise.allSettled([
-    loadLedger(root),
+    loadLedgerWithLocations(root),
     discover({ root, profile: 'app', config: 'playwright.config.ts' }),
     discover({
       root,
@@ -94,7 +105,14 @@ export const collectStaticState = async (root: string) => {
   if (storybookResult.status === 'rejected') throw storybookResult.reason;
   if (isolatedResult.status === 'rejected') throw isolatedResult.reason;
   if (integrationResult.status === 'rejected') throw integrationResult.reason;
-  const ledger = ledgerResult.value;
+  const { ledger, scenarioFiles } = ledgerResult.value;
+  const caseLinks = ledger.scenarios.flatMap(({ scenarioId, cases }) => {
+    const file = scenarioFiles.get(scenarioId);
+    if (isNil(file)) throw new Error(`${scenarioId}: 台帳ファイルが不明です`);
+    return cases.flatMap(({ caseId, layer, status, satisfies }) =>
+      (satisfies ?? []).map((id) => ({ id, file, caseId, layer, status })),
+    );
+  });
   const reports = [
     appResult.value,
     storybookResult.value,
@@ -125,6 +143,7 @@ export const collectStaticState = async (root: string) => {
   return {
     inventory,
     ledger,
+    criteriaState: { requirements, testLinks, caseLinks },
     baseline,
     legacy,
     registrations: bindings.registrations.length,
@@ -225,6 +244,17 @@ export const checkStaticState = async ({
     parseArtifact(
       readArtifact(root, ARTIFACTS.migrations),
       ARTIFACTS.migrations,
+    ),
+  );
+  const criteriaBase = readCriteriaComparison(root, revisions.base);
+  const { issues: criteriaIssues, ...criteriaCoverage } =
+    evaluateCriteriaCoverage(state.criteriaState, criteriaBase);
+  issues.push(
+    ...criteriaIssues,
+    ...checkCriteriaPending(
+      criteriaCoverage,
+      criteriaBase.pending,
+      readArtifact(root, ARTIFACTS.criteriaPending),
     ),
   );
   const baseText = readRevisionFile(root, revisions.base, ARTIFACTS.baseline);
@@ -389,11 +419,30 @@ export const checkStaticState = async ({
     (entry) => entry.base === revisions.base,
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
-  const policyDeltas = isNil(baseLedger)
-    ? []
-    : comparePolicy(baseLedger, state.ledger);
+  const policyDeltas = [
+    ...(isNil(baseLedger) ? [] : comparePolicy(baseLedger, state.ledger)),
+    ...criteriaCoverage.downgraded.map(({ delta }) => delta),
+  ].sort((left, right) => left.id.localeCompare(right.id));
+  const downgradedByDelta = new Map(
+    criteriaCoverage.downgraded.map((entry) => [entry.delta.id, entry]),
+  );
   issues.push(
-    ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []),
+    ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []).map(
+      (issue) => {
+        const downgrade = downgradedByDelta.get(issue.subject);
+        if (issue.code !== 'MISSING_POLICY_MIGRATION' || isNil(downgrade))
+          return issue;
+        const at = downgrade.after ?? downgrade.before;
+        const change = isNil(downgrade.status)
+          ? '削除する'
+          : ` ${downgrade.status} に変更する`;
+        return {
+          ...issue,
+          subject: downgrade.id,
+          message: `${at}: ${downgrade.id} を${change}には ${ARTIFACTS.migrations} に移行理由と参照先が必要です (deltaId: ${downgrade.delta.id})`,
+        };
+      },
+    ),
   );
   // 変更影響規則の参照切れは差分検証の途中まで気づけないため、ここで検出する
   const impactRulesText = readArtifact(root, IMPACT_RULES_PATH);
@@ -494,6 +543,7 @@ export const checkStaticState = async ({
     ...surface,
     issues,
     policyDeltas,
+    criteriaCoverage,
     isBootstrap,
     ...(isPushBootstrap
       ? { historicalComparison: 'unavailable' as const }

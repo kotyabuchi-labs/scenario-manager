@@ -97,9 +97,64 @@ describe('グループ', () => {
       {
         file: FILE,
         line: 2,
-        message: 'meta.criteria は修飾なしの it または test に付ける',
+        message:
+          'meta.criteria は修飾なしの it または test に付ける: sample.feature.add',
       },
     ]);
+  });
+
+  it('skipされたsuiteの中ではcriteriaを数えない', () => {
+    const { links, problems } = readFixture(
+      `describe.skip('グループ', () => {\n  it('追加', ${OPTIONS}, () => {});\n});`,
+    );
+
+    expect(links).toEqual([]);
+    expect(problems).toEqual([
+      {
+        file: FILE,
+        line: 2,
+        message:
+          'meta.criteria は実行対象の it または test に付ける: sample.feature.add',
+      },
+    ]);
+  });
+
+  it.each([
+    ['{ meta }', 'meta.criteria の有無を静的に読めない'],
+    ['{ meta: shared }', 'meta.criteria を静的に読めない'],
+    ['{ ...options }', 'meta.criteria の有無を静的に読めない'],
+    ['options', 'meta.criteria の有無を静的に読めない'],
+    ['{ meta: { criteria } }', 'meta.criteria は文字列リテラルの配列にする'],
+    ['{ meta: { ...base } }', 'meta.criteria を静的に読めない'],
+    ['{ meta: { ...{ criteria: ids } } }', 'meta.criteria を静的に読めない'],
+  ])('静的に読めない options の %s を報告する', (options, message) => {
+    const { links, problems } = readFixture(
+      `\nit('項目を追加する', ${options}, () => {});`,
+    );
+
+    expect(links).toEqual([]);
+    expect(problems).toEqual([
+      {
+        file: FILE,
+        line: 2,
+        message: expect.stringContaining(message),
+      },
+    ]);
+  });
+
+  it('実行関数やcriteriaを含まないリテラルのoptionsを許す', () => {
+    expect(
+      readFixture(`
+it('実行関数', callback);
+it('タイムアウト指定', callback, 1000);
+it('metaなし', { timeout: 1000 }, callback);
+it('metaなしの展開', { ...{ timeout: 1000 } }, callback);
+it('metaにほかの項目がある', { meta: { ledger: {} } }, callback);
+it('metaにほかの項目だけを展開', { meta: { ...{ ledger: {} } } }, callback);
+it('optionsにcriteria以外のmetaだけを展開', { ...{ meta: { ledger: {} } } }, callback);
+it('metaに値が無い', { meta: undefined }, callback);
+`),
+    ).toEqual({ links: [], problems: [] });
   });
 
   it('文字列リテラルでないテスト名を拒否する', () => {

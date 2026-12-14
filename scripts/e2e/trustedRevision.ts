@@ -122,6 +122,27 @@ export const readRevisionFile = (
     ?.toString('utf8');
 };
 
+/** 固定commitのディレクトリ直下にある名前を返す。 */
+export const readRevisionDirectoryNames = (
+  root: string,
+  revision: string,
+  directory: string,
+) => {
+  assertGitPath(directory);
+  const { entries } = readTree(root, revision);
+  const prefix = `${directory}/`;
+  if (
+    entries.some(
+      ({ path }) => path === directory || directory.startsWith(`${path}/`),
+    )
+  )
+    throw new Error(`${directory}: ディレクトリではありません`);
+  return entries
+    .filter(({ path }) => path.startsWith(prefix))
+    .map(({ path }) => path.slice(prefix.length))
+    .filter((name) => !name.includes('/'));
+};
+
 /** 比較元の台帳をGit objectから再構成し、部分欠落を未導入扱いにしない。 */
 export const readRevisionLedger = async (root: string, revision: string) => {
   const { entries, format } = readTree(root, revision);

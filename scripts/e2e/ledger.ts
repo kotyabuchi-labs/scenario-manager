@@ -239,8 +239,8 @@ export const parseLedger = (input: unknown) => {
   return ledger;
 };
 
-/** 固定した台帳ディレクトリからJSONのみ読み込み、コードを実行しない。 */
-export const loadLedger = async (root: string) => {
+/** 固定した台帳のJSONと、各シナリオの参照元ファイルを読み込む。 */
+export const loadLedgerWithLocations = async (root: string) => {
   const physicalRoot = await realpath(root);
   const directory = resolve(root, 'e2e/ledger');
   const checkedPath = async (file: string) => {
@@ -263,15 +263,19 @@ export const loadLedger = async (root: string) => {
     }
   };
   const readCollection = async (folder: string) => {
-    const files = await readdir(await checkedPath(join(directory, folder)));
+    const files = (await readdir(await checkedPath(join(directory, folder))))
+      .filter((file) => file.endsWith('.json'))
+      .sort()
+      .map((file) => `${folder}/${file}`);
     const collections = await Promise.all(
-      files
-        .filter((file) => file.endsWith('.json'))
-        .sort()
-        .map((file) => read(`${folder}/${file}`)),
+      files.map(async (file) => {
+        const contents = await read(file);
+        if (!Array.isArray(contents))
+          throw new Error(`${folder}: JSON配列が必要です`);
+        const items: unknown[] = contents;
+        return items.map((item) => ({ item, file: `e2e/ledger/${file}` }));
+      }),
     );
-    if (!collections.every((value): value is unknown[] => Array.isArray(value)))
-      throw new Error(`${folder}: JSON配列が必要です`);
     return collections.flat();
   };
   const [
@@ -289,13 +293,24 @@ export const loadLedger = async (root: string) => {
     read('execution-groups.json'),
     read('exceptions.json'),
   ]);
-  return parseLedger({
+  const ledger = parseLedger({
     schemaVersion: 1,
     profiles,
     fixtures,
-    contracts,
-    scenarios,
+    contracts: contracts.map(({ item }) => item),
+    scenarios: scenarios.map(({ item }) => item),
     executionGroups,
     exceptions,
   });
+  const scenarioFiles = new Map(
+    scenarios.map(({ file }, index) => [
+      ledger.scenarios[index]?.scenarioId,
+      file,
+    ]),
+  );
+  return { ledger, scenarioFiles };
 };
+
+/** 固定した台帳ディレクトリからJSONのみ読み込み、コードを実行しない。 */
+export const loadLedger = async (root: string) =>
+  (await loadLedgerWithLocations(root)).ledger;
