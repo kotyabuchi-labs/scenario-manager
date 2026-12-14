@@ -255,6 +255,77 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
   },
+  // 通知の要約の読み出し。準備で運営が状態を変え、投稿者あての通知を1件作る。
+  'notifications-summary-read': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-summary-read-deny': {
+    operators: { anonymous: 'anonymous', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  // 通知を既読にする。準備で運営が状態を変え、投稿者あての通知を作る。
+  'notifications-mark-read': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-mark-read-deny': {
+    operators: { anonymous: 'anonymous', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-mark-read-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  // 申請者の申請と作成者の承認で、作成者と申請者にセッションの通知も作る。申請者の参加の行は Action が作る。
+  'notifications-mark-all-read': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-mark-all-read-deny': {
+    operators: { anonymous: 'anonymous' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-mark-all-read-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-no-direct-write': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
   // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
   'notifications-create-no-notice-on-cancel': {
     operators: { 'no-notice-on-cancel': 'applicant' },

@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/notifications/__tests__/notificationAccess.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },

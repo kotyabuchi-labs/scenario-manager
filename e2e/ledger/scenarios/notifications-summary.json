@@ -1,0 +1,90 @@
+[
+  {
+    "scenarioId": "notifications-summary",
+    "title": "通知の要約の読み出し",
+    "cases": [
+      {
+        "caseId": "notifications-summary-read",
+        "title": "受け手が要約を読むと、未読の件数と自分あての新しい通知が返る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "route:src/app/api/notifications/summary/route.ts",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-summary-read-deny",
+        "title": "未ログインとほかの利用者は、要約でも直接の読み出しでも他人あての通知を読めない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

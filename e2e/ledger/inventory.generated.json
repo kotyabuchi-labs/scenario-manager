@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "1065b9cfa2dd52623265380a522246ab7b6fcc6cec9d89d7cca1bac44062341a",
+    "fingerprint": "7f78432e915c2bd6b6394ee7f0ed01bb4164c9342e68a16b6655518455303373",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -407,6 +407,22 @@
       {
         "path": "src/app/(main)/layout.tsx",
         "hash": "2473ac25b3786dadd373cac5f9c06f6008336b784a8ef6658aae07c472646222"
+      },
+      {
+        "path": "src/app/(main)/notifications/actions.ts",
+        "hash": "1a98665c2fa98aca562d72a211f61ceb8648df22ae107935ca34ea84fff4206d"
+      },
+      {
+        "path": "src/app/(main)/notifications/adapter.ts",
+        "hash": "7d1562a65dcde5cecd52424f7d9312539dd5ebc5e353a30c8bdc729fb163888a"
+      },
+      {
+        "path": "src/app/(main)/notifications/interface.ts",
+        "hash": "7277c0cfc585f558ddd0817d1d892a9a6c3d65ddba529688dc7ce64faa804436"
+      },
+      {
+        "path": "src/app/(main)/notifications/schema.ts",
+        "hash": "4cadb93391b61dd3de8d4bf31866ddc8512d1436bb364fcf0f2e22f83e724491"
       },
       {
         "path": "src/app/(main)/profile/_components/ProfileAccountSection.tsx",
@@ -2273,6 +2289,10 @@
         "hash": "79e78f777a34ae424c2fe71fb23ada498b67c500e8966e7bdd0421e8aaa295a0"
       },
       {
+        "path": "src/app/api/notifications/summary/route.ts",
+        "hash": "be967335e3ec2f541237baf2f91c75fa4ca76f79b2d3c9eeb9621a2274bdac62"
+      },
+      {
         "path": "src/app/api/scenarios/search/route.ts",
         "hash": "3cbf5e8c584e59b2779643fbf7896b19e34f571672955fbd899e59a9eb9f911a"
       },
@@ -4126,6 +4146,28 @@
       "slots": []
     },
     {
+      "id": "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "kind": "action",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 34,
+        "column": 14
+      },
+      "symbol": "markAllNotificationsReadAction",
+      "slots": []
+    },
+    {
+      "id": "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "kind": "action",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 18,
+        "column": 14
+      },
+      "symbol": "markNotificationReadAction",
+      "slots": []
+    },
+    {
       "id": "action:src/app/(main)/profile/actions.ts#updateProfile",
       "kind": "action",
       "source": {
@@ -4529,6 +4571,20 @@
       },
       "symbol": "GET",
       "url": "/api/feedback/search",
+      "slots": [],
+      "navigation": "direct",
+      "method": "GET"
+    },
+    {
+      "id": "api:src/app/api/notifications/summary/route.ts#GET",
+      "kind": "api",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 19,
+        "column": 1
+      },
+      "symbol": "GET",
+      "url": "/api/notifications/summary",
       "slots": [],
       "navigation": "direct",
       "method": "GET"
@@ -6010,6 +6066,83 @@
         "column": 1
       },
       "symbol": "MainLayout",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 34,
+        "column": 47
+      },
+      "symbol": "markAllNotificationsReadAction",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 18,
+        "column": 43
+      },
+      "symbol": "markNotificationReadAction",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 56,
+        "column": 28
+      },
+      "symbol": "countUnread",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 25,
+        "column": 33
+      },
+      "symbol": "getCurrentUserId",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 40,
+        "column": 34
+      },
+      "symbol": "listNotifications",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 104,
+        "column": 41
+      },
+      "symbol": "markAllNotificationsRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 69,
+        "column": 37
+      },
+      "symbol": "markNotificationRead",
       "slots": []
     },
     {
@@ -14175,6 +14308,17 @@
       "slots": []
     },
     {
+      "id": "function:src/app/api/notifications/summary/route.ts#GET",
+      "kind": "function",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 19,
+        "column": 1
+      },
+      "symbol": "GET",
+      "slots": []
+    },
+    {
       "id": "function:src/app/api/scenarios/search/route.ts#GET",
       "kind": "function",
       "source": {
@@ -20292,6 +20436,46 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/notifications/actions.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/adapter.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/interface.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/interface.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/schema.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/schema.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/profile/_components/ProfileAccountSection.tsx",
       "kind": "module",
       "source": {
@@ -24952,6 +25136,16 @@
       "slots": []
     },
     {
+      "id": "module:src/app/api/notifications/summary/route.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/api/scenarios/search/route.ts",
       "kind": "module",
       "source": {
@@ -29104,6 +29298,18 @@
       "navigation": "direct"
     },
     {
+      "id": "route:src/app/api/notifications/summary/route.ts",
+      "kind": "route",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 1,
+        "column": 1
+      },
+      "url": "/api/notifications/summary",
+      "slots": [],
+      "navigation": "direct"
+    },
+    {
       "id": "route:src/app/api/scenarios/search/route.ts",
       "kind": "route",
       "source": {
@@ -29321,6 +29527,17 @@
       "slots": []
     },
     {
+      "id": "table:notifications",
+      "kind": "table",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 42,
+        "column": 15
+      },
+      "symbol": "notifications",
+      "slots": []
+    },
+    {
       "id": "table:scenario_systems",
       "kind": "table",
       "source": {
@@ -29500,6 +29717,26 @@
       "source": {
         "file": "src/app/(main)/feedback/actions.ts",
         "line": 122,
+        "column": 14
+      }
+    },
+    {
+      "from": "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "to": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 34,
+        "column": 14
+      }
+    },
+    {
+      "from": "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "to": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 18,
         "column": 14
       }
     },
@@ -29860,6 +30097,16 @@
       "source": {
         "file": "src/app/api/feedback/search/route.ts",
         "line": 23,
+        "column": 1
+      }
+    },
+    {
+      "from": "api:src/app/api/notifications/summary/route.ts#GET",
+      "to": "function:src/app/api/notifications/summary/route.ts#GET",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 19,
         "column": 1
       }
     },
@@ -33001,6 +33248,276 @@
         "file": "src/app/(main)/layout.tsx",
         "line": 21,
         "column": 36
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "to": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 39,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "to": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 41,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 38,
+        "column": 31
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 40,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "to": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 23,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "to": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 25,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 22,
+        "column": 31
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 24,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 57,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 64,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 65,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "to": "table:notifications",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 58,
+        "column": 34
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "to": "function:src/db/helpers.ts#resolveCurrentAppUserIdByAuthUid",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 31,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 26,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 41,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 51,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 52,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "to": "table:notifications",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 42,
+        "column": 15
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 108,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 115,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 116,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "to": "table:notifications",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 109,
+        "column": 27
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 73,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 80,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 82,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 83,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "to": "table:notifications",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 74,
+        "column": 33
       }
     },
     {
@@ -50604,6 +51121,36 @@
       }
     },
     {
+      "from": "function:src/app/api/notifications/summary/route.ts#GET",
+      "to": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 24,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/app/api/notifications/summary/route.ts#GET",
+      "to": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 20,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/app/api/notifications/summary/route.ts#GET",
+      "to": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 25,
+        "column": 5
+      }
+    },
+    {
       "from": "function:src/app/api/scenarios/search/route.ts#GET",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "kind": "calls",
@@ -64509,6 +65056,166 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/layout.tsx",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 34,
+        "column": 47
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 18,
+        "column": 43
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 15,
+        "column": 16
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "module:src/app/(main)/notifications/adapter.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "module:src/app/(main)/notifications/schema.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/actions.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "function:src/app/(main)/notifications/adapter.ts#countUnread",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 56,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "function:src/app/(main)/notifications/adapter.ts#getCurrentUserId",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 25,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "function:src/app/(main)/notifications/adapter.ts#listNotifications",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 40,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 104,
+        "column": 41
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 69,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "module:src/db/enum.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "module:src/db/helpers.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/adapter.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/adapter.ts",
         "line": 6,
         "column": 1
       }
@@ -102484,6 +103191,46 @@
       }
     },
     {
+      "from": "module:src/app/api/notifications/summary/route.ts",
+      "to": "function:src/app/api/notifications/summary/route.ts#GET",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 19,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/api/notifications/summary/route.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 13,
+        "column": 16
+      }
+    },
+    {
+      "from": "module:src/app/api/notifications/summary/route.ts",
+      "to": "module:src/app/(main)/notifications/adapter.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/api/notifications/summary/route.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
       "from": "module:src/app/api/scenarios/search/route.ts",
       "to": "function:src/app/api/scenarios/search/route.ts#GET",
       "kind": "contains",
@@ -121579,6 +122326,26 @@
       "kind": "uses",
       "source": {
         "file": "src/app/api/feedback/search/route.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "route:src/app/api/notifications/summary/route.ts",
+      "to": "api:src/app/api/notifications/summary/route.ts#GET",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
+        "line": 19,
+        "column": 1
+      }
+    },
+    {
+      "from": "route:src/app/api/notifications/summary/route.ts",
+      "to": "module:src/app/api/notifications/summary/route.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/api/notifications/summary/route.ts",
         "line": 1,
         "column": 1
       }

@@ -637,7 +637,7 @@
 
 ### Step 20-1. 通知を読む adapter と、ベル用の Route Handler
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.access.anon-cannot-read`, `notifications.access.read-own-only`
 - 対象ファイル: `src/app/(main)/notifications/interface.ts`・`adapter.ts`（新規）、`src/app/api/notifications/summary/route.ts` と `__tests__/route.test.ts`（新規）、`src/app/(main)/notifications/notificationQueries.ts`（新規。`queryOptions` と注入できる `fetcher`。`feedbackQueries.ts` と同じ形）、`src/app/(main)/notifications/__tests__/notificationAccess.integration.test.ts`（新規）、台帳、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
@@ -649,7 +649,7 @@
 
 ### Step 20-2. 1件を既読にする Action
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.access.mark-read-own-only`
 - 対象ファイル: `src/app/(main)/notifications/actions.ts`・`__mocks__/actions.ts`（新規）、`.storybook/preview.ts`（`sb.mock` の登録）、`notificationAccess.integration.test.ts`、台帳、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
@@ -657,7 +657,7 @@
 
 ### Step 20-3. まとめて既読にする Action と、直接の作成・書き換えを拒むこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.access.no-direct-create`, `notifications.access.no-content-edit`
 - 変更内容:
