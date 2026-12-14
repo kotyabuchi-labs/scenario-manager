@@ -79,6 +79,15 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 - `pnpm gate:queue` で一時停止の有無・実行中の段と経過・待機中の順番を表示する。実行中の段は持ち主が `status-<札ID>.json` に書く。待つのをやめるときは Ctrl+C。
 - `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
 
+## クラウドのコンテナで回す
+
+Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
+
+- クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さない。スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `public.ecr.aws/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
+- ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
+- Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
+- 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:legacy:local --project chromium` が成功した。
+
 ## 証跡と秘密値
 
 初回失敗run: `19dde0ee35aa`。manifestの後始末結果は`complete`、残留container/network/volumeは0、lockも解放済み。CLIによる自動後始末後の観測のため、この失敗runに実稼働imageの証明はない。
