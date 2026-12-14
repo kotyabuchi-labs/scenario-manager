@@ -183,13 +183,16 @@ export const runVerificationStages = async (input: {
   const hasLegacy = selectedDefinitions.some(({ kind }) => kind === 'legacy');
   const appBuild =
     hasIsolated || hasLegacy ? createVerificationAppBuild(root) : undefined;
-  // StorybookはNextのビルドが終わってから起動する（ビルドとCPUを取り合わないため）。
-  // ビルドが無い計画ではintegrationの後、Docker側が先へ進めなくなったときはその時点で起動する。
+  // Storybookは、isolatedがあればその終了後に起動する。PCの実測で、isolatedのfixture作成が
+  // Storybookの起動と重なった区間で失敗したため。PCの実測ではlegacy（4構成）が約880秒、Storybookが約250秒で、
+  // Storybookはlegacyの裏に収まる。legacyが無い計画ではisolatedの後に直列になる（Batch 3までと同じ）。
+  // isolatedが無ければNextのビルド後（ビルドとCPUを取り合わないため）、ビルドも無ければintegrationの後に起動する。
+  // Docker側が先へ進めなくなったときは、その時点で起動する。
   let openStorybook: () => void = () => undefined;
   const storybookReady = new Promise<void>((resolve) => {
     openStorybook = resolve;
   });
-  void appBuild?.settled().then(openStorybook);
+  if (!hasIsolated) void appBuild?.settled().then(openStorybook);
 
   const runDockerLane = async () => {
     const stop = () => storybookController.abort();
@@ -252,6 +255,7 @@ export const runVerificationStages = async (input: {
           status: isolatedResult.status,
         });
         finish('isolated');
+        openStorybook();
         if (isolatedResult.status !== 'passed') {
           isolated.processCleanup.errorCount++;
           if (

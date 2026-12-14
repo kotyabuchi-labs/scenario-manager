@@ -31,10 +31,10 @@ vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
 const roots: string[] = [];
 
 /**
- * ビルドがすぐ終わったものとしてStorybookを並行に始めさせ、isolatedはStorybookの終わりを待つ。
- * isolatedは、そのときに中断を受けていれば失敗を返す。
+ * ビルドがすぐ終わったものとしてStorybookをlegacyと並行に始めさせ、legacyはStorybookの終わりを待つ。
+ * legacyは、そのときに中断を受けていれば失敗を返す。
  */
-const runIsolatedBesideStorybook = () => {
+const runLegacyBesideStorybook = () => {
   const create = verificationAppBuild.createVerificationAppBuild;
   vi.spyOn(
     verificationAppBuild,
@@ -55,19 +55,31 @@ const runIsolatedBesideStorybook = () => {
       storybookDone();
     }
   });
-  mocks.isolated.mockImplementation(
+  mocks.legacy.mockImplementation(
     async (
       _root: string,
-      { verification }: { verification: VerificationStageHooks },
+      _args: string[],
+      {
+        verification,
+      }: { verification: (project: string) => VerificationStageHooks },
     ) => {
+      const hooks = verification('chromium');
       await storybookFinished;
       // Storybookの列が結果を処理し終えるまで待つ。
       await new Promise((resolve) => setTimeout(resolve, 0));
+      const status = hooks.signal.aborted ? 'failed' : 'passed';
       return {
-        status: verification.signal.aborted ? 'failed' : 'passed',
-        runId: '123456abcdef',
-        environment: null,
-        evidence: null,
+        status,
+        projects: [
+          {
+            project: 'chromium',
+            status,
+            runId: '123456abcdef',
+            environment: { cleanup: null },
+            results: [],
+          },
+        ],
+        results: status === 'passed' ? [] : null,
       };
     },
   );
@@ -79,11 +91,13 @@ const setup = (profiles: string[]) => {
   mkdirSync(resolve('test-results'), { recursive: true });
   const root = mkdtempSync(resolve('test-results/verification-selection-'));
   roots.push(root);
-  const requirements = profiles.map((profile) => {
+  // 'app:chromium' のように書くと、legacy の構成を指定できる。
+  const requirements = profiles.map((entry) => {
+    const [profile = entry, project = profile] = entry.split(':');
     const test = {
       ...source.test,
-      testId: profile,
-      project: profile,
+      testId: entry,
+      project,
       repeatEachIndex: 0,
     };
     return {
@@ -188,7 +202,7 @@ describe('選択したstageだけを実行する', () => {
     false,
     true,
   ])('shadowの継続方針=%sでも失敗行を保持する', async (continueAfterFailure) => {
-    const input = setup(['storybook', 'isolated']);
+    const input = setup(['storybook', 'app:chromium']);
     mocks.storybook.mockImplementation(
       async (_root: string, hooks: VerificationStageHooks) => {
         hooks.onExit({ exitCode: 1, signal: null });
@@ -198,26 +212,26 @@ describe('選択したstageだけを実行する', () => {
         };
       },
     );
-    runIsolatedBesideStorybook();
+    runLegacyBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure,
     });
     expect(result.stages.map(({ context }) => context.stageId)).toEqual([
       'storybook',
-      'isolated',
+      'app-chromium',
     ]);
-    // 並行しているisolatedは、続けない方針なら中断を受けて失敗になる。
+    // 並行しているlegacyは、続けない方針なら中断を受けて失敗になる。
     expect(result.runs).toEqual([
       { stageId: 'storybook', runId: null, status: 'failed' },
       {
-        stageId: 'isolated',
+        stageId: 'app-chromium',
         runId: '123456abcdef',
         status: continueAfterFailure ? 'passed' : 'failed',
       },
     ]);
     expect(mocks.integration).not.toHaveBeenCalled();
-    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(mocks.isolated).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -229,21 +243,21 @@ describe('選択したstageだけを実行する', () => {
     exited,
     errorCount,
   }) => {
-    const input = setup(['storybook', 'isolated']);
+    const input = setup(['storybook', 'app:chromium']);
     mocks.storybook.mockImplementation(
       async (_root: string, hooks: VerificationStageHooks) => {
         if (reportsExit) hooks.onExit({ exitCode: 1, signal: null });
         return { status: 'failed', processCleanup: { exited, errorCount } };
       },
     );
-    runIsolatedBesideStorybook();
+    runLegacyBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure: true,
     });
     expect(result.runs).toMatchObject([
       { stageId: 'storybook', status: 'failed' },
-      { stageId: 'isolated', status: 'failed' },
+      { stageId: 'app-chromium', status: 'failed' },
     ]);
   });
 
