@@ -1,0 +1,68 @@
+import type { RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
+import type { Database } from '@/db/types';
+
+type Tables = Database['public']['Tables'];
+
+type GuildRow = Pick<
+  Tables['discord_guilds']['Row'],
+  'guild_id' | 'notify_channel_id' | 'created_at'
+>;
+type ScenarioRow = Pick<
+  Tables['scenarios']['Row'],
+  'scenario_id' | 'name' | 'author' | 'description' | 'created_at'
+>;
+type SessionRow = Pick<
+  Tables['game_sessions']['Row'],
+  | 'game_session_id'
+  | 'session_name'
+  | 'session_phase'
+  | 'schedule_phase'
+  | 'keeper_id'
+>;
+type ScheduleBlockRow = Pick<
+  Tables['game_schedule_time_blocks']['Row'],
+  'game_schedule_time_block_id' | 'session_id' | 'start_at'
+>;
+type ParticipantRow = Pick<
+  Tables['session_participants']['Row'],
+  'session_id' | 'user_id' | 'participant_status' | 'participant_type'
+>;
+type AvailabilityRow = Pick<
+  Tables['session_availability_time_blocks']['Row'],
+  'session_id' | 'user_id'
+>;
+type UserRow = Pick<
+  Tables['users']['Row'],
+  'user_id' | 'discord_account_id' | 'discord_dm_enabled'
+>;
+
+/** 送信結果の記録1件 */
+type NotificationLogEntry = Pick<
+  Tables['discord_notification_log']['Insert'],
+  'notification_key' | 'is_delivered'
+>;
+
+/** 通知の宛先 */
+type NotificationTarget =
+  | { kind: 'channel'; channelId: string }
+  | { kind: 'dm'; discordUserId: string };
+
+/** 送信する通知1件。key は二重送信防止用の一意キー */
+type NotificationJob = {
+  key: string;
+  target: NotificationTarget;
+  message: RESTPostAPIChannelMessageJSONBody;
+};
+
+export type {
+  AvailabilityRow,
+  GuildRow,
+  NotificationJob,
+  NotificationLogEntry,
+  NotificationTarget,
+  ParticipantRow,
+  ScenarioRow,
+  ScheduleBlockRow,
+  SessionRow,
+  UserRow,
+};

@@ -23,6 +23,8 @@ const baseParticipant: ParticipantWithUser = {
     nickname: 'サンプル',
     authUserId: '00000000-0000-4000-8000-000000000011',
     discordAccountId: '123456789',
+    discordDmEnabled: false,
+    discordDmAnsweredAt: null,
     image: null,
     bio: null,
     favoriteScenarios: null,
