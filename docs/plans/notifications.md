@@ -554,12 +554,13 @@
 
 ### Review Checkpoint: Batch 17
 
-- [ ] `pnpm check` 通過
-- [ ] 区切りのゲート: `pnpm quality:changed --base <Batch 15 の開始時の HEAD> --no-shadow` 通過（Batch 15〜17 をまとめる。落ちたら直すコミットを足して流し直す）
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] 区切りのゲート: `pnpm quality:changed --base <Batch 15 の開始時の HEAD> --no-shadow` 通過（Batch 15〜17 をまとめる。落ちたら直すコミットを足して流し直す）
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+- 区切りのゲート: `pnpm quality:changed --base 5002e108 --no-shadow` が full-required で 551/551 通った（qualityId `2e045973ef1c`）
 
 ## Batch 18: フィードバックの通知
 
