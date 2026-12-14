@@ -46,7 +46,11 @@ const isDeletionWindow = (now: Date): boolean => {
   return hour >= DELETION_START_HOUR_JST && hour < DELETION_END_HOUR_JST;
 };
 
-/** 終了・中止したセッションに、削除予定を知らせて削除日時を記録する */
+/**
+ * 終了・中止したセッションに削除予定を知らせ、知らせられたときだけ削除日時を記録する。
+ * 予告なしに消さないため、予告先が無い・投稿に失敗したときは削除予定を入れない。
+ * 失敗したら次の定期処理で投稿からやり直し、投稿できた時点から改めて7日を数える
+ */
 export const scheduleDeletion = async (
   env: DiscordBotEnv,
   record: ChannelRecordRow,
@@ -56,18 +60,20 @@ export const scheduleDeletion = async (
   now: Date,
 ): Promise<RecordOutcome> => {
   const firstText = channels.find((c) => c.kind === 'text');
-  if (!spend(budget, (isNil(firstText) ? 0 : 1) + 1)) return 'deferred';
+  if (isNil(firstText)) {
+    logger.info`予告先のテキストチャンネルが無いため削除予定を入れない: ${record.session_id}`;
+    return 'unchanged';
+  }
+  if (!spend(budget, 2)) return 'deferred';
   const deleteAfter = new Date(now.getTime() + DELETE_GRACE_MS);
-  if (!isNil(firstText)) {
-    const ended = session.session_phase === 'CANCELLED' ? '中止' : '終了';
-    const sent = await sendChannelMessage(env, firstText.channel_id, {
-      content: `このセッションは${ended}しました。このカテゴリのチャンネルは ${toJstDisplay(deleteAfter)} 以降の早朝（4〜6時）に自動で削除されます。直前1時間に投稿があるときやボイスチャンネルに人がいるときは延期します。残したいログや画像は早めに保存してください。`,
-    });
-    // 告知できなくても削除予定は記録する（チャンネルが既に消されている場合など）
-    if (!sent.success) {
-      noteFailure(budget, sent.error);
-      logger.warn`削除予定の告知に失敗: ${record.session_id} ${sent.error}`;
-    }
+  const ended = session.session_phase === 'CANCELLED' ? '中止' : '終了';
+  const sent = await sendChannelMessage(env, firstText.channel_id, {
+    content: `このセッションは${ended}しました。このカテゴリのチャンネルは ${toJstDisplay(deleteAfter)} 以降の早朝（4〜6時）に自動で削除されます。直前1時間に投稿があるときやボイスチャンネルに人がいるときは延期します。残したいログや画像は早めに保存してください。`,
+  });
+  if (!sent.success) {
+    noteFailure(budget, sent.error);
+    logger.warn`削除予定の告知に失敗したため削除予定を入れない: ${record.session_id} ${sent.error}`;
+    return 'failed';
   }
   const saved = await updateRecord(
     env,

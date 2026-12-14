@@ -342,6 +342,78 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(summary.deletionScheduled).toBe(1);
   });
 
+  it('削除予定の告知に失敗したら削除予定を入れず、失敗として次回に回す', async () => {
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(sendChannelMessage).mockResolvedValue(
+      err(new DiscordApiError(500, '{}')),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(1);
+    expect(updateRecord).not.toHaveBeenCalledWith(
+      env,
+      SESSION,
+      expect.objectContaining({ deleteAfter: expect.any(Date) }),
+      expect.anything(),
+    );
+    expect(summary.deletionScheduled).toBe(0);
+    expect(summary.failed).toBe(1);
+    expect(touchRecords).toHaveBeenCalledWith(env, [SESSION], now);
+  });
+
+  it('告知の再試行で投稿できたら、その時点から7日後を記録する', async () => {
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(sendChannelMessage).mockResolvedValueOnce(
+      err(new DiscordApiError(500, '{}')),
+    );
+    await runChannelMaintenance(env, now);
+    const retriedAt = new Date(now.getTime() + 10 * 60 * 1000);
+    const summary = await runChannelMaintenance(env, retriedAt);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(2);
+    expect(updateRecord).toHaveBeenCalledWith(
+      env,
+      SESSION,
+      { deleteAfter: new Date(retriedAt.getTime() + DELETE_GRACE_MS) },
+      retriedAt,
+    );
+    expect(summary.deletionScheduled).toBe(1);
+  });
+
+  it('予告先のテキストチャンネルが無ければ削除予定を入れない', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([
+        record({
+          channels: [
+            {
+              channel_id: 'voice',
+              name: 'ボイス',
+              kind: 'voice',
+              audience: 'players',
+              slot: null,
+              assigned_discord_user_id: null,
+            },
+          ],
+        }),
+      ]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'CANCELLED' })]),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(sendChannelMessage).not.toHaveBeenCalled();
+    expect(updateRecord).not.toHaveBeenCalledWith(
+      env,
+      SESSION,
+      expect.objectContaining({ deleteAfter: expect.any(Date) }),
+      expect.anything(),
+    );
+    expect(summary.deletionScheduled).toBe(0);
+    expect(touchRecords).toHaveBeenCalledWith(env, [SESSION], now);
+  });
+
   it('削除予定を過ぎたら子チャンネル → カテゴリの順に消して記録も消す', async () => {
     vi.mocked(fetchReadyRecords).mockResolvedValue(
       ok([record({ delete_after: '2026-12-08T00:00:00Z' })]),
