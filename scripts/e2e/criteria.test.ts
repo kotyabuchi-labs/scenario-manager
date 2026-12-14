@@ -313,6 +313,29 @@ describe('readRequirements', () => {
     );
   });
 
+  it('番号付きの節より前の criteria ブロックを、節の番号なしで報告する', () => {
+    const { root, write } = fixture();
+    write(
+      document({}).replace(
+        '- 関連する計画: なし',
+        `- 関連する計画: なし\n\n${block('criteria', criterion)}`,
+      ),
+    );
+    const messages = readRequirements(root).problems.map(
+      ({ message }) => message,
+    );
+
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(
+          '番号付きの節の外には criteria ブロックを置かない',
+        ),
+        expect.stringContaining('kind: behavior は番号付きの節の外に置かない'),
+      ]),
+    );
+    expect(messages.join('\n')).not.toContain('undefined');
+  });
+
   it.each([
     ['未知の項目', `${criterion}\n  extra: on`, '知らない項目「extra」'],
     [

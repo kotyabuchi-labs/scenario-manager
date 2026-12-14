@@ -194,6 +194,16 @@ const acceptApprovedDiagnostics = ({
   return issues.filter((issue) => !isNewDiagnostic(issue));
 };
 
+const formatMissingCriterionMigration = (
+  downgrade: ReturnType<typeof evaluateCriteriaCoverage>['downgraded'][number],
+) => {
+  const at = downgrade.after ?? downgrade.before;
+  const change = isNil(downgrade.status)
+    ? '削除する'
+    : ` ${downgrade.status} に変更する`;
+  return `${at}: ${downgrade.id} を${change}には ${ARTIFACTS.migrations} に移行理由と参照先が必要です (deltaId: ${downgrade.delta.id})`;
+};
+
 /** 保存物の陳腐化、baseとの不足増加、契約縮小を独立して検査する。 */
 export const checkStaticState = async ({
   root,
@@ -432,14 +442,10 @@ export const checkStaticState = async ({
         const downgrade = downgradedByDelta.get(issue.subject);
         if (issue.code !== 'MISSING_POLICY_MIGRATION' || isNil(downgrade))
           return issue;
-        const at = downgrade.after ?? downgrade.before;
-        const change = isNil(downgrade.status)
-          ? '削除する'
-          : ` ${downgrade.status} に変更する`;
         return {
           ...issue,
           subject: downgrade.id,
-          message: `${at}: ${downgrade.id} を${change}には ${ARTIFACTS.migrations} に移行理由と参照先が必要です (deltaId: ${downgrade.delta.id})`,
+          message: formatMissingCriterionMigration(downgrade),
         };
       },
     ),

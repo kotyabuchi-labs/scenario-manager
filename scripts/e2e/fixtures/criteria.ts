@@ -1,12 +1,10 @@
 import { REQUIREMENTS_DIR } from '../criteria';
 
-import type { RequirementEntry } from '../criteria';
+import type { Criterion } from '../criteria';
 import type { CriteriaState } from '../criteriaCoverage';
 
 export const CRITERIA_ID_FIXTURE = 'sample.feature.add';
 export const REQUIREMENTS_FILE_FIXTURE = `${REQUIREMENTS_DIR}/requirements-sample.md`;
-
-type Criterion = Exclude<RequirementEntry, { kind: 'decision' }>;
 
 /** 状態・種類を指定できる受け入れ条件のテストデータ。 */
 export const criterionFixture = (

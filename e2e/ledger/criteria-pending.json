@@ -19,12 +19,8 @@
     "feedback.vote.one-per-user",
     "feedback.vote.sort.by-count",
     "feedback.vote.sort.default",
-    "feedback.vote.toggle.add",
-    "feedback.vote.toggle.add-persists",
     "feedback.vote.toggle.immediate",
     "feedback.vote.toggle.no-double-submit",
-    "feedback.vote.toggle.remove",
-    "feedback.vote.toggle.remove-persists",
     "feedback.vote.validation.invalid-id"
   ]
 }

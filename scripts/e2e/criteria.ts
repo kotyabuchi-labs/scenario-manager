@@ -79,14 +79,14 @@ const DECISIONS_SECTION = 9;
 
 type Location = { file: string; line: number };
 type RequirementProblem = Location & { message: string };
-type RequirementEntry = Location &
-  (
-    | z.infer<typeof criteriaSchema>
-    | (Pick<z.infer<typeof decisionSchema>, 'id' | 'status'> & {
+type Criterion = Location & z.infer<typeof criteriaSchema>;
+type RequirementEntry =
+  | Criterion
+  | (Location &
+      Pick<z.infer<typeof decisionSchema>, 'id' | 'status'> & {
         kind: 'decision';
         statement: z.infer<typeof decisionSchema.shape.decision>;
-      })
-  );
+      });
 
 type Report = (line: number, message: string) => void;
 type Item = {
@@ -153,6 +153,10 @@ const describeValue = (value: unknown): string => {
   }
 };
 
+/** 節の番号を文に入れる呼び方にする。番号付きの節より前なら、そのことを書く。 */
+const sectionLabel = (section: number | undefined) =>
+  isNil(section) ? '番号付きの節の外' : `「## ${section}.」`;
+
 const checkCriterion = (
   value: FieldValues,
   location: Location,
@@ -185,7 +189,7 @@ const checkCriterion = (
     );
   else if (!kinds?.includes(kind.data))
     at(
-      `kind: ${kind.data} は「## ${section}.」に置かない（テンプレートの「節と kind の対応」）`,
+      `kind: ${kind.data} は${sectionLabel(section)}に置かない（テンプレートの「節と kind の対応」）`,
     );
   if (invalidFields.has('status'))
     at(
@@ -284,7 +288,7 @@ const readBlock = (
     )
       report(
         blockLine,
-        `「## ${section}.」には criteria ブロックを置かない（置けるのは ## ${[...KINDS_BY_SECTION.keys()].join('・')}）`,
+        `${sectionLabel(section)}には criteria ブロックを置かない（置けるのは ## ${[...KINDS_BY_SECTION.keys()].join('・')}）`,
       );
     if (!isSeq(doc.contents)) {
       report(blockLine, `${type} ブロックが「- id: ...」の並びになっていない`);
@@ -507,4 +511,9 @@ export const readRequirementsFrom = (source: RequirementsSource) => {
 export const readRequirements = (root: string) =>
   readRequirementsFrom(workingTreeRequirementsSource(root));
 
-export type { RequirementEntry, RequirementProblem, RequirementsSource };
+export type {
+  Criterion,
+  RequirementEntry,
+  RequirementProblem,
+  RequirementsSource,
+};

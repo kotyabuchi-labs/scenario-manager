@@ -14,7 +14,7 @@ import {
 } from './trustedRevision';
 
 import type { LedgerCase, LedgerIssue } from '../../e2e/ledger/schema';
-import type { RequirementEntry, readRequirements } from './criteria';
+import type { Criterion, readRequirements } from './criteria';
 import type { readCriteriaLinks } from './criteriaLinks';
 
 export const CRITERIA_PENDING_PATH = 'e2e/ledger/criteria-pending.json';
@@ -26,7 +26,6 @@ const pendingSchema = z.strictObject({
 
 type CriteriaPending = z.infer<typeof pendingSchema>;
 type Requirements = ReturnType<typeof readRequirements>;
-type Criterion = Exclude<RequirementEntry, { kind: 'decision' }>;
 type CriteriaLinks = ReturnType<typeof readCriteriaLinks>;
 type CaseLink = Pick<LedgerCase, 'caseId' | 'layer' | 'status'> & {
   id: string;
@@ -46,7 +45,7 @@ type CriteriaState = {
   caseLinks: CaseLink[];
 };
 
-const location = ({ file, line }: Pick<RequirementEntry, 'file' | 'line'>) =>
+const location = ({ file, line }: Pick<Criterion, 'file' | 'line'>) =>
   `${file}:${line}`;
 
 const parsePending = (contents: string) =>

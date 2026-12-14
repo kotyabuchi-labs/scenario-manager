@@ -4,9 +4,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 
 import type { Ledger, LedgerIssue } from '../../e2e/ledger/schema';
-import type { RequirementEntry } from './criteria';
-
-type Criterion = Exclude<RequirementEntry, { kind: 'decision' }>;
+import type { Criterion } from './criteria';
 
 const text = z.string().trim().min(1);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
