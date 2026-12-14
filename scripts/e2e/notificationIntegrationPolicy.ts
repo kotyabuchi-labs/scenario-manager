@@ -198,6 +198,33 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
   },
+  // フィードバックの削除。fixture は投稿者の投稿を作る（受付中でない投稿は variant で状態を変えて作る）。
+  'feedback-delete': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-delete-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+      'not-new': 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-delete-invalid': {
+    operators: { 'malformed-id': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
   // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
   'notifications-create-no-notice-on-cancel': {
     operators: { 'no-notice-on-cancel': 'applicant' },

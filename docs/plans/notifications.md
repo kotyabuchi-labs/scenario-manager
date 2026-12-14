@@ -545,11 +545,12 @@
 
 ### Step 17-1. `deleteFeedbackAction` の契約とテスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（台帳の準備）
 - 対象ファイル: 契約・シナリオ、`src/app/(main)/feedback/__tests__/deleteFeedback.integration.test.ts`（新規）、`db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容（統合。fixture は通知の fixture。test は既存の `sessionApplicationApply.integration.test.ts` の形に合わせる）: persist（投稿が消える）、authorization（本人以外と、NEW でない投稿の削除を拒む）、validation（形の正しくない ID を拒む）
+- 実装メモ: 匿名・非参加者・運営と、投稿者でも受付中でない投稿（fixture の状態を TRIAGED にする variant）の削除を拒む。統合テスト 91/91。契約は `e2e/ledger/contracts/feedback-delete.json`
 
 ### Review Checkpoint: Batch 17
 
