@@ -3,6 +3,8 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
+import { createArrayMapReader } from './surfaceArrayMap';
+import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createSurfaceProps,
@@ -34,6 +36,7 @@ type Visit = {
   frame: Frame;
   flow: readonly SurfaceFlowStep[];
   components: ReadonlySet<FunctionNode>;
+  inDrawer?: true;
 };
 
 const siteEndpoint = (site: SurfaceSite): SurfaceEndpoint => ({
@@ -48,6 +51,45 @@ const emptyRender = (node: ts.Expression) =>
   node.kind === ts.SyntaxKind.TrueKeyword ||
   node.kind === ts.SyntaxKind.NullKeyword;
 
+// ArkはDescriptionの属性を唯一の子へ合成する。転送先と上書き可能な属性を限定する。
+const isPassiveDrawerDescription = (
+  opening: Opening,
+  children: readonly ts.JsxChild[],
+) => {
+  const [asChild] = opening.attributes.properties;
+  if (
+    opening.attributes.properties.length !== 1 ||
+    isNil(asChild) ||
+    !ts.isJsxAttribute(asChild) ||
+    jsxAttributeName(asChild.name) !== 'asChild' ||
+    (!isNil(asChild.initializer) &&
+      (!ts.isJsxExpression(asChild.initializer) ||
+        asChild.initializer.expression?.kind !== ts.SyntaxKind.TrueKeyword))
+  )
+    return false;
+
+  const slots = children.filter(
+    // 改行を含まない空白は、JSXで実際に子として渡される。
+    (child) =>
+      !ts.isJsxText(child) || !/^[\t \r\n]*[\r\n][\t \r\n]*$/u.test(child.text),
+  );
+  const [slot] = slots;
+  if (slots.length !== 1 || isNil(slot)) return false;
+
+  const child = ts.isJsxElement(slot) ? slot.openingElement : slot;
+  return (
+    (ts.isJsxOpeningElement(child) || ts.isJsxSelfClosingElement(child)) &&
+    ts.isIdentifier(child.tagName) &&
+    child.tagName.text === 'div' &&
+    child.attributes.properties.length <= 1 &&
+    child.attributes.properties.every(
+      (property) =>
+        ts.isJsxAttribute(property) &&
+        jsxAttributeName(property.name) === 'className',
+    )
+  );
+};
+
 /** ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。 */
 export const extractSurfaces = ({
   context,
@@ -56,7 +98,57 @@ export const extractSurfaces = ({
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const props = createSurfaceProps(context.checker, index);
   const adapters = createSurfaceAdapters(context, index);
+  const readSwitchSpread: typeof props.readSpread = (frame, expression) => {
+    const known = props.readSpread(frame, expression);
+    if (!isNil(known)) return known;
+    const input = unwrapExpression(expression);
+    if (!ts.isConditionalExpression(input)) return undefined;
+    const enabled = unwrapExpression(input.whenTrue);
+    const disabled = unwrapExpression(input.whenFalse);
+    if (
+      !ts.isObjectLiteralExpression(enabled) ||
+      !ts.isObjectLiteralExpression(disabled) ||
+      enabled.properties.length !== 1 ||
+      disabled.properties.length !== 0
+    )
+      return undefined;
+    const field = enabled.properties[0];
+    // idsだけならonCheckedChangeや子要素の転送を上書きしない。
+    return !isNil(field) &&
+      ts.isPropertyAssignment(field) &&
+      ts.isIdentifier(field.name) &&
+      field.name.text === 'ids'
+      ? new Map([['ids', { kind: 'unknown', node: input }]])
+      : undefined;
+  };
+  const readConditionalArkAlias = createConditionalArkAliasReader(
+    context.checker,
+    index,
+  );
   const candidates = new Map<string, Candidate>();
+  const arrayMap = createArrayMapReader(context);
+  const readArrayItem = (frame: Frame, node: ts.Expression) => {
+    if (!frame.arrayItem || !ts.isIdentifier(node)) return undefined;
+    const symbol = context.checker.getSymbolAtLocation(node);
+    return isNil(symbol) ? undefined : frame.arrayItem.get(symbol);
+  };
+  // ハンドルを引いて閉じる操作はRootの開閉として届く。目印以外を置くと操作の受け手が増えるので認めない。
+  const holdsOnlyGrabberIndicators = (children: readonly ts.JsxChild[]) =>
+    children.every((child) => {
+      if (ts.isJsxText(child)) return /^[\t \r\n]*$/u.test(child.text);
+      if (!ts.isJsxSelfClosingElement(child)) return false;
+      const tag = adapters.tag(child);
+      return (
+        !isNil(tag) &&
+        'drawerSlot' in tag &&
+        tag.drawerSlot === 'Drawer.GrabberIndicator' &&
+        child.attributes.properties.every(
+          (property) =>
+            ts.isJsxAttribute(property) &&
+            jsxAttributeName(property.name) === 'className',
+        )
+      );
+    });
   const component = (opening: Opening) => {
     if (ts.isJsxNamespacedName(opening.tagName)) return undefined;
     const target = index.resolveFunction(opening.tagName);
@@ -68,10 +160,32 @@ export const extractSurfaces = ({
     adapters.tag(opening)?.id ??
     component(opening)?.id ??
     `unknown:${opening.tagName.getText()}`;
-  const { tagLocator, registerSite, diagnose, finish } = createSurfaceSites(
-    index,
-    tagId,
-  );
+  const {
+    tagLocator,
+    registerSite: recordSite,
+    diagnose,
+    finish,
+  } = createSurfaceSites(index, tagId);
+  const registerSite: typeof recordSite = (
+    scope,
+    node,
+    tag,
+    details,
+    position,
+    keys = [],
+  ) => {
+    const enclosingMaps =
+      scope.frame.arraySites?.filter(
+        ({ root }) =>
+          node.getSourceFile() === root.getSourceFile() &&
+          node.pos >= root.pos &&
+          node.end <= root.end,
+      ) ?? [];
+    return recordSite(scope, node, tag, details, position, [
+      ...enclosingMaps.map(({ location }) => location),
+      ...keys,
+    ]);
+  };
 
   const append = (
     visit: Visit,
@@ -112,6 +226,177 @@ export const extractSurfaces = ({
     )
       return undefined;
     return declaration.initializer;
+  };
+
+  // 実際に渡るリテラルだけを読み、spreadや書き換えられたpropsは未知のまま扱う。
+  const renderLiteral = (
+    input: ts.Expression,
+    frame: Frame,
+  ): boolean | number | string | undefined => {
+    const seen = new Set<ts.Expression>();
+    let expression: ts.Expression | undefined = input;
+    let origin = frame;
+    while (!isNil(expression)) {
+      const input = unwrapExpression(expression);
+      const node = readArrayItem(origin, input) ?? input;
+      if (seen.has(node)) return undefined;
+      seen.add(node);
+      if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+      if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+      if (ts.isStringLiteralLike(node)) return node.text;
+      if (ts.isNumericLiteral(node)) return Number(node.text);
+      const value = props.readProp(origin, node);
+      // 値を書かないJSX属性はReactでは常にtrueになる。
+      if (
+        value?.kind === 'unknown' &&
+        ts.isJsxAttribute(value.node) &&
+        isNil(value.node.initializer)
+      )
+        return true;
+      if (value?.kind === 'bound') {
+        expression = value.expression;
+        origin = value.frame;
+      } else {
+        expression = isNil(value) ? constValue(node) : undefined;
+      }
+    }
+    return undefined;
+  };
+
+  const readLocalCondition: SurfaceExtraction['readLocalCondition'] = (
+    frame,
+    expression,
+  ) => {
+    const known = props.readLocalCondition(frame, expression);
+    if (!isNil(known) || !frame.arrayItem || !ts.isBinaryExpression(expression))
+      return known;
+    const { left, operatorToken, right } = expression;
+    const item = readArrayItem(frame, left);
+    if (
+      isNil(item) ||
+      !(ts.isStringLiteralLike(right) || ts.isNumericLiteral(right)) ||
+      !(
+        operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+        operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
+      )
+    )
+      return undefined;
+    const matches = renderLiteral(item, frame) === renderLiteral(right, frame);
+    return {
+      value:
+        matches ===
+        (operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken),
+      source: expression,
+    };
+  };
+
+  const isRamdaIsNil = (callee: ts.Expression) => {
+    if (!ts.isIdentifier(callee)) return false;
+    const declaration =
+      context.checker.getSymbolAtLocation(callee)?.declarations?.[0];
+    if (isNil(declaration) || !ts.isImportSpecifier(declaration)) return false;
+    const module = declaration.parent.parent.parent.moduleSpecifier;
+    return (
+      ts.isStringLiteral(module) &&
+      module.text === 'ramda' &&
+      (declaration.propertyName ?? declaration.name).text === 'isNil'
+    );
+  };
+
+  /** 型が null・undefined を含まなければ false、それだけなら true。any・unknown は未知。 */
+  const typeIsNil = (expression: ts.Expression) => {
+    const value = unwrapExpression(expression);
+    if (value.kind === ts.SyntaxKind.NullKeyword) return true;
+    const type = context.checker.getTypeAtLocation(value);
+    const parts = type.isUnion() ? type.types : [type];
+    const nilFlags =
+      ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+    if (
+      parts.some(
+        (part) =>
+          (part.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0,
+      )
+    )
+      return undefined;
+    if (parts.every((part) => (part.flags & nilFlags) === 0)) return false;
+    if (parts.every((part) => (part.flags & nilFlags) !== 0)) return true;
+    return undefined;
+  };
+
+  /** ramdaのisNil(x)を、供給されたpropsまたは型から評価する。 */
+  const renderIsNil = (input: ts.Expression, frame: Frame) => {
+    const value = props.readProp(frame, unwrapExpression(input));
+    if (isNil(value)) return typeIsNil(input);
+    if (value.kind === 'absent') return true;
+    if (value.kind === 'unknown') return undefined;
+    return typeIsNil(value.expression);
+  };
+
+  const renderCondition = (
+    input: ts.Expression,
+    frame: Frame,
+    seen: ReadonlySet<ts.Expression> = new Set(),
+  ): boolean | undefined => {
+    const condition = unwrapExpression(input);
+    if (seen.has(condition)) return undefined;
+    const visited = new Set(seen).add(condition);
+    const local = readLocalCondition(frame, condition);
+    if (!isNil(local)) return local.value;
+    if (
+      ts.isPrefixUnaryExpression(condition) &&
+      condition.operator === ts.SyntaxKind.ExclamationToken
+    ) {
+      const operand = renderCondition(condition.operand, frame, visited);
+      return isNil(operand) ? undefined : !operand;
+    }
+    const [argument] = ts.isCallExpression(condition)
+      ? condition.arguments
+      : [];
+    if (
+      ts.isCallExpression(condition) &&
+      !condition.questionDotToken &&
+      condition.arguments.length === 1 &&
+      !isNil(argument) &&
+      !ts.isSpreadElement(argument) &&
+      isRamdaIsNil(unwrapExpression(condition.expression))
+    )
+      return renderIsNil(argument, frame);
+    // 部品の中のconstは、同じframeで初期値の条件を読む。
+    if (ts.isIdentifier(condition) && isNil(props.readProp(frame, condition))) {
+      const initializer = constValue(condition);
+      if (!isNil(initializer))
+        return renderCondition(initializer, frame, visited);
+    }
+    if (ts.isBinaryExpression(condition)) {
+      const operator = condition.operatorToken.kind;
+      if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
+        const left = renderCondition(condition.left, frame, visited);
+        if (left === false) return false;
+        const right = renderCondition(condition.right, frame, visited);
+        // 右が偽なら、左が何であっても偽になる。
+        if (right === false) return false;
+        return left === true ? right : undefined;
+      }
+      if (operator === ts.SyntaxKind.GreaterThanToken) {
+        const left = renderLiteral(condition.left, frame);
+        const right = renderLiteral(condition.right, frame);
+        if (typeof left === 'number' && typeof right === 'number')
+          return left > right;
+      }
+      if (
+        operator === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+        operator === ts.SyntaxKind.ExclamationEqualsEqualsToken
+      ) {
+        const left = renderLiteral(condition.left, frame);
+        const right = renderLiteral(condition.right, frame);
+        if (!isNil(left) && !isNil(right))
+          return operator === ts.SyntaxKind.EqualsEqualsEqualsToken
+            ? left === right
+            : left !== right;
+      }
+    }
+    const literal = renderLiteral(condition, frame);
+    return isNil(literal) ? undefined : Boolean(literal);
   };
 
   const renderable = new WeakMap<ts.Expression, boolean>();
@@ -180,7 +465,7 @@ export const extractSurfaces = ({
       return;
     }
     const seen = new Set([...active, node]);
-    if (emptyRender(node)) return;
+    if (emptyRender(node) || !isNil(readArrayItem(state.frame, node))) return;
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       inspectElement(node, state, seen);
       return;
@@ -190,17 +475,22 @@ export const extractSurfaces = ({
       return;
     }
     if (ts.isConditionalExpression(node)) {
-      inspect(node.whenTrue, state, seen);
-      inspect(node.whenFalse, state, seen);
+      const condition = renderCondition(node.condition, state.frame);
+      if (condition !== false) inspect(node.whenTrue, state, seen);
+      if (condition !== true) inspect(node.whenFalse, state, seen);
       return;
     }
     if (
       ts.isBinaryExpression(node) &&
       logicalRenderOperators.has(node.operatorToken.kind)
     ) {
-      if (node.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken)
+      if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+        if (renderCondition(node.left, state.frame) !== false)
+          inspect(node.right, state, seen);
+      } else {
         inspect(node.left, state, seen);
-      inspect(node.right, state, seen);
+        inspect(node.right, state, seen);
+      }
       return;
     }
     if (ts.isArrayLiteralExpression(node)) {
@@ -216,6 +506,48 @@ export const extractSurfaces = ({
       const child = adapters.portalChild(node);
       if (!isNil(child)) {
         inspect(child, state, seen);
+        return;
+      }
+    }
+    if (ts.isCallExpression(node)) {
+      const length = arrayMap.passiveFromLength(node);
+      if (!isNil(length)) {
+        const count = renderLiteral(length, state.frame);
+        if (
+          typeof count === 'number' &&
+          Number.isSafeInteger(count) &&
+          count >= 0
+        )
+          return;
+      }
+      const map = arrayMap.read(node);
+      if (!isNil(map)) {
+        for (const { key, bindings } of map.items) {
+          const site = registerSite(
+            state,
+            node,
+            `array:map:${map.receiver}`,
+            { kind: 'mount' },
+            node,
+            [`key=${key}`],
+          );
+          const child = mount(state, site, 'render');
+          child.frame.arraySites = [
+            ...(child.frame.arraySites ?? []),
+            {
+              location: `array:${JSON.stringify([
+                map.receiver,
+                ...site.locator.slice(0, -1),
+              ])}`,
+              root: map.body,
+            },
+          ];
+          child.frame.arrayItem = new Map([
+            ...(child.frame.arrayItem ?? []),
+            ...bindings,
+          ]);
+          inspect(map.body, child, seen);
+        }
         return;
       }
     }
@@ -280,14 +612,183 @@ export const extractSurfaces = ({
 
   const inspectElement = (
     node: ts.JsxElement | ts.JsxSelfClosingElement,
-    state: Visit,
+    parentState: Visit,
     active: ReadonlySet<ts.Expression>,
   ) => {
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const children = ts.isJsxElement(node) ? node.children : [];
-    const tag = adapters.tag(opening);
-    const supply = suppliedProps(opening, children, state.frame, index);
+    const knownTag = adapters.tag(opening);
+    const alias = isNil(knownTag)
+      ? readConditionalArkAlias(opening)
+      : undefined;
+    const branch = !isNil(alias)
+      ? renderLiteral(alias.condition, parentState.frame)
+      : undefined;
+    const aliasTag =
+      !isNil(alias) && typeof branch === 'boolean'
+        ? adapters.conditionalArkTag(branch ? alias.whenTrue : alias.whenFalse)
+        : undefined;
+    let state =
+      !isNil(aliasTag) && !('drawerSlot' in aliasTag)
+        ? mount(
+            parentState,
+            registerSite(parentState, opening, aliasTag.id, { kind: 'mount' }),
+            'render',
+          )
+        : parentState;
+    const declaredTag = knownTag ?? aliasTag;
+    const name =
+      isNil(declaredTag) && ts.isIdentifier(opening.tagName)
+        ? renderLiteral(opening.tagName, state.frame)
+        : undefined;
+    const tag =
+      declaredTag ??
+      (typeof name === 'string' && /^[a-z][a-zA-Z0-9-]*$/u.test(name)
+        ? adapters.intrinsicTag(name)
+        : undefined);
+    const isArkSwitchRoot =
+      tag?.id === 'package:@ark-ui/react/switch#Switch.Root';
+    const target = isNil(tag) ? component(opening) : undefined;
+    const supply = suppliedProps(
+      opening,
+      children,
+      state.frame,
+      index,
+      isArkSwitchRoot ? readSwitchSpread : props.readSpread,
+    );
     if (!isNil(tag)) {
+      if ('drawerSlot' in tag) {
+        const isRoot = tag.drawerSlot === 'Drawer.Root';
+        const isDescription = tag.drawerSlot === 'Drawer.Description';
+        // 開閉ボタンは押すとRootの開閉を呼ぶだけで、asChildなら唯一の子をそのまま描画する。
+        const isTrigger =
+          tag.drawerSlot === 'Drawer.Trigger' ||
+          tag.drawerSlot === 'Drawer.CloseTrigger';
+        const asChild = suppliedValue(supply, 'asChild');
+        const forwardsToChild =
+          asChild.kind === 'absent' ||
+          (asChild.kind === 'unknown' &&
+            ts.isJsxAttribute(asChild.node) &&
+            isNil(asChild.node.initializer)) ||
+          (asChild.kind === 'bound' &&
+            asChild.expression.kind === ts.SyntaxKind.TrueKeyword);
+        if (
+          (!isRoot && !state.inDrawer) ||
+          !isNil(supply.unknownSource) ||
+          ['as', 'dangerouslySetInnerHTML'].some(
+            (name) => suppliedValue(supply, name).kind !== 'absent',
+          ) ||
+          (isDescription
+            ? !isPassiveDrawerDescription(opening, children)
+            : isTrigger
+              ? !forwardsToChild
+              : asChild.kind !== 'absent') ||
+          (tag.drawerSlot === 'Drawer.Grabber' &&
+            !holdsOnlyGrabberIndicators(children))
+        ) {
+          diagnose(
+            state,
+            node,
+            'SURFACE_UNRESOLVED_COMPONENT',
+            'Drawerの描画先または転送属性を確定できません。',
+          );
+          return;
+        }
+        if (
+          isRoot ||
+          isDescription ||
+          tag.drawerSlot === 'Drawer.Content' ||
+          !isNil(aliasTag)
+        ) {
+          state = mount(
+            { ...state, inDrawer: true },
+            registerSite(state, opening, tag.id, { kind: 'mount' }),
+            'render',
+          );
+        }
+      }
+      if (
+        tag.id.startsWith('package:@ark-ui/react/switch#Switch.') &&
+        (!isNil(supply.unknownSource) ||
+          suppliedValue(supply, 'asChild').kind !== 'absent' ||
+          suppliedValue(supply, 'as').kind !== 'absent' ||
+          suppliedValue(supply, 'dangerouslySetInnerHTML').kind !== 'absent')
+      ) {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'Switchの描画先または転送属性を確定できません。',
+        );
+        return;
+      }
+      if ('isFormController' in tag) {
+        // ControllerはuseControllerの値で、渡されたrenderを同期的に呼び出す。
+        const render = suppliedValue(supply, 'render');
+        const name = suppliedValue(supply, 'name');
+        const renderer =
+          render.kind === 'bound' ? render.expression : undefined;
+        const field =
+          !isNil(renderer) && ts.isArrowFunction(renderer)
+            ? renderer.parameters[0]?.name
+            : undefined;
+        if (
+          isNil(supply.unknownSource) &&
+          !supply.hasChildren &&
+          suppliedValue(supply, 'children').kind === 'absent' &&
+          suppliedValue(supply, 'as').kind === 'absent' &&
+          suppliedValue(supply, 'asChild').kind === 'absent' &&
+          suppliedValue(supply, 'ref').kind === 'absent' &&
+          ![...supply.attributes.keys()].some((name) =>
+            /^on[A-Z]/u.test(name),
+          ) &&
+          name.kind === 'bound' &&
+          ts.isStringLiteral(name.expression) &&
+          render.kind === 'bound' &&
+          ts.isJsxExpression(render.expression.parent) &&
+          ts.isJsxAttribute(render.expression.parent.parent) &&
+          render.expression.parent.parent.parent === opening.attributes &&
+          !isNil(renderer) &&
+          ts.isArrowFunction(renderer) &&
+          !renderer.modifiers?.length &&
+          renderer.parameters.length === 1 &&
+          isNil(renderer.parameters[0]?.initializer) &&
+          isNil(renderer.parameters[0]?.dotDotDotToken) &&
+          !isNil(field) &&
+          ts.isObjectBindingPattern(field) &&
+          field.elements.length === 1 &&
+          field.elements.some(
+            (element) =>
+              ts.isIdentifier(element.name) &&
+              (element.propertyName ?? element.name).getText() === 'field' &&
+              isNil(element.dotDotDotToken) &&
+              isNil(element.initializer),
+          ) &&
+          !ts.isBlock(renderer.body)
+        ) {
+          const body = unwrapExpression(renderer.body);
+          if (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body)) {
+            const slot = registerSite(
+              state,
+              opening,
+              tag.id,
+              { kind: 'mount' },
+              opening,
+              [...tagLocator(opening).slice(1), 'slot:render'],
+            );
+            const child = mount(state, slot, 'pass-prop');
+            inspect(body, child, active);
+            return;
+          }
+        }
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'Controllerの描画コールバックを確定できません。',
+        );
+        return;
+      }
       const asChild = suppliedValue(supply, 'asChild');
       if (
         'isButton' in tag &&
@@ -305,19 +806,128 @@ export const extractSurfaces = ({
         );
         return;
       }
+      if ('isButton' in tag && suppliedValue(supply, 'as').kind !== 'absent') {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_BUTTON_SLOT',
+          'Buttonのasで描画する要素への転送は確定できません。',
+        );
+        return;
+      }
+      if (
+        'isStyledLinkButton' in tag &&
+        (!isNil(supply.unknownSource) ||
+          suppliedValue(supply, 'href').kind === 'absent' ||
+          [
+            'as',
+            'asChild',
+            'legacyBehavior',
+            'ref',
+            'dangerouslySetInnerHTML',
+          ].some((name) => suppliedValue(supply, name).kind !== 'absent'))
+      ) {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'LinkButtonの描画先または転送属性を確定できません。',
+        );
+        return;
+      }
       const handled = new Set(tag.events.map(({ name }) => name));
-      for (const attribute of opening.attributes.properties) {
-        if (!ts.isJsxAttribute(attribute)) continue;
-        const name = jsxAttributeName(attribute.name);
-        if (!isNil(name) && /^on[A-Z]/u.test(name) && !handled.has(name))
+      const reported = new Set<ts.Node>();
+      const diagnoseUnsupported = (
+        name: string | undefined,
+        source: ts.Node,
+      ) => {
+        if (
+          !isNil(name) &&
+          /^on[A-Z]/u.test(name) &&
+          !handled.has(name) &&
+          !reported.has(source)
+        ) {
+          reported.add(source);
           diagnose(
             state,
-            attribute,
+            source,
             'SURFACE_UNSUPPORTED_EVENT',
             'このJSXイベントの伝達は確定できません。',
           );
+        }
+      };
+      for (const attribute of opening.attributes.properties) {
+        if (ts.isJsxAttribute(attribute))
+          diagnoseUnsupported(jsxAttributeName(attribute.name), attribute);
       }
+      for (const [name, value] of supply.attributes) {
+        if (value.kind === 'absent') continue;
+        // Dialogへ転送していても、供給されない終了コールバックはイベントを登録しない。
+        if (
+          (tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' ||
+            ('drawerSlot' in tag && tag.drawerSlot === 'Drawer.Root')) &&
+          name === 'onExitComplete' &&
+          isNil(supply.unknownSource) &&
+          value.kind === 'bound' &&
+          props.readProp(value.frame, value.expression)?.kind === 'absent'
+        )
+          continue;
+        const source =
+          value.kind === 'unknown'
+            ? value.node
+            : (value.sourceNode ?? value.expression.parent);
+        diagnoseUnsupported(
+          name,
+          ts.isJsxExpression(source) ? source.parent : source,
+        );
+      }
+      if ('isSuspense' in tag) {
+        // 一方だけが表示される境界なので、通常描画とfallbackを別のmountにする。
+        const slot = (name: 'children' | 'fallback') =>
+          mount(
+            state,
+            registerSite(state, opening, tag.id, { kind: 'mount' }, opening, [
+              ...tagLocator(opening).slice(1),
+              `slot:${name}`,
+            ]),
+            'pass-prop',
+          );
+        for (const name of ['children', 'fallback'] as const) {
+          if (name === 'children' && supply.hasChildren) {
+            inspectChildren(children, slot(name), active);
+            continue;
+          }
+          const value = suppliedValue(supply, name);
+          if (value.kind === 'bound') inspectBound(value, slot(name), active);
+          else if (value.kind === 'unknown')
+            diagnose(
+              slot(name),
+              value.node,
+              'SURFACE_UNRESOLVED_CHILDREN',
+              'Suspenseの描画内容を確定できません。',
+            );
+        }
+        return;
+      }
+      const loading = suppliedValue(supply, 'loading');
+      const loadingLiteral =
+        loading.kind === 'bound'
+          ? renderLiteral(loading.expression, loading.frame)
+          : undefined;
+      const isLoading =
+        Boolean(loadingLiteral) ||
+        (loading.kind === 'unknown' &&
+          ts.isJsxAttribute(loading.node) &&
+          isNil(loading.node.initializer));
       for (const event of tag.events) {
+        if ('isStyledLinkButton' in tag && reported.size > 0) continue;
+        if (
+          event.name === 'onClick' &&
+          'suppressesClickWhileLoading' in tag &&
+          tag.suppressesClickWhileLoading &&
+          isLoading
+        )
+          continue;
         const value = suppliedValue(supply, event.name);
         if (value.kind === 'absent') continue;
         const attribute = opening.attributes.properties.findLast(
@@ -348,18 +958,14 @@ export const extractSurfaces = ({
       const declaredChildren = supply.hasChildren
         ? undefined
         : suppliedValue(supply, 'children');
-      const loading = suppliedValue(supply, 'loading');
       const isLoadingDisabled =
-        loading.kind === 'absent' ||
-        (loading.kind === 'bound' &&
-          unwrapExpression(loading.expression).kind ===
-            ts.SyntaxKind.FalseKeyword);
+        loading.kind === 'absent' || (!isNil(loadingLiteral) && !isLoading);
       const rendersChildren =
         tag.rendersChildren || ('isButton' in tag && isLoadingDisabled);
       if (rendersChildren) {
         inspectChildren(children, state, active);
         if (declaredChildren?.kind === 'bound')
-          inspect(declaredChildren.expression, state, active);
+          inspectBound(declaredChildren, state, active);
       }
       if (
         declaredChildren?.kind === 'unknown' ||
@@ -376,7 +982,6 @@ export const extractSurfaces = ({
         );
       return;
     }
-    const target = component(opening);
     if (isNil(target)) {
       diagnose(
         state,
@@ -426,7 +1031,9 @@ export const extractSurfaces = ({
       throw new Error('描画コンポーネントの所有sourceが不明です。');
     const frame = { ...visit.frame, ownerId };
     props.register(frame, node, supply);
-    for (const expression of functionReturns(node.body))
+    for (const expression of functionReturns(node.body, (condition) =>
+      renderCondition(condition, frame),
+    ))
       inspect(expression, { ...visit, frame }, active);
   };
 
@@ -442,15 +1049,23 @@ export const extractSurfaces = ({
     );
   }
 
-  const { sites, diagnostics, ambiguous } = finish();
+  const renderedCandidates = [...candidates.values()];
+  const interactionSites = new Set(
+    renderedCandidates.flatMap(({ site, frame }) => [
+      site.id,
+      ...frame.mountSiteIds,
+    ]),
+  );
+  const { sites, diagnostics, ambiguous } = finish(interactionSites);
   return {
     sites,
-    candidates: [...candidates.values()].filter(
+    candidates: renderedCandidates.filter(
       ({ site, frame }) =>
         !ambiguous.has(site.id) &&
         !frame.mountSiteIds.some((id) => ambiguous.has(id)),
     ),
     diagnostics,
     readProp: props.readProp,
+    readLocalCondition,
   };
 };

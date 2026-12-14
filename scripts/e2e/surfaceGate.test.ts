@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { readSnapshotFile } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { inventorySchema } from './inventorySchema';
 import { readArtifact } from './ledgerArtifacts';
-import { baselineDigest } from './staticGate';
 import {
   checkSurfaceState,
   prepareSurfaceMigration,

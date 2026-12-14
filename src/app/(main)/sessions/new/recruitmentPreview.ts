@@ -1,0 +1,76 @@
+import { ParticipantTypes, SessionPhases } from '@/db/enum';
+import {
+  compareSessionSchedules,
+  toSessionSchedule,
+} from '@/lib/sessionSchedule';
+
+import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { ScenarioSummary } from './interface';
+import type { SessionFormInput } from './schema';
+
+type RecruitmentPreviewFields = Pick<
+  SessionFormInput,
+  | 'sessionName'
+  | 'sessionDescription'
+  | 'scheduleType'
+  | 'scheduledAt'
+  | 'scheduleCandidates'
+  | 'recruitedPlayerCount'
+  | 'isBeginnerFriendly'
+  | 'creatorParticipantType'
+  | 'invitedMembers'
+>;
+
+/** 作成時の確定参加者と追加募集枠から、募集カードの表示に必要な値を作る。 */
+export const toRecruitmentPreview = (
+  values: RecruitmentPreviewFields,
+  scenario: ScenarioSummary | null,
+  creatorName: string,
+  currentUserId?: string,
+): RecruitmentCardSession => {
+  // 自分を招待した場合は、作成者の参加種別を優先する。
+  const participants = new Map(
+    values.invitedMembers?.map(({ userId, participantType }) => [
+      userId,
+      participantType,
+    ]),
+  );
+  participants.delete(currentUserId ?? '');
+  const invitedParticipantTypes = [...participants.values()];
+  const confirmedCount =
+    invitedParticipantTypes.filter(
+      (type) => type !== ParticipantTypes.SPECTATOR.value,
+    ).length +
+    (values.creatorParticipantType === ParticipantTypes.SPECTATOR.value
+      ? 0
+      : 1);
+  const seats = Math.max(0, values.recruitedPlayerCount || 0);
+  const capacity = confirmedCount + seats;
+
+  const schedule =
+    values.scheduleType === 'specify'
+      ? ((values.scheduleCandidates ?? [])
+          .flatMap(({ from }) => toSessionSchedule([], from))
+          .sort(compareSessionSchedules)[0] ??
+        toSessionSchedule([], values.scheduledAt ?? null)[0])
+      : undefined;
+
+  return {
+    sessionName: values.sessionName.trim() || 'セッション名未入力',
+    sessionDescription: values.sessionDescription,
+    scenarioName: scenario?.name ?? '',
+    systemName: scenario?.systemName ?? '',
+    systemColor: scenario?.systemColor ?? null,
+    creatorName,
+    isKeeperUndecided:
+      values.creatorParticipantType !== ParticipantTypes.KEEPER.value &&
+      !invitedParticipantTypes.includes(ParticipantTypes.KEEPER.value),
+    sessionPhase: SessionPhases.RECRUITING.value,
+    scheduleDate: schedule?.date ?? null,
+    maxPlayer: capacity || null,
+    remainingSeatCount: capacity ? seats : null,
+    minPlaytime: scenario?.minPlaytime ?? null,
+    maxPlaytime: scenario?.maxPlaytime ?? null,
+    isBeginnerFriendly: values.isBeginnerFriendly ?? false,
+  };
+};

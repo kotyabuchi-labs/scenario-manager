@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 // カレンダー全体のルート
 export const calendar_root = css({
@@ -44,7 +44,7 @@ export const calendar_month_caption = css({
 export const calendar_caption_label = css({
   fontSize: 'xl',
   fontWeight: 'bold',
-  color: '[#334155]',
+  color: 'text.title',
   textAlign: 'center',
 });
 
@@ -55,31 +55,6 @@ export const calendar_nav = css({
 
 // ナビゲーションボタン（前月・次月）
 export const calendar_navButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '9',
-  h: '9',
-  p: '1.5',
-  rounded: 'full',
-  cursor: 'pointer',
-  color: '[#64748b]',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: '[#eef2f7]',
-    color: '[#334155]',
-  },
-  _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: '[#10b981]',
-    outlineOffset: '[2px]',
-  },
-  _disabled: {
-    opacity: 'disabled',
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
-  },
   gridRow: '[1]',
   '&[aria-label="前の月"]': {
     gridColumn: '[1]',
@@ -100,18 +75,18 @@ export const calendar_weekdays = css({
 
 // 曜日ヘッダーのセル
 export const calendar_weekday = css({
-  h: '[28px]',
+  h: '7',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: 'xs',
-  color: '[#64748b]',
+  color: 'text.secondary',
   fontWeight: 'semibold',
   '&:nth-child(1)': {
-    color: '[#ef4444]',
+    color: 'error.text',
   },
   '&:nth-child(7)': {
-    color: '[#2563eb]',
+    color: 'info.text',
   },
 });
 
@@ -126,6 +101,7 @@ export const calendar_weeks = css({
 export const calendar_week = css({
   display: 'grid',
   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+  gap: '1',
 });
 
 // 月グリッド（table要素）
@@ -140,137 +116,121 @@ export const calendar_month_grid = css({
 
 // 日付セルのラッパー（td要素）
 export const calendar_day = css({
-  h: '[52px]',
-  position: 'relative',
+  minH: { base: '16', sm: '20' },
+  display: 'flex',
+  '&[aria-selected="true"] > button': {
+    borderColor: 'border.focus',
+  },
 });
 
 // 日付ボタン（button要素）
-export const calendar_day_button = css({
+export const calendar_dayButton = css({
   w: 'full',
-  h: 'full',
+  minW: '0',
   display: 'flex',
   flexDir: 'column',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   justifyContent: 'flex-start',
-  gap: '0.5',
-  pt: '1',
+  gap: '1',
+  p: { base: '1', sm: '1.5' },
   rounded: 'lg',
+  borderWidth: 'thin',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
   cursor: 'pointer',
-  fontSize: 'sm',
-  color: '[#475569]',
+  color: 'text.body',
+  textAlign: 'start',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _hover: {
-    bg: '[#f1f5f9]',
+    shadow: 'card.default',
   },
   _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: '[#10b981]',
-    outlineOffset: '[2px]',
+    outline: 'focusRing',
+    outlineOffset: '0.5',
+  },
+});
+
+export const calendar_emptyDay = css({ bg: 'bg.sunken' });
+
+export const calendarLevel = cva({
+  variants: {
+    level: {
+      0: { bg: 'bg.cardHover' },
+      1: { bg: 'bg.subtle' },
+      2: { bg: 'primary.subtle' },
+      3: { bg: 'primary.subtleStrong' },
+    },
   },
 });
 
 export const calendar_dayNumber = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '[30px]',
-  height: '[30px]',
-  rounded: 'full',
   fontSize: 'sm',
   fontWeight: 'semibold',
-  lineHeight: '[1]',
-  position: 'relative',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
+  lineHeight: 'tight',
 });
 
-export const calendar_markerRow = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+export const calendar_lines = css({
+  display: 'flex',
+  flexDir: 'column',
+  alignItems: 'flex-start',
   gap: '0.5',
-  minH: '[12px]',
+  maxW: 'full',
 });
 
-export const calendar_markerSpacer = css({
+export const calendar_line = css({
   display: 'block',
-  minH: '[12px]',
+  maxW: 'full',
+  px: '1',
+  rounded: 'sm',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  lineHeight: 'tight',
+  truncate: true,
 });
 
-export const calendar_markerDot = css({
-  width: '[8px]',
-  height: '[8px]',
-  rounded: 'full',
-  borderWidth: '1px',
-  borderColor: 'white',
-  borderStyle: 'solid',
-  boxShadow: '[0_0_0_1px_rgba(255,255,255,0.6)]',
-});
-
-export const calendar_markerOverflow = css({
-  fontSize: '[9px]',
-  lineHeight: '[1]',
-  color: '[#64748b]',
-  fontWeight: 'bold',
-});
-
-// 選択状態の日付セル
-export const calendar_selected = css({
-  '& button': {
-    bg: 'transparent!',
-  },
-  '& button [data-day-number]': {
-    bg: '[#10b981]',
-    color: 'white',
-    fontWeight: 'bold',
-    boxShadow: '[0_6px_14px_-6px_rgba(16,185,129,0.8)]',
-  },
+export const calendar_caption = css({
+  mt: 'auto',
+  fontSize: 'xs',
+  lineHeight: 'tight',
+  overflowWrap: 'anywhere',
 });
 
 // 今日の日付セル
 export const calendar_today = css({
   '& button [data-day-number]': {
-    bg: '[#e5e7eb]',
-    color: '[#475569]',
     fontWeight: 'bold',
-    _after: {
-      content: '""',
-      position: 'absolute',
-      top: '[2px]',
-      right: '[2px]',
-      width: '[6px]',
-      height: '[6px]',
-      rounded: 'full',
-      bg: '[#10b981]',
-      boxShadow: '[0_0_0_2px_white]',
-    },
+    textDecoration: 'underline',
   },
 });
 
 // 無効日の日付セル
 export const calendar_disabled = css({
-  opacity: '[0.35]',
+  opacity: 'muted',
   cursor: 'not-allowed',
   pointerEvents: 'none',
 });
 
-// 月外の日付（非表示）
+// 月外の日付
 export const calendar_outside = css({
   visibility: 'visible',
   '& button': {
-    color: '[#cbd5e1]',
+    bg: 'transparent',
+    color: 'text.placeholder',
     pointerEvents: 'none',
-    _hover: {
-      bg: 'transparent',
-    },
-  },
-  '& button [data-day-number]': {
-    color: '[#cbd5e1]',
   },
 });
 
 // シェブロン（非表示 - ボタン内のデフォルトSVGを使わないため）
 export const calendar_chevron = css({
   display: 'none',
+});
+
+export const calendar_storyContainer = css({
+  maxW: 'breakpoint-sm',
+  mx: 'auto',
+  p: '6',
+  bg: 'bg.page',
 });

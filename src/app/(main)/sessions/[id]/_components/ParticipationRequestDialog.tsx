@@ -1,15 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { useId, useState, useTransition } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Crown,
-  Eye,
-  PaperPlaneTilt,
-  User,
-  WarningCircle,
-} from '@phosphor-icons/react/ssr';
+import { PaperPlaneTilt } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { applyToSessionAction } from '../actions';
@@ -17,65 +11,53 @@ import {
   type ParticipationRequestValues,
   participationRequestSchema,
 } from '../schema';
+import { getParticipantTypeOptions } from './participantTypeOptions';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
-import { Modal } from '@/components/elements/modal';
+import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { systemColorStyle } from '@/lib/systemColor';
+
+import type { SessionDetailView } from '../../interface';
 
 type ParticipationRequestDialogProps = {
   sessionId: string;
-  sessionName: string;
   scenarioName?: string | undefined;
+  system?: NonNullable<SessionDetailView['scenario']>['system'] | undefined;
   hasKeeper: boolean;
   participantCount: number;
-  maxParticipantCount: number;
   scheduleLabel: string;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
 };
 
-const PARTICIPANT_TYPE_OPTIONS = [
-  {
-    value: 'KEEPER' as const,
-    label: 'GMとして参加',
-    description: 'このセッションのGMを担当します',
-    icon: Crown,
-  },
-  {
-    value: 'PLAYER' as const,
-    label: 'プレイヤーとして参加',
-    description: 'キャラクターを操作して参加します',
-    icon: User,
-  },
-  {
-    value: 'SPECTATOR' as const,
-    label: '観戦者として参加',
-    description: 'セッションを見学します',
-    icon: Eye,
-  },
-];
+const MESSAGE_MAX_LENGTH =
+  participationRequestSchema.shape.applicationMessage.unwrap().maxLength ?? 200;
 
+/** 希望する参加枠と一言メッセージを送る。 */
 export const ParticipationRequestDialog = ({
   sessionId,
-  sessionName: _sessionName,
   scenarioName,
+  system,
   hasKeeper,
   participantCount,
-  maxParticipantCount: _maxParticipantCount,
   scheduleLabel,
   open,
   onOpenChange,
 }: ParticipationRequestDialogProps) => {
+  const formId = useId();
+  const messageId = `${formId}-message`;
+  const messageCountId = `${messageId}-count`;
+  const messageErrorId = `${messageId}-error`;
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
-
   const {
     register,
+    control,
     handleSubmit,
-    watch,
-    setValue,
     reset,
     formState: { errors },
   } = useForm<ParticipationRequestValues>({
@@ -86,10 +68,11 @@ export const ParticipationRequestDialog = ({
     },
   });
 
-  const selectedType = watch('participantType');
+  const messageLength =
+    useWatch({ control, name: 'applicationMessage' })?.length ?? 0;
 
-  const handleClose = () => {
-    onOpenChange({ open: false });
+  const handleOpenChange = (details: { open: boolean }) => {
+    if (!details.open && !isPending) onOpenChange(details);
   };
 
   const handleExitComplete = () => {
@@ -98,179 +81,154 @@ export const ParticipationRequestDialog = ({
   };
 
   const onSubmit = (data: ParticipationRequestValues) => {
+    if (isPending) return;
     setServerError(null);
 
     startTransition(async () => {
       const result = await applyToSessionAction(sessionId, data);
-
-      if (!result.success) {
-        setServerError(result.error?.message ?? '参加申請に失敗しました');
-      } else {
+      if (result.success) {
+        markSessionListsDirty();
         reset();
         onOpenChange({ open: false });
+      } else {
+        setServerError(result.error?.message ?? '参加申請に失敗しました');
       }
     });
   };
 
-  const visibleOptions = PARTICIPANT_TYPE_OPTIONS.filter(
-    (option) => option.value !== 'KEEPER' || !hasKeeper,
-  );
-
-  const memberLabel = hasKeeper
-    ? `現${participantCount}人`
-    : `現${participantCount}人 (GM募集中)`;
+  const memberLabel = `現${participantCount}人${hasKeeper ? '' : '（GM募集中）'}`;
 
   return (
     <Modal
+      size="md"
       open={open}
-      onOpenChange={(details) => {
-        if (!details.open) handleClose();
-      }}
+      onOpenChange={handleOpenChange}
       onExitComplete={handleExitComplete}
+      showCloseButton={!isPending}
+      closeOnEscape={!isPending}
       title="セッションに参加申請"
-    >
-      <form
-        id="participation-request-form"
-        onSubmit={handleSubmit(onSubmit)}
-        className={styles.form}
-      >
-        {/* サブタイトル */}
-        <p className={styles.dialog_subtitle}>
-          希望する参加枠を選択してください
-        </p>
-
-        {/* サーバーエラー */}
-        {!isNil(serverError) && (
-          <div className={styles.serverError} role="alert">
-            <WarningCircle size={16} weight="fill" aria-hidden="true" />
-            <span>{serverError}</span>
-          </div>
-        )}
-
-        {/* セッション情報サマリー */}
-        <div className={styles.sessionSummary}>
-          {!isNil(scenarioName) && (
-            <div className={styles.sessionSummary_row}>
-              <span className={styles.sessionSummary_rowLabel}>SCENARIO</span>
-              <span className={styles.sessionSummary_rowValue}>
-                {scenarioName}
-              </span>
-            </div>
-          )}
-          <div className={styles.sessionSummary_row}>
-            <span className={styles.sessionSummary_rowLabel}>MEMBER</span>
-            <span className={styles.sessionSummary_rowValue}>
-              {memberLabel}
-            </span>
-          </div>
-          <div className={styles.sessionSummary_row}>
-            <span className={styles.sessionSummary_rowLabel}>DATE</span>
-            <span className={styles.sessionSummary_rowValue}>
-              {scheduleLabel}
-            </span>
-          </div>
-        </div>
-
-        {/* 参加タイプ選択 */}
-        <div className={styles.fieldGroup}>
-          <span className={styles.fieldLabel}>参加タイプ</span>
-          <div
-            className={styles.participantTypeCards}
-            role="radiogroup"
-            aria-label="参加タイプを選択"
-          >
-            {visibleOptions.map((option) => {
-              const Icon = option.icon;
-              const isSelected = selectedType === option.value;
-
-              return (
-                <label
-                  key={option.value}
-                  className={styles.participantTypeCard({
-                    selected: isSelected,
-                  })}
-                >
-                  <input
-                    type="radio"
-                    value={option.value}
-                    className={styles.participantTypeCard_radioInput}
-                    checked={isSelected}
-                    {...register('participantType')}
-                    onChange={() => setValue('participantType', option.value)}
-                  />
-                  <div
-                    className={styles.participantTypeCard_iconWrapper({
-                      selected: isSelected,
-                    })}
-                    aria-hidden="true"
-                  >
-                    <Icon size={18} weight={isSelected ? 'fill' : 'regular'} />
-                  </div>
-                  <div className={styles.participantTypeCard_content}>
-                    <span
-                      className={styles.participantTypeCard_title({
-                        selected: isSelected,
-                      })}
-                    >
-                      {option.label}
-                    </span>
-                    <span
-                      className={styles.participantTypeCard_description({
-                        selected: isSelected,
-                      })}
-                    >
-                      {option.description}
-                    </span>
-                  </div>
-                  <div
-                    className={styles.participantTypeCard_radio({
-                      selected: isSelected,
-                    })}
-                    aria-hidden="true"
-                  />
-                </label>
-              );
-            })}
-          </div>
-          <FieldError error={errors.participantType} />
-        </div>
-
-        {/* 一言メッセージ */}
-        <div className={styles.fieldGroup}>
-          <label htmlFor="participation-message" className={styles.fieldLabel}>
-            一言メッセージ
-          </label>
-          <Textarea
-            id="participation-message"
-            {...register('applicationMessage')}
-            placeholder="よろしくお願いします！"
-            maxLength={200}
-            rows={3}
-          />
-          <FieldError error={errors.applicationMessage} />
-        </div>
-
-        {/* 送信セクション */}
-        <div className={styles.dialog_submitSection}>
-          <Button
-            type="submit"
-            status="primary"
-            disabled={isPending}
-            loading={isPending}
-            loadingText="申請中..."
-            className={styles.dialog_submitButton}
-            prefix={<PaperPlaneTilt size={16} weight="fill" />}
-          >
-            申請を送る
-          </Button>
-          <button
-            type="button"
-            className={styles.dialog_cancelLink}
-            onClick={handleClose}
+      description="希望する参加枠を選択してください"
+      alert={serverError}
+      footer={
+        <>
+          <ModalDismissButton
+            onClick={() => handleOpenChange({ open: false })}
             disabled={isPending}
           >
             キャンセル
-          </button>
+          </ModalDismissButton>
+          <Button
+            type="submit"
+            form={formId}
+            size="md"
+            status="primary"
+            loading={isPending}
+            loadingText="申請中..."
+            prefix={<PaperPlaneTilt size={16} aria-hidden />}
+          >
+            申請を送る
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={handleSubmit(onSubmit)}
+        className={styles.participationForm}
+      >
+        <div
+          className={styles.participationSummary}
+          // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
+          style={systemColorStyle(system?.color)}
+        >
+          {!isNil(system) ? (
+            <span className={styles.participationSummary_swatch} aria-hidden />
+          ) : null}
+          <div className={styles.participationSummary_info}>
+            {!isNil(system) ? (
+              <span className={styles.participationSummary_system}>
+                {system.name}
+              </span>
+            ) : null}
+            {!isNil(scenarioName) ? (
+              <strong className={styles.participationSummary_title}>
+                {scenarioName}
+              </strong>
+            ) : null}
+            <span className={styles.participationSummary_schedule}>
+              {memberLabel} ・ {scheduleLabel}
+            </span>
+          </div>
+        </div>
+
+        <div
+          className={styles.participantTypeCards}
+          role="radiogroup"
+          aria-label="参加タイプ"
+        >
+          {getParticipantTypeOptions(hasKeeper).map((option) => {
+            const optionId = `${formId}-${option.value}`;
+            const labelId = `${optionId}-label`;
+            const descriptionId = `${optionId}-description`;
+
+            return (
+              <label key={option.value} className={styles.participantTypeCard}>
+                <input
+                  type="radio"
+                  value={option.value}
+                  className={styles.participantTypeCard_radio}
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  {...register('participantType')}
+                />
+                <span className={styles.participantTypeCard_content}>
+                  <strong
+                    id={labelId}
+                    className={styles.participantTypeCard_title}
+                  >
+                    {option.label}として参加
+                  </strong>
+                  <span
+                    id={descriptionId}
+                    className={styles.participantTypeCard_description}
+                  >
+                    {option.description}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+          <FieldError error={errors.participantType} />
+        </div>
+
+        <div className={styles.dialog_field}>
+          <label htmlFor={messageId} className={styles.dialog_label}>
+            一言メッセージ
+            <span className={styles.optionalBadge} aria-hidden>
+              任意
+            </span>
+          </label>
+          <Textarea
+            id={messageId}
+            {...register('applicationMessage')}
+            placeholder="よろしくお願いします！"
+            maxLength={MESSAGE_MAX_LENGTH}
+            rows={3}
+            aria-describedby={
+              errors.applicationMessage
+                ? `${messageCountId} ${messageErrorId}`
+                : messageCountId
+            }
+            aria-invalid={Boolean(errors.applicationMessage)}
+          />
+          <span id={messageCountId} className={styles.charCount()}>
+            {messageLength} / {MESSAGE_MAX_LENGTH}文字
+          </span>
+          {errors.applicationMessage ? (
+            <div id={messageErrorId}>
+              <FieldError error={errors.applicationMessage} />
+            </div>
+          ) : null}
         </div>
       </form>
     </Modal>

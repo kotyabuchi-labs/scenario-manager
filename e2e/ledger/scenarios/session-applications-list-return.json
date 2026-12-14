@@ -1,0 +1,55 @@
+[
+  {
+    "scenarioId": "session-applications-list-return",
+    "title": "申請管理を経由した個人セッション一覧への復帰",
+    "cases": [
+      {
+        "caseId": "session-applications-list-return",
+        "title": "個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/[id]/applications/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "layout:src/app/(main)/sessions/(browse)/layout.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

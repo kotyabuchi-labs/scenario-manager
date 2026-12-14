@@ -27,18 +27,48 @@
             "layer": "browser"
           },
           {
-            "target": "page:src/app/(main)/sessions/[id]/page.tsx",
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:72ea6bb31d6f6217115d0b0155f0f981cc1f65f107ccc506680006b1cf821be1",
+            "target": "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:c95c305f994a06411b0ccbb6fa309364fd4b0cc9a85a285f9bde619fd093c94c",
+            "target": "surface:451324bb3d1b8ea49dfe270fda5e1cc4f741120a9d33f42d79c34abd416248e3",
             "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:644c36ed7360961f413b191ec71ed779eab300a2fa4b21eeddb9fcd216c5d295",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/calendar/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/calendar/availability/route.ts",
+            "aspect": "response",
             "layer": "browser"
           }
         ],
@@ -441,7 +471,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
+            "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
             "aspect": "error-feedback",
             "layer": "storybook"
           }

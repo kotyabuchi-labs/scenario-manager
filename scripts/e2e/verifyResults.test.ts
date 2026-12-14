@@ -35,6 +35,32 @@ describe('標準runner結果と境界判定のAND', () => {
     });
     expect(value.input).toEqual(before);
   });
+  it('skipのattemptに期待条件がなければ失敗する', () => {
+    const value = verificationFixture();
+    const result = value.report.tests.find(
+      ({ testId }) => testId === 'old-skip',
+    );
+    const attempt = result?.results[0];
+    if (!attempt) throw new Error('fixture不足');
+    attempt.annotations = [{ type: 'fixme', description: '既存条件' }];
+    synchronize(value);
+    expect(verifyResults(value.input).issues.map(({ code }) => code)).toContain(
+      'LEGACY_EXTRA_RESULT_FAILED',
+    );
+  });
+
+  it('既存skipと併記された実行状態に無関係な注釈を許容する', () => {
+    const value = verificationFixture();
+    const result = value.report.tests.find(
+      ({ testId }) => testId === 'old-skip',
+    );
+    const attempt = result?.results[0];
+    if (!result || !attempt) throw new Error('fixture不足');
+    attempt.annotations = [...attempt.annotations, { type: 'issue' }];
+    synchronize(value);
+    expect(verifyResults(value.input).issues).toEqual([]);
+  });
+
   const faults: [string, string, (value: Fixture) => void][] = [
     [
       'missing',

@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -12,9 +11,11 @@ import {
 import { createSession } from './adapter';
 import { sessionFormSchema } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
+import type { ScenarioWithRelations } from '@/app/(main)/scenarios/interface';
 import type { Database } from '@/db/types';
 import type { ScenarioSummary } from './interface';
 import type { SessionFormValues } from './schema';
@@ -78,7 +79,7 @@ export const createSessionAction = async (
   }
 
   // キャッシュの再検証
-  revalidatePath('/sessions');
+  revalidateSession(createResult.data.gameSessionId);
 
   return ok({ gameSessionId: createResult.data.gameSessionId });
 };
@@ -138,6 +139,22 @@ export const searchUsersAction = async (
   return ok(data);
 };
 
+const toScenarioSummary = (
+  scenario: ScenarioWithRelations,
+): ScenarioSummary => ({
+  scenarioId: scenario.scenarioId,
+  name: scenario.name,
+  author: scenario.author,
+  minPlayer: scenario.minPlayer,
+  maxPlayer: scenario.maxPlayer,
+  minPlaytime: scenario.minPlaytime,
+  maxPlaytime: scenario.maxPlaytime,
+  handoutType: scenario.handoutType,
+  scenarioImageUrl: scenario.scenarioImageUrl,
+  systemName: scenario.system.name,
+  systemColor: scenario.system.color,
+});
+
 /**
  * セッション作成フォーム用のシナリオ検索Server Action
  *
@@ -177,18 +194,8 @@ export const searchScenariosForSessionAction = async (params: {
       return ok([]);
     }
 
-    const scenario = scenarioResult.data;
-    const summary: ScenarioSummary = {
-      scenarioId: scenario.scenarioId,
-      name: scenario.name,
-      minPlayer: scenario.minPlayer,
-      maxPlayer: scenario.maxPlayer,
-      minPlaytime: scenario.minPlaytime,
-      maxPlaytime: scenario.maxPlaytime,
-      systemName: scenario.system.name,
-    };
     const filtered = await applySmartFilters(
-      [summary],
+      [toScenarioSummary(scenarioResult.data)],
       params.smartFilters,
       params.invitedMembers ?? [],
       supabase,
@@ -207,15 +214,7 @@ export const searchScenariosForSessionAction = async (params: {
     return err(result.error);
   }
 
-  const summaries: ScenarioSummary[] = result.data.scenarios.map((s) => ({
-    scenarioId: s.scenarioId,
-    name: s.name,
-    minPlayer: s.minPlayer,
-    maxPlayer: s.maxPlayer,
-    minPlaytime: s.minPlaytime,
-    maxPlaytime: s.maxPlaytime,
-    systemName: s.system.name,
-  }));
+  const summaries = result.data.scenarios.map(toScenarioSummary);
 
   const filtered = await applySmartFilters(
     summaries,

@@ -1,51 +1,49 @@
-import { mockCompletedSession, mockUpcomingSessions } from './_mocks';
+import * as styles from '../styles';
+import { mockUpcomingSessions } from './_mocks';
 import { UpcomingSessions } from './UpcomingSessions';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/UpcomingSessions',
+  title: 'Pages/Home/ホーム/Components/UpcomingSessions',
   component: UpcomingSessions,
   tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-  },
+  parameters: { layout: 'padded' },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+      <div className={styles.mainColumn}>
         <Story />
       </div>
     ),
   ],
+  args: {
+    upcoming: { sessions: mockUpcomingSessions, totalCount: 6, hasMore: false },
+  },
 } satisfies Meta<typeof UpcomingSessions>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 3件のセッション（募集中・準備中・進行中） */
-export const Default: Story = {
-  args: {
-    sessions: mockUpcomingSessions,
-  },
+export const Default: Story = { name: '既定' };
+
+export const Mobile: Story = {
+  name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
-/** セッションなし（空状態） */
 export const Empty: Story = {
+  name: '空',
+  args: { upcoming: { sessions: [], totalCount: 0, hasMore: false } },
+};
+
+export const FetchLimit: Story = {
+  name: '候補が取得上限に到達',
   args: {
-    sessions: [],
+    upcoming: { sessions: mockUpcomingSessions, totalCount: 6, hasMore: true },
   },
 };
 
-/** 1件のみ */
-export const SingleSession: Story = {
-  args: {
-    sessions: mockUpcomingSessions.slice(0, 1),
-  },
-};
-
-/** 完了済みセッションを含む */
-export const WithCompleted: Story = {
-  args: {
-    sessions: [...mockUpcomingSessions, mockCompletedSession],
-  },
+export const LoadError: Story = {
+  name: '読み込み失敗',
+  args: { upcoming: null },
 };

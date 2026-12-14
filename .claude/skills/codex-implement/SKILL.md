@@ -42,6 +42,6 @@ allowed-tools:
 
 ## 注意
 
-- **これは Claude 側のオーケストレーション用スキル**。Codex の中で実行するものではない（`.codex/skills` へエクスポートしない）。
+- **これは Claude 側のオーケストレーション用スキル**。Codex の中で実行するものではない（`.skillshare/config.yaml` の codex の `exclude` で Codex には配らない）。
 - コミットするのは Opus。Codex とドライバーはコミットしない。
 - ゲート失敗（lint/型/テスト）は LLM レビューを回さず即 Codex に差し戻す（決定論的な問題に往復を使わない）。

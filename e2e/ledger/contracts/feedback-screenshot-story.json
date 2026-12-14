@@ -1,0 +1,27 @@
+[
+  {
+    "target": "surface:0dcf9753b0b62018ace3aa93bdeb83881ee7d8ff33101150438676d6157b7377",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "添付画像付きのフィードバック詳細Storyで画像リンクを押すと、Storybookと同じオリジンにある合成用画像が新しいタブに開き、そのタブのwindow.openerはnullになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-screenshot.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "screenshot-popup",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

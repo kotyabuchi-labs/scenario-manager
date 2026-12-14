@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
+import { gitObjectFormat, readGitBlobs } from './gitObjects';
+import { readGitTree } from './gitRecords';
 import { listSnapshotFiles, readSnapshotFiles } from './gitSnapshot';
 import { provePandaOutputs, readPandaOutputManifest } from './pandaProvenance';
 
@@ -10,15 +12,13 @@ import { createHash } from 'node:crypto';
 import {
   mkdir,
   mkdtemp,
-  readdir,
-  readFile,
   realpath,
   rm,
   symlink,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join } from 'node:path';
 
 vi.mock('./gitSnapshot', () => ({
   listSnapshotFiles: vi.fn(),
@@ -63,25 +63,29 @@ afterEach(async () => {
   temporaryRoots.clear();
 });
 
-const reviewedFiles = async () => {
-  const paths = ['panda.config.ts', 'tsconfig.json'];
-  for (const entry of await readdir(join(process.cwd(), 'src/styles'), {
-    recursive: true,
-    withFileTypes: true,
-  })) {
-    if (!entry.isFile() || entry.name.endsWith('.stories.tsx')) continue;
-    paths.push(
-      join(entry.parentPath, entry.name)
-        .slice(process.cwd().length + 1)
-        .replaceAll(sep, '/'),
-    );
-  }
+const reviewedFiles = () => {
+  // 本体が審査した閉包は変更中のcheckoutではなく固定commitのraw bytesを使う。
+  const revision = 'e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0';
+  const root = process.cwd();
+  const format = gitObjectFormat(root);
+  const entries = readGitTree(root, format, revision).filter(
+    ({ path }) =>
+      path === 'panda.config.ts' ||
+      path === 'tsconfig.json' ||
+      (path.startsWith('src/styles/') && !path.endsWith('.stories.tsx')),
+  );
+  const blobs = readGitBlobs(
+    root,
+    format,
+    entries.map(({ oid }) => oid),
+  );
   const files = new Map(
-    await Promise.all(
-      paths.map(
-        async (path) => [path, Buffer.from(await readFile(path))] as const,
-      ),
-    ),
+    entries.map(({ path, oid }) => {
+      const body = blobs.get(oid);
+      if (body === undefined)
+        throw new Error(`審査済みのfixtureがありません: ${path}`);
+      return [path, Buffer.from(body)];
+    }),
   );
   files.set('package.json', Buffer.from('{}'));
   files.set('pnpm-lock.yaml', Buffer.from("lockfileVersion: '9.0'\n"));
@@ -97,7 +101,7 @@ const proofFixture = async () => {
   const temporary = await ownedRoot();
   const root = join(temporary, 'worktree');
   const directory = join(temporary, 'replay');
-  const files = await reviewedFiles();
+  const files = reviewedFiles();
   const lock = files.get('pnpm-lock.yaml');
   if (lock === undefined) throw new Error('fixture不足');
   for (const [path, body] of files) await write(root, path, body);
@@ -249,6 +253,7 @@ describe('Panda再生成による由来確認', () => {
       reason: 'REPLAY_FAILED',
       paths: [],
     });
+    expect(runLocalCommand).toHaveBeenCalledOnce();
     expect(JSON.stringify(result)).not.toContain('fixture-secret');
   });
 

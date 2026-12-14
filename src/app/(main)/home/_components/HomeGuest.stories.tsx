@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { HomeGuest } from './HomeGuest';
 
 import { AuthPromptDialog } from '@/components/blocks/AuthPrompt';
@@ -24,13 +25,24 @@ const GuestPreview = () => {
 };
 
 const meta = {
-  title: 'Home/HomeGuest',
+  title: 'Pages/Home/ホーム/Components/HomeGuest',
   component: HomeGuest,
   tags: ['autodocs'],
+  parameters: {
+    layout: 'fullscreen',
+    nextjs: { navigation: { pathname: '/home' } },
+  },
+  decorators: [
+    (Story) => (
+      <PageStoryFrame user={null}>
+        <Story />
+      </PageStoryFrame>
+    ),
+  ],
   render: () => <GuestPreview />,
 } satisfies Meta<typeof HomeGuest>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

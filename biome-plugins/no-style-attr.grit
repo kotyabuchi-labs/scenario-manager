@@ -1,0 +1,7 @@
+language js(typescript, jsx)
+
+// style 属性を検出する。例外は CSS 変数の注入（動的色・実行時の幾何）だけで、
+// その場合は `// biome-ignore lint/plugin: 理由` を付ける。
+`style={$s}` as $a where {
+  register_diagnostic(span=$a, message="style 属性は使わず、styles.ts と CSS 変数で表してください（例外は CSS 変数の注入のみ）", severity="error")
+}

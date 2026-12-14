@@ -4,6 +4,7 @@ import { extractDependencies } from './extractors/dependencies';
 import { extractRoutes } from './extractors/routes';
 import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { inventorySchema, inventoryV1Schema } from './inventorySchema';
+import { renameReplacingSync } from './renameRetry';
 import { loadSource } from './source';
 import { createSourceIndex } from './sourceIndex';
 import { analyzeSurfaceInventory } from './surfaceInventory';
@@ -14,7 +15,6 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
-  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -165,7 +165,7 @@ export const saveInventory = (
   const temporary = `${target}.${randomUUID()}.tmp`;
   try {
     writeFileSync(temporary, serialized, { encoding: 'utf8', flag: 'wx' });
-    renameSync(temporary, target);
+    renameReplacingSync(temporary, target);
   } finally {
     rmSync(temporary, { force: true });
   }

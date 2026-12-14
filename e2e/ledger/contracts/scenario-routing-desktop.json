@@ -1,0 +1,284 @@
+[
+  {
+    "target": "layout:src/app/(main)/scenarios/(browse)/layout.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "公開ゲストのシナリオ一覧と詳細で、画面幅・直接表示・再読み込み・履歴に応じた表示と検索条件を確認する。一覧のスクロール、選択行、動きを抑えた表示、検索APIの実呼び出し回数、一覧へ戻った後の位置とフォーカスも検査する。 公開一覧の先頭カードの詳細リンクを選ぶと、PC・モバイルともシナリオの詳細URLへ遷移する。",
+        "basis": [
+          "e2e/scenarios/routing.desktop.spec.ts",
+          "e2e/scenarios/search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "list-scroll",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "split-view",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "reduced-motion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "narrow-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "split-breakpoint",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "switch-detail-cache",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "narrow-direct-no-search",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "return-query",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "history",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "list-restoration",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "card-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "card-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "公開ゲストのサイドメニューはキーボードでフォーカスすると展開し、閉じた状態でもアイコンのリンク名を維持する。 未ログインの利用者の募集への入口は公開募集へ移る。スマホでは検索とログイン、PCでは募集とフィードバックの入口が表示される。",
+        "basis": [
+          "e2e/scenarios/routing.desktop.spec.ts",
+          "e2e/navigation.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "sidebar-keyboard",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "広い画面でシナリオ詳細の URL を直接開き、再読み込みしても、一覧で同じシナリオが選ばれたまま詳細ページが題名と目次を表示し、題名にフォーカスを移さない。",
+        "basis": [
+          "e2e/scenarios/routing.desktop.spec.ts",
+          "src/app/(main)/scenarios/(browse)/[id]/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

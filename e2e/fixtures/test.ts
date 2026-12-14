@@ -4,8 +4,13 @@ import { isNil } from 'ramda';
 import { readEnvironmentCredentials } from '../../scripts/e2e/environmentCredentials';
 import { DESKTOP_DEVICE, MOBILE_DEVICE } from '../devices';
 import { ISOLATED_BASE_URL } from '../isolatedRuntime';
-import { createApplicationActors, createCaseActors } from './actors';
+import {
+  createApplicationActors,
+  createCaseActors,
+  createFeedbackVoteActors,
+} from './actors';
 import { closeActorContexts } from './closeActorContexts';
+import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
 import { createSessionApplicationFixture } from './sessionApplication';
@@ -136,6 +141,30 @@ export const test = withActors(createCaseActors).extend<{
   },
 });
 
+const HALF_HOUR_MS = 30 * 60_000;
+const ENDED_SESSION_AGE_MS = 14 * 24 * 60 * 60_000;
+
+/** 日程ケースのactorで、2週間前に開催して終わったセッションも用意する。 */
+export const endedSessionTest = test.extend<{
+  endedSessionFixture: Awaited<ReturnType<typeof createSessionFixture>>;
+}>({
+  endedSessionFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    const startAt = new Date(
+      Math.floor((Date.now() - ENDED_SESSION_AGE_MS) / HALF_HOUR_MS) *
+        HALF_HOUR_MS,
+    ).toISOString();
+    await use(
+      await createSessionFixture(fixtureConnection, fixtureJournal, actors, {
+        phase: 'COMPLETED',
+        startAt,
+      }),
+    );
+  },
+});
+
 /** 申請行がない募集セッションを、申請者と主催者の独立contextで検証する。 */
 export const applicationTest = withActors(createApplicationActors).extend<{
   applicationFixture: Awaited<
@@ -148,6 +177,24 @@ export const applicationTest = withActors(createApplicationActors).extend<{
   ) => {
     await use(
       await createSessionApplicationFixture(
+        fixtureConnection,
+        fixtureJournal,
+        actors,
+      ),
+    );
+  },
+});
+
+/** 他のケースと共有しない投稿・投票者を既存の隔離runnerに渡す。 */
+export const feedbackVoteTest = withActors(createFeedbackVoteActors).extend<{
+  feedbackVoteFixture: Awaited<ReturnType<typeof createFeedbackVoteFixture>>;
+}>({
+  feedbackVoteFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    await use(
+      await createFeedbackVoteFixture(
         fixtureConnection,
         fixtureJournal,
         actors,

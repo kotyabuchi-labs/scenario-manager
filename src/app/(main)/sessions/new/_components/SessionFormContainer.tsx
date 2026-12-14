@@ -6,20 +6,22 @@ import { useRouter } from 'next/navigation';
 import { createSessionAction } from '../actions';
 import { SessionForm } from './SessionForm';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
-import type { SystemSummary } from '../interface';
+import type { ComponentProps } from 'react';
 import type { SessionFormValues } from '../schema';
 
-type SessionFormContainerProps = {
-  systems: SystemSummary[];
-  currentUserId: string | null;
-};
+type SessionFormContainerProps = Pick<
+  ComponentProps<typeof SessionForm>,
+  | 'systems'
+  | 'currentUserId'
+  | 'creatorName'
+  | 'defaultValues'
+  | 'initialScenario'
+>;
 
-export const SessionFormContainer = ({
-  systems,
-  currentUserId,
-}: SessionFormContainerProps) => {
+export const SessionFormContainer = (props: SessionFormContainerProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage } = useSystemMessageActions();
@@ -28,6 +30,7 @@ export const SessionFormContainer = ({
     startTransition(async () => {
       const result = await createSessionAction(data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         addMessage('danger', result.error?.message ?? '作成に失敗しました');
       } else {
@@ -38,11 +41,6 @@ export const SessionFormContainer = ({
   };
 
   return (
-    <SessionForm
-      onSubmit={handleSubmit}
-      isSubmitting={isPending}
-      systems={systems}
-      {...(currentUserId != null && { currentUserId })}
-    />
+    <SessionForm {...props} onSubmit={handleSubmit} isSubmitting={isPending} />
   );
 };

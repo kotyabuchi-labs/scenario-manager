@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureManifestSchema,
   fixtureResourceKey,
+  legacyFilterTagName,
 } from '../../e2e/fixtures/fixtureSchema';
 import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
@@ -83,6 +84,8 @@ describe('legacy suiteのproject所有seed', () => {
       }),
     ]);
     expect(value.api.rows.get('feedback_votes') ?? []).toEqual([]);
+    expect(value.api.rows.has('tags')).toBe(false);
+    expect(value.api.rows.has('scenario_tags')).toBe(false);
     expect(value.journal.snapshot().resources).toHaveLength(37);
     expect(
       value.journal
@@ -101,6 +104,73 @@ describe('legacy suiteのproject所有seed', () => {
       );
       expect(value.events[reserve + 2]).toBe(`record:${key}`);
     }
+  });
+
+  it('選択時だけ所有タグを1件作り、所有シナリオ1件に付ける', async () => {
+    const value = setup();
+    const unrelated = { tag_id: 'other-id', name: '別タグ' };
+    value.api.rows.set('tags', [unrelated]);
+    const result = await prepareLegacySeed(value.connection, value.journal, {
+      shouldSeedScenarioFilterTag: true,
+    });
+    const name = legacyFilterTagName(value.journal.ownerTag);
+    const tag = value.api.rows.get('tags')?.find((row) => row.name === name);
+    expect(tag?.tag_id).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+    expect(value.api.rows.get('tags')).toEqual([unrelated, tag]);
+    expect(value.api.rows.get('scenario_tags')).toEqual([
+      { scenario_id: result.session.scenarioId, tag_id: tag?.tag_id },
+    ]);
+    const snapshot = fixtureManifestSchema.parse(value.journal.snapshot());
+    const resources = snapshot.resources.filter(({ resource }) =>
+      ['tags', 'scenario_tags'].includes(resource.kind),
+    );
+    expect(resources).toHaveLength(2);
+    for (const { resource, status } of resources) {
+      expect(status).toBe('created');
+      const key = fixtureResourceKey(resource);
+      const index = value.events.indexOf(`reserve:${key}`);
+      expect(value.events.slice(index, index + 3)).toEqual([
+        `reserve:${key}`,
+        `request:/rest/v1/${resource.kind}`,
+        `record:${key}`,
+      ]);
+    }
+    expect(
+      fixtureManifestSchema.safeParse({
+        ...snapshot,
+        resources: snapshot.resources.filter(
+          ({ resource }) => resource.kind !== 'tags',
+        ),
+      }).success,
+    ).toBe(false);
+  });
+
+  it.each([
+    'tags',
+    'scenario_tags',
+  ] as const)('%sの挿入応答が不一致なら予約を残し、後続作成へ進まない', async (table) => {
+    const value = setup();
+    value.api.controls.intercept = (request) => {
+      if (
+        request.method === 'POST' &&
+        request.url.pathname === `/rest/v1/${table}`
+      ) {
+        value.api.rows.set(table, [request.body]);
+        return value.api.json({ ...request.body, tag_id: 'wrong-id' });
+      }
+      return value.patch(request);
+    };
+    await expect(
+      prepareLegacySeed(value.connection, value.journal, {
+        shouldSeedScenarioFilterTag: true,
+      }),
+    ).rejects.toThrow('作成');
+    const snapshot = fixtureManifestSchema.parse(value.journal.snapshot());
+    expect(snapshot.resources.at(-1)).toMatchObject({
+      resource: { kind: table },
+      status: 'reserved',
+    });
+    expect(value.api.rows.has('feedbacks')).toBe(false);
   });
 
   it.each([

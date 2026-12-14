@@ -1,0 +1,116 @@
+[
+  {
+    "scenarioId": "redesign-guest-entry",
+    "title": "刷新後の未ログインの入口",
+    "cases": [
+      {
+        "caseId": "redesign-guest-personal-sessions-login",
+        "title": "個人のセッションのログイン案内",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "open-close",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "open-close",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "redesign-guest-navigation",
+        "title": "未ログインのグローバルナビゲーション",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "layout:src/app/(main)/layout.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

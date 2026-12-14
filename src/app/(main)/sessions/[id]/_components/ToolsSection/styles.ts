@@ -6,14 +6,16 @@ import { css, cva } from '@/styled-system/css';
 export const linkItem = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '3',
-  p: '3',
-  borderRadius: 'lg',
+  position: 'relative',
+  gap: '3.5',
+  py: '3.5',
+  px: '4',
+  bg: 'bg.card',
+  borderRadius: '3xl-minus',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _hover: {
-    bg: 'bg.input',
+    bg: 'bg.cardHover',
   },
 });
 
@@ -22,9 +24,9 @@ export const linkItem_icon = cva({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    w: '9',
-    h: '9',
-    borderRadius: 'lg',
+    w: '11',
+    h: '11',
+    borderRadius: 'xl-plus',
     flexShrink: '0',
   },
   variants: {
@@ -38,7 +40,7 @@ export const linkItem_icon = cva({
         color: 'info.default',
       },
       other: {
-        bg: 'gray.100',
+        bg: 'bg.sunken',
         color: 'text.secondary',
       },
     },
@@ -54,34 +56,30 @@ export const linkItem_content = css({
 });
 
 export const linkItem_label = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
+  fontSize: 'md',
+  fontWeight: 'semibold',
   color: 'text.body',
   lineHeight: 'tight',
+  overflowWrap: 'anywhere',
+  _after: { content: '""', position: 'absolute', inset: '0' },
+  _hover: { textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const linkItem_url = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'xs',
-  color: 'primary.default',
-  textDecoration: 'none',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  maxW: 'full',
-  _hover: {
-    textDecoration: 'underline',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-    borderRadius: 'sm',
-  },
+export const linkItem_meta = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+  overflowWrap: 'anywhere',
+});
+
+export const linkItem_external = css({
+  flexShrink: '0',
+  color: 'text.secondary',
 });
 
 export const linkItem_actions = css({
+  position: 'relative',
+  zIndex: 'raised',
   display: 'flex',
   alignItems: 'center',
   gap: '1',
@@ -89,72 +87,7 @@ export const linkItem_actions = css({
 });
 
 // ========================================
-// 追加ボタン
-// ========================================
-export const addButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '3',
-  py: '1.5',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'primary.default',
-  bg: 'transparent',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'primary.50',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: '[0.56]',
-    _hover: {
-      bg: 'transparent',
-    },
-  },
-});
-
-// ========================================
-// 削除確認（インライン）
-// ========================================
-export const deleteConfirm = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  p: '3',
-  bg: 'error.subtle',
-  borderRadius: 'lg',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'red.200',
-});
-
-export const deleteConfirm_text = css({
-  flex: '1',
-  fontSize: 'xs',
-  color: 'error.text',
-  fontWeight: 'medium',
-});
-
-export const deleteConfirm_actions = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  flexShrink: '0',
-});
-
-// ========================================
-// リンクフォーム（Batch 2 用に先行定義）
+// リンクフォーム
 // ========================================
 export const linkForm_field = css({
   display: 'flex',

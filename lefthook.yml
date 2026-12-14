@@ -14,3 +14,33 @@ pre-commit:
         - "scripts/gen-agents-md.mjs"
       run: node scripts/gen-agents-md.mjs && git add AGENTS.md
       fail_text: "AGENTS.md の再生成に失敗しました"
+
+    # スキルの正本（.skillshare/skills）を Claude Code と Codex の置き場に書き出す
+    - name: skills-sync
+      glob:
+        - ".skillshare/**"
+      run: skillshare sync -p && git add .claude/skills .agents/skills
+      fail_text: "スキルの同期に失敗しました。skillshare をインストールしてから pnpm skills:sync を実行してください"
+
+    # 要件と台帳のビュワーのデータ（test-results/req-viewer/data.json）を作り直す。
+    # data.json はコミットしない生成物なので、作り直さないと古いまま残る。実装の行の抜粋も
+    # 表示するため入力は src 全体に及ぶので、絞り込まずに毎回流す（約2秒）。
+    # 生成に失敗してもコミットは止めない（ビュワーは確認用で、コミット内容の検査ではない）。
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました（コミットは続けます）。pnpm req-viewer で確かめてください"
+
+# main を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
+post-merge:
+  jobs:
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました。pnpm req-viewer で確かめてください"
+
+pre-push:
+  jobs:
+    # CI で落ちるまで気づけない2つを push の前に確かめる（scripts/pre-push-check.mjs）。
+    # 1. 最新の origin/main が入っているか（ブランチ保護で必須。古いまま push すると取り込みと CI の流し直しで二度手間になる）
+    # 2. 台帳の静的検査（CI の E2E plan と同じ。src・e2e・scripts/e2e・supabase を変えたブランチだけ。1〜2分）
+    - name: pre-push-check
+      run: node scripts/pre-push-check.mjs
+      use_stdin: true
+      fail_text: "push の前の確認に失敗しました（上の表示を参照）"

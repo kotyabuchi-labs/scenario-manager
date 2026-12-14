@@ -3,11 +3,14 @@ import type {
   GameSessionRow,
   ScenarioRow,
   ScenarioSystemRow,
+  SessionAvailabilityTimeBlockRow,
   SessionLinkRow,
   SessionParticipantRow,
   UserRow,
 } from '@/db/helpers';
 import type { Database } from '@/db/types';
+import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
 type GameSession = GameSessionRow;
@@ -18,12 +21,22 @@ type SessionParticipant = SessionParticipantRow;
 type User = UserRow;
 type SessionLink = SessionLinkRow;
 
+type NextUpcomingSession = Pick<
+  GameSession,
+  'gameSessionId' | 'sessionName'
+> & {
+  /** JST の ISO 日時。開催時刻が無い場合は YYYY-MM-DD。 */
+  startsAt: string;
+  /** リクエスト時点の日本時間の日付（YYYY-MM-DD）。 */
+  today: string;
+};
+
 // 参加者（ユーザー情報付き）
 type ParticipantWithUser = SessionParticipant & {
   user: User;
 };
 
-// タイムラインイベント
+// タイムラインイベント。date は出来事が発生した日時。
 type TimelineEvent = {
   type: 'created' | 'applied' | 'approved' | 'date_confirmed' | 'completed';
   date: string;
@@ -46,39 +59,141 @@ type SessionDetail = GameSession & {
 };
 
 // セッション（リレーション込み）
-type SessionWithRelations = GameSession & {
+// クライアントへ渡せる詳細列。管理者のみメモを追加する。
+type SessionDetailView = Pick<
+  GameSession,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'schedulePhase'
+  | 'scheduleDate'
+  | 'sessionDescription'
+  | 'isBeginnerFriendly'
+  | 'visibility'
+  | 'maxParticipantCount'
+  | 'remainingSeatCount'
+  | 'tools'
+  | 'createdAt'
+  | 'updatedAt'
+> & {
+  sessionMemo?: GameSession['sessionMemo'];
   scenario:
-    | (Scenario & {
-        system: ScenarioSystem;
+    | (Pick<Scenario, 'scenarioId' | 'name' | 'minPlaytime' | 'maxPlaytime'> & {
+        system: Pick<ScenarioSystem, 'name' | 'color'> | null;
       })
     | null;
-  scheduleTimeBlocks: GameScheduleTimeBlock[];
-  participants: ParticipantWithUser[];
+  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  participants: SessionParticipantView[];
+  links: SessionLink[];
+  keeper: Pick<User, 'userId' | 'userName'> | null;
+  creator: Pick<User, 'userId' | 'userName'>;
+};
+
+type SessionParticipantView = Pick<
+  SessionParticipant,
+  'userId' | 'participantType' | 'participantStatus' | 'characterSheetUrl'
+> & {
+  hasCharacterSheet?: boolean;
+  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+};
+
+type CalendarScenario = Pick<Scenario, 'name'> & {
+  system: Pick<ScenarioSystem, 'name'> | null;
+};
+
+type ListScenario = Pick<Scenario, 'name' | 'minPlaytime' | 'maxPlaytime'> & {
+  system: Pick<ScenarioSystem, 'name' | 'color'> | null;
 };
 
 // 自分のセッション（役割付き）
-type MySessionWithRole = SessionWithRelations & {
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
-  isReviewed?: boolean;
-  hasVideo?: boolean;
+type MySessionWithRole<TScenario extends CalendarScenario = ListScenario> =
+  Pick<
+    GameSession,
+    | 'gameSessionId'
+    | 'sessionName'
+    | 'sessionPhase'
+    | 'schedulePhase'
+    | 'scheduleDate'
+    | 'scenarioId'
+    | 'createdAt'
+    | 'maxParticipantCount'
+  > & {
+    scenario: TScenario | null;
+    scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+    confirmedCount: number;
+    myRole: SessionParticipant['participantType'] | null;
+    isHost: boolean;
+    isOrganizer: boolean;
+    myParticipantStatus: SessionParticipant['participantStatus'] | null;
+  };
+
+type HistorySession = MySessionWithRole & {
+  participants: Pick<User, 'userId' | 'nickname' | 'image'>[];
+  durationMinutes: number | null;
 };
 
+type HistoryEntry = Pick<
+  HistorySession,
+  'scheduleDate' | 'isHost' | 'isOrganizer' | 'myParticipantStatus'
+> & {
+  id: GameSession['gameSessionId'];
+  role: NonNullable<HistorySession['myRole']> | 'host';
+  phase: GameSession['sessionPhase'];
+  systemId: ScenarioSystem['systemId'] | null;
+  systemName: ScenarioSystem['name'] | null;
+  keeperId: GameSession['keeperId'];
+};
+
+type HistoryOverviewSessionDetails = {
+  blocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  confirmedUserIds: SessionParticipant['userId'][];
+};
+
+type HistoryOverview = {
+  year: number;
+  summary: {
+    sessionCount: number;
+    keeperCount: number;
+    playMinutes: number;
+    companionCount: number;
+  };
+  facets: {
+    roles: Record<RoleFilterValue, number>;
+    statuses: Record<StatusFilterValue, number>;
+    systems: {
+      systemId: ScenarioSystem['systemId'];
+      name: ScenarioSystem['name'];
+      count: number;
+    }[];
+  };
+};
+
+type UpcomingSession = MySessionWithRole & {
+  pendingApplicationCount: number;
+  hasAvailabilitySubmission: boolean;
+  actionLabel: '詳細を見る' | '申請を確認' | 'スケジュールを提出' | '承認待ち';
+};
+
+/** コンパクト行とラベルの表示に必要なセッション情報。 */
+type SessionCompactRowSession = Pick<
+  UpcomingSession,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'scheduleDate'
+  | 'scheduleTimeBlocks'
+  | 'myRole'
+  | 'isOrganizer'
+> &
+  Pick<CalendarSession, 'scenario'> &
+  Partial<Pick<UpcomingSession, 'actionLabel'>>;
+
 // 公開セッション（ネタバレ保護）
-type PublicSession = {
+type PublicSession = RecruitmentCardSession & {
   gameSessionId: string;
-  sessionName: string;
-  sessionPhase: string;
   scenarioId: string;
-  scenarioName: string;
-  systemName: string;
-  scheduleDate: string | null;
   schedulePhase: string | null;
-  keeperName: string | null;
-  keeperUserId: string | null;
   participantCount: number;
-  maxPlayer: number | null;
-  minPlaytime: number | null;
-  maxPlaytime: number | null;
   createdAt: string;
 };
 
@@ -108,8 +223,9 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 
 // 公開卓検索パラメータ
 type PublicSearchParams = {
+  creatorId?: GameSessionRow['createdById'];
   systemIds?: string[];
-  phases?: SessionPhase[];
+  phases?: PublicSearchPhase[];
   dateFrom?: Date;
   dateTo?: Date;
   scenarioName?: string;
@@ -121,22 +237,41 @@ type SearchResult<T> = {
   totalCount: number;
 };
 
+/** 日程未確定のページでは、同じ範囲に含まれる募集中の総数も返す。 */
+type UpcomingSessionPage = SearchResult<UpcomingSession> & {
+  recruitingCount?: number;
+};
+
 // 公開卓検索結果
 type PublicSearchResult = SearchResult<PublicSession>;
 
 // カレンダー用データ
-type CalendarSession = {
-  gameSessionId: string;
-  sessionName: string;
-  sessionPhase: string;
-  scenarioName: string;
-  scheduleDate: string | null;
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
-};
+type CalendarSession = Pick<
+  MySessionWithRole<CalendarScenario>,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'schedulePhase'
+  | 'scheduleDate'
+  | 'scenario'
+  | 'scheduleTimeBlocks'
+  | 'myRole'
+  | 'isOrganizer'
+  | 'isHost'
+>;
 
 type CalendarData = {
   sessions: CalendarSession[];
-  unscheduledSessions: CalendarSession[];
+};
+
+type CalendarAvailabilityBlock = Pick<
+  CalendarSession,
+  'gameSessionId' | 'sessionName'
+> &
+  Pick<SessionAvailabilityTimeBlockRow, 'startAt' | 'endAt'>;
+
+type CalendarAvailabilityData = {
+  blocks: CalendarAvailabilityBlock[];
 };
 
 export type {
@@ -150,8 +285,17 @@ export type {
   ParticipantWithUser,
   TimelineEvent,
   SessionDetail,
-  SessionWithRelations,
+  SessionDetailView,
+  SessionParticipantView,
   MySessionWithRole,
+  HistorySession,
+  HistoryEntry,
+  HistoryOverview,
+  HistoryOverviewSessionDetails,
+  NextUpcomingSession,
+  UpcomingSession,
+  SessionCompactRowSession,
+  UpcomingSessionPage,
   PublicSession,
   TabType,
   ViewType,
@@ -166,6 +310,8 @@ export type {
   PublicSearchResult,
   CalendarSession,
   CalendarData,
+  CalendarAvailabilityBlock,
+  CalendarAvailabilityData,
 };
 
 /** ユーザーのセッションにおける役割 */

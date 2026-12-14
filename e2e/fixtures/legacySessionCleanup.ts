@@ -272,6 +272,25 @@ export const cleanupLegacySession = async (
   }
 };
 
+/**
+ * 旧 E2E が画面から作った設定行（お気に入り・プレイ済み）を消す。
+ * 専用 actor は run ごとに作るので、その actor の設定行はすべてこの run が UI で作ったもの。
+ * 残すと seed のシナリオを参照し続け、seed の後始末が止まる。
+ */
+export const cleanupLegacyPreferences = async (
+  connection: FixtureConnection,
+  rawContext: LegacyContext,
+) => {
+  const context = assertContext(rawContext);
+  const admin = await legacyAdmin(connection, context);
+  const result = await admin
+    .from('user_scenario_preferences')
+    .delete()
+    .eq('user_id', context.actor.appUserId);
+  if (!isNil(result.error))
+    throw new Error('legacy設定行の後始末に失敗しました。');
+};
+
 /** 候補取得はcreatorとprefixの積で限定し、削除は各sessionの所有検査へ委譲する。 */
 export const cleanupLegacySessions = async (
   connection: FixtureConnection,

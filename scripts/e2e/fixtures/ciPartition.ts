@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { ledgerSchema } from '../../../e2e/ledger/schema';
-import { BOOTSTRAP_SMOKE_REVISION } from '../ciBootstrap';
+import { APP_SMOKE_CASE, BOOTSTRAP_SMOKE_REVISION } from '../ciBootstrap';
 import { githubEventPolicySchema } from '../githubEventSchema';
 import { legacyKey, legacyManifestSchema } from '../legacy';
 import { selectionDecisionSchema, selectionReason } from '../selectionSchema';
@@ -31,7 +31,11 @@ const bootstrapTitles = [
   ['アクセシビリティ', 'シナリオ詳細ページにa11y違反がない'],
 ];
 
-export const ciPartitionFixture = (isBootstrap = false) => {
+/** smokeMode='case' は、固定 smoke を app smoke の case に結んだ head を作る。比較元は旧testのまま。 */
+export const ciPartitionFixture = (
+  isBootstrap = false,
+  smokeMode: 'local' | 'case' = 'local',
+) => {
   const existing = verificationFixture();
   const template = existing.plan.requirements.find(
     ({ kind }) => kind === 'business',
@@ -201,10 +205,56 @@ export const ciPartitionFixture = (isBootstrap = false) => {
     setups: [],
     groups: [],
   });
+  const reference = structuredClone(legacy);
+  const smokeRows: VerificationRequirement[] =
+    smokeMode === 'case'
+      ? extras.map(({ test }, index) => {
+          const variant = `smoke-${index % 7}`;
+          const execution = { ...appExecution, project: test.project, variant };
+          const tagged = {
+            ...test,
+            annotations: [...test.annotations],
+            tags: [
+              `@case:${APP_SMOKE_CASE}`,
+              `@variant:${variant}`,
+              '@binding:main',
+            ],
+          };
+          return {
+            ...appRow,
+            test: tagged,
+            execution,
+            key: verificationTestKey('app', tagged),
+            claim: { caseId: APP_SMOKE_CASE, variant, binding: 'main' },
+          };
+        })
+      : [];
+  if (smokeMode === 'case') {
+    legacy.registered.push(
+      ...legacy.tests.map((entry, index) => ({
+        ...entry,
+        caseId: APP_SMOKE_CASE,
+        variant: `smoke-${index % 7}`,
+        binding: 'main',
+      })),
+    );
+    legacy.tests = [];
+    const [scenario] = ledger.scenarios;
+    const [appCase] = scenario?.cases ?? [];
+    if (isNil(scenario) || isNil(appCase)) throw new Error('fixture不足');
+    scenario.cases.push({
+      ...appCase,
+      caseId: APP_SMOKE_CASE,
+      executions: smokeRows.map(({ execution }) => {
+        if (isNil(execution)) throw new Error('fixture不足');
+        return execution;
+      }),
+    });
+  }
   const fullPlan: VerificationPlan = {
     schemaVersion: 1,
-    requirements: [appRow, storyRow, isolatedRow],
-    allowedExtraTests: extras,
+    requirements: [appRow, storyRow, isolatedRow, ...smokeRows],
+    allowedExtraTests: smokeMode === 'case' ? [] : extras,
   };
   const staticBaseSha = 'a'.repeat(40);
   const eventPolicy = githubEventPolicySchema.parse({
@@ -256,7 +306,7 @@ export const ciPartitionFixture = (isBootstrap = false) => {
         : ('static-base' as const),
       revision: isBootstrap ? BOOTSTRAP_SMOKE_REVISION : staticBaseSha,
       isBootstrap,
-      legacy: structuredClone(legacy),
+      legacy: reference,
     },
     appRow,
     storyRow,

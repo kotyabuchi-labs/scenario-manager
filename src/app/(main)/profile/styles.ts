@@ -1,53 +1,24 @@
 import { css } from '@/styled-system/css';
 
-export const container = css({
-  maxW: '[800px]',
-  mx: 'auto',
-  px: '4',
-  py: '8',
+export const profileShell = css({
+  containerType: 'inline-size',
+  containerName: 'two-pane-shell',
+  minWidth: '0',
 });
 
-export const header = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  mb: '6',
-});
-
-export const title = css({
-  fontSize: '2xl',
-  fontWeight: 'bold',
-  color: 'gray.900',
-});
-
-export const viewProfileLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '3',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.600',
-  bg: 'transparent',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  textDecoration: 'none',
-  _hover: {
-    bg: 'primary.50',
-  },
-  _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: 'border.focus',
-  },
-});
-
-export const content = css({
-  display: 'flex',
-  flexDirection: 'column',
+export const profileGrid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '6',
+  width: 'full',
+  minWidth: '0',
+  // 一覧と詳細の外枠（TwoPaneShell）を使わない画面なので、一覧単独表示と同じく
+  // アプリ外枠に余白がない lg 未満だけ、面の周りに余白を取る。
+  p: '6',
+  lg: { p: '0' },
+  '@container two-pane-shell (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+    gap: '5',
+    height: 'desktopContentHeight',
+  },
 });
-
-export const section = css({});

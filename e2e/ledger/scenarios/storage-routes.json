@@ -1,0 +1,149 @@
+[
+  {
+    "scenarioId": "storage-routes",
+    "title": "R2 の画像を配信する API の応答",
+    "cases": [
+      {
+        "caseId": "guest-avatar-invalid-key",
+        "title": "アイコンの配信は形式に合わないキーを 404 で断る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "api:src/app/api/avatars/[...key]/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/avatars/[...key]/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "guest-feedback-screenshot-login",
+        "title": "スクリーンショットの配信は未ログインを 401 で断る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "auth-feedback-screenshot-unreferenced",
+        "title": "スクリーンショットの配信はログイン済みでも参照の無いキーと形式違いを 404 で断る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -3,7 +3,7 @@ import { GMNotesSection } from './GMNotesSection';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/GMNotesSection',
+  title: 'Pages/Sessions/詳細/Components/GMNotesSection',
   component: GMNotesSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof GMNotesSection>;
@@ -16,6 +16,7 @@ type Story = StoryObj<typeof meta>;
  * メモあり（通常表示）
  */
 export const WithMemo: Story = {
+  name: 'メモあり',
   args: {
     memo: 'プレイヤーBの承認を忘れずに。次回までにNPCの設定を確認。',
     sessionId: '01HSESSION0000000000000001',
@@ -27,6 +28,7 @@ export const WithMemo: Story = {
  * メモなし（空状態）
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     memo: null,
     sessionId: '01HSESSION0000000000000001',
@@ -38,6 +40,7 @@ export const Empty: Story = {
  * メモあり + 編集ボタン表示（managerビュー）
  */
 export const WithEditButton: Story = {
+  name: '編集ボタンつき',
   args: {
     memo: 'プレイヤーBの承認を忘れずに。次回までにNPCの設定を確認。',
     sessionId: '01HSESSION0000000000000001',

@@ -52,6 +52,49 @@ pnpm exec tsx scripts/e2e/ledgerRefresh.ts migrate-surface --base 8bbfed40316322
 
 通常更新ではtrusted HEADのUI不足より増えたキー、解消済みキーの再追加、移行史の変更を拒否する。静的検査では比較元の履歴・現行の再観測・保存内容を独立に照合する。全requiredへ実行範囲を広げても、この静的エラーを免除しない。
 
+## 台帳の作り直し
+
+画面刷新などで、解析器が確定できない診断を入れ替える場合は、比較元と新しい2つの一覧（UI の保留一覧 `surface-pending.json` と core の不足一覧 `pending-baseline.json`）を管理者が確認する。入れ替えてよいのは診断だけで、契約不足（`deficiency`）は増やせない。
+
+承認なしで比較元に無いキーが見つかると、UI 側は `UI_SURFACE_PENDING_ADDED` で失敗し、core 側は `NEW_PENDING_ITEM` を issues に出す。承認の形式が不正か値が一致しない場合は `LEDGER_REBASELINE_APPROVAL_MISMATCH` で失敗する。UI 側の検査が例外で止まっても、先に見つかった core 側の issues は証跡の `coreIssues` に残る。
+
+ローカルでは比較元の完全な SHA を指定して候補を書き出し、差分を確認してコミットする。
+
+```bash
+base='<比較元コミットの完全なSHA>'
+pnpm e2e:ledger:rebaseline --base "$base"
+```
+
+書き出しは core 不足一覧を比較元と比べ、UI の保留一覧も比較元と比べる。どちらかに比較元に無い契約不足が含まれる場合は、保存せずに止まる。出力の `pendingDigest` と `baselineDigest` は書き出した2つの一覧のハッシュで、コミット後に下の手順で求める値と一致する。
+
+承認 JSON の項目は `base`、`head`、`pendingDigest`、`baselineDigest`。コミット後に、対象 HEAD に保存した2つの一覧からハッシュを求める。
+
+```bash
+head=$(git rev-parse HEAD)
+approval=$(pnpm exec tsx -e '
+  import { execFileSync } from "node:child_process";
+  import { baselineDigest } from "./scripts/e2e/baseline";
+  import { surfacePendingDigest } from "./scripts/e2e/surfaceMigration";
+  const [base, head] = process.argv.slice(1);
+  const show = (path) => JSON.parse(execFileSync("git", [
+    "show", `${head}:${path}`,
+  ], { encoding: "utf8" }));
+  process.stdout.write(JSON.stringify({
+    base,
+    head,
+    pendingDigest: surfacePendingDigest(show("e2e/ledger/surface-pending.json")),
+    baselineDigest: baselineDigest(show("e2e/ledger/pending-baseline.json")),
+  }));
+' "$base" "$head")
+
+E2E_LEDGER_REBASELINE_APPROVAL="$approval" pnpm e2e:ledger:check --base "$base"
+E2E_LEDGER_REBASELINE_APPROVAL="$approval" pnpm quality:changed --base "$base" --all
+```
+
+CI では管理者が同じ形式の JSON を Actions のリポジトリ変数 `E2E_LEDGER_REBASELINE_APPROVAL` に設定する。PR の実行ではイベントの `pull_request.base.sha` と `pull_request.head.sha`、取り込み後の push ではイベントの `before` と `after` を使う。上の生成例の `base` と `head` を対象イベントの値に合わせ、`printf '%s\n' "$approval"` で得た JSON を登録して対象の実行を再実行する。CI は planner、各 shard、aggregate で同じ承認を使う。対象の実行が完了したら変数を削除する。
+
+承認が一致していても、比較元にない `deficiency` キーの追加、`surface-migration.json` の変更、保存した一覧と現在の観測の不一致は拒否する。初期移行と bootstrap にはそれぞれ既存の検査が適用される。
+
 ## 変更影響の選択
 
 UI graphは既存graphへ投影して利用する。Actionや共有部品の変更を操作入口へ逆伝播させ、既存の機能ディレクトリ規則で選ぶcaseとの和集合を取る。UI graphだけに選択を置き換えない。

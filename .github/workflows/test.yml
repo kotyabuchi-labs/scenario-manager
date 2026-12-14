@@ -14,9 +14,12 @@ permissions:
 
 jobs:
   planner:
-    name: Quality and E2E plan
+    name: E2E plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      # PRで変更選択がlegacyを要さないとき false。aggregateは台帳から作り直した計画で空を確かめる。
+      legacy_local: ${{ steps.verify.outputs.legacy_local }}
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -27,11 +30,12 @@ jobs:
       - &setup
         id: setup
         uses: ./.github/actions/setup
-      - name: Quality, static ledger and E2E plan
+      - name: Static ledger and E2E plan
         id: verify
         run: pnpm e2e:ci plan
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
@@ -49,6 +53,25 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # lint・型・unit testはE2Eの計画に使わないため、plannerと並行して流してE2E jobの開始を早める。
+  # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
+  # 全検査のpackage scriptが固定コマンドであることも照合する。
+  quality:
+    name: Quality (${{ matrix.check }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ['check:ci', typecheck, 'test:unit', 'test:e2e-tools']
+    steps:
+      - *checkout
+      - *setup
+      - name: Run ${{ matrix.check }}
+        run: pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$CHECK"
+        env:
+          CHECK: ${{ matrix.check }}
+
   fixtures:
     name: E2E policy fixtures (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -60,7 +83,9 @@ jobs:
     steps:
       - *checkout
       - *setup
+      # Windowsではpathや改行の差が出る抽出・選択・分割の検査に絞る。
       - name: Check events, extraction and selection without runtime owners
+        if: runner.os == 'Windows'
         run: >-
           pnpm test:e2e-tools
           scripts/e2e/githubEvent.test.ts
@@ -104,7 +129,9 @@ jobs:
 
   e2e-required:
     name: E2E required
-    runs-on: ubuntu-24.04
+    # 専用のローカル Supabase（Docker）と Playwright を使う重いジョブだけ Blacksmith で動かす（#45）。
+    # 4 vCPU は GitHub の公開リポジトリ向け標準 runner と同じ数で、Docker のイメージは Blacksmith 側で自動的にキャッシュされる。
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 45
     needs: planner
     steps:
@@ -131,6 +158,7 @@ jobs:
         run: pnpm e2e:ci shard required
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-required-${{ github.run_id }}-${{ github.run_attempt }}
@@ -157,9 +185,10 @@ jobs:
 
   e2e-legacy-local:
     name: E2E legacy-local
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
     needs: planner
+    if: needs.planner.outputs.legacy_local == 'true'
     steps:
       - *checkout
       - *setup
@@ -171,6 +200,7 @@ jobs:
         run: pnpm e2e:ci shard legacy-local
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-legacy-local-${{ github.run_id }}-${{ github.run_attempt }}
@@ -197,7 +227,7 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, fixtures, e2e-required, e2e-legacy-local]
+    needs: [planner, quality, fixtures, e2e-required, e2e-legacy-local]
     steps:
       - *checkout
       - *setup
@@ -222,10 +252,12 @@ jobs:
         run: pnpm e2e:ci aggregate
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
           CI_REQUIRED_RESULT: ${{ needs.e2e-required.result }}
           CI_LEGACY_RESULT: ${{ needs.e2e-legacy-local.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
+          CI_QUALITY_RESULT: ${{ needs.quality.result }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-aggregate-${{ github.run_id }}-${{ github.run_attempt }}

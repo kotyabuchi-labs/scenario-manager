@@ -1,0 +1,164 @@
+[
+  {
+    "scenarioId": "redesign-scenario-detail",
+    "title": "刷新後のシナリオ詳細",
+    "cases": [
+      {
+        "caseId": "redesign-scenario-detail-toc",
+        "title": "シナリオ詳細の目次",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "toc-button",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "toc-button",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "redesign-scenario-detail-source",
+        "title": "配布元の出典名",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "source-name",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "source-name",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "redesign-scenario-detail-close",
+        "title": "詳細から一覧へ戻る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "return-to-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "return-to-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "redesign-scenario-detail-wide-aside",
+        "title": "広い画面の右列",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "toc-and-next-session",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

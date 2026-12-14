@@ -3,15 +3,39 @@ import { css, cva } from '@/styled-system/css';
 /**
  * チェックボックスのルートスタイル
  */
-export const checkboxRoot = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  cursor: 'pointer',
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: 'disabled',
+export const checkboxRoot = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    cursor: 'pointer',
+    _disabled: {
+      cursor: 'not-allowed',
+      opacity: 'disabled',
+    },
   },
+  variants: {
+    variant: {
+      default: {},
+      // 絞り込みの選択肢を幅いっぱいの行で縦に並べる（右に件数を置ける）
+      list: {
+        minH: '10',
+        gap: '3',
+        px: '3.5',
+        py: '1.5',
+        borderRadius: 'xl',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+        _hover: { bg: 'bg.hover' },
+        '&:has(input:focus-visible)': {
+          outline: 'focusRing',
+          outlineOffset: '0.5',
+        },
+        '& [data-part=label]': { flex: '1', minW: '0' },
+      },
+    },
+  },
+  defaultVariants: { variant: 'default' },
 });
 
 /**
@@ -19,9 +43,11 @@ export const checkboxRoot = css({
  */
 export const checkboxControl = cva({
   base: {
-    width: '[20px]',
-    height: '[20px]',
-    borderRadius: 'xs',
+    width: '5',
+    height: '5',
+    borderRadius: 'md',
+    borderWidth: 'thin',
+    borderStyle: 'solid',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -30,25 +56,28 @@ export const checkboxControl = cva({
     transitionTimingFunction: 'ease-out',
     flexShrink: '0',
     _focusVisible: {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
-      outlineOffset: '[2px]',
+      outlineOffset: '0.5',
     },
   },
   variants: {
+    // グリーントーン: 影なし。チェック時は深緑の塗り、未チェックは白地に枠
     checked: {
       true: {
-        backgroundColor: 'primary.500',
-        color: 'white',
+        backgroundColor: 'primary.default',
+        borderColor: 'primary.default',
+        color: 'primary.textOnPrimary',
       },
       false: {
-        backgroundColor: 'white',
-        boxShadow: '[0 1px 2px rgba(0,0,0,0.08)]',
+        backgroundColor: 'bg.raised',
+        borderColor: 'border.control',
       },
     },
     disabled: {
       true: {
-        backgroundColor: 'gray.200',
+        backgroundColor: 'bg.disabled',
         opacity: 'disabled',
       },
     },
@@ -64,16 +93,16 @@ export const checkboxControl = cva({
  */
 export const checkboxLabel = cva({
   base: {
-    fontSize: '[14px]',
+    fontSize: 'sm',
     userSelect: 'none',
   },
   variants: {
     disabled: {
       true: {
-        color: 'gray.400',
+        color: 'text.placeholder',
       },
       false: {
-        color: 'gray.700',
+        color: 'text.body',
       },
     },
   },
@@ -81,3 +110,5 @@ export const checkboxLabel = cva({
     disabled: false,
   },
 });
+
+export const checkboxIcon = css({ color: 'icon.white' });

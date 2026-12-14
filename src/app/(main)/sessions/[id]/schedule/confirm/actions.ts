@@ -15,6 +15,7 @@ import {
 } from './adapter';
 import { confirmScheduleTimeBlocksSchema } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
@@ -69,7 +70,7 @@ export const confirmScheduleTimeBlocksAction = async (
       });
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     revalidatePath(`/sessions/${sessionId}/schedule/confirm`);
 
     return ok(result.data);

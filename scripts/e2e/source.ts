@@ -121,11 +121,22 @@ const createFileAccess = (
         isInside(packageRoot, absolute) && isInside(packageRoot, physical),
     );
   };
+  // package解決は見つかるまで祖先directoryのnode_modulesを遡る。親リポジトリの中に置いた
+  // worktreeでだけ見つかる環境依存の実体なので、読まず、祖先に無い環境と同じく未解決にする。
+  const isAncestorPackagePath = (absolute: string) => {
+    const segments = path.relative(root, absolute).split(path.sep);
+    const firstDown = segments.findIndex((segment) => segment !== '..');
+    return firstDown > 0 && segments[firstDown] === 'node_modules';
+  };
   const checked = new Map<string, boolean>();
   const isAllowed = (file: string) => {
     const absolute = path.resolve(file);
     const cached = checked.get(absolute);
     if (cached !== undefined) return cached;
+    if (isAncestorPackagePath(absolute)) {
+      checked.set(absolute, false);
+      return false;
+    }
     if (!existsSync(absolute)) return true;
     const physical = realpathSync(absolute);
     const allowed =

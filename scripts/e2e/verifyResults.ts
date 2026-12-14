@@ -22,10 +22,24 @@ const sameKeys = (left: string[], right: string[]) =>
   left.length === right.length &&
   new Set(left).size === left.length &&
   isDeepStrictEqual([...left].sort(), [...right].sort());
+const isControlAnnotation = ({
+  type,
+}: VerificationTestResult['annotations'][number]) =>
+  ['skip', 'fixme', 'fail', 'only', 'todo'].includes(type);
 const control = (annotations: VerificationTestResult['annotations']) =>
-  annotations.some(({ type }) =>
-    ['skip', 'fixme', 'fail', 'only', 'todo'].includes(type),
+  annotations.some(isControlAnnotation);
+
+const matchesLegacyExclusion = (
+  annotations: VerificationTestResult['annotations'],
+  expected: VerificationTestResult['annotations'][number],
+) => {
+  const exclusions = annotations.filter(isControlAnnotation);
+  return (
+    exclusions.length === 1 &&
+    exclusions[0]?.type === expected.type &&
+    exclusions[0].description === expected.description
   );
+};
 const cleanPass = (result: VerificationTestResult) =>
   result.expectedStatus === 'passed' &&
   result.outcome === 'expected' &&
@@ -259,18 +273,29 @@ export const verifyResults = (input: {
           add('REQUIRED_NOT_CLEAN_PASS', key);
         else if (issues.length === resultIssueStart) passed++;
       } else if (!isNil(extra)) {
+        const { legacy } = extra;
         if (
-          extra.legacy.disposition === 'deferred-live' ||
-          extra.legacy.disposition === 'replacement' ||
           result.results.length !== 1 ||
           result.results.some(
             (attempt) => attempt.retry !== 0 || attempt.errorCount !== 0,
           ) ||
-          (extra.legacy.disposition === 'local'
+          (legacy.disposition === 'local'
             ? !cleanPass(result)
-            : result.outcome !== 'skipped' ||
+            : !('expectedAnnotation' in legacy) ||
+              result.outcome !== 'skipped' ||
               result.expectedStatus !== 'skipped' ||
-              result.results.some(({ status }) => status !== 'skipped'))
+              !matchesLegacyExclusion(
+                result.annotations,
+                legacy.expectedAnnotation,
+              ) ||
+              result.results.some(
+                ({ status, annotations }) =>
+                  status !== 'skipped' ||
+                  !matchesLegacyExclusion(
+                    annotations,
+                    legacy.expectedAnnotation,
+                  ),
+              ))
         )
           add('LEGACY_EXTRA_RESULT_FAILED', key);
       }

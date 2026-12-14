@@ -11,7 +11,11 @@ import {
   snapshotFixture,
 } from './fixtures/selection';
 import { mergeImpactGraphs, traceImpact } from './impactGraph';
-import { loadImpactRules } from './loadImpactRules';
+import { impactRulesSchema } from './impactRulesSchema';
+import {
+  findUnknownImpactReferences,
+  loadImpactRules,
+} from './loadImpactRules';
 import { projectSelection, selectImpacts } from './select';
 import { assertNoOpDecision } from './selectionNoOp';
 import {
@@ -194,6 +198,19 @@ describe('差分影響選択', () => {
         ledger: input.ledger,
       }),
     ).toThrow(/現行台帳/u);
+    // 静的検査で指摘できるよう、参照切れの規則の ID を返す
+    expect(
+      findUnknownImpactReferences(
+        impactRulesSchema.parse(oldRules),
+        input.ledger,
+      ),
+    ).not.toHaveLength(0);
+    expect(
+      findUnknownImpactReferences(
+        impactRulesSchema.parse(JSON.parse(input.rawRules)),
+        input.ledger,
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -288,6 +305,66 @@ describe('0件選択の別証拠', () => {
     expect(() =>
       assertNoOpDecision({ ...input, snapshot, endSnapshot: snapshot }),
     ).toThrow(/allowlist/u);
+  });
+
+  it('ディレクトリで許可した文書規則は配下の.mdだけを0件にする', () => {
+    const base = impactFixture();
+    const parsed = impactRulesSchema.parse(JSON.parse(base.rawRules));
+    const rawRules = JSON.stringify({
+      ...parsed,
+      docsOnly: [
+        ...parsed.docsOnly,
+        {
+          id: 'guides',
+          reason: '開発の手引きのみ。',
+          paths: [{ kind: 'directory', path: 'docs/guides' }],
+        },
+      ],
+    });
+    const rules = loadImpactRules({
+      current: rawRules,
+      base: rawRules,
+      ledger: base.ledger,
+    });
+    const pick = (...changes: GitChangedPath[]) => {
+      const input = {
+        ...base,
+        rawRules,
+        rules,
+        snapshot: snapshotFixture(changes),
+      };
+      return { ...input, decision: selectImpacts(input) };
+    };
+
+    const docs = pick(changed('docs/guides/nested/how-to.md'));
+    expect(docs.decision.mode).toBe('docs-only');
+    expect(() =>
+      assertNoOpDecision({
+        ...docs,
+        endSnapshot: structuredClone(docs.snapshot),
+      }),
+    ).not.toThrow();
+
+    expect(pick(changed('docs/guides/mock.html')).decision.mode).toBe(
+      'full-required',
+    );
+    expect(pick(changed('docs/guides-extra/how-to.md')).decision.mode).toBe(
+      'full-required',
+    );
+  });
+
+  it('文書規則はディレクトリと.mdのファイルだけを受け付ける', () => {
+    const parsed = impactRulesSchema.parse(
+      JSON.parse(impactFixture().rawRules),
+    );
+    const withDocs = (path: { kind: 'file' | 'directory'; path: string }) =>
+      impactRulesSchema.safeParse({
+        ...parsed,
+        docsOnly: [{ id: 'docs', reason: '文書のみ。', paths: [path] }],
+      }).success;
+    expect(withDocs({ kind: 'directory', path: 'docs' })).toBe(true);
+    expect(withDocs({ kind: 'file', path: 'docs/a.md' })).toBe(true);
+    expect(withDocs({ kind: 'file', path: 'docs/a.html' })).toBe(false);
   });
 
   it('比較元の規則・graph・実入力の証拠がなければ0件を選ばない', () => {

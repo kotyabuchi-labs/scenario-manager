@@ -15,14 +15,13 @@ import { Menu } from './menu';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Menu',
+  title: 'Elements/Menu',
   component: Menu.Root,
   tags: ['autodocs'],
   argTypes: {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      defaultValue: 'md',
     },
   },
 } satisfies Meta<typeof Menu.Root>;
@@ -32,13 +31,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基本',
   args: {
     size: 'md',
   },
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">メニューを開く</Button>
+        <Button variant="subtle" status="secondary">
+          メニューを開く
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -66,13 +68,16 @@ export const Basic: Story = {
 };
 
 export const WithGroups: Story = {
+  name: 'グループあり',
   args: {
     size: 'md',
   },
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">アカウント</Button>
+        <Button variant="subtle" status="secondary">
+          アカウント
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -107,13 +112,16 @@ export const WithGroups: Story = {
 };
 
 export const WithDisabledItems: Story = {
+  name: '無効な項目あり',
   args: {
     size: 'md',
   },
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">操作</Button>
+        <Button variant="subtle" status="secondary">
+          操作
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -136,13 +144,14 @@ export const WithDisabledItems: Story = {
 };
 
 export const SmallSize: Story = {
+  name: '小',
   args: {
     size: 'sm',
   },
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle" size="sm">
+        <Button variant="subtle" status="secondary" size="sm">
           Small Menu
         </Button>
       </Menu.Trigger>
@@ -164,13 +173,14 @@ export const SmallSize: Story = {
 };
 
 export const LargeSize: Story = {
+  name: '大',
   args: {
     size: 'lg',
   },
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle" size="lg">
+        <Button variant="subtle" status="secondary" size="lg">
           Large Menu
         </Button>
       </Menu.Trigger>

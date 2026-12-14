@@ -1,0 +1,50 @@
+[
+  {
+    "scenarioId": "scenario-filter-clear",
+    "title": "公開ゲストのシナリオ検索語クリア",
+    "cases": [
+      {
+        "caseId": "legacy-scenario-filter-clear",
+        "title": "入力したキーワードをクリアできる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioFilters/ScenarioFilters.tsx#ScenarioFilters",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "default",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "default",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

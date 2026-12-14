@@ -1,0 +1,107 @@
+[
+  {
+    "target": "surface:0c0b7e66e3e8b8ee96ffe5b33eb0c5e044a2e693d060845c508370adcf4d328b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "公開一覧のフリーワード検索欄に入力すると、その入力値が表示される。Enterで確定するまではURLに検索語qが設定されない。",
+        "basis": ["e2e/scenarios/filter.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a362740276f290578fe586c2a518b00d68d6e14cdf3e3b167098f315d93fafc2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "公開一覧のフリーワード検索欄でEnterを押すと、一覧のURLに設定された検索語qが入力した値と一致する。",
+        "basis": ["e2e/scenarios/filter.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:56102f91109de20ef91b2db8aa8e96b2963caa7ed1658dff32e92ff9f9cab167",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "PCの2ペインでコンパクトな一覧の「一覧に戻る」リンクを押すと、一覧のURLに戻り、一覧が表示されて詳細ペインは表示されなくなる。",
+        "basis": ["e2e/scenarios/routing.desktop.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "split-view",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

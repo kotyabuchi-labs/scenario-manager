@@ -219,7 +219,7 @@ export const approveApplication = async (
       return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
-    // PLAYER 承認時は残りPL募集席を確認（見学は対象外）
+    // PLAYER 承認時は残りPL募集席を確認（観戦は対象外）
     if (participant.participant_type === 'PLAYER') {
       const { data: sessionCapacity, error: capacityError } = await supabase
         .from('game_sessions')

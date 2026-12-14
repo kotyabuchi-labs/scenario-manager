@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -8,8 +8,6 @@ import {
   Calendar,
   Check,
   CheckCircle,
-  PencilLine,
-  WarningCircle,
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -17,23 +15,23 @@ import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { systemColorStyle } from '@/lib/systemColor';
 
-type CompleteSessionDialogView = 'confirm' | 'success';
+import type { SessionDetailView } from '../../interface';
 
 type CompleteSessionDialogProps = {
   sessionId: string;
   expectedUpdatedAt: string;
   scenarioName: string;
-  systemName: string;
+  system?: NonNullable<SessionDetailView['scenario']>['system'] | undefined;
   scheduleLabel: string;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
-  /** Storybook用: 初期表示ビュー */
-  initialView?: CompleteSessionDialogView;
 };
 
 const CHECKLIST_ITEMS = [
@@ -42,17 +40,21 @@ const CHECKLIST_ITEMS = [
   'セッションログをアーカイブ',
 ] as const;
 
+/** GMメモとともにセッションを完了し、結果を同じダイアログに表示する。 */
 export const CompleteSessionDialog = ({
   sessionId,
   expectedUpdatedAt,
   scenarioName,
-  systemName,
+  system,
   scheduleLabel,
   open,
   onOpenChange,
-  initialView = 'confirm',
 }: CompleteSessionDialogProps) => {
-  const [view, setView] = useState<CompleteSessionDialogView>(initialView);
+  const formId = useId();
+  const noteId = `${formId}-note`;
+  const noteErrorId = `${noteId}-error`;
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [isComplete, setIsComplete] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -68,17 +70,22 @@ export const CompleteSessionDialog = ({
     },
   });
 
+  useEffect(() => {
+    if (open && isComplete) closeButtonRef.current?.focus();
+  }, [open, isComplete]);
+
   const handleClose = () => {
-    onOpenChange({ open: false });
+    if (!isPending) onOpenChange({ open: false });
   };
 
   const handleExitComplete = () => {
     reset();
     setServerError(null);
-    setView('confirm');
+    setIsComplete(false);
   };
 
   const onSubmit = (data: CompleteSessionValues) => {
+    if (isPending) return;
     setServerError(null);
 
     startTransition(async () => {
@@ -92,10 +99,11 @@ export const CompleteSessionDialog = ({
         setServerError(
           result.error?.message ?? 'セッションの完了処理に失敗しました',
         );
-      } else {
-        reset();
-        setView('success');
+        return;
       }
+
+      markSessionListsDirty();
+      setIsComplete(true);
     });
   };
 
@@ -107,54 +115,49 @@ export const CompleteSessionDialog = ({
       <Button
         type="submit"
         status="primary"
-        disabled={isPending}
+        size="md"
         loading={isPending}
         loadingText="完了処理中..."
-        form="complete-session-form"
+        form={formId}
+        prefix={<CheckCircle size={16} weight="fill" aria-hidden />}
       >
-        <CheckCircle size={16} weight="fill" />
         完了する
       </Button>
     </>
   );
 
-  if (view === 'success') {
+  if (isComplete) {
     return (
       <Modal
         open={open}
         onOpenChange={handleClose}
         onExitComplete={handleExitComplete}
         title="完了"
-      >
-        <div className={styles.dialog_success_container}>
-          <div className={styles.dialog_success_iconCircle}>
-            <Check size={40} weight="bold" />
+        size="sm"
+        initialFocus="close"
+        closeButtonRef={closeButtonRef}
+        footer={
+          <div className={styles.dialog_success_actions}>
+            <Button type="button" status="primary" aria-disabled="true">
+              レビューを書く（準備中）
+            </Button>
+            <ModalDismissButton onClick={handleClose}>
+              あとで
+            </ModalDismissButton>
           </div>
-          <h3 className={styles.dialog_success_title}>
+        }
+      >
+        <output className={styles.dialog_success_container}>
+          <div className={styles.dialog_success_iconCircle} aria-hidden>
+            <Check size={32} weight="bold" />
+          </div>
+          <p className={styles.dialog_success_title}>
             セッションが完了しました
-          </h3>
+          </p>
           <p className={styles.dialog_success_description}>
             お疲れ様でした！参加者にレビューを書いてもらうことで、今後のセッション運営に役立てることができます。
           </p>
-          <div className={styles.dialog_success_actions}>
-            {/* TODO: レビュー機能実装後、disabled を外してリンクボタンに切り替える */}
-            <Button
-              type="button"
-              status="primary"
-              disabled
-              prefix={<PencilLine size={16} />}
-            >
-              レビューを書く（準備中）
-            </Button>
-            <button
-              type="button"
-              className={styles.dialog_cancelLink}
-              onClick={handleClose}
-            >
-              後で
-            </button>
-          </div>
-        </div>
+        </output>
       </Modal>
     );
   }
@@ -167,72 +170,74 @@ export const CompleteSessionDialog = ({
       }}
       onExitComplete={handleExitComplete}
       title="セッションを完了にしますか？"
+      initialFocus="field"
+      showCloseButton={!isPending}
+      closeOnEscape={!isPending}
+      alert={serverError}
       footer={confirmFooter}
     >
       <form
-        id="complete-session-form"
+        id={formId}
         onSubmit={handleSubmit(onSubmit)}
         className={styles.dialog_form}
       >
-        {/* シナリオ情報カード */}
-        <div className={styles.dialog_scenarioCard}>
-          <div className={styles.dialog_scenarioCard_thumbnail}>
-            <BookOpen size={28} />
+        <div
+          className={styles.dialog_scenarioCard}
+          // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
+          style={systemColorStyle(system?.color)}
+        >
+          <div className={styles.dialog_scenarioCard_thumbnail} aria-hidden>
+            <BookOpen size={22} />
           </div>
           <div className={styles.dialog_scenarioCard_info}>
-            {systemName && (
+            {!isNil(system) ? (
               <span className={styles.dialog_scenarioCard_system}>
-                {systemName}
+                {system.name}
               </span>
-            )}
-            <span className={styles.dialog_scenarioCard_title}>
+            ) : null}
+            <strong className={styles.dialog_scenarioCard_title}>
               {scenarioName}
-            </span>
+            </strong>
             <span className={styles.dialog_scenarioCard_date}>
-              <Calendar size={14} />
+              <Calendar size={14} aria-hidden />
               {scheduleLabel}
             </span>
           </div>
         </div>
 
-        {/* チェックリスト（装飾的） */}
         <div className={styles.dialog_checklist}>
           <span className={styles.dialog_checklist_label}>完了時の処理</span>
-          <ul>
+          <ul className={styles.dialog_checklist_items}>
             {CHECKLIST_ITEMS.map((item) => (
               <li key={item} className={styles.dialog_checklist_item}>
-                <span
-                  className={styles.dialog_checklist_checkbox}
-                  aria-hidden="true"
-                >
+                <span className={styles.dialog_checklist_check} aria-hidden>
                   <Check size={14} weight="bold" />
                 </span>
-                <span className={styles.dialog_checklist_itemText}>{item}</span>
+                {item}
               </li>
             ))}
           </ul>
         </div>
 
-        {!isNil(serverError) && (
-          <div className={styles.dialog_serverError} role="alert">
-            <WarningCircle size={16} weight="fill" />
-            {serverError}
-          </div>
-        )}
-
-        {/* GMメモ */}
         <div className={styles.dialog_field}>
-          <label htmlFor="complete-note" className={styles.dialog_label}>
+          <label htmlFor={noteId} className={styles.dialog_label}>
             GMメモ
             <span className={styles.optionalBadge}>（任意・非公開）</span>
           </label>
           <Textarea
-            id="complete-note"
+            id={noteId}
             {...register('note')}
             placeholder="セッションの感想や次回への引き継ぎメモを残してください"
-            rows={4}
+            rows={3}
+            readOnly={isPending}
+            aria-invalid={Boolean(errors.note)}
+            aria-describedby={errors.note ? noteErrorId : undefined}
           />
-          <FieldError error={errors.note} />
+          {errors.note ? (
+            <div id={noteErrorId}>
+              <FieldError error={errors.note} />
+            </div>
+          ) : null}
         </div>
       </form>
     </Modal>

@@ -4,6 +4,7 @@ import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
 import { verificationFixture } from './fixtures/verification';
+import { ensureGateQueue } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChanged } from './qualityChanged';
@@ -36,6 +37,10 @@ vi.mock('./environmentCommands', async (original) => ({
   runLocalCommand: vi.fn(),
 }));
 vi.mock('./fingerprint', () => ({ captureInputs: vi.fn() }));
+vi.mock('./gateQueue', () => ({
+  ensureGateQueue: vi.fn(async () => {}),
+  reportGateStage: vi.fn(),
+}));
 vi.mock('./gitSnapshot', () => ({ captureGitSnapshot: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runChangedVerification', () => ({
@@ -214,6 +219,7 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
       ]),
   ).toEqual([
     ['node', ['check'], join(DIRECTORY, 'check-ci.log')],
+    ['node', ['typegen'], join(DIRECTORY, 'next-typegen.log')],
     ['node', ['--noEmit'], join(DIRECTORY, 'typecheck.log')],
     [
       'node',
@@ -247,6 +253,22 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
     'test-results/quality/changed.json',
     expect.stringContaining(result.qualityId),
   );
+});
+
+it('前段も含めて順番待ちに並んでから入力を固定する', async () => {
+  mockSelection('partial', true);
+  const order: string[] = [];
+  vi.mocked(ensureGateQueue).mockImplementation(async () => {
+    order.push('queue');
+  });
+  vi.mocked(captureInputs).mockImplementation(async () => {
+    order.push('inputs');
+    return INPUTS;
+  });
+  await runQualityChanged(ROOT, { base: 'HEAD' });
+  expect(order[0]).toBe('queue');
+  expect(order).toContain('inputs');
+  expect(ensureGateQueue).toHaveBeenCalledTimes(1);
 });
 
 it('差分準備の各段階と子receiptを親へ保存し、安全な内容だけをstderrへ出す', async () => {
@@ -428,7 +450,7 @@ it('入力またはGitが初期snapshotと違えば次の段階を起動しな�
   expect(runChangedVerification).not.toHaveBeenCalled();
 });
 
-it('コマンド失敗では次を実行せず、例外の本文をreceiptに出さない', async () => {
+it('コマンド失敗では次を実行せず、例外の本文はreceiptでなくfailure.logに残す', async () => {
   vi.mocked(runLocalCommand).mockRejectedValueOnce(new Error(PRIVATE));
   const result = await runQualityChanged(ROOT, { base: 'HEAD' });
   expect(result).toMatchObject({
@@ -437,9 +459,18 @@ it('コマンド失敗では次を実行せず、例外の本文をreceiptに出
   });
   expect(runLocalCommand).toHaveBeenCalledOnce();
   expect(runChangedVerification).not.toHaveBeenCalled();
-  expect(JSON.stringify(vi.mocked(writeArtifact).mock.calls)).not.toContain(
-    PRIVATE,
+  const calls = vi.mocked(writeArtifact).mock.calls;
+  const isFailureLog = ([, file]: (typeof calls)[number]) =>
+    file.endsWith('/failure.log');
+  expect(
+    JSON.stringify(calls.filter((call) => !isFailureLog(call))),
+  ).not.toContain(PRIVATE);
+  const logs = calls.filter(isFailureLog);
+  expect(logs).toHaveLength(1);
+  expect(logs[0]?.[1]).toMatch(
+    /^test-results\/verification\/[^/]+\/failure\.log$/u,
   );
+  expect(logs[0]?.[2]).toContain(PRIVATE);
 });
 
 it('中断をコマンドへ伝え、コマンドが終了するまでrunを完了しない', async () => {
@@ -471,6 +502,41 @@ it('中断をコマンドへ伝え、コマンドが終了するまでrunを完�
     failure: 'INTERRUPTED',
   });
   expect(runChangedVerification).not.toHaveBeenCalled();
+});
+
+it('指定した検査だけを固定順で実行し、未指定の検査も固定コマンドを照合する', async () => {
+  await runQualityChecks({
+    root: ROOT,
+    directory: DIRECTORY,
+    signal: new AbortController().signal,
+    checks: ['typecheck', 'check:ci'],
+  });
+  expect(
+    vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args.slice(1)),
+  ).toEqual([['check'], ['typegen'], ['--noEmit']]);
+  vi.mocked(runLocalCommand).mockClear();
+  const root = temporaryRoot();
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({
+      scripts: {
+        'check:ci': 'biome check',
+        typecheck:
+          'next typegen && node node_modules/@typescript/native/bin/tsc --noEmit',
+        'test:unit': 'vitest run --passWithNoTests',
+        'test:e2e-tools': 'vitest run --config scripts/e2e/vitest.config.ts',
+      },
+    }),
+  );
+  await expect(
+    runQualityChecks({
+      root,
+      directory: root,
+      signal: new AbortController().signal,
+      checks: ['check:ci'],
+    }),
+  ).rejects.toThrow('固定コマンド');
+  expect(runLocalCommand).not.toHaveBeenCalled();
 });
 
 it('package scriptが固定のreadonlyコマンドから逸脱した場合は実行しない', async () => {

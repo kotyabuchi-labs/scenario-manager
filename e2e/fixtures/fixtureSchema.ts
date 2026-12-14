@@ -4,6 +4,10 @@ import { environmentLeaseSchema } from '../../scripts/e2e/environmentSchema';
 
 const ulid = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
 const uuid = z.uuid();
+
+/** 旧シナリオ絞り込みの実タグ名。検索語と所有照合で同じ値を使う。 */
+export const legacyFilterTagName = (ownerTag: string) =>
+  `legacy-filter-${ownerTag}`;
 export const fixtureOwnerSchema = z.strictObject({
   lease: environmentLeaseSchema,
   project: z.string().min(1).max(100),
@@ -29,6 +33,16 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('auth-user'), id: uuid }),
   z.strictObject({ kind: z.literal('users'), id: ulid, authUserId: uuid }),
   z.strictObject({ kind: z.literal('scenarios'), id: ulid, createdBy: ulid }),
+  z.strictObject({
+    kind: z.literal('tags'),
+    id: ulid,
+    name: z.string().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal('scenario_tags'),
+    scenarioId: ulid,
+    tagId: ulid,
+  }),
   z.strictObject({ kind: z.literal('feedbacks'), id: ulid, userId: ulid }),
   z.strictObject({
     kind: z.literal('feedback_comments'),
@@ -52,6 +66,11 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     userId: ulid,
   }),
   z.strictObject({
+    kind: z.literal('user_scenario_preferences'),
+    scenarioId: ulid,
+    userId: ulid,
+  }),
+  z.strictObject({
     kind: z.literal('session_availability_time_blocks'),
     id: ulid,
     sessionId: ulid,
@@ -66,12 +85,20 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
 ]);
 
 /** DBの主キーだけから種類付きの識別子を作る。名前prefixは使用しない。 */
-export const fixtureResourceKey = (resource: FixtureResource): string =>
-  resource.kind === 'session_participants'
-    ? `${resource.kind}:${resource.sessionId}:${resource.userId}`
-    : resource.kind === 'feedback_votes'
-      ? `${resource.kind}:${resource.feedbackId}:${resource.userId}`
-      : `${resource.kind}:${resource.id}`;
+export const fixtureResourceKey = (resource: FixtureResource): string => {
+  switch (resource.kind) {
+    case 'session_participants':
+      return `${resource.kind}:${resource.sessionId}:${resource.userId}`;
+    case 'feedback_votes':
+      return `${resource.kind}:${resource.feedbackId}:${resource.userId}`;
+    case 'user_scenario_preferences':
+      return `${resource.kind}:${resource.scenarioId}:${resource.userId}`;
+    case 'scenario_tags':
+      return `${resource.kind}:${resource.scenarioId}:${resource.tagId}`;
+    default:
+      return `${resource.kind}:${resource.id}`;
+  }
+};
 
 export const fixtureCleanupSchema = z
   .strictObject({
@@ -148,6 +175,15 @@ export const fixtureManifestSchema = z
         ((resource.kind === 'session_participants' ||
           resource.kind === 'session_availability_time_blocks') &&
           has('game_sessions', resource.sessionId) &&
+          has('users', resource.userId)) ||
+        (resource.kind === 'tags' &&
+          manifest.owner.caseId === 'legacy-suite' &&
+          resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+        (resource.kind === 'scenario_tags' &&
+          has('scenarios', resource.scenarioId) &&
+          has('tags', resource.tagId)) ||
+        (resource.kind === 'user_scenario_preferences' &&
+          has('scenarios', resource.scenarioId) &&
           has('users', resource.userId)) ||
         (resource.kind === 'feedbacks' && has('users', resource.userId)) ||
         ((resource.kind === 'feedback_comments' ||

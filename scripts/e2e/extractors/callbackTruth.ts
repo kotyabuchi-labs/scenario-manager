@@ -7,7 +7,7 @@ import { unwrapExpression } from './dependencyProvenance';
 import type { SourceIndex } from '../sourceIndex';
 import type { SurfaceBranch, SurfaceEndpoint } from '../surfaceSchema';
 import type { Trace } from './callbackResults';
-import type { Frame, ReadProp } from './surfaceTypes';
+import type { Frame, ReadLocalCondition, ReadProp } from './surfaceTypes';
 
 export const nodeEndpoint = (nodeId: string): SurfaceEndpoint => ({
   kind: 'node',
@@ -97,6 +97,7 @@ export const createCallbackTruth =
     index: SourceIndex,
     readProp: ReadProp,
     syntax: (trace: Trace, node: ts.Node) => void,
+    readLocalCondition?: ReadLocalCondition,
   ) =>
   (trace: Trace, input: ts.Expression, frame: Frame): boolean | undefined => {
     let expression = unwrapExpression(input);
@@ -110,6 +111,11 @@ export const createCallbackTruth =
     }
     if (expression.kind === ts.SyntaxKind.TrueKeyword) return !isNegated;
     if (expression.kind === ts.SyntaxKind.FalseKeyword) return isNegated;
+    const local = readLocalCondition?.(frame, expression);
+    if (!isNil(local)) {
+      syntax(trace, local.source);
+      return local.value !== isNegated;
+    }
     const prop = readProp(frame, expression);
     if (prop?.kind === 'absent') {
       syntax(trace, expression);

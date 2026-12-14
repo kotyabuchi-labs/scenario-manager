@@ -7,9 +7,86 @@ import { describe, expect, it, vi } from 'vitest';
 import { Input } from './input';
 import * as stories from './input.stories';
 
+import { fieldFocus } from '@/styles/control';
+import {
+  inputGroup as inputGroupRecipe,
+  input as inputRecipe,
+} from '@/styles/recipes/input';
+
 const { Default, Sizes, Types, Disabled, WithValue } = composeStories(stories);
 
 describe('Input', () => {
+  it('アイコン付きの field でフォーカス時に地を変え、線は変えずにフォーカスリングを表示する', () => {
+    render(
+      <Input
+        size="lg"
+        focusStyle="field"
+        prefix={<span aria-hidden="true" />}
+      />,
+    );
+
+    expect(screen.getByRole('textbox').closest('div')).toHaveClass(
+      'inputGroup__root--size_lg',
+      'inputGroup__root--focusStyle_field',
+    );
+    expect(inputGroupRecipe.variants?.focusStyle?.field?.root).toMatchObject({
+      bg: 'bg.sunken',
+      _focusWithin: {
+        bg: 'bg.cardHover',
+        outline: 'focusRing',
+      },
+    });
+    expect(fieldFocus).not.toHaveProperty('borderColor');
+  });
+
+  it.each([
+    [false, '_focus'],
+    [true, '_focusWithin'],
+  ] as const)('エラー時は赤い地と赤いリングにし、フォーカス中もリングを赤のまま残す（アイコン付き %s）', (hasPrefix, focusCondition) => {
+    render(
+      <Input
+        focusStyle="field"
+        hasError
+        prefix={hasPrefix ? <span aria-hidden="true" /> : undefined}
+      />,
+    );
+
+    const input = screen.getByRole('textbox');
+    const field = hasPrefix ? input.parentElement : input;
+    expect(field).toHaveAttribute('data-invalid');
+    const fieldStyles = hasPrefix
+      ? inputGroupRecipe.variants?.focusStyle?.field?.root
+      : inputRecipe.variants?.focusStyle?.field;
+    const invalidEntry = Object.entries(fieldStyles ?? {}).find(([selector]) =>
+      selector.includes('[data-invalid]'),
+    );
+    // ネイティブの :invalid（required の空欄）では赤くしない
+    expect(invalidEntry?.[0]).not.toContain(':invalid');
+    expect(invalidEntry?.[1]).toMatchObject({
+      bg: 'bg.error',
+      outline: 'errorRing',
+      [focusCondition]: { outline: 'errorRing' },
+    });
+  });
+
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<Input size={size} />);
+    expect(screen.getByRole('textbox')).toHaveClass(`input--size_${size}`);
+    const dimensions = {
+      h: `control.${size}`,
+      borderRadius: `control.${size}`,
+    };
+    expect(inputRecipe.variants?.size?.[size]).toMatchObject(dimensions);
+    expect(inputGroupRecipe.variants?.size?.[size]?.root).toMatchObject(
+      dimensions,
+    );
+  });
+
   describe('レンダリング', () => {
     // INP-01: 必須Propsなしで正しくレンダリングされる
     it('デフォルト状態でレンダリングできる', () => {
@@ -281,6 +358,43 @@ describe('Input', () => {
 
       expect(handleChange).toHaveBeenCalled();
       expect(input).toHaveValue('500');
+    });
+  });
+
+  describe('prefix / suffix の外枠', () => {
+    it('prefix をクリックすると入力欄にフォーカスする', async () => {
+      const user = userEvent.setup();
+      render(<Input aria-label="検索" prefix={<span>前</span>} />);
+
+      await user.click(screen.getByText('前'));
+
+      expect(screen.getByRole('textbox', { name: '検索' })).toHaveFocus();
+    });
+
+    it('suffix 内のボタンのクリックはボタンに届く', async () => {
+      const user = userEvent.setup();
+      const handleClick = vi.fn();
+      render(
+        <Input
+          aria-label="検索"
+          suffix={
+            <button type="button" onClick={handleClick}>
+              消去
+            </button>
+          }
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: '消去' }));
+
+      expect(handleClick).toHaveBeenCalled();
+    });
+
+    it('外から渡した ref にも入力欄が入る', () => {
+      const ref = createRef<HTMLInputElement>();
+      render(<Input aria-label="検索" prefix={<span>前</span>} ref={ref} />);
+
+      expect(ref.current).toBe(screen.getByRole('textbox', { name: '検索' }));
     });
   });
 });

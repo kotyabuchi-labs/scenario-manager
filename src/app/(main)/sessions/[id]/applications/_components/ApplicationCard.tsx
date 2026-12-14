@@ -1,203 +1,187 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { Check, Quotes } from '@phosphor-icons/react/ssr';
+import { useId, useState, useTransition } from 'react';
+import { Check } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
+import { formatAppliedAt } from '../formatAppliedAt';
 import * as styles from '../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
-import { Tooltip } from '@/components/elements/tooltip';
-import { formatRelativeTime } from '@/lib/formatters';
+import { Badge } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
+import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
-import type { ApplicationWithUser } from '../adapter';
-
-/**
- * 参加タイプに応じたバッジクラスとラベルのマップ
- */
-const PARTICIPANT_TYPE_MAP: Record<
-  string,
-  { badgeClass: string; label: string }
-> = {
-  PLAYER: { badgeClass: styles.card_typePlayer, label: 'プレイヤー' },
-  SPECTATOR: { badgeClass: styles.card_typeSpectator, label: '見学者' },
-  KEEPER: { badgeClass: styles.card_typeKeeper, label: 'キーパー' },
-};
+import type { Route } from 'next';
+import type { ApplicationWithUser } from '../interface';
 
 type ApplicationCardProps = {
   application: ApplicationWithUser;
   sessionId: string;
   /** 楽観的更新後のステータス（undefined の場合は実際のステータスを使用） */
-  optimisticStatus?: string | undefined;
-  onStatusChange?: (
-    userId: string,
-    newStatus: 'CONFIRMED' | 'REJECTED',
-  ) => void;
+  optimisticStatus?: 'CONFIRMED' | 'REJECTED' | undefined;
+  /** プレイヤーの席が埋まっているか（プレイヤーの申請を承認できない） */
+  isPlayerSeatFull?: boolean;
+  onStatusChange?: (userId: string, status: 'CONFIRMED' | 'REJECTED') => void;
+  onSucceeded?: (message: string) => void;
 };
 
-/**
- * 申請カードコンポーネント
- * PENDING: 承認/拒否ボタンを表示
- * CONFIRMED: 承認済みバッジを表示
- */
+/** 申請者・申請文と、承認待ちなら承認・拒否の操作を表示する。 */
 export const ApplicationCard = ({
   application,
   sessionId,
   optimisticStatus,
+  isPlayerSeatFull = false,
   onStatusChange,
+  onSucceeded,
 }: ApplicationCardProps) => {
+  const noteId = useId();
   const [error, setError] = useState<string | null>(null);
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  const { user, userId, participantType, appliedAt, applicationMessage } =
+    application;
   const currentStatus = optimisticStatus ?? application.participantStatus;
+  const displayName = user.nickname || user.userName;
+  const isApproveBlocked = participantType === 'PLAYER' && isPlayerSeatFull;
 
-  const getTypeInfo = (type: string) =>
-    PARTICIPANT_TYPE_MAP[type] ?? {
-      badgeClass: styles.card_typePlayer,
-      label: type,
-    };
-
-  /**
-   * 申請日時の正確な日時文字列（title属性用）
-   */
-  const formatExactDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('ja-JP', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+  const run = (
+    status: 'CONFIRMED' | 'REJECTED',
+    action: typeof approveApplicationAction,
+    successMessage: string,
+  ) => {
+    setError(null);
+    startTransition(async () => {
+      onStatusChange?.(userId, status);
+      const result = await action(sessionId, userId);
+      if (!result.success) {
+        setError(result.error.message);
+        return;
+      }
+      markSessionListsDirty();
+      onSucceeded?.(successMessage);
     });
   };
 
-  /**
-   * 承認ボタンのクリックハンドラ
-   */
   const handleApprove = () => {
-    setError(null);
-    onStatusChange?.(application.userId, 'CONFIRMED');
-    startTransition(async () => {
-      const result = await approveApplicationAction(
-        sessionId,
-        application.userId,
-      );
-      if (!result.success) {
-        setError(result.error.message);
-      }
-    });
+    if (isApproveBlocked || isPending) return;
+    run(
+      'CONFIRMED',
+      approveApplicationAction,
+      `${displayName}さんの申請を承認しました`,
+    );
   };
 
-  /**
-   * 拒否ボタンのクリックハンドラ
-   */
   const handleReject = () => {
-    setError(null);
-    onStatusChange?.(application.userId, 'REJECTED');
-    startTransition(async () => {
-      const result = await rejectApplicationAction(
-        sessionId,
-        application.userId,
-      );
-      if (!result.success) {
-        setError(result.error.message);
-      }
-    });
+    if (isPending) return;
+    setIsRejectDialogOpen(false);
+    run(
+      'REJECTED',
+      rejectApplicationAction,
+      `${displayName}さんの申請を拒否しました`,
+    );
   };
-
-  const displayName = application.user.nickname ?? application.user.userName;
 
   return (
-    <article className={styles.card_root}>
-      {/* ユーザー情報とタイプバッジ */}
-      <div className={styles.card_header}>
-        <div className={styles.card_userRow}>
+    <Card asChild className={styles.card_root} padding="none">
+      <article aria-label={`${displayName}さんの申請`}>
+        <div className={styles.card_header}>
           <Avatar
-            {...(application.user.image ? { src: application.user.image } : {})}
-            alt={displayName}
-            size="md"
+            {...(user.image ? { src: user.image } : {})}
+            aria-hidden="true"
+            size="lg"
+            tone="neutral"
+            initial={Array.from(displayName)[0] ?? ''}
           />
           <div className={styles.card_userInfo}>
-            <span className={styles.card_userName}>{displayName}</span>
-            {application.user.nickname && (
-              <span className={styles.card_userNickname}>
-                @{application.user.userName}
+            <Link
+              href={`/users/${userId}` as Route}
+              className={`group ${styles.card_userName}`}
+            >
+              <span className={underlineLabel}>{displayName}</span>
+            </Link>
+            {isNil(appliedAt) ? null : (
+              <span className={styles.card_appliedAt}>
+                <time dateTime={appliedAt}>{formatAppliedAt(appliedAt)}</time>
+                に申請
               </span>
             )}
           </div>
+          <ParticipantRoleBadge participant={participantType} />
         </div>
 
-        {/* 参加タイプバッジ */}
-        <span className={getTypeInfo(application.participantType).badgeClass}>
-          {getTypeInfo(application.participantType).label}
-        </span>
-      </div>
+        {applicationMessage ? (
+          <blockquote className={styles.card_message}>
+            {applicationMessage}
+          </blockquote>
+        ) : null}
 
-      {/* 申請日時 */}
-      {application.appliedAt && (
-        <Tooltip content={formatExactDate(application.appliedAt)}>
-          <p className={styles.card_appliedAt}>
-            {formatRelativeTime(application.appliedAt)}
+        {currentStatus === 'PENDING' ? (
+          <div className={styles.card_actions}>
+            <span id={noteId} className={styles.card_blockNote}>
+              {isApproveBlocked ? 'プレイヤーの席が埋まっています' : null}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="subtle"
+              status="secondary"
+              className="group"
+              onClick={() => setIsRejectDialogOpen(true)}
+              disabled={isPending}
+              aria-label={`${displayName}の申請を拒否する`}
+            >
+              <span className={underlineLabel}>拒否する</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="group"
+              onClick={handleApprove}
+              aria-disabled={isApproveBlocked || isPending || undefined}
+              aria-describedby={isApproveBlocked ? noteId : undefined}
+              aria-label={`${displayName}の申請を承認する`}
+            >
+              <span className={underlineLabelOnDark}>承認する</span>
+            </Button>
+          </div>
+        ) : null}
+
+        {currentStatus === 'CONFIRMED' ? (
+          <Badge
+            variant="success"
+            className={styles.card_confirmed}
+            icon={<Check size={14} weight="bold" aria-hidden="true" />}
+          >
+            承認済み
+          </Badge>
+        ) : null}
+
+        {isNil(error) ? null : (
+          <p role="alert" className={styles.card_errorMessage}>
+            {error}
           </p>
-        </Tooltip>
-      )}
+        )}
 
-      {/* ユーザー統計 */}
-      <hr className={styles.card_divider} />
-      <div className={styles.card_statsRow}>
-        <span className={styles.card_statItem} title="今後対応予定">
-          セッション参加: <strong>-</strong>
-        </span>
-        <span className={styles.card_statItem} title="今後対応予定">
-          GM経験: <strong>-</strong>
-        </span>
-      </div>
-
-      {/* 申請メッセージ（引用ブロック風） */}
-      {application.applicationMessage && (
-        <div className={styles.card_quoteMessage}>
-          <Quotes
-            size={16}
-            weight="fill"
-            aria-hidden="true"
-            className={styles.card_quoteIcon}
-          />
-          <p>{application.applicationMessage}</p>
-        </div>
-      )}
-
-      {/* アクション */}
-      {currentStatus === 'PENDING' ? (
-        <div className={styles.card_actions}>
-          <button
-            type="button"
-            className={styles.card_rejectButton}
-            onClick={handleReject}
-            disabled={isPending}
-            aria-label={`${displayName}の申請を拒否する`}
-          >
-            拒否する
-          </button>
-          <button
-            type="button"
-            className={styles.card_approveButton}
-            onClick={handleApprove}
-            disabled={isPending}
-            aria-label={`${displayName}の申請を承認する`}
-          >
-            <Check size={16} aria-hidden="true" />
-            承認する
-          </button>
-        </div>
-      ) : currentStatus === 'CONFIRMED' ? (
-        <div className={styles.card_confirmedBadge}>
-          <Check size={16} aria-hidden="true" />
-          承認済み
-        </div>
-      ) : null}
-
-      {/* エラーメッセージ */}
-      {error && <p className={styles.card_errorMessage}>{error}</p>}
-    </article>
+        <ConfirmDialog
+          tone="negative"
+          open={isRejectDialogOpen}
+          title={`${displayName}さんの申請を拒否しますか？`}
+          description="拒否したあとで取り消すことはできません。"
+          confirmLabel="拒否する"
+          onOpenChange={({ open }) => setIsRejectDialogOpen(open)}
+          onConfirm={handleReject}
+        />
+      </article>
+    </Card>
   );
 };
+
+export type { ApplicationCardProps };

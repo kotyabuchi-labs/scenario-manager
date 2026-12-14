@@ -2,7 +2,10 @@ import { isNil } from 'ramda';
 
 import { legacyManifestSchema } from './legacy';
 import { validateLegacyExecution } from './legacyExecution';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
+import {
+  legacyExecutionSchema,
+  legacyExecutionTargetKey,
+} from './legacyExecutionSchema';
 import { playwrightTestListLine } from './playwrightTestList';
 
 import type { LegacyManifest } from './legacy';
@@ -73,7 +76,7 @@ export const createLegacySelection = (input: LegacySelectionInput) => {
   if (validation.issues.length > 0)
     throw new Error('旧test実行先台帳が登録集合と一致しません。');
   const dispositions = new Map(
-    execution.entries.map((entry) => [entry.key, entry]),
+    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
   );
   const entries = legacyAppEntries(currentLegacy)
     .filter((entry) => entry.project === input.project)

@@ -1,3 +1,5 @@
+import { legacyFilterTagName } from '../fixtures/fixtureSchema';
+import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -6,10 +8,18 @@ import type { Locator, Page } from '@playwright/test';
 export class ScenariosPage extends BasePage {
   readonly listPane: Locator;
   readonly detailPane: Locator;
+  /** カード一覧のスクロール領域（PC の一覧単独表示。ScrollArea のスクロール要素） */
+  readonly cardScrollArea: Locator;
+  /** 常設の絞り込みパネルのスクロール領域（PC の一覧単独表示） */
+  readonly filterScrollArea: Locator;
+  /** 詳細を開いている間の、左ペインの行一覧のスクロール領域 */
+  readonly compactScrollArea: Locator;
+  readonly compactBackLink: Locator;
+  /** 絞り込み（PC は常設パネル、狭い幅は「絞り込み」ボタンで開くシート） */
   readonly filters: Locator;
+  /** 狭い幅で絞り込みシートを開くボタン（PC では非表示） */
+  readonly filterButton: Locator;
   readonly searchInput: Locator;
-  readonly searchButton: Locator;
-  readonly detailedFilterButton: Locator;
   readonly clearFiltersButton: Locator;
   readonly scenarioCards: Locator;
   readonly emptyMessage: Locator;
@@ -22,17 +32,30 @@ export class ScenariosPage extends BasePage {
 
     this.listPane = page.getByRole('region', { name: 'シナリオ一覧' });
     this.detailPane = page.getByRole('region', { name: 'シナリオ詳細' });
-    this.filters = this.listPane.getByRole('region', {
-      name: 'シナリオ検索フィルター',
+    // ScrollArea のスクロール要素（続きの有無を data-can-scroll-* で持つ）
+    const scrollViewport = '[data-can-scroll-down]';
+    this.cardScrollArea = this.listPane.locator(scrollViewport).filter({
+      has: page.getByRole('heading', { name: 'シナリオ', level: 1 }),
     });
-    this.searchInput = this.filters.getByRole('searchbox', {
+    this.filterScrollArea = page
+      .getByRole('region', { name: '絞り込み' })
+      .locator(scrollViewport);
+    this.compactScrollArea = this.listPane.locator(scrollViewport).filter({
+      has: page.locator('a[aria-current="page"]'),
+    });
+    this.compactBackLink = this.listPane.getByRole('link', {
+      name: '一覧に戻る',
+      exact: true,
+    });
+    // 非表示の側はアクセシビリティツリーから外れるため、見えている方だけに解決する。
+    this.filters = page
+      .getByRole('region', { name: '絞り込み' })
+      .or(page.getByRole('dialog', { name: '絞り込み' }));
+    this.filterButton = this.listPane.getByRole('button', {
+      name: /^絞り込み/,
+    });
+    this.searchInput = this.listPane.getByRole('combobox', {
       name: 'フリーワード検索',
-    });
-    this.searchButton = this.filters.getByRole('button', {
-      name: 'この条件で検索',
-    });
-    this.detailedFilterButton = this.filters.getByRole('button', {
-      name: /詳細フィルター/,
     });
     this.clearFiltersButton = this.filters.getByRole('button', {
       name: 'フィルターをクリア',
@@ -55,9 +78,61 @@ export class ScenariosPage extends BasePage {
     await this.navigate(`/scenarios${query}`);
   }
 
+  /** 観測開始後に発生した検索 API リクエストの件数を取得する。 */
+  trackSearchRequestCount() {
+    let count = 0;
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/scenarios/search') {
+        count += 1;
+      }
+    });
+    return () => count;
+  }
+
+  /** キーワードは Enter で確定する */
   async search(keyword: string) {
     await this.searchInput.fill(keyword);
-    await this.searchButton.click();
+    if ((await this.searchInput.getAttribute('aria-expanded')) === 'true') {
+      await this.searchInput.press('Escape');
+    }
+    await this.searchInput.press('Enter');
+  }
+
+  /** 絞り込みを操作できる状態にする（狭い幅ではシートを開く） */
+  async openFilters() {
+    if (await this.filterButton.isVisible()) {
+      await this.filterButton.click();
+    }
+    await this.filters.waitFor({ state: 'visible' });
+  }
+
+  /** 狭い幅で開いた絞り込みシートだけを閉じる。 */
+  async closeFilters() {
+    const closeButton = this.filters.getByRole('button', {
+      name: /^\d+件を表示$/,
+    });
+    if (await closeButton.isVisible()) {
+      await closeButton.click();
+    }
+  }
+
+  /** この実行が作成した絞り込みタグだけを指す。 */
+  getOwnedTagFilter() {
+    const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+    if (!ownerTag) throw new Error('絞り込みタグの所有設定がありません。');
+
+    const name = legacyFilterTagName(ownerTag);
+    const group = this.filters.getByRole('group', {
+      name: 'タグ',
+      exact: true,
+    });
+    return {
+      name,
+      checkbox: group.getByRole('checkbox', {
+        name: new RegExp(`^${name}（(?:指定なし|含む|除外)）$`, 'u'),
+      }),
+      expandButton: group.getByRole('button', { name: /^他\d+件を表示$/ }),
+    };
   }
 
   async clickScenarioCard(index = 0) {

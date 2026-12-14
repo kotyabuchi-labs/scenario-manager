@@ -1,5 +1,8 @@
+import { isNil } from 'ramda';
+
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
+import { writeFailureLog } from './failureLog';
 import {
   createIntegrationExpectations,
   scopeIntegrationLedger,
@@ -9,12 +12,14 @@ import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
 import { validateLedger } from './requirements';
 import {
+  INTEGRATION_FAILURE_LOG,
   INTEGRATION_RECEIPT,
   runIntegrationEnvironment,
 } from './runIntegrationCheck';
 import { loadSource } from './source';
 
-import { resolve } from 'node:path';
+import { existsSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** 全collectorの終了を待ち、台帳・case・標準登録を照合してから専用DBの起動を許可する。 */
@@ -44,8 +49,27 @@ export const prepareIntegrationCheck = async (root: string) => {
   return expected;
 };
 
+/** 手元で流したあと、結果と、原因を追うときに読むファイルを示す。 */
+export const describeIntegrationResult = (
+  root: string,
+  result: { status: string; runId: string | null },
+) => {
+  const lines = [`統合テスト: ${result.status === 'passed' ? '成功' : '失敗'}`];
+  if (!isNil(result.runId)) {
+    const workdir = `test-results/environments/run-${result.runId}`;
+    lines.push(
+      `実行ログ: ${workdir}/integration.private.log`,
+      `fixture の記録（後始末の残り）: ${workdir}/fixtures/`,
+    );
+  }
+  if (existsSync(join(root, INTEGRATION_FAILURE_LOG)))
+    lines.push(`失敗の原因: ${INTEGRATION_FAILURE_LOG}`);
+  return `${lines.join('\n')}\n`;
+};
+
 /** 静的preflightの失敗で古い成功receiptを残さず、環境を起動しない。 */
 export const runIntegrationCheck = async (root: string) => {
+  rmSync(join(root, INTEGRATION_FAILURE_LOG), { force: true });
   writeArtifact(
     root,
     INTEGRATION_RECEIPT,
@@ -56,7 +80,8 @@ export const runIntegrationCheck = async (root: string) => {
       root,
       await prepareIntegrationCheck(root),
     );
-  } catch {
+  } catch (error) {
+    writeFailureLog(root, INTEGRATION_FAILURE_LOG, error);
     const result = {
       status: 'failed',
       phase: 'discovery',
@@ -74,7 +99,9 @@ export const runIntegrationCheck = async (root: string) => {
 
 const entry = process.argv[1];
 if (entry && import.meta.url === pathToFileURL(resolve(entry)).href) {
-  const result = await runIntegrationCheck(process.cwd());
+  const root = process.cwd();
+  const result = await runIntegrationCheck(root);
   process.stdout.write(`${JSON.stringify(result)}\n`);
+  process.stderr.write(describeIntegrationResult(root, result));
   process.exitCode = result.status === 'passed' ? 0 : 1;
 }

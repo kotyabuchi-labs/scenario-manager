@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import {
   getAllSystems,
@@ -19,6 +28,137 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 import { getTestClient } from '@/__tests__/helpers/testClient';
+import * as supabaseServer from '@/lib/supabase/server';
+
+import type { Database } from '@/db/types';
+
+describe('募集一覧の取得クエリ', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const mockPublicSearch = () => {
+    const session = {
+      game_session_id: 'session-1',
+      session_name: '港町の調査',
+      session_description: '初めての方も参加できます。',
+      is_beginner_friendly: true,
+      session_phase: 'RECRUITING',
+      scenario_id: 'scenario-1',
+      created_at: '2026-11-01T00:00:00Z',
+      max_participant_count: 4,
+      remaining_seat_count: 2,
+      created_by_id: 'creator-1',
+      keeper_id: null,
+      creator: { nickname: 'しおり' },
+      scenario: {
+        name: '霧に沈む街',
+        system: { name: 'クトゥルフ神話TRPG', color: 'oklch(0.674 0.103 245)' },
+      },
+    };
+    const requests: URL[] = [];
+    const fetch: typeof globalThis.fetch = async (input) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      requests.push(url);
+      if (url.pathname === '/rest/v1/game_sessions') {
+        return Response.json([session], {
+          headers: { 'content-range': '0-0/1' },
+        });
+      }
+      if (url.pathname === '/rest/v1/session_participants') {
+        return Response.json([]);
+      }
+      throw new Error(`想定外のリクエスト ${url.pathname}`);
+    };
+    vi.spyOn(supabaseServer, 'createDbClient').mockResolvedValue(
+      createSupabaseClient<Database>('https://supabase.test', 'test-key', {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch },
+      }),
+    );
+
+    return requests;
+  };
+
+  it('募集文・作成者・GM未定・初心者歓迎を公開募集の一覧に返す', async () => {
+    const requests = mockPublicSearch();
+
+    const result = await searchPublicSessions({});
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        totalCount: 1,
+        sessions: [
+          {
+            sessionDescription: '初めての方も参加できます。',
+            systemColor: 'oklch(0.674 0.103 245)',
+            isBeginnerFriendly: true,
+            creatorName: 'しおり',
+            isKeeperUndecided: true,
+          },
+        ],
+      },
+    });
+    const query = requests[0]?.searchParams;
+    const select = query?.get('select');
+    expect(select).toContain('session_description,is_beginner_friendly');
+    expect(select).toContain('created_by_id');
+    expect(select).not.toContain('keeper_id');
+    expect(select).toContain(
+      'creator:users!game_sessions_created_by_id_fkey(nickname)',
+    );
+    expect(select).toContain('keyword_scenario:scenarios()');
+    expect(select).toContain('system:scenario_systems!inner(name,color)');
+    expect(query?.get('keyword_scenario.name')).toBeNull();
+    expect(query?.get('or')).toBeNull();
+  });
+
+  it('セッション名・募集文・シナリオ名の部分一致をORにし、システム条件と併用できる', async () => {
+    const requests = mockPublicSearch();
+
+    const result = await searchPublicSessions({
+      scenarioName: '港町',
+      systemIds: ['system-1'],
+    });
+
+    expect(result.success).toBe(true);
+    const query = requests[0]?.searchParams;
+    expect(query?.get('select')).toContain('keyword_scenario:scenarios()');
+    expect(query?.get('scenario.scenario_system_id')).toBe('in.(system-1)');
+    expect(query?.get('keyword_scenario.name')).toBe('ilike.%港町%');
+    expect(query?.get('or')).toBe(
+      '(session_name.ilike."%港町%",session_description.ilike."%港町%",keyword_scenario.not.is.null)',
+    );
+  });
+
+  it('ワイルドカードとORの区切り文字をキーワードの一部として扱う', async () => {
+    const requests = mockPublicSearch();
+
+    await searchPublicSessions({ scenarioName: '100%_,"(a.b)\\' });
+
+    const query = requests[0]?.searchParams;
+    expect(query?.get('keyword_scenario.name')).toBe(
+      String.raw`ilike.%100\%\_,"(a.b)\\%`,
+    );
+    const pattern = String.raw`"%100\\%\\_,\"(a.b)\\\\%"`;
+    expect(query?.get('or')).toBe(
+      `(session_name.ilike.${pattern},session_description.ilike.${pattern},keyword_scenario.not.is.null)`,
+    );
+  });
+
+  it('アスタリスクをワイルドカードとして展開しない', async () => {
+    const requests = mockPublicSearch();
+
+    await searchPublicSessions({ scenarioName: '星*月' });
+
+    const query = requests[0]?.searchParams;
+    expect(query?.get('keyword_scenario.name')).toBe(String.raw`imatch.星\*月`);
+    expect(query?.get('or')).toBe(
+      String.raw`(session_name.imatch."星\\*月",session_description.imatch."星\\*月",keyword_scenario.not.is.null)`,
+    );
+  });
+});
 
 /**
  * セッション一覧ページのアダプター関数テスト
@@ -38,6 +178,7 @@ import { getTestClient } from '@/__tests__/helpers/testClient';
 describe('Session List Adapter', () => {
   let userId: string;
   let player1Id: string;
+  let player1Nickname: string;
   let systemId: string;
   let scenarioId: string;
   let recruitingSessionId: string;
@@ -86,6 +227,7 @@ describe('Session List Adapter', () => {
     // RECRUITING セッションに PLAYER 参加者を追加（CONFIRMED）
     const player1 = await createTestUser();
     player1Id = player1.user_id;
+    player1Nickname = player1.nickname;
     await addParticipant({
       sessionId: recruitingSessionId,
       userId: player1Id,
@@ -99,6 +241,12 @@ describe('Session List Adapter', () => {
       userId: player1Id,
       type: 'PLAYER',
       status: 'CONFIRMED',
+    });
+    await addParticipant({
+      sessionId: cancelledSessionId,
+      userId: player1Id,
+      type: 'PLAYER',
+      status: 'PENDING',
     });
 
     // schedule_date を設定（scheduledセッション用）
@@ -222,6 +370,57 @@ describe('Session List Adapter', () => {
       expect(dateResult.success).toBe(true);
     });
 
+    it('残り席順を全件に適用してからページ分割する', async () => {
+      const manySeats = await createTestSession({
+        keeperUserId: userId,
+        scenario_id: scenarioId,
+        max_participant_count: 6,
+        remaining_seat_count: 5,
+      });
+      const fewSeats = await createTestSession({
+        keeperUserId: userId,
+        scenario_id: scenarioId,
+        max_participant_count: 3,
+        remaining_seat_count: 1,
+      });
+
+      try {
+        const firstPage = await searchPublicSessions(
+          { systemIds: [systemId] },
+          'seats_desc',
+          2,
+          0,
+        );
+        const secondPage = await searchPublicSessions(
+          { systemIds: [systemId] },
+          'seats_desc',
+          2,
+          2,
+        );
+
+        expect(firstPage.success).toBe(true);
+        expect(secondPage.success).toBe(true);
+        if (!firstPage.success || !secondPage.success) return;
+
+        const allSessions = [
+          ...firstPage.data.sessions,
+          ...secondPage.data.sessions,
+        ];
+        expect(
+          allSessions.map((session) => session.remainingSeatCount),
+        ).toEqual([null, 5, 1]);
+        expect(allSessions[1]?.gameSessionId).toBe(manySeats.game_session_id);
+        expect(allSessions[2]?.gameSessionId).toBe(fewSeats.game_session_id);
+        expect(allSessions[1]?.maxPlayer).toBe(6);
+        expect(allSessions[1]?.participantCount).toBe(1);
+      } finally {
+        await cleanupSessions([
+          manySeats.game_session_id,
+          fewSeats.game_session_id,
+        ]);
+      }
+    });
+
     // T-PS-006: ページネーションが正しく動作する
     it('ページネーションが正しく動作する', async () => {
       const page1 = await searchPublicSessions({}, 'date_asc', 5, 0);
@@ -305,34 +504,56 @@ describe('Session List Adapter', () => {
       }
     });
 
-    // T-HS-002: 存在するユーザーで履歴を取得できる
-    it('存在するユーザーで履歴を取得できる', async () => {
-      const result = await getHistorySessions(userId);
+    // T-HS-002: 確定参加のセッションだけを取得する
+    it('確定参加の完了セッションを返し、申請だけの中止セッションを除く', async () => {
+      const result = await getHistorySessions(player1Id);
 
-      expect(result.success).toBe(true);
-      if (result.success && result.data.sessions.length > 0) {
-        const session = result.data.sessions[0];
-        expect(session).toHaveProperty('gameSessionId');
-        expect(session).toHaveProperty('myRole');
-        expect(session).toHaveProperty('isReviewed');
-        expect(session).toHaveProperty('hasVideo');
-      }
+      expect(result.success && result.data).toMatchObject({
+        totalCount: 1,
+        sessions: [
+          {
+            gameSessionId: completedSessionId,
+            myRole: 'PLAYER',
+            myParticipantStatus: 'CONFIRMED',
+            participants: expect.arrayContaining([
+              { userId, nickname: expect.any(String), image: null },
+              {
+                userId: player1Id,
+                nickname: player1Nickname,
+                image: null,
+              },
+            ]),
+            durationMinutes: null,
+          },
+        ],
+      });
     });
 
     // T-HS-003: 役割でフィルタできる
-    it('役割でフィルタできる', async () => {
-      // KEEPERのみ
-      const keeperResult = await getHistorySessions(userId, ['keeper']);
-      expect(keeperResult.success).toBe(true);
+    it('GMで絞ると、作成しただけのセッションを除く', async () => {
+      const hostOnly = await createTestSession({
+        keeperUserId: player1Id,
+        created_by_id: userId,
+        phase: 'COMPLETED',
+        scenario_id: scenarioId,
+      });
+      try {
+        const all = await getHistorySessions(userId);
+        expect(
+          all.success &&
+            all.data.sessions.find(
+              (session) => session.gameSessionId === hostOnly.game_session_id,
+            ),
+        ).toMatchObject({ isHost: true, isOrganizer: true, myRole: null });
 
-      // PLAYERのみ
-      const playerResult = await getHistorySessions(userId, ['player']);
-      expect(playerResult.success).toBe(true);
-
-      if (keeperResult.success && keeperResult.data.sessions.length > 0) {
-        for (const session of keeperResult.data.sessions) {
-          expect(session.myRole).toBe('KEEPER');
-        }
+        const keepers = await getHistorySessions(userId, ['keeper']);
+        expect(keepers.success && keepers.data.totalCount).toBe(2);
+        expect(keepers.success && keepers.data.sessions).toMatchObject([
+          { myRole: 'KEEPER' },
+          { myRole: 'KEEPER' },
+        ]);
+      } finally {
+        await cleanupSessions([hostOnly.game_session_id]);
       }
     });
 
@@ -344,7 +565,10 @@ describe('Session List Adapter', () => {
         [],
         ['completed'],
       );
-      expect(completedResult.success).toBe(true);
+      expect(completedResult.success && completedResult.data).toMatchObject({
+        totalCount: 1,
+        sessions: [{ gameSessionId: completedSessionId }],
+      });
 
       // キャンセルのみ
       const cancelledResult = await getHistorySessions(
@@ -352,14 +576,17 @@ describe('Session List Adapter', () => {
         [],
         ['cancelled'],
       );
-      expect(cancelledResult.success).toBe(true);
+      expect(cancelledResult.success && cancelledResult.data).toMatchObject({
+        totalCount: 1,
+        sessions: [{ gameSessionId: cancelledSessionId }],
+      });
     });
 
     // T-HS-005: システムでフィルタできる
     it('システムでフィルタできる', async () => {
       const result = await getHistorySessions(userId, [], [], [systemId]);
 
-      expect(result.success).toBe(true);
+      expect(result.success && result.data.totalCount).toBe(2);
     });
 
     // T-HS-006: ソートオプションが適用される

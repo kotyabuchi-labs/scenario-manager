@@ -6,11 +6,11 @@ export const loginPrompt = css({
   alignItems: 'center',
   justifyContent: 'center',
   flex: '1',
-  minH: '[400px]',
+  minH: '100',
   gap: '4',
 });
 
 export const loginPromptText = css({
-  fontSize: '[16px]',
-  color: 'gray.500',
+  fontSize: 'md',
+  color: 'text.secondary',
 });

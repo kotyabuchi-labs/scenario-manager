@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildPendingItems } from './baseline';
+import { baselineDigest, buildPendingItems } from './baseline';
 import { assertCiStaticReport } from './ciStaticReport';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import events from './fixtures/githubEvents.json';
@@ -9,14 +9,14 @@ import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
 import { serializeInventory } from './inventory';
+import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
 import { legacyKey } from './legacy';
+import { ARTIFACTS, checkStaticState, type StaticState } from './staticGate';
+import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
 import {
-  ARTIFACTS,
-  baselineDigest,
-  checkStaticState,
-  type StaticState,
-} from './staticGate';
-import { checkSurfaceState } from './surfaceGate';
+  serializeSurfacePending,
+  surfacePendingDigest,
+} from './surfaceMigration';
 import {
   SURFACE_MIGRATION_INTRODUCTION,
   SURFACE_MIGRATION_V1_ORIGIN,
@@ -421,6 +421,57 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     const result = await checkStaticState({ root, state, revisions });
     expect(result.isBootstrap).toBe(false);
     expect(result.issues.map(({ code }) => code)).toContain('NEW_PENDING_ITEM');
+  });
+
+  it('作り直しの承認が両一覧と一致すれば、coreの未解決の呼び出しの追加だけを通す', async () => {
+    const { root, commit, save, state, ...repo } = createFixture();
+    save(state);
+    const before = commit('old baseline');
+    state.inventory.diagnostics.push({
+      code: 'UNRESOLVED_CALL',
+      message: '呼出先が不明です',
+      severity: 'warning',
+      anchor: {
+        ownerId: 'module:file.txt',
+        syntaxHash: 'a'.repeat(64),
+        occurrence: 0,
+      },
+    });
+    state.baseline.items = buildPendingItems([], state.inventory.diagnostics);
+    save(state);
+    const surface = surfaceLedgerFixture();
+    repo.write(
+      SURFACE_ARTIFACTS.pending,
+      serializeSurfacePending(surface.pending),
+    );
+    repo.write(SURFACE_ARTIFACTS.migration, JSON.stringify(surface.migration));
+    const head = commit('analyzer debt');
+    const revisions = resolvePush(root, before, head);
+    const approval = (baselineDigestValue: string) =>
+      JSON.stringify({
+        base: revisions.base,
+        head: revisions.head,
+        pendingDigest: surfacePendingDigest(surface.pending),
+        baselineDigest: baselineDigestValue,
+      });
+
+    const result = await checkStaticState({
+      root,
+      state,
+      revisions,
+      ledgerRebaselineApproval: approval(baselineDigest(state.baseline)),
+    });
+    expect(result.issues.map(({ code }) => code)).not.toContain(
+      'NEW_PENDING_ITEM',
+    );
+    await expect(
+      checkStaticState({
+        root,
+        state,
+        revisions,
+        ledgerRebaselineApproval: approval('0'.repeat(64)),
+      }),
+    ).rejects.toThrow(LedgerRebaselineApprovalError);
   });
 
   it('scheduleは固定HEADの保存済みbaselineがない場合、旧初回承認で通さない', async () => {

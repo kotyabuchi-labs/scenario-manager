@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Combobox } from './combobox';
 
+import { combobox as comboboxRecipe } from '@/styles/recipes/combobox';
+
 const mockItems = [
   { label: 'React', value: 'react' },
   { label: 'Vue', value: 'vue' },
@@ -12,6 +14,22 @@ const mockItems = [
 ];
 
 describe('Combobox', () => {
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<Combobox items={[]} size={size} />);
+    expect(screen.getByRole('combobox').parentElement).toHaveClass(
+      `combobox__control--size_${size}`,
+    );
+    expect(comboboxRecipe.variants?.size?.[size]?.control).toEqual({
+      h: `control.${size}`,
+      borderRadius: `control.${size}`,
+    });
+  });
+
   it('プレースホルダーを表示できる', () => {
     render(
       <Combobox

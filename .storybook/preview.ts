@@ -1,11 +1,37 @@
 import '../src/app/globals.css';
 
 import { createElement } from 'react';
+import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import { AgentationCanvas } from './AgentationCanvas';
+import { StoryQueryProvider } from './components/StoryQueryProvider';
 
 import type { Preview } from '@storybook/react';
+
+// 部品テストでは Storybook のビルド時変換が働かない。
+// import() の評価を避け、各テストの vi.mock に差し替えを任せる。
+if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
+  sb.mock(import('../src/app/(auth)/logout/actions.ts'));
+  sb.mock(import('../src/app/(main)/feedback/actions.ts'));
+  sb.mock(import('../src/app/(main)/profile/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/import/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/new/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/[id]/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/[id]/applications/actions.ts'));
+  sb.mock(
+    import('../src/app/(main)/sessions/[id]/schedule/availability/actions.ts'),
+  );
+  sb.mock(
+    import('../src/app/(main)/sessions/[id]/schedule/confirm/actions.ts'),
+  );
+  sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
+  sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
+  sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));
+  // 未ログインの画面でも、本物の Supabase クライアントを作らない（接続先の環境変数が無くても描画できる）
+  sb.mock(import('../src/lib/supabase/client.ts'));
+}
 
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
@@ -16,7 +42,12 @@ const preview: Preview = {
         {
           style: { fontFamily: 'var(--font-noto-sans-jp), sans-serif' },
         },
-        createElement(Story),
+        // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない
+        createElement(
+          StoryQueryProvider,
+          { key: context.id },
+          createElement(Story),
+        ),
         process.env.NODE_ENV === 'development' &&
           context.viewMode === 'story' &&
           createElement(AgentationCanvas, {
@@ -26,6 +57,16 @@ const preview: Preview = {
       ),
   ],
   parameters: {
+    options: {
+      storySort: {
+        order: [
+          'Pages',
+          ['Home', 'Scenarios', 'Recruitments', 'Sessions', 'Feedback'],
+          'Components',
+          '*',
+        ],
+      },
+    },
     nextjs: {
       appDirectory: true,
     },
@@ -33,6 +74,16 @@ const preview: Preview = {
     viewport: {
       options: {
         ...MINIMAL_VIEWPORTS,
+        desktop1920: {
+          name: 'PC 1920 × 1080',
+          styles: { width: '1920px', height: '1080px' },
+          type: 'desktop',
+        },
+        smartphone390: {
+          name: 'スマホ 390 × 844',
+          styles: { width: '390px', height: '844px' },
+          type: 'mobile',
+        },
         // パネル幅の検証用プリセット。
         // 高さを控えめ(700px)にしてキャンバスに収め、外側スクロールを防ぐ
         // （端末プリセットは実機サイズ再現が目的のため、画面より背が高いと外側スクロールが出るのは仕様）

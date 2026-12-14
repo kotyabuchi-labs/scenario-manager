@@ -1,25 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import {
-  CheckCircleIcon,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
+import {
   CheckIcon,
-  CircleIcon,
-  ClockIcon,
-  LinkIcon,
   MagnifyingGlassIcon,
-  UsersIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { searchScenariosForSessionAction } from '../../actions';
-import { formatPlayerCount, formatPlaytime } from './formatters';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Select } from '@/components/elements/select';
+import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
+import { systemColorStyle } from '@/lib/systemColor';
+import { systemTint } from '@/styles/systemColor';
 
 import type { ScenarioSummary, SystemSummary } from '../../interface';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
@@ -34,6 +39,12 @@ type ScenarioSearchModalProps = {
     participantType: ParticipantType;
   }>;
 };
+
+const SMART_FILTERS = [
+  { key: 'unplayedByPlayers', label: 'PLが未プレイ' },
+  { key: 'canKeeper', label: 'GMが回せる' },
+  { key: 'ownedByMembers', label: 'メンバーが保有' },
+] as const;
 
 const DEBOUNCE_MS = 500;
 const SCENARIO_ID_REGEX = /[0-9A-HJKMNP-TV-Z]{26}/i;
@@ -68,6 +79,10 @@ export const ScenarioSearchModal = ({
     ownedByMembers: true,
   });
   const [isPending, startTransition] = useTransition();
+  const smartFilterLabelId = useId();
+  const idInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasOpenRef = useRef(false);
   const invitedMembersRef = useRef(invitedMembers);
@@ -192,37 +207,42 @@ export const ScenarioSearchModal = ({
     });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (results.length === 0) return;
+  const handleCandidateKeyDown = (
+    event: React.KeyboardEvent,
+    focusedIndex?: number,
+  ) => {
+    if (event.nativeEvent.isComposing || results.length === 0) return;
 
-    const currentIndex = results.findIndex((s) => s.scenarioId === selectedId);
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const nextIndex =
-        currentIndex < results.length - 1 ? currentIndex + 1 : 0;
-      const nextId = results[nextIndex]?.scenarioId ?? null;
-      setSelectedId(nextId);
-      if (nextId) {
-        document
-          .querySelector(`[data-scenario-id="${nextId}"]`)
-          ?.scrollIntoView({ block: 'nearest' });
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prevIndex =
-        currentIndex > 0 ? currentIndex - 1 : results.length - 1;
-      const prevId = results[prevIndex]?.scenarioId ?? null;
-      setSelectedId(prevId);
-      if (prevId) {
-        document
-          .querySelector(`[data-scenario-id="${prevId}"]`)
-          ?.scrollIntoView({ block: 'nearest' });
-      }
-    } else if (e.key === 'Enter' && selectedId) {
-      e.preventDefault();
+    if (event.key === 'Enter' && selectedId) {
+      event.preventDefault();
       handleConfirm();
+      return;
     }
+
+    const isRadioFocused = !isNil(focusedIndex);
+    const isForward =
+      event.key === 'ArrowDown' ||
+      (isRadioFocused && event.key === 'ArrowRight');
+    const isBackward =
+      event.key === 'ArrowUp' || (isRadioFocused && event.key === 'ArrowLeft');
+    if (!isForward && !isBackward) return;
+
+    event.preventDefault();
+    const currentIndex =
+      focusedIndex ?? results.findIndex((s) => s.scenarioId === selectedId);
+    const nextIndex = currentIndex + (isForward ? 1 : -1);
+    const wrappedIndex =
+      nextIndex < 0 ? results.length - 1 : nextIndex % results.length;
+    const next = results[wrappedIndex];
+    if (isNil(next)) return;
+
+    setSelectedId(next.scenarioId);
+    const nextRadio =
+      listRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[
+        wrappedIndex
+      ];
+    if (isRadioFocused) nextRadio?.focus({ preventScroll: true });
+    nextRadio?.scrollIntoView?.({ block: 'nearest' });
   };
 
   const systemItems = [
@@ -230,19 +250,22 @@ export const ScenarioSearchModal = ({
     ...systems.map((s) => ({ label: s.name, value: s.systemId })),
   ];
   const isIdMode = idOrUrl.trim().length > 0;
+  const selectedName = results.find(
+    (scenario) => scenario.scenarioId === selectedId,
+  )?.name;
 
   const footer = (
-    <div className={styles.footer}>
+    <>
       <ModalDismissButton onClick={handleClose}>キャンセル</ModalDismissButton>
       <Button
         type="button"
         status="primary"
-        disabled={!selectedId}
+        aria-disabled={!selectedId || undefined}
         onClick={handleConfirm}
       >
         選択
       </Button>
-    </div>
+    </>
   );
 
   return (
@@ -256,194 +279,192 @@ export const ScenarioSearchModal = ({
       size="lg"
       footer={footer}
     >
-      <search onKeyDown={handleKeyDown} className={styles.modalBody}>
+      <search className={styles.modalBody}>
         <div className={styles.searchPanel}>
-          <div className={styles.searchPanel_idRow}>
-            <div className={styles.searchArea_idInput}>
+          <div className={styles.searchFields}>
+            <div className={styles.searchField}>
               <Input
                 id="scenario-id-or-url-input"
+                ref={idInputRef}
+                type="search"
+                size="md"
+                className={styles.searchInput}
                 value={idOrUrl}
                 onChange={handleIdOrUrlChange}
+                onKeyDown={handleCandidateKeyDown}
                 placeholder="シナリオIDまたは詳細URLで検索"
                 aria-label="シナリオIDまたは詳細URLで検索"
-                prefix={<LinkIcon size={16} aria-hidden="true" />}
+                prefix={<MagnifyingGlassIcon size={16} aria-hidden="true" />}
                 suffix={
-                  <button
-                    type="button"
-                    className={styles.clearButton}
-                    onClick={() => {
-                      if (!isIdMode) return;
-                      setIdOrUrl('');
-                      doSearch('', query, systemId, smartFilters);
-                    }}
-                    aria-label="ID/URL入力をクリア"
-                    aria-controls="scenario-id-or-url-input"
-                    title="ID/URL入力をクリア"
-                  >
-                    <XIcon size={14} aria-hidden="true" />
-                  </button>
+                  idOrUrl.length > 0 ? (
+                    <button
+                      type="button"
+                      className={styles.clearButton}
+                      onClick={() => {
+                        setIdOrUrl('');
+                        doSearch('', query, systemId, smartFilters);
+                        idInputRef.current?.focus();
+                      }}
+                      aria-label="入力を消す"
+                      aria-controls="scenario-id-or-url-input"
+                    >
+                      <XIcon size={14} aria-hidden="true" />
+                    </button>
+                  ) : null
                 }
               />
             </div>
-          </div>
-          <div className={styles.searchArea}>
-            <div className={styles.searchArea_input}>
+            <div className={styles.searchField}>
               <Input
                 id="scenario-search-input"
+                ref={nameInputRef}
+                type="search"
+                size="md"
+                className={styles.searchInput}
                 value={query}
                 onChange={handleQueryChange}
+                onKeyDown={handleCandidateKeyDown}
                 placeholder="シナリオ名で検索"
                 aria-label="シナリオ名で検索"
                 disabled={isIdMode}
                 prefix={<MagnifyingGlassIcon size={16} aria-hidden="true" />}
                 suffix={
-                  <button
-                    type="button"
-                    className={styles.clearButton}
-                    onClick={() => {
-                      if (isIdMode) return;
-                      setQuery('');
-                      doSearch(idOrUrl, '', systemId, smartFilters);
-                    }}
-                    aria-label="検索入力をクリア"
-                    aria-controls="scenario-search-input"
-                    title="検索入力をクリア"
-                  >
-                    <XIcon size={14} aria-hidden="true" />
-                  </button>
+                  query.length > 0 ? (
+                    <button
+                      type="button"
+                      className={styles.clearButton}
+                      disabled={isIdMode}
+                      onClick={() => {
+                        setQuery('');
+                        doSearch(idOrUrl, '', systemId, smartFilters);
+                        nameInputRef.current?.focus();
+                      }}
+                      aria-label="入力を消す"
+                      aria-controls="scenario-search-input"
+                    >
+                      <XIcon size={14} aria-hidden="true" />
+                    </button>
+                  ) : null
                 }
               />
             </div>
-            <div className={styles.searchArea_select}>
+          </div>
+
+          <div className={styles.filterRow}>
+            <div className={styles.systemSelect}>
               <Select
                 items={systemItems}
                 value={systemId ? [systemId] : []}
                 onValueChange={handleSystemChange}
-                placeholder="システム"
+                placeholder="すべてのシステム"
                 aria-label="システムで絞り込み"
                 variant="form"
+                size="sm"
                 disabled={isIdMode}
               />
             </div>
-          </div>
-          <div className={styles.filterRow}>
-            <span className={styles.filterLabel}>スマートフィルタ:</span>
-            <div className={styles.filterChips}>
-              <button
-                type="button"
-                className={styles.filterChip({
-                  selected: smartFilters.unplayedByPlayers,
-                })}
-                aria-pressed={smartFilters.unplayedByPlayers}
-                onClick={() => handleSmartFilterToggle('unplayedByPlayers')}
-              >
-                <span aria-hidden="true" data-filter-check>
-                  <CheckIcon size={14} aria-hidden="true" />
-                </span>
-                PLが未プレイ
-              </button>
-              <button
-                type="button"
-                className={styles.filterChip({
-                  selected: smartFilters.canKeeper,
-                })}
-                aria-pressed={smartFilters.canKeeper}
-                onClick={() => handleSmartFilterToggle('canKeeper')}
-              >
-                <span aria-hidden="true" data-filter-check>
-                  <CheckIcon size={14} aria-hidden="true" />
-                </span>
-                GMが回せる
-              </button>
-              <button
-                type="button"
-                className={styles.filterChip({
-                  selected: smartFilters.ownedByMembers,
-                })}
-                aria-pressed={smartFilters.ownedByMembers}
-                onClick={() => handleSmartFilterToggle('ownedByMembers')}
-              >
-                <span aria-hidden="true" data-filter-check>
-                  <CheckIcon size={14} aria-hidden="true" />
-                </span>
-                メンバーが保有
-              </button>
+            <span id={smartFilterLabelId} className={styles.filterLabel}>
+              スマートフィルタ
+            </span>
+            {/* biome-ignore lint/a11y/useSemanticElements: ラベルを別の span で結び、横並びのチップとして描画するため group を使う。 */}
+            <div
+              role="group"
+              aria-labelledby={smartFilterLabelId}
+              className={styles.filterChips}
+            >
+              {SMART_FILTERS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={styles.filterChip}
+                  aria-pressed={smartFilters[key]}
+                  onClick={() => handleSmartFilterToggle(key)}
+                >
+                  {smartFilters[key] ? (
+                    <CheckIcon size={12} aria-hidden="true" />
+                  ) : null}
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
-        <section aria-label="シナリオ検索結果" className={styles.scenarioList}>
-          {results.length === 0 && !isPending && (
-            <p className={styles.scenarioList_empty}>
-              {idOrUrl.length > 0 || query.length > 0
-                ? '該当するシナリオが見つかりません'
-                : 'シナリオ名またはID/URLを入力して検索してください'}
-            </p>
-          )}
-          {isPending && results.length === 0 && (
-            <output className={styles.scenarioList_empty} aria-live="polite">
-              検索中...
-            </output>
-          )}
-          {results.map((scenario) => (
-            <button
-              key={scenario.scenarioId}
-              type="button"
-              data-scenario-id={scenario.scenarioId}
-              aria-pressed={selectedId === scenario.scenarioId}
-              className={styles.scenarioList_item({
-                selected: selectedId === scenario.scenarioId,
-              })}
-              onClick={() => setSelectedId(scenario.scenarioId)}
-              onDoubleClick={() => {
-                onSelect(scenario);
-                handleClose();
-              }}
-            >
-              <div className={styles.scenarioList_itemContent}>
-                <div className={styles.scenarioList_itemHeader}>
-                  <p className={styles.scenarioList_itemName}>
-                    {scenario.name}
-                  </p>
-                  <span className={styles.scenarioList_itemSystem}>
-                    {scenario.systemName}
-                  </span>
-                </div>
-                <div className={styles.scenarioList_itemMeta}>
-                  <span className={styles.scenarioList_itemMetaItem}>
-                    <UsersIcon weight="fill" size={14} aria-hidden="true" />
-                    {formatPlayerCount(scenario.minPlayer, scenario.maxPlayer)}
-                  </span>
-                  <span className={styles.scenarioList_itemMetaItem}>
-                    <ClockIcon weight="fill" size={14} aria-hidden="true" />
-                    {formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime)}
-                  </span>
-                </div>
-              </div>
-              <div className={styles.scenarioList_itemActions}>
-                {selectedId === scenario.scenarioId ? (
-                  <CheckCircleIcon
-                    size={24}
-                    weight="fill"
+        {results.length > 0 ? (
+          <div
+            ref={listRef}
+            role="radiogroup"
+            aria-label="シナリオの候補"
+            className={styles.scenarioList}
+          >
+            {results.map((scenario, index) => {
+              const isSelected = selectedId === scenario.scenarioId;
+              const metadata = [
+                formatPlayerCount(scenario.minPlayer, scenario.maxPlayer),
+                formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime),
+              ];
+              if (scenario.author) metadata.push(`作者: ${scenario.author}`);
+
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: 行全体をカードとして描画するため、button に radio の役割を与える。
+                <button
+                  key={scenario.scenarioId}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={isSelected || (!selectedId && index === 0) ? 0 : -1}
+                  className={styles.scenarioList_item}
+                  onClick={() => setSelectedId(scenario.scenarioId)}
+                  onKeyDown={(event) => handleCandidateKeyDown(event, index)}
+                  onDoubleClick={() => {
+                    onSelect(scenario);
+                    handleClose();
+                  }}
+                >
+                  <span
                     aria-hidden="true"
-                    className={styles.scenarioList_itemCheckIcon({
-                      selected: true,
-                    })}
+                    className={`${styles.scenarioList_itemSwatch} ${systemTint}`}
+                    // biome-ignore lint/plugin: システムの動的色を CSS 変数に渡す。
+                    style={systemColorStyle(scenario.systemColor)}
                   />
-                ) : (
-                  <CircleIcon
-                    size={24}
-                    weight="light"
-                    aria-hidden="true"
-                    className={styles.scenarioList_itemCheckIcon({
-                      selected: false,
-                    })}
-                  />
-                )}
-              </div>
-            </button>
-          ))}
-        </section>
+                  <span className={styles.scenarioList_itemContent}>
+                    <span className={styles.scenarioList_itemSystem}>
+                      {scenario.systemName}
+                    </span>
+                    <strong className={styles.scenarioList_itemName}>
+                      {scenario.name}
+                    </strong>
+                    <span className={styles.scenarioList_itemMeta}>
+                      {metadata.join(' ・ ')}
+                    </span>
+                  </span>
+                  {isSelected ? (
+                    <CheckIcon
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className={styles.scenarioList_itemCheck}
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : isPending ? (
+          <output className={styles.scenarioList_empty} aria-live="polite">
+            検索中...
+          </output>
+        ) : (
+          <p className={styles.scenarioList_empty}>
+            {idOrUrl.length > 0 || query.length > 0
+              ? '該当するシナリオが見つかりません'
+              : 'シナリオ名またはID/URLを入力して検索してください'}
+          </p>
+        )}
+        {/* 検索欄で ↑↓ を押して選んだときも、選んだシナリオを読み上げる */}
+        <output className={styles.scenarioList_selection} aria-live="polite">
+          {selectedName ? `${selectedName}を選んでいます` : ''}
+        </output>
       </search>
     </Modal>
   );

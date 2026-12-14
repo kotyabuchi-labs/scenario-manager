@@ -6,7 +6,7 @@ export const spinner = defineRecipe({
     width: 'var(--size)',
     height: 'var(--size)',
     animation: 'spin',
-    animationDuration: '1.5s',
+    animationDuration: 'loading',
   },
   defaultVariants: {
     size: 'md',
@@ -15,23 +15,23 @@ export const spinner = defineRecipe({
     size: {
       xs: {
         '--size': '{sizes.3}',
-        '--border-width': '1px',
+        '--border-width': '{borderWidths.hairline}',
       },
       sm: {
         '--size': '{sizes.4}',
-        '--border-width': '2px',
+        '--border-width': '{borderWidths.thin}',
       },
       md: {
         '--size': '{sizes.6}',
-        '--border-width': '2px',
+        '--border-width': '{borderWidths.thin}',
       },
       lg: {
         '--size': '{sizes.8}',
-        '--border-width': '3px',
+        '--border-width': '{borderWidths.medium}',
       },
       xl: {
         '--size': '{sizes.12}',
-        '--border-width': '4px',
+        '--border-width': '{borderWidths.thick}',
       },
     },
   },

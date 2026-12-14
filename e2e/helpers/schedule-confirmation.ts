@@ -36,43 +36,31 @@ export const buildScheduleBlocks = (
 export const toScheduleInput = (iso: string) =>
   new Date(Date.parse(iso) + TOKYO_OFFSET_MS).toISOString().slice(0, 16);
 
-/** 確定候補の表示と、テストが指定した日時を照合するための期待文字列。 */
-export const candidateTimeBlockLabel = (block: AvailabilityTimeBlockInput) => {
-  const start = toScheduleInput(block.startAt);
-  const end = toScheduleInput(block.endAt);
-  const dateLabel = (iso: string) => {
-    const local = toScheduleInput(iso);
-    const weekday = new Intl.DateTimeFormat('en-US', {
-      weekday: 'short',
-      timeZone: TIMEZONE,
-    }).format(new Date(iso));
-    return `${Number(local.slice(5, 7))}/${Number(local.slice(8, 10))} (${weekday})`;
-  };
-  return start.slice(0, 10) === end.slice(0, 10)
-    ? `${dateLabel(block.startAt)} ${start.slice(11)} - ${end.slice(11)}`
-    : `${dateLabel(block.startAt)} ${start.slice(11)} - ${dateLabel(block.endAt)} ${end.slice(11)}`;
+const scheduleDateLabel = (iso: string, spaced: boolean) => {
+  const local = toScheduleInput(iso);
+  const weekday = new Intl.DateTimeFormat('ja-JP', {
+    weekday: 'short',
+    timeZone: TIMEZONE,
+  }).format(new Date(iso));
+  return `${Number(local.slice(5, 7))}/${Number(local.slice(8, 10))}${spaced ? ' ' : ''}(${weekday})`;
 };
 
-const detailTimeBlockLabel = (block: AvailabilityTimeBlockInput) => {
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat('ja-JP', {
-      month: '2-digit',
-      day: '2-digit',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: TIMEZONE,
-    }).format(new Date(iso));
-  const end = new Intl.DateTimeFormat('ja-JP', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: TIMEZONE,
-  }).format(new Date(block.endAt));
-  return toScheduleInput(block.startAt).slice(0, 10) ===
-    toScheduleInput(block.endAt).slice(0, 10)
-    ? `${date(block.startAt)}〜${end}`
-    : `${date(block.startAt)}〜${date(block.endAt)}`;
+const scheduleTimeLabel = (
+  block: AvailabilityTimeBlockInput,
+  spaced: boolean,
+) => {
+  const start = toScheduleInput(block.startAt);
+  const end = toScheduleInput(block.endAt);
+  const endDate =
+    start.slice(0, 10) === end.slice(0, 10)
+      ? ''
+      : `${scheduleDateLabel(block.endAt, spaced)} `;
+  return `${start.slice(11)}〜${endDate}${end.slice(11)}`;
 };
+
+/** 確定候補の日時をテストの入力値から組み立てる。 */
+export const candidateTimeBlockLabel = (block: AvailabilityTimeBlockInput) =>
+  `${scheduleDateLabel(block.startAt, true)} ${scheduleTimeLabel(block, true)}`;
 
 /** 利用者JWTのclientだけを渡し、所有sessionの親状態と確定枠を読み取る。 */
 export const readScheduleSnapshot = async (
@@ -155,7 +143,26 @@ export const expectDetailSchedule = async (
 ) => {
   const detail = new SessionDetailPage(page);
   await detail.goto(sessionId);
-  await expect(detail.basicInfoSection.getByRole('listitem')).toHaveText(
-    expected.map(detailTimeBlockLabel),
-  );
+  const detailPane = page.getByRole('region', {
+    name: 'セッション詳細',
+    exact: true,
+  });
+  const summary = detailPane
+    .locator('summary')
+    .and(
+      detailPane.getByText(`全${expected.length}件の開催日程`, { exact: true }),
+    )
+    .filter({ visible: true });
+  await summary.click();
+  const rows = summary.locator('..').getByRole('listitem');
+  await expect(rows).toHaveCount(expected.length);
+  for (const [index, block] of expected.entries()) {
+    const row = rows.nth(index);
+    await expect(
+      row.getByText(scheduleDateLabel(block.startAt, false), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      row.getByText(scheduleTimeLabel(block, false), { exact: true }),
+    ).toBeVisible();
+  }
 };

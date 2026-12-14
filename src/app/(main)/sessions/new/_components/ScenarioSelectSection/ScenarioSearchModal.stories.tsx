@@ -1,11 +1,11 @@
-import { fn } from '@storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { ScenarioSearchModal } from './ScenarioSearchModal';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/ScenarioSearchModal',
+  title: 'Pages/Sessions/作成/Components/ScenarioSearchModal',
   component: ScenarioSearchModal,
   tags: ['autodocs'],
   parameters: {
@@ -22,10 +22,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * モーダルが開いた初期状態（検索結果なし）
- * 「シナリオ名を入力して検索してください」が表示される
+ * モーダルを開くと最初の検索結果が表示される
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     open: true,
     systems: [
@@ -34,12 +34,30 @@ export const Default: Story = {
       { systemId: '01HSYSTEM00000000003CC', name: 'インセイン' },
     ],
   },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'dialog',
+      { name: 'シナリオを選ぶ' },
+    );
+    const candidates = await within(dialog).findByRole('radiogroup', {
+      name: 'シナリオの候補',
+    });
+    const result = await within(candidates).findByRole('radio', {
+      name: /深海より還る声.*2〜3人.*4〜5時間.*潮見ルカ/,
+    });
+    await expect(result).toBeVisible();
+    const idInput = within(dialog).getByLabelText(
+      'シナリオIDまたは詳細URLで検索',
+    );
+    await waitFor(() => expect(idInput).toHaveFocus());
+  },
 };
 
 /**
  * システム一覧なしの状態
  */
 export const NoSystems: Story = {
+  name: 'システムなし',
   args: {
     open: true,
     systems: [],

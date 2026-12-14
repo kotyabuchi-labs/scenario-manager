@@ -8,6 +8,8 @@ import {
 } from './inventorySchema';
 import { deficiencyKey, orderedBindings } from './ledgerIdentity';
 
+import { createHash } from 'node:crypto';
+
 import type { Deficiency, LedgerIssue } from '../../e2e/ledger/schema';
 import type { InventoryDiagnostic } from './inventorySchema';
 
@@ -97,6 +99,10 @@ export const serializeBaseline = (input: PendingBaseline): string => {
     throw new Error('baselineの項目が重複しています。');
   return `${JSON.stringify(baseline, null, 2)}\n`;
 };
+
+/** 初期不足の内容を固定headと合わせてレビューするためのdigest。 */
+export const baselineDigest = (baseline: PendingBaseline) =>
+  createHash('sha256').update(serializeBaseline(baseline)).digest('hex');
 
 /** headの正確性とtrusted baseからの負債増加を別々に検査する。 */
 export const checkBaseline = ({

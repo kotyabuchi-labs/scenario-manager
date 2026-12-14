@@ -1,0 +1,53 @@
+[
+  {
+    "scenarioId": "scenario-compact-search-stories",
+    "title": "シナリオの縮めた一覧の検索と絞り込み",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-compact-search",
+        "title": "2ペインのシナリオの縮めた一覧で、検索の候補・クリア・書き方・絞り込みを操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-compact-search-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:475b23ed5d98813151798c1dd2c507edfa2c18e3e75b25ad40225150e6a24289",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2c7cd4984b313d4263bd3a96246a1afa5bc893c06571d3ed61b5da5f2ad1ef85",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7612960f5866d0cc22173cabfe5eb70b30ce929a36ad07f3d42dc9d4b4d449cc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:dc19312634e8efc0e8097cbced6b723e0ad9fef54bd1083daffa03c92bb61e1a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9ce7d578c7565e6d7b720cdc0f75e04509dc5362bf81526c683af5feaa5564bf",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

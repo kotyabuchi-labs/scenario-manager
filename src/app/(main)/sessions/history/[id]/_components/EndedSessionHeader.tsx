@@ -1,0 +1,97 @@
+import { Stack } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
+import { isNil } from 'ramda';
+
+import * as styles from './styles';
+
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
+import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
+import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
+import { SessionPhases } from '@/db/enum';
+import { formatMonthDayJst } from '@/lib/formatters';
+import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { systemColorStyle } from '@/lib/systemColor';
+
+import type { EndedSessionView } from '../interface';
+
+type EndedSessionHeaderProps = {
+  view: Pick<
+    EndedSessionView,
+    | 'sessionName'
+    | 'sessionPhase'
+    | 'scenario'
+    | 'viewerRole'
+    | 'gm'
+    | 'completedAt'
+  >;
+};
+
+/** 状態、閲覧者の役割、GM とシナリオへのリンクを見出しに添える。 */
+export const EndedSessionHeader = ({
+  view: { sessionName, sessionPhase, scenario, viewerRole, gm, completedAt },
+}: EndedSessionHeaderProps) => {
+  const system = scenario?.system;
+  const completedOn =
+    sessionPhase === SessionPhases.COMPLETED.value && !isNil(completedAt)
+      ? withUtcOffsetFallback(completedAt)
+      : null;
+
+  return (
+    <header className={styles.endedHeader_root}>
+      <div className={styles.endedHeader_chips}>
+        <SessionPhaseBadge phase={sessionPhase} />
+        {!isNil(system) ? (
+          <span
+            className={styles.endedHeader_systemChip}
+            // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
+            style={systemColorStyle(system.color)}
+          >
+            {system.name}
+          </span>
+        ) : null}
+        {!isNil(viewerRole) ? (
+          <Badge>
+            {viewerRole === 'host'
+              ? 'あなたが主催'
+              : `あなたは${getParticipantRoleLabel(viewerRole)}`}
+          </Badge>
+        ) : null}
+      </div>
+      <h1 tabIndex={-1} className={browseDetailTitle}>
+        {sessionName || scenario?.name || '無題のセッション'}
+      </h1>
+      <div className={styles.endedHeader_meta}>
+        <Link href={`/users/${gm.userId}`} className={styles.endedHeader_link}>
+          <Avatar
+            {...(gm.image ? { src: gm.image } : {})}
+            initial={Array.from(gm.displayName)[0] ?? ''}
+            aria-hidden="true"
+            size="sm"
+            tone="neutral"
+          />
+          <span>
+            GM <strong>{gm.displayName}</strong>
+          </span>
+        </Link>
+        {!isNil(scenario) ? (
+          <Link
+            href={`/scenarios/${scenario.scenarioId}`}
+            className={styles.endedHeader_link}
+          >
+            <Stack size={16} aria-hidden="true" />
+            <span>
+              シナリオ <strong>{scenario.name}</strong>
+            </span>
+          </Link>
+        ) : null}
+        {!isNil(completedOn) ? (
+          <time dateTime={completedOn}>
+            {formatMonthDayJst(completedOn)}に完了
+          </time>
+        ) : null}
+      </div>
+    </header>
+  );
+};

@@ -1,11 +1,10 @@
 import { isNil } from 'ramda';
-import { z } from 'zod';
 
 import {
+  baselineDigest,
   baselineSchema,
   buildPendingItems,
   checkBaseline,
-  serializeBaseline,
 } from './baseline';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
@@ -16,23 +15,31 @@ import {
   type GithubEventPolicy,
   githubEventPolicySchema,
 } from './githubEventSchema';
+import { impactRulesSchema } from './impactRulesSchema';
 import { buildInventory, serializeInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
+import { migrationsSchema } from './ledgerMigrationSchema';
 import {
-  buildLegacy,
-  checkLegacy,
-  legacyManifestSchema,
-  legacyMigrationSchema,
-} from './legacy';
+  LedgerRebaselineApprovalError,
+  verifyLedgerRebaselineApproval,
+} from './ledgerRebaseline';
+import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
+import { checkDeferredLiveMigrations } from './legacyDeferredLive';
+import { validateLegacyExecution } from './legacyExecution';
+import { legacyExecutionSchema } from './legacyExecutionSchema';
+import { checkAppLegacyMoves } from './legacyMigrationAudit';
+import { verifyLegacyOrigins } from './legacyOrigin';
 import {
-  comparePolicy,
-  policyMigrationSchema,
-  validatePolicyMigrations,
-} from './policy';
+  findUnknownImpactReferences,
+  IMPACT_RULES_PATH,
+} from './loadImpactRules';
+import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
 import { loadSource } from './source';
-import { checkSurfaceState } from './surfaceGate';
+import { StaticCoreIssuesError } from './staticLedgerFailure';
+import { checkSurfaceState, parseSurfaceArtifacts } from './surfaceGate';
+import { surfacePendingDigest } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { withSurfaceNodes } from './surfaceProjection';
 import {
@@ -41,9 +48,8 @@ import {
   verifyBootstrapApproval,
 } from './trustedRevision';
 
-import { createHash } from 'node:crypto';
-
 import type { LedgerIssue } from '../../e2e/ledger/schema';
+import type { PendingBaseline } from './baseline';
 
 export const ARTIFACTS = {
   inventory: 'e2e/ledger/inventory.generated.json',
@@ -51,17 +57,8 @@ export const ARTIFACTS = {
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
 } as const;
-const sha = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
-export const migrationsSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  entries: z.array(
-    z.strictObject({
-      base: sha,
-      policy: z.array(policyMigrationSchema),
-      legacy: z.array(legacyMigrationSchema),
-    }),
-  ),
-});
+export { migrationsSchema };
+const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
@@ -138,9 +135,45 @@ export const collectStaticState = async (root: string) => {
   };
 };
 
-/** 初期不足の内容を固定headと合わせてレビューするためのdigest。 */
-export const baselineDigest = (baseline: StaticState['baseline']) =>
-  createHash('sha256').update(serializeBaseline(baseline)).digest('hex');
+/**
+ * 作り直しの承認が保存済みの両一覧と一致するときだけ、解析器が呼び先を確定できない
+ * 新しい診断を受け入れる。契約不足の追加と、保存物と観測の食い違いは承認があっても残す。
+ */
+const acceptApprovedDiagnostics = ({
+  root,
+  revisions,
+  head,
+  issues,
+  approval,
+}: {
+  root: string;
+  revisions: { base: string; head: string };
+  head: PendingBaseline;
+  issues: LedgerIssue[];
+  approval: string | undefined;
+}) => {
+  const isNewDiagnostic = (issue: LedgerIssue) =>
+    issue.code === 'NEW_PENDING_ITEM' &&
+    issue.subject.startsWith('["source-diagnostic"');
+  if (isNil(approval) || !approval.trim() || !issues.some(isNewDiagnostic))
+    return issues;
+  let saved: ReturnType<typeof parseSurfaceArtifacts>;
+  try {
+    saved = parseSurfaceArtifacts((path) => readArtifact(root, path));
+  } catch {
+    throw new LedgerRebaselineApprovalError();
+  }
+  verifyLedgerRebaselineApproval(
+    {
+      base: revisions.base,
+      head: revisions.head,
+      pendingDigest: surfacePendingDigest(saved.pending),
+      baselineDigest: baselineDigest(head),
+    },
+    approval,
+  );
+  return issues.filter((issue) => !isNewDiagnostic(issue));
+};
 
 /** 保存物の陳腐化、baseとの不足増加、契約縮小を独立して検査する。 */
 export const checkStaticState = async ({
@@ -148,6 +181,7 @@ export const checkStaticState = async ({
   state,
   revisions,
   bootstrapApproval,
+  ledgerRebaselineApproval,
   directory,
   signal,
 }: {
@@ -155,6 +189,7 @@ export const checkStaticState = async ({
   state: StaticState;
   revisions: { base: string; head: string; eventPolicy?: GithubEventPolicy };
   bootstrapApproval?: string;
+  ledgerRebaselineApproval?: string | undefined;
   directory?: string;
   signal?: AbortSignal;
 }) => {
@@ -252,22 +287,39 @@ export const checkStaticState = async ({
   } else {
     if (isNil(eventLedger)) throw new Error('baseの契約台帳が欠落しています');
     issues.push(
-      ...checkBaseline({
-        base: baselineSchema.parse(parseArtifact(baseText, ARTIFACTS.baseline)),
+      ...acceptApprovedDiagnostics({
+        root,
+        revisions,
         head,
-        current: state.baseline.items,
+        issues: checkBaseline({
+          base: baselineSchema.parse(
+            parseArtifact(baseText, ARTIFACTS.baseline),
+          ),
+          head,
+          current: state.baseline.items,
+        }),
+        approval: ledgerRebaselineApproval,
       }),
     );
   }
-  const surface = await checkSurfaceState({
-    root,
-    state,
-    revisions,
-    artifacts: ARTIFACTS,
-    ...(bootstrapApproval ? { bootstrapApproval } : {}),
-    ...(isNil(directory) ? {} : { directory }),
-    ...(isNil(signal) ? {} : { signal }),
-  });
+  let surface: Awaited<ReturnType<typeof checkSurfaceState>>;
+  try {
+    surface = await checkSurfaceState({
+      root,
+      state,
+      revisions,
+      artifacts: ARTIFACTS,
+      ...(bootstrapApproval ? { bootstrapApproval } : {}),
+      ledgerRebaselineApproval: isBootstrap
+        ? undefined
+        : ledgerRebaselineApproval,
+      ...(isNil(directory) ? {} : { directory }),
+      ...(isNil(signal) ? {} : { signal }),
+    });
+  } catch (error) {
+    // UI側の例外で、先に見つけたcore側の不一致を記録から落とさない。
+    throw issues.length ? new StaticCoreIssuesError(issues, error) : error;
+  }
 
   const historyBase = surface.surfaceMigrationHistory?.introductionSha;
   let baseLedger = eventLedger;
@@ -343,15 +395,100 @@ export const checkStaticState = async ({
   issues.push(
     ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []),
   );
+  // 変更影響規則の参照切れは差分検証の途中まで気づけないため、ここで検出する
+  const impactRulesText = readArtifact(root, IMPACT_RULES_PATH);
+  if (!isNil(impactRulesText))
+    issues.push(
+      ...findUnknownImpactReferences(
+        impactRulesSchema.parse(JSON.parse(impactRulesText)),
+        state.ledger,
+      ).map((id) => ({
+        code: 'IMPACT_RULE_UNKNOWN_REFERENCE',
+        subject: id,
+        message:
+          '変更影響規則が、台帳に無い契約の対象または case を参照しています。',
+      })),
+    );
   if (!isNil(baseLegacyText)) {
     const baseLegacy = legacyManifestSchema.parse(
       parseArtifact(baseLegacyText, ARTIFACTS.legacy),
     );
-    issues.push(
-      ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? []).map(
-        ({ key, ...issue }) => ({ ...issue, subject: key }),
-      ),
+    const comparisonSha = historyBase ?? revisions.base;
+    const previousExecution = readRevisionFile(
+      root,
+      comparisonSha,
+      LEGACY_EXECUTION,
     );
+    const currentExecution = readArtifact(root, LEGACY_EXECUTION);
+    const execution = isNil(currentExecution)
+      ? null
+      : legacyExecutionSchema.parse(
+          parseArtifact(currentExecution, LEGACY_EXECUTION),
+        );
+    const baselineExecution = isNil(previousExecution)
+      ? null
+      : legacyExecutionSchema.parse(
+          parseArtifact(previousExecution, LEGACY_EXECUTION),
+        );
+    // 延期した旧testは case に移せないため、本文変更と廃止は記録があるときだけ認める
+    const deferredLive = isNil(execution)
+      ? {
+          issues: [],
+          rebaselined: new Set<string>(),
+          retired: new Set<string>(),
+        }
+      : checkDeferredLiveMigrations({
+          base: baseLegacy,
+          current: state.legacy,
+          baseExecution: baselineExecution,
+          execution,
+          migrations: migration?.deferredLive ?? [],
+        });
+    issues.push(
+      ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? [])
+        .filter(
+          ({ code, key }) =>
+            !(code === 'CHANGED_LEGACY' && deferredLive.rebaselined.has(key)) &&
+            !(code === 'REMOVED_LEGACY' && deferredLive.retired.has(key)),
+        )
+        .map(({ key, ...issue }) => ({ ...issue, subject: key })),
+      ...deferredLive.issues,
+    );
+    if (isNil(execution)) {
+      if (!isNil(previousExecution))
+        issues.push({
+          code: 'MISSING_LEGACY_EXECUTION',
+          subject: LEGACY_EXECUTION,
+          message: '既存の旧テスト実行台帳が必要です。',
+        });
+    } else {
+      const validation = validateLegacyExecution({
+        legacy: state.legacy,
+        execution,
+        deferredLiveChanges: deferredLive,
+        ...(isNil(baselineExecution) ? {} : { baselineExecution }),
+      });
+      const moveIssues = checkAppLegacyMoves({
+        base: baseLegacy,
+        current: state.legacy,
+        comparisonSha,
+        migrations,
+        execution,
+      });
+      if (
+        validation.issues.length === 0 &&
+        moveIssues.length === 0 &&
+        deferredLive.issues.length === 0
+      )
+        await verifyLegacyOrigins(root, execution);
+      issues.push(
+        ...validation.issues.map(({ key, ...issue }) => ({
+          ...issue,
+          subject: key,
+        })),
+        ...moveIssues,
+      );
+    }
   }
   return {
     ...surface,

@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { summarizeEnvironmentFailure } from './environmentDiagnostic';
+import { writeFailureLog } from './failureLog';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { buildLegacy } from './legacy';
 import { verifyLegacyOrigins } from './legacyOrigin';
@@ -14,19 +15,24 @@ import {
 } from './legacySelection';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { writeProgressStderr } from './progressStderr';
+import { createVerificationAppBuildScope } from './verificationAppBuild';
 
+import { existsSync, rmSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacyProgress } from './legacyProjectRun';
+import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 
 const RECEIPT = 'test-results/quality/legacy-run.json';
+export const LEGACY_FAILURE_LOG = 'test-results/quality/legacy-failure.log';
 const DISCOVERY = 'test-results/quality/legacy-run-discovery.json';
 const LOCAL_VARIABLES = [
+  'SCENARIO_E2E_BUILD_ID',
   'SCENARIO_E2E_RUN_ID',
   'SCENARIO_E2E_CREDENTIALS',
   'SCENARIO_E2E_LEGACY_CONTEXT',
@@ -41,16 +47,44 @@ export const parseLegacyArguments = (args: string[]): LegacyProject[] => {
   return [legacyProjectSchema.parse(args[1])];
 };
 
-/** 現在の登録を照合した上で、4 projectを別の所有環境で順に実行する。 */
+/** 手元で流したときに、結果と原因を読む場所を示す。 */
+export const describeLegacyResult = (
+  root: string,
+  result: {
+    status: string;
+    projects: { project: string; status: string; runId?: string }[];
+  },
+) => {
+  const lines = [
+    `旧 E2E: ${result.status === 'failed' ? '失敗' : '成功'}`,
+    ...result.projects.map(({ project, status, runId }) => {
+      const workdir = `test-results/environments/run-${runId ?? '?'}`;
+      const log = `${workdir}/legacy-failure.log`;
+      return `  ${project}: ${status === 'passed' ? '成功' : '失敗'}（環境の記録: ${workdir}/${existsSync(join(root, log)) ? `、失敗の原因: ${log}` : ''}）`;
+    }),
+  ];
+  if (existsSync(join(root, LEGACY_FAILURE_LOG)))
+    lines.push(`失敗の原因: ${LEGACY_FAILURE_LOG}`);
+  return `${lines.join('\n')}\n`;
+};
+
+/** 現在の登録を照合し、同じビルドで4 projectを別の所有環境で順に実行する。 */
 export const runLegacy = async (
   root: string,
   args: string[] = [],
-  verification?: (project: LegacyProject) => VerificationStageHooks,
+  options: {
+    appBuild?: VerificationAppBuild;
+    verification?: (project: LegacyProject) => VerificationStageHooks;
+  } = {},
 ) => {
   const projects = parseLegacyArguments(args);
   const worktreeRoot = await realpath(root);
   const controller = new AbortController();
   const interrupt = () => controller.abort();
+  let buildScope:
+    | ReturnType<typeof createVerificationAppBuildScope>
+    | undefined;
+  const failures: unknown[] = [];
   const state: {
     status: 'running' | 'passed' | 'partial-passed' | 'failed';
     phase: string;
@@ -91,6 +125,7 @@ export const runLegacy = async (
   };
   process.once('SIGINT', interrupt);
   process.once('SIGTERM', interrupt);
+  rmSync(join(worktreeRoot, LEGACY_FAILURE_LOG), { force: true });
   try {
     save();
     if (LOCAL_VARIABLES.some((key) => !isNil(process.env[key])))
@@ -126,6 +161,10 @@ export const runLegacy = async (
       DISCOVERY,
       `${JSON.stringify(currentLegacy, null, 2)}\n`,
     );
+    buildScope = createVerificationAppBuildScope(
+      worktreeRoot,
+      options.appBuild,
+    );
     for (const project of projects) {
       controller.signal.throwIfAborted();
       assertLegacySources(worktreeRoot, sources);
@@ -133,9 +172,10 @@ export const runLegacy = async (
       const result = await runLegacyProject(
         worktreeRoot,
         { ...input, project },
+        buildScope.appBuild,
         controller.signal,
         announce,
-        verification?.(project),
+        options.verification?.(project),
       );
       state.projects.push(result);
       if (result.status !== 'passed' && !controller.signal.aborted)
@@ -166,11 +206,40 @@ export const runLegacy = async (
       error,
       state.phase === 'locking',
     );
+    failures.push(error);
     state.status = 'failed';
   } finally {
-    process.removeListener('SIGINT', interrupt);
-    process.removeListener('SIGTERM', interrupt);
+    try {
+      await buildScope?.dispose();
+    } catch (error) {
+      failures.push(error);
+      if (state.status !== 'failed') {
+        state.phase = 'build-dispose';
+        state.failurePhase = state.phase;
+        state.status = 'failed';
+      }
+    } finally {
+      process.removeListener('SIGINT', interrupt);
+      process.removeListener('SIGTERM', interrupt);
+    }
   }
+  if (controller.signal.aborted && state.status !== 'failed') {
+    state.failurePhase = 'interrupted';
+    state.status = 'failed';
+    failures.push(controller.signal.reason);
+  }
+  // 公開receiptには段階名だけを残し、削除失敗を含む原因は非公開ログに保存する。
+  if (failures.length > 0)
+    writeFailureLog(
+      worktreeRoot,
+      LEGACY_FAILURE_LOG,
+      failures.length === 1
+        ? failures[0]
+        : new AggregateError(
+            failures,
+            'legacy実行とビルドの後始末に失敗しました。',
+          ),
+    );
   save();
   return state;
 };
@@ -180,7 +249,10 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   runLegacy(process.cwd(), process.argv.slice(2))
-    .then((result) => {
+    .then(async (result) => {
+      writeProgressStderr(
+        describeLegacyResult(await realpath(process.cwd()), result),
+      );
       process.stdout.write(
         `${JSON.stringify({
           status: result.status,

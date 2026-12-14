@@ -1,0 +1,80 @@
+[
+  {
+    "target": "surface:b0bc6767868b46a1cce0f31acf4a4e2a67e9cda2e835566d18e6cd9759e78a61",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "投稿者の削除確認で「削除する」ボタンが表示され、空欄と途中の入力では無効、正しい合言葉で有効になる。Escapeで閉じて同じ投稿の確認を開き直すと入力欄が空になり、削除ボタンが無効に戻る。",
+        "basis": ["e2e/auth/feedback-detail-author.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dd510a28562769e49a9b1cc7606ee46fd904c69676213b89c2d01dad61bc09fe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "投稿者が削除確認で正しい合言葉を入力してからEscapeを押すと、同じ詳細URLのまま確認が閉じる。再度開いて正しい合言葉を入力し、キャンセルで閉じた後に同じ詳細を再読み込みしても元の投稿が表示される。",
+        "basis": ["e2e/auth/feedback-detail-author.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

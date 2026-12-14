@@ -1,4 +1,43 @@
-import { css } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { button } from '@/styled-system/recipes';
+
+const selectTrigger = cva({
+  variants: {
+    variant: {
+      button: { alignSelf: 'flex-start' },
+      thumbnail: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '2',
+        w: 'thumbnail.width',
+        maxW: 'full',
+        h: 'thumbnail.height',
+        borderRadius: '3xl',
+        borderStyle: 'dashed',
+        borderWidth: 'hairline',
+        borderColor: 'border.default',
+        bg: 'bg.subtle',
+        color: 'text.body',
+        fontSize: 'sm',
+        cursor: 'pointer',
+        _hover: { borderColor: 'border.strong' },
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+        _disabled: { opacity: 'disabled', cursor: 'not-allowed' },
+      },
+    },
+  },
+});
+
+export const fileUpload_buttonTrigger = cx(
+  button({ variant: 'ghost', status: 'secondary', size: 'sm' }),
+  selectTrigger({ variant: 'button' }),
+);
+
+export const fileUpload_thumbnailTrigger = selectTrigger({
+  variant: 'thumbnail',
+});
 
 /**
  * FileUpload スタイル定義 - 画面設計準拠
@@ -23,10 +62,10 @@ export const fileUpload_dropzoneSquare = css({
 });
 
 export const fileUpload_label = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'input.label',
-  letterSpacing: '[0.01em]',
+  color: 'text.secondary',
+  letterSpacing: 'slightlyLoose',
 });
 
 export const fileUpload_dropzone = css({
@@ -38,31 +77,33 @@ export const fileUpload_dropzone = css({
   p: '8',
   borderRadius: 'xl',
   borderStyle: 'dashed',
-  borderWidth: '[2px]',
-  borderColor: 'gray.200',
-  bg: 'input.bg',
+  borderWidth: 'thin',
+  borderColor: 'border.subtle',
+  bg: 'bg.subtle',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.200',
+    bg: 'bg.muted',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
   },
   // ドラッグ中のスタイル
   '&[data-dragging]': {
     bg: 'primary.subtle',
-    outline: '[2px dashed]',
+    outlineWidth: 'thin',
+    outlineStyle: 'dashed',
     outlineColor: 'border.focus',
   },
   _disabled: {
     opacity: 'disabled',
     cursor: 'not-allowed',
     _hover: {
-      bg: 'input.bg',
+      bg: 'bg.subtle',
     },
   },
 });
@@ -72,13 +113,13 @@ export const fileUpload_icon = css({
 });
 
 export const fileUpload_text = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'text.secondary',
   textAlign: 'center',
 });
 
 export const fileUpload_hint = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   textAlign: 'center',
 });
@@ -95,7 +136,7 @@ export const fileUpload_item = css({
   gap: '2',
   p: '2',
   borderRadius: 'md',
-  bg: 'input.bg',
+  bg: 'bg.subtle',
 });
 
 export const fileUpload_itemPreview = css({
@@ -104,7 +145,7 @@ export const fileUpload_itemPreview = css({
   borderRadius: 'xs',
   overflow: 'hidden',
   flexShrink: '0',
-  bg: 'gray.200',
+  bg: 'bg.sunken',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -125,7 +166,7 @@ export const fileUpload_itemInfo = css({
 });
 
 export const fileUpload_itemName = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'text.body',
   fontWeight: 'medium',
   overflow: 'hidden',
@@ -134,7 +175,7 @@ export const fileUpload_itemName = css({
 });
 
 export const fileUpload_itemSize = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
@@ -169,7 +210,7 @@ export const fileUpload_trigger = css({
   borderRadius: 'md',
   bg: 'primary.subtle',
   color: 'primary.text',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   cursor: 'pointer',
   transitionProperty: 'common',

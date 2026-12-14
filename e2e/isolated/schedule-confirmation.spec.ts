@@ -7,8 +7,14 @@ import {
   expectDetailSchedule,
   expectPersistedSchedule,
   readScheduleSnapshot,
+  toScheduleInput,
 } from '../helpers/schedule-confirmation';
 import { ScheduleConfirmPage } from '../pages/schedule-confirm-page';
+
+import type {
+  CalendarAvailabilityData,
+  CalendarData,
+} from '../../src/app/(main)/sessions/interface';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
@@ -40,6 +46,35 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
       });
       expect(initial.blocks).toEqual([]);
 
+      const localStart = toScheduleInput(sessionFixture.timeBlock.startAt);
+      const calendarRequest = {
+        params: { year: localStart.slice(0, 4), month: localStart.slice(5, 7) },
+        maxRedirects: 0,
+      };
+      const available = await operatorContext.request.get(
+        '/api/sessions/calendar/availability',
+        calendarRequest,
+      );
+      expect(available.status()).toBe(200);
+      expect(available.headers()['cache-control']).toBe('private, no-store');
+      const availability: CalendarAvailabilityData = await available.json();
+      expect(
+        availability.blocks.map(
+          ({ gameSessionId, sessionName, startAt, endAt }) => ({
+            gameSessionId,
+            sessionName,
+            startAt: new Date(startAt).toISOString(),
+            endAt: new Date(endAt).toISOString(),
+          }),
+        ),
+      ).toEqual([
+        {
+          gameSessionId: sessionId,
+          sessionName: `E2E session ${sessionId}`,
+          ...sessionFixture.timeBlock,
+        },
+      ]);
+
       const first = buildScheduleBlocks(
         sessionFixture.timeBlock.startAt,
         [0, 1],
@@ -49,20 +84,20 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
         [2, 3],
       );
       let previousIds: string[] = [];
-      // 各登録が通常ボタンと固定バーの双方を操作し、片方だけの成功を防ぐ。
+      // 各登録がデスクトップとモバイルの両方で、表示された操作バーから保存する。
       const steps = [
         {
           blocks: first,
           viewport: DESKTOP_DEVICE.viewport,
-          placement: 'desktop',
+          view: 'desktop',
         },
         {
           blocks: replacement,
           viewport: MOBILE_DEVICE.viewport,
-          placement: 'sticky',
+          view: 'mobile',
         },
       ] as const;
-      for (const { blocks, viewport, placement } of steps) {
+      for (const { blocks, viewport, view } of steps) {
         await operatorPage.setViewportSize(viewport);
         await confirm.goto(sessionId);
         await expect(confirm.pageTitle).toBeVisible();
@@ -72,7 +107,7 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
         }
         for (const block of blocks) await confirm.addTimeBlock(block);
         await confirm.expectCandidates(blocks);
-        await confirm.confirm(placement);
+        await confirm.confirm(view);
         await expect(confirm.successMessage).toBeVisible();
         await operatorPage.reload();
         await confirm.expectCandidates(blocks);
@@ -91,6 +126,46 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
             previousIds.includes(block.game_schedule_time_block_id),
           ),
         ).toBe(false);
+        if (previousIds.length === 0) {
+          // 初回の枠は表示月の月初以降に始まる。月をまたぐ場合は翌月に開始する枠を照合から外す。
+          const displayMonth = localStart.slice(0, 7);
+          const startsInDisplayMonth = (startAt: string) =>
+            toScheduleInput(startAt).slice(0, 7) === displayMonth;
+          const expectedBlocks = saved.blocks
+            .filter(({ start_at }) => startsInDisplayMonth(start_at))
+            .map(({ start_at, end_at }) => ({
+              startAt: start_at,
+              endAt: end_at,
+            }));
+          expect(expectedBlocks.length).toBeGreaterThan(0);
+          const response = await operatorContext.request.get(
+            '/api/sessions/calendar',
+            calendarRequest,
+          );
+          expect(response.status()).toBe(200);
+          expect(response.headers()['cache-control']).toBe('private, no-store');
+          const calendar: CalendarData = await response.json();
+          expect(
+            calendar.sessions.map(
+              ({ gameSessionId, schedulePhase, scheduleTimeBlocks }) => ({
+                gameSessionId,
+                schedulePhase,
+                blocks: scheduleTimeBlocks
+                  .filter(({ startAt }) => startsInDisplayMonth(startAt))
+                  .map(({ startAt, endAt }) => ({
+                    startAt: new Date(startAt).toISOString(),
+                    endAt: new Date(endAt).toISOString(),
+                  })),
+              }),
+            ),
+          ).toEqual([
+            {
+              gameSessionId: sessionId,
+              schedulePhase: 'CONFIRMED',
+              blocks: expectedBlocks,
+            },
+          ]);
+        }
         previousIds = saved.blocks.map(
           (block) => block.game_schedule_time_block_id,
         );

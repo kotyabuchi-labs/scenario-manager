@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
 import { createLedgerFixture } from './fixtures/ledger';
+import { MAX_GIT_FILE_BYTES } from './gitObjects';
+import * as gitRecords from './gitRecords';
 import {
   readRevisionFile,
   readRevisionLedger,
@@ -23,6 +25,7 @@ import { dirname, join } from 'node:path';
 const temp = realpathSync.native(tmpdir());
 const roots: string[] = [];
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
     if (dirname(realpathSync.native(root)) !== temp)
       throw new Error('trusted revision fixtureの削除先が不正です');
@@ -216,6 +219,19 @@ describe('Git objectからの比較元読込', () => {
     expect(readRevisionFile(root, base, 'missing.txt')).toBeUndefined();
   });
 
+  it('同じcommitのファイル一覧は1回だけGitから読む', () => {
+    const { root, base, head } = fixture();
+    const readTree = vi.spyOn(gitRecords, 'readGitTree');
+    expect(readRevisionFile(root, base, 'original.txt')).toBe('base');
+    expect(readRevisionFile(root, base, 'missing.txt')).toBeUndefined();
+    expect(readRevisionFile(root, head, 'original.txt')).toBe('head');
+    expect(readRevisionFile(root, base, 'original.txt')).toBe('base');
+    expect(readTree.mock.calls.map(([, , commit]) => commit)).toEqual([
+      base,
+      head,
+    ]);
+  });
+
   it.each([
     '../outside',
     '/absolute',
@@ -242,7 +258,7 @@ describe('Git objectからの比較元読込', () => {
   it('symlink自身とその配下、directory、上限超過blobを拒否する', async () => {
     const { root, git, write, commit } = fixture();
     write('folder/item.json', '[]');
-    write('large.json', 'x'.repeat(8 * 1024 * 1024 + 1));
+    write('large.json', 'x'.repeat(MAX_GIT_FILE_BYTES + 1));
     const revision = commit();
     expect(() => readRevisionFile(root, revision, 'folder')).toThrow(
       'ファイルでは',

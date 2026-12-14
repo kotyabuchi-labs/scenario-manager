@@ -1,6 +1,12 @@
+import { isNil } from 'ramda';
 import { expect, it } from 'vitest';
 
-import { advanceCiProgress, createCiFailure } from './ciDiagnostics';
+import {
+  advanceCiProgress,
+  createCiFailure,
+  toPublicFailedTests,
+} from './ciDiagnostics';
+import { verificationFixture } from './fixtures/verification';
 
 const verificationId = 'abcdef123456';
 const replay = { step: 'panda', processFailure: 'descendants-remained' };
@@ -24,14 +30,16 @@ it('自由記述・不正なID・未知段階を公開診断に受け入れな�
     { phase: 'private-token' },
     { phase: 'receipt', verificationId: '../../private' },
     { phase: 'receipt', message: 'secret-token' },
-    { phase: 'quality', qualityCheck: 'custom-command --secret' },
+    // 品質検査はplannerの外で流すため、plannerの段階として受け入れない。
+    { phase: 'quality' },
+    { phase: 'static-ledger', qualityCheck: 'typecheck' },
     { phase: 'receipt', cleanup: 'credential-value' },
   ]) {
     expect(advanceCiProgress(previous, update)).toBe(previous);
   }
 });
 
-it('有効なrunとattempt、固定コードと品質段階だけを公開する', () => {
+it('有効なrunとattempt、固定コードと段階だけを公開する', () => {
   const env = {
     ...process.env,
     GITHUB_RUN_ID: '123456',
@@ -40,7 +48,7 @@ it('有効なrunとattempt、固定コードと品質段階だけを公開する
   };
   const report = createCiFailure({
     job: 'plan',
-    progress: { phase: 'quality', qualityCheck: 'typecheck' },
+    progress: { phase: 'static-ledger' },
     env,
     interrupted: false,
   });
@@ -48,9 +56,8 @@ it('有効なrunとattempt、固定コードと品質段階だけを公開する
     schemaVersion: 1,
     status: 'failed',
     job: 'plan',
-    phase: 'quality',
-    qualityCheck: 'typecheck',
-    code: 'CI_QUALITY_CHECK_FAILED',
+    phase: 'static-ledger',
+    code: 'CI_STATIC_LEDGER_FAILED',
     workflow: { runId: '123456', attempt: 2 },
   });
   expect(JSON.stringify(report)).not.toContain('fixture-secret');
@@ -110,4 +117,127 @@ it('固定の歴史再生診断をplanの静的検査失敗だけに追加する
     expect(createCiFailure({ ...input, ...override })).not.toHaveProperty(
       'surfaceReplay',
     );
+});
+
+it('計画で宣言済みの実行失敗だけを、宣言のファイルとタイトルで公開する', () => {
+  const { plan } = verificationFixture();
+  const [first, second] = plan.requirements;
+  const [extra] = plan.allowedExtraTests;
+  if (isNil(first) || isNil(second) || isNil(extra)) {
+    throw new Error('fixture不足');
+  }
+  const failedTests = toPublicFailedTests(
+    [
+      { code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key },
+      // 同じテストの重複は1件にまとめる。
+      { code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key },
+      // 未実行・照合不一致は件数だけで表し、名前は出さない。
+      { code: 'RESULT_MISSING', subject: second.key },
+      { code: 'LEGACY_EXTRA_RESULT_FAILED', subject: extra.key },
+      // 計画にない識別子は実行時の出力とみなして捨てる。
+      { code: 'REQUIRED_NOT_CLEAN_PASS', subject: 'secret-token' },
+      { code: 'STAGE_MISSING', subject: 'app-desktop' },
+    ],
+    plan,
+  );
+  expect(failedTests).toEqual([
+    {
+      code: 'REQUIRED_NOT_CLEAN_PASS',
+      profile: first.profile,
+      project: first.test.project,
+      file: first.test.file,
+      titlePath: first.test.titlePath,
+    },
+    {
+      code: 'LEGACY_EXTRA_RESULT_FAILED',
+      profile: extra.profile,
+      project: extra.test.project,
+      file: extra.test.file,
+      titlePath: extra.test.titlePath,
+    },
+  ]);
+});
+
+it('公開する失敗テストは20件までに切り詰め、絶対パスは出さない', () => {
+  const { plan } = verificationFixture();
+  const [base] = plan.requirements;
+  if (isNil(base)) throw new Error('fixture不足');
+  const requirements = Array.from({ length: 25 }, (_, index) => ({
+    ...base,
+    key: `key-${index}`,
+    test: {
+      ...base.test,
+      file: index === 0 ? '/home/runner/e2e/sample.spec.ts' : base.test.file,
+    },
+  }));
+  const failedTests = toPublicFailedTests(
+    requirements.map(({ key }) => ({
+      code: 'REQUIRED_NOT_CLEAN_PASS',
+      subject: key,
+    })),
+    { requirements, allowedExtraTests: [] },
+  );
+  expect(failedTests).toHaveLength(20);
+  expect(JSON.stringify(failedTests)).not.toContain('/home/runner');
+});
+
+it('失敗テストを段階の更新後も保持し、許可外のfieldを受け入れない', () => {
+  const failedTests = [
+    {
+      code: 'REQUIRED_NOT_CLEAN_PASS',
+      profile: 'app',
+      project: 'desktop',
+      file: 'e2e/sample.spec.ts',
+      titlePath: ['suite', 'first'],
+    },
+  ] as const;
+  const receipt = advanceCiProgress(
+    { phase: 'execution' },
+    { phase: 'receipt', verificationId, issueCount: 1, failedTests },
+  );
+  expect(advanceCiProgress(receipt, { phase: 'artifacts' })).toMatchObject({
+    phase: 'artifacts',
+    failedTests,
+  });
+  for (const update of [
+    {
+      phase: 'receipt',
+      failedTests: [{ ...failedTests[0], message: 'secret-token' }],
+    },
+    {
+      phase: 'receipt',
+      failedTests: [{ ...failedTests[0], file: '/home/runner/e2e/a.spec.ts' }],
+    },
+    {
+      phase: 'receipt',
+      failedTests: [{ ...failedTests[0], code: 'RESULT_MISSING' }],
+    },
+  ]) {
+    expect(advanceCiProgress(receipt, update)).toBe(receipt);
+  }
+  expect(
+    createCiFailure({
+      job: 'required',
+      progress: receipt,
+      env: process.env,
+      interrupted: false,
+    }),
+  ).toMatchObject({ phase: 'receipt', failedTests });
+});
+
+it('照合で止まった比較を固定名のときだけ公開する', () => {
+  const failure = (failedCheck: unknown) =>
+    createCiFailure({
+      job: 'required',
+      progress: { phase: 'collection' },
+      env: process.env,
+      interrupted: false,
+      failedCheck,
+    });
+  expect(failure('collection-digest')).toMatchObject({
+    code: 'CI_COLLECTION_FAILED',
+    failedCheck: 'collection-digest',
+  });
+  expect(failure('secret-token')).not.toHaveProperty('failedCheck');
+  expect(failure(undefined)).not.toHaveProperty('failedCheck');
 });

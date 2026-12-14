@@ -1,0 +1,166 @@
+[
+  {
+    "scenarioId": "storybook-route-loading-forms",
+    "title": "入力画面の読み込み表示",
+    "cases": [
+      {
+        "caseId": "storybook-route-loading-forms",
+        "title": "入力画面の案内とプレースホルダーを検査する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "loading:src/app/(main)/profile/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/scenarios/new/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/scenarios/import/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/sessions/new/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/sessions/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  },
+  {
+    "scenarioId": "storybook-route-loading-detail",
+    "title": "詳細画面の読み込み表示",
+    "cases": [
+      {
+        "caseId": "storybook-route-loading-detail",
+        "title": "詳細画面の案内とプレースホルダーを検査する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "loading:src/app/(main)/scenarios/(browse)/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/sessions/(browse)/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/sessions/history/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/recruitments/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/feedback/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/users/[id]/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  },
+  {
+    "scenarioId": "storybook-route-loading-schedule",
+    "title": "日程画面の読み込み表示",
+    "cases": [
+      {
+        "caseId": "storybook-route-loading-schedule",
+        "title": "日程画面の案内とプレースホルダーを検査する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "loading:src/app/(main)/sessions/[id]/schedule/availability/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/sessions/[id]/schedule/confirm/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

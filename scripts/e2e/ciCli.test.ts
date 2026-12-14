@@ -157,6 +157,7 @@ it.each([
     phase: 'plan',
     workflow: { runId: '123456', attempt: 2 },
     head: 'a'.repeat(40),
+    legacyLocal: true,
   } as const;
   vi.mocked(planCiVerification).mockImplementationOnce(
     async (_root, _env, _signal, onProgress) => {
@@ -164,16 +165,9 @@ it.each([
       now = 15;
       onProgress?.({ phase: 'inputs' });
       now = 20;
-      onProgress?.({ phase: 'quality' });
-      now = 22;
-      onProgress?.({
-        phase: 'quality',
-        qualityCheck: 'typecheck',
-        verificationId: '0'.repeat(12),
-        issueCount: 7,
-      });
+      onProgress?.({ phase: 'static-ledger' });
       now = 40;
-      onProgress?.({ phase: 'quality', qualityCheck: 'typecheck' });
+      onProgress?.({ phase: 'static-ledger', issueCount: 0 });
       if (onProgress) {
         Reflect.apply(onProgress, undefined, [
           { phase: 'quality', qualityCheck: 'private-command' },
@@ -183,7 +177,7 @@ it.each([
         ]);
       }
       now = 45;
-      onProgress?.({ phase: 'quality', qualityCheck: 'test:e2e-tools' });
+      onProgress?.({ phase: 'selection' });
       now = 52;
       onProgress?.({ phase: 'artifacts' });
       now = 60;
@@ -206,9 +200,8 @@ it.each([
             { availableParallelism: availableParallelism() },
             { phase: 'context', elapsedMs: 5 },
             { phase: 'inputs', elapsedMs: 5 },
-            { phase: 'quality', elapsedMs: 2 },
-            { phase: 'quality', qualityCheck: 'typecheck', elapsedMs: 23 },
-            { phase: 'quality', qualityCheck: 'test:e2e-tools', elapsedMs: 7 },
+            { phase: 'static-ledger', elapsedMs: 25 },
+            { phase: 'selection', elapsedMs: 7 },
             { phase: 'artifacts', elapsedMs: 8 },
           ]
         : [],
@@ -289,6 +282,35 @@ it.each([
     expect(readFileSync(output, 'utf8')).toBe('diagnostic_written=true\n');
   } finally {
     stderr.mockRestore();
+    removeOwnedRoot(root, temp);
+  }
+});
+
+it.each([
+  true,
+  false,
+])('plannerの成功時はlegacy-localを流すか(%s)をstep出力に書く', async (legacyLocal) => {
+  const temp = realpathSync(tmpdir());
+  const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
+  try {
+    const output = join(root, 'step-output');
+    writeFileSync(output, '');
+    vi.mocked(planCiVerification).mockResolvedValueOnce({
+      status: 'passed',
+      phase: 'plan',
+      workflow: { runId: '123456', attempt: 2 },
+      head: 'b'.repeat(40),
+      legacyLocal,
+    });
+    await expect(
+      runCiCli(['plan'], root, {
+        ...process.env,
+        GITHUB_ACTIONS: 'true',
+        GITHUB_OUTPUT: output,
+      }),
+    ).resolves.toMatchObject({ status: 'passed', legacyLocal });
+    expect(readFileSync(output, 'utf8')).toBe(`legacy_local=${legacyLocal}\n`);
+  } finally {
     removeOwnedRoot(root, temp);
   }
 });

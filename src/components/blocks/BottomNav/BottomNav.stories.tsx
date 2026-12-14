@@ -2,10 +2,18 @@ import { BottomNav } from './BottomNav';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { AuthProvider } from '@/context';
-import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
 import { styled } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { AuthUser } from '@/context/auth-context';
+
+const mockUser: AuthUser = {
+  userId: 'u_1',
+  discordId: 'd_1',
+  nickname: 'はるか',
+  avatar: null,
+  role: 'MEMBER',
+};
 
 const meta = {
   title: 'Blocks/BottomNav',
@@ -20,14 +28,15 @@ const meta = {
     },
   },
   decorators: [
-    (Story) => (
-      <AuthProvider initialUser={null} initialDiscordMeta={null}>
+    (Story, { parameters }) => (
+      <AuthProvider
+        initialUser={parameters.isSignedIn ? mockUser : null}
+        initialDiscordMeta={null}
+      >
         <AuthPromptProvider>
-          <BottomNavSlotProvider>
-            <styled.div minHeight="[844px]" bg="bg.page">
-              <Story />
-            </styled.div>
-          </BottomNavSlotProvider>
+          <styled.div minHeight="[844px]" bg="bg.page">
+            <Story />
+          </styled.div>
         </AuthPromptProvider>
       </AuthProvider>
     ),
@@ -37,15 +46,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 未ログイン時。中央の「メニュー」からクイック操作を開ける。 */
-export const Default: Story = {};
+/** 未ログイン時。右の丸いボタンからクイック操作を開ける。 */
+export const Default: Story = { name: '既定' };
 
-/** 現在のページに応じたアクティブ表示を確認する。 */
+/** 現在のページに応じて、選んでいるタブを広げて名前を出す。 */
 export const SessionsPage: Story = {
+  name: 'セッション',
   parameters: {
     nextjs: {
       appDirectory: true,
       navigation: { pathname: '/sessions' },
     },
+  },
+};
+
+/** ログイン時。マイページは下のナビに置かず、ヘッダーのアバターから開く。 */
+export const SignedIn: Story = {
+  name: 'ログイン中',
+  parameters: {
+    isSignedIn: true,
+    nextjs: { appDirectory: true, navigation: { pathname: '/recruitments' } },
   },
 };

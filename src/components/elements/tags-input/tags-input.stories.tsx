@@ -23,6 +23,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     label: 'Tags',
     placeholder: 'タグを追加...',
@@ -33,6 +34,7 @@ export const Default: Story = {
  * タグあり
  */
 export const WithTags: Story = {
+  name: 'タグあり',
   args: {
     label: 'Tags',
     defaultValue: ['ホラー', '探索'],
@@ -43,6 +45,7 @@ export const WithTags: Story = {
  * 必須
  */
 export const Required: Story = {
+  name: '必須',
   args: {
     label: 'Tags',
     required: true,
@@ -53,6 +56,7 @@ export const Required: Story = {
  * 無効
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     label: 'Tags',
     defaultValue: ['ホラー', '探索'],
@@ -64,6 +68,7 @@ export const Disabled: Story = {
  * エラー
  */
 export const WithError: Story = {
+  name: 'エラーあり',
   args: {
     label: 'Tags',
     error: 'タグを1つ以上入力してください',
@@ -74,6 +79,7 @@ export const WithError: Story = {
  * サジェストあり
  */
 export const WithSuggestions: Story = {
+  name: '候補つき',
   args: {
     label: 'Tags',
     suggestions: ['ホラー', '探索', '探偵', '謎解き', 'ファンタジー', 'SF'],
@@ -84,6 +90,7 @@ export const WithSuggestions: Story = {
  * 最大タグ数制限
  */
 export const MaxTags: Story = {
+  name: 'タグの上限',
   args: {
     label: 'Tags',
     defaultValue: ['ホラー', '探索'],
@@ -95,6 +102,7 @@ export const MaxTags: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   render: () => {
     const [tags, setTags] = useState<string[]>(['ホラー']);
     return (
@@ -112,7 +120,7 @@ export const Interactive: Story = {
             'SF',
           ]}
         />
-        <p className={css({ mt: '4', fontSize: '[14px]', color: 'gray.500' })}>
+        <p className={css({ mt: '4', fontSize: 'sm', color: 'gray.500' })}>
           選択中: {tags.join(', ') || 'なし'}
         </p>
       </div>

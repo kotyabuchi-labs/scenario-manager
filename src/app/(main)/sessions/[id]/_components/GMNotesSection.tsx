@@ -1,18 +1,20 @@
 'use client';
 
-import { useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Notepad, PencilSimple } from '@phosphor-icons/react/ssr';
+import { PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateMemoAction } from '../actions';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import * as styles from '../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
+import { underlineLabel } from '@/styles/interaction';
 
 type GMNotesSectionProps = {
   memo: string | null;
@@ -25,6 +27,7 @@ export const GMNotesSection = ({
   sessionId,
   showEditButton = false,
 }: GMNotesSectionProps) => {
+  const titleId = useId();
   const [isEditing, setIsEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [optimisticMemo, setOptimisticMemo] = useOptimistic(memo);
@@ -52,6 +55,7 @@ export const GMNotesSection = ({
       setOptimisticMemo(data.memo || null);
       try {
         const result = await updateMemoAction(sessionId, data.memo);
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           setServerError(result.error?.message ?? 'メモの更新に失敗しました');
         } else {
@@ -71,36 +75,27 @@ export const GMNotesSection = ({
   };
 
   return (
-    <section className={styles.card}>
-      {/* ヘッダー */}
-      <div className={styles.memo_header}>
-        <div className={styles.cardTitle}>
-          <Notepad
-            size={20}
-            weight="fill"
-            className={styles.sectionHeaderIconPrimary}
-          />
-          <h2>GMメモ</h2>
-        </div>
-        <div className={styles.sessionActions_secondaryGroup}>
-          {showEditButton && !isEditing && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              status="primary"
-              className={styles.editButton}
-              prefix={<PencilSimple size={16} />}
-              aria-label="GMメモを編集"
-              onClick={() => setIsEditing(true)}
-            >
-              編集
-            </Button>
-          )}
-          <span className={styles.memo_badge}>GMのみ閲覧可</span>
-        </div>
+    <section className={styles.detailSection} aria-labelledby={titleId}>
+      <div className={styles.sectionHeadingRow}>
+        <h2 id={titleId} className={styles.sectionTitle}>
+          GMメモ
+        </h2>
+        <span className={styles.memo_badge}>主催者だけに表示</span>
+        {showEditButton && !isEditing && (
+          <Button
+            type="button"
+            size="xs"
+            variant="subtle"
+            status="secondary"
+            className={styles.sectionAction}
+            prefix={<PencilSimple size={16} aria-hidden="true" />}
+            aria-label="GMメモを編集"
+            onClick={() => setIsEditing(true)}
+          >
+            <span className={underlineLabel}>編集</span>
+          </Button>
+        )}
       </div>
-      <hr className={styles.subtleHr} />
 
       {/* 編集モード */}
       {isEditing ? (
@@ -126,7 +121,8 @@ export const GMNotesSection = ({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              status="secondary"
+              size="md"
               disabled={isPending}
               onClick={handleCancel}
             >
@@ -135,7 +131,7 @@ export const GMNotesSection = ({
             <Button
               type="submit"
               variant="solid"
-              size="sm"
+              size="md"
               loading={isPending}
               loadingText="保存中..."
             >
@@ -143,10 +139,10 @@ export const GMNotesSection = ({
             </Button>
           </div>
         </form>
-      ) : optimisticMemo ? (
-        <p className={styles.memo_content}>{optimisticMemo}</p>
       ) : (
-        <p className={styles.memo_empty}>メモはありません</p>
+        <p className={styles.memo_content}>
+          {optimisticMemo || 'メモはありません'}
+        </p>
       )}
     </section>
   );

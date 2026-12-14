@@ -1,31 +1,40 @@
+import { useId } from 'react';
 import { BookOpen, CaretRight } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
 
+import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
 import { ScenarioCard } from '@/app/(main)/scenarios/_components/ScenarioCard';
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { LinkButton } from '@/components/elements/link-button';
 
 import type { NewScenariosProps } from '../interface';
 
 export const NewScenarios = ({ scenarios }: NewScenariosProps) => {
+  const headingId = useId();
   return (
-    <section>
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>
-          <span className={styles.sectionAccentBar} />
-          新着おすすめシナリオ
-        </h2>
-        {scenarios.length > 0 && (
-          <Link href="/scenarios" className={styles.sectionLink}>
-            すべて見る
-            <CaretRight size={16} />
-          </Link>
-        )}
-      </div>
+    <section aria-labelledby={headingId} className={styles.mainSection}>
+      <BrowsePanelHeader
+        id={headingId}
+        title="新着おすすめシナリオ"
+        actions={
+          <LinkButton
+            href="/scenarios"
+            variant="ghost"
+            status="secondary"
+            size="sm"
+          >
+            シナリオを探す
+            <CaretRight size={16} aria-hidden="true" />
+          </LinkButton>
+        }
+      />
 
-      {scenarios.length === 0 ? (
+      {!scenarios ? (
+        <p className={styles.emptyStateText}>{SECTION_LOAD_ERROR}</p>
+      ) : scenarios.length === 0 ? (
         <div className={styles.emptyState}>
-          <BookOpen className={styles.emptyStateIcon} />
+          <BookOpen className={styles.emptyStateIcon} aria-hidden="true" />
           <p className={styles.emptyStateText}>新着シナリオはまだありません</p>
         </div>
       ) : (
@@ -33,12 +42,8 @@ export const NewScenarios = ({ scenarios }: NewScenariosProps) => {
           {scenarios.map((scenario) => (
             <ScenarioCard
               key={scenario.scenarioId}
-              scenario={{
-                ...scenario,
-                tags: scenario.scenarioTags.map((t) => t.tag),
-                averageRating: null,
-                reviewCount: 0,
-              }}
+              scenario={scenario}
+              titleLevel="h3"
             />
           ))}
         </div>

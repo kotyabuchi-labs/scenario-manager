@@ -18,8 +18,6 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/hooks/useDiscordAuth', () => ({
   useDiscordAuth: () => ({
     login: vi.fn(),
-    isNewUser: false,
-    clearNewUser: vi.fn(),
   }),
 }));
 
@@ -108,14 +106,15 @@ describe('SpeedDialFAB', () => {
       const menu = screen.getByRole('region', { name: 'クイック操作' });
       const items = within(menu).getAllByRole('button');
 
-      expect(items).toHaveLength(7);
+      expect(items).toHaveLength(8);
       expect(items[0]).toHaveTextContent('シナリオ登録');
       expect(items[1]).toHaveTextContent('セッション募集');
       expect(items[2]).toHaveTextContent('シナリオ検索');
       expect(items[3]).toHaveTextContent('シェア');
       expect(items[4]).toHaveTextContent('フィードバック');
       expect(items[5]).toHaveTextContent('みんなのフィードバックを見る');
-      expect(items[6]).toHaveTextContent('サービスについて');
+      expect(items[6]).toHaveTextContent('募集を探す');
+      expect(items[7]).toHaveTextContent('サービスについて');
     });
 
     // SD-C05: 認証済みメニューにディバイダーがある
@@ -160,11 +159,12 @@ describe('SpeedDialFAB', () => {
       const menu = screen.getByRole('region', { name: 'クイック操作' });
       const items = within(menu).getAllByRole('button');
 
-      expect(items).toHaveLength(4);
+      expect(items).toHaveLength(5);
       expect(items[0]).toHaveTextContent('シナリオ検索');
       expect(items[1]).toHaveTextContent('シェア');
       expect(items[2]).toHaveTextContent('ログイン');
-      expect(items[3]).toHaveTextContent('サービスについて');
+      expect(items[3]).toHaveTextContent('募集を探す');
+      expect(items[4]).toHaveTextContent('サービスについて');
     });
 
     // SD-C09: 未認証ユーザーにシナリオ登録が表示されない

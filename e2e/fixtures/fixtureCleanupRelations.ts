@@ -7,7 +7,7 @@ import type { Database } from '../../src/db/types';
 import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
 
 type Table = keyof Database['public']['Tables'];
-type Parent = 'users' | 'scenarios' | 'game_sessions' | 'feedbacks';
+type Parent = 'users' | 'scenarios' | 'game_sessions' | 'feedbacks' | 'tags';
 type Reference = {
   [Name in Table]: {
     parent: Parent;
@@ -19,8 +19,14 @@ type Reference = {
 // 固定catalogの全incoming FK。CASCADE/SET NULLだけでなくRESTRICTも同じ境界で確認する。
 export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'feedbacks', table: 'feedback_comments', column: 'feedback_id' },
+  {
+    parent: 'feedbacks',
+    table: 'feedback_status_history',
+    column: 'feedback_id',
+  },
   { parent: 'feedbacks', table: 'feedback_votes', column: 'feedback_id' },
   { parent: 'users', table: 'feedback_comments', column: 'user_id' },
+  { parent: 'users', table: 'feedback_status_history', column: 'changed_by' },
   { parent: 'users', table: 'feedback_votes', column: 'user_id' },
   { parent: 'users', table: 'feedbacks', column: 'user_id' },
   { parent: 'users', table: 'game_schedule_time_blocks', column: 'created_by' },
@@ -39,6 +45,7 @@ export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'users', table: 'video_links', column: 'created_by_id' },
   { parent: 'scenarios', table: 'game_sessions', column: 'scenario_id' },
   { parent: 'scenarios', table: 'scenario_tags', column: 'scenario_id' },
+  { parent: 'tags', table: 'scenario_tags', column: 'tag_id' },
   { parent: 'scenarios', table: 'user_reviews', column: 'scenario_id' },
   {
     parent: 'scenarios',
@@ -85,7 +92,8 @@ export const inspectFixtureReferences = async (
     resource.kind !== 'users' &&
     resource.kind !== 'scenarios' &&
     resource.kind !== 'game_sessions' &&
-    resource.kind !== 'feedbacks'
+    resource.kind !== 'feedbacks' &&
+    resource.kind !== 'tags'
   )
     return [];
   const observations = await Promise.all(

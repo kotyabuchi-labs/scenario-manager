@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * 初期状態（メッセージなし）
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /**
  * 複数メッセージが表示された状態
@@ -75,6 +75,7 @@ const WithMessagesWrapper = () => {
 };
 
 export const WithMessages: Story = {
+  name: 'メッセージあり',
   render: () => <WithMessagesWrapper />,
 };
 
@@ -101,7 +102,6 @@ const InteractiveWrapper = () => {
       <div className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}>
         <Button
           variant="solid"
-          colorPalette="green"
           size="sm"
           onClick={() => handleAddMessage('success')}
         >
@@ -109,7 +109,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="red"
           size="sm"
           onClick={() => handleAddMessage('danger')}
         >
@@ -117,7 +116,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="orange"
           size="sm"
           onClick={() => handleAddMessage('warning')}
         >
@@ -125,7 +123,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="blue"
           size="sm"
           onClick={() => handleAddMessage('info')}
         >
@@ -133,7 +130,7 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="outline"
-          colorPalette="gray"
+          status="secondary"
           size="sm"
           onClick={clearAll}
         >
@@ -146,5 +143,6 @@ const InteractiveWrapper = () => {
 };
 
 export const Interactive: Story = {
+  name: '操作できる',
   render: () => <InteractiveWrapper />,
 };

@@ -1,14 +1,13 @@
 import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { legacyKey, legacyManifestSchema } from './legacy';
 import { validateLegacyExecution } from './legacyExecution';
 import {
   legacyExecutionResultsSchema,
   legacyExecutionSchema,
 } from './legacyExecutionSchema';
-
-import { readFileSync } from 'node:fs';
 
 import type { LegacyManifest } from './legacy';
 
@@ -112,6 +111,7 @@ describe('旧登録の実行先集合', () => {
         total: 4,
         local: 1,
         replacement: 0,
+        registered: 0,
         existingSkip: 1,
         existingFixme: 1,
         deferredLive: 1,
@@ -297,6 +297,31 @@ describe('信頼するbaseからの変更', () => {
     );
   });
 
+  it('延期から置き換えへの変更は、新しい除外として扱わない', () => {
+    const input = fixture();
+    const baselineExecution = structuredClone(input.execution);
+    const deferred = at(input.execution.entries, 3);
+    input.execution.entries[3] = {
+      key: deferred.key,
+      fingerprint: deferred.fingerprint,
+      disposition: 'replacement',
+      reason: '外部依存を外した置き換え',
+      origin: {
+        revision: 'f'.repeat(40),
+        registration: at(input.legacy.tests, 3),
+      },
+      replacement: { caseId: 'case', variant: 'variant', binding: 'main' },
+    };
+    const { legacy, execution } = input;
+    expect(
+      validateLegacyExecution({
+        legacy,
+        execution,
+        baselineExecution,
+      }).issues.map(({ code }) => code),
+    ).not.toContain('NEW_EXCLUSION');
+  });
+
   it('外部依存の解消によるlocal化は許容し、理由文の改善だけでは条件を変えない', () => {
     const input = fixture();
     const baselineExecution = structuredClone(input.execution);
@@ -397,27 +422,104 @@ describe('runtimeのskipと失敗', () => {
   });
 });
 
+const withRegistration = () => {
+  const input = fixture();
+  const baselineExecution = structuredClone(input.execution);
+  const current = {
+    ...at(input.legacy.tests, 0),
+    titlePath: ['suite', 'new-case'],
+    fingerprint: 'b'.repeat(64),
+    caseId: 'public-browser-case',
+    variant: 'guest',
+    binding: 'main',
+  };
+  current.key = legacyKey(current.profile, current);
+  input.legacy.registered.push(current);
+  const entry = {
+    key: current.key,
+    fingerprint: current.fingerprint,
+    disposition: 'registered' as const,
+    registration: {
+      caseId: current.caseId,
+      variant: current.variant,
+      binding: current.binding,
+    },
+  };
+  input.execution.entries.push(entry);
+  const result = legacyExecutionResultsSchema.element.parse({
+    key: current.key,
+    fingerprint: current.fingerprint,
+    status: 'passed',
+    expectedStatus: 'passed',
+    annotations: [],
+  });
+  input.results.push(result);
+  return { ...input, baselineExecution, current, entry, result };
+};
+
+describe('新しい通常app caseの登録と結果', () => {
+  it('旧登録を減らさず、現在と一致する新しいcaseの1実行を受け付ける', () => {
+    const input = withRegistration();
+    const report = validateLegacyExecution(input);
+    expect(report.issues).toEqual([]);
+    expect(report.counts.registered).toBe(1);
+  });
+
+  it.each([
+    'caseId',
+    'variant',
+    'binding',
+    'fingerprint',
+    'skip',
+  ] as const)('通常登録の%s不一致を拒否する', (field) => {
+    const input = withRegistration();
+    if (field === 'skip')
+      input.current.annotations.push({
+        type: 'skip',
+        description: 'データ不足',
+      });
+    else if (field === 'fingerprint') input.entry.fingerprint = 'c'.repeat(64);
+    else input.entry.registration[field] = 'changed';
+    expect(codes(input)).toContain('REGISTERED_APP_MISMATCH');
+  });
+
+  it('通常caseを追加する経路で既存の旧keyを分類し直せない', () => {
+    const input = withRegistration();
+    const old = at(input.legacy.tests, 0);
+    input.legacy.tests.shift();
+    Object.assign(input.current, old);
+    Object.assign(input.entry, { key: old.key, fingerprint: old.fingerprint });
+    input.execution.entries.shift();
+    expect(codes(input)).toContain('REGISTERED_BASELINE_CHANGED');
+  });
+
+  it('通常caseの結果にもclean passと現在fingerprintが必要で、旧fingerprintを受け付けない', () => {
+    const input = withRegistration();
+    input.result.status = 'skipped';
+    input.result.fingerprint = 'c'.repeat(64);
+    input.result.originFingerprint = 'f'.repeat(64);
+    expect(codes(input)).toEqual(
+      expect.arrayContaining([
+        'LOCAL_RESULT_FAILED',
+        'RESULT_FINGERPRINT_MISMATCH',
+        'RESULT_ORIGIN_FINGERPRINT_MISMATCH',
+      ]),
+    );
+  });
+});
+
 describe('保存した348登録の対応表', () => {
-  it('旧348登録を301/18/9/2/18へ分類し、setupとStorybookを別に保つ', () => {
-    const read = (name: string): unknown =>
-      JSON.parse(
-        readFileSync(
-          new URL(`../../e2e/ledger/${name}`, import.meta.url),
-          'utf8',
-        ),
-      );
-    const legacy = legacyManifestSchema.parse(
-      read('legacy-tests.generated.json'),
-    );
-    const execution = legacyExecutionSchema.parse(
-      read('legacy-execution.json'),
-    );
+  it('固定した旧348登録を分類し、setupとStorybookを別に保つ', () => {
+    const baseline = readLegacyRevisionFixture();
+    const legacy = legacyManifestSchema.parse(baseline.legacy);
+    const execution = legacyExecutionSchema.parse(baseline.execution);
     const report = validateLegacyExecution({ legacy, execution });
     expect(report.issues).toEqual([]);
     expect(report.counts).toEqual({
       total: 348,
       local: 301,
       replacement: 18,
+      registered: 0,
       existingSkip: 9,
       existingFixme: 2,
       deferredLive: 18,

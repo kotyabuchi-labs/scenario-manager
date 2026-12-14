@@ -7,6 +7,8 @@ import type {
   UserRow,
   VideoLinkRow,
 } from '@/db/helpers';
+import type { ReviewRole } from '@/lib/reviewRole';
+import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 
 // 基本型
 type Scenario = ScenarioRow;
@@ -19,22 +21,19 @@ type VideoLink = VideoLinkRow;
 
 // レビュー（ユーザー情報付き）
 type ReviewWithUser = UserReview & {
+  role: ReviewRole;
   user: Pick<User, 'userId' | 'nickname' | 'userName' | 'image'>;
 };
 
 // セッション（GM情報・参加者数付き）
 type SessionWithKeeper = Pick<
   GameSession,
-  | 'gameSessionId'
-  | 'sessionName'
-  | 'scenarioId'
-  | 'sessionPhase'
-  | 'createdAt'
-  | 'updatedAt'
+  'gameSessionId' | 'sessionName' | 'sessionPhase'
 > & {
   keeper: Pick<User, 'userId' | 'nickname' | 'image'> | null;
   participantCount: number;
-  scheduleDate: string | null;
+  maxParticipantCount: number | null;
+  schedule: SessionScheduleRow | null;
 };
 
 // 動画リンク（セッション情報付き）
@@ -76,13 +75,6 @@ type ScenarioDetailPageData = {
 };
 
 // コンポーネントProps
-type ReviewCardProps = {
-  review: ReviewWithUser;
-  isOwner: boolean;
-  onHide?: (reviewId: string) => void;
-  onEdit?: (reviewId: string) => void;
-};
-
 type ReviewListProps = {
   reviews: ReviewWithUser[];
   currentUserId?: string;
@@ -120,7 +112,6 @@ export type {
   ReviewSortOption,
   ReviewFilterOption,
   ScenarioDetailPageData,
-  ReviewCardProps,
   ReviewListProps,
   SessionCardProps,
   VideoCardProps,

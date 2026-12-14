@@ -4,24 +4,51 @@
 
 html {
   --font-noto-sans-jp: "Noto Sans JP Variable";
+  /* スマホの下のナビ。画面の下に浮かぶカプセルと、右の丸いボタン */
+  --mobile-bottom-nav-bar-height: 68px;
+  /* 下へ読み進めているときの縮んだ形の高さ */
+  --mobile-bottom-nav-mini-height: 52px;
+  /* 画面の下端からカプセルまで。ホームバーのある端末はその分を足す */
+  --mobile-bottom-nav-gap: calc(20px + env(safe-area-inset-bottom));
+  /* 本文が下のナビに隠れないよう空ける高さ（カプセル＋下の余白＋本文との間 12px） */
+  --mobile-bottom-nav-height: calc(
+    var(--mobile-bottom-nav-bar-height) +
+    var(--mobile-bottom-nav-gap) +
+    12px
+  );
+  --mobile-bottom-nav-mini-offset: calc(
+    var(--mobile-bottom-nav-mini-height) +
+    var(--mobile-bottom-nav-gap) +
+    12px
+  );
   scroll-behavior: smooth;
 }
 
 /* ルートレイアウトと Storybook preview から読み込み、全画面のスクロール領域に適用する。 */
 @layer base {
+  /*
+   * つまみは、スクロールする領域にマウスが乗っているか、中にフォーカスがあるときだけ見せる。
+   * :hover・:focus-within は祖先にも付くので、内側の領域に乗るとページ全体のつまみも出る。
+   */
+
   /* Firefox: ネイティブの太さを保ったまま、色だけを揃える。 */
   @supports (-moz-appearance: none) {
     * {
+      scrollbar-color: transparent var(--colors-scrollbar-track);
+      scrollbar-width: auto;
+    }
+
+    *:hover,
+    *:focus-within {
       scrollbar-color: var(--colors-scrollbar-thumb)
         var(--colors-scrollbar-track);
-      scrollbar-width: auto;
     }
   }
 
   /* Chromium / WebKit: 背景面に関係なくトラックを透過し、操作部分だけ色を付ける。 */
   *::-webkit-scrollbar {
-    width: 16px;
-    height: 16px;
+    width: var(--sizes-scrollbar);
+    height: var(--sizes-scrollbar);
     background: var(--colors-scrollbar-track);
   }
 
@@ -31,62 +58,18 @@ html {
   }
 
   *::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
+    border: var(--sizes-scrollbar-thumb-inset) solid transparent;
     border-radius: 999px;
-    background: var(--colors-scrollbar-thumb);
+    background: transparent;
     background-clip: padding-box;
+  }
+
+  *:hover::-webkit-scrollbar-thumb,
+  *:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--colors-scrollbar-thumb);
   }
 
   *::-webkit-scrollbar-thumb:hover {
     background-color: var(--colors-primary-hover);
-  }
-
-  *::-webkit-scrollbar-button {
-    --scrollbar-control-color: var(--colors-scrollbar-thumb);
-    width: 16px;
-    height: 16px;
-    background-color: var(--colors-scrollbar-track);
-    background-position: center;
-    background-repeat: no-repeat;
-  }
-
-  *::-webkit-scrollbar-button:hover {
-    --scrollbar-control-color: var(--colors-primary-hover);
-  }
-
-  *::-webkit-scrollbar-button:vertical:decrement {
-    background-image: conic-gradient(
-      from 143deg at 50% 0%,
-      var(--scrollbar-control-color) 0 74deg,
-      transparent 0
-    );
-    background-size: 10px 7px;
-  }
-
-  *::-webkit-scrollbar-button:vertical:increment {
-    background-image: conic-gradient(
-      from -37deg at 50% 100%,
-      var(--scrollbar-control-color) 0 74deg,
-      transparent 0
-    );
-    background-size: 10px 7px;
-  }
-
-  *::-webkit-scrollbar-button:horizontal:decrement {
-    background-image: conic-gradient(
-      from 53deg at 0% 50%,
-      var(--scrollbar-control-color) 0 74deg,
-      transparent 0
-    );
-    background-size: 7px 10px;
-  }
-
-  *::-webkit-scrollbar-button:horizontal:increment {
-    background-image: conic-gradient(
-      from 233deg at 100% 50%,
-      var(--scrollbar-control-color) 0 74deg,
-      transparent 0
-    );
-    background-size: 7px 10px;
   }
 }

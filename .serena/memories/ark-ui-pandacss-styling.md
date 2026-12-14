@@ -22,19 +22,18 @@ export const select = defineSlotRecipe({
   base: {
     root: { /* ... */ },
     trigger: { /* ... */ },
-    positioner: {
-      // 重要: Ark UIは内部でz-index: var(--z-index)を使用
-      // CSS変数を上書きする必要がある
-      '--z-index': 'zIndex.dropdown',
+    positioner: {},  // z-index はここに書かない（下記「z-indexの適用場所」）
+    content: {
+      zIndex: 'dropdown',  // z-index は content に適用する
+      /* ... */
     },
-    content: { /* ... */ },
     item: { /* ... */ },
     // ...
   },
   variants: {
     variant: {
-      form: { trigger: { bg: 'input.bg' } },
-      minimal: { trigger: { bg: 'white' } },
+      form: { /* ... */ },
+      minimal: { /* ... */ },
     },
   },
   defaultVariants: {
@@ -111,22 +110,38 @@ export const Select = ({ items, variant = 'form', ...props }) => {
 
 ### z-indexの適用場所（重要）
 
-**Ark UIのPositionerは内部で`z-index: var(--z-index)`を使用している。**
-そのため、**CSS変数`--z-index`を上書きする必要がある**。
+Ark UIのPositionerはインラインスタイルで次を設定する:
 
-```typescript
-// NG: 直接zIndexを設定しても上書きされる
-positioner: {
-  zIndex: 'dropdown',  // 効かない！Ark UIの内部スタイルに上書きされる
-}
-
-// OK: CSS変数を上書き
-positioner: {
-  '--z-index': 'zIndex.dropdown',  // これが正しい方法
-}
+```
+style="z-index: var(--z-index); --z-index: auto;"
 ```
 
-z-indexトークン（`dropdown`, `modal`, `tooltip`等）は`src/styles/tokens/zIndex.ts`で定義。
+そのため、SlotRecipeでpositionerに`zIndex`や`--z-index`を設定しても、インラインスタイルに上書きされる。
+**z-indexはpositionerではなくcontentスロットに適用する**（`src/styles/recipes/select.ts`・`combobox.ts`・`menu.ts` の実装）。
+
+```typescript
+// NG - positionerへの適用（インラインスタイルに上書きされる）
+positioner: { zIndex: 'dropdown' },
+positioner: { '--z-index': 'zIndex.dropdown' },
+
+// OK - contentへの適用
+positioner: {},
+content: {
+  zIndex: 'dropdown',
+  // ...
+},
+```
+
+z-indexトークンは`src/styles/tokens/zIndex.ts`で定義している（値はファイルを正とする）:
+
+| トークン | 用途 |
+|---------|------|
+| `raised` / `localOverlay` / `floatingControl` / `localDropdown` | 同じスタッキングコンテキスト内の重なり |
+| `sticky` | 粘着要素（sticky header等） |
+| `fixed` | 固定要素（FAB等） |
+| `overlay` | オーバーレイ背景 |
+| `modal` | モーダル、ダイアログ |
+| `dropdown` | ドロップダウン、ポップオーバー、セレクト等（モーダル内のSelectにも対応するため `modal` より高い） |
 
 ### Portalの使用
 - ドロップダウン系コンポーネントは`<Portal>`で囲む
@@ -147,13 +162,21 @@ z-indexトークン（`dropdown`, `modal`, `tooltip`等）は`src/styles/tokens/
 // Ark UIの内部スタイルと競合する可能性がある
 <ArkSelect.Positioner className={css({ zIndex: 'dropdown' })}>
 
-// NG: zIndexプロパティを直接設定
-positioner: { zIndex: 'dropdown' }  // CSS変数に上書きされる
+// NG: positionerにz-indexを設定（インラインスタイルに上書きされる）
+positioner: { zIndex: 'dropdown' }
 
-// OK: withContextでラップ + CSS変数を上書き
-const Positioner = withContext(ArkSelect.Positioner, 'positioner');
-// SlotRecipeで '--z-index': 'zIndex.dropdown' を設定
+// OK: withContextでラップ + contentスロットにz-indexを設定
+const Content = withContext(ArkSelect.Content, 'content');
+// SlotRecipeで content: { zIndex: 'dropdown' } を設定
 ```
+
+## 参考ファイル
+
+- `src/styles/recipes/select.ts` - Selectのレシピ
+- `src/styles/recipes/combobox.ts` - Comboboxのレシピ
+- `src/styles/recipes/menu.ts` - Menuのレシピ
+- `src/lib/create-style-context.tsx` - スタイルコンテキストユーティリティ
+- `src/styles/tokens/zIndex.ts` - z-indexトークン定義
 
 ## 参考リンク
 

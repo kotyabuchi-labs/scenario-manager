@@ -1,8 +1,13 @@
+import { isNil } from 'ramda';
+
 import type {
+  CalendarSession,
+  HistorySession,
   MySessionWithRole,
   ParticipantWithUser,
   PublicSession,
   ScenarioSystem,
+  UpcomingSession,
   User,
 } from '../interface';
 
@@ -33,16 +38,20 @@ const createPublicSession = (
 ): PublicSession => ({
   gameSessionId: '01HSESSION0000000000000001',
   sessionName: '深淵の呼び声 - 第1回セッション',
+  sessionDescription: '静かな港町で起きた失踪事件を追うセッションです。',
+  isBeginnerFriendly: false,
   sessionPhase: 'RECRUITING',
   scenarioId: '01HSCENARIO000000000000001',
   scenarioName: '深淵の呼び声',
   systemName: 'クトゥルフ神話TRPG',
+  systemColor: 'oklch(0.674 0.103 245)',
   scheduleDate: null,
   schedulePhase: 'ADJUSTING',
-  keeperName: 'GM太郎',
-  keeperUserId: '01HKEEPER00000000000000001',
+  creatorName: 'しおり',
+  isKeeperUndecided: false,
   participantCount: 2,
   maxPlayer: 4,
+  remainingSeatCount: 2,
   minPlaytime: 180,
   maxPlaytime: 240,
   createdAt: '2026-02-01T10:00:00Z',
@@ -54,6 +63,7 @@ const createScenarioSystem = (
 ): ScenarioSystem => ({
   systemId: '01HSYSTEM00000000000000001',
   name: 'クトゥルフ神話TRPG',
+  color: 'oklch(0.674 0.103 245)',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
   ...overrides,
@@ -78,67 +88,78 @@ const createParticipant = (
 });
 
 const createMySession = (
-  overrides?: Partial<MySessionWithRole>,
-): MySessionWithRole => {
-  const defaultParticipant = createParticipant();
-  return {
-    gameSessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    sessionPhase: 'RECRUITING',
-    sessionDescription: 'クトゥルフ神話TRPGのセッション',
-    sessionMemo: null,
-    scenarioId: '01HSCENARIO000000000000001',
-    keeperId: '01HKEEPER00000000000000001',
-    createdById: '01HCREATOR0000000000000001',
-    maxParticipantCount: 5,
-    remainingSeatCount: 3,
-    recruitedPlayerCount: 4,
-    scheduledAt: null,
-    tools: null,
-    completedAt: null,
-    completionNote: null,
-    cancelReason: null,
-    isBeginnerFriendly: true,
-    visibility: 'PUBLIC',
-    createdAt: '2026-02-01T10:00:00Z',
-    updatedAt: '2026-02-10T15:00:00Z',
-    scenario: {
-      scenarioId: '01HSCENARIO000000000000001',
-      name: '深淵の呼び声',
-      scenarioName: '深淵の呼び声',
-      description: 'ホラーシナリオ',
-      author: 'シナリオ作者',
-      scenarioSystemId: '01HSYSTEM00000000000000001',
-      scenarioImageUrl: null,
-      distributeUrl: null,
-      minPlayer: 2,
-      maxPlayer: 4,
-      minPlaytime: 180,
-      maxPlaytime: 240,
-      sortPlaytimeAsc: 180,
-      sortPlaytimeDesc: 240,
-      handoutType: 'PUBLIC',
-      sourceType: null,
-      sourceUrl: null,
-      sourceFetchedAt: null,
-      createdById: null,
-      createdAt: '2026-01-15T00:00:00Z',
-      updatedAt: '2026-01-15T00:00:00Z',
-      system: createScenarioSystem(),
-    } as NonNullable<MySessionWithRole['scenario']>,
-    scheduleDate: null,
-    schedulePhase: 'ADJUSTING',
-    scheduleTimeBlocks: [],
-    participants: [defaultParticipant],
-    myRole: 'KEEPER',
-    ...overrides,
-  } as MySessionWithRole;
-};
+  overrides?: Partial<HistorySession>,
+): HistorySession => ({
+  gameSessionId: '01HSESSION0000000000000001',
+  sessionName: '深淵の呼び声 - 第1回セッション',
+  sessionPhase: 'RECRUITING',
+  scenarioId: '01HSCENARIO000000000000001',
+  maxParticipantCount: 5,
+  createdAt: '2026-02-01T10:00:00Z',
+  scenario: {
+    name: '深淵の呼び声',
+    minPlaytime: 180,
+    maxPlaytime: 240,
+    system: { name: 'クトゥルフ神話TRPG', color: 'oklch(0.674 0.103 245)' },
+  },
+  scheduleDate: null,
+  schedulePhase: 'ADJUSTING',
+  scheduleTimeBlocks: [],
+  confirmedCount: 1,
+  myRole: 'KEEPER',
+  isHost: false,
+  isOrganizer: false,
+  myParticipantStatus: 'CONFIRMED',
+  participants: [],
+  durationMinutes: null,
+  ...overrides,
+});
+
+const createUpcomingSession = (
+  overrides?: Partial<UpcomingSession>,
+): UpcomingSession => ({
+  ...createMySession(),
+  pendingApplicationCount: 0,
+  hasAvailabilitySubmission: true,
+  actionLabel: '詳細を見る',
+  ...overrides,
+});
+
+const toCalendarSession = ({
+  gameSessionId,
+  sessionName,
+  sessionPhase,
+  schedulePhase,
+  scheduleDate,
+  scenario,
+  scheduleTimeBlocks,
+  myRole,
+  isOrganizer,
+  isHost,
+}: MySessionWithRole): CalendarSession => ({
+  gameSessionId,
+  sessionName,
+  sessionPhase,
+  schedulePhase,
+  scheduleDate,
+  scenario: isNil(scenario)
+    ? null
+    : {
+        name: scenario.name,
+        system: isNil(scenario.system) ? null : { name: scenario.system.name },
+      },
+  scheduleTimeBlocks,
+  myRole,
+  isOrganizer,
+  isHost,
+});
 
 export {
   createUser,
   createPublicSession,
   createMySession,
+  createUpcomingSession,
   createScenarioSystem,
   createParticipant,
+  toCalendarSession,
 };

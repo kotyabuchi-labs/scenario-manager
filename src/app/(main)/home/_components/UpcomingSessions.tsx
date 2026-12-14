@@ -1,171 +1,125 @@
-import { Calendar, CaretRight } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
-import Link from 'next/link';
-import { isNil } from 'ramda';
+import { useId } from 'react';
+import { Calendar, CaretRight, Clock, Plus } from '@phosphor-icons/react/ssr';
 
+import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
-import type { UpcomingSession, UpcomingSessionsProps } from '../interface';
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { SessionCard, SessionCardMeta } from '@/components/blocks/SessionCard';
+import { Badge } from '@/components/elements/badge';
+import { LinkButton } from '@/components/elements/link-button';
+import { formatSessionTime } from '@/lib/sessionSchedule';
 
-const phaseStyles: Record<string, { label: string; style: string }> = {
-  RECRUITING: {
-    label: '募集中',
-    style: styles.sessions_badgeRecruiting,
-  },
-  PREPARATION: {
-    label: '準備中',
-    style: styles.sessions_badgePreparation,
-  },
-  IN_PROGRESS: {
-    label: '進行中',
-    style: styles.sessions_badgeInProgress,
-  },
-  COMPLETED: {
-    label: '終了',
-    style: styles.sessions_badgeCompleted,
-  },
-};
+import type { Route } from 'next';
+import type { UpcomingSessionsProps } from '../interface';
 
-const formatSessionDate = (session: UpcomingSession): string | null => {
-  const date = session.scheduleDate;
-  if (isNil(date)) return null;
-  const d = new Date(date);
-  return `${d.getMonth() + 1}/${String(d.getDate()).padStart(2, '0')}`;
-};
-
-const formatSessionTime = (session: UpcomingSession): string | null => {
-  const scheduledAt = session.scheduledAt;
-  if (isNil(scheduledAt)) return null;
-  const t = new Date(scheduledAt);
-  const hours = String(t.getHours()).padStart(2, '0');
-  const minutes = String(t.getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}〜`;
-};
-
-export const UpcomingSessions = ({ sessions }: UpcomingSessionsProps) => {
+export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
+  const headingId = useId();
+  const nextSessionId = upcoming?.sessions.find(
+    ({ schedule }) => schedule,
+  )?.gameSessionId;
   return (
-    <section>
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>
-          <span className={styles.sectionAccentBar} />
-          予定されているセッション
-        </h2>
-        {sessions.length > 0 && (
-          <Link href="/sessions?tab=upcoming" className={styles.sectionLink}>
-            すべて見る
-            <CaretRight size={16} />
-          </Link>
-        )}
-      </div>
+    <section aria-labelledby={headingId} className={styles.mainSection}>
+      <BrowsePanelHeader
+        id={headingId}
+        title="予定されているセッション"
+        titleAddon={
+          upcoming &&
+          (!upcoming.hasMore || upcoming.totalCount > 0) && (
+            <Badge size="sm" variant="muted">
+              {upcoming.totalCount}件{upcoming.hasMore ? '以上' : ''}
+            </Badge>
+          )
+        }
+        actions={
+          <div className={styles.sessions_actions}>
+            <LinkButton
+              href="/sessions"
+              variant="ghost"
+              status="secondary"
+              size="sm"
+            >
+              すべて見る
+              <CaretRight size={16} aria-hidden="true" />
+            </LinkButton>
+            <LinkButton href="/sessions/new" size="md">
+              <Plus size={16} aria-hidden="true" />
+              セッションを作成
+            </LinkButton>
+          </div>
+        }
+      />
 
-      {sessions.length === 0 ? (
+      {!upcoming ? (
+        <p className={styles.emptyStateText}>{SECTION_LOAD_ERROR}</p>
+      ) : upcoming.sessions.length === 0 ? (
         <div className={styles.emptyState}>
-          <Calendar className={styles.emptyStateIcon} />
+          <Calendar className={styles.emptyStateIcon} aria-hidden="true" />
           <p className={styles.emptyStateText}>
-            参加予定のセッションはまだありません
+            {upcoming.hasMore
+              ? '取得した範囲に参加予定のセッションはありません'
+              : '参加予定のセッションはまだありません'}
             <br />
             公開卓を探してみませんか？
           </p>
-          <Link href="/sessions?tab=public" className={styles.sectionLink}>
+          <LinkButton
+            href="/recruitments"
+            variant="ghost"
+            status="secondary"
+            size="sm"
+          >
             公開卓を探す
-            <CaretRight size={16} />
-          </Link>
+            <CaretRight size={16} aria-hidden="true" />
+          </LinkButton>
         </div>
       ) : (
-        <div className={styles.sessions_list}>
-          {sessions.map((session) => {
-            const isCompleted = session.sessionPhase === 'COMPLETED';
-            const phase = phaseStyles[session.sessionPhase];
-            const dateStr = formatSessionDate(session);
-            const timeStr = formatSessionTime(session);
-            const participants = session.participants ?? [];
-            const visibleParticipants = participants.slice(0, 3);
-            const overflowCount = participants.length - 3;
-
+        <ul className={styles.sessions_grid}>
+          {upcoming.sessions.map((session) => {
+            const {
+              gameSessionId,
+              sessionName,
+              systemName,
+              systemColor,
+              role,
+              isHost,
+              schedule,
+              sessionPhase,
+            } = session;
+            const isNext = gameSessionId === nextSessionId;
             return (
-              <Link
-                key={session.gameSessionId}
-                href={`/sessions/${session.gameSessionId}`}
-              >
-                <div
-                  className={`${styles.sessions_card} ${isCompleted ? styles.sessions_cardCompleted : ''}`}
-                >
-                  {/* 左ブロック: サムネ + 情報 */}
-                  <div className={styles.sessions_leftBlock}>
-                    {session.scenario?.scenarioImageUrl ? (
-                      <Image
-                        src={session.scenario.scenarioImageUrl}
-                        alt={session.scenario.name ?? ''}
-                        width={56}
-                        height={56}
-                        className={`${styles.sessions_thumbnail} ${isCompleted ? styles.sessions_thumbnailCompleted : ''}`}
-                      />
-                    ) : (
-                      <div className={styles.sessions_thumbnail} />
-                    )}
-
-                    <div>
-                      <div className={styles.sessions_topRow}>
-                        {phase && (
-                          <span className={phase.style}>{phase.label}</span>
-                        )}
-                        {session.scenario?.system && (
-                          <span className={styles.sessions_systemLabel}>
-                            {session.scenario.system.name}
-                          </span>
-                        )}
-                      </div>
-                      <h3
-                        className={`${styles.sessions_name} ${isCompleted ? styles.sessions_nameCompleted : ''}`}
-                      >
-                        {session.sessionName}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* 右ブロック: アバター + 日時 */}
-                  <div className={styles.sessions_rightBlock}>
-                    {visibleParticipants.length > 0 && (
-                      <div className={styles.sessions_avatarGroup}>
-                        {visibleParticipants.map((p) => (
-                          <Image
-                            key={p.userId}
-                            src={p.user.image ?? '/default-avatar.png'}
-                            alt={p.user.nickname}
-                            width={32}
-                            height={32}
-                            className={styles.sessions_avatar}
-                          />
-                        ))}
-                        {overflowCount > 0 && (
-                          <span className={styles.sessions_avatarOverflow}>
-                            +{overflowCount}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {dateStr && (
-                      <div className={styles.sessions_dateBlock}>
-                        <span className={styles.sessions_dateText}>
-                          {dateStr}
-                        </span>
-                        {timeStr && !isCompleted && (
-                          <span className={styles.sessions_timeText}>
-                            {timeStr}
-                          </span>
-                        )}
-                        {isCompleted && (
-                          <span className={styles.sessions_timeText}>済</span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Link>
+              <li key={gameSessionId} className={styles.sessions_item}>
+                <SessionCard
+                  title={sessionName}
+                  heading="h3"
+                  href={`/sessions/${gameSessionId}` as Route}
+                  date={schedule?.date}
+                  isNext={isNext}
+                  systemName={systemName}
+                  systemColor={systemColor}
+                  phase={sessionPhase}
+                  meta={
+                    <>
+                      {isHost ? (
+                        <ParticipantRoleBadge participant="host" />
+                      ) : null}
+                      {role ? (
+                        <ParticipantRoleBadge participant={role} />
+                      ) : null}
+                      {schedule ? (
+                        <SessionCardMeta icon={<Clock />}>
+                          {schedule.endTime
+                            ? formatSessionTime(schedule)
+                            : (schedule.startTime ?? '未定')}
+                        </SessionCardMeta>
+                      ) : null}
+                    </>
+                  }
+                />
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </section>
   );

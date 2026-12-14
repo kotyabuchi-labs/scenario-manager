@@ -1,6 +1,10 @@
 import { Tag } from './Tag';
 
+import { Flex, Stack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
+
+const sizes = ['xs', 'sm', 'md'] as const;
 
 const meta = {
   title: 'Elements/Tag',
@@ -14,7 +18,7 @@ const meta = {
     color: { control: 'text' },
     size: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
+      options: [...sizes],
     },
   },
 } satisfies Meta<typeof Tag>;
@@ -26,6 +30,7 @@ type Story = StoryObj<typeof meta>;
  * 色付き（DB の OKLCH 基準色から bg/text を導出）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     label: 'ホラー',
     color: 'oklch(0.65 0.18 20)',
@@ -36,43 +41,38 @@ export const Default: Story = {
  * 色未設定（グレーにフォールバック）
  */
 export const NoColor: Story = {
+  name: '色なし',
   args: {
     label: '未分類',
     color: null,
   },
 };
 
-/**
- * 多色（さまざまな色相で同じ淡色トーン・コントラストになる）
- */
-export const Palette: Story = {
-  args: { label: 'tag' },
-  render: () => (
-    <div
-      style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', maxWidth: 360 }}
-    >
-      <Tag label="ホラー" color="oklch(0.65 0.18 20)" />
-      <Tag label="ファンタジー" color="oklch(0.65 0.15 150)" />
-      <Tag label="SF" color="oklch(0.65 0.15 260)" />
-      <Tag label="現代" color="oklch(0.65 0.13 300)" />
-      <Tag label="和風" color="oklch(0.65 0.14 60)" />
-      <Tag label="コメディ" color="oklch(0.7 0.16 100)" />
-      <Tag label="シリアス" color="oklch(0.6 0.1 250)" />
-      <Tag label="未分類" color={null} />
-    </div>
-  ),
-};
+const palette = [
+  { label: 'ホラー', color: 'oklch(0.65 0.18 20)' },
+  { label: 'ファンタジー', color: 'oklch(0.65 0.15 150)' },
+  { label: 'SF', color: 'oklch(0.65 0.15 260)' },
+  { label: '現代', color: 'oklch(0.65 0.13 300)' },
+  { label: '和風', color: 'oklch(0.65 0.14 60)' },
+  { label: 'コメディ', color: 'oklch(0.7 0.16 100)' },
+  { label: 'シリアス', color: 'oklch(0.6 0.1 250)' },
+  { label: '未分類', color: null },
+];
 
-/**
- * サイズ
- */
-export const Sizes: Story = {
-  args: { label: 'size' },
+/** 各サイズで動的色とフォールバックを確認する。 */
+export const SizesAndPalette: Story = {
+  name: 'サイズと色',
+  args: { label: 'タグ' },
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-      <Tag label="Small" color="oklch(0.65 0.15 260)" size="sm" />
-      <Tag label="Medium" color="oklch(0.65 0.15 260)" size="md" />
-      <Tag label="Large" color="oklch(0.65 0.15 260)" size="lg" />
-    </div>
+    <Stack gap="2">
+      {sizes.map((size) => (
+        <Flex key={size} gap="2" alignItems="center" flexWrap="wrap">
+          <span>{size}</span>
+          {palette.map(({ label, color }) => (
+            <Tag key={label} label={label} color={color} size={size} />
+          ))}
+        </Flex>
+      ))}
+    </Stack>
   ),
 };

@@ -1,0 +1,73 @@
+[
+  {
+    "scenarioId": "session-scenario-search-filters",
+    "title": "セッション詳細のシナリオ選択フィルター",
+    "cases": [
+      {
+        "caseId": "storybook-session-scenario-search-filters",
+        "title": "シナリオ検索の3条件を1つずつ切り替えられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:708b9575fe0588cabab0d81a4523c4993bc7b9d100d0d3a96aeae8628966ed86",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cdec48acc3f04ae7b653f9576500598a2e71484772a570bf2a971a201c831804",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fc823706ff7c80654ecfd33816fa5245cb55914e7cdc20dc4dce96b6e481451c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:49b25c48c001c1763109b1efbb493d821bfb1b1106e1a65f7a5a4b01b67e4e39",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4c91953bda095f0ea636c79b6d84b3354450a2e9eae42dd463348e75eb64304a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:82489c31cb9394ff827c11c1d681b8e968ce5c6e23e4c984b537844bca9e378a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0c31d6847757021099e769eecea79f01a2557130ea521e4caeab7d2d267a1814",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3c5ed907f11ca8fcf053c27a90a83ef3ef8e4794257728c5ad6b3897aa694af3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:184a18822e8abb22b55b1a59b25c4cccd9da5ca901934ffbae1000ffccc2d4e0",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

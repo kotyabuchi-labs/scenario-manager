@@ -9,7 +9,10 @@ import {
 import { withLegacyContext } from '../../../../e2e/fixtures/legacyContext';
 import { legacyContextSchema } from '../../../../e2e/fixtures/legacySchema';
 import { prepareLegacySeed } from '../../../../e2e/fixtures/legacySeed';
-import { cleanupLegacySessions } from '../../../../e2e/fixtures/legacySessionCleanup';
+import {
+  cleanupLegacyPreferences,
+  cleanupLegacySessions,
+} from '../../../../e2e/fixtures/legacySessionCleanup';
 import { runLocalCommand } from '../../environmentCommands';
 import {
   readEnvironmentCredentials,
@@ -19,6 +22,7 @@ import { probeEnvironment } from '../../environmentProbe';
 import { withIsolatedApp } from '../../isolatedApp';
 import { parseLegacyProjectResults } from '../../legacyResults';
 import { createLegacySelection } from '../../legacySelection';
+import { createVerificationAppBuild } from '../../verificationAppBuild';
 import { fixtureContext, mockFixtureApi } from '../fixtureApi';
 import { appFixture } from '../isolatedApp';
 
@@ -30,6 +34,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -47,7 +52,11 @@ const gate = () => {
 export const setupLegacyProjectRun = async () => {
   const value = appFixture();
   roots.push(value.root);
-  const { connection, workdir, root } = value;
+  const { connection, workdir } = value;
+  // CLIと同じ物理パスを渡し、Windowsの同期realpathとの表記差を避ける。
+  const root = await realpath(value.root);
+  const appBuild = createVerificationAppBuild(root);
+  const disposeBuild = vi.spyOn(appBuild, 'dispose');
   const { journal: memory } = fixtureContext(0, 'legacy-suite');
   const owner = {
     ...memory.owner,
@@ -145,7 +154,8 @@ export const setupLegacyProjectRun = async () => {
     },
   );
   vi.mocked(withIsolatedApp).mockImplementation(
-    async (_connection, signal, operation, progress) => {
+    async (_connection, build, signal, operation, progress) => {
+      expect(build).toBe(appBuild);
       events.push('app-open');
       try {
         await progress?.({ phase: 'build', runId: connection.manifest.runId });
@@ -205,6 +215,10 @@ export const setupLegacyProjectRun = async () => {
     expect(events).toContain('app-close');
     expect(events).not.toContain('context-close');
     if (control.uiFailure) throw new Error('private-ui-cleanup');
+  });
+  // 設定行の後始末も、app 終了後・context 破棄前に、UI 行の後始末に続けて行う
+  vi.mocked(cleanupLegacyPreferences).mockImplementation(async () => {
+    expect(events.at(-1)).toBe('ui-cleanup');
   });
   vi.mocked(cleanupFixture).mockImplementation(async () => {
     events.push('fixture-cleanup');
@@ -266,11 +280,14 @@ export const setupLegacyProjectRun = async () => {
   );
   return {
     ...value,
+    root,
     journal,
     actor,
     input,
     events,
     control,
+    appBuild,
+    disposeBuild,
     results,
     credentials,
     cleanupStarted,

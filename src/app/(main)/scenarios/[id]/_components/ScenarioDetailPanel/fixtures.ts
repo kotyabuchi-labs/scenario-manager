@@ -1,6 +1,7 @@
 import type {
   ReviewWithUser,
   ScenarioDetail,
+  SessionWithKeeper,
   VideoLinkWithSession,
 } from '../../interface';
 
@@ -29,6 +30,7 @@ export const scenarioFixture: ScenarioDetail = {
   system: {
     systemId: 'sys_01',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: '2026-06-01T10:00:00Z',
     updatedAt: '2026-06-01T10:00:00Z',
   },
@@ -49,6 +51,7 @@ export const reviewFixture: ReviewWithUser = {
   userReviewId: 'r1',
   scenarioId: 'scn_01',
   sessionId: null,
+  role: null,
   userId: 'u1',
   rating: 5,
   openComment: '探索と会話を楽しめました。',
@@ -57,6 +60,94 @@ export const reviewFixture: ReviewWithUser = {
   updatedAt: '2026-06-02T12:00:00Z',
   user: { userId: 'u1', nickname: 'はるか', userName: 'haruka', image: null },
 };
+
+export const reviewFixtures: ReviewWithUser[] = [
+  {
+    userReviewId: 'r1',
+    userId: 'u3',
+    scenarioId: 'scn_01',
+    sessionId: 'gs_02',
+    role: 'PL',
+    rating: 5,
+    openComment: 'とても素敵なシナリオでした…！この余韻がたまりません。',
+    spoilerComment: null,
+    createdAt: '2026-06-02T12:00:00Z',
+    updatedAt: '2026-06-02T12:00:00Z',
+    user: {
+      userId: 'u3',
+      nickname: 'レン',
+      userName: 'ren',
+      image: '/storybook/avatar-ren.jpg',
+    },
+  },
+  {
+    userReviewId: 'r2',
+    userId: 'u2',
+    scenarioId: 'scn_01',
+    sessionId: 'gs_02',
+    role: 'GM',
+    rating: 4,
+    openComment:
+      'HOごとの導線が丁寧に作られていて、初心者GMでも回しやすかったです！',
+    spoilerComment: '終盤の選択肢の分岐が特に好みでした。',
+    createdAt: '2026-05-28T12:00:00Z',
+    updatedAt: '2026-05-28T12:00:00Z',
+    user: {
+      userId: 'u2',
+      nickname: 'もふもふ',
+      userName: 'mofumofu',
+      image: '/storybook/avatar-mofumofu.jpg',
+    },
+  },
+];
+
+export const sessionFixtures: SessionWithKeeper[] = [
+  {
+    gameSessionId: 'gs_01',
+    sessionName: '海辺で過ごす、ゆるやかな時間',
+    sessionPhase: 'RECRUITING',
+    keeper: {
+      userId: 'u1',
+      nickname: 'はるか',
+      image: '/storybook/avatar-haruka.jpg',
+    },
+    participantCount: 2,
+    maxParticipantCount: 5,
+    schedule: {
+      date: '2027-06-15',
+      startTime: '20:00',
+      endTime: null,
+      endDate: null,
+    },
+  },
+  {
+    gameSessionId: 'gs_03',
+    sessionName: '日程調整中の卓',
+    sessionPhase: 'PREPARATION',
+    keeper: null,
+    participantCount: 2,
+    maxParticipantCount: null,
+    schedule: null,
+  },
+  {
+    gameSessionId: 'gs_02',
+    sessionName: '週末しっとり卓',
+    sessionPhase: 'COMPLETED',
+    keeper: {
+      userId: 'u2',
+      nickname: 'もふもふ',
+      image: '/storybook/avatar-mofumofu.jpg',
+    },
+    participantCount: 4,
+    maxParticipantCount: 4,
+    schedule: {
+      date: '2026-05-19',
+      startTime: '06:00',
+      endTime: null,
+      endDate: null,
+    },
+  },
+];
 
 export const videoFixture: VideoLinkWithSession = {
   videoLinkId: 'v1',

@@ -1,29 +1,30 @@
+import {
+  filledSessionValues,
+  mockSystems,
+} from '../__mocks__/sessionFormMocks';
+import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionForm } from './SessionForm';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/SessionForm',
+  title: 'Pages/Sessions/作成/Components/SessionForm',
   component: SessionForm,
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
   tags: ['autodocs'],
 } satisfies Meta<typeof SessionForm>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const mockSystems = [
-  { systemId: '01HSYSTEM00000000001AA', name: 'クトゥルフ神話TRPG' },
-  { systemId: '01HSYSTEM00000000002BB', name: 'ソード・ワールド2.5' },
-  { systemId: '01HSYSTEM00000000003CC', name: 'インセイン' },
-];
-
 /**
  * デフォルト表示状態（空のフォーム）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     systems: mockSystems,
   },
@@ -31,13 +32,13 @@ export const Default: Story = {
 
 /**
  * シナリオ選択済み状態
- * 実際のULID形式のIDを使用
  */
 export const WithScenario: Story = {
+  name: 'シナリオあり',
   args: {
     systems: mockSystems,
+    initialScenario: scenarioFixture,
     defaultValues: {
-      scenarioId: '01HXY2345678901234567890A',
       sessionName: '狂気山脈セッション',
       sessionDescription: '狂気山脈を遊びましょう',
     },
@@ -48,22 +49,10 @@ export const WithScenario: Story = {
  * 全項目入力済み状態
  */
 export const Filled: Story = {
+  name: '入力済み',
   args: {
     systems: mockSystems,
-    defaultValues: {
-      sessionName: '週末CoC7版セッション',
-      sessionDescription: '週末にCoC7版を遊びませんか？初心者歓迎です！',
-      scheduleType: 'specify',
-      scheduleCandidates: [
-        { from: '2026-02-01T20:00', to: '2026-02-01T23:00' },
-        { from: '2026-02-08T20:00' },
-      ],
-      recruitedPlayerCount: 4,
-      tools: 'Discord + ココフォリア',
-      isBeginnerFriendly: true,
-      visibility: 'PUBLIC',
-      creatorParticipantType: 'KEEPER',
-    },
+    defaultValues: filledSessionValues,
   },
 };
 
@@ -71,6 +60,7 @@ export const Filled: Story = {
  * 最小構成（必須項目のみ）
  */
 export const MinimalRequired: Story = {
+  name: '必須項目のみ',
   args: {
     systems: mockSystems,
     defaultValues: {
@@ -84,6 +74,7 @@ export const MinimalRequired: Story = {
  * フォロワー限定公開
  */
 export const FollowersOnly: Story = {
+  name: 'フォロワー限定',
   args: {
     systems: mockSystems,
     defaultValues: {
@@ -98,6 +89,7 @@ export const FollowersOnly: Story = {
  * バリデーションエラー状態
  */
 export const WithErrors: Story = {
+  name: 'エラーあり',
   args: {
     systems: mockSystems,
     errors: {
@@ -111,6 +103,7 @@ export const WithErrors: Story = {
  * 送信中状態
  */
 export const Submitting: Story = {
+  name: '送信中',
   args: {
     systems: mockSystems,
     isSubmitting: true,

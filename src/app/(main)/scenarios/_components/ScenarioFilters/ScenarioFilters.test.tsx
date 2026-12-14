@@ -1,26 +1,51 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ScenarioFilters } from './ScenarioFilters';
 
-import { useFilterDraft } from '@/components/blocks/FilterPanel';
+import { useFilterState } from '@/components/blocks/FilterPanel';
+
+import type { ScenarioCategoryCounts } from '../../interface';
 
 const systems = [
   { systemId: 'coc7', name: 'CoC 7版' },
   { systemId: 'sw25', name: 'ソード・ワールド2.5' },
+  { systemId: 'emo', name: 'エモクロアTRPG' },
+  { systemId: 'ins', name: 'インセイン' },
+  { systemId: 'dx', name: 'ダブルクロス' },
+  { systemId: 'coc6', name: 'CoC 6版' },
 ];
 const tags = [{ tagId: 'horror', name: 'ホラー' }];
 
-const Filters = () => (
-  <ScenarioFilters
-    systems={systems}
-    tags={tags}
-    draftState={useFilterDraft()}
-    defaultExpanded
-  />
-);
+// ScenarioListPanel と同じく、クリアのたびに resetKey を増やす
+const Filters = ({
+  categoryCounts,
+  onRequireLogin,
+}: {
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  onRequireLogin?: (() => void) | undefined;
+}) => {
+  const filterState = useFilterState();
+  const [resetKey, setResetKey] = useState(0);
+  return (
+    <ScenarioFilters
+      systems={systems}
+      tags={tags}
+      filterState={filterState}
+      canClear={filterState.activeFilterCount > 0}
+      onClear={() => {
+        filterState.clearAll();
+        setResetKey((key) => key + 1);
+      }}
+      resetKey={resetKey}
+      categoryCounts={categoryCounts}
+      onRequireLogin={onRequireLogin}
+    />
+  );
+};
 
 const setup = (searchParams = '') => {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
@@ -41,165 +66,195 @@ const setup = (searchParams = '') => {
   };
 };
 
-describe('ScenarioFilters', () => {
-  it('入力と選択はドラフトに保持し、検索時にまとめてURLへ反映する', async () => {
-    const { user, onUrlUpdate } = setup('?sort=oldest');
-
-    await user.type(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
-      '海辺',
-    );
-    await user.click(screen.getByRole('button', { name: 'CoC 7版' }));
-    await user.click(screen.getByRole('button', { name: 'ホラー' }));
-    expect(screen.getByRole('button', { name: 'CoC 7版' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'ホラー' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(onUrlUpdate).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
-    const update = onUrlUpdate.mock.calls[0]?.[0];
-    expect(update?.searchParams.get('q')).toBe('海辺');
-    expect(update?.searchParams.get('systems')).toBe('coc7');
-    expect(update?.searchParams.get('tags')).toBe('horror');
-    expect(update?.searchParams.get('sort')).toBe('oldest');
-    expect(update?.options).toMatchObject({
-      history: 'push',
-      shallow: false,
-      scroll: false,
-    });
+const waitDebounce = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
   });
 
-  it('同じシステムとタグを再度選ぶとドラフトから解除できる', async () => {
-    const { user, onUrlUpdate } = setup('?systems=coc7&tags=horror');
-    await user.click(screen.getByRole('button', { name: 'CoC 7版' }));
-    await user.click(screen.getByRole('button', { name: 'ホラー' }));
-    expect(screen.getByRole('button', { name: 'CoC 7版' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
+describe('ScenarioFilters（常設の絞り込みパネル）', () => {
+  it('分類件数とログイン要求をFilterPanelへ渡す', async () => {
+    const onRequireLogin = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NuqsTestingAdapter hasMemory>
+        <Filters
+          categoryCounts={{
+            all: 128,
+            fav: null,
+            played: null,
+            unplayed: null,
+          }}
+          onRequireLogin={onRequireLogin}
+        />
+      </NuqsTestingAdapter>,
     );
-    expect(screen.getByRole('button', { name: 'ホラー' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(onUrlUpdate).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
+    expect(screen.getByRole('radiogroup', { name: '分類' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'お気に入り' }));
+    expect(onRequireLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('「絞り込み」の見出しを持つ補足領域で、確定ボタンを置かない', () => {
+    setup();
+    const panel = screen.getByRole('region', { name: '絞り込み' });
+    expect(
+      within(panel).getByRole('heading', { level: 2, name: '絞り込み' }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole('group', { name: 'システム' }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole('group', { name: 'プレイ人数' }),
+    ).toBeVisible();
+    expect(
+      within(panel).queryByRole('region', { name: '条件' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'この条件で検索' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('チェックした時点でシステムとタグをURLへ反映し、並び替えは維持する', async () => {
+    const { user, onUrlUpdate } = setup('?sort=oldest');
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'CoC 7版（指定なし）' }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('systems')).toBe(
+      'coc7',
+    );
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('sort')).toBe(
+      'oldest',
+    );
+    expect(onUrlUpdate.mock.calls[0]?.[0].options).toMatchObject({
+      history: 'push',
+      shallow: true,
+      scroll: false,
+    });
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'ホラー（指定なし）' }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(2));
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tags')).toBe(
+      'horror',
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }),
+    ).toBeChecked();
+  });
+
+  it('選択済みのシステムを除外へ移し、他の条件を維持する', async () => {
+    const { user, onUrlUpdate } = setup('?systems=coc7&tags=horror');
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }),
+    ).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }));
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.has('systems')).toBe(
       false,
     );
-    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.has('tags')).toBe(false);
-  });
-
-  it('キーワードだけ指定した場合もクリアでき、再検索するまでURLは維持する', async () => {
-    const { user, onUrlUpdate } = setup('?q=海辺&sort=oldest');
-    await user.click(
-      screen.getByRole('button', { name: 'フィルターをクリア' }),
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('notSystems')).toBe(
+      'coc7',
     );
-    expect(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
-    ).toHaveValue('');
-    expect(onUrlUpdate).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
-    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.has('q')).toBe(false);
-    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('sort')).toBe(
-      'oldest',
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('tags')).toBe(
+      'horror',
     );
   });
 
-  it('人数と時間のキーボード操作を検索条件へ反映する', async () => {
+  it('スライダーは連続した操作を1回の検索にまとめて反映し、範囲を見出し行に出す', async () => {
     const { user, onUrlUpdate } = setup();
-    const [minPlayer, maxPlayer] = await screen.findAllByRole('slider', {
+    const [minPlayer] = await screen.findAllByRole('slider', {
       name: 'プレイ人数',
     });
-    const [minPlaytime, maxPlaytime] = await screen.findAllByRole('slider', {
-      name: 'プレイ時間',
-    });
-    expect(minPlayer).toBeDefined();
-    expect(maxPlayer).toBeDefined();
-    expect(minPlaytime).toBeDefined();
-    expect(maxPlaytime).toBeDefined();
+    expect(screen.getByText('1〜10人+')).toBeVisible();
     minPlayer?.focus();
-    await user.keyboard('{ArrowRight}');
-    maxPlayer?.focus();
-    await user.keyboard('{ArrowLeft}');
-    minPlaytime?.focus();
-    await user.keyboard('{ArrowRight}');
-    maxPlaytime?.focus();
-    await user.keyboard('{ArrowLeft}');
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    expect(screen.getByText('3〜10人+')).toBeVisible();
     expect(onUrlUpdate).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
-    expect(
-      Object.fromEntries(onUrlUpdate.mock.calls[0]?.[0].searchParams ?? []),
-    ).toMatchObject({
-      minPlayer: '2',
-      maxPlayer: '9',
-      minPlaytime: '2',
-      maxPlaytime: '19',
-    });
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('minPlayer')).toBe(
+      '3',
+    );
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.has('maxPlayer')).toBe(
+      false,
+    );
+    await waitDebounce();
+    expect(onUrlUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it('クリアすると人数と時間の表示も制限なしへ戻る', async () => {
+  it('クリアで条件をすべて外し、人数と時間の表示も制限なしへ戻す', async () => {
     const { user, onUrlUpdate } = setup(
-      '?minPlayer=3&maxPlayer=5&minPlaytime=4&maxPlaytime=8',
+      '?systems=coc7&minPlayer=3&maxPlayer=5&minPlaytime=4&maxPlaytime=8',
     );
-    expect(screen.getByText('3人 ～ 5人')).toBeVisible();
-    expect(screen.getByText('4h ～ 8h')).toBeVisible();
+    expect(screen.getByText('3〜5人')).toBeVisible();
+    expect(screen.getByText('4〜8時間')).toBeVisible();
     await user.click(
       screen.getByRole('button', { name: 'フィルターをクリア' }),
     );
-    expect(screen.getByText('1人 ～ 10人+')).toBeVisible();
-    expect(screen.getByText('1h ～ 20h+')).toBeVisible();
-    expect(onUrlUpdate).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
+    await waitFor(() => {
+      expect(screen.getByText('1〜10人+')).toBeVisible();
+      expect(screen.getByText('1〜20時間+')).toBeVisible();
+    });
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].queryString).toBe('');
-  });
-
-  it('URLを戻すと未確定の入力を含めてキーワードと範囲を同期する', async () => {
-    const { user, navigate, onUrlUpdate } = setup(
-      '?q=海辺&minPlayer=3&maxPlayer=5&minPlaytime=4&maxPlaytime=8',
-    );
-    await user.type(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
-      'の続編',
-    );
-    navigate('?q=山&minPlayer=2&maxPlayer=4&minPlaytime=1&maxPlaytime=3');
     await waitFor(() =>
       expect(
-        screen.getByRole('searchbox', { name: 'フリーワード検索' }),
-      ).toHaveValue('山'),
+        screen.queryByRole('button', { name: 'フィルターをクリア' }),
+      ).not.toBeInTheDocument(),
     );
-    expect(screen.getByText('2人 ～ 4人')).toBeVisible();
-    expect(screen.getByText('1h ～ 3h')).toBeVisible();
+  });
+
+  it('スライダー操作の反映待ち中にクリアしても、表示を戻し古い条件を復活させない', async () => {
+    const { user, onUrlUpdate } = setup('?systems=coc7');
+    const [minPlayer] = await screen.findAllByRole('slider', {
+      name: 'プレイ人数',
+    });
+    minPlayer?.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByText('2〜10人+')).toBeVisible();
+    await user.click(
+      screen.getByRole('button', { name: 'フィルターをクリア' }),
+    );
+    expect(screen.getByText('1〜10人+')).toBeVisible();
+    await waitDebounce();
+    expect(onUrlUpdate).toHaveBeenCalledTimes(1);
+    expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe('');
+    expect(screen.getByText('1〜10人+')).toBeVisible();
+  });
+
+  it('URLを戻すとチェックと範囲の表示を同期する', async () => {
+    const { navigate, onUrlUpdate } = setup('?systems=coc7&minPlayer=3');
+    navigate('?systems=sw25&minPlayer=2&maxPlayer=4&maxPlaytime=3');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('checkbox', { name: 'ソード・ワールド2.5（含む）' }),
+      ).toBeChecked(),
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（指定なし）' }),
+    ).not.toBeChecked();
+    expect(screen.getByText('2〜4人')).toBeVisible();
+    expect(screen.getByText('1〜3時間')).toBeVisible();
     expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 
-  it('詳細フィルターはキーボードで開閉でき、入力を保持する', async () => {
-    const { user } = setup('?systems=coc7');
-    const trigger = screen.getByRole('button', { name: /詳細フィルター/ });
-    trigger.focus();
-    await user.keyboard('{Enter}');
-    await waitFor(() =>
-      expect(trigger).toHaveAttribute('aria-expanded', 'false'),
-    );
-    await user.keyboard('{Enter}');
-    await waitFor(() =>
-      expect(trigger).toHaveAttribute('aria-expanded', 'true'),
-    );
-    expect(screen.getByRole('button', { name: 'CoC 7版' })).toBeVisible();
+  it('システムが多いときは残りを「他N件を表示」で開閉できる', async () => {
+    const { user } = setup();
     expect(
-      screen.getByRole('button', { name: 'フィルターをクリア' }),
+      screen.queryByRole('checkbox', { name: 'CoC 6版（指定なし）' }),
+    ).not.toBeInTheDocument();
+    const more = screen.getByRole('button', { name: '他1件を表示' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 6版（指定なし）' }),
     ).toBeVisible();
+    expect(screen.getByRole('button', { name: '閉じる' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 });

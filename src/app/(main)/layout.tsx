@@ -1,15 +1,9 @@
-import { SignupModalWrapper } from './_components/SignupModalWrapper';
+import { MainLayoutContent } from './_components/MainLayoutContent/MainLayoutContent';
 
-import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
-import { BottomNav } from '@/components/blocks/BottomNav';
-import { GlobalHeader } from '@/components/blocks/GlobalHeader';
-import { SideMenu } from '@/components/blocks/SideMenu';
-import { SpeedDialFAB } from '@/components/blocks/SpeedDialFAB';
+import { logout } from '@/app/(auth)/logout/actions';
 import { AuthProvider } from '@/context';
-import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
-import { Flex, styled } from '@/styled-system/jsx';
 
 import type { PropsWithChildren } from 'react';
 import type { AuthUser, DiscordMeta } from '@/context';
@@ -52,35 +46,16 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   }
 
   return (
-    <Flex minHeight="[100dvh]" bg="bg.page">
-      <AuthProvider
-        initialUser={initialUser}
-        initialDiscordMeta={initialDiscordMeta}
+    <AuthProvider
+      initialUser={initialUser}
+      initialDiscordMeta={initialDiscordMeta}
+    >
+      <MainLayoutContent
+        isAuthenticated={Boolean(initialUser)}
+        onLogout={logout}
       >
-        <AuthPromptProvider>
-          <BottomNavSlotProvider>
-            <SideMenu />
-            <Flex direction="column" flex="1" minWidth="0">
-              <GlobalHeader />
-              <styled.main
-                flex="1"
-                minWidth="0"
-                display="flex"
-                flexDirection="column"
-                pb={{
-                  base: '[calc(104px + env(safe-area-inset-bottom))]',
-                  md: '0',
-                }}
-              >
-                {children}
-              </styled.main>
-            </Flex>
-            <BottomNav />
-            <SpeedDialFAB isAuthenticated={!!initialUser} />
-            <SignupModalWrapper />
-          </BottomNavSlotProvider>
-        </AuthPromptProvider>
-      </AuthProvider>
-    </Flex>
+        {children}
+      </MainLayoutContent>
+    </AuthProvider>
   );
 }

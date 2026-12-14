@@ -14,6 +14,21 @@ import type { CaseActors } from './actors';
 import type { FixtureJournal } from './fixtureManifest';
 import type { FixtureResource } from './fixtureSchema';
 
+/**
+ * 失敗した応答の HTTP status と PostgREST のエラーコードを cause に残す。
+ * 時間切れ・接続断・制約違反などを切り分けるため。エラーの本文には行の値や接続先が
+ * 含まれうるので載せない。ここに status と code 以外を足さない。
+ */
+const fixtureFailure = (
+  message: string,
+  response: { status: number; error: { code: string } | null },
+) =>
+  new Error(message, {
+    cause: new Error(
+      `status=${response.status} code=${response.error?.code ?? 'none'}`,
+    ),
+  });
+
 const optionsSchema = z.strictObject({
   phase: z.enum(Constants.public.Enums.session_phase).default('PREPARATION'),
   startAt: z.iso.datetime({ offset: true }).optional(),
@@ -124,7 +139,7 @@ export const createSessionFixture = async (
     scenario.data?.scenario_id !== scenarioId ||
     scenario.data.created_by_id !== creator
   )
-    throw new Error('fixtureのシナリオ作成に失敗しました。');
+    throw fixtureFailure('fixtureのシナリオ作成に失敗しました。', scenario);
   await journal.record(scenarioResource);
   const sessionResource: FixtureResource = {
     kind: 'game_sessions',
@@ -160,7 +175,10 @@ export const createSessionFixture = async (
     session.data.session_phase !== options.phase ||
     session.data.schedule_phase !== 'ADJUSTING'
   )
-    throw new Error('fixtureのセッション作成または役割設定に失敗しました。');
+    throw fixtureFailure(
+      'fixtureのセッション作成または役割設定に失敗しました。',
+      session,
+    );
   await journal.record(sessionResource);
   const participants: Database['public']['Tables']['session_participants']['Insert'][] =
     [
@@ -196,7 +214,10 @@ export const createSessionFixture = async (
       .select('session_id, user_id, participant_type, participant_status')
       .single();
     if (!isNil(created.error) || !isDeepStrictEqual(created.data, row))
-      throw new Error('fixtureの参加者作成または役割設定に失敗しました。');
+      throw fixtureFailure(
+        'fixtureの参加者作成または役割設定に失敗しました。',
+        created,
+      );
     await journal.record(resource);
   }
   // outsiderが参加しておらず、keeper/creator/playerの業務上の役割が別々であることを実行前に確認する。
@@ -211,7 +232,10 @@ export const createSessionFixture = async (
       (row) => !observed.data?.some((actual) => isDeepStrictEqual(actual, row)),
     )
   )
-    throw new Error('fixtureの参加者集合が期待する役割と一致しません。');
+    throw fixtureFailure(
+      'fixtureの参加者集合が期待する役割と一致しません。',
+      observed,
+    );
   for (const participant of participants) {
     const id = ulid();
     const resource: FixtureResource = {
@@ -240,7 +264,10 @@ export const createSessionFixture = async (
       created.data.session_id !== sessionId ||
       created.data.user_id !== participant.user_id
     )
-      throw new Error('fixtureのスケジュール作成に失敗しました。');
+      throw fixtureFailure(
+        'fixtureのスケジュール作成に失敗しました。',
+        created,
+      );
     await journal.record(resource);
   }
   return {

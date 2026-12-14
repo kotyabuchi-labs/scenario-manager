@@ -1,31 +1,25 @@
 import type { ScenarioRow, ScenarioSystemRow } from '@/db/helpers';
 
 /**
- * シナリオ検索結果の軽量型
- * 検索モーダルのリスト表示に必要な最小限のフィールド
+ * シナリオ検索結果と選択カードの表示情報
  */
 type ScenarioSummary = Pick<
   ScenarioRow,
   | 'scenarioId'
   | 'name'
+  | 'author'
   | 'minPlayer'
   | 'maxPlayer'
   | 'minPlaytime'
   | 'maxPlaytime'
+  | 'handoutType'
+  | 'scenarioImageUrl'
 > & {
   systemName: ScenarioSystemRow['name'];
-};
-
-/**
- * 選択済みシナリオの表示情報
- * フォーム内のシナリオカード表示に使用
- */
-type SelectedScenario = ScenarioSummary & {
-  scenarioImageUrl: ScenarioRow['scenarioImageUrl'];
-  author: ScenarioRow['author'];
+  systemColor: ScenarioSystemRow['color'];
 };
 
 /** システム一覧の軽量型（ScenarioSystemRow から導出） */
 type SystemSummary = Pick<ScenarioSystemRow, 'systemId' | 'name'>;
 
-export type { ScenarioSummary, SelectedScenario, SystemSummary };
+export type { ScenarioSummary, SystemSummary };

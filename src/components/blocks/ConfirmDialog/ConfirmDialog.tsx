@@ -1,0 +1,178 @@
+'use client';
+
+import { useId, useMemo, useRef } from 'react';
+import { useController, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { WarningCircle } from '@phosphor-icons/react/ssr';
+
+import { createConfirmDialogSchema } from './schema';
+import * as styles from './styles';
+
+import { Button } from '@/components/elements/button/button';
+import { Input } from '@/components/elements/input';
+import { Modal, ModalDismissButton } from '@/components/elements/modal';
+
+import type { FormEventHandler, ReactNode } from 'react';
+import type { ConfirmDialogFormValues } from './schema';
+
+type ConfirmDialogBaseProps = {
+  open: boolean;
+  onOpenChange: (details: { open: boolean }) => void;
+  title: string;
+  description: ReactNode;
+  confirmLabel: string;
+  cancelLabel?: '戻る' | 'キャンセル';
+  confirmIcon?: ReactNode;
+  onConfirm: () => void;
+  pending?: boolean;
+  error?: string | null;
+  children?: ReactNode;
+  mobileSheet?: boolean;
+  onExitComplete?: () => void;
+};
+
+type ConfirmDialogProps = ConfirmDialogBaseProps &
+  (
+    | { tone: 'positive' | 'negative' }
+    | { tone: 'critical'; warning: ReactNode; confirmText: string }
+  );
+
+/** 操作の確認。critical では指定の言葉が入力されるまで実行できない。 */
+export const ConfirmDialog = (props: ConfirmDialogProps) => {
+  const {
+    open,
+    onOpenChange,
+    title,
+    description,
+    confirmLabel,
+    cancelLabel = 'キャンセル',
+    confirmIcon,
+    onConfirm,
+    pending: isPending = false,
+    error = null,
+    children,
+    mobileSheet = false,
+    onExitComplete,
+    tone,
+  } = props;
+
+  const formId = useId();
+  const inputId = `${formId}-typed`;
+  const labelId = `${formId}-label`;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const isCritical = tone === 'critical';
+  const confirmText = isCritical ? props.confirmText : undefined;
+  const schema = useMemo(
+    () => createConfirmDialogSchema(confirmText),
+    [confirmText],
+  );
+  const { control, handleSubmit, reset } = useForm<ConfirmDialogFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { typed: '' },
+  });
+  const { field } = useController({ control, name: 'typed' });
+  const isConfirmDisabled =
+    isCritical && !schema.safeParse({ typed: field.value }).success;
+
+  const handleExitComplete = () => {
+    reset();
+    onExitComplete?.();
+  };
+
+  const handleCriticalSubmit: FormEventHandler<HTMLFormElement> = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isPending || isConfirmDisabled) return;
+    void handleSubmit(() => onConfirm())();
+  };
+
+  return (
+    <Modal
+      role="alertdialog"
+      size="sm"
+      open={open}
+      onOpenChange={onOpenChange}
+      dismissible={!isPending}
+      onExitComplete={handleExitComplete}
+      title={title}
+      description={description}
+      alert={error}
+      mobileSheet={mobileSheet}
+      showCloseButton={false}
+      closeOnInteractOutside={false}
+      initialFocus={() => {
+        if (isCritical) return inputRef.current;
+        return isPending ? null : cancelRef.current;
+      }}
+      footer={
+        <>
+          <ModalDismissButton
+            ref={cancelRef}
+            disabled={isPending}
+            onClick={() => onOpenChange({ open: false })}
+          >
+            {cancelLabel}
+          </ModalDismissButton>
+          <Button
+            type={isCritical ? 'submit' : 'button'}
+            form={isCritical ? formId : undefined}
+            status={tone === 'positive' ? 'primary' : 'danger'}
+            size="md"
+            prefix={confirmIcon}
+            loading={isPending}
+            aria-disabled={isConfirmDisabled || undefined}
+            aria-describedby={isConfirmDisabled ? labelId : undefined}
+            onClick={isCritical ? undefined : () => onConfirm()}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      {isCritical ? (
+        <div className={styles.confirmDialog_warning} role="note">
+          <WarningCircle
+            size={16}
+            className={styles.confirmDialog_warningIcon}
+            aria-hidden
+          />
+          <div className={styles.confirmDialog_warningBody}>
+            <strong>この操作は取り消せません。</strong>
+            <div>{props.warning}</div>
+          </div>
+        </div>
+      ) : null}
+      {children}
+      {isCritical ? (
+        <form
+          id={formId}
+          className={styles.confirmDialog_field}
+          onSubmit={handleCriticalSubmit}
+        >
+          <label
+            id={labelId}
+            htmlFor={inputId}
+            className={styles.confirmDialog_label}
+          >
+            確認のため「{confirmText}」と入力してください
+          </label>
+          <Input
+            {...field}
+            ref={(node) => {
+              inputRef.current = node;
+              field.ref(node);
+            }}
+            id={inputId}
+            type="text"
+            autoComplete="off"
+            placeholder={confirmText}
+            readOnly={isPending}
+          />
+        </form>
+      ) : null}
+    </Modal>
+  );
+};
+
+export type { ConfirmDialogProps };

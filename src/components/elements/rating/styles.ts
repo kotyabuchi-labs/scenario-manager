@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 /**
  * Ratingのルートスタイル
@@ -24,24 +24,24 @@ export const ratingButton = css({
   _disabled: {
     cursor: 'default',
     _hover: {
-      transform: '[none]',
+      transform: 'none',
     },
   },
 });
 
 /**
- * サイズマップ
+ * 星アイコンの大きさと色（色はアイコンの currentColor で塗る）
  */
-export const sizeMap = {
-  sm: { iconSize: 16, gap: '[2px]' },
-  md: { iconSize: 20, gap: '1' },
-  lg: { iconSize: 24, gap: '1.5' },
-} as const;
-
-/**
- * アイコンカラー
- */
-export const colors = {
-  filled: 'orange.400',
-  empty: 'gray.200',
-} as const;
+export const ratingIcon = cva({
+  variants: {
+    size: {
+      sm: { boxSize: '4' },
+      md: { boxSize: '5' },
+      lg: { boxSize: '6' },
+    },
+    filled: {
+      true: { color: 'icon.rating' },
+      false: { color: 'icon.muted' },
+    },
+  },
+});

@@ -49,7 +49,7 @@ const fixture = () => {
   return { root, write };
 };
 const nextEnv = (dist = '.next') =>
-  `/// <reference types="next" />\n/// <reference types="next/image-types/global" />\nimport "./${dist}/types/routes.d.ts";\n\n// NOTE: This file should not be edited\n// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.\n`;
+  `/// <reference types="next" />\n/// <reference types="next/image-types/global" />\nimport "./${dist}/types/routes.d.ts";\nimport "./${dist}/types/root-params.d.ts";\n\n// NOTE: This file should not be edited\n// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.\n`;
 
 afterEach(() => {
   hooks.beforeOpen = undefined;
@@ -169,7 +169,7 @@ describe('captureInputs', () => {
       'src/key.pem',
       'node_modules/library/index.js',
       '.next/types/routes.d.ts',
-      '.next-e2e/run-a/output',
+      '.next-e2e/build-012345abcdef/output',
       'test-results/run/private.json',
       'e2e/.auth/user.json',
       'supabase/.temp/config',
@@ -190,7 +190,7 @@ describe('captureInputs', () => {
   it.each([
     '.next',
     '.next-e2e',
-    '.next-e2e/run-012345abcdef',
+    '.next-e2e/build-012345abcdef',
   ])('既知Next template %sと初回未生成を同値にする', async (dist) => {
     const { root, write } = fixture();
     const before = await captureInputs(root);
@@ -205,10 +205,17 @@ describe('captureInputs', () => {
   it.each([
     `${nextEnv()}import "./src/extra";\n`,
     nextEnv('../external'),
-    nextEnv('.next-e2e/run-not-a-run'),
+    nextEnv('.next-e2e/run-012345abcdef'),
+    nextEnv('.next-e2e/build-012345ABCDEF'),
+    nextEnv('.next-e2e/build-012345abcde'),
     nextEnv().replace('types="next"', 'types="arbitrary"'),
     nextEnv().replace('app/api-reference', 'pages/api-reference'),
     nextEnv().replace('import ', 'export '),
+    nextEnv().replace('import "./.next/types/root-params.d.ts";\n', ''),
+    nextEnv().replace(
+      './.next/types/root-params.d.ts',
+      './.next-e2e/types/root-params.d.ts',
+    ),
     '',
   ])('未知next-env内容をfail closedする %#', async (contents) => {
     const { root, write } = fixture();

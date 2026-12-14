@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { LinkItem } from './LinkItem';
 
@@ -16,14 +16,14 @@ const baseLink: SessionLink = {
 };
 
 const meta = {
-  title: 'Sessions/詳細/LinkItem',
+  title: 'Pages/Sessions/詳細/Components/LinkItem',
   component: LinkItem,
   tags: ['autodocs'],
   args: {
     link: baseLink,
     isManager: true,
     onEdit: fn(),
-    onDelete: fn(),
+    onRequestDelete: fn(),
     isPending: false,
   },
 } satisfies Meta<typeof LinkItem>;
@@ -44,6 +44,7 @@ export const Discord: Story = {
 };
 
 export const Ccfolia: Story = {
+  name: 'ココフォリア',
   args: {
     link: {
       ...baseLink,
@@ -56,6 +57,7 @@ export const Ccfolia: Story = {
 };
 
 export const Other: Story = {
+  name: 'その他',
   args: {
     link: {
       ...baseLink,

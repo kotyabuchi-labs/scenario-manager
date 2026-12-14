@@ -245,6 +245,13 @@ describe('integration専用環境の所有lifecycle', () => {
   });
   it('worker終了までは秘密fileを保ち、証跡照合後に秘密fileとstackを片付ける', async () => {
     const fixture = setup();
+    // 前回の失敗ログは、今回の結果と取り違えないよう開始時に消す
+    const staleLog = join(
+      fixture.root,
+      'test-results/quality/integration-failure.log',
+    );
+    mkdirSync(join(fixture.root, 'test-results/quality'), { recursive: true });
+    writeFileSync(staleLog, '前回の失敗');
     const running = runIntegrationEnvironment(fixture.root, []);
     try {
       await Promise.race([
@@ -264,6 +271,7 @@ describe('integration専用環境の所有lifecycle', () => {
         phase: 'complete',
       });
       expect(fixture.state.cleanupSawClosed).toBe(true);
+      expect(existsSync(staleLog)).toBe(false);
       expect(validateIntegrationEvidence).toHaveBeenCalledWith({
         expected: [],
         report: {},
@@ -303,6 +311,13 @@ describe('integration専用環境の所有lifecycle', () => {
     expect(fixture.receipt()).toMatchObject({
       environmentProgress: { phase: 'cleanup' },
     });
+    if (fault === 'runner')
+      expect(
+        readFileSync(
+          join(fixture.root, 'test-results/quality/integration-failure.log'),
+          'utf8',
+        ),
+      ).toContain('integration runnerが失敗しました。');
   });
 
   it('同run IDの出力directoryがあれば旧成功を読まず拒否する', async () => {

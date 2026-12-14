@@ -1,0 +1,122 @@
+[
+  {
+    "target": "page:src/app/(main)/feedback/[id]/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みの利用者がフィードバック一覧の隔離seedの投稿リンクをクリックすると、そのリンク先の詳細URLに遷移し、同じ投稿のタイトルを見出しに表示する。",
+        "basis": ["e2e/auth/feedback.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みのフィードバック一覧からPCはヘッダー、モバイルはクイック操作を使って投稿モーダルを開ける。種類は4つあり、「画面・操作性」を選ぶとそのラジオが選択され、「機能要望」の選択が外れる。",
+        "basis": ["e2e/auth/feedback.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "category-selection",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "category-selection",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/feedback/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "/feedback を開くと、フィードバックの layout が一覧（件数とカード）を描き、カードを選ぶと同じ layout のまま詳細の見出しにカードの題名を表示する。",
+        "basis": [
+          "e2e/auth/feedback.spec.ts",
+          "src/app/(main)/feedback/layout.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

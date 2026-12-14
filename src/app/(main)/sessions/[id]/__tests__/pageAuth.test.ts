@@ -4,6 +4,8 @@ import ApplicationsPage from '../applications/page';
 import AvailabilityPage from '../schedule/availability/page';
 import ScheduleConfirmPage from '../schedule/confirm/page';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
+
 const { getCurrentUserId, redirect, downstream } = vi.hoisted(() => ({
   getCurrentUserId: vi.fn(),
   redirect: vi.fn(),
@@ -11,7 +13,7 @@ const { getCurrentUserId, redirect, downstream } = vi.hoisted(() => ({
     isSessionManager: vi.fn(),
     createDbClient: vi.fn(),
     getApplications: vi.fn(),
-    getSessionBasicInfo: vi.fn(),
+    getApplicationSessionSummary: vi.fn(),
     getSchedulingPhases: vi.fn(),
     getAvailabilityWorkspaceData: vi.fn(),
     getScheduleRecommendations: vi.fn(),
@@ -28,7 +30,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('../applications/adapter', () => ({
   getApplications: downstream.getApplications,
-  getSessionBasicInfo: downstream.getSessionBasicInfo,
+  getApplicationSessionSummary: downstream.getApplicationSessionSummary,
 }));
 vi.mock('../scheduleFlowGuards', () => ({
   getSchedulingPhases: downstream.getSchedulingPhases,
@@ -40,14 +42,14 @@ vi.mock('../schedule/confirm/adapter', () => ({
   getScheduleRecommendations: downstream.getScheduleRecommendations,
 }));
 
-vi.mock('@/components/blocks/PageHeader', () => ({ PageHeader: vi.fn() }));
+vi.mock('@/components/blocks/AuthPrompt', () => ({ LoginRequired: vi.fn() }));
 vi.mock('../applications/_components/ApplicationApprovalContent', () => ({
   ApplicationApprovalContent: vi.fn(),
 }));
 vi.mock(
-  '../schedule/availability/_components/SubmitAvailabilityWorkspace',
+  '../schedule/availability/_components/SubmitAvailabilityPageContent',
   () => ({
-    SubmitAvailabilityWorkspace: vi.fn(),
+    SubmitAvailabilityPageContent: vi.fn(),
   }),
 );
 vi.mock(
@@ -57,27 +59,42 @@ vi.mock(
   }),
 );
 
-const redirected = new Error('リダイレクトで描画を中断');
-
-describe('セッション管理ページの未ログイン時の遷移', () => {
+describe('セッション管理ページの未ログイン時の表示', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getCurrentUserId.mockResolvedValue(null);
-    redirect.mockImplementation(() => {
-      throw redirected;
-    });
   });
 
   it.each([
-    ['参加申請管理', ApplicationsPage],
-    ['スケジュールの提出', AvailabilityPage],
-    ['日程確定', ScheduleConfirmPage],
-  ])('%sではデータ取得前に公開トップへ遷移する', async (_, page) => {
-    await expect(
-      page({ params: Promise.resolve({ id: 'session-id' }) }),
-    ).rejects.toBe(redirected);
+    {
+      title: '参加申請管理',
+      message: '参加申請を管理するにはログインが必要です',
+      page: ApplicationsPage,
+    },
+    {
+      title: 'スケジュールの提出',
+      message: 'スケジュールを提出するにはログインが必要です',
+      page: AvailabilityPage,
+    },
+    {
+      title: '日程確定',
+      message: '日程を確定するにはログインが必要です',
+      page: ScheduleConfirmPage,
+    },
+  ])('$titleではデータ取得前にログイン案内を表示する', async ({
+    title,
+    message,
+    page,
+  }) => {
+    const result = await page({
+      params: Promise.resolve({ id: 'session-id' }),
+    });
 
-    expect(redirect).toHaveBeenCalledExactlyOnceWith('/');
+    expect(result).toMatchObject({
+      type: LoginRequired,
+      props: { title, message },
+    });
+    expect(redirect).not.toHaveBeenCalled();
     for (const query of Object.values(downstream)) {
       expect(query).not.toHaveBeenCalled();
     }

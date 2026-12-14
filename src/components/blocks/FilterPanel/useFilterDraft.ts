@@ -1,99 +1,74 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useTransition,
-} from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryStates } from 'nuqs';
 
+import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
+
 import {
+  DEFAULT_FILTER,
   type FilterParams,
   filterParsers,
+  getEncodedListSearchQuery,
 } from '@/app/(main)/scenarios/searchParams';
+import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
-const DEFAULT_FILTER: FilterParams = {
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
+import type { FilterOptionGroup, FilterOptionState } from './interface';
+
+type FilterDraftOptions = {
+  onCommit?: (next: FilterParams) => void;
+  serializeQuery?: (next: FilterParams) => string;
 };
 
 /**
  * ドラフト式フィルター状態管理フック
  * - ユーザー操作はドラフト（ローカル state）に即座に反映
- * - 「検索」ボタンで commit() → URL に一括反映 → API 呼び出しトリガー
+ * - 「検索」ボタンで commit() → 確定条件を呼び出し元に渡して URL に一括反映
  * - ブラウザ戻る/進むで URL が変わった場合、ドラフトも同期
  */
-export const useFilterDraft = () => {
-  const [isPending, startTransition] = useTransition();
-
+export const useFilterDraft = ({
+  onCommit,
+  serializeQuery = getEncodedListSearchQuery,
+}: FilterDraftOptions = {}) => {
   // 確定状態（URL と同期）
   const [committed, setCommitted] = useQueryStates(filterParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
-    startTransition,
+    shallow: true,
   });
 
   // ドラフト状態（ローカルのみ）
-  const [draft, setDraft] = useState<FilterParams>({
-    systems: committed.systems,
-    tags: committed.tags,
-    minPlayer: committed.minPlayer,
-    maxPlayer: committed.maxPlayer,
-    minPlaytime: committed.minPlaytime,
-    maxPlaytime: committed.maxPlaytime,
-    q: committed.q,
-  });
+  const [draft, setDraft] = useState<FilterParams>(committed);
+  const committedQuery = useMemo(
+    () => serializeQuery(committed),
+    [committed, serializeQuery],
+  );
+  const { queryLengthErrorId, reportQueryLengthResult, clearQueryLengthError } =
+    useSearchQueryLengthError(committedQuery);
 
-  // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）
+  // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）。
   useEffect(() => {
-    setDraft({
-      systems: committed.systems,
-      tags: committed.tags,
-      minPlayer: committed.minPlayer,
-      maxPlayer: committed.maxPlayer,
-      minPlaytime: committed.minPlaytime,
-      maxPlaytime: committed.maxPlaytime,
-      q: committed.q,
-    });
-  }, [
-    committed.systems,
-    committed.tags,
-    committed.minPlayer,
-    committed.maxPlayer,
-    committed.minPlaytime,
-    committed.maxPlaytime,
-    committed.q,
-  ]);
+    setDraft(committed);
+  }, [committed]);
 
   // --- ドラフト操作（ローカルのみ） ---
 
-  const toggleSystem = useCallback((systemId: string) => {
+  const setOption = useCallback(
+    (group: FilterOptionGroup, id: string, state: FilterOptionState) => {
+      setDraft((prev) => ({
+        ...prev,
+        ...getFilterOptionPatch(prev, group, id, state),
+      }));
+    },
+    [],
+  );
+
+  const setCategory = useCallback((category: FilterParams['is']) => {
     setDraft((prev) => ({
       ...prev,
-      systems: prev.systems.includes(systemId)
-        ? prev.systems.filter((s) => s !== systemId)
-        : [...prev.systems, systemId],
-    }));
-  }, []);
-
-  const setSystems = useCallback((newSystems: string[]) => {
-    setDraft((prev) => ({ ...prev, systems: newSystems }));
-  }, []);
-
-  const toggleTag = useCallback((tagId: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      tags: prev.tags.includes(tagId)
-        ? prev.tags.filter((t) => t !== tagId)
-        : [...prev.tags, tagId],
+      is: category,
+      notIs: prev.notIs.filter((value) => value !== category),
     }));
   }, []);
 
@@ -111,41 +86,67 @@ export const useFilterDraft = () => {
     [],
   );
 
-  const setKeyword = useCallback((q: string) => {
-    setDraft((prev) => ({ ...prev, q }));
-  }, []);
-
   const clearAll = useCallback(() => {
     setDraft({ ...DEFAULT_FILTER });
   }, []);
 
   // --- 確定操作 ---
 
-  const commit = useCallback(() => {
-    setCommitted({
-      systems: draft.systems,
-      tags: draft.tags,
-      minPlayer: draft.minPlayer,
-      maxPlayer: draft.maxPlayer,
-      minPlaytime: draft.minPlaytime,
-      maxPlaytime: draft.maxPlaytime,
-      q: draft.q,
-    });
-  }, [draft, setCommitted]);
+  const validateQueryLength = useCallback(
+    (query: string) => {
+      const isValid = !isSearchQueryTooLong(query);
+      reportQueryLengthResult(isValid);
+      return isValid;
+    },
+    [reportQueryLengthResult],
+  );
+
+  const commitFilter = useCallback(
+    (next: FilterParams) => {
+      if (!validateQueryLength(serializeQuery(next))) return false;
+      onCommit?.(next);
+      void setCommitted(next);
+      return true;
+    },
+    [onCommit, serializeQuery, setCommitted, validateQueryLength],
+  );
+
+  const commit = useCallback(() => commitFilter(draft), [commitFilter, draft]);
+
+  /**
+   * 確定済みの条件に差分を当てて即座に確定する（適用中の条件チップを外す等）。
+   * 絞り込みパネルで編集中の未確定の条件は破棄する。
+   */
+  const commitWith = useCallback(
+    (patch: Partial<FilterParams>): boolean => {
+      const next: FilterParams = { ...committed, ...patch };
+      if (!commitFilter(next)) return false;
+      setDraft(next);
+      return true;
+    },
+    [commitFilter, committed],
+  );
+
+  /** 未確定のドラフトを捨て、確定済みの条件に戻す（絞り込みパネルを適用せず閉じたとき） */
+  const revert = useCallback(() => {
+    setDraft(committed);
+    clearQueryLengthError();
+  }, [clearQueryLengthError, committed]);
 
   // --- 算出値 ---
 
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (draft.systems.length > 0) count += draft.systems.length;
-    if (draft.tags.length > 0) count += draft.tags.length;
-    if (draft.minPlayer !== null || draft.maxPlayer !== null) count += 1;
-    if (draft.minPlaytime !== null || draft.maxPlaytime !== null) count += 1;
-    return count;
-  }, [draft]);
-
   const isDirty = useMemo(() => {
     return (
+      JSON.stringify([...draft.notSystems].sort()) !==
+        JSON.stringify([...committed.notSystems].sort()) ||
+      JSON.stringify([...draft.notTags].sort()) !==
+        JSON.stringify([...committed.notTags].sort()) ||
+      JSON.stringify([...draft.notAuthor].sort()) !==
+        JSON.stringify([...committed.notAuthor].sort()) ||
+      JSON.stringify([...draft.notQ].sort()) !==
+        JSON.stringify([...committed.notQ].sort()) ||
+      JSON.stringify([...draft.notIs].sort()) !==
+        JSON.stringify([...committed.notIs].sort()) ||
       JSON.stringify([...draft.systems].sort()) !==
         JSON.stringify([...committed.systems].sort()) ||
       JSON.stringify([...draft.tags].sort()) !==
@@ -154,7 +155,11 @@ export const useFilterDraft = () => {
       draft.maxPlayer !== committed.maxPlayer ||
       draft.minPlaytime !== committed.minPlaytime ||
       draft.maxPlaytime !== committed.maxPlaytime ||
-      draft.q !== committed.q
+      draft.q !== committed.q ||
+      draft.author !== committed.author ||
+      draft.is !== committed.is ||
+      JSON.stringify([...draft.unmatched].sort()) !==
+        JSON.stringify([...committed.unmatched].sort())
     );
   }, [draft, committed]);
 
@@ -162,20 +167,23 @@ export const useFilterDraft = () => {
     // FilterPanel 互換インターフェース
     mode: 'draft' as const,
     params: draft,
-    isPending,
-    activeFilterCount,
-    toggleSystem,
-    setSystems,
-    toggleTag,
+    activeFilterCount: countActiveFilters(draft),
+    setOption,
+    setCategory,
     setPlayerRange,
     setPlaytimeRange,
-    setKeyword,
     clearAll,
     // ドラフト固有
     draft,
     committed,
     commit,
+    commitWith,
+    revert,
     isDirty,
+    queryLengthErrorId,
+    validateQueryLength,
+    reportQueryLengthResult,
+    clearQueryLengthError,
   };
 };
 

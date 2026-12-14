@@ -1,6 +1,9 @@
+import { useId } from 'react';
+
 import * as styles from '../styles';
 
-// TODO: 動的データソース（CMS/DB）に移行予定。現在はハードコードの仮データ
+import { Card } from '@/components/elements/card/card';
+
 const notices = [
   {
     id: '1',
@@ -9,16 +12,22 @@ const notices = [
   },
 ];
 
+/** ホームに掲載する運営からのお知らせ */
 export const SystemNotice = () => {
+  const headingId = useId();
   return (
-    <div>
-      <h3 className={styles.notice_heading}>お知らせ</h3>
+    <section className={styles.sidebarSection} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.sidebarHeading}>
+        お知らせ
+      </h2>
       {notices.map((notice) => (
-        <div key={notice.id} className={styles.notice_card}>
-          <span className={styles.notice_cardTitle}>{notice.title}</span>
-          {notice.text}
-        </div>
+        <Card key={notice.id} padding="md">
+          <div className={styles.notice_content}>
+            <h3 className={styles.notice_title}>{notice.title}</h3>
+            <p className={styles.notice_description}>{notice.text}</p>
+          </div>
+        </Card>
       ))}
-    </div>
+    </section>
   );
 };

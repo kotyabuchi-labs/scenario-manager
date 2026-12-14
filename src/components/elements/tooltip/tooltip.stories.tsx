@@ -23,6 +23,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（上）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     content: 'これはツールチップです',
     children: (
@@ -48,6 +49,7 @@ export const Default: Story = {
  * 下に表示
  */
 export const Bottom: Story = {
+  name: '下',
   args: {
     content: '下に表示されるツールチップ',
     placement: 'bottom',
@@ -74,6 +76,7 @@ export const Bottom: Story = {
  * 左に表示
  */
 export const Left: Story = {
+  name: '左',
   args: {
     content: '左に表示されるツールチップ',
     placement: 'left',
@@ -100,6 +103,7 @@ export const Left: Story = {
  * 右に表示
  */
 export const Right: Story = {
+  name: '右',
   args: {
     content: '右に表示されるツールチップ',
     placement: 'right',
@@ -126,6 +130,7 @@ export const Right: Story = {
  * 遅延なし
  */
 export const NoDelay: Story = {
+  name: '遅延なし',
   args: {
     content: '即座に表示されます',
     delay: 0,
@@ -152,6 +157,7 @@ export const NoDelay: Story = {
  * アイコンボタンに使用
  */
 export const WithIconButton: Story = {
+  name: 'アイコンボタン',
   args: {
     content: 'ヘルプを表示します',
     children: (
@@ -182,6 +188,7 @@ export const WithIconButton: Story = {
  * 長いテキスト
  */
 export const LongContent: Story = {
+  name: '長い内容',
   args: {
     content:
       'これは長いツールチップの内容です。最大幅を超えると自動的に折り返されます。',
@@ -208,6 +215,7 @@ export const LongContent: Story = {
  * 全配置バリエーション
  */
 export const AllPlacements: Story = {
+  name: 'すべての位置',
   args: {
     content: 'ツールチップ',
     children: <button type="button">ボタン</button>,

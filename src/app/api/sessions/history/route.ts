@@ -1,41 +1,27 @@
 import { NextResponse } from 'next/server';
 
+import { historyQuerySchema } from '../schema';
+
 import {
   getCurrentUserId,
   getHistorySessions,
 } from '@/app/(main)/sessions/adapter';
 
 import type { NextRequest } from 'next/server';
-import type {
-  HistorySortOption,
-  RoleFilterValue,
-  StatusFilterValue,
-} from '@/app/(main)/sessions/interface';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-
-  const sort = (searchParams.get('sort') ?? 'date_desc') as HistorySortOption;
-  const rolesParam = searchParams.get('roles');
-  const roles = rolesParam
-    ? (rolesParam.split(',').filter(Boolean) as RoleFilterValue[])
-    : [];
-  const statusesParam = searchParams.get('statuses');
-  const statuses = statusesParam
-    ? (statusesParam.split(',').filter(Boolean) as StatusFilterValue[])
-    : [];
-  const systemsParam = searchParams.get('systems');
-  const systems = systemsParam ? systemsParam.split(',').filter(Boolean) : [];
-  const limit = Number(searchParams.get('limit') ?? '20');
-  const offset = Number(searchParams.get('offset') ?? '0');
-
-  // ログインユーザーIDを取得
+  const parsed = historyQuerySchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams),
+  );
+  if (!parsed.success)
+    return NextResponse.json(
+      { error: '検索条件が正しくありません' },
+      { status: 400 },
+    );
   const userId = await getCurrentUserId();
-
-  if (!userId) {
+  if (!userId)
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
+  const { sort, roles, statuses, systems, limit, offset } = parsed.data;
   const result = await getHistorySessions(
     userId,
     roles,
@@ -45,10 +31,9 @@ export async function GET(request: NextRequest) {
     limit,
     offset,
   );
-
-  if (!result.success) {
+  if (!result.success)
     return NextResponse.json({ error: result.error.message }, { status: 500 });
-  }
-
-  return NextResponse.json(result.data);
+  return NextResponse.json(result.data, {
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
 }

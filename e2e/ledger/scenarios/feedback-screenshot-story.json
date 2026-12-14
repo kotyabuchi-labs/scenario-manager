@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "feedback-screenshot-story",
+    "title": "フィードバック添付画像のページStory",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-screenshot-popup",
+        "title": "添付画像のStoryで同じオリジンの新しいタブを開き、元のウィンドウを参照しない",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0dcf9753b0b62018ace3aa93bdeb83881ee7d8ff33101150438676d6157b7377",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "screenshot-popup",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

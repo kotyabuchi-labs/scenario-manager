@@ -236,6 +236,7 @@ export const createVerificationPlan = (input: {
       extra.runtime !== 'next-production' ||
       extra.legacy.disposition === 'deferred-live' ||
       extra.legacy.disposition === 'replacement' ||
+      extra.legacy.disposition === 'registered' ||
       extra.legacy.key !== legacyKey(extra.profile, extra.test)
     )
       throw new Error('legacy余分実行の許可集合が不正です。');

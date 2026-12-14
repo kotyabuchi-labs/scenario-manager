@@ -9,12 +9,10 @@
 | `Explore` | コードベース探索・検索 | ファイル構造把握、実装箇所の特定 |
 | `Plan` | 実装計画の設計 | **100行以上**または**3ファイル以上**の変更。詳細は`plan-mode.md` |
 | `code-reviewer` | コードレビュー | 実装完了後の品質確認 |
-| `serena-expert` | 構造化されたアプリ開発 | 複数ファイルにまたがる実装 |
+| `serena-expert` | 構造化されたアプリ開発 | 要件定義書の無い、複数ファイルにまたがる実装（criteria から作る実装には使わない。`tdd-workflow.md`） |
 | `ui-expert` | UI/UX改善 | 既存UIの分析・改善 |
-| `ui-implementer` | UI実装 | 新規UI機能の実装 |
+| `ui-implementer` | UI実装 | 要件定義書の無い UI の実装（criteria から作る実装には使わない） |
 | `playwright-test-fixer` | 機能テスト＆修正 | UIの動作確認と問題の自動修正 |
-| `tdd-implementer` | TDD Green実装 | 失敗テストを通す実装（自律実行） |
-| `tdd-refactorer` | TDD Refactor | テスト維持しながら品質改善（自律実行） |
 
 ## Worktree運用（概要）
 

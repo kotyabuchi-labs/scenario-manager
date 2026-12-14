@@ -1,13 +1,18 @@
 import { z } from 'zod';
 
 import { HandoutTypes } from '@/db/enum';
+import { isImportableUrl } from '@/lib/scenario-fetcher/url-validator';
 
 /** URL入力ステップのスキーマ */
 export const urlInputSchema = z.object({
   url: z
     .string()
     .min(1, 'URLを入力してください')
-    .url('有効なURLを入力してください'),
+    .url('有効なURLを入力してください')
+    .refine(
+      isImportableUrl,
+      'BOOTH か TALTO のページの URL を入力してください',
+    ),
 });
 
 export type UrlInputValues = z.infer<typeof urlInputSchema>;

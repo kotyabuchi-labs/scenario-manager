@@ -12,7 +12,7 @@ Cloudflare Workers Freeプランのgzip 3MB制限でデプロイ失敗。
 ### 1. Drizzle ORM → Supabase REST API移行
 - `drizzle-orm`, `postgres`, `@neondatabase/serverless`, `drizzle-kit`, `ws` を削除
 - Supabaseクライアント（既に認証で使用済み）でデータアクセス
-- 詳細: `.claude/docs/migration-drizzle-to-supabase.md`
+- 詳細: `docs/plans/done/migration-drizzle-to-supabase-report.md`
 
 ### 2. @vercel/og WASMファイルの除去
 - プロジェクトでは`@vercel/og`を一切使用していないが、Next.js内部から自動バンドルされる

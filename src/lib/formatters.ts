@@ -82,5 +82,53 @@ export const formatRelativeTime = (isoDateString: string): string => {
   if (days < 7) return `${days}日前`;
   if (days < 30) return `${weeks}週間前`;
   if (months < 12) return `${months}ヶ月前`;
-  return new Date(isoDateString).toLocaleDateString('ja-JP');
+  return new Date(isoDateString).toLocaleDateString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+  });
+};
+
+const jstDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  dateStyle: 'long',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の年月日表示に整形する。 */
+export const formatDateJst = (isoDateString: string): string => {
+  return jstDateFormatter.format(new Date(isoDateString));
+};
+
+const jstYearFormatter = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric',
+  timeZone: 'Asia/Tokyo',
+});
+
+const jstYearMonthFormatter = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric',
+  month: 'long',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の年月表示に整形する。 */
+export const formatYearMonthJst = (isoDateString: string): string =>
+  jstYearMonthFormatter.format(new Date(isoDateString));
+
+const jstMonthDayFormatter = new Intl.DateTimeFormat('ja-JP', {
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の月日表示に整形する。 */
+export const formatMonthDayJst = (isoDateString: string): string =>
+  jstMonthDayFormatter.format(new Date(isoDateString));
+
+/** 日本標準時の当年だけ年を省略して表示する。 */
+export const formatCompactDateJst = (isoDateString: string): string => {
+  const date = new Date(isoDateString);
+  const isCurrentYear =
+    jstYearFormatter.format(date) === jstYearFormatter.format(new Date());
+
+  return isCurrentYear
+    ? jstMonthDayFormatter.format(date)
+    : jstDateFormatter.format(date);
 };

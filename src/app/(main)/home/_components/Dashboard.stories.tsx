@@ -1,95 +1,124 @@
-import * as styles from '../styles';
+import {
+  PageStoryFrame,
+  pageStoryUser,
+} from '../../../../../.storybook/components/PageStoryFrame';
+import HomeLoading from '../loading';
 import {
   mockActivities,
   mockCalendarDates,
-  mockCompletedSession,
+  mockHomeDate,
   mockNewScenarios,
+  mockNextSession,
+  mockTodos,
   mockUpcomingSessions,
 } from './_mocks';
-import { ActivityTimeline } from './ActivityTimeline';
-import { HeroSection } from './HeroSection';
-import { MiniCalendar } from './MiniCalendar';
-import { NewScenarios } from './NewScenarios';
-import { SystemNotice } from './SystemNotice';
-import { UpcomingSessions } from './UpcomingSessions';
+import { HomeDashboard } from './HomeDashboard';
+import { HomeGuest } from './HomeGuest';
+import { HomeUnavailable } from './HomeUnavailable';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-/** page.tsx の Server Component レイアウトを再現するラッパー */
-const DashboardPage = ({
-  userName,
-  sessions,
-  scenarios,
-  activities,
-  calendarDates,
-}: {
-  userName: string;
-  sessions: typeof mockUpcomingSessions;
-  scenarios: typeof mockNewScenarios;
-  activities: typeof mockActivities;
-  calendarDates: typeof mockCalendarDates;
-}) => (
-  <div className={styles.pageContainer}>
-    <HeroSection userName={userName} nextSession={sessions[0] ?? null} />
-
-    <div className={styles.pageGrid}>
-      <div className={styles.mainColumn}>
-        <UpcomingSessions sessions={sessions} />
-        <ActivityTimeline activities={activities} />
-        <NewScenarios scenarios={scenarios} />
-      </div>
-      <div className={styles.sidebarColumn}>
-        <section className={styles.sidebarCard}>
-          <MiniCalendar sessionDates={calendarDates} />
-          <hr className={styles.sidebarDivider} />
-          <SystemNotice />
-        </section>
-      </div>
-    </div>
-  </div>
-);
-
 const meta = {
-  title: 'Dashboard/Page',
-  component: DashboardPage,
+  title: 'Pages/Home/ホーム',
+  component: HomeDashboard,
   tags: ['autodocs'],
+  decorators: [
+    (Story, { args, parameters }) => (
+      <PageStoryFrame
+        user={
+          parameters.homeGuest
+            ? null
+            : { ...pageStoryUser, nickname: args.userName }
+        }
+      >
+        <Story />
+      </PageStoryFrame>
+    ),
+  ],
   parameters: {
     layout: 'fullscreen',
+    nextjs: { navigation: { pathname: '/home' } },
   },
-} satisfies Meta<typeof DashboardPage>;
+  args: {
+    userName: 'たろう',
+    today: mockHomeDate,
+    todayLabel: '3月8日（日）',
+    todos: mockTodos,
+    upcoming: { sessions: mockUpcomingSessions, totalCount: 6, hasMore: false },
+    nextSession: mockNextSession,
+    scenarios: mockNewScenarios,
+    activities: mockActivities,
+    calendarDates: mockCalendarDates,
+  },
+} satisfies Meta<typeof HomeDashboard>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** フルデータ表示 */
 export const Default: Story = {
-  args: {
-    userName: 'たろう',
-    sessions: mockUpcomingSessions,
-    scenarios: mockNewScenarios,
-    activities: mockActivities,
-    calendarDates: mockCalendarDates,
-  },
+  name: 'ログイン済み',
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
 };
 
-/** セッション・シナリオなし（新規ユーザー） */
+export const Guest: Story = {
+  name: 'ゲスト',
+  parameters: { homeGuest: true },
+  render: () => <HomeGuest />,
+};
+
 export const Empty: Story = {
+  name: '予定なし',
   args: {
-    userName: 'はなこ',
-    sessions: [],
-    scenarios: [],
-    activities: [],
+    todos: [],
+    upcoming: { sessions: [], totalCount: 0, hasMore: false },
+    nextSession: null,
     calendarDates: [],
   },
 };
 
-/** 完了セッションを含む */
-export const WithCompleted: Story = {
-  args: {
-    userName: 'たろう',
-    sessions: [...mockUpcomingSessions, mockCompletedSession],
-    scenarios: mockNewScenarios,
-    activities: mockActivities,
-    calendarDates: mockCalendarDates,
+export const TodoLoadError: Story = {
+  name: 'あなたの番のみ読み込み失敗',
+  args: { todos: null },
+};
+
+export const ActivityLoadError: Story = {
+  name: 'アクティビティのみ読み込み失敗',
+  args: { activities: null },
+};
+
+export const Mobile: Story = {
+  name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const Medium: Story = {
+  name: '幅1280px',
+  parameters: {
+    viewport: {
+      options: {
+        home1280: {
+          name: 'PC 1280 × 800',
+          styles: { width: '1280px', height: '800px' },
+          type: 'desktop',
+        },
+      },
+    },
   },
+  globals: { viewport: { value: 'home1280', isRotated: false } },
+};
+
+export const Unavailable: Story = {
+  name: 'ホームの取得失敗',
+  render: () => <HomeUnavailable />,
+};
+
+export const Loading: Story = {
+  name: '読み込み中',
+  render: () => <HomeLoading />,
+};
+
+export const LoadingMobile: Story = {
+  ...Loading,
+  name: '読み込み中（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

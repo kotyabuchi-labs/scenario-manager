@@ -20,24 +20,75 @@ const rejected = (catalog: EnvironmentCatalog, subject: string) => {
 };
 
 describe('固定catalogとのschema再現性', () => {
-  it('調査済みmetadataを照合しても既知の認可課題を成功認定しない', () => {
+  it('移行済みの固定metadataとの一致を確認し、認可は未検証とする', () => {
     const catalog = fixture();
-    expect(catalog.tables).toHaveLength(20);
-    expect(catalog.columns).toHaveLength(185);
-    expect(catalog.constraints).toHaveLength(67);
-    expect(catalog.policies).toHaveLength(8);
-    expect(catalog.functions).toHaveLength(8);
-    expect(catalog.triggers).toHaveLength(3);
+    expect(catalog.tables).toHaveLength(21);
+    expect(catalog.columns).toHaveLength(191);
+    expect(catalog.constraints).toHaveLength(71);
+    expect(catalog.policies).toHaveLength(49);
+    expect(catalog.functions).toHaveLength(17);
+    expect(catalog.triggers).toHaveLength(6);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);
     expect(report.issues).toEqual([]);
     expect(report.authorizationStatus).toBe('not-verified');
     expect(report.knownAuthorizationGaps).toHaveLength(3);
-    expect(report.knownAuthorizationGaps.join('\n')).toContain('15テーブル');
+    expect(report.knownAuthorizationGaps.join('\n')).toContain(
+      '利用者別のアクセス可否',
+    );
     expect(report.knownAuthorizationGaps.join('\n')).toContain(
       'replace_availability_time_blocks',
     );
     expect(report.fingerprint).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it('履歴の公開読み取りを保ち、匿名・認証済みロールの書き込み等の権限が復活すれば拒否する', () => {
+    const catalog = fixture();
+    const history = catalog.tables.find(
+      ({ name }) => name === 'feedback_status_history',
+    );
+    if (!history) throw new Error('履歴テーブルのfixtureがありません。');
+
+    expect(history.rlsEnabled).toBe(true);
+    expect(history.privileges.service_role).toEqual({
+      select: true,
+      insert: true,
+      update: true,
+      delete: true,
+      truncate: true,
+      references: true,
+      trigger: true,
+    });
+    expect(
+      catalog.policies.filter(({ table }) => table === history.name),
+    ).toEqual([
+      {
+        table: 'feedback_status_history',
+        name: 'feedback_status_history_select',
+        command: 'SELECT',
+        permissive: 'PERMISSIVE',
+        roles: ['anon', 'authenticated'],
+        using: 'true',
+        withCheck: null,
+      },
+    ]);
+    for (const role of ['anon', 'authenticated'] as const) {
+      const privileges = history.privileges[role];
+      expect(privileges.select).toBe(true);
+      for (const privilege of [
+        'insert',
+        'update',
+        'delete',
+        'truncate',
+        'references',
+        'trigger',
+      ] as const) {
+        expect(privileges[privilege]).toBe(false);
+        privileges[privilege] = true;
+        rejected(catalog, 'tables:feedback_status_history');
+        privileges[privilege] = false;
+      }
+    }
   });
 
   it('欠落・空metadataを新規baselineとして承認しない', () => {

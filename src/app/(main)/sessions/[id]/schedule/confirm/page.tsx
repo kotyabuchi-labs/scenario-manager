@@ -7,15 +7,14 @@ import {
   canConfirmScheduleInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import { ConfirmAvailabilityWorkspace } from '../availability/_components/ConfirmAvailabilityWorkspace';
 import { getAvailabilityWorkspaceData } from '../availability/adapter';
+import { ScheduleConfirmContent } from './_components/ScheduleConfirmContent';
 import { confirmScheduleTimeBlocksAction } from './actions';
 import { getScheduleRecommendations } from './adapter';
-import * as styles from './styles';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 
-import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
 
 export const metadata = {
@@ -24,22 +23,36 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
-export default async function ScheduleConfirmPage({ params }: PageProps) {
+export default async function ScheduleConfirmPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
   if (!id) {
     notFound();
   }
 
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/');
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="日程を確定するにはログインが必要です"
+      />
+    );
   }
 
   const isManager = await isSessionManager(id, currentUserId);
   if (!isManager) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
@@ -47,7 +60,7 @@ export default async function ScheduleConfirmPage({ params }: PageProps) {
     notFound();
   }
   if (!canConfirmScheduleInCurrentPhase(phasesResult.data.sessionPhase)) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const [workspaceResult, recommendationsResult] = await Promise.all([
@@ -70,19 +83,11 @@ export default async function ScheduleConfirmPage({ params }: PageProps) {
   }
 
   return (
-    <div className={styles.pageContainer}>
-      <PageHeader
-        backHref={`/sessions/${id}` as Route}
-        title="日程を確定する"
-      />
-
-      <div className={styles.mainContent}>
-        <ConfirmAvailabilityWorkspace
-          workspaceData={workspaceResult.data}
-          recommendationGroups={recommendationsResult.data}
-          onConfirmTimeBlocks={confirmTimeBlocksServerAction}
-        />
-      </div>
-    </div>
+    <ScheduleConfirmContent
+      workspaceData={workspaceResult.data}
+      cancelHref={detailReturnTo}
+      recommendationGroups={recommendationsResult.data}
+      onConfirmTimeBlocks={confirmTimeBlocksServerAction}
+    />
   );
 }

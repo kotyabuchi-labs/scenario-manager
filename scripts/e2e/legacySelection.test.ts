@@ -1,20 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { legacyKey, legacyManifestSchema } from './legacy';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
 import {
   createLegacySelection,
   validateLegacyDiscovery,
 } from './legacySelection';
 
-import { readFileSync } from 'node:fs';
-
-const legacy = legacyManifestSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-tests.generated.json', 'utf8')),
-);
-const execution = legacyExecutionSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-execution.json', 'utf8')),
-);
+const { legacy, execution } = readLegacyRevisionFixture();
 const input = () => ({
   legacy: structuredClone(legacy),
   execution: structuredClone(execution),

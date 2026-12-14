@@ -1,16 +1,21 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { AuthContextType } from '@/context/auth-context';
+
+const mockPathname = vi.fn(() => '/scenarios');
+const mockUseAuth = vi.fn<() => Partial<AuthContextType>>();
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/scenarios',
+  usePathname: () => mockPathname(),
   useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('@/context', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
-  useAuth: () => ({ isAuthenticated: false, isNewUser: false }),
+  useAuth: () => mockUseAuth(),
 }));
 
 vi.mock('../AuthPrompt', () => ({
@@ -32,13 +37,23 @@ import * as stories from './BottomNav.stories';
 const { Default } = composeStories(stories);
 
 describe('BottomNav', () => {
-  it('現在のページを示すラベルと、未ログイン向けのメニューを表示する', async () => {
+  beforeEach(() => {
+    mockPathname.mockReturnValue('/scenarios');
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
+  });
+
+  it('主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける', async () => {
     const user = userEvent.setup();
     render(<Default />);
 
     const nav = screen.getByRole('navigation', {
       name: 'モバイルナビゲーション',
     });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('aria-label')),
+    ).toEqual(['ホーム', 'シナリオ', 'セッション', '募集']);
     expect(within(nav).getByRole('link', { name: 'シナリオ' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -46,10 +61,31 @@ describe('BottomNav', () => {
 
     await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
     const actions = screen.getByRole('region', { name: 'クイック操作' });
-    expect(within(actions).getAllByRole('button')).toHaveLength(4);
+    expect(within(actions).getAllByRole('button')).toHaveLength(5);
     expect(
       within(actions).getByRole('button', { name: 'ログイン' }),
     ).toBeInTheDocument();
+  });
+
+  it('ログイン中もマイページは下のナビに置かない（ヘッダーのアバターから開く）', () => {
+    mockUseAuth.mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      user: {
+        userId: 'my-id',
+        discordId: 'd_1',
+        nickname: 'はるか',
+        avatar: null,
+        role: 'MEMBER',
+      },
+    });
+    render(<Default />);
+
+    const nav = screen.getByRole('navigation', {
+      name: 'モバイルナビゲーション',
+    });
+    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).queryByRole('link', { name: 'マイページ' })).toBeNull();
   });
 
   it('Escapeでメニューを閉じ、再び開閉ボタンを操作できる', async () => {
@@ -65,5 +101,63 @@ describe('BottomNav', () => {
     expect(
       screen.getByRole('button', { name: 'メニューを開く' }),
     ).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('下スクロールで選んでいるタブだけに縮み、メニューを開くか上に戻ると元の形に戻る', async () => {
+    const user = userEvent.setup();
+    const originalY = window.scrollY;
+    const scroll = (scrollY: number) =>
+      fireEvent.scroll(window, { target: { scrollY } });
+
+    try {
+      render(<Default />);
+      const wrapper = screen.getByRole('navigation', {
+        name: 'モバイルナビゲーション',
+      }).parentElement;
+      expect(wrapper).toHaveAttribute('data-bottom-nav-collapsed', 'false');
+
+      scroll(180);
+      expect(wrapper).toHaveAttribute('data-bottom-nav-collapsed', 'true');
+      // 選んでいないタブは読み上げとフォーカスの対象から外れ、現在地のタブだけが残る
+      expect(
+        screen
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('aria-label')),
+      ).toEqual(['シナリオ（メニューを広げる）']);
+
+      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+      expect(wrapper).toHaveAttribute('data-bottom-nav-collapsed', 'false');
+      await user.keyboard('{Escape}');
+      expect(wrapper).toHaveAttribute('data-bottom-nav-collapsed', 'true');
+
+      scroll(60);
+      expect(wrapper).toHaveAttribute('data-bottom-nav-collapsed', 'false');
+    } finally {
+      scroll(originalY);
+    }
+  });
+
+  it('縮んだタブを押すと移動せずに元の形に戻り、フォーカスはそのタブに残る', async () => {
+    const user = userEvent.setup();
+    const originalY = window.scrollY;
+    const scroll = (scrollY: number) =>
+      fireEvent.scroll(window, { target: { scrollY } });
+
+    try {
+      render(<Default />);
+      scroll(180);
+
+      const tab = screen.getByRole('link', {
+        name: 'シナリオ（メニューを広げる）',
+      });
+      await user.click(tab);
+
+      // 同じリンクのまま元の形に戻るので、フォーカスもそのタブに残る
+      expect(tab).toHaveAccessibleName('シナリオ');
+      expect(tab).toHaveFocus();
+      expect(screen.getAllByRole('link')).toHaveLength(4);
+    } finally {
+      scroll(originalY);
+    }
   });
 });

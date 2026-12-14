@@ -10,6 +10,7 @@ import {
   rejectApplication,
 } from '../../participantAdapter';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -40,7 +41,7 @@ export const approveApplicationAction = async (
     }
 
     revalidatePath(`/sessions/${sessionId}/applications`);
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -72,7 +73,7 @@ export const rejectApplicationAction = async (
     }
 
     revalidatePath(`/sessions/${sessionId}/applications`);
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

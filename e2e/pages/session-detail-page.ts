@@ -10,15 +10,15 @@ import type { Locator, Page } from '@playwright/test';
 export class SessionDetailPage extends BasePage {
   // ヘッダー
   readonly pageTitle: Locator;
-  readonly sessionHeader: Locator;
   readonly backLink: Locator;
   readonly editButton: Locator;
 
   // アクションボタン
-  readonly actionButtons: Locator;
+  readonly participateButton: Locator;
 
   // 基本情報セクション
   readonly basicInfoSection: Locator;
+  readonly descriptionSection: Locator;
 
   // 参加者セクション
   readonly participantsSection: Locator;
@@ -26,7 +26,7 @@ export class SessionDetailPage extends BasePage {
   // GMメモセクション
   readonly gmNotesSection: Locator;
 
-  // サイドバー
+  // 会場・ツールとタイムライン
   readonly toolsSection: Locator;
   readonly timelineSection: Locator;
 
@@ -47,52 +47,55 @@ export class SessionDetailPage extends BasePage {
 
     // ヘッダー
     this.pageTitle = page.getByRole('heading', { level: 1 });
-    this.sessionHeader = page.locator('header').filter({ has: this.pageTitle });
-    this.backLink = page.getByRole('link', { name: '戻る' });
+    this.backLink = page.getByRole('link', { name: '一覧に戻る' });
     this.editButton = page.getByRole('button', { name: '基本情報を編集' });
 
     // アクションボタン
-    this.actionButtons = page.locator(
-      '[class*="sessionActions"] button, [class*="sessionActions"] a',
-    );
+    this.participateButton = page
+      .getByRole('region', { name: '参加を申請する', exact: true })
+      .getByRole('button', { name: '参加申請', exact: true });
 
     // セクション
-    this.basicInfoSection = page.locator('section').filter({
-      has: page.getByRole('heading', {
-        level: 2,
-        name: '基本情報',
-        exact: true,
-        includeHidden: true,
-      }),
+    this.basicInfoSection = page.getByRole('region', {
+      name: '基本情報',
+      exact: true,
     });
-    this.participantsSection = page.locator('section').filter({
-      has: page.getByRole('heading', { level: 2, name: '参加者', exact: true }),
+    this.descriptionSection = page.getByRole('region', {
+      name: '募集内容',
+      exact: true,
     });
-    this.gmNotesSection = page.locator('section').filter({
-      has: page.getByRole('heading', { level: 2, name: 'GMメモ', exact: true }),
+    this.participantsSection = page.getByRole('region', {
+      name: '参加者',
+      exact: true,
     });
-    this.toolsSection = page.getByText('ツール・リンク').locator('..');
-    this.timelineSection = page.locator('section').filter({
-      has: page.getByRole('heading', {
-        level: 2,
-        name: 'タイムライン',
-        exact: true,
-      }),
+    this.gmNotesSection = page.getByRole('region', {
+      name: 'GMメモ',
+      exact: true,
+    });
+    this.toolsSection = page.getByRole('region', {
+      name: '会場・ツール',
+      exact: true,
+    });
+    this.timelineSection = page.getByRole('region', {
+      name: 'タイムライン',
+      exact: true,
     });
 
     // フェーズ
-    this.phaseSection = page.locator(
-      'section[aria-label="セッション進行フェーズ"]',
-    );
+    this.phaseSection = page.getByRole('region', { name: '進行状況' });
 
     // メニュー
-    this.moreActionsButton = this.sessionHeader
-      .getByRole('button', { name: 'その他の操作', exact: true })
-      .filter({ visible: true });
+    this.moreActionsButton = this.phaseSection.getByRole('button', {
+      name: 'セッションの操作',
+      exact: true,
+    });
 
     // ダイアログ
     this.participationDialog = page.getByRole('dialog', { name: /参加申請/ });
-    this.cancelSessionDialog = page.getByRole('dialog', { name: /キャンセル/ });
+    this.cancelSessionDialog = page.getByRole('alertdialog', {
+      name: 'セッションを取り消しますか？',
+      exact: true,
+    });
     this.completeSessionDialog = page.getByRole('dialog', { name: /完了/ });
     this.withdrawDialog = page.getByRole('dialog', { name: /辞退/ });
   }
@@ -107,52 +110,42 @@ export class SessionDetailPage extends BasePage {
 
   /** 参加申請ボタンをクリック */
   async clickParticipateButton() {
-    await this.page.getByRole('button', { name: '参加申請' }).click();
+    await this.participateButton.click();
   }
 
   /** キャンセルボタンをクリック */
   async clickCancelSessionButton() {
     await this.clickMoreActionsMenu();
-    await this.sessionHeader
-      .getByRole('menuitem', { name: 'キャンセル', exact: true })
+    await this.page
+      .getByRole('menuitem', { name: 'セッションを取り消す', exact: true })
       .click();
   }
 
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
-    await this.page.getByRole('button', { name: '完了にする' }).click();
+    await this.phaseSection
+      .getByRole('button', { name: 'セッションを完了にする', exact: true })
+      .click();
   }
 
   /** 申請管理リンクをクリック */
   async clickApplicationsLink() {
-    await this.clickHeaderAction('申請管理');
+    await this.participantsSection
+      .getByRole('link', { name: '申請管理', exact: true })
+      .click();
   }
 
   /** 募集中セッションのスケジュール提出導線をクリック */
   async clickScheduleLink() {
-    await this.clickHeaderAction('スケジュールを提出');
+    await this.clickMoreActionsMenu();
+    await this.page
+      .getByRole('menuitem', { name: /^スケジュールを(?:提出|更新)$/ })
+      .click();
   }
 
   /** その他の操作メニューを開く */
   async clickMoreActionsMenu() {
     await this.moreActionsButton.click();
-  }
-
-  /** ヘッダーの可視配置に合わせてリンクまたはメニュー項目を操作する */
-  private async clickHeaderAction(name: string) {
-    await this.moreActionsButton.waitFor({ state: 'visible' });
-    const inlineLink = this.sessionHeader.getByRole('link', {
-      name,
-      exact: true,
-    });
-    if (await inlineLink.isVisible()) {
-      await inlineLink.click();
-      return;
-    }
-    await this.clickMoreActionsMenu();
-    await this.sessionHeader
-      .getByRole('menuitem', { name, exact: true })
-      .click();
   }
 
   /** 現在のフェーズテキストを取得 */

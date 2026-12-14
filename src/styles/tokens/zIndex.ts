@@ -1,8 +1,11 @@
 import { defineTokens } from '@pandacss/dev';
 
 export const zIndex = defineTokens.zIndex({
-  /** 基本レイヤー */
-  base: { value: 0 },
+  // 同じスタッキングコンテキスト内の重なり
+  raised: { value: 1 },
+  localOverlay: { value: 2 },
+  floatingControl: { value: 3 },
+  localDropdown: { value: 10 },
   /** 粘着要素（sticky header等） */
   sticky: { value: 100 },
   /** ドロップダウン、ポップオーバー、セレクト等（モーダル内のSelectにも対応するため modal より高い値） */
@@ -13,8 +16,4 @@ export const zIndex = defineTokens.zIndex({
   overlay: { value: 1200 },
   /** モーダル、ダイアログ */
   modal: { value: 1300 },
-  /** トースト通知 */
-  toast: { value: 1400 },
-  /** ツールチップ（最上位） */
-  tooltip: { value: 1500 },
 });

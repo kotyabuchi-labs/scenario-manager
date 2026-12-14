@@ -69,8 +69,6 @@ export const Progress = ({
   const percentage = Math.min(100, Math.max(0, (value / max) * 100));
 
   if (variant === 'circle') {
-    const { outer, inner, fontSize } = styles.circleSizeMap[size];
-
     return (
       <div
         role="progressbar"
@@ -78,22 +76,15 @@ export const Progress = ({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-label={label || '進捗'}
-        className={`${styles.progressCircleRoot} ${className ?? ''}`}
-        style={{ width: outer, height: outer }}
+        className={`${styles.progressCircleRoot({ size })} ${className ?? ''}`}
       >
         {/* Background circle */}
-        <div
-          className={styles.progressCircleBg}
-          style={{ width: outer, height: outer }}
-        />
+        <div className={styles.progressCircleBg} />
         {/* Inner white circle */}
-        <div
-          className={styles.progressCircleInner}
-          style={{ width: inner, height: inner }}
-        />
+        <div className={styles.progressCircleInner} />
         {/* Value */}
         {showValue && (
-          <span className={styles.progressCircleValue} style={{ fontSize }}>
+          <span className={styles.progressCircleValue}>
             {Math.round(percentage)}%
           </span>
         )}
@@ -126,7 +117,10 @@ export const Progress = ({
         {/* Fill */}
         <div
           className={styles.progressFill}
-          style={{ width: `${percentage}%` }}
+          // biome-ignore lint/plugin: 現在値と最大値から計算した進捗率を渡す。
+          style={
+            { '--progress-value': `${percentage}%` } as React.CSSProperties
+          }
         />
       </div>
     </div>

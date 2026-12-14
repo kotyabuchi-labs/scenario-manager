@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { legacyKey, legacyManifestSchema } from './legacy';
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
+import { legacyKey } from './legacy';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 
 import { createHash } from 'node:crypto';
@@ -21,9 +22,7 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...actual, realpathSync: vi.fn(actual.realpathSync) };
 });
 
-const legacy = legacyManifestSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-tests.generated.json', 'utf8')),
-);
+const { legacy } = readLegacyRevisionFixture();
 const roots: string[] = [];
 const setup = () => {
   const root = realpathSync(

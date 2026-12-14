@@ -145,6 +145,18 @@ export const assertLegacyState = (root: string, context: LegacyContext) => {
     throw new Error('legacy認証stateが変更されています。');
 };
 
+/**
+ * 旧設定の E2E（auth.setup）が同じ場所に残したログイン状態があれば、DB を起動する前に止める。
+ * 別の実行が使っている可能性があるため、消さずに利用者へ判断を任せる。
+ */
+export const assertNoLeftoverLegacyState = (root: string) => {
+  const file = join(root, LEGACY_STATE_FILE);
+  if (isNil(lstatSync(file, { throwIfNoEntry: false }))) return;
+  throw new Error(
+    `${LEGACY_STATE_FILE} が既にあります。旧設定の E2E（pnpm test:e2e など）が保存したログイン状態です。旧設定の E2E が動いていないことを確かめてから削除してください。`,
+  );
+};
+
 /** 固定stateを排他的に作り、app/worker終了後に同一fileだけを破棄する。 */
 export const withLegacyContext = async <T>(
   connection: FixtureConnection,

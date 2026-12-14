@@ -1,4 +1,5 @@
 import type { ScenarioRow, ScenarioSystemRow, TagRow } from '@/db/helpers';
+import type { ScenarioCategory } from './searchParams';
 
 // 基本型
 type Scenario = ScenarioRow;
@@ -21,15 +22,35 @@ type SearchParams = {
   playtime?: { min: number; max: number };
   tagIds?: string[];
   scenarioName?: string;
+  authorName?: string;
+  category?: ScenarioCategory;
+  hasUnmatched?: boolean;
+  excludedSystemIds?: string[];
+  excludedTagIds?: string[];
+  excludedAuthorNames?: string[];
+  excludedScenarioNames?: string[];
+  excludedCategories?: ScenarioCategory[];
 };
 
 // ソートオプション
 type SortOption = 'newest' | 'oldest' | 'playtime_asc' | 'playtime_desc';
 
+// 分類ごとの件数。取得できなかった値（未ログインの個人の分類、取得の失敗）は null
+type ScenarioCategoryCounts = {
+  all: number | null;
+  fav: number | null;
+  played: number | null;
+  unplayed: number | null;
+};
+
+type ScenarioListItem = ScenarioWithRelations &
+  Pick<ScenarioCardData, 'isFavorite'>;
+
 // 検索結果
 type SearchResult = {
-  scenarios: ScenarioWithRelations[];
+  scenarios: ScenarioListItem[];
   totalCount: number;
+  categoryCounts: ScenarioCategoryCounts;
 };
 
 // シナリオ作成入力
@@ -51,18 +72,37 @@ type CreateScenarioInput = {
   sourceFetchedAt?: string | undefined;
 };
 
+type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;
+
+type ScenarioCardData = Pick<
+  Scenario,
+  | 'scenarioId'
+  | 'name'
+  | 'scenarioImageUrl'
+  | 'description'
+  | 'minPlayer'
+  | 'maxPlayer'
+  | 'minPlaytime'
+  | 'maxPlaytime'
+> & {
+  isFavorite: boolean;
+  system: Pick<ScenarioSystem, 'name' | 'color'>;
+  tags?: CardTag[];
+  scenarioTags?: { tag: CardTag }[];
+};
+
 // Props型
 type ScenarioCardProps = {
-  scenario: ScenarioWithRelations;
-  returnTo?: string;
-  onOpen?: (scenarioId: string) => void;
+  scenario: Omit<ScenarioCardData, 'scenarioId'> &
+    Partial<Pick<ScenarioCardData, 'scenarioId'>>;
+  listHref?: string;
+  titleLevel?: 'h2' | 'h3';
 };
 
 type ScenarioListProps = {
-  scenarios: ScenarioWithRelations[];
+  scenarios: ScenarioListItem[];
   isLoading?: boolean;
-  returnTo?: string;
-  onScenarioOpen?: (scenarioId: string) => void;
+  listHref: string;
 };
 
 export type {
@@ -70,10 +110,13 @@ export type {
   ScenarioSystem,
   Tag,
   ScenarioWithRelations,
+  ScenarioListItem,
   SearchParams,
   SortOption,
+  ScenarioCategoryCounts,
   SearchResult,
   CreateScenarioInput,
   ScenarioCardProps,
+  ScenarioCardData,
   ScenarioListProps,
 };

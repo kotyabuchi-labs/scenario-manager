@@ -1,0 +1,233 @@
+[
+  {
+    "scenarioId": "page-primary-action-stories",
+    "title": "画面の主な操作の確定とログインの案内",
+    "cases": [
+      {
+        "caseId": "storybook-guest-login-prompts",
+        "title": "未ログインのセッション一覧・履歴・ホームからログインを案内する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:a16d48e936f3fbe334d8108321e3adde36b3ddd2839c0acb74e6774d8c9ab6e7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bb6ec3567771bf3206a27055cfbff678a3e8141e627108000a1767c8aaf60322",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8dd644dfb538b6ad2429d5676e522eaf986dd7670101451a123ac61538d9eb5d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-profile-form-actions",
+        "title": "プロフィールを編集して取り消し、更新し、ログアウトする",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ef9352aa7dbb9ddd7be7e5fa35cefd0d04f154f1ed3ae12e8e7a160a199c1953",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2d4aa672f9d651a572a84b9069935a9ca00a66bc30db8c625d5063a6afb545c0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f3d83f7924e5ccf65aa71a321e82db5481e4cf22452fa80d715d3d05f3c1515c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:91f8171e131d0fc1bbb9c532247e2beafdb9f80ea948a2c0d4696f8e1256f16e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-import-url-submit",
+        "title": "シナリオの取り込みで、対応外のURLを読み込むとエラーを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-workspace-back-links",
+        "title": "参加申請管理と日程の確定から、セッション詳細へ戻れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:e62a1b71b4f88e4a2f3e8f2daa8e579555452dd74725c15038817bdaaedd6dbb",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d28a1dbe13cdd9a493f6633bc36fd6982b04a0435a0dea356b46563a7d0111d1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6fb936050c2e50a5aae9093657ad93f2426695cdb6611f5cebd7e69ffbc16650",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "workspace-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-availability-submit",
+        "title": "スケジュールの提出で時間帯を追加して保存する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:92a20e1730bc9a3bc40267bb4ffe9d875a990cfad372a9dbfb78e4688b13c4aa",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c47bc7646ead6d827e83cb85791881af6bcdd1792df00688b8871896545c0d22",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-availability-mobile-sidebar",
+        "title": "スマホのスケジュールの提出で、他の人のスケジュールを開いて閉じる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5d2af5da46e36fbf7259cf0ff1055aec343c937179572afd2efd27187c42d9e6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6feb5b5b60f62fc7eceb3537b29c078ff03f040cc9a7a1e61ab57a95a4dd7977",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-author-confirm",
+        "title": "作者がフィードバックを編集して更新し、削除を確定する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e05ca11055b06e128b1511e97c6d79b39669361aa5d6b79e3e422cdd798da73d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-confirm-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

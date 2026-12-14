@@ -13,41 +13,52 @@ afterEach(() => {
 describe('専用Next環境のbuildとreadiness契約', () => {
   it('通常buildに専用出力先や所有ヘッダーを混入させない', async () => {
     vi.stubEnv('SCENARIO_E2E_BUILD', undefined);
-    vi.stubEnv('SCENARIO_E2E_RUN_ID', '012345abcdef');
+    vi.stubEnv('SCENARIO_E2E_BUILD_ID', '012345abcdef');
     const config = await loadConfig();
     expect(config.distDir).toBeUndefined();
     expect(config.typescript?.tsconfigPath).toBeUndefined();
     expect(await config.headers?.()).toEqual([]);
   });
 
-  it('run別の出力先・型設定・readiness所有ヘッダーを揃える', async () => {
+  it('ビルドID別の出力先・型設定・readinessヘッダーを揃える', async () => {
     vi.stubEnv('SCENARIO_E2E_BUILD', '1');
-    vi.stubEnv('SCENARIO_E2E_RUN_ID', '012345abcdef');
+    vi.stubEnv('SCENARIO_E2E_BUILD_ID', '012345abcdef');
     const config = await loadConfig();
-    expect(config.distDir).toBe('.next-e2e/run-012345abcdef');
+    expect(config.distDir).toBe('.next-e2e/build-012345abcdef');
     expect(config.typescript?.tsconfigPath).toBe(
-      'test-results/environments/run-012345abcdef/app/tsconfig.json',
+      'test-results/environments/builds/012345abcdef/tsconfig.json',
     );
     expect(await config.headers?.()).toEqual([
       {
         source: '/:path*',
-        headers: [{ key: 'x-scenario-e2e-run-id', value: '012345abcdef' }],
+        headers: [{ key: 'x-scenario-e2e-build-id', value: '012345abcdef' }],
       },
     ]);
   });
 
-  it('run IDを持たない既存E2E buildでは従来の出力先を保つ', async () => {
+  it.each([
+    undefined,
+    '012345abcdef',
+  ])('ビルドIDが無ければ共通出力先を使う（run ID %s）', async (runId) => {
     vi.stubEnv('SCENARIO_E2E_BUILD', '1');
-    vi.stubEnv('SCENARIO_E2E_RUN_ID', undefined);
+    vi.stubEnv('SCENARIO_E2E_BUILD_ID', undefined);
+    vi.stubEnv('SCENARIO_E2E_RUN_ID', runId);
     const config = await loadConfig();
     expect(config.distDir).toBe('.next-e2e');
     expect(config.typescript?.tsconfigPath).toBeUndefined();
     expect(await config.headers?.()).toEqual([]);
   });
 
-  it('不正なrun IDを設定読込時に拒否する', async () => {
+  it.each([
+    '../x',
+    '012345ABCDEF',
+    '012345abcde',
+    '',
+  ])('不正なビルドID %j を拒否する', async (buildId) => {
     vi.stubEnv('SCENARIO_E2E_BUILD', '1');
-    vi.stubEnv('SCENARIO_E2E_RUN_ID', '../another-run');
-    await expect(loadConfig()).rejects.toThrow('SCENARIO_E2E_RUN_IDが不正');
+    vi.stubEnv('SCENARIO_E2E_BUILD_ID', buildId);
+    await expect(loadConfig()).rejects.toThrow(
+      'SCENARIO_E2E_BUILD_IDが不正です。',
+    );
   });
 });

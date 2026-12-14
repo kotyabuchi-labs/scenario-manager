@@ -355,6 +355,42 @@ describe('loadSource', () => {
     ).toBe(false);
   });
 
+  it('入れ子のcheckoutでも、祖先directoryのnode_modulesは読まずエラーにもしない', () => {
+    // 親リポジトリの中に作ったgit worktreeを模す。package解決が祖先へ遡っても、
+    // 祖先にnode_modulesが無い環境（CI等）と同じく未解決として扱う。
+    const outer = createProject();
+    write(
+      outer,
+      'node_modules/ancestor-only/package.json',
+      JSON.stringify({ name: 'ancestor-only', types: 'index.d.ts' }),
+    );
+    write(
+      outer,
+      'node_modules/ancestor-only/index.d.ts',
+      'export declare const ancestor: number;',
+    );
+    const root = path.join(outer, 'nested');
+    for (const [file, content] of Object.entries(fixture))
+      write(root, file, content);
+    write(
+      root,
+      'src/importer.ts',
+      "import { ancestor } from 'ancestor-only'; export { ancestor };",
+    );
+    git(root, 'init', '--quiet');
+    git(root, 'add', '--', 'src/app/page.tsx', 'src/importer.ts');
+    const source = loadSource(root);
+    expect(source.files.map((file) => file.path)).toContain('src/importer.ts');
+    expect(
+      source.diagnostics.map((diagnostic) => diagnostic.code),
+    ).not.toContain('SOURCE_OUTSIDE_ROOT');
+    expect(
+      source.program
+        .getSourceFiles()
+        .some((file) => file.text.includes('ancestor: number')),
+    ).toBe(false);
+  });
+
   it('extendsとpathsを使ってalias先の型を解決する', () => {
     const source = loadSource(createProject());
     const page = source.files.find(

@@ -1,9 +1,19 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { searchScenariosForSessionAction } from '../actions';
+import { SESSION_DESCRIPTION_MAX_LENGTH } from '../schema';
+import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import * as stories from './SessionForm.stories';
+
+import { ok } from '@/types/result';
+
+vi.mock('../actions', () => ({
+  searchScenariosForSessionAction: vi.fn(),
+  searchUsersAction: vi.fn(),
+}));
 
 const { Default, Filled, WithErrors, Submitting } = composeStories(stories);
 
@@ -19,9 +29,10 @@ describe('SessionForm', () => {
       ).toBeInTheDocument();
 
       // 未定の案内が表示されること
-      expect(screen.getByText(/未定/i)).toBeInTheDocument();
       expect(
-        screen.getByText(/シナリオが決まっている場合は検索してください/i),
+        within(screen.getByRole('region', { name: 'シナリオ' })).getByText(
+          '未定でも作成できます',
+        ),
       ).toBeInTheDocument();
     });
 
@@ -45,10 +56,13 @@ describe('SessionForm', () => {
 
       // 必須項目のみ入力
       await user.type(
-        screen.getByLabelText(/セッション名/i),
+        screen.getByRole('textbox', { name: 'セッション名' }),
         'テストセッション',
       );
-      await user.type(screen.getByLabelText(/募集文/i), 'テスト説明');
+      await user.type(
+        screen.getByRole('textbox', { name: '募集文' }),
+        'テスト説明',
+      );
 
       // 送信
       await user.click(
@@ -71,7 +85,7 @@ describe('SessionForm', () => {
       await user.click(scheduleSwitch);
 
       // datetime-local が表示される
-      const dateInput = await screen.findByLabelText(/開催開始日時 1/i);
+      const dateInput = await screen.findByLabelText('開催開始日時 1');
       expect(dateInput).toBeInTheDocument();
 
       // 日付を入力
@@ -89,10 +103,13 @@ describe('SessionForm', () => {
 
       // 必須項目のみ入力（人数なし）
       await user.type(
-        screen.getByLabelText(/セッション名/i),
+        screen.getByRole('textbox', { name: 'セッション名' }),
         'テストセッション',
       );
-      await user.type(screen.getByLabelText(/募集文/i), 'テスト説明');
+      await user.type(
+        screen.getByRole('textbox', { name: '募集文' }),
+        'テスト説明',
+      );
 
       // 送信
       await user.click(
@@ -119,7 +136,7 @@ describe('SessionForm', () => {
       const user = userEvent.setup();
       render(<Default />);
 
-      const descriptionInput = screen.getByLabelText(/募集文/i);
+      const descriptionInput = screen.getByRole('textbox', { name: '募集文' });
       await user.type(descriptionInput, 'テスト募集文です');
 
       expect(descriptionInput).toHaveValue('テスト募集文です');
@@ -129,7 +146,7 @@ describe('SessionForm', () => {
       const user = userEvent.setup();
       render(<Default />);
 
-      const nameInput = screen.getByLabelText(/セッション名/i);
+      const nameInput = screen.getByRole('textbox', { name: 'セッション名' });
       await user.type(nameInput, 'テストセッション');
 
       expect(nameInput).toHaveValue('テストセッション');
@@ -162,7 +179,7 @@ describe('SessionForm', () => {
       const user = userEvent.setup();
       render(<Default />);
 
-      const followersSwitch = screen.getByRole('checkbox', {
+      const followersSwitch = screen.getByRole('switch', {
         name: /フォロワー限定公開/i,
       });
       expect(followersSwitch).not.toBeChecked();
@@ -214,7 +231,9 @@ describe('SessionForm', () => {
     it('メンバー検索入力が表示される', () => {
       render(<Default />);
 
-      expect(screen.getByLabelText(/メンバー検索/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+      ).toBeInTheDocument();
     });
 
     it('メンバーが未追加の場合に空メッセージが表示される', () => {
@@ -226,6 +245,154 @@ describe('SessionForm', () => {
     });
   });
 
+  describe('作成の目次', () => {
+    it('セッション名と募集文の両方を入力すると基本情報が完了する', async () => {
+      const user = userEvent.setup();
+      render(<Default />);
+
+      const toc = within(screen.getByRole('navigation', { name: '目次' }));
+      const basic = within(toc.getByRole('link', { name: /基本情報/ }));
+      expect(toc.getByRole('link', { name: /基本情報/ })).toHaveAttribute(
+        'aria-current',
+        'location',
+      );
+      expect(basic.getByText('必須')).toBeInTheDocument();
+      expect(basic.queryByText('完了')).not.toBeInTheDocument();
+
+      await user.type(
+        screen.getByRole('textbox', { name: 'セッション名' }),
+        '深海卓',
+      );
+      expect(basic.queryByText('完了')).not.toBeInTheDocument();
+
+      await user.type(screen.getByRole('textbox', { name: '募集文' }), '第2回');
+      expect(basic.getByText('完了')).toBeInTheDocument();
+
+      await user.clear(screen.getByRole('textbox', { name: 'セッション名' }));
+      expect(basic.queryByText('完了')).not.toBeInTheDocument();
+    });
+
+    it('シナリオを選ぶと完了し、選択を外すと完了表示が消える', async () => {
+      const user = userEvent.setup();
+      vi.mocked(searchScenariosForSessionAction).mockResolvedValue(
+        ok([scenarioFixture]),
+      );
+      render(<Default />);
+
+      const toc = within(screen.getByRole('navigation', { name: '目次' }));
+      const scenario = within(toc.getByRole('link', { name: /シナリオ/ }));
+      expect(scenario.getByText('任意')).toBeInTheDocument();
+      expect(scenario.queryByText('完了')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'シナリオを検索' }));
+      const dialog = within(await screen.findByRole('dialog'));
+      await user.click(
+        await dialog.findByRole('radio', { name: /深海より還る声.*潮見ルカ/ }),
+      );
+      await user.click(dialog.getByRole('button', { name: '選択' }));
+      expect(scenario.getByText('完了')).toBeInTheDocument();
+      const section = within(
+        await screen.findByRole('region', { name: 'シナリオ' }),
+      );
+      expect(section.getByText(/秘匿HO/)).toBeInTheDocument();
+
+      await user.click(
+        section.getByRole('button', { name: 'シナリオの選択を外す' }),
+      );
+      expect(scenario.queryByText('完了')).not.toBeInTheDocument();
+    });
+
+    it('参加者と日程と募集の設定は入力後も任意とだけ示す', async () => {
+      const user = userEvent.setup();
+      render(<Filled />);
+
+      await user.click(screen.getByRole('radio', { name: 'プレイヤー' }));
+      const toc = within(screen.getByRole('navigation', { name: '目次' }));
+      for (const name of [/参加者/, /日程と募集の設定/]) {
+        const row = toc.getByRole('link', { name });
+        const section = within(row);
+        expect(row.querySelector('[data-complete="false"]')).toHaveAttribute(
+          'aria-hidden',
+          'true',
+        );
+        expect(section.getByText('任意')).toBeInTheDocument();
+        expect(section.queryByText('完了')).not.toBeInTheDocument();
+      }
+    });
+  });
+
+  it('募集文の文字数とスキーマの上限を表示する', async () => {
+    const user = userEvent.setup();
+    render(<Default />);
+
+    const description = screen.getByRole('textbox', { name: '募集文' });
+    expect(description).toHaveAccessibleDescription(
+      `0 / ${SESSION_DESCRIPTION_MAX_LENGTH}`,
+    );
+    await user.type(description, 'テスト募集文');
+    expect(description).toHaveAccessibleDescription(
+      `6 / ${SESSION_DESCRIPTION_MAX_LENGTH}`,
+    );
+  });
+
+  it('参加種別を矢印キーで選ぶと左の案内の文言と送信値が変わる', async () => {
+    const user = userEvent.setup();
+    const handleSubmit = vi.fn();
+    render(<Filled onSubmit={handleSubmit} />);
+
+    const roles = within(
+      screen.getByRole('radiogroup', { name: 'あなたの参加種別' }),
+    );
+    const keeper = roles.getByRole('radio', { name: 'キーパー' });
+    const player = roles.getByRole('radio', { name: 'プレイヤー' });
+    const spectator = roles.getByRole('radio', { name: '観戦者' });
+    expect(keeper).toBeChecked();
+    expect(keeper).toHaveAccessibleDescription('GMとして回す');
+    expect(player).toHaveAccessibleDescription('PLとして遊ぶ');
+    expect(spectator).toHaveAccessibleDescription('見るだけ');
+    expect(
+      screen.getByText('作成すると、あなたはキーパーとして参加します。'),
+    ).toBeInTheDocument();
+
+    keeper.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(player).toBeChecked();
+    expect(
+      screen.getByText('作成すると、あなたはプレイヤーとして参加します。'),
+    ).toBeInTheDocument();
+
+    await user.keyboard('{ArrowRight}');
+    expect(spectator).toBeChecked();
+    expect(
+      screen.getByText('作成すると、あなたは観戦者として参加します。'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'セッションを作成' }));
+
+    await waitFor(() => {
+      expect(handleSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ creatorParticipantType: 'SPECTATOR' }),
+      );
+    });
+  });
+
+  it('入力したタイトルと自分のニックネームを募集プレビューに表示する', async () => {
+    const user = userEvent.setup();
+    render(<Default creatorName="あおい" />);
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'セッション名' }),
+      '深海卓',
+    );
+    const preview = within(
+      screen.getByRole('complementary', { name: '募集での見え方' }),
+    );
+    expect(
+      preview.getByRole('heading', { name: '深海卓' }),
+    ).toBeInTheDocument();
+    expect(preview.getByText('あおい')).toBeInTheDocument();
+    expect(preview.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   // 全項目入力テスト
   describe('統合テスト', () => {
     it('全項目を入力して送信できる', async () => {
@@ -235,10 +402,13 @@ describe('SessionForm', () => {
 
       // 必須項目
       await user.type(
-        screen.getByLabelText(/セッション名/i),
+        screen.getByRole('textbox', { name: 'セッション名' }),
         'テストセッション',
       );
-      await user.type(screen.getByLabelText(/募集文/i), 'テスト募集文です');
+      await user.type(
+        screen.getByRole('textbox', { name: '募集文' }),
+        'テスト募集文です',
+      );
 
       // オプション項目
       const spinbutton = screen.getByRole('spinbutton');

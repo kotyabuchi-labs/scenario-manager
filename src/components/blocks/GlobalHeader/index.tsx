@@ -1,14 +1,18 @@
 'use client';
 
-import { BookOpen, Plus, SignIn, User } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
+import { BookOpen, Plus, SignIn } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
+import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { Avatar } from '@/components/elements/avatar';
+import { Button } from '@/components/elements/button/button';
+import { LinkButton } from '@/components/elements/link-button';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
@@ -24,13 +28,16 @@ const navItems: NavItem[] = [
   { href: '/home', label: 'ホーム' },
   { href: '/scenarios', label: 'シナリオ' },
   { href: '/sessions', label: 'セッション' },
-  { href: '/schedules', label: 'スケジュール' },
-  { href: '/users', label: 'ユーザー' },
 ];
 
+/**
+ * GlobalHeader - モバイル・タブレット（lg未満）のヘッダー
+ *
+ * ロゴ・（md以上で）主要ナビ・ログイン/プロフィール導線を持つ。
+ * PC（lg以上）では非表示にし、SideMenu と DesktopHeader が同じ役割を担う（二重表示しない）。
+ */
 export const GlobalHeader = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
   const { login } = useDiscordAuth();
   const openAuthPrompt = useAuthPrompt();
@@ -52,16 +59,18 @@ export const GlobalHeader = () => {
     pathname.startsWith('/scenarios') &&
     pathname !== '/scenarios/new' &&
     pathname !== '/scenarios/import';
+  const showSessionCreateButton =
+    pathname.startsWith('/sessions') && pathname !== '/sessions/new';
 
   const handleClickLogin = () => {
     login();
   };
 
-  const handleClickProfile = () => {
-    router.push('/profile');
-  };
-
   const userAvatarUrl = user?.avatar ?? discordMeta?.avatarUrl;
+  // マイページ（本人の公開プロフィール）。スマホでは下のナビに置かず、ヘッダーのアバターから開く
+  const myPageHref = isNil(user)
+    ? undefined
+    : (`/users/${encodeURIComponent(user.userId)}` as const);
 
   return (
     <header className={styles.header}>
@@ -96,44 +105,56 @@ export const GlobalHeader = () => {
 
       {/* ユーザー操作 */}
       <div className={styles.userArea}>
+        <ToneToggle />
         {isLoggedIn ? (
           <>
             {showScenarioRegisterButton && (
               <ScenarioRegisterDialog>
-                <button type="button" className={styles.registerButton}>
-                  <Plus size={16} />
+                <Button
+                  type="button"
+                  className={styles.registerButton}
+                  prefix={<Plus aria-hidden />}
+                >
                   シナリオを登録
-                </button>
+                </Button>
               </ScenarioRegisterDialog>
             )}
-            <button
-              type="button"
-              className={styles.avatar}
-              onClick={handleClickProfile}
-              aria-label="プロフィール"
-            >
-              {userAvatarUrl ? (
-                <Image
-                  src={userAvatarUrl}
+            {showSessionCreateButton && (
+              <LinkButton
+                href="/sessions/new"
+                className={styles.registerButton}
+              >
+                <Plus aria-hidden />
+                セッションを作成
+              </LinkButton>
+            )}
+            {isNil(myPageHref) ? null : (
+              <Link
+                href={myPageHref}
+                className={styles.avatarTrigger}
+                aria-label="マイページ"
+                aria-current={isActive(myPageHref) ? 'page' : undefined}
+              >
+                <Avatar
+                  {...(userAvatarUrl ? { src: userAvatarUrl } : {})}
                   alt="ユーザーアバター"
-                  width={36}
-                  height={36}
-                  className={styles.avatarImage}
+                  size="lg"
+                  aria-hidden
                 />
-              ) : (
-                <User size={22} aria-hidden="true" />
-              )}
-            </button>
+              </Link>
+            )}
           </>
         ) : (
-          <button
+          <Button
             type="button"
-            className={styles.authButton({ variant: 'login' })}
+            size="sm"
+            variant="outline"
+            status="secondary"
+            prefix={<SignIn aria-hidden />}
             onClick={handleClickLogin}
           >
-            <SignIn size={16} />
             ログイン
-          </button>
+          </Button>
         )}
       </div>
     </header>

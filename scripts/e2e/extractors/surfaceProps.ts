@@ -2,10 +2,19 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import {
+  createObjectSpreadReader,
+  optionalObjectSpreadKeys,
+} from './surfaceObjectSpread';
 
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
 import type { Opening } from './surfaceAdapters';
-import type { BoundValue, Frame, ReadProp } from './surfaceTypes';
+import type {
+  BoundValue,
+  Frame,
+  ReadLocalCondition,
+  ReadProp,
+} from './surfaceTypes';
 
 type BoundExpression = Extract<BoundValue, { kind: 'bound' }>;
 type SuppliedProps = {
@@ -15,11 +24,81 @@ type SuppliedProps = {
   hasChildren?: boolean;
 };
 type PropBinding = { name: string; initializer?: ts.Expression };
+type RestBinding = { symbol: ts.Symbol; excluded: ReadonlySet<string> };
+type ReadSpread = (
+  frame: Frame,
+  expression: ts.Expression,
+) => ReadonlyMap<string, BoundValue> | undefined;
 type FrameProps = {
+  owner: FunctionNode;
   supply: SuppliedProps;
   object?: ts.Symbol;
+  rest?: RestBinding;
   bindings: Map<ts.Symbol, PropBinding>;
+  localDestructuring?: ts.Identifier;
   unsafe: Map<ts.Symbol, ts.Node>;
+};
+
+/** 参照渡しではなく、その場で読み取る単一のconst分割代入だけを取り出す。 */
+const directDestructuring = (
+  checker: ts.TypeChecker,
+  body: ts.ConciseBody,
+  object: ts.Symbol,
+) => {
+  if (!ts.isBlock(body)) return undefined;
+  let result:
+    | { source: ts.Identifier; fields: Map<ts.Symbol, PropBinding> }
+    | undefined;
+  for (const statement of body.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    const list = statement.declarationList;
+    for (const declaration of list.declarations) {
+      const { initializer: source, name: pattern } = declaration;
+      if (
+        !source ||
+        !ts.isIdentifier(source) ||
+        checker.getSymbolAtLocation(source) !== object
+      )
+        continue;
+      if (
+        result ||
+        !(list.flags & ts.NodeFlags.Const) ||
+        list.declarations.length !== 1 ||
+        !ts.isObjectBindingPattern(pattern)
+      )
+        return undefined;
+      const names = new Set<string>();
+      const fields = new Map<ts.Symbol, PropBinding>();
+      for (const item of pattern.elements) {
+        const property = item.propertyName ?? item.name;
+        const fallback = item.initializer;
+        if (
+          item.dotDotDotToken ||
+          !ts.isIdentifier(item.name) ||
+          !(ts.isIdentifier(property) || ts.isStringLiteral(property)) ||
+          names.has(property.text) ||
+          (fallback &&
+            !ts.isStringLiteral(fallback) &&
+            !ts.isNumericLiteral(fallback) &&
+            ![
+              ts.SyntaxKind.NullKeyword,
+              ts.SyntaxKind.TrueKeyword,
+              ts.SyntaxKind.FalseKeyword,
+            ].includes(fallback.kind))
+        )
+          return undefined;
+        const symbol = checker.getSymbolAtLocation(item.name);
+        if (!symbol || fields.has(symbol)) return undefined;
+        names.add(property.text);
+        fields.set(symbol, {
+          name: property.text,
+          ...(fallback ? { initializer: fallback } : {}),
+        });
+      }
+      result = { source, fields };
+    }
+  }
+  return result;
 };
 
 const possibleWrites = (
@@ -27,6 +106,8 @@ const possibleWrites = (
   body: ts.ConciseBody,
   object: ts.Symbol | undefined,
   bindings: FrameProps['bindings'],
+  rest?: ts.Symbol,
+  knownRead?: ts.Identifier,
 ) => {
   const unsafe: FrameProps['unsafe'] = new Map();
   const write = (target: ts.Node, cause: ts.Node) => {
@@ -56,15 +137,42 @@ const possibleWrites = (
     if (
       !isNil(object) &&
       ts.isIdentifier(node) &&
-      checker.getSymbolAtLocation(node) === object
+      (knownRead && ts.isShorthandPropertyAssignment(node.parent)
+        ? checker.getShorthandAssignmentValueSymbol(node.parent)
+        : checker.getSymbolAtLocation(node)) === object &&
+      node !== knownRead
     ) {
       const parent = node.parent;
       const isMember =
         (ts.isPropertyAccessExpression(parent) ||
           ts.isElementAccessExpression(parent)) &&
         parent.expression === node;
-      if (!isMember) unsafe.set(object, node);
+      let receiver = parent;
+      while (
+        knownRead &&
+        (ts.isParenthesizedExpression(receiver.parent) ||
+          ts.isAsExpression(receiver.parent) ||
+          ts.isTypeAssertionExpression(receiver.parent) ||
+          ts.isNonNullExpression(receiver.parent) ||
+          ts.isSatisfiesExpression(receiver.parent)) &&
+        receiver.parent.expression === receiver
+      )
+        receiver = receiver.parent;
+      const invokedWithReceiver =
+        knownRead &&
+        ((ts.isCallExpression(receiver.parent) &&
+          receiver.parent.expression === receiver) ||
+          (ts.isTaggedTemplateExpression(receiver.parent) &&
+            receiver.parent.tag === receiver));
+      if (!isMember || invokedWithReceiver) unsafe.set(object, node);
     }
+    if (
+      !isNil(rest) &&
+      ts.isIdentifier(node) &&
+      checker.getSymbolAtLocation(node) === rest &&
+      !(ts.isJsxSpreadAttribute(node.parent) && node.parent.expression === node)
+    )
+      unsafe.set(rest, node);
     ts.forEachChild(node, visit);
   };
   visit(body);
@@ -77,6 +185,7 @@ export const suppliedProps = (
   children: readonly ts.JsxChild[],
   frame: Frame,
   index: SourceIndex,
+  readSpread?: ReadSpread,
 ): SuppliedProps => {
   const bind = (expression: ts.Expression, node: ts.Node): BoundExpression => ({
     kind: 'bound',
@@ -88,8 +197,20 @@ export const suppliedProps = (
   let lastSpread: ts.JsxSpreadAttribute | undefined;
   for (const property of opening.attributes.properties) {
     if (ts.isJsxSpreadAttribute(property)) {
-      attributes.clear();
-      lastSpread = property;
+      const forwarded = readSpread?.(frame, property.expression);
+      if (!isNil(forwarded)) {
+        for (const [name, value] of forwarded) attributes.set(name, value);
+        continue;
+      }
+      // 一方が空の条件付きliteralは、HTML要素でもコンポーネントでも追加し得るキーだけを未確定にする。
+      const optionalKeys = optionalObjectSpreadKeys(property.expression);
+      if (isNil(optionalKeys)) {
+        attributes.clear();
+        lastSpread = property;
+      } else {
+        for (const key of optionalKeys)
+          attributes.set(key, { kind: 'unknown', node: property });
+      }
       continue;
     }
     if (!ts.isIdentifier(property.name)) continue;
@@ -147,6 +268,7 @@ export const createSurfaceProps = (
   index: SourceIndex,
 ) => {
   const frames = new WeakMap<Frame, FrameProps>();
+  const readObjectSpread = createObjectSpreadReader(checker, index);
   const templates = new WeakMap<FunctionNode, Omit<FrameProps, 'supply'>>();
   const templateFor = (node: FunctionNode) => {
     const cached = templates.get(node);
@@ -174,10 +296,42 @@ export const createSurfaceProps = (
           });
       }
     }
-    const template = {
+    const excluded = new Set<string>();
+    let rest: RestBinding | undefined;
+    if (!isNil(name) && ts.isObjectBindingPattern(name)) {
+      for (const item of name.elements) {
+        if (!isNil(item.dotDotDotToken) && ts.isIdentifier(item.name)) {
+          const symbol = checker.getSymbolAtLocation(item.name);
+          if (!isNil(symbol)) rest = { symbol, excluded };
+          break;
+        }
+        const property = item.propertyName ?? item.name;
+        if (!ts.isIdentifier(property) && !ts.isStringLiteralLike(property))
+          break;
+        excluded.add(property.text);
+      }
+    }
+    const local = object && directDestructuring(checker, node.body, object);
+    if (local)
+      for (const [symbol, field] of local.fields) bindings.set(symbol, field);
+    const unsafe = possibleWrites(
+      checker,
+      node.body,
+      object,
       bindings,
-      unsafe: possibleWrites(checker, node.body, object, bindings),
+      rest?.symbol,
+      local?.source,
+    );
+    const escaped = object && unsafe.get(object);
+    if (local && escaped)
+      for (const symbol of local.fields.keys()) unsafe.set(symbol, escaped);
+    const template = {
+      owner: node,
+      bindings,
+      unsafe,
+      ...(local ? { localDestructuring: local.source } : {}),
       ...(isNil(object) ? {} : { object }),
+      ...(isNil(rest) ? {} : { rest }),
     };
     templates.set(node, template);
     return template;
@@ -212,6 +366,11 @@ export const createSurfaceProps = (
     const symbol = ts.isIdentifier(expression)
       ? checker.getSymbolAtLocation(expression)
       : undefined;
+    if (
+      state.localDestructuring &&
+      expression.getStart() < state.localDestructuring.getEnd()
+    )
+      return undefined;
     const property = isNil(symbol) ? undefined : state.bindings.get(symbol);
     return isNil(property) || isNil(symbol)
       ? undefined
@@ -232,6 +391,13 @@ export const createSurfaceProps = (
         (ts.isIdentifier(supplied) &&
           supplied.text === 'undefined' &&
           isNil(checker.getSymbolAtLocation(supplied)?.valueDeclaration));
+      if (
+        ts.isStringLiteralLike(supplied) ||
+        ts.isNumericLiteral(supplied) ||
+        supplied.kind === ts.SyntaxKind.TrueKeyword ||
+        supplied.kind === ts.SyntaxKind.FalseKeyword
+      )
+        return value;
       if (!isUndefined) {
         const type = checker.getTypeAtLocation(supplied);
         const possibilities = type.isUnion() ? type.types : [type];
@@ -254,6 +420,43 @@ export const createSurfaceProps = (
       source: index.location(property.initializer),
     };
   };
+  const readLocalCondition: ReadLocalCondition = (frame, input) => {
+    const state = frames.get(frame);
+    if (!state?.localDestructuring || !ts.isIdentifier(input)) return undefined;
+    const declaration = checker.getSymbolAtLocation(input)?.valueDeclaration;
+    if (
+      !declaration ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      declaration.parent.parent.parent !== state.owner.body ||
+      declaration.getEnd() > input.getStart() ||
+      !declaration.initializer ||
+      !ts.isBinaryExpression(declaration.initializer)
+    )
+      return undefined;
+    const comparison = declaration.initializer;
+    const op = comparison.operatorToken.kind;
+    if (
+      !(
+        op === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+        op === ts.SyntaxKind.ExclamationEqualsEqualsToken
+      ) ||
+      !ts.isIdentifier(comparison.left) ||
+      !ts.isStringLiteral(comparison.right)
+    )
+      return undefined;
+    const value = readProp(frame, comparison.left);
+    if (value?.kind !== 'bound' || !ts.isStringLiteral(value.expression))
+      return undefined;
+    return {
+      value:
+        (value.expression.text === comparison.right.text) ===
+        (op === ts.SyntaxKind.EqualsEqualsEqualsToken),
+      source: comparison,
+    };
+  };
   const readChildren = (frame: Frame, expression: ts.Expression) => {
     const match = reference(frame, expression);
     return match?.property.name === 'children' &&
@@ -270,7 +473,38 @@ export const createSurfaceProps = (
     if (!isNil(state)) frames.set(next, state);
     return next;
   };
-  return { register, readProp, readChildren, propName, withMounts };
+  /** 静的なliteral、または外へ逃げていないprops restを展開する。 */
+  const readSpread: ReadSpread = (frame, input) => {
+    const expression = unwrapExpression(input);
+    const state = frames.get(frame);
+    if (isNil(state)) return undefined;
+    const knownObject = readObjectSpread(frame, input, state.owner);
+    if (!isNil(knownObject)) return knownObject;
+    const { rest } = state;
+    if (
+      isNil(rest) ||
+      !ts.isIdentifier(expression) ||
+      checker.getSymbolAtLocation(expression) !== rest.symbol ||
+      state.unsafe.has(rest.symbol) ||
+      !isNil(state.supply.unknownSource) ||
+      (state.supply.hasChildren && !rest.excluded.has('children'))
+    )
+      return undefined;
+    return new Map(
+      [...state.supply.attributes].filter(
+        ([key]) => key !== 'key' && !rest.excluded.has(key),
+      ),
+    );
+  };
+  return {
+    register,
+    readProp,
+    readLocalCondition,
+    readChildren,
+    propName,
+    withMounts,
+    readSpread,
+  };
 };
 
 export type { BoundExpression, SuppliedProps };

@@ -1,6 +1,15 @@
 import { comboboxAnatomy } from '@ark-ui/react/combobox';
 import { defineSlotRecipe } from '@pandacss/dev';
 
+import {
+  controlSizes,
+  fieldBorder,
+  fieldFocus,
+  fieldFontSize,
+  fieldGroupInvalid,
+  fieldSurface,
+} from '../control';
+
 /**
  * Combobox スロットレシピ - 画面設計準拠
  */
@@ -11,34 +20,30 @@ export const combobox = defineSlotRecipe({
     root: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
+      gap: '1',
       w: 'full',
     },
     control: {
       display: 'flex',
       alignItems: 'center',
-      gap: '2px',
-      h: '44px',
-      borderRadius: '8px',
+      gap: '0.5',
+      ...fieldBorder,
       overflow: 'hidden',
-      transition: 'all {durations.fast} ease-out',
-      _focusWithin: {
-        outline: '2px solid',
-        outlineColor: 'input.focusBorder',
-      },
+      transition: 'all {durations.fast} {easings.standardOut}',
+      _focusWithin: { outline: 'focusRing' },
     },
     input: {
       w: 'full',
-      px: '12px',
-      py: '8px',
+      px: '3',
+      py: '2',
       border: 'none',
       bg: 'transparent',
-      color: 'input.text',
-      fontSize: '14px',
+      color: 'text.body',
+      ...fieldFontSize,
       fontFamily: 'body',
       outline: 'none',
       _placeholder: {
-        color: 'input.placeholder',
+        color: 'text.secondary',
       },
       _disabled: {
         opacity: 'disabled',
@@ -49,12 +54,12 @@ export const combobox = defineSlotRecipe({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      px: '8px',
+      px: '2',
       border: 'none',
       bg: 'transparent',
       color: 'icon.muted',
       cursor: 'pointer',
-      transition: 'color {durations.fast} ease-out',
+      transition: 'color {durations.fast} {easings.standardOut}',
       _hover: {
         color: 'icon.default',
       },
@@ -63,12 +68,12 @@ export const combobox = defineSlotRecipe({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      px: '4px',
+      px: '1',
       border: 'none',
       bg: 'transparent',
       color: 'icon.muted',
       cursor: 'pointer',
-      transition: 'color {durations.fast} ease-out',
+      transition: 'color {durations.fast} {easings.standardOut}',
       _hover: {
         color: 'icon.default',
       },
@@ -79,12 +84,12 @@ export const combobox = defineSlotRecipe({
     positioner: {},
     content: {
       zIndex: 'dropdown',
-      bg: 'menu.bg',
-      borderRadius: '8px',
+      bg: 'bg.raised',
+      borderRadius: 'lg',
       boxShadow: 'menu.default',
-      py: '4px',
+      py: '1',
       outline: 'none',
-      maxH: '300px',
+      maxH: 'popoverMaxHeight',
       overflowY: 'auto',
       _hidden: {
         display: 'none',
@@ -94,22 +99,24 @@ export const combobox = defineSlotRecipe({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      px: '12px',
-      py: '8px',
-      fontSize: '14px',
-      color: 'menu.itemText',
+      px: '3',
+      py: '2',
+      fontSize: 'sm',
+      color: 'text.body',
       cursor: 'pointer',
-      transition: 'background-color {durations.faster} ease-out',
+      transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.sunken',
       },
       _highlighted: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.sunken',
       },
       _selected: {
-        bg: 'menu.itemBgSelected',
-        color: 'menu.itemTextSelected',
-        fontWeight: '500',
+        bg: 'primary.subtle',
+        color: 'primary.text',
+        fontWeight: 'medium',
+        _hover: { bg: 'primary.subtleStrong' },
+        _highlighted: { bg: 'primary.subtleStrong' },
       },
       _disabled: {
         opacity: 'disabled',
@@ -123,40 +130,62 @@ export const combobox = defineSlotRecipe({
       color: 'primary.default',
     },
     itemGroup: {
-      py: '4px',
+      py: '1',
     },
     itemGroupLabel: {
-      px: '12px',
-      py: '4px',
-      fontSize: '12px',
-      fontWeight: '600',
+      px: '3',
+      py: '1',
+      fontSize: 'xs',
+      fontWeight: 'semibold',
       color: 'text.secondary',
       textTransform: 'uppercase',
-      letterSpacing: '0.05em',
+      letterSpacing: 'wider',
     },
   },
   variants: {
+    size: {
+      xs: { control: controlSizes.xs },
+      sm: { control: controlSizes.sm },
+      md: { control: controlSizes.md },
+      lg: { control: controlSizes.lg },
+    },
     variant: {
       form: {
         control: {
-          bg: 'input.bg',
+          bg: 'bg.subtle',
           _hover: {
-            bg: 'gray.200',
+            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
           },
+          _disabled: { bg: 'bg.disabled' },
         },
       },
       minimal: {
         control: {
           bg: 'white',
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
           _hover: {
-            bg: 'gray.50',
+            '&:where(:not([data-disabled]))': { bg: 'bg.sunken' },
           },
+          _disabled: { bg: 'bg.disabled' },
+        },
+      },
+    },
+    focusStyle: {
+      ring: { control: fieldGroupInvalid },
+      field: {
+        control: {
+          ...fieldSurface,
+          ...fieldGroupInvalid,
+          _hover: {
+            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
+          },
+          _focusWithin: fieldFocus,
         },
       },
     },
   },
   defaultVariants: {
     variant: 'form',
+    size: 'md',
+    focusStyle: 'ring',
   },
 });

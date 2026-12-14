@@ -3,15 +3,14 @@ import { SchedulePhases, SessionPhases } from '@/db/enum';
 import type { Route } from 'next';
 import type { UserRole } from '../../interface';
 
-type SessionActionPlacement = 'primary' | 'secondary' | 'menu';
-type SessionActionType = 'button' | 'link' | 'phase';
+type SessionActionPlacement = 'primary' | 'secondary' | 'menu' | 'card';
+type SessionActionType = 'button' | 'link';
 type SessionActionIcon =
   | 'calendar'
   | 'check-circle'
   | 'prohibit'
   | 'sign-out'
   | 'user-plus'
-  | 'users'
   | 'x-circle';
 
 type SessionActionDescriptor = {
@@ -26,16 +25,15 @@ type SessionActionDescriptor = {
     | 'withdraw'
     | 'cancelApplication'
     | 'cancelSession'
-    | 'complete';
+    | 'complete'
+    | 'closeRecruiting';
   href?: Route<string>;
-  nextPhase?: 'PREPARATION';
 };
 
-type ResponsiveSessionActionsLayout = {
-  primaryAction: SessionActionDescriptor | undefined;
-  desktopSecondaryActions: SessionActionDescriptor[];
-  desktopMenuActions: SessionActionDescriptor[];
-  mobileMenuActions: SessionActionDescriptor[];
+type SessionActionGroups = {
+  phaseActions: SessionActionDescriptor[];
+  menuActions: SessionActionDescriptor[];
+  cardActions: SessionActionDescriptor[];
 };
 
 const getManagerActions = (
@@ -53,20 +51,11 @@ const getManagerActions = (
     actions.push({
       id: 'close-recruiting',
       placement: 'primary',
-      type: 'phase',
-      label: '募集を締める',
+      type: 'button',
+      label: '募集を締め切る',
       icon: 'check-circle',
       variant: 'primary',
-      nextPhase: 'PREPARATION',
-    });
-    actions.push({
-      id: 'manage-applications',
-      placement: 'secondary',
-      type: 'link',
-      label: '申請管理',
-      icon: 'users',
-      variant: 'secondary',
-      href: `/sessions/${sessionId}/applications` as Route,
+      dialog: 'closeRecruiting',
     });
     actions.push({
       id: 'schedule',
@@ -102,16 +91,6 @@ const getManagerActions = (
       });
     }
 
-    actions.push({
-      id: 'manage-applications',
-      placement: 'secondary',
-      type: 'link',
-      label: '申請管理',
-      icon: 'users',
-      variant: 'secondary',
-      href: `/sessions/${sessionId}/applications` as Route,
-    });
-
     if (schedulePhase === SchedulePhases.ADJUSTING.value) {
       actions.push({
         id: 'schedule',
@@ -141,7 +120,7 @@ const getManagerActions = (
     id: 'cancel-session',
     placement: 'menu',
     type: 'button',
-    label: 'キャンセル',
+    label: 'セッションを取り消す',
     icon: 'prohibit',
     variant: 'danger',
     dialog: 'cancelSession',
@@ -165,11 +144,11 @@ const getParticipantActions = (
   if (participantStatus === 'PENDING') {
     actions.push({
       id: 'cancel-application',
-      placement: 'menu',
+      placement: 'card',
       type: 'button',
       label: '申請取り消し',
       icon: 'x-circle',
-      variant: 'secondary',
+      variant: 'danger',
       dialog: 'cancelApplication',
     });
   } else if (participantStatus === 'CONFIRMED') {
@@ -181,11 +160,11 @@ const getParticipantActions = (
     ) {
       actions.push({
         id: 'schedule-respond',
-        placement: 'primary',
+        placement: 'card',
         type: 'link',
         label: availabilityActionLabel,
         icon: 'calendar',
-        variant: 'primary',
+        variant: hasAvailabilitySubmission ? 'secondary' : 'primary',
         href: `/sessions/${sessionId}/schedule/availability` as Route,
       });
     }
@@ -197,7 +176,7 @@ const getParticipantActions = (
     ) {
       actions.push({
         id: 'withdraw',
-        placement: 'menu',
+        placement: 'card',
         type: 'button',
         label: '辞退する',
         icon: 'sign-out',
@@ -215,7 +194,7 @@ const getGuestActions = (phase: string): SessionActionDescriptor[] => {
     return [
       {
         id: 'participate',
-        placement: 'primary',
+        placement: 'card',
         type: 'button',
         label: '参加申請',
         icon: 'user-plus',
@@ -266,24 +245,17 @@ const getAvailableSessionActions = (
   }
 };
 
-const getResponsiveSessionActionsLayout = (
+const getSessionActionGroups = (
   actions: SessionActionDescriptor[],
-): ResponsiveSessionActionsLayout => {
-  const primaryAction = actions.find(
-    (action) => action.placement === 'primary',
-  );
-  const secondaryActions = actions.filter(
-    (action) => action.placement === 'secondary',
-  );
-  const menuActions = actions.filter((action) => action.placement === 'menu');
-
+): SessionActionGroups => {
   return {
-    primaryAction,
-    desktopSecondaryActions: secondaryActions,
-    desktopMenuActions: menuActions,
-    mobileMenuActions: [...secondaryActions, ...menuActions],
+    phaseActions: actions.filter((action) => action.placement === 'primary'),
+    menuActions: actions.filter(
+      ({ placement }) => placement === 'secondary' || placement === 'menu',
+    ),
+    cardActions: actions.filter(({ placement }) => placement === 'card'),
   };
 };
 
-export { getAvailableSessionActions, getResponsiveSessionActionsLayout };
-export type { SessionActionDescriptor, ResponsiveSessionActionsLayout };
+export { getAvailableSessionActions, getSessionActionGroups };
+export type { SessionActionDescriptor, SessionActionGroups };

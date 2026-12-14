@@ -2,6 +2,7 @@ import { composeStories } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { pill } from '../Pill/styles';
 import { Tag } from './Tag';
 import * as stories from './Tag.stories';
 
@@ -20,6 +21,18 @@ describe('Tag', () => {
     render(<Default />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['oklch(0.65 0.18 20)', 'custom'],
+    [null, 'gray'],
+  ] as const)('角丸の四角を既定のmdで描画する（color=%s）', (color, tone) => {
+    render(<Tag label="ホラー" color={color} />);
+
+    expect(screen.getByText('ホラー').parentElement).toHaveClass(
+      pill({ size: 'md', tone }),
+      { exact: true },
+    );
   });
 
   // TAG-03: color から CSS 変数を注入する

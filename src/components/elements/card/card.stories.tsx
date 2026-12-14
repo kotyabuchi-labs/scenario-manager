@@ -5,17 +5,21 @@ import { css } from '@/styled-system/css';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Card',
+  title: 'Elements/Card',
   component: Card,
   tags: ['autodocs'],
   argTypes: {
-    elevation: {
-      control: 'select',
-      options: ['flat', 'raised', 'elevated'],
-    },
     padding: {
       control: 'select',
       options: ['none', 'sm', 'md', 'lg'],
+    },
+    radius: {
+      control: 'select',
+      options: ['md', 'lg'],
+    },
+    overflow: {
+      control: 'select',
+      options: ['hidden', 'visible'],
     },
     interactive: {
       control: 'boolean',
@@ -32,85 +36,51 @@ const containerStyle = css({
   flexDirection: 'column',
   gap: '6',
   p: '6',
-  bg: 'bg.card',
+  bg: 'bg.page',
+});
+
+const overflowLink = css({
+  p: '6',
+  borderRadius: '3xl',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const Default: Story = {
-  args: {
-    elevation: 'raised',
-  },
+  name: '既定',
   render: (args) => (
     <div className={containerStyle}>
       <Card {...args}>
         <h3>Card Title</h3>
-        <p>This is a default card with raised elevation.</p>
-      </Card>
-    </div>
-  ),
-};
-
-export const Flat: Story = {
-  args: {
-    elevation: 'flat',
-  },
-  render: (args) => (
-    <div className={containerStyle}>
-      <Card {...args}>
-        <h3>Flat Card</h3>
-        <p>This card has no shadow, only background color.</p>
-      </Card>
-    </div>
-  ),
-};
-
-export const Elevated: Story = {
-  args: {
-    elevation: 'elevated',
-  },
-  render: (args) => (
-    <div className={containerStyle}>
-      <Card {...args}>
-        <h3>Elevated Card</h3>
-        <p>This card has a stronger shadow for more depth.</p>
-      </Card>
-    </div>
-  ),
-};
-
-export const Interactive: Story = {
-  args: {
-    elevation: 'raised',
-    interactive: true,
-  },
-  render: (args) => (
-    <div className={containerStyle}>
-      <Card {...args}>
-        <h3>Interactive Card</h3>
-        <p>Hover over this card to see the effect.</p>
+        <p>This is a default card.</p>
       </Card>
     </div>
   ),
 };
 
 export const AllVariants: Story = {
-  args: {},
+  name: 'すべてのバリエーション',
   render: () => (
     <div className={containerStyle}>
-      <Card elevation="flat">
-        <h3>Flat</h3>
-        <p>Background only</p>
+      <Card asChild radius="lg">
+        <section id="card-radius-lg">
+          <h3>角丸 24px（lg）</h3>
+          <Card padding="md" radius="md">
+            角丸 20px（md）
+          </Card>
+        </section>
       </Card>
-      <Card elevation="raised">
-        <h3>Raised</h3>
-        <p>Background + subtle shadow</p>
+      <Card asChild interactive>
+        <a href="#card-radius-lg">ホバーで色が変わるカード</a>
       </Card>
-      <Card elevation="elevated">
-        <h3>Elevated</h3>
-        <p>Background + stronger shadow</p>
+      <Card asChild interactive>
+        <a href="#card-radius-lg" aria-current="page">
+          選択中のカード
+        </a>
       </Card>
-      <Card elevation="raised" interactive>
-        <h3>Interactive</h3>
-        <p>Hover to see effect</p>
+      <Card overflow="visible" padding="none">
+        <a className={overflowLink} href="#card-radius-lg">
+          Tab でカードの外側にフォーカスリングを表示
+        </a>
       </Card>
     </div>
   ),

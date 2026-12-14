@@ -1,0 +1,79 @@
+[
+  {
+    "scenarioId": "profile-public-link",
+    "title": "プロフィール設定の公開プロフィール導線",
+    "cases": [
+      {
+        "caseId": "legacy-profile-public-link",
+        "title": "公開プロフィールへのリンクを表示し、本人のページへ移動する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/profile/_components/ProfilePreview.tsx#ProfilePreview",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:f7528e1f741760b9e1a2a7cff72fbba6b55d8dd3b564aa19fa7cca19b2a135a7",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "navigate",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "navigate",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,142 @@
+import { isNil } from 'ramda';
+
+import { SessionBrowseStoryFrame } from '../../sessions/__mocks__/SessionBrowseStoryFrame';
+import {
+  createPublicSession,
+  createScenarioSystem,
+} from '../../sessions/__mocks__/sessionMocks';
+
+import type { ComponentProps } from 'react';
+import type { RecruitmentBrowse } from '../_components/RecruitmentBrowse';
+
+export const recruitmentId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+export const recruitmentDetailPath = `/recruitments/${recruitmentId}`;
+
+const coc = createScenarioSystem();
+const emoklore = createScenarioSystem({
+  systemId: '01HSYSTEM00000000000000002',
+  name: 'エモクロアTRPG',
+  color: 'oklch(0.674 0.103 153)',
+});
+const shinobigami = createScenarioSystem({
+  systemId: '01HSYSTEM00000000000000003',
+  name: 'シノビガミ',
+  color: 'oklch(0.674 0.103 20)',
+});
+const systems = [coc, emoklore, shinobigami];
+
+// 開催日順の既定表示では日程が未定の募集を最後に置く。
+const sessions = [
+  createPublicSession({
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+    sessionName: '星降る夜の約束',
+    scenarioName: '星降る夜の約束',
+    sessionDescription: '星祭りを前に、不思議な手紙が届きます。',
+    systemName: emoklore.name,
+    systemColor: emoklore.color,
+    scheduleDate: '2026-12-13T21:00:00+09:00',
+    schedulePhase: 'CONFIRMED',
+    isBeginnerFriendly: true,
+    participantCount: 3,
+    remainingSeatCount: 1,
+    createdAt: '2026-11-19T10:00:00Z',
+  }),
+  createPublicSession({
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
+    sessionName: '霧の港町',
+    scenarioName: '霧の港町',
+    sessionDescription: '立ちこめる霧の先に、消えた灯台を探します。',
+    scheduleDate: '2026-12-20T13:00:00+09:00',
+    schedulePhase: 'CONFIRMED',
+    participantCount: 1,
+    remainingSeatCount: 3,
+    createdAt: '2026-11-23T10:00:00Z',
+  }),
+  createPublicSession({
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
+    sessionName: '雨上がりのアトリエ',
+    scenarioName: '雨上がりのアトリエ',
+    sessionDescription: 'アトリエに残された絵を手がかりに真相を追います。',
+    systemName: shinobigami.name,
+    systemColor: shinobigami.color,
+    sessionPhase: 'PREPARATION',
+    scheduleDate: '2026-12-27T20:00:00+09:00',
+    schedulePhase: 'CONFIRMED',
+    participantCount: 4,
+    remainingSeatCount: 0,
+    createdAt: '2026-11-26T10:00:00Z',
+  }),
+  createPublicSession({ gameSessionId: recruitmentId }),
+];
+
+export const recruitmentFiltersQuery = new URLSearchParams({
+  systems: coc.systemId,
+  phases: 'RECRUITING',
+  q: '灯台',
+}).toString();
+
+export const recruitmentListArgs = {
+  systems,
+  fetcher: async (input: Parameters<typeof fetch>[0]) => {
+    const { searchParams } = new URL(String(input), 'http://storybook.local');
+    const keyword = (searchParams.get('q') ?? '').toLowerCase();
+    const phases = searchParams.get('phases')?.split(',');
+    const systemIds = searchParams.get('systems')?.split(',');
+    const systemNames = systems
+      .filter(({ systemId }) => systemIds?.includes(systemId))
+      .map(({ name }) => name);
+    const dateFrom = searchParams.get('dateFrom');
+    const dateTo = searchParams.get('dateTo');
+    const filtered = sessions.filter(
+      ({
+        scheduleDate,
+        scenarioName,
+        sessionDescription,
+        sessionName,
+        sessionPhase,
+        systemName,
+      }) => {
+        const date = scheduleDate?.slice(0, 10);
+        return (
+          (isNil(phases) || phases.includes(sessionPhase)) &&
+          (isNil(systemIds) || systemNames.includes(systemName)) &&
+          (isNil(dateFrom) || (!isNil(date) && date >= dateFrom)) &&
+          (isNil(dateTo) || (!isNil(date) && date <= dateTo)) &&
+          [sessionName, sessionDescription, scenarioName].some((value) =>
+            value.toLowerCase().includes(keyword),
+          )
+        );
+      },
+    );
+    const sort = searchParams.get('sort');
+    if (sort === 'created_desc') {
+      filtered.sort((left, right) =>
+        right.createdAt.localeCompare(left.createdAt),
+      );
+    }
+    if (sort === 'seats_desc') {
+      filtered.sort(
+        (left, right) =>
+          (right.remainingSeatCount ?? 0) - (left.remainingSeatCount ?? 0),
+      );
+    }
+    return Response.json({ sessions: filtered, totalCount: filtered.length });
+  },
+} satisfies ComponentProps<typeof RecruitmentBrowse>;
+
+/** 実画面の外枠を、募集一覧と詳細の Story で再利用する。 */
+export const RecruitmentsStoryFrame = ({
+  user,
+  searchParams,
+  list,
+  children,
+}: Omit<ComponentProps<typeof SessionBrowseStoryFrame>, 'basePath'>) => (
+  <SessionBrowseStoryFrame
+    user={user}
+    {...(isNil(searchParams) ? {} : { searchParams })}
+    basePath="/recruitments"
+    list={list}
+  >
+    {children}
+  </SessionBrowseStoryFrame>
+);

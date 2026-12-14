@@ -11,18 +11,20 @@ import {
   localCommandEnvironment,
   runLocalCommand,
 } from './environmentCommands';
+import { EnvironmentLockError } from './environmentDiagnostic';
 import { createDockerDriver } from './environmentDocker';
 import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
 import { createEnvironmentPlan } from './environmentOwnership';
 import { environmentLeaseSchema } from './environmentSchema';
+import { delay, ensureGateQueue, reportGatePhase } from './gateQueue';
 import { writeArtifact } from './ledgerArtifacts';
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type {
@@ -58,6 +60,77 @@ type EnvironmentProbeProgress = {
     | 'cleanup';
   runId?: string;
   workdir?: string;
+};
+
+/** `pnpm gate:queue` に出す段の中の進み具合。 */
+const PHASE_LABELS: Record<EnvironmentProbeProgress['phase'], string> = {
+  'checking-cli': 'CLIの確認',
+  locking: '順番待ち・環境lock',
+  'preparing-inputs': '入力の準備',
+  starting: 'Supabase起動中',
+  inspecting: 'DBの検査',
+  working: 'テスト実行中',
+  cleanup: '後片付け中',
+};
+
+/** 環境lockが取れないときに取り直す間隔。 */
+const LOCK_RETRY_MS = 15_000;
+/** 取れないまま、この時間を過ぎたら復旧手順も案内する。 */
+const LOCK_GUIDE_AFTER_MS = 120_000;
+
+/** 既存lockの持ち主（runId・worktree）を表示用に集める。lockは読むだけで消さない。 */
+const describeLockOwners = async (registryRoot: string) => {
+  const owners = new Set<string>();
+  for (const name of await readdir(registryRoot).catch(() => [])) {
+    if (!name.endsWith('.lock')) continue;
+    try {
+      const value: unknown = JSON.parse(
+        await readFile(join(registryRoot, name), 'utf8'),
+      );
+      const runId = Reflect.get(Object(value), 'runId');
+      const worktree = Reflect.get(Object(value), 'worktreeRoot');
+      if (typeof runId === 'string' && typeof worktree === 'string')
+        owners.add(`${runId}（${basename(worktree)}）`);
+    } catch {
+      // 読めないlockは表示しないだけで、取り直しの判断には使わない。
+    }
+  }
+  return [...owners].join('、') || '不明';
+};
+
+/**
+ * 順番が来ても環境lockが残っていれば、消さずに取り直しを待つ。lockには生死の情報が無く、
+ * キューを持たない別ブランチの実行と、落ちた実行の残りを見分けられないため。
+ */
+const acquireWhenFree = async (
+  options: Parameters<typeof acquireEnvironmentLock>[0],
+  signal: AbortSignal,
+) => {
+  const startedAt = performance.now();
+  let hasGuided = false;
+  for (;;) {
+    try {
+      return await acquireEnvironmentLock(options);
+    } catch (error) {
+      if (
+        !(error instanceof EnvironmentLockError) ||
+        error.operation !== 'lock-file'
+      )
+        throw error;
+    }
+    const waited = performance.now() - startedAt;
+    const owners = await describeLockOwners(options.registryRoot);
+    process.stderr.write(
+      `[gate-queue] 環境lockが残っているため取り直しを待ちます。持ち主: ${owners}\n`,
+    );
+    if (!hasGuided && waited >= LOCK_GUIDE_AFTER_MS) {
+      hasGuided = true;
+      process.stderr.write(
+        `[gate-queue] ${Math.floor(waited / 60_000)}分取れていません。持ち主が動いていなければ、docs/testing/e2e-environment.md の手順で残った資源とlockを確かめてください。lockは自動では消しません。\n`,
+      );
+    }
+    await delay(LOCK_RETRY_MS, signal);
+  }
 };
 
 const probeWithSignal = async (
@@ -107,18 +180,22 @@ const probeWithSignal = async (
   const projectId = `sm-e2e-${runId}`;
   signal.throwIfAborted();
   progress({ phase: 'locking', runId });
-  const lock = await acquireEnvironmentLock({
-    registryRoot: join(
-      await realpath(tmpdir()),
-      'scenario-manager-e2e-locks-v1',
-    ),
-    repoKey: repoRoot,
-    worktreeRoot,
-    runId,
-    ownerNonce,
-    projectId,
-    ports: [...Object.values(PORTS), ...additionalPorts],
-  });
+  await ensureGateQueue({ worktreeRoot, signal });
+  const lock = await acquireWhenFree(
+    {
+      registryRoot: join(
+        await realpath(tmpdir()),
+        'scenario-manager-e2e-locks-v1',
+      ),
+      repoKey: repoRoot,
+      worktreeRoot,
+      runId,
+      ownerNonce,
+      projectId,
+      ports: [...Object.values(PORTS), ...additionalPorts],
+    },
+    signal,
+  );
   let isLifecycleOwner = false;
   try {
     signal.throwIfAborted();
@@ -348,6 +425,7 @@ export const probeEnvironment = async (
       root,
       controller.signal,
       (value) => {
+        reportGatePhase(PHASE_LABELS[value.phase]);
         try {
           onProgress?.(value);
         } catch {

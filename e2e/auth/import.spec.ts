@@ -14,27 +14,86 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
     await importPage.goto();
   });
 
-  test('ページタイトルが正しい', async ({ page }) => {
-    await expect(page).toHaveTitle(/シナリオをインポート/);
-  });
+  test(
+    'ページタイトルが正しい',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-title',
+        '@variant:page-title',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(page).toHaveURL('/scenarios/import');
+      await expect(
+        page.getByRole('complementary', {
+          name: '取り込みの案内',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(page).toHaveTitle(/配布ページから読み込む/);
+    },
+  );
 
-  test('ページヘッダーが表示される', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: /URLからシナリオをインポート/ }),
-    ).toBeVisible();
-  });
+  test(
+    'ページヘッダーが表示される',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-heading',
+        '@variant:page-heading',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const guide = page.getByRole('complementary', {
+        name: '取り込みの案内',
+        exact: true,
+      });
+      await expect(
+        guide.getByRole('heading', {
+          level: 1,
+          name: '配布ページから読み込む',
+          exact: true,
+        }),
+      ).toBeVisible();
+    },
+  );
 
   test('URL入力フィールドが表示される', async () => {
     await expect(importPage.urlInput).toBeVisible();
   });
 
-  test('取り込むボタンが表示される', async () => {
-    await expect(importPage.submitButton).toBeVisible();
-  });
+  test(
+    '読み込むボタンが表示される',
+    {
+      tag: [
+        '@case:redesign-auth-import-page',
+        '@variant:submit-button',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(importPage.submitButton).toBeVisible();
+    },
+  );
 
-  test('対応サイト情報が表示される', async () => {
-    await expect(importPage.supportedSitesText).toBeVisible();
-  });
+  test(
+    '対応サイト情報が表示される',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-supported-sites',
+        '@variant:supported-sites',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sites = page
+        .getByRole('complementary', { name: '取り込みの案内', exact: true })
+        .getByRole('region', { name: '読み込めるサイト', exact: true });
+      await expect(sites.getByText('BOOTH', { exact: true })).toBeVisible();
+      await expect(sites.getByText('TALTO', { exact: true })).toBeVisible();
+    },
+  );
 
   test('手動入力リンクが表示される', async () => {
     await expect(importPage.manualInputLink).toBeVisible();
@@ -109,7 +168,7 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
     await importPage.submitUrl(boothUrl);
     await importPage.waitForFormStep();
 
-    await expect(importPage.sourceBanner).toContainText('Booth');
+    await expect(importPage.sourceBanner).toContainText('BOOTH');
     await expect(importPage.nameInput).not.toHaveValue('');
   });
 
@@ -138,7 +197,7 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
     await expect(page.getByText('プレイ時間').first()).toBeVisible();
   });
 
-  test('戻るボタンでURL入力ステップに戻れる', async () => {
+  test('戻るボタンでURL入力ステップに戻れる', async ({ page }) => {
     test.skip(!boothUrl && !taltoUrl, 'テスト用URL環境変数が未設定');
     const testUrl = boothUrl ?? taltoUrl;
     if (!testUrl) return;
@@ -149,18 +208,10 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
 
     await importPage.backButton.click();
     await expect(importPage.urlInput).toBeVisible();
-  });
-
-  test('高信頼度フィールドにreadOnly属性が付与されている', async () => {
-    test.skip(!boothUrl, 'E2E_TEST_BOOTH_URL が未設定');
-    if (!boothUrl) return;
-    test.slow();
-
-    await importPage.submitUrl(boothUrl);
-    await importPage.waitForFormStep();
-
-    // Booth パーサーはタイトルを high confidence で返すため readOnly が付与される
-    await expect(importPage.nameInput).toHaveAttribute('readonly', '');
+    // 段階が変わったら、URL の段階の見出しへフォーカスが移る
+    await expect(
+      page.getByRole('heading', { name: '配布ページの URL を貼ってください' }),
+    ).toBeFocused();
   });
 });
 
@@ -193,7 +244,7 @@ test.describe('インポートページ - Tier 3: URLクエリパラメータ自
     // ローディング表示 or 直接フォーム（速い場合）
     await importPage.waitForFormStep();
 
-    await expect(importPage.sourceBanner).toContainText('Booth');
+    await expect(importPage.sourceBanner).toContainText('BOOTH');
     await expect(importPage.nameInput).not.toHaveValue('');
   });
 

@@ -1,6 +1,9 @@
-import { Pill } from '../Pill';
+import { X } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
-export type ChipProps = {
+import { chip } from '@/styled-system/recipes';
+
+type ChipProps = {
   /**
    * チップのラベル
    */
@@ -10,11 +13,6 @@ export type ChipProps = {
    * 選択状態
    */
   selected?: boolean;
-
-  /**
-   * サイズ
-   */
-  size?: 'sm' | 'md' | 'lg';
 
   /**
    * クリック時のハンドラ
@@ -45,8 +43,7 @@ export type ChipProps = {
 /**
  * チップコンポーネント
  *
- * 選択可能なタグ、フィルタなどに使用する。共有基盤の {@link Pill} を
- * 「操作可能・pill 形状」プリセットで使う薄いラッパー。
+ * 選択可能なタグ、フィルタなどに使用する。
  *
  * @example
  * // 基本的な使い方
@@ -59,27 +56,48 @@ export type ChipProps = {
 export const Chip = ({
   label,
   selected = false,
-  size = 'md',
   onClick,
   removable = false,
   onRemove,
   disabled = false,
   className,
 }: ChipProps) => {
+  const styles = chip({ selected });
+
+  const handleRemove = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onRemove?.();
+  };
+
   return (
-    <Pill
-      tone="green"
-      variant={selected ? 'subtle' : 'outline'}
-      shape="pill"
-      size={size}
-      selected={selected}
-      onClick={onClick}
-      removable={removable}
-      onRemove={onRemove}
-      disabled={disabled}
-      className={className}
-    >
-      {label}
-    </Pill>
+    <span className={styles.root} data-disabled={disabled ? '' : undefined}>
+      {/* 選べないチップ（削除だけのもの）は、押せる見た目のボタンにしない */}
+      {isNil(onClick) ? (
+        <span className={`${styles.button} ${className ?? ''}`}>{label}</span>
+      ) : (
+        <button
+          type="button"
+          className={`${styles.button} ${className ?? ''}`}
+          aria-pressed={selected}
+          disabled={disabled}
+          onClick={onClick}
+        >
+          {label}
+        </button>
+      )}
+      {removable && (
+        <button
+          type="button"
+          className={styles.removeButton}
+          aria-label={`${label}を削除`}
+          disabled={disabled}
+          onClick={handleRemove}
+        >
+          <X size={14} aria-hidden />
+        </button>
+      )}
+    </span>
   );
 };
+
+export type { ChipProps };

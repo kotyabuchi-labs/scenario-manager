@@ -1,0 +1,69 @@
+'use client';
+
+import { useWatch } from 'react-hook-form';
+import { ArrowRight } from '@phosphor-icons/react/ssr';
+
+import * as styles from './styles';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { Avatar } from '@/components/elements/avatar';
+import { LinkButton } from '@/components/elements/link-button';
+
+import type { Control } from 'react-hook-form';
+import type { UserRow } from '@/db/helpers';
+import type { ProfileFormValues } from './schema';
+
+type ProfilePreviewProps = {
+  userId: UserRow['userId'];
+  avatar: UserRow['image'];
+  control: Control<ProfileFormValues>;
+};
+
+/** 入力中の表示名・ユーザーID・自己紹介を公開プロフィールの形で表示する。 */
+export const ProfilePreview = ({
+  userId,
+  avatar,
+  control,
+}: ProfilePreviewProps) => {
+  const [nickname, userName, bio] = useWatch({
+    control,
+    name: ['nickname', 'userName', 'bio'],
+  });
+  const displayName = nickname.trim() ? nickname : '表示名';
+  const displayBio = bio.trim() ? bio : '自己紹介はまだありません';
+
+  return (
+    <BrowsePanel layout="list" aria-labelledby="profile-settings-title">
+      <div className={styles.preview_body}>
+        <h1 id="profile-settings-title" className={styles.preview_title}>
+          プロフィール設定
+        </h1>
+        <h2 className={styles.preview_subtitle}>ほかの人からの見え方</h2>
+        <div className={styles.preview_card}>
+          <Avatar
+            size="xl"
+            src={avatar ?? ''}
+            alt={`${displayName}のプロフィール画像`}
+            initial={Array.from(nickname.trim())[0] ?? '?'}
+          />
+          <strong className={styles.preview_name}>{displayName}</strong>
+          <span className={styles.preview_handle}>@{userName}</span>
+          <p className={styles.preview_bio}>{displayBio}</p>
+        </div>
+        <LinkButton
+          href={`/users/${userId}`}
+          variant="subtle"
+          status="secondary"
+          size="sm"
+        >
+          公開プロフィールを開く
+          <ArrowRight aria-hidden="true" />
+        </LinkButton>
+        <p className={styles.field_hint}>
+          プロフィール画像は Discord のアイコンを使います。変えるときは Discord
+          側で変更してください。
+        </p>
+      </div>
+    </BrowsePanel>
+  );
+};

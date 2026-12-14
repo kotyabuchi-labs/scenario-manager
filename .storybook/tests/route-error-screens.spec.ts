@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+
+const viewports = [
+  { variant: 'desktop', viewport: { width: 1920, height: 1080 } },
+  { variant: 'mobile', viewport: { width: 390, height: 844 } },
+] as const;
+
+const routes = [
+  { name: '募集', message: 'セッションの取得に失敗しました' },
+  { name: 'セッション', message: 'セッションの取得に失敗しました' },
+  { name: '公開プロフィール', message: '公開プロフィールの取得に失敗しました' },
+] as const;
+
+for (const { variant, viewport } of viewports) {
+  test(
+    `3ルートのエラーと再試行を${viewport.width}pxで確認する`,
+    {
+      tag: [
+        '@case:storybook-route-error-retry',
+        `@variant:${variant}`,
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(
+        '/iframe.html?id=pages-route-errors--retry&viewMode=story',
+      );
+      const canvas = page.getByRole('main');
+
+      for (const { name, message } of routes) {
+        await test.step(`${name}のエラーを表示し、専用のresetを呼ぶ`, async () => {
+          const region = canvas.getByRole('region', { name, exact: true });
+          const alert = region.getByRole('alert');
+          await expect(alert.getByText(message, { exact: true })).toBeVisible();
+          await expect(region).toHaveAttribute('data-reset-count', '0');
+          await alert
+            .getByRole('button', { name: '再試行', exact: true })
+            .click();
+          await expect(region).toHaveAttribute('data-reset-count', '1');
+        });
+      }
+
+      await expect(canvas.locator('[data-reset-count]')).toHaveCount(3);
+      await expect(canvas.locator('[data-reset-count="1"]')).toHaveCount(3);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(viewport.width);
+    },
+  );
+}

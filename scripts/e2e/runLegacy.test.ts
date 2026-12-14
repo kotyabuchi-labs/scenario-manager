@@ -1,12 +1,14 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
+import { runLocalCommand } from './environmentCommands';
 import { appFixture } from './fixtures/isolatedApp';
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
 import { buildLegacy, legacyManifestSchema } from './legacy';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
 import { verifyLegacyOrigins } from './legacyOrigin';
 import { runLegacyProject } from './legacyProjectRun';
 import { aggregateLegacyResults } from './legacyResults';
@@ -15,21 +17,30 @@ import {
   validateLegacyDiscovery,
 } from './legacySelection';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
-import { parseLegacyArguments, runLegacy } from './runLegacy';
+import {
+  describeLegacyResult,
+  LEGACY_FAILURE_LOG,
+  parseLegacyArguments,
+  runLegacy,
+} from './runLegacy';
+import { createVerificationAppBuild } from './verificationAppBuild';
 
 import {
+  existsSync,
   mkdirSync,
-  readFileSync,
+  mkdtempSync,
   realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
+vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 vi.mock('./legacyOrigin', () => ({ verifyLegacyOrigins: vi.fn() }));
 vi.mock('./legacySourceGuard', () => ({
   captureLegacySources: vi.fn(),
@@ -59,12 +70,7 @@ vi.mock('./ledgerArtifacts', async (original) => {
   const actual = await original<typeof import('./ledgerArtifacts')>();
   return { ...actual, writeArtifact: vi.fn(actual.writeArtifact) };
 });
-const legacy = legacyManifestSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-tests.generated.json', 'utf8')),
-);
-const execution = legacyExecutionSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-execution.json', 'utf8')),
-);
+const { legacy, execution } = readLegacyRevisionFixture();
 const roots: string[] = [];
 const gate = () => {
   let release = () => {};
@@ -104,11 +110,13 @@ const setup = async () => {
   const control = {
     failedProject: '',
     failurePhases: [] as string[],
-    shouldWait: false,
+    waitingProject: '',
     discoveryFailure: false,
     buildFailure: false,
     saveFailure: '',
     sourceChanged: false,
+    shouldBuildApp: false,
+    shouldFailBuildDisposal: false,
   };
   vi.mocked(captureLegacySources).mockReturnValue({
     root: value.root,
@@ -120,6 +128,7 @@ const setup = async () => {
   const started = gate();
   const pending = gate();
   const signals: AbortSignal[] = [];
+  const disposeBuild = vi.fn();
   // 保存呼出とpayloadを観測する。writer自身のatomic renameは専用テストの責務。
   const written = new Map<string, string>();
   vi.mocked(writeArtifact).mockImplementation((_root, file, content) => {
@@ -146,7 +155,31 @@ const setup = async () => {
     return currentLegacy;
   });
   vi.mocked(runLegacyProject, { partial: true }).mockImplementation(
-    async (_root, input, signal, progress) => {
+    async (root, input, appBuild, signal, progress) => {
+      if (control.shouldBuildApp) {
+        if (signals.length === 0) {
+          const dispose = appBuild.dispose;
+          vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+            disposeBuild();
+            if (control.shouldFailBuildDisposal)
+              throw new Error('private-build-dispose-error');
+            await dispose();
+          });
+        }
+        const connection = structuredClone(value.connection);
+        connection.manifest.worktreeRoot = root;
+        connection.manifest.workdir = join(
+          root,
+          'test-results',
+          'environments',
+          `run-${connection.manifest.runId}`,
+        );
+        connection.lease.worktreeRoot = root;
+        await appBuild.build(connection, {
+          signal,
+          log: join(value.workdir, 'build.private.log'),
+        });
+      }
       events.push(`start:${input.project}`);
       signals.push(signal);
       progress?.({
@@ -154,7 +187,7 @@ const setup = async () => {
         phase: 'fixture-cleanup',
         runId: `run-${signals.length}`,
       });
-      if (control.shouldWait) {
+      if (input.project === control.waitingProject) {
         started.release();
         await pending.promise;
       }
@@ -214,16 +247,20 @@ const setup = async () => {
     pending,
     currentLegacy,
     signals,
+    disposeBuild,
     receipt,
     hasReceipt: () => written.has('test-results/quality/legacy-run.json'),
+    written: (file: string) => written.get(file),
   };
 };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(verifyLegacyOrigins).mockResolvedValue(undefined);
+  vi.mocked(runLocalCommand).mockResolvedValue('');
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   vi.spyOn(process, 'once');
   for (const key of [
+    'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
     'SCENARIO_E2E_LEGACY_CONTEXT',
@@ -239,6 +276,36 @@ afterEach(() => {
       throw new Error('テスト所有外は削除しません。');
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+describe('legacy実行の結果の案内', () => {
+  it('projectごとの結果と、原因のログがある場所だけを示す', () => {
+    const root = realpathSync(
+      mkdtempSync(join(realpathSync(tmpdir()), 'e2e-isolated-app-')),
+    );
+    roots.push(root);
+    const log = join(
+      root,
+      'test-results/environments/run-b/legacy-failure.log',
+    );
+    mkdirSync(join(log, '..'), { recursive: true });
+    writeFileSync(log, 'x');
+    const text = describeLegacyResult(root, {
+      status: 'failed',
+      projects: [
+        { project: 'chromium', status: 'passed', runId: 'a' },
+        { project: 'mobile-chrome', status: 'failed', runId: 'b' },
+      ],
+    });
+    expect(text).toContain('旧 E2E: 失敗');
+    expect(text).toContain(
+      'chromium: 成功（環境の記録: test-results/environments/run-a/）',
+    );
+    expect(text).toContain(
+      '失敗の原因: test-results/environments/run-b/legacy-failure.log',
+    );
+    expect(text).not.toContain(LEGACY_FAILURE_LOG);
+  });
 });
 
 describe('legacy実行CLIの引数', () => {
@@ -268,7 +335,10 @@ describe('legacy実行の集約と中断', () => {
     );
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(verifyLegacyOrigins).toHaveBeenCalledWith(value.root, execution);
+    expect(verifyLegacyOrigins).toHaveBeenCalledWith(
+      await realpath(value.root),
+      execution,
+    );
     expect(discover).not.toHaveBeenCalled();
     expect(runLegacyProject).not.toHaveBeenCalled();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
@@ -279,20 +349,86 @@ describe('legacy実行の集約と中断', () => {
     expect(JSON.stringify(value.receipt())).not.toContain(
       'private-origin-error',
     );
+    // 公開receiptに出さない原因は、非公開のログで追える
+    expect(value.written(LEGACY_FAILURE_LOG)).toContain('private-origin-error');
   });
+  it('成功した実行は、前回の失敗のログを残さない', async () => {
+    const value = await setup();
+    mkdirSync(join(value.root, 'test-results', 'quality'), { recursive: true });
+    writeFileSync(join(value.root, LEGACY_FAILURE_LOG), 'stale');
+    const result = await runLegacy(value.root);
+    expect(result.status).toBe('passed');
+    expect(existsSync(join(value.root, LEGACY_FAILURE_LOG))).toBe(false);
+  });
+  it('単独起動は4projectで1回のNextビルドを共有し最後に削除する', async () => {
+    const value = await setup();
+    value.control.shouldBuildApp = true;
+    const result = await runLegacy(value.root);
+    expect(result.status).toBe('passed');
+    const builds = vi
+      .mocked(runLegacyProject)
+      .mock.calls.map((call) => call[2]);
+    const appBuild = builds[0];
+    if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
+    expect(builds).toHaveLength(legacyProjectSchema.options.length);
+    expect(builds.every((build) => build === appBuild)).toBe(true);
+    expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
+      'node',
+      [expect.stringMatching(/[\\/]next$/), 'build'],
+      expect.any(Object),
+    );
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
+    expect(existsSync(appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(appBuild.tsconfigPath))).toBe(false);
+  });
+
+  it.each([
+    false,
+    true,
+  ])('単独起動の削除失敗を非公開ログに残す（project失敗: %s）', async (projectFailed) => {
+    const value = await setup();
+    value.control.shouldBuildApp = true;
+    value.control.shouldFailBuildDisposal = true;
+    if (projectFailed) {
+      value.control.failedProject = 'mobile-chrome';
+      value.control.failurePhases = ['browser'];
+    }
+    const result = await runLegacy(value.root);
+    const failurePhase = projectFailed ? 'browser' : 'build-dispose';
+    expect(result).toMatchObject({ status: 'failed', failurePhase });
+    expect(value.receipt()).toMatchObject({ status: 'failed', failurePhase });
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
+    const log = value.written(LEGACY_FAILURE_LOG);
+    expect(log).toContain('private-build-dispose-error');
+    if (projectFailed) expect(log).toContain('legacy projectが失敗しました。');
+    expect(JSON.stringify(value.receipt())).not.toContain(
+      'private-build-dispose-error',
+    );
+  });
+
   it('guard列挙と全348登録を照合してから4projectを順に実行し330件を集約する', async () => {
     const value = await setup();
+    value.control.shouldBuildApp = true;
+    const appBuild = createVerificationAppBuild(await realpath(value.root));
     const verification = vi.fn((project: string) => ({
       context: { ...verificationFixture().report.context, stageId: project },
       signal: new AbortController().signal,
       checkpoint: async () => {},
       onExit: () => {},
     }));
-    const result = await runLegacy(value.root, [], verification);
+    const result = await runLegacy(value.root, [], { appBuild, verification });
     expect(verification.mock.calls.flat()).toEqual(legacyProjectSchema.options);
     expect(
-      vi.mocked(runLegacyProject).mock.calls.map((call) => call[4]),
+      vi.mocked(runLegacyProject).mock.calls.map((call) => call[5]),
     ).toEqual(verification.mock.results.map(({ value }) => value));
+    expect(
+      vi
+        .mocked(runLegacyProject)
+        .mock.calls.every((call) => call[2] === appBuild),
+    ).toBe(true);
+    expect(value.disposeBuild).not.toHaveBeenCalled();
+    expect(existsSync(appBuild.distDirectory)).toBe(true);
+    await appBuild.dispose();
     expect(result.status).toBe('passed');
     expect(result.results).toHaveLength(330);
     expect(result.projects.map((project) => project.runId)).toEqual([
@@ -310,7 +446,7 @@ describe('legacy実行の集約と中断', () => {
       ]),
     ]);
     expect(discover).toHaveBeenCalledWith({
-      root: value.root,
+      root: await realpath(value.root),
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
       setupProjects: [],
@@ -346,7 +482,10 @@ describe('legacy実行の集約と中断', () => {
     );
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(captureLegacySources).toHaveBeenCalledWith(value.root, legacy);
+    expect(captureLegacySources).toHaveBeenCalledWith(
+      await realpath(value.root),
+      legacy,
+    );
     expect(runLegacyProject).toHaveBeenCalledOnce();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
@@ -377,15 +516,20 @@ describe('legacy実行の集約と中断', () => {
 
   it('project失敗時は完了した失敗証跡を保存し次projectを起動しない', async () => {
     const value = await setup();
-    value.control.failedProject = 'chromium';
+    value.control.failedProject = 'mobile-chrome';
+    value.control.shouldBuildApp = true;
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(runLegacyProject).toHaveBeenCalledOnce();
-    expect(result.projects).toHaveLength(1);
+    expect(runLegacyProject).toHaveBeenCalledTimes(2);
+    expect(result.projects).toHaveLength(2);
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
-      projects: [{ project: 'chromium', status: 'failed' }],
+      projects: [
+        { project: 'chromium', status: 'passed' },
+        { project: 'mobile-chrome', status: 'failed' },
+      ],
     });
   });
 
@@ -433,7 +577,8 @@ describe('legacy実行の集約と中断', () => {
 
   it('SIGINT handlerは共有signalを中断しcleanup完了前に次projectへ進まない', async () => {
     const value = await setup();
-    value.control.shouldWait = true;
+    value.control.waitingProject = 'mobile-chrome';
+    value.control.shouldBuildApp = true;
     const beforeInt = process.listenerCount('SIGINT');
     const beforeTerm = process.listenerCount('SIGTERM');
     const running = runLegacy(value.root);
@@ -449,9 +594,11 @@ describe('legacy実行の集約と中断', () => {
         .mock.calls.find(([event]) => event === 'SIGINT')?.[1];
       if (!handler) throw new Error('中断handlerがありません。');
       handler();
-      expect(value.signals[0]?.aborted).toBe(true);
-      expect(value.events).not.toContain('closed:chromium');
-      expect(runLegacyProject).toHaveBeenCalledOnce();
+      expect(value.signals[1]?.aborted).toBe(true);
+      expect(value.events).toContain('closed:chromium');
+      expect(value.events).not.toContain('closed:mobile-chrome');
+      expect(value.disposeBuild).not.toHaveBeenCalled();
+      expect(runLegacyProject).toHaveBeenCalledTimes(2);
       expect(value.receipt()).toMatchObject({
         status: 'running',
         phase: 'fixture-cleanup',
@@ -466,9 +613,10 @@ describe('legacy実行の集約と中断', () => {
       failurePhase: 'interrupted',
     });
     expect(value.receipt()).toMatchObject({ failurePhase: 'interrupted' });
-    expect(value.events.at(-1)).toBe('closed:chromium');
-    expect(runLegacyProject).toHaveBeenCalledOnce();
-    expect(value.signals[0]?.aborted).toBe(true);
+    expect(value.events.at(-1)).toBe('closed:mobile-chrome');
+    expect(runLegacyProject).toHaveBeenCalledTimes(2);
+    expect(value.signals[1]?.aborted).toBe(true);
+    expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(process.listenerCount('SIGINT')).toBe(beforeInt);
     expect(process.listenerCount('SIGTERM')).toBe(beforeTerm);
   });
@@ -516,6 +664,7 @@ describe('legacy実行の集約と中断', () => {
   });
 
   it.each([
+    'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
     'SCENARIO_E2E_LEGACY_CONTEXT',

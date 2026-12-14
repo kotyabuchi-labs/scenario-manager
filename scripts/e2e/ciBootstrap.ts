@@ -33,14 +33,44 @@ type CiSmokeReference = {
   legacy: LegacyManifest;
 };
 
-/** 固定fileの全登録をcanonical keyにし、欠落や非実行区分を拒否する。 */
-export const legacySmokeKeys = (legacy: LegacyManifest) => {
+/**
+ * 固定fileの smoke を case に結ぶときの caseId。
+ * 全登録をこの1つの case に結ぶか、全登録を旧testのまま残すかのどちらかに限る。
+ */
+export const APP_SMOKE_CASE = 'app-smoke';
+
+type LegacySmokeMode = 'local' | 'case';
+
+/** 固定fileの全登録を、旧testのままか app smoke の case に結んだかで分類する。 */
+const legacySmokeRows = (legacy: LegacyManifest) => {
   const rows = [...legacy.tests, ...legacy.registered, ...legacy.setups].filter(
     ({ file }) => file === LEGACY_SMOKE_FILE,
   );
-  const keys = rows.map((row) => legacyKey(row.profile, row)).sort();
   const legacyKeys = new Set(legacy.tests.map(({ key }) => key));
+  const caseKeys = new Set(
+    legacy.registered
+      .filter(
+        ({ caseId, binding }) =>
+          caseId === APP_SMOKE_CASE && binding === 'main',
+      )
+      .map(({ key }) => key),
+  );
+  const mode: LegacySmokeMode | null = rows.every(({ key }) =>
+    legacyKeys.has(key),
+  )
+    ? 'local'
+    : rows.every(({ key }) => caseKeys.has(key))
+      ? 'case'
+      : null;
+  return { rows, mode };
+};
+
+/** 固定fileの全登録をcanonical keyにし、欠落や非実行区分を拒否する。 */
+export const legacySmokeKeys = (legacy: LegacyManifest) => {
+  const { rows, mode } = legacySmokeRows(legacy);
+  const keys = rows.map((row) => legacyKey(row.profile, row)).sort();
   if (
+    isNil(mode) ||
     rows.length !== projects.length * entriesPerProject ||
     new Set(keys).size !== rows.length ||
     projects.some(
@@ -53,14 +83,21 @@ export const legacySmokeKeys = (legacy: LegacyManifest) => {
         row.profile !== 'app' ||
         row.key !== legacyKey(row.profile, row) ||
         row.expectedStatus !== 'passed' ||
-        row.annotations.some(({ type }) => smokeControlAnnotations.has(type)) ||
-        !legacyKeys.has(row.key),
+        row.annotations.some(({ type }) => smokeControlAnnotations.has(type)),
     )
   )
     throw new Error(
-      '固定legacy smokeのfile全登録が有効な既存local登録と一致しません。',
+      '固定legacy smokeのfile全登録が、有効な既存local登録またはapp smokeのcase登録と一致しません。',
     );
   return keys;
+};
+
+/** 固定fileの smoke が旧testのままか、app smoke の case に結んだかを返す。 */
+export const legacySmokeMode = (legacy: LegacyManifest): LegacySmokeMode => {
+  legacySmokeKeys(legacy);
+  const { mode } = legacySmokeRows(legacy);
+  if (isNil(mode)) throw new Error('固定legacy smokeの区分を決められません。');
+  return mode;
 };
 
 export const digestLegacySmokeKeys = (keys: readonly string[]) =>

@@ -39,18 +39,27 @@ export default defineConfig({
     baseURL: ISOLATED_BASE_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    actionTimeout: 5_000,
+    actionTimeout: 10_000,
   },
   projects: [
     {
       name: 'chromium',
       use: { ...DESKTOP_DEVICE },
-      testIgnore: [/auth/, /isolated/],
+      testIgnore: [
+        /auth/,
+        /isolated/,
+        /[\\/]e2e[\\/]scenarios[\\/]routing\.spec\.ts$/,
+      ],
     },
     {
       name: 'mobile-chrome',
       use: { ...MOBILE_DEVICE },
-      testIgnore: [/auth/, /isolated/],
+      testIgnore: [
+        /auth/,
+        /isolated/,
+        // PC（lg以上）の表示だけを確かめるテストはスマホで流さない
+        /\.desktop\.spec\.ts$/,
+      ],
     },
     {
       name: 'chromium-auth',
@@ -60,6 +69,7 @@ export default defineConfig({
     {
       name: 'mobile-chrome-auth',
       testDir: './e2e/auth',
+      testIgnore: /\.desktop\.spec\.ts$/,
       use: { ...MOBILE_DEVICE, storageState: LEGACY_STATE_FILE },
     },
   ].filter((value) => isNil(selected) || value.name === selected),

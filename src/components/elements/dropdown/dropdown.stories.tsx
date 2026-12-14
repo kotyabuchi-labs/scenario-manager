@@ -33,6 +33,7 @@ const sortItems: DropdownItem[] = [
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: sortItems,
     value: 'newest',
@@ -43,6 +44,7 @@ export const Default: Story = {
  * 選択なし
  */
 export const NoSelection: Story = {
+  name: '選択なし',
   args: {
     items: sortItems,
   },
@@ -52,6 +54,7 @@ export const NoSelection: Story = {
  * 無効なアイテムあり
  */
 export const WithDisabledItem: Story = {
+  name: '無効な項目あり',
   args: {
     items: [
       { value: 'newest', label: '新着順' },
@@ -67,6 +70,7 @@ export const WithDisabledItem: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     items: sortItems,
     value: 'newest',

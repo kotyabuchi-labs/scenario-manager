@@ -1,6 +1,10 @@
-import { Pill, type PillSize } from '../Pill';
+import { isNil } from 'ramda';
+
+import { Pill } from '../Pill';
 
 import { deriveTagColors } from '@/lib/tagColor';
+
+import type { PillProps } from '../Pill';
 
 export type TagProps = {
   /** タグ名 */
@@ -10,8 +14,8 @@ export type TagProps = {
    * null / 不正値の場合はグレーにフォールバックする。
    */
   color?: string | null;
-  /** サイズ @default 'sm' */
-  size?: PillSize;
+  /** サイズ @default 'md' */
+  size?: 'xs' | 'sm' | 'md';
   /** 追加クラス名 */
   className?: string;
 };
@@ -29,12 +33,12 @@ export type TagProps = {
  * // 色未設定はグレー
  * <Tag label="未分類" />
  */
-export const Tag = ({ label, color, size = 'sm', className }: TagProps) => {
+export const Tag = ({ label, color, size = 'md', className }: TagProps) => {
   const colors = deriveTagColors(color);
 
-  if (colors === null) {
+  if (isNil(colors)) {
     return (
-      <Pill tone="gray" shape="pill" size={size} className={className}>
+      <Pill tone="gray" size={size} className={className}>
         {label}
       </Pill>
     );
@@ -43,13 +47,13 @@ export const Tag = ({ label, color, size = 'sm', className }: TagProps) => {
   const style = {
     '--pill-bg': colors.bg,
     '--pill-text': colors.text,
-  } as React.CSSProperties;
+  } satisfies PillProps['style'];
 
   return (
     <Pill
       tone="custom"
-      shape="pill"
       size={size}
+      // biome-ignore lint/plugin: DB 由来のタグ色を CSS 変数で注入する
       style={style}
       className={className}
     >

@@ -1,0 +1,68 @@
+[
+  {
+    "scenarioId": "detail-card-action-stories",
+    "title": "詳細画面のカードの中の操作",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-detail-card-actions",
+        "title": "フィードバック詳細でコメントを送り、運営は管理者設定を保存し、重複は統合先へ案内する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-card-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:de7c4c73faf85a0ed52409a89a5fa63e0edb4327588f5826cbe431ffb9c4fa5c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ae237824f786dee3c8560670fcf848f8edb16f73f47f0b64bde4124bd3015ffd",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "feedback-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-next-session-link",
+        "title": "シナリオ詳細の次回の開催から、そのセッションの詳細へのリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-card-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:24050629c1cc38500853d654603820cace2900967ab33d5bab0243361fd0131c",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

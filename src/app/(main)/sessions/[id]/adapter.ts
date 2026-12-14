@@ -3,6 +3,11 @@ import { ulid } from 'ulid';
 
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
+import {
+  formatSessionDateLong,
+  getFirstSessionSchedule,
+  withUtcOffsetFallback,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import {
   camelCaseKeys,
@@ -18,6 +23,7 @@ import type {
   TimelineEvent,
   User,
 } from '../interface';
+import type { SessionBasicInfoValues } from './schema';
 
 type SessionLinkType = Database['public']['Enums']['session_link_type'];
 
@@ -66,11 +72,29 @@ const transformLinks = (rawLinks: unknown): SessionLink[] =>
 /**
  * セッション詳細を取得する
  */
+export class SessionNotFoundError extends Error {
+  constructor() {
+    super('セッションが見つかりません');
+  }
+}
+
 export const getSessionDetail = async (
   sessionId: string,
+  includeScheduleTimeBlocks = true,
 ): Promise<Result<SessionDetail>> => {
   try {
     const supabase = await createDbClient();
+
+    // 匿名ロールに確定日程テーブルの参照権限はない。公開詳細は
+    // game_sessions.schedule_date を表示する。認証済みの閲覧では
+    // RLSで許可された詳細枠だけを取得する。
+    const scheduleTimeBlocksQuery = includeScheduleTimeBlocks
+      ? supabase
+          .from('game_schedule_time_blocks')
+          .select('*')
+          .eq('session_id', sessionId)
+          .order('block_order', { ascending: true })
+      : Promise.resolve({ data: [], error: null });
 
     const [
       { data, error },
@@ -88,11 +112,7 @@ export const getSessionDetail = async (
         `)
         .eq('game_session_id', sessionId)
         .maybeSingle(),
-      supabase
-        .from('game_schedule_time_blocks')
-        .select('*')
-        .eq('session_id', sessionId)
-        .order('block_order', { ascending: true }),
+      scheduleTimeBlocksQuery,
     ]);
 
     if (error) {
@@ -105,7 +125,7 @@ export const getSessionDetail = async (
     }
 
     if (isNil(data)) {
-      return err(new Error('セッションが見つかりません'));
+      return err(new SessionNotFoundError());
     }
 
     const creator = transformUserRef(data.creator);
@@ -155,7 +175,7 @@ export const buildSessionTimeline = (
   events.push({
     type: 'created',
     date: session.createdAt,
-    description: 'セッション作成',
+    description: 'セッションを作成',
   });
 
   // 参加申請・承認イベント
@@ -165,12 +185,14 @@ export const buildSessionTimeline = (
       userName: participant.user.userName,
     };
 
+    const name = participant.user.nickname ?? actor.userName;
+
     if (!isNil(participant.appliedAt)) {
       events.push({
         type: 'applied',
         date: participant.appliedAt,
         actor,
-        description: `${actor.userName}が参加申請`,
+        description: `${name}さんが参加を申請`,
       });
     }
 
@@ -179,7 +201,7 @@ export const buildSessionTimeline = (
         type: 'approved',
         date: participant.approvedAt,
         actor,
-        description: `${actor.userName}の参加が承認`,
+        description: `${name}さんの参加を承認`,
       });
     }
   }
@@ -187,13 +209,21 @@ export const buildSessionTimeline = (
   // 日程確定イベント
   if (
     session.schedulePhase === SchedulePhases.CONFIRMED.value &&
-    !isNil(session.scheduleDate)
+    !isNil(session.scheduleConfirmedAt)
   ) {
-    events.push({
-      type: 'date_confirmed',
-      date: session.scheduleDate,
-      description: '日程確定',
-    });
+    const schedule = getFirstSessionSchedule(
+      session.scheduleTimeBlocks,
+      session.scheduleDate,
+    );
+    if (schedule) {
+      const dateLabel = formatSessionDateLong(schedule.date);
+      const timeLabel = schedule.startTime?.replace(/^0/, '') ?? '';
+      events.push({
+        type: 'date_confirmed',
+        date: session.scheduleConfirmedAt,
+        description: `日程を${dateLabel}${timeLabel}に確定`,
+      });
+    }
   }
 
   // セッション完了イベント
@@ -204,16 +234,20 @@ export const buildSessionTimeline = (
     events.push({
       type: 'completed',
       date: session.completedAt,
-      description: 'セッション完了',
+      description: 'セッションを完了',
     });
   }
 
-  // 日時順でソート
-  events.sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+  // タイムゾーンのない既存の日時も UTC として扱う。
+  return events
+    .map((event) => ({ ...event, date: withUtcOffsetFallback(event.date) }))
+    .sort((a, b) => {
+      const byDate = Date.parse(b.date) - Date.parse(a.date);
+      if (byDate !== 0) return byDate;
 
-  return events;
+      // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
+      return Number(a.type === 'created') - Number(b.type === 'created');
+    });
 };
 
 /**
@@ -361,13 +395,7 @@ export const updateSessionMemo = async (
  */
 export const updateSessionBasicInfo = async (
   sessionId: string,
-  data: {
-    sessionName: string;
-    sessionDescription: string;
-    maxParticipantCount: number;
-    isBeginnerFriendly: boolean;
-    scenarioId: string | null;
-  },
+  data: SessionBasicInfoValues,
   expectedUpdatedAt: string,
 ): Promise<Result<void>> => {
   try {
@@ -433,6 +461,7 @@ export const updateSessionBasicInfo = async (
         max_participant_count: data.maxParticipantCount,
         remaining_seat_count: newRemaining,
         is_beginner_friendly: data.isBeginnerFriendly,
+        visibility: data.visibility,
         scenario_id: data.scenarioId,
       })
       .eq('game_session_id', sessionId)

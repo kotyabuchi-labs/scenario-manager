@@ -38,6 +38,8 @@ export declare function useRouter(): { push(path: string): void, replace(path: s
 export const createSurfaceCallbackFixture = (
   source: string,
   extra: Record<string, string> = {},
+  /** 足すページ。キーがページのID、値がURL（`/sessions/[id]` の形）。 */
+  pages: Record<string, string> = {},
 ) => {
   const context = createSourceFixture({
     ...libraries,
@@ -124,6 +126,13 @@ export async function invalid() {}`,
       url: '/settings',
       slots: [],
     },
+    ...Object.entries(pages).map(([id, url]) => ({
+      id,
+      source: index.location(file),
+      kind: 'page' as const,
+      url,
+      slots: [],
+    })),
   ];
   const resolve = (
     candidates: Candidate[],

@@ -1,0 +1,74 @@
+import { exampleFeedback, feedbackWithScreenshot } from './feedbackMocks';
+
+import type { CommentWithUser, FeedbackDetail } from '../interface';
+
+export const mockComments: CommentWithUser[] = [
+  {
+    commentId: 'comment-1',
+    content:
+      '夜にシナリオを読むことが多いので、ダークモードがあると助かります。',
+    feedbackId: exampleFeedback.feedbackId,
+    userId: 'user-2',
+    isOfficial: false,
+    createdAt: '2026-11-19T10:00:00Z',
+    updatedAt: '2026-11-19T10:00:00Z',
+    user: { userId: 'user-2', nickname: 'はなこ', image: null },
+  },
+  {
+    commentId: 'comment-2',
+    content: 'ご要望ありがとうございます。次のアップデートで対応予定です。',
+    feedbackId: exampleFeedback.feedbackId,
+    userId: 'user-admin',
+    isOfficial: true,
+    createdAt: '2026-11-21T09:00:00Z',
+    updatedAt: '2026-11-21T09:00:00Z',
+    user: { userId: 'user-admin', nickname: '管理者', image: null },
+  },
+  {
+    commentId: 'comment-3',
+    content: '賛成です！システム設定に連動するオプションもあると嬉しいですね。',
+    feedbackId: exampleFeedback.feedbackId,
+    userId: 'user-3',
+    isOfficial: false,
+    createdAt: '2026-11-25T07:30:00Z',
+    updatedAt: '2026-11-25T07:30:00Z',
+    user: { userId: 'user-3', nickname: 'じろう', image: null },
+  },
+];
+
+export const mockDuplicateFeedback = {
+  feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB1',
+  title: '夜に画面がまぶしい',
+  status: 'DUPLICATE',
+  createdAt: '2026-11-20T12:00:00Z',
+} satisfies FeedbackDetail['mergedFeedbacks'][number];
+
+export const mockFeedbackDetail: FeedbackDetail = {
+  ...exampleFeedback,
+  description:
+    '夜間に使用する際、画面が明るすぎて目が疲れます。\n\nセッション中は通話アプリと並べて開いたまま使うので、暗い配色があると助かります。OSの設定に合わせて自動で切り替わると嬉しいです。',
+  updatedAt: '2026-11-25T10:00:00Z',
+  priority: 'HIGH',
+  commentCount: mockComments.length,
+  comments: mockComments,
+  statusHistory: [
+    { status: 'TRIAGED', changedAt: '2026-11-20T10:00:00Z' },
+    { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
+  ],
+  mergedFeedbacks: [
+    mockDuplicateFeedback,
+    {
+      feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
+      title: '夜間に使える暗いテーマがほしい',
+      status: 'DUPLICATE',
+      createdAt: '2026-11-23T12:00:00Z',
+    },
+  ],
+};
+
+export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
+  ...feedbackWithScreenshot,
+  comments: [],
+  mergedFeedbacks: [],
+  statusHistory: [],
+};

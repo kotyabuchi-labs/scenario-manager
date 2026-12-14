@@ -1,0 +1,626 @@
+[
+  {
+    "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook", "browser"],
+        "expectation": "アプリの枠を組み込んだページStoryでは、1920pxでメインナビゲーション、390pxでモバイルナビゲーションを表示する。各Storyでページの横幅は設定幅を1pxより多く超えず、表示を確認する間に認証・RESTの各パスへのリクエストが発生しない。 認証済みで /sessions を開くと、PCではヘッダー、モバイルではクイック操作を通じて作成画面へ進み、「セッションを作成」の見出しを表示できる。 認証済みで /recruitments を開くと、PCでは「セッションを募集」、モバイルではクイック操作の「セッション募集」から /sessions/new に進める。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx",
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx",
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recruitment-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recruitment-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション一覧のStoryでは、1920px・390pxとも「セッション」のh1を26px・weight 600で表示する。詳細を開いたStoryでは、1920pxでセッション一覧と選択中リンク1件を表示し、390pxで一覧を隠す。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx#HistoryBrowse",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション履歴のStoryでは、1920px・390pxとも「過去のセッション」のh1を表示する。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/new/_components/SessionForm.tsx#SessionForm",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション作成の空フォームStoryでは、1920px・390pxとも「セッションを作成」のh1を26px・weight 600で表示する。 1600pxの入力済みStoryでは、作成フォーム内の縦スクロール領域でスクロールバーを表示しない。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1600",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "シナリオ作成の空フォームStoryでは、1920px・390pxとも「シナリオを登録」のh1を表示する。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/scenarios/import/_components/ImportPageContent.tsx#ImportPageContent",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "シナリオ取込のURL入力Storyでは、1920px・390pxとも「配布ページから読み込む」のh1を表示する。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "募集一覧のStoryでは、1920px・390pxとも「募集」のh1を26px・weight 600で表示する。 合成データを用いる一覧Storyでは、1920px・390pxとも先頭のカード2件を同じ列に並べる。存在しないキーワードでは0件、条件の解除後は4件となる。確認中に `/api/sessions/` を含むリクエストは発生せず、横幅は表示幅を1pxより多く超えない。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx#RecruitmentDetailContent",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "募集詳細のStoryでは、1920px・390pxともモックのセッション名のh1を32px・weight 700で表示する。 合成データを用いる募集詳細Storyでは、両幅で募集文を見出し付き区画とし、見出しは読み上げ用に隠し、本文に枠線を付けない。1920pxでは申請カードと目次を含む案内を募集文の右に幅380pxで固定し、390pxでは開催日の下・募集文の上に通常の流れで置く。両幅で目次は申請ボタンの下に置き、GMメモの見出しを表示しない。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション詳細を開いた一覧Storyでは、目次の「タイムライン」を押すと1920pxで詳細ペインだけがスクロールし、390pxではページだけがスクロールする。目次をドロワーで表示したときはリンクを押した後に閉じる。 募集詳細を開いたStoryでは1920pxの詳細ペインと390pxのページ全体でそれぞれ目次から参加者へスクロールする。次に「募集文」を選ぶと対応する見出し区画が見え、選んだ目次リンクを現在位置として表示する。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx#CalendarView",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "一覧Storyからカレンダー表示に切り替えると、合成データの2026年11月の予定を表示する。「出したスケジュールを重ねる」をSpaceで選ぶと、合成の空き時間を表示する。この操作中にセッションAPIへのリクエストは発生しない。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mock-calendar",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/SessionCard/SessionCard.tsx#SessionCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "一覧Storyでは、日程確定済みのカードを1920pxで横並び、390pxで縦並びにする。「次の開催」のカードは日付の背景がほかのカードと異なり、「詳細を見る」の文字の中央はカードの詳細リンクに当たる。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx#SessionLoadMore",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "一覧Storyの「もっと見る」は背景・枠・影を持たず、最後の合成カードを追加表示した後は消える。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/SessionsSidePanel/SessionGroupFilter.tsx#SessionGroupFilter",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "合成された一覧Storyで日程調整を選ぶと、左列のラジオに1件が表示され、選択済みになる。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "group-filter",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

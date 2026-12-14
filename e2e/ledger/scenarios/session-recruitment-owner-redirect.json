@@ -1,0 +1,50 @@
+[
+  {
+    "scenarioId": "session-recruitment-owner-redirect",
+    "title": "募集詳細を直接開いた作成者の案内",
+    "cases": [
+      {
+        "caseId": "session-recruitment-owner-redirect",
+        "title": "主催者が募集詳細のURLを直接開くとセッション詳細に移る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/recruitments/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

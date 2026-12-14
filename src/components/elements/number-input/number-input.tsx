@@ -7,10 +7,20 @@ import {
   type NumberInputValueChangeDetails,
   useNumberInputContext,
 } from '@ark-ui/react/number-input';
-import { CaretDown, CaretUp } from '@phosphor-icons/react/ssr';
+import { CaretDown, CaretUp, Minus, Plus } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
+
+import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { numberInput } from '@/styled-system/recipes';
+
+import type { FieldFocusStyle, FieldSize } from '@/styles/recipes/input';
+
+const stepperTranslations = {
+  decrementLabel: '値を減らす',
+  incrementLabel: '値を増やす',
+} satisfies NumberInputRootProps['translations'];
 
 /**
  * ホイールスクロールで増減可能なコントロール部分
@@ -45,14 +55,10 @@ const NumberInputControl = () => {
       ref={controlRef}
       className={styles.numberInput_control}
     >
-      <ArkNumberInput.IncrementTrigger
-        className={`${styles.numberInput_button} ${styles.numberInput_incrementButton}`}
-      >
+      <ArkNumberInput.IncrementTrigger className={styles.numberInput_button}>
         <CaretUp size={14} />
       </ArkNumberInput.IncrementTrigger>
-      <ArkNumberInput.DecrementTrigger
-        className={`${styles.numberInput_button} ${styles.numberInput_decrementButton}`}
-      >
+      <ArkNumberInput.DecrementTrigger className={styles.numberInput_button}>
         <CaretDown size={14} />
       </ArkNumberInput.DecrementTrigger>
     </ArkNumberInput.Control>
@@ -76,12 +82,16 @@ type NumberInputProps = {
   placeholder?: string;
   /** 無効状態 */
   disabled?: boolean;
-  /** 入力要素のID */
-  id?: string;
-  /** 入力要素の名前 */
-  name?: string;
+  /** 縦に並ぶ増減ボタン、または左右の ± ボタン */
+  layout?: 'stacked' | 'stepper';
+  /** 高さと角丸の段。既定は md。 */
+  size?: FieldSize;
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
   /** 入力要素のアクセシブル名（可視ラベルが無い場合に指定） */
   'aria-label'?: string;
+  /** 入力要素に結び付ける説明やエラーの id */
+  'aria-describedby'?: string | undefined;
 } & Omit<NumberInputRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -107,11 +117,25 @@ export const NumberInput = ({
   label,
   placeholder,
   disabled,
-  id,
-  name,
+  layout = 'stacked',
+  size,
+  focusStyle,
+  translations,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   ...rest
 }: NumberInputProps) => {
+  const isStepper = layout === 'stepper';
+  const classes = numberInput({ size, focusStyle });
+  const input = (
+    <ArkNumberInput.Input
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+      placeholder={placeholder}
+      className={isStepper ? classes.stepperInput : classes.input}
+    />
+  );
+
   return (
     <ArkNumberInput.Root
       value={value}
@@ -119,7 +143,11 @@ export const NumberInput = ({
       min={min}
       max={max}
       step={step}
+      {...(isStepper ? { allowOverflow: false } : {})}
       disabled={disabled}
+      translations={
+        isStepper ? { ...stepperTranslations, ...translations } : translations
+      }
       className={styles.numberInput_root}
       {...rest}
     >
@@ -128,16 +156,26 @@ export const NumberInput = ({
           {label}
         </ArkNumberInput.Label>
       )}
-      <div className={styles.numberInput_wrapper}>
-        <ArkNumberInput.Input
-          id={id}
-          name={name}
-          aria-label={ariaLabel}
-          placeholder={placeholder}
-          className={styles.numberInput_input}
-        />
-        <NumberInputControl />
-      </div>
+      {isStepper ? (
+        <ArkNumberInput.Control className={styles.numberInput_stepper}>
+          <ArkNumberInput.DecrementTrigger asChild>
+            <IconButton size="xs" variant="subtle" status="secondary">
+              <Minus aria-hidden="true" />
+            </IconButton>
+          </ArkNumberInput.DecrementTrigger>
+          {input}
+          <ArkNumberInput.IncrementTrigger asChild>
+            <IconButton size="xs" variant="subtle" status="secondary">
+              <Plus aria-hidden="true" />
+            </IconButton>
+          </ArkNumberInput.IncrementTrigger>
+        </ArkNumberInput.Control>
+      ) : (
+        <div className={classes.wrapper}>
+          {input}
+          <NumberInputControl />
+        </div>
+      )}
     </ArkNumberInput.Root>
   );
 };

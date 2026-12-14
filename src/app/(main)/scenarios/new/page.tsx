@@ -1,12 +1,9 @@
-import { Link as LinkIcon } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { getAllSystems, getAllTags } from '../adapter';
 import { ScenarioForm } from './_components';
-import * as styles from './styles';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata = {
@@ -21,8 +18,13 @@ export default async function ScenarioNewPage() {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
-    redirect('/');
+  if (isNil(authUser)) {
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="シナリオを登録するにはログインが必要です"
+      />
+    );
   }
 
   // システムとタグを取得
@@ -38,23 +40,5 @@ export default async function ScenarioNewPage() {
   const systems = systemsResult.data;
   const tags = tagsResult.data;
 
-  return (
-    <div className={styles.pageContainer}>
-      <PageHeader
-        backHref="/scenarios"
-        title="シナリオを登録"
-        actions={
-          <Link href="/scenarios/import" className={styles.pageHeaderLink}>
-            <LinkIcon size={14} />
-            URLからインポート
-          </Link>
-        }
-      />
-
-      {/* メインコンテンツ */}
-      <div className={styles.mainContent}>
-        <ScenarioForm systems={systems} tags={tags} />
-      </div>
-    </div>
-  );
+  return <ScenarioForm systems={systems} tags={tags} />;
 }

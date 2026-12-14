@@ -1,21 +1,63 @@
 import { describe, expect, it } from 'vitest';
 
-import { toPublicSearchParams } from '../searchParams';
+import {
+  DEFAULT_PUBLIC_PHASES,
+  publicSearchParamsParsers,
+  serializePublicSearchParams,
+  toPublicSearchParams,
+  upcomingSearchParamsParsers,
+} from '../searchParams';
+
+describe('出したスケジュールの URL パラメータ', () => {
+  const availability = upcomingSearchParamsParsers.availability;
+
+  it.each([
+    [undefined, false],
+    ['true', true],
+    ['false', false],
+  ] as const)('availability=%s を %s として扱う', (value, expected) => {
+    expect(availability.parseServerSide(value)).toBe(expected);
+  });
+});
+
+describe('募集一覧の状態 URL パラメータ', () => {
+  const phases = publicSearchParamsParsers.phases;
+
+  it('旧状態を無視して募集一覧で扱う状態だけを返す', () => {
+    expect(
+      phases.parseServerSide('IN_PROGRESS,RECRUITING,COMPLETED,CANCELLED'),
+    ).toEqual(['RECRUITING']);
+  });
+
+  it('省略時と旧状態しかない場合は既定の2状態に戻る', () => {
+    expect(phases.parseServerSide(undefined)).toEqual(DEFAULT_PUBLIC_PHASES);
+    expect(phases.parseServerSide('IN_PROGRESS,COMPLETED')).toEqual(
+      DEFAULT_PUBLIC_PHASES,
+    );
+  });
+
+  it('両方の状態を外した結果を空の値として URL に保持する', () => {
+    const query = serializePublicSearchParams({ phases: [] });
+    const value = new URLSearchParams(query).get('phases');
+
+    expect(query).toBe('?phases=');
+    expect(phases.parseServerSide(value ?? undefined)).toEqual([]);
+  });
+});
 
 /**
  * セッション一覧ページのURL検索パラメータ変換テスト
- * 要件: requirements-session-list.md セクション3.1
  *
  * 対応テストケース:
- * - T-SP-001: 空パラメータで空オブジェクトを返す
+ * - T-SP-001: 状態が空なら空の状態指定を DB 条件に保持する
  * - T-SP-002: 全パラメータ指定で正しく変換される
  * - T-SP-003: systems指定時にsystemIdsが設定される
  * - T-SP-004: 日付文字列がDateオブジェクトに変換される
  * - T-SP-005: 空文字qではscenarioNameが設定されない
  */
 describe('toPublicSearchParams', () => {
-  // T-SP-001: 空パラメータで空オブジェクトを返す
-  it('空パラメータで空オブジェクトを返す', () => {
+  // T-SP-001: 状態が空なら空の状態指定を DB 条件に保持する
+  it('状態が空なら空の状態指定を DB 条件に保持する', () => {
     const result = toPublicSearchParams({
       systems: [],
       phases: [],
@@ -24,7 +66,7 @@ describe('toPublicSearchParams', () => {
       q: '',
     });
 
-    expect(result).toEqual({});
+    expect(result).toEqual({ phases: [] });
   });
 
   // T-SP-002: 全パラメータ指定で正しく変換される
@@ -55,7 +97,7 @@ describe('toPublicSearchParams', () => {
     });
 
     expect(result.systemIds).toEqual(['system-1']);
-    expect(result.phases).toBeUndefined();
+    expect(result.phases).toEqual([]);
     expect(result.dateFrom).toBeUndefined();
     expect(result.dateTo).toBeUndefined();
     expect(result.scenarioName).toBeUndefined();
@@ -102,4 +144,17 @@ describe('toPublicSearchParams', () => {
 
     expect(result.phases).toEqual(['RECRUITING']);
   });
+});
+
+it('不正な日付をDB条件へ渡さない', () => {
+  const result = toPublicSearchParams({
+    systems: [],
+    phases: ['RECRUITING'],
+    dateFrom: '2026-02-30',
+    dateTo: 'invalid',
+    q: '',
+  });
+  expect(result.phases).toEqual(['RECRUITING']);
+  expect(result.dateFrom).toBeUndefined();
+  expect(result.dateTo).toBeUndefined();
 });

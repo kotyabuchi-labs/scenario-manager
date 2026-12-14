@@ -57,7 +57,7 @@ export const resources: FixtureResource[] = [
   block,
 ];
 
-export const createCleanupFixture = () => {
+export const createCleanupFixture = (caseId = 'schedule.main') => {
   const { manifest: environment, lease } = fixture();
   const connection = {
     manifest: environment,
@@ -69,7 +69,7 @@ export const createCleanupFixture = () => {
     lease,
     project: 'chromium',
     workerIndex: 0,
-    caseId: 'schedule.main',
+    caseId,
     retry: 0,
   };
   const ownerTag = fixtureOwnerTag(owner);

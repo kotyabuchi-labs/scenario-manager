@@ -237,6 +237,75 @@ describe('旧app登録のreplacement契約', () => {
     }
   });
 
+  it('移動した登録の結果を旧key・旧fingerprintと現在fingerprintで照合する', () => {
+    const input = fixture();
+    input.target.file = 'e2e/sample.desktop.spec.ts';
+    input.target.titlePath = ['suite', 'renamed'];
+    input.target.key = legacyKey('app', input.target);
+    input.entry.replacement.targetKey = input.target.key;
+
+    expect(codes(input)).toEqual([]);
+    input.result.key = input.target.key;
+    expect(codes(input)).toEqual(
+      expect.arrayContaining(['UNKNOWN_RESULT', 'RESULT_MISSING']),
+    );
+  });
+
+  it.each([
+    'project',
+    'repeatEachIndex',
+    'serialGroup',
+  ] as const)('移動しても実行条件%sを変えない', (field) => {
+    const input = fixture();
+    input.target.titlePath = ['suite', 'renamed'];
+    Reflect.set(
+      input.target,
+      field,
+      field === 'repeatEachIndex' ? 1 : 'changed',
+    );
+    input.target.key = legacyKey('app', input.target);
+    input.entry.replacement.targetKey = input.target.key;
+    expect(codes(input)).toContain('REPLACEMENT_TARGET_MISMATCH');
+  });
+
+  it.each([
+    'legacy',
+    'registered',
+  ])('移動元が現在の%s登録に残る場合を拒否する', (kind) => {
+    const input = fixture();
+    input.target.titlePath = ['suite', 'renamed'];
+    input.target.key = legacyKey('app', input.target);
+    input.entry.replacement.targetKey = input.target.key;
+    const origin = input.entry.origin.registration;
+    if (kind === 'legacy') input.legacy.tests.push(origin);
+    else
+      input.legacy.registered.push({
+        ...origin,
+        caseId: input.entry.replacement.caseId,
+        variant: input.entry.replacement.variant,
+        binding: input.entry.replacement.binding,
+      });
+    expect(codes(input)).toContain('REPLACEMENT_ORIGIN_STILL_REGISTERED');
+  });
+
+  it('同じ現在登録を置換と通常caseの両方から消費しない', () => {
+    const input = fixture();
+    input.target.titlePath = ['suite', 'renamed'];
+    input.target.key = legacyKey('app', input.target);
+    input.entry.replacement.targetKey = input.target.key;
+    input.execution.entries.push({
+      key: input.target.key,
+      fingerprint: input.target.fingerprint,
+      disposition: 'registered',
+      registration: {
+        caseId: input.target.caseId,
+        variant: input.target.variant,
+        binding: input.target.binding,
+      },
+    });
+    expect(codes(input)).toContain('DUPLICATE_EXECUTION_TARGET');
+  });
+
   it('通常legacyにoriginFingerprintを付与できない', () => {
     const input = fixture();
     input.legacy.tests = [input.entry.origin.registration];

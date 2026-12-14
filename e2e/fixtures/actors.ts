@@ -136,6 +136,19 @@ export const createApplicationActors = async (
   };
 };
 
+/** 投稿者と投票者の2人だけを、投票caseに作る。 */
+export const createFeedbackVoteActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return {
+    'creator-only': await create('creator-only'),
+    outsider: await create('outsider'),
+  };
+};
+
+type FeedbackVoteActors = Awaited<ReturnType<typeof createFeedbackVoteActors>>;
 type CaseActors = Awaited<ReturnType<typeof createCaseActors>>;
 type ApplicationActors = Awaited<ReturnType<typeof createApplicationActors>>;
-export type { ApplicationActors, CaseActors };
+export type { ApplicationActors, CaseActors, FeedbackVoteActors };

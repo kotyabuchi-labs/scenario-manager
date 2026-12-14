@@ -1,3 +1,5 @@
+import type { Enums } from './types';
+
 export function extractValues<T extends Record<string, { value: string }>>(
   enumObj: T,
 ): [T[keyof T]['value']] {
@@ -35,7 +37,7 @@ export const SessionPhases = {
   },
   CANCELLED: {
     value: 'CANCELLED',
-    label: 'キャンセル',
+    label: '中止',
   },
 } as const;
 
@@ -69,14 +71,17 @@ export const ParticipantTypes = {
   KEEPER: {
     value: 'KEEPER',
     label: 'キーパー',
+    shortLabel: 'GM',
   },
   PLAYER: {
     value: 'PLAYER',
     label: 'プレイヤー',
+    shortLabel: 'PL',
   },
   SPECTATOR: {
     value: 'SPECTATOR',
     label: '観戦者',
+    shortLabel: '観戦',
   },
 } as const;
 
@@ -98,7 +103,7 @@ export const ParticipantStatuses = {
 export const FeedbackCategories = {
   BUG: {
     value: 'BUG',
-    label: 'バグ報告',
+    label: '不具合',
   },
   FEATURE: {
     value: 'FEATURE',
@@ -106,7 +111,7 @@ export const FeedbackCategories = {
   },
   UI_UX: {
     value: 'UI_UX',
-    label: 'UI/UX改善',
+    label: '画面・操作性',
   },
   OTHER: {
     value: 'OTHER',
@@ -188,7 +193,12 @@ export const SessionVisibilities = {
     value: 'FOLLOWERS_ONLY',
     label: 'フォロワーのみ',
   },
-} as const;
+} as const satisfies {
+  [Visibility in Enums<'session_visibility'>]: {
+    value: Visibility;
+    label: string;
+  };
+};
 
 export const ScheduleAvailabilities = {
   OK: {

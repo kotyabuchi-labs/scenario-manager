@@ -1,9 +1,9 @@
-import { fn } from '@storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import { ApplicationCard } from './ApplicationCard';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ApplicationWithUser } from '../adapter';
+import type { ApplicationWithUser } from '../interface';
 
 const baseApplication: ApplicationWithUser = {
   sessionId: '01HSESSION0000000000000001',
@@ -23,12 +23,13 @@ const baseApplication: ApplicationWithUser = {
 };
 
 const meta = {
-  title: 'Sessions/参加申請管理/ApplicationCard',
+  title: 'Pages/Sessions/参加申請管理/Components/ApplicationCard',
   component: ApplicationCard,
   tags: ['autodocs'],
   args: {
     sessionId: '01HSESSION0000000000000001',
     onStatusChange: fn(),
+    onSucceeded: fn(),
   },
 } satisfies Meta<typeof ApplicationCard>;
 
@@ -43,6 +44,21 @@ export const Pending: Story = {
       ...baseApplication,
       participantStatus: 'PENDING',
     },
+  },
+};
+
+export const RejectConfirmation: Story = {
+  name: '拒否の確認',
+  args: Pending.args,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'テストユーザー01の申請を拒否する' }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'alertdialog',
+      { name: 'テストユーザー01さんの申請を拒否しますか？' },
+    );
+    await expect(dialog).toBeVisible();
   },
 };
 
@@ -83,5 +99,28 @@ export const WithMessage: Story = {
         bio: null,
       },
     },
+  },
+};
+
+export const PlayerSeatFull: Story = {
+  name: 'PlayerSeatFull（プレイヤーの席が埋まっている）',
+  args: {
+    application: {
+      ...baseApplication,
+      applicationMessage: '初めてですが、よろしくお願いします。',
+    },
+    isPlayerSeatFull: true,
+  },
+};
+
+export const Spectator: Story = {
+  name: 'Spectator（観戦の申請。席が埋まっていても承認できる）',
+  args: {
+    application: {
+      ...baseApplication,
+      participantType: 'SPECTATOR',
+      applicationMessage: '見学させてください。',
+    },
+    isPlayerSeatFull: true,
   },
 };

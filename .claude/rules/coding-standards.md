@@ -20,7 +20,7 @@
 - **ツール**: Biome
 - **インデント**: スペース2つ
 - **クォート**: シングルクォート
-- **セミコロン**: なし
+- **セミコロン**: あり（`biome.json` で指定せず Biome の既定 `always` を使う。`pnpm check` が付ける）
 
 ```bash
 pnpm check    # lint + format を一括実行
@@ -108,6 +108,17 @@ Biomeの設定により自動整理される。手動で書く場合は以下の
 | `perf` | パフォーマンス改善 |
 | `test` | テスト追加・修正 |
 | `chore` | ビルドプロセスやツールの変更 |
+
+### push 前に最新の main を取り込む
+main のルールセットは「最新の main を取り込んでいること」を必須にしている（strict）。古いまま push すると、取り込みと CI の流し直しで二度手間になるため、PR のブランチに push する前に毎回確かめる。
+
+1. push の直前に `git fetch origin` を実行する
+2. `git merge-base --is-ancestor origin/main HEAD` で、origin/main が HEAD に入っているかを確かめる（終了コード 0 なら取り込み済み）
+3. 入っていなければ origin/main をマージする（rebase・force-push はしない）。マージのあと、`pnpm quality:changed` などの検査を流し直してから push する
+4. 台帳が変わった場合は、マージ後の head で E2E の承認値を作り直す
+5. 別のセッションやサブエージェントに push を任せるときも、依頼文にこの手順を書く
+
+lefthook の pre-push（`scripts/pre-push-check.mjs`）も、push するブランチに origin/main が入っているかを確かめ、入っていなければ push を止める。あわせて、`src`・`e2e`・`scripts/e2e`・`supabase` を変えたブランチでは、CI の E2E plan と同じ台帳の静的検査（`pnpm e2e:ledger:check --base origin/main`、1〜2分）を流し、台帳の更新忘れなどを push の前に止める（承認値の食い違いだけのときは警告にとどめる）。フックは手順2の確認と台帳の検査を代わりに行うだけなので、手順3〜4（検査の流し直し・承認値の作り直し）は自分で行う。
 
 ---
 

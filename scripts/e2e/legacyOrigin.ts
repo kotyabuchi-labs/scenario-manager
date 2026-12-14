@@ -1,7 +1,10 @@
 import { isNil } from 'ramda';
 
+import { parseArtifact, readArtifact } from './ledgerArtifacts';
+import { migrationsSchema } from './ledgerMigrationSchema';
 import { legacyManifestSchema } from './legacy';
 import { legacyExecutionSchema } from './legacyExecutionSchema';
+import { hasAppLegacyMove } from './legacyMigrationAudit';
 import { readRevisionFile } from './trustedRevision';
 
 import { execFileSync } from 'node:child_process';
@@ -9,6 +12,7 @@ import { devNull } from 'node:os';
 import { isDeepStrictEqual } from 'node:util';
 
 const ORIGIN_MANIFEST = 'e2e/ledger/legacy-tests.generated.json';
+const MIGRATIONS = 'e2e/ledger/migrations.json';
 
 const assertAncestor = (root: string, revision: string) => {
   const env = { ...process.env };
@@ -51,6 +55,18 @@ export const verifyLegacyOrigins = async (
   const replacements = legacyExecutionSchema
     .parse(execution)
     .entries.filter((entry) => entry.disposition === 'replacement');
+  const moved = replacements.filter(
+    ({ replacement }) => replacement.targetKey !== undefined,
+  );
+  if (moved.length > 0) {
+    const migrations = migrationsSchema.parse(
+      parseArtifact(readArtifact(root, MIGRATIONS), MIGRATIONS),
+    );
+    if (moved.some((entry) => !hasAppLegacyMove(entry, migrations)))
+      throw new Error(
+        'replacementの移動先・祖先・理由が移行記録に一致しません',
+      );
+  }
   const manifests = new Map<
     string,
     ReturnType<typeof legacyManifestSchema.parse>

@@ -30,7 +30,10 @@ const ORDER: FixtureResource['kind'][] = [
   'session_availability_time_blocks',
   'session_participants',
   'game_sessions',
+  'user_scenario_preferences',
+  'scenario_tags',
   'scenarios',
+  'tags',
   'users',
   'auth-user',
 ];
@@ -41,6 +44,10 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { user_id: resource.id };
     case 'scenarios':
       return { scenario_id: resource.id };
+    case 'tags':
+      return { tag_id: resource.id };
+    case 'scenario_tags':
+      return { scenario_id: resource.scenarioId, tag_id: resource.tagId };
     case 'feedbacks':
       return { feedback_id: resource.id };
     case 'feedback_comments':
@@ -51,6 +58,8 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { game_session_id: resource.id };
     case 'session_participants':
       return { session_id: resource.sessionId, user_id: resource.userId };
+    case 'user_scenario_preferences':
+      return { scenario_id: resource.scenarioId, user_id: resource.userId };
     case 'session_availability_time_blocks':
       return { availability_time_block_id: resource.id };
     case 'game_schedule_time_blocks':
@@ -65,8 +74,12 @@ const identity = (resource: RowResource): Record<string, string> => {
     case 'scenarios':
     case 'game_sessions':
       return { ...key, created_by_id: resource.createdBy };
+    case 'tags':
+      return { ...key, name: resource.name };
+    case 'scenario_tags':
     case 'session_participants':
     case 'feedback_votes':
+    case 'user_scenario_preferences':
       return key;
     case 'feedbacks':
       return { ...key, user_id: resource.userId };
@@ -93,7 +106,12 @@ const identity = (resource: RowResource): Record<string, string> => {
 const dependencies = (resource: FixtureResource): string[] => {
   switch (resource.kind) {
     case 'auth-user':
+    case 'tags':
       return [];
+    case 'scenario_tags':
+      return [`scenarios:${resource.scenarioId}`, `tags:${resource.tagId}`];
+    case 'user_scenario_preferences':
+      return [`scenarios:${resource.scenarioId}`, `users:${resource.userId}`];
     case 'users':
       return [`auth-user:${resource.authUserId}`];
     case 'feedbacks':

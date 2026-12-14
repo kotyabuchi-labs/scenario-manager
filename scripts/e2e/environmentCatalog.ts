@@ -151,14 +151,14 @@ const canonical = (catalog: EnvironmentCatalog) => ({
   auth: { ...catalog.auth, roles: [...catalog.auth.roles].sort() },
 });
 
-/** 調査済みcloud基準の認可課題。metadata不正時も安全性の認定へ変換しない。 */
+/** カタログ比較で検証できない認可の範囲。 */
 export const ENVIRONMENT_AUTHORIZATION_GAPS = [
-  '既知cloud基準では15テーブルのRLSが無効で、anon/authenticatedに更新権限がある。',
-  'replace_availability_time_blocksはSECURITY DEFINERかつanon EXECUTE可能で、呼出者認可を持たない。',
-  'replace_confirmed_schedule_time_blocksのphase等の業務条件は、このmetadata一致では認可成功と認定しない。',
+  'RLS・GRANTの定義は比較するが、利用者別のアクセス可否は実行していない。',
+  'replace_availability_time_blocksの呼出者・参加状態・フェーズごとの拒否は、メタデータからは検証できない。',
+  'replace_confirmed_schedule_time_blocksの日程・フェーズ等の業務条件は、この比較では検証しない。',
 ];
 
-/** 固定期待値との再現性だけを判定する。既存認可の弱さを安全性の証拠へ変換しない。 */
+/** 固定期待値との再現性だけを判定する。 */
 export const checkEnvironmentCatalog = (input: unknown) => {
   const actual = environmentCatalogSchema.parse(input);
   const current = canonical(actual);

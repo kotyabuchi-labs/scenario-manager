@@ -1,12 +1,14 @@
 import { isNil } from 'ramda';
 
 import {
+  APP_SMOKE_CASE,
   BOOTSTRAP_SMOKE_KEY_DIGEST,
   BOOTSTRAP_SMOKE_REVISION,
   type CiSmokeReference,
   digestLegacySmokeKeys,
   LEGACY_SMOKE_FILE,
   legacySmokeKeys,
+  legacySmokeMode,
   smokeControlAnnotations,
 } from './ciBootstrap';
 import {
@@ -66,6 +68,47 @@ export const digestCiFullCollection = (
   integrationCollection: unknown,
 ) => digest([discoveries, integrationCollection]);
 
+/**
+ * app の smoke を case に結んだ場合も、同じ14キーの業務登録であることを照合する。
+ * PR では流さず（legacy-local を全件にしてしまうため）、main への push などの全件で流す。
+ * `fixedSmoke.legacyKeys` は入替えを防ぐ照合用の記録で、PR で実行することを意味しない。
+ */
+const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
+  const { fullPlan, ledger } = input;
+  const item = ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === APP_SMOKE_CASE);
+  const rows = fullPlan.requirements.filter(
+    ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+  );
+  if (
+    item?.status !== 'implemented' ||
+    rows.some(
+      ({ kind, profile, test }) =>
+        kind !== 'business' ||
+        profile !== 'app' ||
+        test.isSetup ||
+        test.expectedStatus !== 'passed' ||
+        test.annotations.some(({ type }) => smokeControlAnnotations.has(type)),
+    ) ||
+    !isDeepStrictEqual(
+      legacyKeys,
+      rows.map(({ profile, test }) => legacyKey(profile, test)).sort(),
+    ) ||
+    fullPlan.allowedExtraTests.some(
+      ({ test }) => test.file === LEGACY_SMOKE_FILE,
+    ) ||
+    fullPlan.requirements.some(
+      ({ claim, test }) =>
+        test.file === LEGACY_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
+    )
+  )
+    throw new Error(
+      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
+    );
+  return { requiredCaseIds: [SMOKE_CASE], legacyKeys };
+};
+
 const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
   const { fullPlan, ledger, legacy } = input;
   const item = ledger.scenarios
@@ -89,11 +132,16 @@ const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
     throw new Error('固定Storybook smokeの業務登録がありません。');
 
   const legacyKeys = legacySmokeKeys(reference.legacy);
+  if (!isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)))
+    throw new Error(
+      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
+    );
+  if (legacySmokeMode(legacy) === 'case')
+    return fixedAppSmokeCase(input, legacyKeys);
   const selected = fullPlan.allowedExtraTests.filter(
     ({ test }) => test.file === LEGACY_SMOKE_FILE,
   );
   if (
-    !isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)) ||
     !isDeepStrictEqual(
       legacyKeys,
       selected.map(({ legacy }) => legacy.key).sort(),
@@ -159,6 +207,19 @@ const assertAppRegistrations = (
     throw new Error('app業務登録またはlegacy extrasが移行目録と一致しません。');
 };
 
+/** shardに流すcaseもlegacy extrasも無いか。plannerは空のshardのjobを起動しない。 */
+export const isEmptyPlan = (plan: VerificationPlan) =>
+  plan.requirements.length === 0 && plan.allowedExtraTests.length === 0;
+
+/** legacy-local が流す場合の全件（全app業務登録と全legacy extras）。 */
+const fullAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
+  schemaVersion: 1,
+  requirements: fullPlan.requirements.filter(
+    ({ profile }) => profile === 'app',
+  ),
+  allowedExtraTests: fullPlan.allowedExtraTests,
+});
+
 const partitionPlans = (
   plan: VerificationPlan,
   fullPlan: VerificationPlan,
@@ -183,18 +244,26 @@ const partitionPlans = (
   const keys = [...plan.requirements, ...plan.allowedExtraTests].map(
     ({ key }) => key,
   );
+  // legacyは登録と変更の対応が無いため、全app業務登録と全legacy extrasか、空のどちらかだけを許す。
+  const legacy = plans['legacy-local'];
+  const isLegacyEmpty = isEmptyPlan(legacy);
   if (
     new Set(keys).size !== keys.length ||
     plan.allowedExtraTests.some(({ profile }) => profile !== 'app') ||
-    !isDeepStrictEqual(
-      plans['legacy-local'].requirements,
-      fullPlan.requirements.filter(({ profile }) => profile === 'app'),
-    ) ||
-    !isDeepStrictEqual(plan.allowedExtraTests, fullPlan.allowedExtraTests)
+    (!isLegacyEmpty &&
+      (!isDeepStrictEqual(
+        legacy.requirements,
+        fullAppPlan(fullPlan).requirements,
+      ) ||
+        !isDeepStrictEqual(
+          legacy.allowedExtraTests,
+          fullPlan.allowedExtraTests,
+        )))
   )
     throw new Error('全app業務登録と全legacy extrasを一意に分割できません。');
 
   for (const shard of Object.values(plans)) {
+    if (shard === legacy && isLegacyEmpty) continue;
     if (!shard.requirements.some(({ kind }) => kind === 'business'))
       throw new Error('CI shardに業務登録がありません。');
     const required = new Set(shard.requirements.map(({ key }) => key));
@@ -282,7 +351,8 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       legacy: input.legacy,
       additions: {
         mandatoryCaseIds: fixedSmoke.requiredCaseIds,
-        runLegacyLocal: true,
+        // legacyは変更選択が要する場合（legacyPolicyまたはappのcase）だけ流す。
+        runLegacyLocal: false,
       },
     });
     if (isNil(effective)) throw new Error('CI実行計画が空です。');
@@ -306,7 +376,8 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     throw new Error('全件イベントに差分判断を指定できません。');
 
   const plans = partitionPlans(plan, fullPlan, input.ledger);
-  assertAppRegistrations(plans['legacy-local'], input.legacy);
+  // legacy-localが空でも、app業務登録と移行目録の対応は全件で照合する。
+  assertAppRegistrations(fullAppPlan(fullPlan), input.legacy);
   const describe = (id: CiShardId) => ({
     id,
     planDigest: digestVerificationPlan(plans[id]),

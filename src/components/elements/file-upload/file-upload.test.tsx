@@ -77,6 +77,64 @@ describe('FileUpload', () => {
     expect(input).toHaveAttribute('accept', 'image/*');
   });
 
+  it('ボタン型ではキーボードでファイル選択を開き、選んだファイルを通知する', async () => {
+    const user = userEvent.setup();
+    const handleFileAccept = vi.fn();
+    const { container, rerender } = render(
+      <FileUpload
+        variant="button"
+        triggerLabel="画像を添付"
+        acceptedFiles={[]}
+        onFileAccept={handleFileAccept}
+      />,
+    );
+    const input = getFileInput(container);
+    const openPicker = vi.spyOn(input, 'click');
+    const file = new File(['image'], 'image.png', { type: 'image/png' });
+
+    expect(
+      screen.queryByText('ファイルをドラッグ&ドロップ'),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('[data-part="item-group"]')).toBeNull();
+    await user.tab();
+    expect(screen.getByRole('button', { name: '画像を添付' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(openPicker).toHaveBeenCalledOnce());
+
+    await user.upload(input, file);
+    expect(handleFileAccept).toHaveBeenNthCalledWith(1, { files: [file] });
+
+    rerender(
+      <FileUpload
+        variant="button"
+        triggerLabel="画像を添付"
+        acceptedFiles={[file]}
+        onFileAccept={handleFileAccept}
+      />,
+    );
+    rerender(
+      <FileUpload
+        variant="button"
+        triggerLabel="画像を添付"
+        acceptedFiles={[]}
+        onFileAccept={handleFileAccept}
+      />,
+    );
+    await user.upload(input, file);
+    expect(handleFileAccept).toHaveBeenNthCalledWith(2, { files: [file] });
+  });
+
+  it('ボタン型でも HiddenInput に accept が付く', () => {
+    const { container } = render(
+      <FileUpload variant="button" accept={['image/png', 'image/webp']} />,
+    );
+
+    const input = getFileInput(container);
+    expect(input).toHaveAttribute('aria-hidden', 'true');
+    expect(input).toHaveAttribute('tabindex', '-1');
+    expect(input).toHaveAttribute('accept', 'image/png,image/webp');
+  });
+
   it('コンポーネントが正しくレンダリングされる', () => {
     render(
       <FileUpload

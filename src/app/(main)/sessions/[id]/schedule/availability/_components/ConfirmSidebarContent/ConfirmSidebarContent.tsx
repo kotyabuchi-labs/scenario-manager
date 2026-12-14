@@ -1,0 +1,134 @@
+'use client';
+
+import { useId } from 'react';
+import { Check, Minus } from '@phosphor-icons/react/ssr';
+
+import { ConfirmTimeBlocksPanel } from '../ConfirmTimeBlocksPanel';
+import { panelEmptyMessage, sectionStack, timeBlockDateTime } from '../styles';
+import {
+  formatCandidateSum,
+  formatCoverageLabel,
+  formatTimeBlockDateTimeRange,
+} from '../timeBlockPresentation';
+import * as styles from './styles';
+
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
+import { Badge } from '@/components/elements/badge';
+import { isSameTimeBlock } from '@/lib/availability/timeBlockUtils';
+
+import type {
+  AvailabilityTimeBlockInput,
+  RecommendationGroup,
+  RecommendationItem,
+} from '../../interface';
+
+type ConfirmSidebarContentProps = {
+  groups: RecommendationGroup[];
+  selectedTimeBlocks: AvailabilityTimeBlockInput[];
+  onClickRecommendation: (item: RecommendationItem) => void;
+  onRemoveTimeBlock: (index: number) => void;
+  isPending?: boolean;
+  emptyMessage?: string;
+  errorMessage?: string | undefined;
+};
+
+export const ConfirmSidebarContent = ({
+  groups,
+  selectedTimeBlocks,
+  onClickRecommendation,
+  onRemoveTimeBlock,
+  isPending = false,
+  emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
+  errorMessage,
+}: ConfirmSidebarContentProps) => {
+  const recommendationHeadingId = useId();
+  const items = groups.flatMap((group) => group.items);
+
+  return (
+    <div className={sectionStack}>
+      <BrowsePanel aria-labelledby={recommendationHeadingId}>
+        <div className={sectionStack}>
+          <BrowsePanelHeader
+            id={recommendationHeadingId}
+            title="おすすめ候補"
+            description="クリックで確定候補に追加 / 解除"
+          />
+          {items.length === 0 ? (
+            <p className={panelEmptyMessage}>{emptyMessage}</p>
+          ) : (
+            <ul className={styles.sidebarList}>
+              {items.map((item) => {
+                const selectedCount = item.timeBlocks.filter((block) =>
+                  selectedTimeBlocks.some((selected) =>
+                    isSameTimeBlock(selected, block),
+                  ),
+                ).length;
+                const state =
+                  selectedCount === 0
+                    ? 'default'
+                    : selectedCount === item.timeBlocks.length
+                      ? 'selected'
+                      : 'partial';
+
+                return (
+                  <li key={item.recommendationId}>
+                    <button
+                      type="button"
+                      className={styles.sidebarItemButton({ state })}
+                      aria-pressed={
+                        state === 'partial' ? 'mixed' : state === 'selected'
+                      }
+                      disabled={isPending}
+                      onClick={() => onClickRecommendation(item)}
+                    >
+                      <span className={styles.sidebarItemMeta}>
+                        <Badge size="sm" variant="muted">
+                          {formatCoverageLabel(item.coverage)}
+                        </Badge>
+                        <span>{formatCandidateSum(item)}</span>
+                        <span
+                          className={styles.recommendationCheck}
+                          data-state={state}
+                          aria-hidden="true"
+                        >
+                          {state === 'selected' ? (
+                            <Check weight="bold" />
+                          ) : null}
+                          {state === 'partial' ? <Minus weight="bold" /> : null}
+                        </span>
+                      </span>
+                      {item.timeBlocks.map((block) => (
+                        <span key={block.startAt} className={timeBlockDateTime}>
+                          {formatTimeBlockDateTimeRange(block).primary}
+                        </span>
+                      ))}
+                      {item.reasonLabels.length > 0 ? (
+                        <span className={styles.sidebarItemMeta}>
+                          {item.reasonLabels.join('・')}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {errorMessage ? (
+            <p className={styles.recommendationError} role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+        </div>
+      </BrowsePanel>
+
+      <ConfirmTimeBlocksPanel
+        timeBlocks={selectedTimeBlocks}
+        onRemoveTimeBlock={onRemoveTimeBlock}
+        isPending={isPending}
+      />
+    </div>
+  );
+};

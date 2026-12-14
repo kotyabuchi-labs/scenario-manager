@@ -1,7 +1,9 @@
 import { isNil } from 'ramda';
 
 import { ciSnapshotOptions } from './ciSnapshotOptions';
+import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
+import { ensureGateQueue, reportGateStage } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChecks } from './qualityChecks';
@@ -215,6 +217,11 @@ export const runQualityChanged = async (
           };
     state.base = gitOptions.base;
     state.head = revisions.head;
+    // 前段（lint・型・unit・e2e-tools）もCPUを取り合うと時間切れになるため、
+    // 比較元を確かめたあと、入力を固定する前にコマンド全体で順番を待つ。待っている間の編集は検査対象に入る。
+    state.phase = 'queue';
+    save();
+    await ensureGateQueue({ worktreeRoot: physicalRoot, signal });
     const capture = async () => {
       const inputs = await captureInputs(physicalRoot);
       const { snapshot } = captureGitSnapshot({
@@ -254,6 +261,7 @@ export const runQualityChanged = async (
       signal,
       checkpoint,
       onStage: (name, status) => {
+        reportGateStage(name);
         state.phase = name;
         state.checks[name] = status;
         save();
@@ -311,6 +319,12 @@ export const runQualityChanged = async (
     state.phase = 'complete';
   } catch (error) {
     state.status = 'failed';
+    if (hasDirectory)
+      writeFailureLog(
+        worktreeRoot,
+        `test-results/verification/${qualityId}/failure.log`,
+        error,
+      );
     state.failure = signal.aborted
       ? 'INTERRUPTED'
       : error instanceof InputUnstableError

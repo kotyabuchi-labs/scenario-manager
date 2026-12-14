@@ -12,6 +12,7 @@ import {
 } from './environmentCredentials';
 import { probeEnvironment } from './environmentProbe';
 import { validateIntegrationEvidence } from './evidence/vitest';
+import { writeFailureLog } from './failureLog';
 import { VERIFIED_INTEGRATION_FILES_ENV } from './integrationVerifiedFiles';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { projectRunnerExpectations } from './runnerSelection';
@@ -20,7 +21,7 @@ import {
   verificationEnvironment,
 } from './verificationContext';
 
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import {
   lstat,
   mkdir,
@@ -33,11 +34,15 @@ import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 
 import type { EnvironmentProbeProgress } from './environmentProbe';
+import type { EnvironmentManifest } from './environmentSchema';
 import type { IntegrationExpectation } from './integrationSchema';
 import type { VitestRunnerSelection } from './runnerSelection';
 
 export const INTEGRATION_RECEIPT =
   'test-results/quality/integration-check.json';
+/** 失敗した原因（例外の本文）だけを残す非公開のログ。受領記録には載せない。 */
+export const INTEGRATION_FAILURE_LOG =
+  'test-results/quality/integration-failure.log';
 const runtimeSchema = z.object({ dockerHost: z.string() });
 
 /** Nextサーバーを起動せず、専用DB・Vitest・journalを所有し、失敗後も後始末を待つ。 */
@@ -76,6 +81,7 @@ export const runIntegrationEnvironment = async (
     save();
     announce();
   };
+  rmSync(join(worktreeRoot, INTEGRATION_FAILURE_LOG), { force: true });
   save();
   try {
     if (!isNil(selection)) {
@@ -92,6 +98,105 @@ export const runIntegrationEnvironment = async (
       verification.signal.throwIfAborted();
       begin('environment');
     }
+    const runTests = async (
+      manifest: EnvironmentManifest,
+      signal: AbortSignal,
+    ) => {
+      begin('credentials');
+      const runtime = runtimeSchema.parse(
+        JSON.parse(
+          await readFile(join(manifest.workdir, 'runtime.json'), 'utf8'),
+        ),
+      );
+      const env = localCommandEnvironment(process.env, runtime.dockerHost);
+      const raw = await runLocalCommand(
+        'supabase',
+        ['status', '-o', 'json', '--workdir', manifest.workdir],
+        { cwd: worktreeRoot, env, signal },
+      );
+      const file = writeEnvironmentCredentials(manifest, raw);
+      try {
+        const connection = readEnvironmentCredentials(worktreeRoot, file);
+        const parent = join(worktreeRoot, 'test-results', 'integration');
+        if (!existsSync(parent)) await mkdir(parent);
+        if (
+          (await lstat(parent)).isSymbolicLink() ||
+          (await realpath(parent)) !== parent
+        )
+          throw new Error('integration結果の親directoryが不正です。');
+        await mkdir(join(parent, manifest.runId));
+        const cli = createRequire(join(worktreeRoot, 'package.json')).resolve(
+          'vitest/vitest.mjs',
+        );
+        await verification?.checkpoint('before-tests');
+        begin('tests');
+        let runnerFailed = false;
+        try {
+          await runLocalCommand(
+            'node',
+            [cli, 'run', '--config', 'vitest.integration.verified.config.ts'],
+            {
+              cwd: worktreeRoot,
+              env: {
+                ...env,
+                SCENARIO_E2E_RUN_ID: manifest.runId,
+                SCENARIO_E2E_CREDENTIALS: file,
+                ...(isNil(selection)
+                  ? {}
+                  : {
+                      [VERIFIED_INTEGRATION_FILES_ENV]: JSON.stringify(
+                        selection.files,
+                      ),
+                    }),
+                ...(isNil(verification)
+                  ? {}
+                  : verificationEnvironment(verification.context)),
+              },
+              signal,
+              log: join(manifest.workdir, 'integration.private.log'),
+              onClose: verification?.onExit,
+            },
+          );
+        } catch {
+          runnerFailed = true;
+        }
+        await verification?.checkpoint('after-tests');
+        begin('evidence');
+        const output = readArtifact(
+          worktreeRoot,
+          `test-results/integration/${manifest.runId}/vitest.json`,
+        );
+        if (isNil(output)) throw new Error('integration結果がありません。');
+        const directory = join(manifest.workdir, 'fixtures');
+        const journals: unknown[] = [];
+        for (const name of await readdir(directory)) {
+          const candidate = join(directory, name, 'manifest.json');
+          if (
+            !/^[a-f0-9]{64}$/.test(name) ||
+            (await realpath(candidate)) !== candidate
+          )
+            throw new Error('fixture journalのpathが不正です。');
+          const contents = readArtifact(
+            worktreeRoot,
+            relative(worktreeRoot, candidate),
+          );
+          if (isNil(contents)) throw new Error('fixture journalがありません。');
+          journals.push(JSON.parse(contents));
+        }
+        state.evidence = validateIntegrationEvidence({
+          expected: effectiveExpected,
+          report: JSON.parse(output),
+          journals,
+          lease: connection.lease,
+        });
+        if (state.evidence.issues.length > 0)
+          throw new Error('integrationの実行証跡が一致しません。');
+        if (runnerFailed) throw new Error('integration runnerが失敗しました。');
+      } finally {
+        // workerとそのfixture cleanupが終了してから秘密fileを削除し、probeがstackを回収する。
+        await unlink(file);
+      }
+    };
     await verification?.checkpoint('before-environment');
     environment = await probeEnvironment(
       worktreeRoot,
@@ -102,101 +207,12 @@ export const runIntegrationEnvironment = async (
         announce(progress.phase);
       },
       async (manifest, signal) => {
-        begin('credentials');
-        const runtime = runtimeSchema.parse(
-          JSON.parse(
-            await readFile(join(manifest.workdir, 'runtime.json'), 'utf8'),
-          ),
-        );
-        const env = localCommandEnvironment(process.env, runtime.dockerHost);
-        const raw = await runLocalCommand(
-          'supabase',
-          ['status', '-o', 'json', '--workdir', manifest.workdir],
-          { cwd: worktreeRoot, env, signal },
-        );
-        const file = writeEnvironmentCredentials(manifest, raw);
         try {
-          const connection = readEnvironmentCredentials(worktreeRoot, file);
-          const parent = join(worktreeRoot, 'test-results', 'integration');
-          if (!existsSync(parent)) await mkdir(parent);
-          if (
-            (await lstat(parent)).isSymbolicLink() ||
-            (await realpath(parent)) !== parent
-          )
-            throw new Error('integration結果の親directoryが不正です。');
-          await mkdir(join(parent, manifest.runId));
-          const cli = createRequire(join(worktreeRoot, 'package.json')).resolve(
-            'vitest/vitest.mjs',
-          );
-          await verification?.checkpoint('before-tests');
-          begin('tests');
-          let runnerFailed = false;
-          try {
-            await runLocalCommand(
-              'node',
-              [cli, 'run', '--config', 'vitest.integration.verified.config.ts'],
-              {
-                cwd: worktreeRoot,
-                env: {
-                  ...env,
-                  SCENARIO_E2E_RUN_ID: manifest.runId,
-                  SCENARIO_E2E_CREDENTIALS: file,
-                  ...(isNil(selection)
-                    ? {}
-                    : {
-                        [VERIFIED_INTEGRATION_FILES_ENV]: JSON.stringify(
-                          selection.files,
-                        ),
-                      }),
-                  ...(isNil(verification)
-                    ? {}
-                    : verificationEnvironment(verification.context)),
-                },
-                signal,
-                log: join(manifest.workdir, 'integration.private.log'),
-                onClose: verification?.onExit,
-              },
-            );
-          } catch {
-            runnerFailed = true;
-          }
-          await verification?.checkpoint('after-tests');
-          begin('evidence');
-          const output = readArtifact(
-            worktreeRoot,
-            `test-results/integration/${manifest.runId}/vitest.json`,
-          );
-          if (isNil(output)) throw new Error('integration結果がありません。');
-          const directory = join(manifest.workdir, 'fixtures');
-          const journals: unknown[] = [];
-          for (const name of await readdir(directory)) {
-            const candidate = join(directory, name, 'manifest.json');
-            if (
-              !/^[a-f0-9]{64}$/.test(name) ||
-              (await realpath(candidate)) !== candidate
-            )
-              throw new Error('fixture journalのpathが不正です。');
-            const contents = readArtifact(
-              worktreeRoot,
-              relative(worktreeRoot, candidate),
-            );
-            if (isNil(contents))
-              throw new Error('fixture journalがありません。');
-            journals.push(JSON.parse(contents));
-          }
-          state.evidence = validateIntegrationEvidence({
-            expected: effectiveExpected,
-            report: JSON.parse(output),
-            journals,
-            lease: connection.lease,
-          });
-          if (state.evidence.issues.length > 0)
-            throw new Error('integrationの実行証跡が一致しません。');
-          if (runnerFailed)
-            throw new Error('integration runnerが失敗しました。');
-        } finally {
-          // workerとそのfixture cleanupが終了してから秘密fileを削除し、probeがstackを回収する。
-          await unlink(file);
+          await runTests(manifest, signal);
+        } catch (error) {
+          // 環境の管理側は例外を失敗として丸めるため、ここで原因を残してから返す
+          writeFailureLog(worktreeRoot, INTEGRATION_FAILURE_LOG, error);
+          throw error;
         }
       },
     );
@@ -208,8 +224,9 @@ export const runIntegrationEnvironment = async (
         ? 'passed'
         : 'failed';
     if (status === 'passed') phase = 'complete';
-  } catch {
+  } catch (error) {
     status = 'failed';
+    writeFailureLog(worktreeRoot, INTEGRATION_FAILURE_LOG, error);
   }
   save();
   return {

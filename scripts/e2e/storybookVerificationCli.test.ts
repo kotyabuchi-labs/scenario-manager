@@ -4,8 +4,17 @@ import { localCommandEnvironment } from './environmentCommands';
 import { resolveStorybookVerificationCli } from './storybookVerificationCli';
 
 import { execFile } from 'node:child_process';
-import { lstatSync, realpathSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
+
+// 入っている vite の版を正とし、依存を上げるたびにテストを書き換えずに済むようにする
+const viteVersion: unknown = JSON.parse(
+  readFileSync(
+    createRequire(import.meta.url).resolve('vite/package.json'),
+    'utf8',
+  ),
+).version;
 
 describe('installed Storybook/Vite CLI', () => {
   it.each([
@@ -25,8 +34,7 @@ describe('installed Storybook/Vite CLI', () => {
         timeout: 15_000,
       },
     );
-    expect(stdout).toMatch(
-      name === 'storybook' ? /--output-dir/ : /vite\/5\.2\.10/,
-    );
+    if (name === 'storybook') expect(stdout).toMatch(/--output-dir/);
+    else expect(stdout).toContain(`vite/${String(viteVersion)} `);
   }, 20_000);
 });

@@ -66,6 +66,39 @@ src/app/(auth)/login/
     └── DiscordIcon.tsx   # アイコンコンポーネント
 ```
 
+## コンポーネントの責務
+
+1つのコンポーネントが抱えるものを絞る。原則は `engineering-principles.md` の「モジュール化し、関心事を分離する」。予防的に分けすぎない（同原則の「いちばん単純な実装」）。
+
+### データの取得・組み立て
+
+- DB 操作は `adapter.ts`、ページが表示に使う形への組み立て（複数 adapter の呼び出し・認証状態との合成）は同階層の `viewModel.ts` に置く（例: `scenarios/[id]/viewModel.ts`）。
+- `page.tsx` は viewModel を呼んで描画するだけにする。UI コンポーネントの中でデータ取得や整形をしない。
+
+### 状態とイベント処理
+
+- 状態・副作用・イベント処理が表示の見通しを悪くするほど増えたら、カスタムフック（`useXxx.ts`）に切り出す。1か所でしか使わないフックはそのコンポーネントと同じ階層に置き、複数画面で使うものだけ `src/hooks/` に置く。
+- 表示コンポーネントは props を受け取って描画することに専念させる。ただし Server Action は、Storybook でモックするためだけに props や引数で外から渡す形にしない。部品の中で `actions.ts` から import してよい（モックは下の「Server Actionsのモック」の `sb.mock` で行う）。
+
+### 置き場所
+
+| 置き場所 | 置くもの |
+|---------|---------|
+| `src/components/elements/` | 業務に依存しない基本部品（Button, Select, Input, Badge 等） |
+| `src/components/blocks/` | 複数画面で使う複合部品（SideMenu, FilterPanel, SectionToc 等） |
+| `src/app/**/_components/` | その画面だけで使う部品 |
+
+- まず `_components/` に置き、**2つ目の画面で必要になった時点で** `blocks/`（または `elements/`）へ移す。先回りして共通化しない。
+
+### 見た目のバリエーション
+
+- 共通部品の見た目の違いは、その部品の**レシピのバリアント**（`src/styles/recipes/*.ts` / 部品の `styles.ts` の `cva`）で表す。使う側で上書きスタイルを重ねて別物にしない。
+- 既存の共通部品で表せない見た目が必要になったら、**専用の部品を作り直さず**、共通部品にバリアントを追加する（またはレシピを直す）。全画面の見た目を1か所で揃えるため。
+
+### 分ける目安
+
+- 1つのコンポーネントの中で、独立して名前を付けられる塊（ヘッダー、一覧の1行、空状態など）が増え、ファイルを読んで全体を把握しにくくなったら `_components/` に分ける。行数そのものではなく、責務が2つ以上になったかで判断する。
+
 ## Storybook（必須）
 
 **すべてのUIコンポーネントにStorybookを用意する。**
@@ -77,8 +110,32 @@ src/app/(auth)/login/
 - `src/components/blocks/` 配下の複合コンポーネント
 - `src/app/*/_components/` 配下のページ固有コンポーネント（ダイアログ、モーダル、フォーム等）
 
+### ページ全体のStory（必須）
+
+- ページの新規作成・主要な改修では、部品単体に加えてページ全体のStoryを用意する。
+- 実画面と共有するレイアウトを使い、ヘッダー・サイドメニュー・モバイルナビを含める。Story専用にアプリの外枠を複製しない。
+- 認証・データ取得・更新はモックで完結させ、実アカウントやDB接続なしで確認できるようにする。
+- PCとスマホで確認し、一覧・詳細・空状態・読み込み中・エラー・権限差など、そのページに必要な状態を揃える。
+
+### Story Titleの形式（必須）
+
+- ページ全体: `Pages/<機能名>/<画面名>`。例: `Pages/Sessions/一覧`、`Pages/Sessions/詳細`、`Pages/Recruitments/一覧`。
+- ページ固有部品: `Pages/<機能名>/<画面名>/Components/<部品名>`。
+- 機能の中で複数の画面が使う部品: `Pages/<機能名>/共通/Components/<部品名>`。
+- 置き場所で分ける共通部品: `src/components/elements` は `Elements/<部品名>`、`src/components/blocks` は `Blocks/<部品名>`、`src/app/(main)/_components` は `Layouts/<部品名>`、トークンは `Tokens/<名前>`。
+- `<部品名>` はファイル名（コンポーネント名）と同じにする。`Loading` のような汎用名にしない。
+- 2ペインの画面は、一覧を開いた状態を `一覧`、詳細を開いた状態を `詳細` に置く。詳細の左に出す縮めた一覧の部品も `詳細` に置く。
+- 機能名は `Sessions`、`Recruitments`、`Scenarios`、`Home`、`Feedback` などルートの責務に合わせ、画面名は `一覧`、`詳細`、`履歴`、`作成` など日本語に揃える。
+- `meta.title` は静的な文字列で記述する。Title変更時は固定Story IDを参照するテストやリンクも更新する。
+
+### Story の表示名（必須）
+
+- すべて日本語にする。英語の書き出し名（`Default` など）のままにせず、`name: '既定'` のように付ける。
+- PC 版を既定として名前に何も付けない。スマホ版は `<元の名前>（スマホ）`、既定のスマホ版は `スマホ` とする。
+- 表示名を変えても Story ID は変わらない（ID はタイトルと書き出し名から作られる）。
+
 ### 対象外
-- `page.tsx`, `layout.tsx` 等のNext.js固有ファイル
+- `page.tsx`, `layout.tsx` 等のNext.js固有ファイルそのもの（非同期のデータ取得を除いた表示部分と共通レイアウトでページStoryを構成する）
 - `styles.ts`, `schema.ts`, `adapter.ts` 等の非UIファイル
 
 ### Stories に含めるべき状態
@@ -87,18 +144,37 @@ src/app/(auth)/login/
 - インタラクション状態（入力中、送信中、エラー等）
 - エッジケース（データなし、長文テキスト等）
 
-### Server Actionsのモック
-Server Actionsを受け取るコンポーネントでは、Storybookの`args`でモック関数を渡す:
+### Server Actionsのモック（`sb.mock` で統一）
 
-```typescript
-export const Default: Story = {
-  args: {
-    onSubmit: async (data) => {
-      console.log('Mock submit:', data)
+Server Action は、部品を props 化せずに、Storybook 10 の **`sb.mock`** でモジュールごと差し替える（Vitest の `vi.mock` と同じ考え方）。ボタンを押したときの挙動を、全 Story で揃えるため。
+
+- **登録**: `.storybook/preview.ts` で `actions.ts` を登録する。`sb.mock` は `preview.ts` でしか登録できない。パスは `preview.ts` からの相対パスで拡張子を付ける（`@/` の別名は使えない）。
+
+  ```typescript
+  import { sb } from 'storybook/test'
+
+  sb.mock(import('../src/app/(main)/feedback/actions.ts'))
+  ```
+
+- **既定の動き**: 登録した `actions.ts` の隣に `__mocks__/actions.ts` を置き、すべての関数を「一定時間待ってから成功を返す」実装にする。送信中の表示（`isPending`・楽観的更新・`aria-disabled`）を Story で確かめられるようにするため、すぐには成功させない。
+- **待ち時間**: 各モックに `setTimeout` の数値を直書きせず、`.storybook/mocks/` の共通の待ち時間と待つ関数を使う（1か所を変えれば全体の待ち時間が変わる）。
+- **Story ごとの変更**: 失敗・長い待ち・特定の戻り値は、Story の `beforeEach` で `mocked(関数).mockResolvedValue(...)` / `mockImplementation(...)` で変える。呼ばれたかどうかは `play` で `expect(関数).toHaveBeenCalledWith(...)` で確かめられる。
+
+  ```typescript
+  import { mocked } from 'storybook/test'
+
+  import { toggleVoteAction } from '../actions'
+
+  export const VoteFailed: Story = {
+    beforeEach: () => {
+      mocked(toggleVoteAction).mockResolvedValue(err(new Error('投票できませんでした')))
     },
-  },
-}
-```
+  }
+  ```
+
+- **新しく `actions.ts` を作ったら**、同じ変更の中で `__mocks__/actions.ts` と `preview.ts` の登録を足す。
+- Server Action を Storybook のためだけに props や引数で差し替える口（`onToggle?: typeof toggleVoteAction` のようなもの）を足さない。
+- フォームの送信など、親から受け取ること自体が部品の責務になっている props（`onSubmit` など）は、そのまま args でモックしてよい。`sb.mock` の対象は、部品が `actions.ts` から直接 import している Server Action。
 
 ---
 

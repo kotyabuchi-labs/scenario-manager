@@ -1,15 +1,17 @@
 import { css } from '@/styled-system/css';
 
+export const skeletonStatus_label = css({ srOnly: true });
+
 /**
  * Skeletonのベーススタイル（アニメーションあり）
  */
 export const skeleton_baseAnimated = css({
-  bg: 'gray.200',
+  bg: 'bg.track',
   backgroundImage:
-    '[linear-gradient(90deg, #E5E7EB 0%, #F3F4F6 50%, #E5E7EB 100%)]',
+    '[linear-gradient(90deg, token(colors.bg.track) 0%, token(colors.bg.muted) 50%, token(colors.bg.track) 100%)]',
   backgroundSize: '[200% 100%]',
   animationName: 'shimmer',
-  animationDuration: '[1.5s]',
+  animationDuration: 'loading',
   animationIterationCount: 'infinite',
 });
 
@@ -17,8 +19,9 @@ export const skeleton_baseAnimated = css({
  * Skeletonのベーススタイル（アニメーションなし）
  */
 export const skeleton_baseStatic = css({
-  bg: 'gray.200',
+  bg: 'bg.track',
   backgroundImage: 'none',
+  // biome-ignore lint/plugin: 静止状態に切り替える none が Panda の animations トークンにない
   animation: '[none]',
 });
 
@@ -74,10 +77,10 @@ export const skeleton_avatarTextContainer = css({
  * カードプリセットのスタイル
  */
 export const skeleton_cardContainer = css({
-  w: '[240px]',
+  w: '60',
   bg: 'white',
   borderRadius: 'lg',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.06)]',
+  boxShadow: 'card.default',
   overflow: 'hidden',
 });
 

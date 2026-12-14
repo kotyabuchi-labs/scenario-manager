@@ -2,7 +2,9 @@ import { composeStories } from '@storybook/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { Avatar } from './avatar';
 import * as stories from './avatar.stories';
+import { avatar } from './styles';
 
 // StorybookのStoryからテスト用コンポーネントを生成
 const {
@@ -17,6 +19,18 @@ const {
 } = composeStories(stories);
 
 describe('Avatar', () => {
+  it('画像が無いときも alt を名前として持つ', () => {
+    render(<Avatar alt="山田" initial="山" />);
+
+    expect(screen.getByRole('img', { name: '山田' })).toBeInTheDocument();
+  });
+
+  it('aria-hidden のときは名前を付けない', () => {
+    render(<Avatar alt="山田" initial="山" aria-hidden />);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   describe('画像表示', () => {
     // AVT-01: 画像が正しく表示される
     it('srcが指定されている場合、画像が表示される', async () => {
@@ -59,9 +73,38 @@ describe('Avatar', () => {
       expect(screen.getByTestId('custom-fallback')).toBeInTheDocument();
       expect(screen.getByText('AB')).toBeInTheDocument();
     });
+
+    it('画像がない場合はイニシャルをカスタムフォールバックより優先する', () => {
+      render(<Default initial="山" fallback={<span>AB</span>} />);
+
+      expect(screen.getByText('山')).toBeInTheDocument();
+      expect(screen.queryByText('AB')).not.toBeInTheDocument();
+    });
+
+    it('画像がある場合はイニシャルを表示しない', () => {
+      render(<WithImage initial="山" />);
+
+      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.queryByText('山')).not.toBeInTheDocument();
+    });
   });
 
   describe('サイズバリエーション', () => {
+    it.each([
+      ['xs', '6', 'labelSmall'],
+      ['sm', '7', 'xs'],
+      ['md', '9', 'sm'],
+      ['md-plus', '10', 'md'],
+      ['lg', '11', 'md'],
+      ['xl', '16', '2xl'],
+    ] as const)('size="%s" の寸法と文字サイズを定義する', (size, dimension, fontSize) => {
+      expect(avatar.raw({ size })).toMatchObject({
+        width: dimension,
+        height: dimension,
+        fontSize,
+      });
+    });
+
     // AVT-05: xsサイズが正しく表示される
     it('size="xs"でdata-size属性がxsになる', () => {
       render(<SizeXs />);
@@ -126,14 +169,36 @@ describe('Avatar', () => {
     });
   });
 
-  describe('円形表示', () => {
-    // AVT-12: 円形に表示される（CSSクラスが適用されている）
-    it('border-radius 50%のクラスが適用されている', () => {
+  describe('形のバリエーション', () => {
+    it('shapeを指定しない場合はcircleで表示する', () => {
       render(<Default />);
 
-      const avatar = screen.getByTestId('avatar');
-      // PandaCSSのユーティリティクラス（bdr_full）が適用されていることを確認
-      expect(avatar.className).toContain('bdr_full');
+      expect(screen.getByTestId('avatar')).toHaveAttribute(
+        'data-shape',
+        'circle',
+      );
+      expect(avatar.raw()).toMatchObject({ borderRadius: 'full' });
+    });
+
+    it('shape="square"で角丸の四角を適用する', () => {
+      render(<Default shape="square" />);
+
+      const element = screen.getByTestId('avatar');
+      expect(element).toHaveAttribute('data-shape', 'square');
+      expect(element).toHaveClass(avatar({ shape: 'square' }));
+    });
+
+    it.each([
+      ['xs', 'lg'],
+      ['sm', 'lg-plus'],
+      ['md', 'xl'],
+      ['md-plus', 'xl'],
+      ['lg', 'xl-plus'],
+      ['xl', '3xl-minus'],
+    ] as const)('size="%s" の角丸の四角を定義する', (size, borderRadius) => {
+      expect(avatar.raw({ size, shape: 'square' })).toMatchObject({
+        borderRadius,
+      });
     });
   });
 });

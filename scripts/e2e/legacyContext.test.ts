@@ -4,6 +4,7 @@ import { createCaseActors } from '../../e2e/fixtures/actors';
 import { fixtureOwnerTag } from '../../e2e/fixtures/fixtureManifest';
 import {
   assertLegacyState,
+  assertNoLeftoverLegacyState,
   LEGACY_STATE_FILE,
   legacyAdmin,
   legacyContextFromEnvironment,
@@ -151,6 +152,19 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     expect(await running).toBe('finished');
     expect(existsSync(value.stateFile) || existsSync(value.contextFile)).toBe(
       false,
+    );
+  });
+
+  it('残ったstateがあれば、消さずに削除の手順を示して止める', async () => {
+    const value = await setup();
+    expect(() => assertNoLeftoverLegacyState(value.root)).not.toThrow();
+    mkdirSync(dirname(value.stateFile));
+    writeFileSync(value.stateFile, 'existing-private-state');
+    expect(() => assertNoLeftoverLegacyState(value.root)).toThrow(
+      `${LEGACY_STATE_FILE} が既にあります。`,
+    );
+    expect(readFileSync(value.stateFile, 'utf8')).toBe(
+      'existing-private-state',
     );
   });
 

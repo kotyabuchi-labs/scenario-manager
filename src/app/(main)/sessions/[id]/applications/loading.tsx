@@ -1,32 +1,30 @@
+import { ApplicationCardSkeleton } from './_components/ApplicationCardSkeleton';
 import * as styles from './styles';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
+
+const placeholderCards = [1, 2, 3, 4];
 
 export default function ApplicationsLoading() {
   return (
-    <div className={styles.pageContainer}>
-      <div className={`${styles.loading_skeleton} ${styles.loading_header}`} />
-      <div className={styles.mainContent}>
-        <div
-          className={`${styles.loading_skeleton} ${styles.loading_subtitle}`}
-        />
-        <div
-          className={`${styles.loading_skeleton} ${styles.loading_filterBar}`}
-        />
-        <div className={styles.approval_grid}>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className={styles.loading_cardSkeleton}>
-              <div
-                className={`${styles.loading_skeleton} ${styles.loading_line}`}
-              />
-              <div
-                className={`${styles.loading_skeleton} ${styles.loading_lineShort}`}
-              />
+    <SkeletonStatus label="申請を読み込み中" className={styles.layoutContainer}>
+      <div className={styles.pageGrid}>
+        <BrowsePanel layout="filter">
+          <Skeleton variant="rectangle" height={160} withA11y={false} />
+        </BrowsePanel>
+
+        <BrowsePanel layout="list">
+          <div className={styles.approval_content}>
+            <Skeleton width={144} height={32} withA11y={false} />
+            <div className={styles.approval_grid}>
+              {placeholderCards.map((card) => (
+                <ApplicationCardSkeleton key={card} />
+              ))}
             </div>
-          ))}
-        </div>
-        <div
-          className={`${styles.loading_skeleton} ${styles.loading_pagination}`}
-        />
+          </div>
+        </BrowsePanel>
       </div>
-    </div>
+    </SkeletonStatus>
   );
 }

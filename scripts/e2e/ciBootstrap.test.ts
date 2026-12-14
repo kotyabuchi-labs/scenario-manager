@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import {
   BOOTSTRAP_SMOKE_KEY_DIGEST,
   BOOTSTRAP_SMOKE_REVISION,
@@ -16,7 +17,7 @@ import { assertGitCommit, gitRead } from './gitObjects';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
 import { legacyKey } from './legacy';
-import { ARTIFACTS, baselineDigest } from './staticGate';
+import { ARTIFACTS } from './staticGate';
 import {
   SURFACE_MIGRATION_INTRODUCTION,
   SURFACE_MIGRATION_V1_ORIGIN,

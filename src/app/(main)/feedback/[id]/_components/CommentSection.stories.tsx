@@ -1,88 +1,55 @@
-import { mockComments } from '../../_components/_mocks';
+import { mockComments } from '../../__mocks__/feedbackDetailMocks';
+import { exampleFeedback } from '../../__mocks__/feedbackMocks';
 import { CommentSection } from './CommentSection';
 
 import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { AuthUser } from '@/context';
 
-const mockUser = {
+const member: AuthUser = {
   userId: '01JUSER00000000000000000001',
   discordId: '123456789',
   nickname: 'テストユーザー',
   avatar: null,
-  role: 'MEMBER' as const,
+  role: 'MEMBER',
 };
 
 const meta = {
-  title: 'Feedback/Detail/CommentSection',
+  title: 'Pages/Feedback/詳細/Components/CommentSection',
   component: CommentSection,
-  parameters: {
-    layout: 'padded',
-  },
+  parameters: { layout: 'padded' },
   decorators: [
-    (Story) => (
-      <AuthProvider initialUser={mockUser}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <Story />
-        </div>
+    (Story, { parameters }) => (
+      <AuthProvider
+        initialUser={
+          parameters.isModerator ? { ...member, role: 'MODERATOR' } : member
+        }
+      >
+        <Story />
       </AuthProvider>
     ),
   ],
+  args: {
+    feedbackId: exampleFeedback.feedbackId,
+    comments: mockComments,
+    isLoggedIn: true,
+  },
 } satisfies Meta<typeof CommentSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** ログイン済み・コメントあり */
-export const Default: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: mockComments,
-    isLoggedIn: true,
-  },
+export const Default: Story = { name: '既定' };
+
+export const Moderator: Story = {
+  name: '運営',
+  parameters: { isModerator: true },
 };
 
-/** 未ログイン（投稿フォームなし） */
 export const NotLoggedIn: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: mockComments,
-    isLoggedIn: false,
-  },
+  name: '未ログイン',
+  args: { isLoggedIn: false },
 };
 
-/** コメントなし・ログイン済み */
-export const EmptyLoggedIn: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: [],
-    isLoggedIn: true,
-  },
-};
-
-/** コメントなし・未ログイン */
-export const EmptyNotLoggedIn: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: [],
-    isLoggedIn: false,
-  },
-};
-
-/** 公式コメントのみ */
-export const OfficialOnly: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: mockComments.filter((c) => c.isOfficial),
-    isLoggedIn: true,
-  },
-};
-
-/** コメント1件（ソートトグル非表示） */
-export const SingleComment: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    comments: mockComments.slice(0, 1),
-    isLoggedIn: true,
-  },
-};
+export const Empty: Story = { name: '空', args: { comments: [] } };

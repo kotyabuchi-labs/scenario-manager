@@ -1,0 +1,65 @@
+[
+  {
+    "scenarioId": "route-error-screens",
+    "title": "3ルートのエラー表示と再試行",
+    "cases": [
+      {
+        "caseId": "storybook-route-error-retry",
+        "title": "募集、セッション、公開プロフィールのエラーを表示し、各再試行からresetを呼ぶ",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:844ef5301f49b82eff7c6385c44aa6c0e863cdb2e18b03cc6a0d06c145d8e9ab",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/recruitments/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/sessions/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/users/[id]/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

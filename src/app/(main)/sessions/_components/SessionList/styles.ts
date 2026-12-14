@@ -1,13 +1,16 @@
 import { css } from '@/styled-system/css';
 
-export const publicCardsGrid = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(auto-fill, minmax(320px, 1fr))]',
-  gap: '5',
+export const list_container = css({
+  minW: '0',
+  containerType: 'inline-size',
 });
 
-export const mySessionListContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
+export const list_grid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '4',
+  // カードが横一列に収まる幅（約400px）を保てるときだけ2列にする
+  '@container (min-width: 880px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
 });

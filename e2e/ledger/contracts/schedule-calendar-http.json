@@ -1,0 +1,330 @@
+[
+  {
+    "target": "api:src/app/api/sessions/calendar/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/calendar。初回の日程確定と既存DB再読取の後、同じoperatorで同一オリジンのGETを送り、HTTP 200とCache-Control: private, no-storeを確認する。所有セッションID、CONFIRMED、およびJSTの表示月内に開始する確定枠の開始・終了一覧を、同じ月に属する保存済みDB枠と照合する。",
+        "basis": [
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "src/app/api/sessions/calendar/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/sessions/calendar/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/calendar。初回の日程確定と既存DB再読取の後、同じoperatorで同一オリジンのGETを送り、HTTP 200とCache-Control: private, no-storeを確認する。所有セッションID、CONFIRMED、およびJSTの表示月内に開始する確定枠の開始・終了一覧を、同じ月に属する保存済みDB枠と照合する。",
+        "basis": [
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "src/app/api/sessions/calendar/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/calendar/availability。初回確定前に同じoperatorで同一オリジンのGETを送り、HTTP 200とCache-Control: private, no-storeを確認する。所有セッションID・セッション名と、準備済みの提出枠1件の開始・終了を照合する。",
+        "basis": [
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "src/app/api/sessions/calendar/availability/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/sessions/calendar/availability/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/calendar/availability。初回確定前に同じoperatorで同一オリジンのGETを送り、HTTP 200とCache-Control: private, no-storeを確認する。所有セッションID・セッション名と、準備済みの提出枠1件の開始・終了を照合する。",
+        "basis": [
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "src/app/api/sessions/calendar/availability/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

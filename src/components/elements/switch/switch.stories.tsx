@@ -21,6 +21,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（オフ）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     children: 'ラベル',
   },
@@ -30,6 +31,7 @@ export const Default: Story = {
  * オン状態
  */
 export const On: Story = {
+  name: 'オン',
   args: {
     defaultChecked: true,
     children: 'ラベル',
@@ -40,6 +42,7 @@ export const On: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     disabled: true,
     children: 'ラベル',
@@ -50,6 +53,7 @@ export const Disabled: Story = {
  * 無効 + オン状態
  */
 export const DisabledOn: Story = {
+  name: '無効（オン）',
   args: {
     disabled: true,
     defaultChecked: true,
@@ -60,14 +64,13 @@ export const DisabledOn: Story = {
 /**
  * ラベルなし
  */
-export const NoLabel: Story = {
-  args: {},
-};
+export const NoLabel: Story = { name: 'ラベルなし', args: {} };
 
 /**
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     children: '通知を有効にする',
   },

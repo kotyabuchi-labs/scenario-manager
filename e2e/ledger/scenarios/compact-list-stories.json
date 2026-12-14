@@ -1,0 +1,138 @@
+[
+  {
+    "scenarioId": "compact-list-stories",
+    "title": "詳細の左に出す縮めた一覧の見出し",
+    "cases": [
+      {
+        "caseId": "storybook-compact-list-header-feedback",
+        "title": "フィードバックの縮めた一覧は一覧へ戻るリンクを出し、絞り込みシートを開閉できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "compact-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:7ea888e59936e2af3896268f5d0ffa0346250aa9a0f81d4adc52f006d855e28c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8ef4dbdd7ffc96f2b6a60d1e740a424a308e8300cf5ad02674bf527648597200",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c631d85e130f98f47f166a98931a47667d2f62f3e09addac39308eeb255970df",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "feedback-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-compact-list-header-recruitments",
+        "title": "募集の縮めた一覧は一覧へ戻るリンクを出し、絞り込みシートを開閉できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "compact-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:78396fd3ae5fc1eeb54333de239ffde2213c205aea8a811643d17afb8fc8a58e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:be98fe2634af632756b3ba7ae07a83c9e3d3777fcd15c4d30f3004371ebc8712",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:56bcb0be75af047db44afe08c01e8f1fdf10d26e9b3d93db86973a5049cdb1a6",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitments-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-compact-list-header-history",
+        "title": "過去のセッションの縮めた一覧は一覧へ戻るリンクを出し、絞り込みシートを開閉できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "compact-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5985daf574607746d5ef495b4241723dc4eaa3875efcb89ca57b11197fb30c94",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3283c55b60bbe321da4767fd29f6a5c31d237f8c8c1dc63e00312e3146402e80",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ce6ec5b67d43c38f39dbd09fd97f01c41c51703d2c0b875bcc3da5dab435fa85",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "history-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-compact-list-header-sessions",
+        "title": "セッションの縮めた一覧は一覧へ戻るリンクを出し、絞り込みボタンを出さない",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "compact-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:71c7d9b396470492450e7f29073cd666745bcee01b2cbe56044dce8766ff087a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sessions-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

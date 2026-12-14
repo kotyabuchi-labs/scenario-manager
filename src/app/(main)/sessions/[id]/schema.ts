@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
+
 /** セッションメモのバリデーションスキーマ */
 export const sessionMemoSchema = z.object({
   memo: z.string().max(2000, 'メモは2000文字以内で入力してください'),
@@ -59,7 +61,7 @@ export type ParticipationRequestValues = z.infer<
 export const cancelSessionSchema = z.object({
   reason: z
     .string()
-    .max(500, 'キャンセル理由は500文字以内で入力してください')
+    .max(500, '取り消し理由は500文字以内で入力してください')
     .optional(),
 });
 
@@ -100,6 +102,7 @@ export const sessionBasicInfoSchema = z.object({
     .min(0, '参加上限数は0以上で入力してください')
     .max(20, '参加上限数は20以下で入力してください'),
   isBeginnerFriendly: z.boolean(),
+  visibility: sessionVisibilitySchema,
   scenarioId: z.string().trim().min(1, 'シナリオIDが不正です').nullable(),
 });
 

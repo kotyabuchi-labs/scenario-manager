@@ -3,7 +3,7 @@ import { Alert } from './alert';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Alert',
+  title: 'Elements/Alert',
   component: Alert,
   tags: ['autodocs'],
   argTypes: {
@@ -32,6 +32,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Info: Story = {
+  name: '情報',
   args: {
     variant: 'soft',
     status: 'info',
@@ -46,6 +47,7 @@ export const Info: Story = {
 };
 
 export const Success: Story = {
+  name: '成功',
   args: {
     variant: 'soft',
     status: 'success',
@@ -56,6 +58,7 @@ export const Success: Story = {
 };
 
 export const Warning: Story = {
+  name: '警告',
   args: {
     variant: 'soft',
     status: 'warning',
@@ -67,6 +70,7 @@ export const Warning: Story = {
 };
 
 export const Danger: Story = {
+  name: '危険',
   args: {
     variant: 'soft',
     status: 'danger',
@@ -78,6 +82,7 @@ export const Danger: Story = {
 };
 
 export const Subtle: Story = {
+  name: '控えめ',
   args: {
     variant: 'subtle',
     status: 'info',
@@ -88,6 +93,7 @@ export const Subtle: Story = {
 };
 
 export const Outline: Story = {
+  name: '枠線',
   args: {
     variant: 'outline',
     status: 'success',

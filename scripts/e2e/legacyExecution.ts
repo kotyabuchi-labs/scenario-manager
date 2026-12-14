@@ -4,6 +4,7 @@ import { legacyKey, legacyManifestSchema } from './legacy';
 import {
   legacyExecutionResultsSchema,
   legacyExecutionSchema,
+  legacyExecutionTargetKey,
 } from './legacyExecutionSchema';
 
 import type { LegacyManifest } from './legacy';
@@ -18,16 +19,27 @@ type LegacyExecutionInput = {
   legacy: unknown;
   execution: unknown;
   baselineExecution?: unknown;
+  /** 比較元で延期した旧testのうち、記録で本文変更・廃止を認めた key。 */
+  deferredLiveChanges?: DeferredLiveChanges;
   results?: unknown;
+};
+type DeferredLiveChanges = {
+  rebaselined: ReadonlySet<string>;
+  retired: ReadonlySet<string>;
 };
 type AddIssue = (code: string, key: string, message: string) => void;
 type LegacyEntry = LegacyManifest['tests'][number];
+type RegisteredEntry = LegacyManifest['registered'][number];
 
 const controlAnnotations = (annotations: LegacyEntry['annotations']) =>
   annotations
     .filter(({ type }) => ['skip', 'fixme', 'fail'].includes(type))
     .map(({ type, description }) => JSON.stringify([type, description ?? null]))
     .sort();
+const hasBusinessAnnotation = (annotations: LegacyEntry['annotations']) =>
+  annotations.some(({ type }) =>
+    ['skip', 'fixme', 'fail', 'only', 'todo'].includes(type),
+  );
 const sameAnnotations = (
   left: LegacyEntry['annotations'],
   right: LegacyEntry['annotations'],
@@ -53,15 +65,40 @@ const checkBaseline = (
   baseline: LegacyExecution,
   current: Map<string, LegacyExecutionEntry>,
   add: AddIssue,
+  deferredLive: DeferredLiveChanges,
 ) => {
   const previous = entriesByKey(baseline, 'DUPLICATE_BASELINE', add);
   for (const entry of current.values()) {
     const old = previous.get(entry.key);
     if (isNil(old)) {
-      add('NEW_EXECUTION_ENTRY', entry.key, '信頼するbaseにない実行先です。');
+      if (entry.disposition !== 'registered')
+        add('NEW_EXECUTION_ENTRY', entry.key, '信頼するbaseにない実行先です。');
       continue;
     }
-    if (old.fingerprint !== entry.fingerprint)
+    if (
+      old.disposition === 'registered' ||
+      entry.disposition === 'registered'
+    ) {
+      if (
+        old.disposition !== 'registered' ||
+        entry.disposition !== 'registered' ||
+        JSON.stringify(old.registration) !== JSON.stringify(entry.registration)
+      )
+        add(
+          'REGISTERED_BASELINE_CHANGED',
+          entry.key,
+          '通常caseの登録内容や旧testとの区分を変更できません。',
+        );
+      continue;
+    }
+    if (
+      old.fingerprint !== entry.fingerprint &&
+      !(
+        old.disposition === 'deferred-live' &&
+        entry.disposition === 'deferred-live' &&
+        deferredLive.rebaselined.has(entry.key)
+      )
+    )
       add(
         'BASELINE_FINGERPRINT_CHANGED',
         entry.key,
@@ -80,7 +117,11 @@ const checkBaseline = (
       );
     if (
       entry.disposition !== 'local' &&
-      !(entry.disposition === 'replacement' && old.disposition === 'local') &&
+      // 延期・local から置き換えへは、CI で流す側へ移るので認める
+      !(
+        entry.disposition === 'replacement' &&
+        (old.disposition === 'local' || old.disposition === 'deferred-live')
+      ) &&
       (old.disposition !== entry.disposition ||
         ('expectedAnnotation' in entry &&
           (!('expectedAnnotation' in old) ||
@@ -96,7 +137,7 @@ const checkBaseline = (
       );
   }
   for (const key of previous.keys())
-    if (!current.has(key))
+    if (!current.has(key) && !deferredLive.retired.has(key))
       add('REMOVED_EXECUTION_ENTRY', key, '旧testの実行先が失われています。');
 };
 
@@ -144,7 +185,7 @@ const checkDeclaredState = (
 const checkResults = (
   results: LegacyExecutionResult[],
   entries: Map<string, LegacyExecutionEntry>,
-  registered: Map<string, LegacyManifest['registered'][number]>,
+  registered: Map<string, RegisteredEntry>,
   add: AddIssue,
 ) => {
   const seen = new Set<string>();
@@ -159,7 +200,7 @@ const checkResults = (
     }
     const expectedFingerprint =
       entry.disposition === 'replacement'
-        ? registered.get(entry.key)?.fingerprint
+        ? registered.get(legacyExecutionTargetKey(entry))?.fingerprint
         : entry.fingerprint;
     if (
       entry.disposition === 'replacement'
@@ -185,11 +226,17 @@ const checkResults = (
       );
       continue;
     }
-    if (entry.disposition === 'local' || entry.disposition === 'replacement') {
+    if (
+      entry.disposition === 'local' ||
+      entry.disposition === 'replacement' ||
+      entry.disposition === 'registered'
+    ) {
       if (
         result.status !== 'passed' ||
         result.expectedStatus !== 'passed' ||
-        controlAnnotations(result.annotations).length > 0
+        (entry.disposition === 'local'
+          ? controlAnnotations(result.annotations).length > 0
+          : hasBusinessAnnotation(result.annotations))
       )
         add(
           'LOCAL_RESULT_FAILED',
@@ -241,9 +288,69 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       .filter(({ profile }) => profile === 'app')
       .map((entry) => [entry.key, entry]),
   );
+  const currentKeys = new Set([...source.keys(), ...registered.keys()]);
+  const runtimeKeys = new Set<string>();
   const targets = new Set<string>();
   for (const entry of entries.values()) {
-    if (entry.disposition !== 'replacement') continue;
+    if (
+      entry.disposition !== 'replacement' &&
+      entry.disposition !== 'registered'
+    )
+      continue;
+    const targetKey = legacyExecutionTargetKey(entry);
+    if (runtimeKeys.has(targetKey))
+      add(
+        'DUPLICATE_EXECUTION_TARGET',
+        entry.key,
+        '同じ現在登録を複数の実行先へ割り当てられません。',
+      );
+    runtimeKeys.add(targetKey);
+    const target = registered.get(targetKey);
+    const claim =
+      entry.disposition === 'replacement'
+        ? entry.replacement
+        : entry.registration;
+    const cleanTarget =
+      !isNil(target) &&
+      target.caseId === claim.caseId &&
+      target.variant === claim.variant &&
+      target.binding === claim.binding &&
+      target.expectedStatus === 'passed' &&
+      !hasBusinessAnnotation(target.annotations);
+    if (!isNil(target)) {
+      const targetId = JSON.stringify([
+        target.profile,
+        target.project,
+        target.repeatEachIndex,
+        target.caseId,
+        target.variant,
+        target.binding,
+      ]);
+      if (targets.has(targetId))
+        add(
+          entry.disposition === 'replacement'
+            ? 'DUPLICATE_REPLACEMENT_TARGET'
+            : 'DUPLICATE_REGISTERED_TARGET',
+          entry.key,
+          'caseの実行条件が重複しています。',
+        );
+      targets.add(targetId);
+    }
+    if (entry.disposition === 'registered') {
+      if (!cleanTarget || target.fingerprint !== entry.fingerprint)
+        add(
+          'REGISTERED_APP_MISMATCH',
+          entry.key,
+          '通常caseの登録または現在のfingerprintが一致しません。',
+        );
+      if (source.has(entry.key))
+        add(
+          'REGISTERED_ORIGIN_COLLISION',
+          entry.key,
+          '既存の旧登録を通常caseで代替できません。',
+        );
+      continue;
+    }
     const origin = entry.origin.registration;
     if (
       origin.profile !== 'app' ||
@@ -256,6 +363,12 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
         entry.key,
         '置換元の完全な旧app登録identityが一致しません。',
       );
+    if (targetKey !== entry.key && currentKeys.has(entry.key))
+      add(
+        'REPLACEMENT_ORIGIN_STILL_REGISTERED',
+        entry.key,
+        '別の登録へ移した置換元が現在も実行登録に残っています。',
+      );
     const original = source.get(entry.key);
     if (!isNil(original) && JSON.stringify(original) !== JSON.stringify(origin))
       add(
@@ -264,35 +377,12 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
         '置換元と旧目録の登録が一致しません。',
       );
     if (isNil(original)) source.set(entry.key, origin);
-    const target = registered.get(entry.key);
-    const targetId = JSON.stringify([
-      origin.profile,
-      origin.project,
-      origin.repeatEachIndex,
-      entry.replacement.caseId,
-      entry.replacement.variant,
-      entry.replacement.binding,
-    ]);
-    if (targets.has(targetId))
-      add(
-        'DUPLICATE_REPLACEMENT_TARGET',
-        entry.key,
-        '置換先case登録が重複しています。',
-      );
-    targets.add(targetId);
     if (
-      isNil(target) ||
-      target.caseId !== entry.replacement.caseId ||
-      target.variant !== entry.replacement.variant ||
-      target.binding !== entry.replacement.binding ||
+      !cleanTarget ||
       target.profile !== origin.profile ||
       target.project !== origin.project ||
-      target.file !== origin.file ||
-      JSON.stringify(target.titlePath) !== JSON.stringify(origin.titlePath) ||
       target.repeatEachIndex !== origin.repeatEachIndex ||
-      target.serialGroup !== origin.serialGroup ||
-      target.expectedStatus !== 'passed' ||
-      controlAnnotations(target.annotations).length > 0
+      target.serialGroup !== origin.serialGroup
     )
       add(
         'REPLACEMENT_TARGET_MISMATCH',
@@ -301,15 +391,16 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       );
   }
   for (const key of registered.keys())
-    if (entries.get(key)?.disposition !== 'replacement')
+    if (!runtimeKeys.has(key))
       add(
         'REGISTERED_APP_UNMAPPED',
         key,
-        '登録済みapp caseの置換元がありません。',
+        '登録済みapp caseに対応する実行先がありません。',
       );
-  if (source.size === 0)
+  if (source.size === 0 && registered.size === 0)
     add('EMPTY_LEGACY', 'app', '旧app testの登録集合が空です。');
   for (const entry of entries.values()) {
+    if (entry.disposition === 'registered') continue;
     const original = source.get(entry.key);
     if (isNil(original)) {
       add(
@@ -335,6 +426,10 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       legacyExecutionSchema.parse(input.baselineExecution),
       entries,
       add,
+      input.deferredLiveChanges ?? {
+        rebaselined: new Set(),
+        retired: new Set(),
+      },
     );
   const resultsChecked = 'results' in input;
   if (resultsChecked)
@@ -358,6 +453,7 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       total: execution.entries.length,
       local: count('local'),
       replacement: count('replacement'),
+      registered: count('registered'),
       existingSkip: count('existing-skip'),
       existingFixme: count('existing-fixme'),
       deferredLive: count('deferred-live'),

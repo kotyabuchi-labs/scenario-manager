@@ -23,14 +23,16 @@ export type DividerProps = {
 export const Divider = ({ width = 100, className }: DividerProps) => {
   const clamped = Math.min(100, Math.max(0, width));
 
-  // 幅は親に対する動的な割合のため、トークン化できずインラインで指定する。
-  // 100% のときはクラス側の full をそのまま使う。
   const style =
-    clamped >= 100
-      ? undefined
-      : ({ width: `${clamped}%` } as React.CSSProperties);
+    clamped < 100
+      ? ({ '--divider-width': `${clamped}%` } as React.CSSProperties)
+      : undefined;
 
   return (
-    <hr className={`${styles.divider} ${className ?? ''}`} style={style} />
+    <hr
+      className={`${styles.divider} ${className ?? ''}`}
+      // biome-ignore lint/plugin: 部分幅の区切り線には width を 0〜100 に収めた割合を渡す。
+      style={style}
+    />
   );
 };

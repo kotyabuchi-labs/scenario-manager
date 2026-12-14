@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import { captureInputs, type InputFingerprint } from './fingerprint';
 import {
   impactFixture,
@@ -17,11 +18,7 @@ import { prepareChangedVerification } from './prepareChangedVerification';
 import { prepareVerificationDetails } from './prepareVerification';
 import { selectedPreparation } from './selectedPreparation';
 import { buildSnapshotInventories } from './snapshotInventory';
-import {
-  baselineDigest,
-  checkStaticState,
-  collectStaticState,
-} from './staticGate';
+import { checkStaticState, collectStaticState } from './staticGate';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { resolveRevisions } from './trustedRevision';
 
@@ -43,10 +40,13 @@ vi.mock('./prepareVerification', () => ({
 }));
 vi.mock('./selectedPreparation', () => ({ selectedPreparation: vi.fn() }));
 vi.mock('./snapshotInventory', () => ({ buildSnapshotInventories: vi.fn() }));
+vi.mock('./baseline', async (original) => ({
+  ...(await original<typeof import('./baseline')>()),
+  baselineDigest: vi.fn(),
+}));
 vi.mock('./staticGate', () => ({
   collectStaticState: vi.fn(),
   checkStaticState: vi.fn(),
-  baselineDigest: vi.fn(),
 }));
 vi.mock('./trustedRevision', () => ({ resolveRevisions: vi.fn() }));
 

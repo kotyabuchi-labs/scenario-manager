@@ -4,12 +4,14 @@ import { css } from '@/styled-system/css';
  * Tooltipコンテンツスタイル
  */
 export const tooltipContent = css({
-  bg: 'gray.800',
+  bg: 'neutral.solid',
   color: 'white',
-  padding: '[6px 10px]',
+  py: '1.5',
+  px: '2.5',
   borderRadius: 'md',
-  fontSize: '[12px]',
-  maxWidth: '[200px]',
+  fontSize: 'xs',
+  maxWidth: '50',
+  // biome-ignore lint/plugin: ツールチップの層を sticky（100）より下に保つ。
   zIndex: '[50]',
 });
 
@@ -17,6 +19,6 @@ export const tooltipContent = css({
  * Tooltip矢印スタイル
  */
 export const tooltipArrowTip = css({
-  '--arrow-size': '[8px]',
-  '--arrow-background': 'gray.800',
+  '--arrow-size': 'var(--spacing-2)',
+  '--arrow-background': 'token(colors.neutral.solid)',
 });

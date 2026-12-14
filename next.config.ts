@@ -1,10 +1,11 @@
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { isNil } from 'ramda';
 
 import type { NextConfig } from 'next';
 
-const isolatedRunId = process.env.SCENARIO_E2E_RUN_ID;
-if (!isNil(isolatedRunId) && !/^[a-f0-9]{12}$/.test(isolatedRunId)) {
-  throw new Error('SCENARIO_E2E_RUN_IDが不正です。');
+const isolatedBuildId = process.env.SCENARIO_E2E_BUILD_ID;
+if (!isNil(isolatedBuildId) && !/^[a-f0-9]{12}$/.test(isolatedBuildId)) {
+  throw new Error('SCENARIO_E2E_BUILD_IDが不正です。');
 }
 const isE2eBuild = process.env.SCENARIO_E2E_BUILD === '1';
 
@@ -13,33 +14,34 @@ const nextConfig: NextConfig = {
   // E2E の本番ビルドを開発サーバーの生成物から分離する。
   ...(isE2eBuild
     ? {
-        distDir: isNil(isolatedRunId)
+        distDir: isNil(isolatedBuildId)
           ? '.next-e2e'
-          : `.next-e2e/run-${isolatedRunId}`,
+          : `.next-e2e/build-${isolatedBuildId}`,
       }
     : {}),
-  ...(isE2eBuild && !isNil(isolatedRunId)
+  ...(isE2eBuild && !isNil(isolatedBuildId)
     ? {
         typescript: {
-          tsconfigPath: `test-results/environments/run-${isolatedRunId}/app/tsconfig.json`,
+          tsconfigPath: `test-results/environments/builds/${isolatedBuildId}/tsconfig.json`,
         },
       }
     : {}),
   headers: async () => {
-    if (!isE2eBuild || isNil(isolatedRunId)) return [];
+    if (!isE2eBuild || isNil(isolatedBuildId)) return [];
     return [
       {
         source: '/:path*',
         headers: [
           {
-            key: 'x-scenario-e2e-run-id',
-            value: isolatedRunId,
+            key: 'x-scenario-e2e-build-id',
+            value: isolatedBuildId,
           },
         ],
       },
     ];
   },
   experimental: {
+    serverActions: { bodySizeLimit: '6mb' },
     optimizePackageImports: [
       '@phosphor-icons/react',
       '@phosphor-icons/react/ssr',
@@ -64,3 +66,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+if (process.env.NODE_ENV === 'development' && !isE2eBuild) {
+  void initOpenNextCloudflareForDev();
+}

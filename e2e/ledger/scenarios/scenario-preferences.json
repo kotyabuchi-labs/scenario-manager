@@ -1,0 +1,148 @@
+[
+  {
+    "scenarioId": "scenario-preferences",
+    "title": "シナリオのお気に入りと遊んだ",
+    "cases": [
+      {
+        "caseId": "scenario-favorite-persist",
+        "title": "本人のお気に入りだけを保存・解除し、遊んだ状態を保つ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "schedule",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-played-persist",
+        "title": "本人の遊んだ状態だけを切り替え、お気に入りを保つ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "schedule",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-preference-deny",
+        "title": "未ログインのお気に入りと遊んだを拒否し、行を作らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "schedule",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-preference-unknown-scenario",
+        "title": "存在しないシナリオへのお気に入りと遊んだを拒否し、行を作らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "schedule",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

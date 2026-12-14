@@ -6,6 +6,7 @@ import {
   auth,
   block,
   createCleanupFixture,
+  scenario,
   session,
   user,
 } from './fixtures/environment/fixtureCleanup';
@@ -119,6 +120,53 @@ describe('fixture cleanup', () => {
       'complete',
     );
     expect(value.deleted).toHaveLength(7);
+  });
+
+  it('Actionが作ったシナリオの設定行は、記録すればシナリオと利用者より先に消す', async () => {
+    const value = setup();
+    const preference = {
+      kind: 'user_scenario_preferences',
+      scenarioId: scenario.id,
+      userId: user.id,
+    } as const;
+    value.rows.set('user_scenario_preferences', [
+      { scenario_id: scenario.id, user_id: user.id },
+    ]);
+    const unrecorded = await cleanupFixture(value.connection, value.journal);
+    expect(unrecorded.status).toBe('incomplete');
+    expect(unrecorded.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'REFERENCE_REMAINS',
+        reference: {
+          table: 'user_scenario_preferences',
+          column: 'scenario_id',
+        },
+      }),
+    );
+
+    const recorded = setup();
+    recorded.rows.set('user_scenario_preferences', [
+      { scenario_id: scenario.id, user_id: user.id },
+    ]);
+    recorded.manifest.resources.push({
+      resource: preference,
+      status: 'created',
+    });
+    expect(await cleanupFixture(recorded.connection, recorded.journal)).toEqual(
+      {
+        status: 'complete',
+        remaining: [],
+        issues: [],
+      },
+    );
+    const order = recorded.deleted;
+    expect(order.indexOf('user_scenario_preferences')).toBeGreaterThanOrEqual(
+      0,
+    );
+    expect(order.indexOf('user_scenario_preferences')).toBeLessThan(
+      order.indexOf('scenarios'),
+    );
+    expect(recorded.rows.get('user_scenario_preferences')).toEqual([]);
   });
 
   it('未作成/既に削除済みIDは成功として扱う', async () => {

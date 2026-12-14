@@ -110,9 +110,9 @@ Step 8-3の合成seed、legacy-local config/runner、旧認証・cleanup helper�
 
 新経路は固定app port **23100**。初期候補57300から43100へ変更した後、Linuxの既定動的範囲も避けるため23100へ移した。定義は `e2e/isolatedRuntime.ts`、詳細は [ポート方針](./isolated-runtime-ports.md) を参照。既存プロセスを停止せず、実行ごとに空きportを自動選択する方式でもない。
 
-build出力は`.next-e2e/run-<runId>`、Nextが更新するtsconfigはrun配下の`app/tsconfig.json`へ分離する。Windows上のTurbopackは絶対drive pathのextendsを解決できなかったため、extends/include/excludeはこの設定fileからの相対pathにする。元のtsconfigは無変更。ignoredのnext-env.d.ts生成更新はapp/status.jsonへ記録する。
+build出力は`.next-e2e/build-<buildId>`、Nextが更新するtsconfigは`test-results/environments/builds/<buildId>/tsconfig.json`へ分離する。isolatedまたはlegacyを含む検証では、Nextの本番ビルドを1回だけ実行し、isolatedとlegacyの各構成で共有する。検証の終わりに所有者が出力とビルド用tsconfigを削除する。Windows上のTurbopackは絶対drive pathのextendsを解決できなかったため、extends/include/excludeはこの設定fileからの相対pathにする。元のtsconfigは無変更。ignoredのnext-env.d.ts生成更新はapp/status.jsonへ記録する。
 
-Next 16.1.6を検査し、子envはallowlistとlocal URL/anon keyで構成する。既存.envの値を取り込まないことは同版の@next/envで回帰検証する。service roleはNextへ渡さない。readinessは起動前port検査に加え、run専用response headerの一致を要求する。失敗・中断でもtestと所有serverの終了を確認してからDBの後始末へ進む。
+Next 16.5.1を検査し、子envはallowlistとlocal URL/anon keyで構成する。既存.envの値を取り込まないことは同版の@next/envで回帰検証する。service roleはNextへ渡さない。readinessは起動前port検査に加え、`x-scenario-e2e-build-id`の一致を要求する。失敗・中断でもtestと所有serverの終了を確認してからDBの後始末へ進む。
 
 ## 既存suiteの移行台帳
 

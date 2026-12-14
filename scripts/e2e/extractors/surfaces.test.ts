@@ -28,6 +28,239 @@ const bound = (candidate: Candidate | undefined) => {
 };
 
 describe('描画箇所をentryとmountへ結び付ける', () => {
+  it('ReactのContext.Providerをnamed importと再exportから追い、子の操作を保持する', () => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function createContext<T>(value: T): { Provider: unknown }; export declare function useContext<T>(context: T): unknown;',
+      'src/context.ts':
+        'import { createContext as make, useContext as consume } from "react"; export const Context = make(null); export const read = () => consume(Context);',
+      'src/context-barrel.ts':
+        'export { Context as PublishedContext } from "./context";',
+      [PAGE]:
+        'import { PublishedContext as LocalContext } from "../context-barrel"; export default function Page() { return <LocalContext.Provider value={current}><button onClick={save} /></LocalContext.Provider>; }',
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates).toHaveLength(1);
+    expect(bound(result.candidates[0]).expression.getText()).toBe('save');
+  });
+
+  it.each([
+    [
+      '局所で同名providerを上書き',
+      '',
+      'const Context = { Provider: () => null };',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      'providerの直接代入',
+      'Context.Provider = replacement;',
+      '',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      'providerへの計算名による代入',
+      'Context[property] = replacement;',
+      '',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      'Contextの再代入',
+      'Context = createContext(null);',
+      '',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      'providerの別名',
+      'const Provider = Context.Provider;',
+      '',
+      'Provider',
+      'value={null}',
+    ],
+    [
+      'Contextの別名',
+      'const Alias = Context;',
+      '',
+      'Alias.Provider',
+      'value={null}',
+    ],
+    [
+      '未知関数へContextを引き渡す',
+      'mutate(Context);',
+      '',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      '未知関数へContextを含むobjectを引き渡す',
+      'mutate({ Context });',
+      '',
+      'Context.Provider',
+      'value={null}',
+    ],
+    [
+      '未知のprops spread',
+      '',
+      '',
+      'Context.Provider',
+      'value={null} {...props}',
+    ],
+    [
+      'Reactのfactoryの局所shadow',
+      '',
+      'const createContext = () => ({ Provider: unknown }); const Context = createContext();',
+      'Context.Provider',
+      'value={null}',
+    ],
+  ])('%sでは提供側の子描画を確定しない', (_, setup, shadow, tag, props) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function createContext<T>(value: T): { Provider: unknown };',
+      [PAGE]: `import { createContext } from 'react'; ${setup.startsWith('Context =') ? 'let' : 'const'} Context = createContext(null); ${setup} export default function Page() { ${shadow} return <${tag} ${props}><button onClick={save}/></${tag}>; }`,
+    });
+    expect(result.candidates).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+  });
+
+  it.each([
+    'import type { createContext } from "react";',
+    'import { type createContext } from "react";',
+  ])('型専用のReact importを実装とみなさない: %s', (setup) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function createContext<T>(value: T): { Provider: unknown };',
+      [PAGE]: `${setup} const Context = createContext(null); export default function Page() { return <Context.Provider value={null}><button onClick={save}/></Context.Provider>; }`,
+    });
+    expect(result.candidates).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+  });
+
+  it.each([
+    'import * as context from "../context"; escape(context);',
+    'export * as contexts from "../context";',
+    'void import("../context").then(escape);',
+  ])('モジュール経由でContextが外へ渡る場合を確定しない: %s', (setup) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function createContext<T>(value: T): { Provider: unknown };',
+      'src/context.ts':
+        'import { createContext } from "react"; export const Context = createContext(null);',
+      [PAGE]: `import { Context } from '../context'; ${setup} export default function Page() { return <Context.Provider value={null}><button onClick={save}/></Context.Provider>; }`,
+    });
+    expect(result.candidates).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+  });
+
+  it('実ReactのSuspenseで同じ子の通常表示とfallbackの操作を別mountへ結ぶ', () => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare const Suspense: unknown;',
+      [PAGE]: `import { Suspense as Boundary } from 'react';
+const Child = ({run}: {run: () => void}) => <button onClick={run}/>;
+function normal() {}
+function waiting() {}
+export default function Page() {
+  return <Boundary fallback={<Child run={waiting}/>}><Child run={normal}/></Boundary>;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates).toHaveLength(2);
+    expect(result.candidates[0]?.site.id).toBe(result.candidates[1]?.site.id);
+    expect(
+      result.candidates.map((candidate) => {
+        const initial = bound(candidate);
+        const handler = result.readProp(initial.frame, initial.expression);
+        const slot = result.sites.find(
+          ({ id, tag }) =>
+            tag === 'package:react#Suspense' &&
+            candidate.frame.mountSiteIds.includes(id),
+        );
+        return [
+          slot?.locator.at(-1),
+          handler?.kind === 'bound'
+            ? handler.expression.getText()
+            : handler?.kind,
+        ];
+      }),
+    ).toEqual([
+      ['slot:children', 'normal'],
+      ['slot:fallback', 'waiting'],
+    ]);
+  });
+
+  it('Suspenseのspreadで根拠が不明な側だけを未確定にし、明示されたJSXを追う', () => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare const Suspense: unknown;',
+      [PAGE]: `import { Suspense } from 'react';
+declare const props: object;
+export default function Page() {
+  return <>
+    <Suspense id="first" fallback={<button onClick={opaque}/>} {...props}>
+      <button id="normal" onClick={normal}/>
+    </Suspense>
+    <Suspense id="second" {...props} fallback={<button id="waiting" onClick={waiting}/>}/>
+    <Suspense id="third" fallback={null} children={<button id="declared-children" onClick={declared}/>}/>
+  </>;
+}`,
+    });
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=normal',
+      'id=waiting',
+      'id=declared-children',
+    ]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_CHILDREN',
+      'SURFACE_UNRESOLVED_CHILDREN',
+    ]);
+    expect(
+      result.diagnostics.map(({ mountSiteIds }) =>
+        result.sites
+          .find(({ id }) => id === mountSiteIds.at(-1))
+          ?.locator.at(-1),
+      ),
+    ).toEqual(['slot:fallback', 'slot:children']);
+  });
+
+  it.each([
+    ['同名の局所値', 'const Suspense = opaque;', 'Suspense'],
+    ['型専用import', 'import type { Suspense } from "react";', 'Suspense'],
+    [
+      'ローカルalias',
+      'import { Suspense } from "react"; const Copy = Suspense;',
+      'Copy',
+    ],
+    [
+      'importを未知の処理へ渡す',
+      'import { Suspense } from "react"; escape(Suspense);',
+      'Suspense',
+    ],
+    [
+      'importを含むobjectを未知の処理へ渡す',
+      'import { Suspense } from "react"; escape({ Suspense });',
+      'Suspense',
+    ],
+  ])('%sからSuspenseの描画を確定しない', (_, setup, tag) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare const Suspense: unknown;',
+      [PAGE]: `${setup} export default function Page() { return <${tag} fallback={<button onClick={waiting}/> }><button onClick={normal}/></${tag}>; }`,
+    });
+    expect(result.candidates).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+  });
+
   it('ReactNode slot内の同じ子を、供給側の別々のmountから追う', () => {
     const result = analyze({
       [PAGE]: `type Props = { run?: () => void };
@@ -62,6 +295,104 @@ export default function Page() {
     ).toBe(true);
   });
 
+  it('確定した条件分岐だけをたどり、spreadで上書きされるときは両方を調べる', () => {
+    const result = analyze({
+      [PAGE]: `declare const dynamic: { compact?: boolean };
+const Panel = ({ compact, as = 'section' }: { compact?: boolean; as?: 'nav' | 'section' }) =>
+  as === 'nav' ? <nav><button id="navigation" onClick={() => {}} /></nav> :
+  compact ? <button id="compact" onClick={() => {}} /> : <button id="normal" onClick={() => {}} />;
+export default function Page() {
+  return <>
+    <Panel id="exact" compact={false} />
+    <Panel id="unknown" compact={false} {...dynamic} />
+    <Panel id="navigation" as="nav" compact={false} />
+  </>;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const observed = result.candidates.map(({ site }) => site.locator.at(-1));
+    expect(observed).toEqual([
+      'id=normal',
+      'id=navigation',
+      'id=compact',
+      'id=normal',
+      'id=navigation',
+    ]);
+  });
+
+  it('returnに到達できるかをリテラルの分岐条件で判定する', () => {
+    const result = analyze({
+      [PAGE]: `declare const dynamic: number;
+const Piece = ({ variant = 'text', lines = 1 }: { variant?: string; lines?: number }) => {
+  if (variant === 'text' && lines > 1) return <button id="many" onClick={() => {}} />;
+  else return <button id="one" onClick={() => {}} />;
+};
+export default function Page() { return <>
+  <Piece id="default" />
+  <Piece id="many" variant="text" lines={3} />
+  <Piece id="rectangle" variant="rectangle" lines={3} />
+  <Piece id="unknown" lines={dynamic} />
+</>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=one',
+      'id=many',
+      'id=one',
+      'id=many',
+      'id=one',
+    ]);
+  });
+
+  it('returnが確定した後の操作を除き、未知の分岐の続きを保持する', () => {
+    const result = analyze({
+      [PAGE]: `declare const dynamic: boolean;
+const Stops = ({ enabled }) => {
+  if (enabled) return null;
+  return <button id="maybe" onClick={save} />;
+};
+const BothReturn = () => {
+  if (dynamic) return <button id="unknown-true" onClick={save} />;
+  else return;
+  return <button id="unreachable-in-either-case" onClick={save} />;
+};
+export default function Page() {
+  if (false) return <button id="unreachable-false" onClick={save} />;
+  if (true) return <>
+    <Stops id="definite" enabled={true} />
+    <Stops id="unknown" enabled={dynamic} />
+    <BothReturn />
+  </>;
+  return <button id="unreachable-after-return" onClick={save} />;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=maybe',
+      'id=unknown-true',
+    ]);
+  });
+
+  it('JSXの要素名を渡されたリテラルから解決し、型だけでは確定しない', () => {
+    const result = analyze({
+      [PAGE]: `declare const dynamic: 'div';
+const Wrapper = ({ as: Element = 'div', children }: { as?: 'div' | 'nav'; children: unknown }) =>
+  <Element>{children}</Element>;
+export default function Page() { return <>
+  <Wrapper id="known" as="nav"><button id="proved" onClick={() => {}} /></Wrapper>
+  <Wrapper id="default"><button id="default-child" onClick={() => {}} /></Wrapper>
+  <Wrapper id="unknown" as={dynamic}><button id="unproved" onClick={() => {}} /></Wrapper>
+</>; }`,
+    });
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=proved',
+      'id=default-child',
+    ]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+  });
+
   it('同じslot値の描画参照を分け、props識別子の有無を判定する', () => {
     const result = analyze({
       [PAGE]: `const Child = (props: { run?: () => void }) => <button onClick={props.run} />;
@@ -92,6 +423,94 @@ export default function Page() { return <>
     expect(bound(clicks[1]).expression.getText()).toBe('known');
   });
 
+  it('由来が確定したprops restを伝え、spreadや代入のある経路は未解決にする', () => {
+    const result = analyze({
+      [PAGE]: `declare const unknownProps: object;
+type Props = { children?: unknown; onClick?: () => void };
+function save() {}
+const Label = ({ children, ...attributes }: Props) => <span {...attributes}>{children}</span>;
+const ChangedLabel = ({ children, ...attributes }: Props) => {
+  attributes.onClick = save;
+  return <span {...attributes}>{children}</span>;
+};
+export default function Page() { return <>
+  <Label id="label">表示だけ</Label>
+  <Label id="known" onClick={save}>保存</Label>
+  <Label id="spread" {...unknownProps} />
+  <ChangedLabel id="mutation" />
+</>; }`,
+    });
+    const clicks = result.candidates.filter(
+      ({ site }) => site.kind === 'interaction' && site.event === 'click',
+    );
+    expect(clicks.map(({ value }) => value.kind)).toEqual([
+      'bound',
+      'unknown',
+      'unknown',
+    ]);
+    expect(bound(clicks[0]).expression.getText()).toBe('save');
+  });
+
+  it('props restのchildren属性を供給したコンポーネントのframeで読む', () => {
+    const result = analyze({
+      [PAGE]: `function save() {}
+const Rest = ({ ...attributes }) => <div {...attributes}/>;
+const Outer = ({ slot }) => <Rest children={slot}/>;
+export default function Page() {
+  return <Outer slot={<button id="forwarded" onClick={save}/>}/>;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=forwarded',
+    ]);
+    expect(bound(result.candidates[0]).expression.getText()).toBe('save');
+  });
+
+  it('props restで届いた未対応イベントを宣言位置つきで報告する', () => {
+    const result = analyze({
+      [PAGE]: `function save() {}
+const Rest = ({ ...attributes }) => <button {...attributes} />;
+export default function Page() { return <>
+  <Rest id="forwarded" onClickCapture={save} />
+  <button id="direct" onClickCapture={save} />
+</>; }`,
+    });
+    expect(result.candidates).toEqual([]);
+    expect(
+      result.diagnostics.map(({ code, source }) => [code, source.line]),
+    ).toEqual([
+      ['SURFACE_UNSUPPORTED_EVENT', 4],
+      ['SURFACE_UNSUPPORTED_EVENT', 5],
+    ]);
+    expect(result.diagnostics[0]?.mountSiteIds).toHaveLength(1);
+  });
+
+  it('偽と確定した論理積の右側だけを除き、条件不明の操作は保持する', () => {
+    const result = analyze({
+      [PAGE]: `declare const typed: false;
+const ShortCircuit = ({ enabled }) =>
+  enabled && <button id="maybe" onClick={save}/>;
+const Reassigned = ({ enabled }) => {
+  enabled = unknownValue;
+  return enabled && <button id="reassigned" onClick={save}/>;
+};
+export default function Page() { return <>
+  {false && <button id="never" onClick={save}/>}
+  {0 && <button id="also-never" onClick={save}/>}
+  {true && <button id="always" onClick={save}/>}
+  <ShortCircuit id="false" enabled={false}/>
+  <ShortCircuit id="unknown" enabled={typed}/>
+  <Reassigned enabled={false}/>
+</>; }`,
+    });
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=always',
+      'id=maybe',
+      'id=reassigned',
+    ]);
+  });
+
   it('同形の兄弟を位置で識別せず診断し、操作本文の変更でsite IDを変えない', () => {
     const one = (body: string) =>
       analyze({
@@ -111,6 +530,30 @@ export default function Page() { return <>
       'SURFACE_SITE_AMBIGUOUS',
       'SURFACE_SITE_AMBIGUOUS',
     ]);
+  });
+
+  it('同形の装飾は区別不要で、操作または未解決の子があれば区別を要求する', () => {
+    const observe = (body: string) =>
+      analyze({
+        [PAGE]: `declare const Unknown: () => unknown;
+const Piece = () => ${body};
+export default function Page() { return <><Piece/><Piece/></>; }`,
+      });
+    expect(observe('<span aria-hidden="true">…</span>').diagnostics).toEqual(
+      [],
+    );
+    const withClick = observe('<button onClick={() => {}} />');
+    expect(withClick.candidates).toEqual([]);
+    expect(withClick.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_SITE_AMBIGUOUS',
+      'SURFACE_SITE_AMBIGUOUS',
+    ]);
+    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_SITE_AMBIGUOUS',
+    );
   });
 
   it('未観測の同一JSXを別mountごとに保持し、内側の操作追加でanchorを変える', () => {
@@ -279,19 +722,37 @@ export default function Page() { return <>
         'export declare function styled(tag: unknown, recipe: unknown): any;',
       'styled-system/types/index.d.ts':
         'export type ComponentProps<T> = {children?: unknown};',
+      'src/styled-system/jsx/index.ts':
+        "export { styled } from '../../../styled-system/jsx';",
+      'src/styled-system/types/index.ts':
+        "export type { ComponentProps } from '../../../styled-system/types';",
       'src/components/elements/button/button.tsx': buttonSource,
       [PAGE]: `import {Button} from "@/components/elements/button/button";
 const Child = ({run}: {run: () => void}) => <span id="component" onClick={run}/>;
 export default function Page() { return <>
   <Button children={<span id="intrinsic" onClick={save}/>} />
   <Button><Child run={save}/></Button>
+  <Button id="blocked" loading onClick={save} />
+  <Button id="blocked-literal" loading={true} onClick={save} />
+  <Button id="blocked-truthy" loading={'yes' as unknown as boolean} onClick={save} />
+  <Button id="ready-falsy" loading={0 as unknown as boolean} onClick={save}>
+    <span id="ready-child" onClick={save}/>
+  </Button>
+  <Button id="ready" loading={false} onClick={save} />
+  <Button id="potential" loading={pending} onClick={save} />
+  <Button id="polymorphic" as={() => null} onClick={save} />
 </>; }`,
     });
-    expect(result.diagnostics).toEqual([]);
-    expect(result.candidates).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_BUTTON_SLOT',
+    ]);
     expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
       'id=intrinsic',
       'id=component',
+      'id=ready-falsy',
+      'id=ready-child',
+      'id=ready',
+      'id=potential',
     ]);
   });
 

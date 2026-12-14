@@ -1,16 +1,27 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createClient } from '@supabase/supabase-js';
+import { isNil } from 'ramda';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { searchScenarios } from '../adapter';
+import { getScenarioCategoryCounts, searchScenarios } from '../adapter';
 
+import { randomUUID } from 'node:crypto';
 import {
   cleanupScenarios,
   cleanupSystems,
   cleanupTags,
+  cleanupUsers,
+  createTestPreference,
   createTestScenario,
   createTestScenarioTag,
   createTestSystem,
   createTestTag,
+  createTestUser,
 } from '@/__tests__/helpers/fixtures';
+import { getTestClient } from '@/__tests__/helpers/testClient';
+import * as supabaseServer from '@/lib/supabase/server';
+
+import type { Database } from '@/db/types';
+import type { SearchParams } from '../interface';
 
 /**
  * シナリオ検索機能の統合テスト
@@ -32,11 +43,75 @@ describe('searchScenarios', () => {
   let systemSw25Id: string;
   let tagHorrorId: string;
   let tagMysteryId: string;
+  let userId: string | undefined;
+  let authUserId: string | undefined;
+  let signedInClient: ReturnType<typeof createClient<Database>>;
+  let anonymousClient: typeof signedInClient;
+  let favScenarioId: string;
+  let playedScenarioId: string;
+  let authorWithWildcards: string;
+  const authorSearchTerm = '[TEST]作者';
   const scenarioIds: string[] = [];
+  const nameSearchTerms = ['文字%区切り', '文字_区切り'];
+  let literalNameScenarioId: string;
+  let plainNameScenarioId: string;
+
+  /** 指定した認証状態で、アダプターから共有DBに問い合わせる */
+  const searchAs = async (
+    client: typeof signedInClient,
+    params: SearchParams,
+  ) => {
+    const createDbClient = vi
+      .spyOn(supabaseServer, 'createDbClient')
+      .mockResolvedValue(client);
+    try {
+      return await searchScenarios(params);
+    } finally {
+      createDbClient.mockRestore();
+    }
+  };
 
   beforeAll(async () => {
     // テスト一意性のためサフィックスを付与
     const suffix = Date.now().toString(36);
+    authorWithWildcards = `${authorSearchTerm}%_\\${suffix}`;
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (isNil(url) || isNil(anonKey)) {
+      throw new Error('認証テスト用のSupabase接続情報が不足しています');
+    }
+    const authOptions = { persistSession: false, autoRefreshToken: false };
+    signedInClient = createClient<Database>(url, anonKey, {
+      auth: authOptions,
+    });
+    anonymousClient = createClient<Database>(url, anonKey, {
+      auth: authOptions,
+    });
+
+    const email = `scenario-search-${randomUUID()}@example.com`;
+    const password = randomUUID();
+    const created = await getTestClient().auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (isNil(created.data.user)) {
+      throw (
+        created.error ??
+        new Error('認証テスト用のユーザーを作成できませんでした')
+      );
+    }
+    authUserId = created.data.user.id;
+
+    const user = await createTestUser({ auth_user_id: authUserId });
+    userId = user.user_id;
+
+    const signedIn = await signedInClient.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (!isNil(signedIn.error)) throw signedIn.error;
 
     // システム作成
     const systemCoc7 = await createTestSystem(`[TEST]CoC7版_${suffix}`);
@@ -54,11 +129,13 @@ describe('searchScenarios', () => {
     const s1 = await createTestScenario({
       systemId: systemCoc7Id,
       name: '狂気の山脈',
+      author: authorWithWildcards,
       min_player: 3,
       max_player: 5,
       min_playtime: 180,
       max_playtime: 300,
     });
+    favScenarioId = s1.scenario_id;
     scenarioIds.push(s1.scenario_id);
     await createTestScenarioTag({
       scenarioId: s1.scenario_id,
@@ -69,11 +146,13 @@ describe('searchScenarios', () => {
     const s2 = await createTestScenario({
       systemId: systemCoc7Id,
       name: 'クトゥルフの呼び声',
+      author: `[TEST]別作者_${suffix}`,
       min_player: 2,
       max_player: 4,
       min_playtime: 120,
       max_playtime: 240,
     });
+    playedScenarioId = s2.scenario_id;
     scenarioIds.push(s2.scenario_id);
     await createTestScenarioTag({
       scenarioId: s2.scenario_id,
@@ -82,6 +161,17 @@ describe('searchScenarios', () => {
     await createTestScenarioTag({
       scenarioId: s2.scenario_id,
       tagId: tagMysteryId,
+    });
+
+    await createTestPreference({
+      userId,
+      scenarioId: s1.scenario_id,
+      is_like: true,
+    });
+    await createTestPreference({
+      userId,
+      scenarioId: s2.scenario_id,
+      is_played: true,
     });
 
     // シナリオ3: 蒼白の城（SW2.5, 4-6人, 60-120分）
@@ -161,12 +251,130 @@ describe('searchScenarios', () => {
       max_playtime: 210,
     });
     scenarioIds.push(s10.scenario_id);
+
+    const literalNameScenario = await createTestScenario({
+      systemId: systemCoc7Id,
+      name: nameSearchTerms.join(' / '),
+    });
+    literalNameScenarioId = literalNameScenario.scenario_id;
+    scenarioIds.push(literalNameScenarioId);
+
+    const plainNameScenario = await createTestScenario({
+      systemId: systemCoc7Id,
+      name: '文字A区切り',
+    });
+    plainNameScenarioId = plainNameScenario.scenario_id;
+    scenarioIds.push(plainNameScenarioId);
   });
 
+  // 共有DBを汚さないよう、途中の削除が失敗しても残りの後始末は必ず行う
   afterAll(async () => {
-    await cleanupScenarios(scenarioIds);
-    await cleanupSystems([systemCoc7Id, systemSw25Id]);
-    await cleanupTags([tagHorrorId, tagMysteryId]);
+    try {
+      await cleanupScenarios(scenarioIds);
+      if (!isNil(userId)) await cleanupUsers([userId]);
+      if (!isNil(authUserId)) {
+        const { error } =
+          await getTestClient().auth.admin.deleteUser(authUserId);
+        if (!isNil(error)) throw error;
+      }
+    } finally {
+      await cleanupSystems([systemCoc7Id, systemSw25Id]);
+      await cleanupTags([tagHorrorId, tagMysteryId]);
+    }
+  });
+
+  describe('除外フィルタ', () => {
+    it('除外したシステムのシナリオを含めない', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id, systemSw25Id],
+        excludedSystemIds: [systemCoc7Id],
+      });
+      expect(
+        result.success &&
+          new Set(result.data.scenarios.map(({ scenarioId }) => scenarioId)),
+      ).toEqual(new Set([scenarioIds[9], scenarioIds[2]]));
+    });
+
+    it('複数の除外タグのどれかを持つシナリオを除く', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        excludedTagIds: [tagMysteryId, tagHorrorId],
+      });
+      expect(
+        result.success &&
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toEqual(expect.arrayContaining([scenarioIds[3], scenarioIds[4]]));
+      if (result.success) {
+        const ids = result.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).not.toContain(favScenarioId);
+        expect(ids).not.toContain(playedScenarioId);
+      }
+    });
+
+    it('作者とシナリオ名の文字列を部分一致で除き、作者が空の行を含める', async () => {
+      const author = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        excludedAuthorNames: [authorWithWildcards.slice(0, -1)],
+        excludedScenarioNames: ['呼び声'],
+      });
+      expect(
+        author.success &&
+          author.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toEqual(expect.arrayContaining([scenarioIds[3], scenarioIds[4]]));
+      if (author.success) {
+        const ids = author.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).not.toContain(favScenarioId);
+        expect(ids).not.toContain(playedScenarioId);
+      }
+    });
+
+    it('指定タグを持っていても除外タグを持つシナリオは除く', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        tagIds: [tagHorrorId],
+        excludedTagIds: [tagMysteryId],
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const ids = result.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).toContain(favScenarioId);
+        expect(ids).not.toContain(playedScenarioId);
+        expect(ids).not.toContain(plainNameScenarioId);
+      }
+    });
+
+    it.each([
+      { categories: ['fav'] as const, keep: 1, remove: 0 },
+      { categories: ['unplayed'] as const, keep: 1, remove: 0 },
+      { categories: ['played'] as const, keep: 0, remove: 1 },
+    ])('分類 $categories の反対を返す', async ({
+      categories,
+      keep,
+      remove,
+    }) => {
+      const result = await searchAs(signedInClient, {
+        systemIds: [systemCoc7Id],
+        excludedCategories: [...categories],
+      });
+      expect(
+        result.success &&
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toContain(scenarioIds[keep]);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+        ).not.toContain(scenarioIds[remove]);
+      }
+    });
+
+    it('未ログインで分類の除外を指定すると0件を返す', async () => {
+      expect(
+        await searchAs(anonymousClient, { excludedCategories: ['fav'] }),
+      ).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
   });
 
   describe('US-201: システムフィルタ', () => {
@@ -177,6 +385,18 @@ describe('searchScenarios', () => {
       if (result.success) {
         // 全システムのシナリオが含まれることを確認
         expect(result.data.scenarios.length).toBeGreaterThanOrEqual(0);
+      }
+    });
+
+    it('未ログインでもシステムで絞り込める', async () => {
+      const result = await searchAs(anonymousClient, {
+        systemIds: [systemCoc7Id],
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const ids = result.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).toContain(favScenarioId);
+        expect(ids).not.toContain(scenarioIds[2]);
       }
     });
 
@@ -216,12 +436,10 @@ describe('searchScenarios', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         for (const scenario of result.data.scenarios) {
-          // シナリオのmin〜maxと検索条件4〜6が重なっていること
+          // シナリオのmin〜maxと検索条件4〜6が重なっていること（未設定の端は制限なし: 5.11）
           const hasOverlap =
-            scenario.minPlayer !== null &&
-            scenario.maxPlayer !== null &&
-            scenario.minPlayer <= 6 &&
-            scenario.maxPlayer >= 4;
+            (scenario.minPlayer === null || scenario.minPlayer <= 6) &&
+            (scenario.maxPlayer === null || scenario.maxPlayer >= 4);
           expect(hasOverlap).toBe(true);
         }
       }
@@ -342,6 +560,21 @@ describe('searchScenarios', () => {
       }
     });
 
+    it.each(
+      nameSearchTerms,
+    )('「%s」の記号をシナリオ名の文字として検索できる', async (scenarioName) => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        scenarioName,
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const ids = result.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).toContain(literalNameScenarioId);
+        expect(ids).not.toContain(plainNameScenarioId);
+      }
+    });
+
     it('T-204-2: 大文字小文字を区別しない', async () => {
       // 英語のシナリオ名で検証
       const resultLower = await searchScenarios({ scenarioName: 'cthulhu' });
@@ -352,6 +585,168 @@ describe('searchScenarios', () => {
 
       if (resultLower.success && resultUpper.success) {
         expect(resultLower.data.totalCount).toBe(resultUpper.data.totalCount);
+      }
+    });
+  });
+
+  describe('作者フィルタ', () => {
+    it('作者名で部分一致検索できる', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        authorName: authorSearchTerm,
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('ilikeの特殊文字を作者名の文字として検索できる', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        authorName: '%_\\',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('空白のみの作者名は無視する', async () => {
+      const [withBlankAuthor, withoutAuthor] = await Promise.all([
+        searchScenarios({
+          systemIds: [systemCoc7Id],
+          authorName: '   ',
+        }),
+        searchScenarios({ systemIds: [systemCoc7Id] }),
+      ]);
+
+      expect(withBlankAuthor.success).toBe(true);
+      expect(withoutAuthor.success).toBe(true);
+      if (withBlankAuthor.success && withoutAuthor.success) {
+        expect(withBlankAuthor.data.totalCount).toBe(
+          withoutAuthor.data.totalCount,
+        );
+      }
+    });
+  });
+
+  describe('分類フィルタ', () => {
+    it('hasUnmatchedがtrueなら0件を返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        hasUnmatched: true,
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+
+    it('お気に入りのシナリオだけを返す', async () => {
+      const result = await searchAs(signedInClient, {
+        systemIds: [systemCoc7Id],
+        category: 'fav',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('プレイ済みのシナリオだけを返す', async () => {
+      const result = await searchAs(signedInClient, {
+        systemIds: [systemCoc7Id],
+        category: 'played',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([playedScenarioId]);
+      }
+    });
+
+    it('未プレイのシナリオだけを返す', async () => {
+      const result = await searchAs(signedInClient, {
+        systemIds: [systemCoc7Id],
+        category: 'unplayed',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const resultIds = result.data.scenarios.map(
+          (scenario) => scenario.scenarioId,
+        );
+        expect(resultIds).toContain(favScenarioId);
+        expect(resultIds).not.toContain(playedScenarioId);
+        expect(resultIds).not.toContain(scenarioIds[2]);
+      }
+    });
+
+    it.each([
+      'fav',
+      'played',
+      'unplayed',
+    ] as const)('未ログインで分類「%s」を指定すると0件を返す', async (category) => {
+      const result = await searchAs(anonymousClient, {
+        systemIds: [systemCoc7Id],
+        category,
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+
+    it('タグと分類の両方に一致するシナリオだけを返す', async () => {
+      const result = await searchAs(signedInClient, {
+        tagIds: [tagMysteryId],
+        category: 'fav',
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+  });
+
+  describe('分類件数', () => {
+    it('ログイン中は全分類の件数を返す', async () => {
+      const result = await getScenarioCategoryCounts(userId ?? null);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const { all } = result.data;
+        expect(all).toBeGreaterThanOrEqual(scenarioIds.length);
+        expect(result.data.fav).toBe(1);
+        expect(result.data.played).toBe(1);
+        expect(result.data.unplayed).toBe((all ?? 0) - 1);
+      }
+    });
+
+    it('未ログインではすべて以外の件数をnullで返す', async () => {
+      const result = await getScenarioCategoryCounts(null);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.all).toBeGreaterThanOrEqual(scenarioIds.length);
+        expect(result.data.fav).toBeNull();
+        expect(result.data.played).toBeNull();
+        expect(result.data.unplayed).toBeNull();
       }
     });
   });
@@ -452,15 +847,16 @@ describe('searchScenarios', () => {
     });
 
     it('T-LIMIT-2: offsetで追加読み込みできる', async () => {
-      const firstPage = await searchScenarios({}, 'newest', 10, 0);
-      const secondPage = await searchScenarios({}, 'newest', 10, 10);
+      const params = { systemIds: [systemCoc7Id, systemSw25Id] };
+      const firstPage = await searchScenarios(params, 'newest', 5, 0);
+      const secondPage = await searchScenarios(params, 'newest', 5, 5);
 
       expect(firstPage.success).toBe(true);
       expect(secondPage.success).toBe(true);
 
       if (firstPage.success && secondPage.success) {
         // 異なるシナリオが返されること（totalCountが20以上の場合）
-        if (firstPage.data.totalCount > 10) {
+        if (firstPage.data.totalCount > 5) {
           const firstIds = firstPage.data.scenarios.map((s) => s.scenarioId);
           const secondIds = secondPage.data.scenarios.map((s) => s.scenarioId);
           // 重複がないこと
@@ -487,48 +883,61 @@ describe('searchScenarios', () => {
   describe('5.11 エッジケース: null値のシナリオ', () => {
     it('T-NULL-1: minPlayer/maxPlayerがnullのシナリオはプレイ人数検索で常に含まれる', async () => {
       // 検索条件: 4〜6人
+      // 検索条件: 4〜6人。共有 DB の他のシナリオに埋もれないよう名前でも絞る
       const result = await searchScenarios({
+        scenarioName: 'null値テストシナリオ',
         playerCount: { min: 4, max: 6 },
       });
 
       expect(result.success).toBe(true);
       if (result.success) {
-        // null値を持つシナリオがあれば、それも含まれていることを確認
-        const nullPlayerScenarios = result.data.scenarios.filter(
-          (s) => s.minPlayer === null || s.maxPlayer === null,
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          'null値テストシナリオ',
         );
-        // null値シナリオは除外されていないこと（存在すれば含まれる）
-        expect(nullPlayerScenarios.length).toBeGreaterThanOrEqual(0);
       }
     });
 
     it('T-NULL-2: minPlaytime/maxPlaytimeがnullのシナリオはプレイ時間検索で常に含まれる', async () => {
       // 検索条件: 3〜6時間
       const result = await searchScenarios({
+        scenarioName: 'null値テストシナリオ',
         playtime: { min: 3, max: 6 },
       });
 
       expect(result.success).toBe(true);
       if (result.success) {
-        // null値を持つシナリオがあれば、それも含まれていることを確認
-        const nullPlaytimeScenarios = result.data.scenarios.filter(
-          (s) => s.minPlaytime === null || s.maxPlaytime === null,
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          'null値テストシナリオ',
         );
-        expect(nullPlaytimeScenarios.length).toBeGreaterThanOrEqual(0);
       }
     });
 
-    it('T-NULL-3: 片方のみnullの場合は範囲重複で判定', async () => {
-      // シナリオ: minPlayer=3, maxPlayer=null の場合
-      // 検索条件: 4〜6人
-      // → minPlayer(3) <= 6 なので含まれる可能性がある
+    it('T-NULL-3: 片方のみnullの場合は設定された端で判定する（3〜未設定は4〜6人に含まれる）', async () => {
       const result = await searchScenarios({
+        scenarioName: '片方null人数シナリオ',
         playerCount: { min: 4, max: 6 },
       });
 
       expect(result.success).toBe(true);
-      // 片方nullのシナリオの扱いが正しいことを確認
-      // 実装次第で挙動が決まる
+      if (result.success) {
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          '片方null人数シナリオ',
+        );
+      }
+    });
+
+    it('T-NULL-4: 片方のみnullでも設定された端が外れていれば除く（3〜未設定は1〜2人に含まれない）', async () => {
+      const result = await searchScenarios({
+        scenarioName: '片方null人数シナリオ',
+        playerCount: { min: 1, max: 2 },
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.scenarios.map((s) => s.name)).not.toContain(
+          '片方null人数シナリオ',
+        );
+      }
     });
   });
 

@@ -7,16 +7,15 @@ import {
   canSubmitAvailabilityInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import { SubmitAvailabilityWorkspace } from './_components/SubmitAvailabilityWorkspace';
+import { SubmitAvailabilityPageContent } from './_components/SubmitAvailabilityPageContent';
 import { saveAvailabilityTimeBlocksAction } from './actions';
 import { getAvailabilityWorkspaceData } from './adapter';
-import * as styles from './styles';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ParticipantStatuses } from '@/db/enum';
 import { createDbClient } from '@/lib/supabase/server';
 
-import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from './interface';
 
 export const metadata = {
@@ -25,6 +24,7 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
 const canViewAvailabilityPage = async (
@@ -47,20 +47,33 @@ const canViewAvailabilityPage = async (
   return !isNil(participant) || isManager;
 };
 
-export default async function AvailabilityPage({ params }: PageProps) {
+export default async function AvailabilityPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
   if (!id) {
     notFound();
   }
 
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/');
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="スケジュールを提出するにはログインが必要です"
+      />
+    );
   }
 
   const hasPermission = await canViewAvailabilityPage(id, currentUserId);
   if (!hasPermission) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
@@ -73,7 +86,7 @@ export default async function AvailabilityPage({ params }: PageProps) {
       phasesResult.data.schedulePhase,
     )
   ) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const workspaceResult = await getAvailabilityWorkspaceData(id, currentUserId);
@@ -89,18 +102,10 @@ export default async function AvailabilityPage({ params }: PageProps) {
   }
 
   return (
-    <div className={styles.pageContainer}>
-      <PageHeader
-        backHref={`/sessions/${id}` as Route}
-        title="スケジュールを提出"
-      />
-
-      <div className={styles.mainContent}>
-        <SubmitAvailabilityWorkspace
-          workspaceData={workspaceResult.data}
-          onSaveTimeBlocks={saveTimeBlocksServerAction}
-        />
-      </div>
-    </div>
+    <SubmitAvailabilityPageContent
+      workspaceData={workspaceResult.data}
+      cancelHref={detailReturnTo}
+      onSaveTimeBlocks={saveTimeBlocksServerAction}
+    />
   );
 }

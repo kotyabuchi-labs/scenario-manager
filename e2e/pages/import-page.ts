@@ -10,10 +10,7 @@ export class ImportPage extends BasePage {
   readonly urlInput: Locator;
   readonly submitButton: Locator;
   readonly manualInputLink: Locator;
-  readonly supportedSitesText: Locator;
-
-  // エラー表示（Server Action からのバリデーションエラー）
-  readonly urlError: Locator;
+  readonly supportedSites: Locator;
 
   // 自動解析: エラーバナー・ローディング
   readonly autoParseError: Locator;
@@ -32,23 +29,30 @@ export class ImportPage extends BasePage {
 
     // Step 1: URL入力ステップ
     this.urlInput = page.locator('#url');
-    this.submitButton = page.getByRole('button', { name: '取り込む' });
+    this.submitButton = page.getByRole('button', {
+      name: '読み込む',
+      exact: true,
+    });
     this.manualInputLink = page.getByRole('link', { name: /手動で入力/ });
-    this.supportedSitesText = page.getByText('対応サイト: Booth, TALTO');
-
-    this.urlError = page.locator('#url ~ [role="alert"]');
+    this.supportedSites = page.getByRole('region', {
+      name: '読み込めるサイト',
+    });
 
     // 自動解析: エラー・ローディング
     this.autoParseError = page.getByTestId('auto-parse-error');
     this.loadingIndicator = page.getByText('URLを解析中...');
 
     // Step 2: フォームステップ
-    this.sourceBanner = page.getByText(/インポート元:/);
+    this.sourceBanner = page.getByRole('complementary', {
+      name: '読み込んだページ',
+    });
     this.nameInput = page.locator('#name');
     this.authorInput = page.locator('#author');
     this.descriptionTextarea = page.locator('#description');
-    this.backButton = page.getByRole('button', { name: '戻る' });
-    this.registerButton = page.getByRole('button', { name: '登録する' });
+    this.backButton = page.getByRole('button', { name: 'URLを入れ直す' });
+    this.registerButton = page.getByRole('button', {
+      name: 'この内容で登録',
+    });
   }
 
   /** インポートページに遷移 */

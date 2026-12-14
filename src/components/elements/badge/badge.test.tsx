@@ -2,6 +2,8 @@ import { composeStories } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { pill } from '../Pill/styles';
+import { Badge } from './badge';
 import * as stories from './badge.stories';
 
 const {
@@ -11,7 +13,7 @@ const {
   Warning,
   ErrorVariant,
   Neutral,
-  WithoutDot,
+  WithDot,
 } = composeStories(stories);
 
 describe('Badge', () => {
@@ -69,34 +71,43 @@ describe('Badge', () => {
   });
 
   describe('ドット表示', () => {
-    // BDG-08: デフォルトでドットが表示される
-    it('showDot未指定でドットが表示される', () => {
+    it('showDot未指定でドットが表示されない', () => {
       render(<Default />);
-
-      expect(screen.getByTestId('pill-dot')).toBeInTheDocument();
-    });
-
-    // BDG-09: showDot=falseでドットが非表示になる
-    it('showDot=falseでドットが非表示になる', () => {
-      render(<WithoutDot />);
 
       expect(screen.queryByTestId('pill-dot')).not.toBeInTheDocument();
     });
 
-    // BDG-10: recruiting でもドットが表示される
-    it('recruiting variantでドットが表示される', () => {
-      render(<Recruiting />);
+    it('showDotでドットが表示される', () => {
+      render(<WithDot />);
 
       expect(screen.getByTestId('pill-dot')).toBeInTheDocument();
     });
   });
 
   describe('スタイル', () => {
-    // BDG-11: スタイルクラスが適用される
-    it('バッジにスタイルクラスが適用される', () => {
-      render(<Default />);
+    it.each([
+      'xs',
+      'sm',
+      'md',
+    ] as const)('size=%sの角丸クラスが付く', (size) => {
+      render(<Badge size={size}>ラベル</Badge>);
 
-      expect(screen.getByTestId('badge').className).toBeTruthy();
+      expect(screen.getByTestId('badge')).toHaveClass(pill({ size }), {
+        exact: true,
+      });
+    });
+
+    it.each([
+      ['muted', 'muted', '7'],
+      ['subtle', 'neutralSubtle', 'GM'],
+    ] as const)('variant=%sの札が表示される', (variant, tone, label) => {
+      render(<Badge variant={variant}>{label}</Badge>);
+
+      expect(screen.getByTestId('badge')).toHaveTextContent(label);
+      expect(screen.getByTestId('badge')).toHaveClass(
+        pill({ size: 'md', tone }),
+        { exact: true },
+      );
     });
   });
 });

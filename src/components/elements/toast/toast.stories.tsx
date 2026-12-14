@@ -21,6 +21,7 @@ type Story = StoryObj<typeof meta>;
  * 成功
  */
 export const Success: Story = {
+  name: '成功',
   args: {
     title: 'Success',
     description: 'Your changes have been saved.',
@@ -33,6 +34,7 @@ export const Success: Story = {
  * エラー
  */
 export const ErrorToast: Story = {
+  name: 'エラーの通知',
   args: {
     title: 'Error',
     description: 'Something went wrong.',
@@ -45,6 +47,7 @@ export const ErrorToast: Story = {
  * 情報
  */
 export const InfoToast: Story = {
+  name: '情報の通知',
   args: {
     title: 'Info',
     description: 'Here is some information.',
@@ -57,6 +60,7 @@ export const InfoToast: Story = {
  * 警告
  */
 export const Warning: Story = {
+  name: '警告',
   args: {
     title: 'Warning',
     description: 'Please check your input.',
@@ -69,6 +73,7 @@ export const Warning: Story = {
  * タイトルのみ
  */
 export const TitleOnly: Story = {
+  name: 'タイトルのみ',
   args: {
     title: 'Saved successfully',
     status: 'success',
@@ -80,6 +85,7 @@ export const TitleOnly: Story = {
  * 自動非表示（3秒）
  */
 export const AutoHide: Story = {
+  name: '自動で閉じる',
   args: {
     title: 'Success',
     description: 'This toast will disappear in 3 seconds.',
@@ -92,6 +98,7 @@ export const AutoHide: Story = {
  * 全バリエーション
  */
 export const AllVariants: Story = {
+  name: 'すべてのバリエーション',
   args: {
     title: 'Toast',
     duration: 0,

@@ -1,0 +1,50 @@
+[
+  {
+    "scenarioId": "feedback-list-vote-button",
+    "title": "フィードバック一覧の投票ボタン表示",
+    "cases": [
+      {
+        "caseId": "legacy-feedback-list-vote-button",
+        "title": "一覧カードに投票ボタンが表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx#FeedbackCard",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "list-vote-button-visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "list-vote-button-visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

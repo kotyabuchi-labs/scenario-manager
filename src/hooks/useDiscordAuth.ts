@@ -1,69 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
 
 import { useSystemMessageActions } from './useSystemMessage';
 
 import { AUTH_RETURN_TO_KEY, normalizeAuthReturnTo } from '@/lib/authReturnTo';
 import { createClient } from '@/lib/supabase/client';
 
-import type { Route } from 'next';
-
-type AuthMessage =
-  | {
-      type: 'success';
-      redirectTo: Route<string>;
-      isNewUser: boolean;
-      nickname?: string;
-    }
-  | { type: 'error'; message: string };
-
-const AUTH_CHANNEL = 'auth';
 const POPUP_WIDTH = 500;
 const POPUP_HEIGHT = 700;
 
+/**
+ * Discord ログインを始める。
+ * ポップアップからの結果は AuthPopupListener がアプリ全体で1か所だけ受け取る。
+ */
 export const useDiscordAuth = () => {
-  const router = useRouter();
   const { addMessage } = useSystemMessageActions();
-  const channelRef = useRef<BroadcastChannel | null>(null);
-  const [isNewUser, setIsNewUser] = useState(false);
-
-  const clearNewUser = useCallback(() => {
-    setIsNewUser(false);
-  }, []);
-
-  useEffect(() => {
-    const channel = new BroadcastChannel(AUTH_CHANNEL);
-    channelRef.current = channel;
-
-    channel.onmessage = (event: MessageEvent<AuthMessage>) => {
-      const data = event.data;
-      if (data.type === 'success') {
-        const returnTo = normalizeAuthReturnTo(
-          window.sessionStorage.getItem(AUTH_RETURN_TO_KEY) ?? data.redirectTo,
-        );
-        if (data.isNewUser) {
-          setIsNewUser(true);
-        } else {
-          addMessage(
-            'success',
-            data.nickname
-              ? `おかえりなさい、${data.nickname}さん`
-              : 'ログインしました',
-          );
-        }
-        router.refresh();
-        router.push(returnTo as Route);
-      } else if (data.type === 'error') {
-        addMessage('danger', data.message);
-      }
-    };
-
-    return () => {
-      channel.close();
-    };
-  }, [router, addMessage]);
 
   const login = useCallback(
     async (returnTo?: string) => {
@@ -118,5 +70,5 @@ export const useDiscordAuth = () => {
     [addMessage],
   );
 
-  return { login, isNewUser, clearNewUser };
+  return { login };
 };

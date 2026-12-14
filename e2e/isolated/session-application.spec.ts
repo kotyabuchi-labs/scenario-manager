@@ -22,10 +22,7 @@ test(
     const creatorPage = await (await asActor('creator-only')).newPage();
     const applicant = new SessionDetailPage(applicantPage);
     const creator = new SessionDetailPage(creatorPage);
-    const request = applicantPage.getByRole('button', {
-      name: '参加申請',
-      exact: true,
-    });
+    const request = applicant.participateButton;
     const applicantCard = creatorPage.getByRole('article').filter({
       has: creatorPage.getByText('E2E applicant', { exact: true }),
     });
@@ -37,8 +34,17 @@ test(
     await creator.goto(sessionId);
     await creator.clickApplicationsLink();
     await expect(
-      creatorPage.getByRole('heading', { name: '参加申請管理', exact: true }),
+      creatorPage.getByRole('heading', { name: '参加申請', exact: true }),
     ).toBeVisible();
+    const statusFilter = creatorPage.getByRole('radiogroup', {
+      name: '状態',
+      exact: true,
+    });
+    await statusFilter.getByText('すべて', { exact: true }).click();
+    await expect(
+      statusFilter.getByRole('radio', { name: /^すべて\s*\d+件$/ }),
+    ).toBeChecked();
+    await expect(creatorPage).toHaveURL(/[?&]status=all(?:&|$)/);
     await expect(confirmedCard).toBeVisible();
     await expect(applicantCard).toHaveCount(0);
 
@@ -69,17 +75,15 @@ test(
         exact: true,
       }),
     ).toBeVisible();
-    await applicant.clickMoreActionsMenu();
-    const cancelAction = applicantPage.getByRole('menuitem', {
-      name: '申請取り消し',
-      exact: true,
-    });
+    const cancelAction = applicantPage
+      .getByRole('region', { name: '承認待ち', exact: true })
+      .getByRole('button', { name: '申請取り消し', exact: true });
     await expect(cancelAction).toBeVisible();
     await fixtureJournal.record(participant);
 
     await cancelAction.click();
-    const cancelDialog = applicantPage.getByRole('dialog', {
-      name: '参加申請を取り消す',
+    const cancelDialog = applicantPage.getByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
       exact: true,
     });
     await cancelDialog.getByRole('button', { name: '申請を取り消す' }).click();

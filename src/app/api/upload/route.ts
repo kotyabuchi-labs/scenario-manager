@@ -1,7 +1,9 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { type NextRequest, NextResponse } from 'next/server';
+import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
+import { createClient } from '@/lib/supabase/server';
 
 type CloudflareEnv = {
   SCENARIO_IMAGES?: R2Bucket;
@@ -9,6 +11,8 @@ type CloudflareEnv = {
 
 /**
  * 画像をCloudflare R2にアップロードするAPI
+ *
+ * ログイン済みのユーザーだけが使える。未ログインなら 401 を返し、何も保存しない。
  *
  * @example
  * const formData = new FormData()
@@ -18,6 +22,19 @@ type CloudflareEnv = {
  */
 export async function POST(request: NextRequest) {
   try {
+    // 認証チェック（本文を読む前に弾き、未ログインでは保存先に触れない）
+    const supabase = await createClient();
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+
+    if (isNil(authUser)) {
+      return NextResponse.json(
+        { error: 'ログインが必要です' },
+        { status: 401 },
+      );
+    }
+
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
 

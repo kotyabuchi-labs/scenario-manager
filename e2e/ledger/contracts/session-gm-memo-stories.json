@@ -1,0 +1,95 @@
+[
+  {
+    "target": "surface:4c57ea29ccfbbb84cbff04942588143255c7a91cf4be4dc41eb522ed09cb1661",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで「GMメモを編集」を押すと、表示していたメモが編集欄に入る。下書きを入力すると文字数が更新される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:41ad319a5226b65cec8a5b6a379bbbee706dc41837c004d2ac0de941908fe41c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで、下書きを入力した編集フォームを「キャンセル」で閉じると元のメモが表示される。開き直すと元のメモが編集欄に入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyでは、GMメモの編集フォームにある「保存」ボタンを押せる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      },
+      {
+        "aspect": "error-feedback",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで、通常のキー入力でGMメモを2001文字にして「保存」を押すと、フォームに「メモは2000文字以内で入力してください」というクライアント側の入力エラーが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

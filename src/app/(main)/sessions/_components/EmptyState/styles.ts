@@ -5,23 +5,25 @@ export const emptyState = css({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  flex: '[1]',
-  minH: '[400px]',
-  gap: '4',
+  flex: '1',
+  minH: { base: '60', md: '100' },
+  gap: '3',
+  py: '6',
+  textAlign: 'center',
 });
 
 export const emptyState_icon = css({
-  w: '[48px]',
+  w: '12',
   h: '12',
-  color: 'gray.300',
+  color: 'icon.muted',
 });
 
 export const emptyState_title = css({
-  fontSize: '[16px]',
-  color: 'gray.500',
+  fontSize: 'md',
+  color: 'text.body',
 });
 
 export const emptyState_subtitle = css({
-  fontSize: '[13px]',
-  color: 'gray.400',
+  fontSize: 'sm',
+  color: 'text.secondary',
 });

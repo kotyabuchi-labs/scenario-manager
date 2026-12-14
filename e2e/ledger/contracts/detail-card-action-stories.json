@@ -1,0 +1,102 @@
+[
+  {
+    "target": "surface:de7c4c73faf85a0ed52409a89a5fa63e0edb4327588f5826cbe431ffb9c4fa5c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyでコメントを入れて「コメントする」を押すと、送信して入力欄が空に戻る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/detail-card-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "feedback-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの運営のフィードバック詳細Storyで管理者設定の「保存」を押すと、保存中を経て「保存」に戻る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/detail-card-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "feedback-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ae237824f786dee3c8560670fcf848f8edb16f73f47f0b64bde4124bd3015ffd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの重複のフィードバック詳細Storyで、進み具合に統合先のフィードバック詳細へのリンク「統合先を見る」が出る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/detail-card-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "feedback-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:24050629c1cc38500853d654603820cace2900967ab33d5bab0243361fd0131c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで、次回の開催にそのセッションの詳細へのリンクが出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-card-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

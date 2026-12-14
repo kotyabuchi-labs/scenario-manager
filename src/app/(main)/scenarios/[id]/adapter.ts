@@ -1,6 +1,9 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { ParticipantStatuses } from '@/db/enum';
+import { getReviewRole } from '@/lib/reviewRole';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -15,6 +18,31 @@ import type {
   VideoLinkWithSession,
 } from './interface';
 import type { CreateReviewInput, UpdateReviewInput } from './schema';
+
+/** シナリオのレビュー件数と平均評価を取得する。 */
+export const getScenarioReviewStats = async (
+  scenarioId: string,
+): Promise<Result<{ reviewCount: number; avgRating: number | null }>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('user_reviews')
+      .select('rating')
+      .eq('scenario_id', scenarioId);
+
+    if (error) return err(new Error(error.message));
+    const reviews = data ?? [];
+    const reviewCount = reviews.length;
+    const avgRating =
+      reviewCount > 0
+        ? reviews.reduce((sum, review) => sum + (review.rating ?? 0), 0) /
+          reviewCount
+        : null;
+    return ok({ reviewCount, avgRating });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
 
 /**
  * シナリオ詳細を取得する
@@ -42,18 +70,10 @@ export const getScenarioDetail = async (
       return ok(null);
     }
 
-    // 評価情報を集計（RPCの代わりにクライアントサイドで計算）
-    const { data: reviews } = await supabase
-      .from('user_reviews')
-      .select('rating')
-      .eq('scenario_id', id);
-
-    const reviewCount = reviews?.length ?? 0;
-    const avgRating =
-      reviewCount > 0
-        ? (reviews ?? []).reduce((sum, r) => sum + (r.rating ?? 0), 0) /
-          reviewCount
-        : null;
+    const stats = await getScenarioReviewStats(id);
+    const { reviewCount, avgRating } = stats.success
+      ? stats.data
+      : { reviewCount: 0, avgRating: null };
 
     const s = camelCaseKeys(scenario as Record<string, unknown>);
 
@@ -100,10 +120,12 @@ export const getScenarioReviews = async (
       sort === 'rating_high' || sort === 'rating_low' ? 'rating' : 'created_at';
     const ascending = sort === 'rating_low';
 
-    // レビュー取得（ユーザー情報JOIN）
+    // レビュー取得（ユーザーとセッションの情報を含む）
     const { data, error } = await supabase
       .from('user_reviews')
-      .select('*, user:users(user_id, nickname, user_name, image)')
+      .select(
+        '*, user:users(user_id, nickname, user_name, image), session:game_sessions(keeper_id)',
+      )
       .eq('scenario_id', scenarioId)
       .order(orderColumn, { ascending })
       .range(offset, offset + limit - 1);
@@ -113,9 +135,12 @@ export const getScenarioReviews = async (
     }
 
     return ok({
-      reviews: (data ?? []).map(
-        (r) => camelCaseKeys(r as Record<string, unknown>) as ReviewWithUser,
-      ),
+      reviews: (data ?? []).map(({ session, ...review }): ReviewWithUser => {
+        return {
+          ...camelCaseKeys(review),
+          role: getReviewRole(review.user_id, session),
+        };
+      }),
       totalCount,
     });
   } catch (e) {
@@ -124,80 +149,80 @@ export const getScenarioReviews = async (
 };
 
 /**
- * シナリオの関連セッション一覧を取得する（COMPLETEDのみ）
+ * 閲覧者に公開されている、キャンセル以外の関連セッションを取得する。
  */
 export const getScenarioSessions = async (
   scenarioId: string,
-  limit = 10,
+  viewerUserId: string | null,
 ): Promise<Result<SessionWithKeeper[]>> => {
   try {
     const supabase = await createDbClient();
-
-    // 完了済みセッションを取得（日程情報付き）
-    const { data: sessionsData, error } = await supabase
+    const query = supabase
       .from('game_sessions')
       .select(`
-        game_session_id, session_name, scenario_id, session_phase,
-        created_at, updated_at, schedule_date
+        game_session_id, session_name, session_phase,
+        schedule_date, scheduled_at, max_participant_count, remaining_seat_count,
+        participants:session_participants(
+          participant_type, participant_status, user:users(user_id, nickname, image)
+        ),
+        viewer:session_participants()
       `)
       .eq('scenario_id', scenarioId)
-      .eq('session_phase', 'COMPLETED')
-      .limit(limit);
+      .neq('session_phase', 'CANCELLED');
 
+    if (isNil(viewerUserId)) {
+      query.eq('visibility', 'PUBLIC');
+    } else {
+      // viewer は公開判定のためだけの埋め込み（列は取らない）。閲覧者本人の、参加をやめていない
+      // 参加者行だけに絞り、「PUBLIC か、viewer が空でない（GM・参加者である）」セッションを残す。
+      // 表示用の参加者（participants）は全員分のまま。
+      query
+        .eq('viewer.user_id', viewerUserId)
+        .neq('viewer.participant_status', ParticipantStatuses.WITHDRAWN.value)
+        .or('visibility.eq.PUBLIC,viewer.not.is.null');
+    }
+
+    // 件数で切らない。並び順（今後の日程が先）は取得後に決めるので、DB で切ると
+    // 今後のセッションが落ちて次回の開催を誤る。表示件数は sortRelatedSessions が絞る。
+    const { data, error } = await query;
     if (error) {
       return err(new Error(error.message));
     }
 
-    if (!sessionsData || sessionsData.length === 0) {
-      return ok([]);
-    }
+    const sessions: SessionWithKeeper[] = (data ?? []).map((session) => {
+      const { participants, max_participant_count: maxCount } = session;
+      const keeper = participants.find(
+        (participant) => participant.participant_type === 'KEEPER',
+      )?.user;
 
-    const sessionIds = sessionsData.map((s) => s.game_session_id);
-
-    // GMを取得
-    const { data: keepers } = await supabase
-      .from('session_participants')
-      .select('session_id, user:users(user_id, nickname, image)')
-      .in('session_id', sessionIds)
-      .eq('participant_type', 'KEEPER');
-
-    const keeperMap = new Map(
-      (keepers ?? []).map((k) => [
-        k.session_id,
-        k.user
-          ? {
-              userId: (k.user as Record<string, unknown>).user_id as string,
-              nickname:
-                ((k.user as Record<string, unknown>).nickname as string) ?? '',
-              image: (k.user as Record<string, unknown>).image as string | null,
-            }
-          : null,
-      ]),
-    );
-
-    // 参加者数を取得
-    const { data: participantCounts } = await supabase
-      .from('session_participants')
-      .select('session_id')
-      .in('session_id', sessionIds);
-
-    const countMap = new Map<string, number>();
-    for (const p of participantCounts ?? []) {
-      countMap.set(p.session_id, (countMap.get(p.session_id) ?? 0) + 1);
-    }
-
-    // 結果を整形
-    const sessions: SessionWithKeeper[] = sessionsData.map((s) => ({
-      gameSessionId: s.game_session_id,
-      sessionName: s.session_name,
-      scenarioId: s.scenario_id,
-      sessionPhase: s.session_phase,
-      createdAt: s.created_at,
-      updatedAt: s.updated_at,
-      keeper: keeperMap.get(s.game_session_id) ?? null,
-      participantCount: countMap.get(s.game_session_id) ?? 0,
-      scheduleDate: s.schedule_date ?? null,
-    }));
+      return {
+        gameSessionId: session.game_session_id,
+        sessionName: session.session_name,
+        sessionPhase: session.session_phase,
+        keeper: isNil(keeper)
+          ? null
+          : {
+              userId: keeper.user_id,
+              nickname: keeper.nickname ?? '',
+              image: keeper.image,
+            },
+        participantCount:
+          maxCount === 0
+            ? participants.filter(
+                ({ participant_status, participant_type }) =>
+                  participant_status === 'CONFIRMED' &&
+                  (participant_type === 'KEEPER' ||
+                    participant_type === 'PLAYER'),
+              ).length
+            : Math.max(0, maxCount - session.remaining_seat_count),
+        maxParticipantCount: maxCount === 0 ? null : maxCount,
+        schedule:
+          toSessionSchedule(
+            [],
+            session.schedule_date ?? session.scheduled_at,
+          )[0] ?? null,
+      };
+    });
 
     return ok(sessions);
   } catch (e) {
@@ -234,6 +259,33 @@ export const getScenarioVideoLinks = async (
           camelCaseKeys(v as Record<string, unknown>) as VideoLinkWithSession,
       ),
     );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * シナリオをプレイ済みにした利用者の人数を取得する
+ *
+ * user_scenario_preferences は RLS で未ログインには読めないため、
+ * 件数だけを返す count_scenario_players 関数で数える。
+ */
+export const getScenarioPlayedCount = async (
+  scenarioId: string,
+): Promise<Result<number>> => {
+  try {
+    const supabase = await createDbClient();
+
+    const { data, error } = await supabase.rpc('count_scenario_players', {
+      p_scenario_ids: [scenarioId],
+    });
+
+    if (error) {
+      return err(new Error(error.message));
+    }
+
+    // プレイ済みの利用者がいないシナリオは行が返らない
+    return ok(data?.[0]?.played_count ?? 0);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -301,45 +353,43 @@ export const getUserByAuthUserId = async (
 };
 
 /**
- * お気に入り状態をトグルする
+ * 指定されたお気に入り状態を保存する。
  */
-export const toggleFavorite = async (
+export const setFavorite = async (
   scenarioId: string,
   userId: string,
+  isFavorite: boolean,
 ): Promise<Result<boolean>> => {
   try {
     const supabase = await createDbClient();
 
-    const { data: existing } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from('user_scenario_preferences')
-      .select('is_like')
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId)
-      .maybeSingle();
+      .upsert(
+        {
+          scenario_id: scenarioId,
+          user_id: userId,
+          is_like: isFavorite,
+          is_played: false,
+          is_watched: false,
+          can_keeper: false,
+          had_scenario: false,
+        },
+        { onConflict: 'scenario_id,user_id', ignoreDuplicates: true },
+      )
+      .select('scenario_id');
 
-    if (isNil(existing)) {
-      // 新規作成（お気に入りのみtrue）
-      await supabase.from('user_scenario_preferences').insert({
-        scenario_id: scenarioId,
-        user_id: userId,
-        is_like: true,
-        is_played: false,
-        is_watched: false,
-        can_keeper: false,
-        had_scenario: false,
-      });
-      return ok(true);
-    }
+    if (insertError) return err(new Error(insertError.message));
+    if (inserted?.length) return ok(isFavorite);
 
-    // トグル
-    const newValue = !existing.is_like;
-    await supabase
+    // 既存レコードでは他の設定を保持するため、お気に入りだけを更新する。
+    const { error } = await supabase
       .from('user_scenario_preferences')
-      .update({ is_like: newValue })
+      .update({ is_like: isFavorite })
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return ok(newValue);
+    return error ? err(new Error(error.message)) : ok(isFavorite);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -355,34 +405,40 @@ export const togglePlayed = async (
   try {
     const supabase = await createDbClient();
 
-    const { data: existing } = await supabase
+    const { data: existing, error: readError } = await supabase
       .from('user_scenario_preferences')
       .select('is_played')
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId)
       .maybeSingle();
 
+    if (readError) {
+      return err(new Error(readError.message));
+    }
+
     if (isNil(existing)) {
-      await supabase.from('user_scenario_preferences').insert({
-        scenario_id: scenarioId,
-        user_id: userId,
-        is_like: false,
-        is_played: true,
-        is_watched: false,
-        can_keeper: false,
-        had_scenario: false,
-      });
-      return ok(true);
+      const { error } = await supabase
+        .from('user_scenario_preferences')
+        .insert({
+          scenario_id: scenarioId,
+          user_id: userId,
+          is_like: false,
+          is_played: true,
+          is_watched: false,
+          can_keeper: false,
+          had_scenario: false,
+        });
+      return error ? err(new Error(error.message)) : ok(true);
     }
 
     const newValue = !existing.is_played;
-    await supabase
+    const { error } = await supabase
       .from('user_scenario_preferences')
       .update({ is_played: newValue })
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return ok(newValue);
+    return error ? err(new Error(error.message)) : ok(newValue);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

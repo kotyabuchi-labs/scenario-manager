@@ -1,0 +1,238 @@
+[
+  {
+    "scenarioId": "scenario-filter-guest-query",
+    "title": "公開シナリオ一覧の検索構文と絞り込み",
+    "cases": [
+      {
+        "caseId": "scenario-filter-system-cycle",
+        "title": "システムをチェックした時点でURLへ反映する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioFilters/ScenarioFilters.tsx#ScenarioFilters",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "system-cycle",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "system-cycle",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-filter-missing-tag",
+        "title": "存在しないタグ名は0件と見つからないメッセージを表示する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioKeywordSearch.tsx#ScenarioKeywordSearch",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioList.tsx#ScenarioList",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "missing-tag",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "missing-tag",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-filter-missing-excluded-tag",
+        "title": "見つからない除外タグは通知し、検索結果を表示する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioKeywordSearch.tsx#ScenarioKeywordSearch",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioList.tsx#ScenarioList",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "missing-excluded-tag",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "missing-excluded-tag",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-filter-fav-completion",
+        "title": "is:fav をEnterで確定した直後は補完候補を開かない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "fav-completion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "fav-completion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-filter-guest-favorite",
+        "title": "未ログインでお気に入りを選ぶとログインを促す",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioFilters/ScenarioFilters.tsx#ScenarioFilters",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-favorite",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-favorite",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

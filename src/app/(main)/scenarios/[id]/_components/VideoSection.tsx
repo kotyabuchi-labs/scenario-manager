@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import {
   EyeSlash,
   FilmSlate,
@@ -12,11 +12,15 @@ import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
 import { Switch } from '@/components/elements/switch';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { VideoLinkWithSession } from '../interface';
 
 type VideoSectionProps = {
+  headingId: string;
   videos: VideoLinkWithSession[];
   isPlayed: boolean;
 };
@@ -81,82 +85,101 @@ const getVideoTitle = (video: VideoLinkWithSession): string => {
  */
 const VideoRow = ({
   video,
+  position,
   isRevealed,
   onReveal,
 }: {
   video: VideoLinkWithSession;
+  position: number;
   isRevealed: boolean;
   onReveal: () => void;
 }) => {
   const thumbnailUrl = getThumbnailUrl(video.videoUrl);
+  const title = getVideoTitle(video);
+  const labelContext = `${video.user.nickname}の投稿、${position}件目`;
 
   return (
-    <div className={styles.videoRow}>
-      <div className={styles.videoRow_thumbnail}>
-        {video.spoiler && !isRevealed ? (
-          // ネタバレ未解除時はリンクにせず、解除ボタンのみ
-          <button
-            type="button"
-            className={styles.videoRow_spoilerOverlay}
-            onClick={onReveal}
-          >
-            <EyeSlash size={16} />
-            <span>ネタバレ表示</span>
-          </button>
-        ) : (
+    <Card asChild className={styles.relatedCard} padding="sm" radius="md">
+      <li>
+        <div className={styles.videoRow_thumbnail}>
+          {video.spoiler && !isRevealed ? (
+            // ネタバレ未解除時はリンクにせず、解除ボタンのみ
+            <button
+              type="button"
+              aria-label={`ネタバレ表示（${labelContext}）`}
+              className={styles.videoRow_spoilerOverlay}
+              onClick={onReveal}
+            >
+              <EyeSlash size={14} aria-hidden="true" />
+              <span>ネタバレ表示</span>
+            </button>
+          ) : (
+            <a
+              href={video.videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.videoRow_thumbnailLink}
+            >
+              {thumbnailUrl ? (
+                <>
+                  <Image
+                    src={thumbnailUrl}
+                    alt=""
+                    fill
+                    sizes="120px"
+                    className={styles.video_thumbnailImage}
+                  />
+                  <PlayCircle
+                    aria-hidden="true"
+                    size={20}
+                    className={styles.videoRow_playIcon}
+                  />
+                </>
+              ) : (
+                <div className={styles.videoRow_placeholder}>
+                  <PlayCircle size={20} aria-hidden="true" />
+                </div>
+              )}
+              <span className={styles.srOnly}>
+                {title}を開く（{labelContext}）
+              </span>
+            </a>
+          )}
+        </div>
+        <div className={styles.videoRow_info}>
           <a
             href={video.videoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={styles.videoRow_thumbnailLink}
+            className={`group ${styles.videoRow_title}`}
+            aria-label={`${title}（${labelContext}）`}
           >
-            {thumbnailUrl ? (
-              <>
-                <Image
-                  src={thumbnailUrl}
-                  alt=""
-                  fill
-                  sizes="120px"
-                  className={styles.video_thumbnailImage}
-                />
-                <PlayCircle size={24} className={styles.videoRow_playIcon} />
-              </>
-            ) : (
-              <div className={styles.videoRow_placeholder}>
-                <PlayCircle size={24} />
-              </div>
-            )}
-            <span className={styles.srOnly}>{getVideoTitle(video)}を開く</span>
+            <span className={underlineLabel}>{title}</span>
           </a>
-        )}
-      </div>
-      <div className={styles.videoRow_info}>
-        <a
-          href={video.videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.videoRow_title}
-        >
-          {getVideoTitle(video)}
-        </a>
-        <div className={styles.videoRow_meta}>
-          <FilmSlate size={12} />
-          <span>
-            投稿者:{' '}
-            <Link
-              href={`/users/${video.user.userId}`}
-              className={styles.userLink}
-            >
-              {video.user.nickname}
-            </Link>
-          </span>
+          <div className={styles.videoRow_meta}>
+            <FilmSlate size={12} aria-hidden="true" />
+            <span>
+              投稿者:{' '}
+              <Link
+                href={`/users/${video.user.userId}`}
+                className={`group ${styles.userLink}`}
+              >
+                <span className={underlineLabel}>{video.user.nickname}</span>
+              </Link>
+            </span>
+          </div>
         </div>
-      </div>
-    </div>
+      </li>
+    </Card>
   );
 };
 
-export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
+/** プレイ動画一覧と、サムネイルのネタバレ表示を切り替える操作を表示する。 */
+export const VideoSection = ({
+  headingId,
+  videos,
+  isPlayed,
+}: VideoSectionProps) => {
   const [revealedVideos, setRevealedVideos] = useState<Set<string>>(new Set());
 
   // ネタバレ動画があるかどうか
@@ -183,11 +206,10 @@ export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
   };
 
   return (
-    <section className={styles.section}>
+    <div className={styles.section}>
       <div className={styles.section_header}>
-        <h2 className={styles.section_title}>
+        <h2 id={headingId} className={styles.section_title}>
           プレイ動画
-          <span className={styles.section_count}>（{videos.length}件）</span>
         </h2>
         <div className={styles.section_headerActions}>
           {hasSpoilerVideos && (
@@ -199,9 +221,9 @@ export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
             </Switch>
           )}
           {isPlayed && videos.length > 0 && (
-            <button type="button" className={styles.section_actionButton}>
-              <Plus size={14} /> 動画を登録
-            </button>
+            <Button type="button" size="sm" prefix={<Plus size={12} />}>
+              動画を登録
+            </Button>
           )}
         </div>
       </div>
@@ -210,33 +232,32 @@ export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
           {isPlayed ? (
             <>
               <p className={styles.section_emptyText}>
-                <FilmSlate size={16} />
+                <FilmSlate size={14} />
                 プレイ動画を投稿して、セッションの思い出を共有しましょう！
               </p>
-              <button type="button" className={styles.section_ctaButton}>
+              <Button type="button" size="sm">
                 動画を登録する
-              </button>
+              </Button>
             </>
           ) : (
             <p className={styles.section_emptyText}>
-              <FilmSlate size={16} /> まだプレイ動画がありません
+              <FilmSlate size={14} /> まだプレイ動画がありません
             </p>
           )}
         </div>
       ) : (
-        <div className={styles.videoList}>
+        <ul className={styles.relatedList}>
           {videos.map((video, index) => (
-            <Fragment key={video.videoLinkId}>
-              {index > 0 && <hr className={styles.listDivider} />}
-              <VideoRow
-                video={video}
-                isRevealed={revealedVideos.has(video.videoLinkId)}
-                onReveal={() => handleRevealVideo(video.videoLinkId)}
-              />
-            </Fragment>
+            <VideoRow
+              key={video.videoLinkId}
+              video={video}
+              position={index + 1}
+              isRevealed={revealedVideos.has(video.videoLinkId)}
+              onReveal={() => handleRevealVideo(video.videoLinkId)}
+            />
           ))}
-        </div>
+        </ul>
       )}
-    </section>
+    </div>
   );
 };

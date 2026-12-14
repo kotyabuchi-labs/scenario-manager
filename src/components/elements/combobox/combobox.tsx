@@ -17,6 +17,7 @@ import { createStyleContext } from '@/lib/create-style-context';
 import { type ComboboxVariantProps, combobox } from '@/styled-system/recipes';
 
 import type { ComponentPropsWithoutRef } from 'react';
+import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
 
 const { withProvider, withContext } = createStyleContext(combobox);
 
@@ -96,10 +97,12 @@ type ComboboxProps = {
   multiple?: boolean;
   /** 検索結果なし時のテキスト */
   noResultsText?: string;
-  /** 入力要素のID */
-  id?: string;
   /** スタイルバリアント: form（灰色背景）/ minimal（白背景） */
   variant?: ComboboxVariant;
+  /** 高さと角丸の段。既定は md。 */
+  size?: ControlSize;
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
 } & Omit<
   ComboboxRootProps<ComboboxItem>,
   'collection' | 'value' | 'onValueChange' | 'multiple'
@@ -132,8 +135,9 @@ export const Combobox = ({
   name,
   multiple = false,
   noResultsText = '該当する項目がありません',
-  id,
   variant = 'form',
+  size,
+  focusStyle,
   ...rest
 }: ComboboxProps) => {
   const { contains } = useFilter({ sensitivity: 'base' });
@@ -157,10 +161,12 @@ export const Combobox = ({
       multiple={multiple}
       openOnClick
       variant={variant}
+      size={size}
+      focusStyle={focusStyle}
       {...rest}
     >
       <Control>
-        <Input id={id} placeholder={placeholder} />
+        <Input placeholder={placeholder} />
         <ClearTrigger>
           <X size={16} />
         </ClearTrigger>

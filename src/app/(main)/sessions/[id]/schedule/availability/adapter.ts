@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { ParticipantStatuses } from '@/db/enum';
+import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import {
@@ -11,13 +12,11 @@ import {
 } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { Database } from '@/db/types';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
   AvailabilityTimeBlockWithUser,
   AvailabilityWorkspaceData,
-  ParticipantType,
 } from './interface';
 
 const logger = getAppLogger(['app', 'sessions', 'availability']);
@@ -105,22 +104,15 @@ export const getAvailabilityWorkspaceData = async (
     }
 
     const [
-      { data: currentParticipant, error: currentParticipantError },
-      { data: allParticipants, error: allParticipantsError },
+      { data: participants, error: participantsError },
       { data: allTimeBlocks, error: allTimeBlocksError },
       { data: confirmedTimeBlocks, error: confirmedTimeBlocksError },
     ] = await Promise.all([
       supabase
         .from('session_participants')
-        .select('participant_type, participant_status')
+        .select('user_id, participant_type')
         .eq('session_id', sessionId)
-        .eq('user_id', currentUserId)
-        .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
-        .maybeSingle(),
-      supabase
-        .from('session_participants')
-        .select('user_id, participant_type, participant_status')
-        .eq('session_id', sessionId),
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
       supabase
         .from('session_availability_time_blocks')
         .select('*')
@@ -133,13 +125,9 @@ export const getAvailabilityWorkspaceData = async (
         .order('block_order', { ascending: true }),
     ]);
 
-    if (currentParticipantError) {
-      logger.error`ワークスペース初期データ取得(現在参加者)エラー: ${currentParticipantError.message}`;
-      return err(new Error(currentParticipantError.message));
-    }
-    if (allParticipantsError) {
-      logger.error`ワークスペース初期データ取得(全参加者)エラー: ${allParticipantsError.message}`;
-      return err(new Error(allParticipantsError.message));
+    if (participantsError) {
+      logger.error`ワークスペース初期データ取得(確定済み参加者)エラー: ${participantsError.message}`;
+      return err(new Error(participantsError.message));
     }
     if (allTimeBlocksError) {
       logger.error`ワークスペース初期データ取得(スケジュール)エラー: ${allTimeBlocksError.message}`;
@@ -150,67 +138,67 @@ export const getAvailabilityWorkspaceData = async (
       return err(new Error(confirmedTimeBlocksError.message));
     }
 
-    const participantMap = new Map<
-      string,
-      {
-        participantType: ParticipantType;
-        participantStatus: Database['public']['Enums']['participant_status'];
-      }
-    >(
-      (allParticipants ?? []).map((participant) => [
-        participant.user_id,
-        {
-          participantType: participant.participant_type,
-          participantStatus: participant.participant_status,
-        },
-      ]),
-    );
-
-    const activeTimeBlocks = (allTimeBlocks ?? []).filter((timeBlock) => {
-      const participant = participantMap.get(timeBlock.user_id);
-      return (
-        participant?.participantStatus === ParticipantStatuses.CONFIRMED.value
-      );
-    });
-
+    const confirmedParticipants = participants ?? [];
     const userIds = [
-      ...new Set(activeTimeBlocks.map((timeBlock) => timeBlock.user_id)),
+      ...new Set([
+        session.created_by_id,
+        ...confirmedParticipants.map((participant) => participant.user_id),
+      ]),
     ];
-    const { data: users, error: usersError } = userIds.length
-      ? await supabase
-          .from('users')
-          .select('user_id, user_name')
-          .in('user_id', userIds)
-      : { data: [], error: null };
+    const { data: users, error: usersError } = await supabase
+      .from('users')
+      .select('user_id, user_name, image')
+      .in('user_id', userIds);
 
     if (usersError) {
       logger.error`ワークスペース初期データ取得(ユーザー)エラー: ${usersError.message}`;
       return err(new Error(usersError.message));
     }
 
-    const userNameMap = new Map(
-      (users ?? []).map((user) => [user.user_id, user.user_name]),
+    const timeBlocks = allTimeBlocks ?? [];
+    const userImages = new Map(
+      (users ?? []).map((user) => [user.user_id, user.image]),
     );
+    const members = buildScheduleMembers({
+      participants: confirmedParticipants,
+      hostUserId: session.created_by_id,
+      userNames: new Map(
+        (users ?? []).map((user) => [user.user_id, user.user_name]),
+      ),
+      submittedUserIds: new Set(timeBlocks.map(({ user_id }) => user_id)),
+      currentUserId,
+    }).map((member) => ({
+      ...member,
+      image: userImages.get(member.userId) ?? null,
+    }));
+    const membersById = new Map(
+      members.map((member) => [member.userId, member]),
+    );
+    const myAvailabilityTimeBlocks: AvailabilityTimeBlockRow[] = [];
+    const otherUserAvailabilityTimeBlocks: AvailabilityTimeBlockWithUser[] = [];
+    let myLastSubmittedAt: AvailabilityTimeBlockRow['updatedAt'] | null = null;
+    for (const timeBlock of timeBlocks) {
+      const member = membersById.get(timeBlock.user_id);
+      if (isNil(member)) continue;
 
-    const myAvailabilityTimeBlocks = activeTimeBlocks
-      .filter((timeBlock) => timeBlock.user_id === currentUserId)
-      .map(
-        (timeBlock) =>
-          camelCaseKeys(toRecord(timeBlock)) as AvailabilityTimeBlockRow,
-      );
-
-    const otherUserAvailabilityTimeBlocks: AvailabilityTimeBlockWithUser[] =
-      activeTimeBlocks
-        .filter((timeBlock) => timeBlock.user_id !== currentUserId)
-        .map((timeBlock) => {
-          const participant = participantMap.get(timeBlock.user_id);
-          return {
-            ...(camelCaseKeys(toRecord(timeBlock)) as AvailabilityTimeBlockRow),
-            userName: userNameMap.get(timeBlock.user_id) ?? '退会済みユーザー',
-            participantType: participant?.participantType ?? 'PLAYER',
-            isHost: timeBlock.user_id === session.created_by_id,
-          };
+      const block = camelCaseKeys(timeBlock);
+      if (member.isCurrentUser) {
+        myAvailabilityTimeBlocks.push(block);
+        if (
+          isNil(myLastSubmittedAt) ||
+          Date.parse(block.updatedAt) > Date.parse(myLastSubmittedAt)
+        ) {
+          myLastSubmittedAt = block.updatedAt;
+        }
+      } else {
+        otherUserAvailabilityTimeBlocks.push({
+          ...block,
+          userName: member.userName,
+          participantType: member.participantType,
+          isHost: member.isHost,
         });
+      }
+    }
 
     const scenarioRecord = toRecord(session.scenario);
     const minPlaytimeMinutes = isNil(session.scenario)
@@ -222,13 +210,9 @@ export const getAvailabilityWorkspaceData = async (
       sessionName: session.session_name,
       minPlaytimeMinutes,
       currentUserId,
-      currentUserParticipantType:
-        currentParticipant?.participant_status ===
-        ParticipantStatuses.CONFIRMED.value
-          ? currentParticipant.participant_type
-          : null,
-      currentUserIsHost: session.created_by_id === currentUserId,
+      members,
       myAvailabilityTimeBlocks,
+      myLastSubmittedAt,
       otherUserAvailabilityTimeBlocks,
       confirmedScheduleTimeBlocks: toRecordArray(confirmedTimeBlocks).map(
         (timeBlock) =>

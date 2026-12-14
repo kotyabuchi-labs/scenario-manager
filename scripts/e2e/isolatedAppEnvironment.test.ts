@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureContext } from './fixtures/fixtureApi';
-import { isolatedAppEnvironment } from './isolatedApp';
+import { isolatedAppEnvironment } from './verificationAppBuild';
 
 import { execFileSync } from 'node:child_process';
 import {
@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const roots: string[] = [];
+const BUILD_ID = '012345abcdef';
 afterEach(() => {
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
@@ -37,21 +38,23 @@ describe('isolated appの環境境界', () => {
       AWS_SECRET_ACCESS_KEY: 'cloud-secret',
       GIT_CONFIG_GLOBAL: '/private/config',
       EXPERIMENTAL_FLAG: 'true',
+      SCENARIO_E2E_BUILD_ID: 'different-build',
       SCENARIO_E2E_RUN_ID: 'different-run',
     });
     const before = structuredClone(source);
-    const env = isolatedAppEnvironment(connection, source);
+    const env = isolatedAppEnvironment(connection, BUILD_ID, source);
     expect(source).toEqual(before);
     expect(env).toMatchObject({
       NODE_ENV: 'production',
       __NEXT_PROCESSED_ENV: 'true',
+      SCENARIO_E2E_BUILD_ID: BUILD_ID,
       SCENARIO_E2E_RUN_ID: connection.manifest.runId,
       SCENARIO_E2E_BUILD: '1',
       NEXT_PUBLIC_SUPABASE_URL: connection.manifest.apiUrl,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: connection.anonKey,
     });
     expect(JSON.stringify(env)).not.toMatch(
-      /private-key|cloud-secret|dangerous|postgres:\/\/cloud|https:\/\/cloud|different-run/,
+      /private-key|cloud-secret|dangerous|postgres:\/\/cloud|https:\/\/cloud|different-build|different-run/,
     );
     for (const key of [
       'SUPABASE_SERVICE_ROLE_KEY',
@@ -64,7 +67,7 @@ describe('isolated appの環境境界', () => {
       expect(env).not.toHaveProperty(key);
   });
 
-  it('実Next16.1.6のloadEnvConfigで合成.env.production.localの秘密を読み込ませない', () => {
+  it('実Next16.5.1のloadEnvConfigで合成.env.production.localの秘密を読み込ませない', () => {
     const { connection } = fixtureContext();
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'e2e-next-env-')));
     roots.push(root);
@@ -80,7 +83,7 @@ describe('isolated appの環境境界', () => {
     const require = createRequire(import.meta.url);
     const packagePath = require.resolve('next/package.json');
     expect(JSON.parse(readFileSync(packagePath, 'utf8'))).toMatchObject({
-      version: '16.1.6',
+      version: '16.5.1',
     });
     const nextEnv = createRequire(packagePath).resolve('@next/env');
     const script = `const module = require(process.argv[1]);
@@ -91,7 +94,7 @@ describe('isolated appの環境境界', () => {
         admin: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
         database: Boolean(process.env.DATABASE_URL)
       }));`;
-    const env = isolatedAppEnvironment(connection);
+    const env = isolatedAppEnvironment(connection, BUILD_ID);
     const inspect = (environment: NodeJS.ProcessEnv): unknown =>
       JSON.parse(
         execFileSync(process.execPath, ['-e', script, nextEnv, root], {

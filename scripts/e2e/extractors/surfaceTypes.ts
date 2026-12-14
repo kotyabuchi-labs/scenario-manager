@@ -15,7 +15,12 @@ import type {
 } from '../surfaceSchema';
 
 /** Frameはmountごとに別instanceとし、供給側の式と一緒に運ぶ。 */
-type Frame = { ownerId: string; mountSiteIds: readonly string[] };
+type Frame = {
+  ownerId: string;
+  mountSiteIds: readonly string[];
+  arrayItem?: ReadonlyMap<ts.Symbol, ts.Expression>;
+  arraySites?: readonly { location: string; root: ts.Node }[];
+};
 type EntryRoot = { entry: SurfaceEntry; node: FunctionNode };
 type BoundValue =
   | {
@@ -23,6 +28,7 @@ type BoundValue =
       expression: ts.Expression;
       frame: Frame;
       source: SourceLocation;
+      sourceNode?: ts.Node;
     }
   | { kind: 'absent' }
   | { kind: 'unknown'; node: ts.Node };
@@ -37,6 +43,10 @@ type ReadProp = (
   frame: Frame,
   reference: ts.Expression,
 ) => BoundValue | undefined;
+type ReadLocalCondition = (
+  frame: Frame,
+  reference: ts.Expression,
+) => { value: boolean; source: ts.BinaryExpression } | undefined;
 type SurfaceExtractionInput = {
   context: SourceContext;
   index: SourceIndex;
@@ -47,12 +57,14 @@ type SurfaceExtraction = {
   candidates: Candidate[];
   diagnostics: SurfaceDiagnostic[];
   readProp: ReadProp;
+  readLocalCondition: ReadLocalCondition;
 };
 type CallbackResolutionInput = {
   context: SourceContext;
   index: SourceIndex;
   candidates: Candidate[];
   readProp: ReadProp;
+  readLocalCondition?: ReadLocalCondition;
   nodes: InventoryNode[];
   edges: InventoryEdge[];
 };
@@ -68,6 +80,7 @@ export type {
   Candidate,
   EntryRoot,
   Frame,
+  ReadLocalCondition,
   ReadProp,
   SurfaceExtraction,
   SurfaceExtractionInput,

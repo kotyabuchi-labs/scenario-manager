@@ -7,6 +7,7 @@ import {
   Info,
   ListBullets,
   MagnifyingGlass,
+  Megaphone,
   ShareNetwork,
   SignIn,
 } from '@phosphor-icons/react/ssr';
@@ -130,6 +131,14 @@ export const SpeedDialPanel = ({
           </button>
         </>
       )}
+      <button
+        type="button"
+        className={styles.speedDialFAB_menuItem}
+        onClick={() => handleNavigate('/recruitments')}
+      >
+        <Megaphone size={20} className={iconClass} />
+        募集を探す
+      </button>
       <hr className={styles.speedDialFAB_divider} />
       <button
         type="button"

@@ -1,0 +1,170 @@
+[
+  {
+    "scenarioId": "session-list-page-stories",
+    "title": "公開データを使わないセッション一覧のページStory",
+    "cases": [
+      {
+        "caseId": "storybook-session-list-detail-toc",
+        "title": "詳細内の目次がスクロールを移動する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-list-detail-toc-mobile",
+        "title": "390pxの詳細目次を明示的に閉じ、開き直してタイムラインへ移動する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:99ff009a7730baa44c0a785bec4bc4452414150f5c6dbbb730c9c47f4e8c7296",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-list-calendar",
+        "title": "カレンダー切り替えもStoryのモックで完結する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx#CalendarView",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mock-calendar",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-list-sample-layout",
+        "title": "セッション一覧はサンプルの見出し・作成導線・面で囲まない区画を保つ",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx#UpcomingSessionGroup",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SessionCard/SessionCard.tsx#SessionCard",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx#SessionLoadMore",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sample-layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-list-group-filter",
+        "title": "セッション一覧の絞り込みと展開は左列の件数と一致する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionsSidePanel/SessionGroupFilter.tsx#SessionGroupFilter",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx#UpcomingSessionGroup",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "group-filter",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

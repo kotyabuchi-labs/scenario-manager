@@ -1,12 +1,20 @@
-import { useState } from 'react';
+'use client';
+
+import { useId, useState } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
-import { Users } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
-import * as styles from '../styles';
-import { MemberListItem, type ParticipantType } from './MemberListItem';
+import { MemberListItem } from './MemberListItem';
 import { MemberSearchInput } from './MemberSearchInput';
+import * as styles from './styles';
 
-import { Select, type SelectItem } from '@/components/elements/select';
+import { creationLayout } from '@/components/blocks/CreationLayout';
+import { FormField } from '@/components/elements/form-field';
+import {
+  RadioGroup,
+  type RadioGroupItem,
+} from '@/components/elements/radio-group';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { UserSummary } from '../../actions';
 import type { SessionFormInput } from '../../schema';
@@ -14,26 +22,32 @@ import type { SessionFormInput } from '../../schema';
 type MemberUserMap = Map<string, UserSummary>;
 
 type ParticipantsSectionProps = {
-  /** 初期表示用のユーザー情報（編集フォーム時に使用） */
-  initialMemberUsers?: MemberUserMap;
+  id?: string;
 };
 
-const creatorRoleItems: SelectItem[] = [
-  { label: 'GM / KP', value: 'KEEPER' },
-  { label: 'メンバー', value: 'PLAYER' },
-  { label: '見学', value: 'SPECTATOR' },
-];
+const creatorRoleDescriptions = {
+  KEEPER: 'GMとして回す',
+  PLAYER: 'PLとして遊ぶ',
+  SPECTATOR: '見るだけ',
+} satisfies Record<keyof typeof ParticipantTypes, string>;
 
-export const ParticipantsSection = ({
-  initialMemberUsers,
-}: ParticipantsSectionProps = {}) => {
+const creatorRoleItems: RadioGroupItem[] = Object.values(ParticipantTypes).map(
+  ({ label, value }) => ({
+    label,
+    value,
+    description: creatorRoleDescriptions[value],
+  }),
+);
+
+export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
+  const headingId = useId();
   const { control } = useFormContext<SessionFormInput>();
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'invitedMembers',
   });
   const [memberUsers, setMemberUsers] = useState<MemberUserMap>(
-    initialMemberUsers ?? new Map(),
+    () => new Map(),
   );
 
   const handleMemberSelect = (user: UserSummary) => {
@@ -54,46 +68,34 @@ export const ParticipantsSection = ({
     }
   };
 
-  const handleRoleChange = (index: number, role: ParticipantType) => {
-    const field = fields[index];
-    if (field) {
-      update(index, { ...field, participantType: role });
-    }
-  };
-
   return (
-    <section className={styles.form_section}>
-      <h2 className={styles.form_sectionHeader}>
-        <Users className={styles.form_sectionIcon} />
+    <section
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      className={creationLayout.creationSection}
+    >
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
         参加者
       </h2>
 
-      <div className={styles.form_optionRow}>
-        <div className={styles.form_optionText}>
-          <div className={styles.form_optionTitle}>
-            <span>作成者の参加種別</span>
-          </div>
-          <p className={styles.form_optionDescription}>
-            作成者は参加者として登録されます
-          </p>
-        </div>
+      <FormField label="あなたの参加種別">
         <Controller
           name="creatorParticipantType"
           control={control}
           render={({ field }) => (
-            <Select
+            <RadioGroup
               items={creatorRoleItems}
-              value={[field.value ?? 'KEEPER']}
-              onValueChange={(details) =>
-                field.onChange(details.value[0] as ParticipantType)
-              }
-              aria-label="作成者の参加種別"
-              variant="minimal"
-              className={styles.form_optionSelect}
+              name={field.name}
+              value={field.value ?? ParticipantTypes.KEEPER.value}
+              onValueChange={({ value }) => field.onChange(value)}
+              aria-label="あなたの参加種別"
+              variant="card"
+              orientation="horizontal"
             />
           )}
         />
-      </div>
+      </FormField>
 
       <MemberSearchInput
         onSelect={handleMemberSelect}
@@ -101,23 +103,29 @@ export const ParticipantsSection = ({
       />
 
       {fields.length > 0 ? (
-        <div className={styles.form_membersList}>
+        <ul className={styles.membersList}>
           {fields.map((field, index) => {
             const user = memberUsers.get(field.userId);
-            if (!user) return null;
+            if (isNil(user)) return null;
             return (
-              <MemberListItem
+              <Controller
                 key={field.id}
-                user={user}
-                role={field.participantType as ParticipantType}
-                onRoleChange={(role) => handleRoleChange(index, role)}
-                onRemove={() => handleMemberRemove(index)}
+                name={`invitedMembers.${index}.participantType`}
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <MemberListItem
+                    user={user}
+                    role={value ?? field.participantType}
+                    onRoleChange={onChange}
+                    onRemove={() => handleMemberRemove(index)}
+                  />
+                )}
               />
             );
           })}
-        </div>
+        </ul>
       ) : (
-        <p className={styles.form_membersEmpty}>
+        <p className={styles.membersEmpty}>
           メンバーを招待するとここに表示されます
         </p>
       )}

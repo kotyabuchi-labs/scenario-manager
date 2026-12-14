@@ -1,11 +1,23 @@
 'use client';
 
+import { useCallback, useId, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 
-import { ScenarioFilters } from '../ScenarioFilters';
+import { requiresCategoryLogin } from '../../searchParams';
+import { ScenarioCompactPane } from '../ScenarioCompactPane';
+import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
+import { useSearchQueryText } from '../useSearchQueryText';
+import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 import * as styles from './styles';
 
+import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
+import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import {
   Select,
@@ -14,13 +26,18 @@ import {
 } from '@/components/elements/select/select';
 
 import type {
+  FilterStateBase,
   SystemItem,
   TagItem,
   UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
-import type { ScenarioWithRelations, SortOption } from '../../interface';
+import type {
+  ScenarioCategoryCounts,
+  ScenarioListItem,
+  SortOption,
+} from '../../interface';
 
-// ソートオプションの表示ラベル（ScenariosContent と同一）
+// ソートオプションの表示ラベル
 const sortSelectItems: SelectItem[] = [
   { value: 'newest', label: '新着順' },
   { value: 'oldest', label: '古い順' },
@@ -31,95 +48,256 @@ const sortSelectItems: SelectItem[] = [
 export type ScenarioListPanelProps = {
   systems: SystemItem[];
   tags: TagItem[];
+  /** キーワード入力（Enter で確定）と、compact 時の絞り込みパネル（ドラフト式）に使う */
   draftState: UseFilterDraftReturn;
-  scenarios: ScenarioWithRelations[];
+  /** grid 時の絞り込み（即時適用。useFilterState） */
+  filterState: FilterStateBase;
+  scenarios: ScenarioListItem[];
   totalCount: number;
+  categoryCounts?: ScenarioCategoryCounts | undefined;
   sort: SortOption;
   onSortChange: (sort: SortOption) => void;
   isLoading?: boolean;
+  isFetching?: boolean;
+  isShowingPreviousData?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
-  /** 空状態からの「条件をリセット」 */
+  onRetry?: () => void;
+  /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
-  returnTo?: string;
-  onScenarioOpen?: (scenarioId: string) => void;
+  /** 検索条件を含む現在の一覧URL */
+  listHref: string;
+  /**
+   * 表示形式。詳細を開いている間（2ペイン時）は compact で左ペイン用のコンパクトな行一覧にする
+   * @default 'grid'
+   */
+  variant?: 'grid' | 'compact';
+  /** compact 時: 詳細を開いているシナリオ */
+  selectedScenarioId?: string;
 };
 
 /**
- * ScenarioListPanel - シナリオ一覧ペイン（2ペイン左側）
+ * ScenarioListPanel - シナリオ一覧
  *
- * 上部インラインフィルター（ScenarioFilters）＋検索結果ヘッダー（件数/並び替え）
- * ＋カードグリッド（ScenarioList）を積んだ自己完結パネル。ScenarioDetailPanel と
- * 横並びにして 2 ペインを構成する。データ取得は持たず、props で受け取る
- * プレゼンテーショナルコンポーネント。
+ * grid: 左に常設の「絞り込み」パネル（ScenarioFilters）、右に一覧パネル
+ * （見出し＋件数・並び替え・検索欄・カードグリッド）。広いときは両方が別々にスクロールし、
+ * それぞれ続きのある端をぼかす（ScrollArea）。幅が足りないときは
+ * 絞り込みパネルを隠し、一覧の見出し行の「絞り込み」ボタンからシートで開く。
+ * compact: 詳細を開いている間の左ペイン（ScenarioCompactPane）。
+ * データ取得は持たず、props で受け取るプレゼンテーショナルコンポーネント。
  */
 export const ScenarioListPanel = ({
   systems,
   tags,
   draftState,
+  filterState,
   scenarios,
   totalCount,
+  categoryCounts,
   sort,
   onSortChange,
   isLoading = false,
+  isFetching = isLoading,
+  isShowingPreviousData = false,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
+  onRetry,
   onResetFilters,
-  returnTo,
-  onScenarioOpen,
+  listHref,
+  variant = 'grid',
+  selectedScenarioId,
 }: ScenarioListPanelProps) => {
-  return (
-    <div className={styles.panel} aria-busy={isLoading}>
-      {/* 上部インラインフィルター */}
-      <ScenarioFilters systems={systems} tags={tags} draftState={draftState} />
+  const openAuthPrompt = useAuthPrompt();
+  const titleId = useId();
+  // クリアのたびに増やし、絞り込みパネルのスライダー表示を作り直す（反映待ちの操作の表示も残さない）
+  const [filterResetKey, setFilterResetKey] = useState(0);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const searchQueryText = useSearchQueryText({
+    committed: draftState.committed,
+    systems,
+    tags,
+    commitWith: draftState.commitWith,
+  });
+  const handleRequireLogin = useCallback(() => {
+    openAuthPrompt({
+      message: 'お気に入りやプレイ記録で絞り込むにはログインが必要です。',
+      returnTo: listHref,
+    });
+  }, [openAuthPrompt, listHref]);
+  const requiresLogin = requiresCategoryLogin(
+    draftState.committed,
+    categoryCounts,
+  );
+  const searchStatus = isShowingPreviousData ? (
+    <output className={styles.searchProgress}>検索中</output>
+  ) : null;
+  const queryLengthAlert = (
+    <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
+  );
+  const errorNotice = onRetry ? (
+    <div role="alert" className={styles.errorNotice}>
+      <span>シナリオの取得に失敗しました</span>
+      <Button
+        type="button"
+        variant="outline"
+        status="secondary"
+        size="sm"
+        onClick={onRetry}
+        loading={isFetching}
+        loadingText="読み込み中..."
+      >
+        再試行
+      </Button>
+    </div>
+  ) : null;
 
-      {/* 検索結果ヘッダー */}
-      <div className={styles.resultHeader}>
-        <div className={styles.resultCount}>検索結果：{totalCount}件</div>
-
-        <div className={styles.sortArea}>
-          <span className={styles.sortLabel}>並び替え：</span>
-          <div className={styles.sortSelectWrapper}>
-            <Select
-              items={sortSelectItems}
-              value={[sort]}
-              onValueChange={(details: SelectValueChangeDetails<SelectItem>) =>
-                onSortChange(details.value[0] as SortOption)
-              }
-              variant="minimal"
-              aria-label="並び替え"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* カードグリッド */}
-      <ScenarioList
+  if (variant === 'compact') {
+    return (
+      <ScenarioCompactPane
+        systems={systems}
+        tags={tags}
+        draftState={draftState}
+        searchQueryText={searchQueryText}
         scenarios={scenarios}
+        totalCount={totalCount}
+        {...(categoryCounts ? { categoryCounts } : {})}
         isLoading={isLoading}
-        {...(onResetFilters ? { onReset: onResetFilters } : {})}
-        {...(returnTo ? { returnTo } : {})}
-        {...(onScenarioOpen ? { onScenarioOpen } : {})}
+        isFetching={isFetching}
+        searchStatus={searchStatus}
+        errorNotice={errorNotice}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        {...(selectedScenarioId ? { selectedScenarioId } : {})}
+        listHref={listHref}
+        {...(onLoadMore ? { onLoadMore } : {})}
+        {...(onResetFilters ? { onResetFilters } : {})}
+        onRequireLogin={handleRequireLogin}
       />
+    );
+  }
 
-      {/* もっと見る */}
-      {hasMore && (
-        <div className={styles.loadMoreContainer}>
-          <Button
-            variant="outline"
-            status="primary"
-            onClick={onLoadMore}
-            loading={isLoadingMore}
-            loadingText="読み込み中..."
-            className={styles.loadMoreButton}
-          >
-            <CaretDown size={18} className={styles.loadMoreIcon} />
-            もっと見る
-          </Button>
+  const canClear =
+    filterState.activeFilterCount > 0 || searchQueryText.value !== '';
+
+  // 条件とキーワード（確定済み・入力中とも）をまとめて解除する。
+  // clearAll は反映待ちのスライダー操作も取り消す
+  const handleClear = () => {
+    filterState.clearAll();
+    searchQueryText.setValue('');
+    setFilterResetKey((key) => key + 1);
+  };
+
+  const filterProps = {
+    systems,
+    tags,
+    filterState,
+    canClear,
+    onClear: handleClear,
+    resetKey: filterResetKey,
+    onRequireLogin: handleRequireLogin,
+    ...(categoryCounts ? { categoryCounts } : {}),
+  };
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.layout}>
+        <div className={styles.filterColumn}>
+          <ScenarioFilters {...filterProps} />
         </div>
-      )}
+
+        <BrowsePanel layout="list" aria-labelledby={titleId}>
+          <div
+            className={styles.panelBody}
+            aria-busy={isFetching && !isLoading && !isShowingPreviousData}
+          >
+            <BrowsePanelHeader
+              id={titleId}
+              level="h1"
+              layout="list"
+              title="シナリオ"
+              titleAddon={
+                <>
+                  <Badge size="sm" variant="muted" aria-hidden="true">
+                    {totalCount}
+                  </Badge>
+                  <span className={styles.srOnly}>
+                    検索結果：{totalCount}件
+                  </span>
+                  {searchStatus}
+                </>
+              }
+              actions={
+                <>
+                  <div className={styles.sortSelectWrapper}>
+                    <Select
+                      items={sortSelectItems}
+                      value={[sort]}
+                      onValueChange={(
+                        details: SelectValueChangeDetails<SelectItem>,
+                      ) => onSortChange(details.value[0] as SortOption)}
+                      variant="minimal"
+                      aria-label="並び替え"
+                    />
+                  </div>
+                  <div className={styles.narrowOnly}>
+                    <ScenarioFilterSheet
+                      {...filterProps}
+                      totalCount={totalCount}
+                      open={isFilterSheetOpen}
+                      onOpenChange={setIsFilterSheetOpen}
+                      queryLengthAlert={
+                        isFilterSheetOpen ? queryLengthAlert : null
+                      }
+                    />
+                  </div>
+                </>
+              }
+            />
+
+            <ScenarioKeywordSearch
+              systems={systems}
+              tags={tags}
+              value={searchQueryText.value}
+              onChange={searchQueryText.setValue}
+              onSubmit={searchQueryText.submit}
+              unmatched={draftState.committed.unmatched}
+            />
+
+            {isFilterSheetOpen ? null : queryLengthAlert}
+
+            {(!errorNotice || scenarios.length > 0) && (
+              <ScenarioList
+                scenarios={scenarios}
+                isLoading={isLoading}
+                onReset={handleClear}
+                requiresLogin={requiresLogin}
+                onRequireLogin={handleRequireLogin}
+                listHref={listHref}
+              />
+            )}
+            {errorNotice}
+
+            {hasMore && (
+              <div className={styles.loadMoreContainer}>
+                <Button
+                  variant="outline"
+                  status="secondary"
+                  size="sm"
+                  onClick={onLoadMore}
+                  disabled={isFetching && !isLoadingMore}
+                  loading={isLoadingMore}
+                  loadingText="読み込み中..."
+                >
+                  <CaretDown size={16} className={styles.loadMoreIcon} />
+                  もっと見る
+                </Button>
+              </div>
+            )}
+          </div>
+        </BrowsePanel>
+      </div>
     </div>
   );
 };

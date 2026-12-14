@@ -1,0 +1,182 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { EyeSlash } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
+import { isNil } from 'ramda';
+
+import * as styles from './styles';
+
+import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
+import { Rating } from '@/components/elements/rating';
+import { formatMonthDayJst } from '@/lib/formatters';
+import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { underlineLabel } from '@/styles/interaction';
+
+import type { ScenarioRow, UserReviewRow, UserRow } from '@/db/helpers';
+import type { ReviewRole } from '@/lib/reviewRole';
+
+type ReviewCardHeader =
+  | {
+      kind: 'author';
+      user: Pick<UserRow, 'userId' | 'nickname' | 'image'>;
+      role: ReviewRole;
+      onToggleHidden?: () => void;
+    }
+  | {
+      kind: 'scenario';
+      scenario: Pick<ScenarioRow, 'scenarioId' | 'name'> | null;
+      role: ReviewRole;
+      createdAt: UserReviewRow['createdAt'];
+    };
+
+type ReviewCardProps = {
+  header: ReviewCardHeader;
+  review: Pick<UserReviewRow, 'rating' | 'openComment' | 'spoilerComment'>;
+  isHidden?: boolean;
+};
+
+const REVIEW_ROLE_LABELS = {
+  GM: 'GMとして回した',
+  PL: 'PLとして遊んだ',
+};
+
+/** 投稿者またはシナリオを見出しにし、星評価とレビュー本文を表示する。 */
+export const ReviewCard = ({
+  header,
+  review: { rating, openComment, spoilerComment },
+  isHidden = false,
+}: ReviewCardProps) => {
+  const [isRevealed, setIsRevealed] = useState(false);
+  const spoilerRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (isRevealed) spoilerRef.current?.focus();
+  }, [isRevealed]);
+
+  return (
+    <Card asChild className={styles.reviewCard} padding="none">
+      <article>
+        <div className={styles.reviewCard_header}>
+          {header.kind === 'author' ? (
+            <div className={styles.reviewCard_author}>
+              {!isHidden ? (
+                <>
+                  <Avatar
+                    src={header.user.image ?? ''}
+                    size="md"
+                    initial={Array.from(header.user.nickname)[0] ?? ''}
+                    aria-hidden="true"
+                  />
+                  <Link
+                    href={`/users/${header.user.userId}`}
+                    className={`group ${styles.reviewCard_title}`}
+                  >
+                    <span className={underlineLabel}>
+                      {header.user.nickname}
+                    </span>
+                  </Link>
+                  {!isNil(header.role) ? (
+                    <Badge size="xs" variant="subtle">
+                      {header.role}
+                    </Badge>
+                  ) : null}
+                </>
+              ) : null}
+              {header.onToggleHidden ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  status="secondary"
+                  size="xs"
+                  className={`group ${styles.reviewCard_actionText}`}
+                  aria-label={`${header.user.nickname}さんのレビューを${isHidden ? '再表示' : '非表示'}`}
+                  onClick={header.onToggleHidden}
+                >
+                  <span className={underlineLabel}>
+                    {isHidden ? '再表示' : '非表示'}
+                  </span>
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <div className={styles.reviewCard_scenario}>
+              {isNil(header.scenario) ? (
+                <span className={styles.reviewCard_title}>
+                  シナリオ情報なし
+                </span>
+              ) : (
+                <Link
+                  href={`/scenarios/${header.scenario.scenarioId}`}
+                  className={`group ${styles.reviewCard_title}`}
+                >
+                  <span className={underlineLabel}>{header.scenario.name}</span>
+                </Link>
+              )}
+              <p className={styles.reviewCard_meta}>
+                {!isNil(header.role)
+                  ? `${REVIEW_ROLE_LABELS[header.role]}・`
+                  : null}
+                <time dateTime={header.createdAt}>
+                  {formatMonthDayJst(withUtcOffsetFallback(header.createdAt))}
+                </time>
+              </p>
+            </div>
+          )}
+          {!isNil(rating) ? (
+            <div
+              role="img"
+              aria-label={`評価 ${rating} / 5`}
+              className={styles.reviewCard_stars}
+            >
+              <Rating value={rating} readOnly size="sm" />
+            </div>
+          ) : null}
+        </div>
+
+        {isHidden ? (
+          <p className={styles.reviewCard_hiddenMessage}>
+            このコメントは非表示中です
+          </p>
+        ) : (
+          <>
+            {!isNil(openComment) ? (
+              <p className={styles.reviewCard_commentText}>{openComment}</p>
+            ) : null}
+            {isNil(spoilerComment) ? null : isRevealed ? (
+              <p
+                ref={spoilerRef}
+                className={styles.reviewCard_commentText}
+                tabIndex={-1}
+              >
+                {spoilerComment}
+              </p>
+            ) : (
+              <div className={styles.reviewCard_spoiler}>
+                <span className={styles.reviewCard_spoilerMessage}>
+                  <EyeSlash size={18} aria-hidden="true" />
+                  ネタバレを含むため隠しています
+                </span>
+                <Button
+                  type="button"
+                  variant="subtle"
+                  status="secondary"
+                  size="xs"
+                  className="group"
+                  onClick={() => setIsRevealed(true)}
+                >
+                  <span className={underlineLabel}>表示する</span>
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </article>
+    </Card>
+  );
+};
+
+export type { ReviewCardProps };

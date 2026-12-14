@@ -1,323 +1,235 @@
 import { css } from '@/styled-system/css';
 
-// ========================================
-// ページレイアウト
-// ========================================
-export const pageContainer = css({
+export const layoutContainer = css({
+  containerType: 'inline-size',
+  containerName: 'applications',
+});
+
+export const pageGrid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '5',
+  '@container applications (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+    gridTemplateRows: 'minmax(0, 1fr)',
+    h: 'desktopContentHeight',
+  },
+});
+
+export const sidePanel_stack = css({
   display: 'flex',
   flexDirection: 'column',
-  minH: 'screen',
-  bg: 'gray.50',
+  gap: '5',
 });
 
-export const mainContent = css({
-  maxW: '[1280px]',
-  w: 'full',
-  mx: 'auto',
-  px: { base: '4', md: '6' },
-  py: { base: '6', md: '8' },
-});
-
-// ========================================
-// 統計バー
-// ========================================
-export const approval_statsBar = css({
-  display: 'flex',
+export const sidePanel_backLink = css({
+  alignSelf: 'flex-start',
+  display: 'inline-flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  flexWrap: 'wrap',
-  gap: '3',
-  mb: '6',
-});
-
-export const approval_sessionName = css({
+  gap: '1',
+  minH: '8',
   fontSize: 'sm',
   color: 'text.secondary',
-  fontWeight: 'medium',
+  textDecoration: 'none',
+  _hover: { color: 'primary.text' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const approval_statsRight = css({
-  display: 'flex',
-  alignItems: 'center',
+export const sidePanel_filterSection = css({
+  display: 'grid',
   gap: '2',
 });
 
-export const approval_statsLabel = css({
+export const sidePanel_searchLabel = css({
   fontSize: 'sm',
-  color: 'text.secondary',
+  fontWeight: 'semibold',
+  color: 'text.title',
 });
 
-export const approval_statsNumber = css({
+export const summary_card = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'start',
+  gap: '2',
+  p: '5',
+});
+
+export const summary_title = css({
   fontSize: 'lg',
-  fontWeight: 'bold',
-  color: 'primary.default',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
 });
 
-export const approval_statsMax = css({
+export const summary_date = css({
   fontSize: 'sm',
+  color: 'text.body',
+});
+
+export const summary_spectators = css({
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
-export const approval_progressBar = css({
-  w: '[100px]',
+export const seatMeter_root = css({
+  display: 'grid',
+  gap: '2',
+  w: 'full',
+  fontSize: 'sm',
+  color: 'text.body',
 });
 
-// ========================================
-// フィルターバー
-// ========================================
-export const filterBar_container = css({
+export const seatMeter_label = css({
   display: 'flex',
-  alignItems: 'center',
-  gap: '4',
-  mb: '6',
-  p: '4',
-  bg: 'bg.card',
-  rounded: 'xl',
-  shadow: 'card.default',
-  border: 'soft',
-  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  alignItems: 'baseline',
+  gap: '2',
 });
 
-export const filterBar_searchArea = css({
+export const seatMeter_count = css({
+  fontWeight: 'bold',
+  color: 'text.title',
+});
+
+export const seatMeter_segments = css({
+  display: 'flex',
+  gap: '1',
+});
+
+export const seatMeter_segment = css({
   flex: '1',
-  minW: '[200px]',
+  h: '2',
+  rounded: 'full',
+  bg: 'bg.track',
+  '&[data-occupied]': { bg: 'primary.default' },
 });
 
-export const filterBar_selectArea = css({
-  display: 'flex',
-  gap: '3',
-  flexShrink: '0',
-});
-
-// ========================================
-// カードグリッド
-// ========================================
-export const approval_grid = css({
+export const approval_content = css({
+  containerType: 'inline-size',
+  containerName: 'application-list',
   display: 'grid',
   gap: '4',
-  gridTemplateColumns: '[repeat(auto-fill, minmax(320px, 1fr))]',
 });
 
-// ========================================
-// 空状態
-// ========================================
+export const approval_sort = css({
+  fontSize: 'xs',
+  whiteSpace: 'nowrap',
+});
+
+export const approval_count = css({
+  mt: '1.5',
+  fontSize: 'sm',
+  fontWeight: 'medium',
+  color: 'text.secondary',
+});
+
+export const approval_grid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
+  gap: '3.5',
+  listStyleType: 'none',
+  '@container application-list (min-width: 672px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
+  _hidden: { display: 'none' },
+});
+
 export const approval_empty = css({
-  py: '12',
+  display: 'grid',
+  gap: '1',
+  p: '6',
   textAlign: 'center',
   fontSize: 'sm',
   color: 'text.secondary',
+});
+
+export const approval_emptyTitle = css({
+  color: 'text.title',
+});
+
+/** 承認・拒否のあとに一覧の下へ出すお知らせ（空のときは隠し、読み上げの場所だけ残す） */
+export const approval_notice = css({
+  justifySelf: 'center',
+  py: '3',
+  px: '4.5',
+  borderRadius: 'xl',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
+  fontSize: 'sm',
+  _empty: { display: 'none' },
 });
 
 // ========================================
 // 申請カード
 // ========================================
 export const card_root = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  p: '5',
-  shadow: 'card.default',
-  border: 'soft',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    shadow: 'card.hover',
-  },
+  py: '5',
+  px: '5.5',
+  gap: '3.5',
+  borderRadius: '3xl',
 });
 
 export const card_header = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
   gap: '3',
-});
-
-export const card_userRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  flex: '1',
-  minW: '0',
 });
 
 export const card_userInfo = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '0.5',
+  flex: '1',
   minW: '0',
 });
 
 export const card_userName = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
+  alignSelf: 'flex-start',
+  maxW: 'full',
+  fontSize: 'md',
+  fontWeight: 'semibold',
   color: 'text.title',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-export const card_userNickname = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-const typeBadgeBase = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  px: '2',
-  py: '0.5',
-  fontSize: 'xs',
-  fontWeight: 'bold',
-  borderRadius: 'sm',
-  flexShrink: '0',
-} as const;
-
-export const card_typePlayer = css({
-  ...typeBadgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-});
-
-export const card_typeSpectator = css({
-  ...typeBadgeBase,
-  bg: 'badge.neutralBg',
-  color: 'badge.neutralText',
-});
-
-export const card_typeKeeper = css({
-  ...typeBadgeBase,
-  bg: 'primary.subtle',
-  color: 'primary.text',
+  overflowWrap: 'anywhere',
+  textDecoration: 'none',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const card_appliedAt = css({
   fontSize: 'xs',
   color: 'text.secondary',
-  w: '[fit-content]',
 });
 
-export const card_divider = css({
-  border: 'none',
-  borderTopWidth: '[1px]',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.subtle',
-  my: '0',
-});
-
-export const card_statsRow = css({
-  display: 'flex',
-  gap: '4',
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
-
-export const card_statItem = css({
-  cursor: 'help',
-});
-
-export const card_quoteMessage = css({
-  position: 'relative',
+export const card_message = css({
+  py: '3',
+  px: '3.5',
+  borderRadius: 'xl',
+  bg: 'bg.sunken',
   fontSize: 'sm',
-  color: 'text.body',
   lineHeight: 'relaxed',
-  bg: 'bg.input',
-  p: '3',
-  pl: '8',
-  borderRadius: 'lg',
+  color: 'text.body',
   whiteSpace: 'pre-wrap',
-});
-
-export const card_quoteIcon = css({
-  position: 'absolute',
-  top: '3',
-  left: '2',
-  color: 'text.placeholder',
+  overflowWrap: 'anywhere',
 });
 
 export const card_actions = css({
   display: 'flex',
-  gap: '2',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '2.5',
 });
 
-export const card_approveButton = css({
+export const card_blockNote = css({
   flex: '1',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '1.5',
-  px: '4',
-  py: '2',
+  minW: '0',
   fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'primary.default',
-  color: 'white',
-  borderRadius: 'lg',
-  border: 'none',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'primary.hover',
-  },
-  _disabled: {
-    opacity: '[0.5]',
-    cursor: 'not-allowed',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
+  color: 'text.error',
+  _empty: { display: 'none' },
 });
 
-export const card_rejectButton = css({
-  flex: '1',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '1.5',
-  px: '4',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'bg.input',
-  color: 'text.body',
-  borderRadius: 'lg',
-  border: 'none',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'error.subtle',
-    color: 'error.text',
-  },
-  _disabled: {
-    opacity: '[0.5]',
-    cursor: 'not-allowed',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
-});
-
-export const card_confirmedBadge = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '3',
-  py: '1.5',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-  borderRadius: 'lg',
-  w: 'full',
-  justifyContent: 'center',
+export const card_confirmed = css({
+  alignSelf: 'flex-start',
 });
 
 export const card_errorMessage = css({
@@ -326,67 +238,4 @@ export const card_errorMessage = css({
   bg: 'error.subtle',
   p: '2',
   borderRadius: 'md',
-});
-
-// ========================================
-// ページネーション
-// ========================================
-export const approval_pagination = css({
-  display: 'flex',
-  justifyContent: 'center',
-  mt: '8',
-});
-
-// ========================================
-// ローディングスケルトン
-// ========================================
-export const loading_skeleton = css({
-  bg: 'bg.input',
-  rounded: 'md',
-  animation: 'pulse',
-});
-
-export const loading_header = css({
-  h: '[56px]',
-  w: 'full',
-  borderRadius: '0',
-});
-
-export const loading_subtitle = css({
-  h: '4',
-  w: '[30%]',
-  mb: '6',
-});
-
-export const loading_filterBar = css({
-  h: '14',
-  w: 'full',
-  mb: '6',
-  rounded: 'xl',
-});
-
-export const loading_pagination = css({
-  h: '10',
-  w: '[200px]',
-  mx: 'auto',
-  mt: '8',
-});
-
-export const loading_cardSkeleton = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  p: '6',
-  shadow: 'card.default',
-});
-
-export const loading_line = css({
-  h: '4',
-  w: 'full',
-  mb: '3',
-});
-
-export const loading_lineShort = css({
-  h: '4',
-  w: '[70%]',
-  mb: '3',
 });

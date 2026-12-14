@@ -1,11 +1,11 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { MemberListItem } from './MemberListItem';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/MemberListItem',
+  title: 'Pages/Sessions/作成/Components/MemberListItem',
   component: MemberListItem,
   tags: ['autodocs'],
   parameters: {
@@ -17,9 +17,9 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ width: '480px' }}>
+      <ul>
         <Story />
-      </div>
+      </ul>
     ),
   ],
 } satisfies Meta<typeof MemberListItem>;
@@ -31,6 +31,7 @@ type Story = StoryObj<typeof meta>;
  * プレイヤーとして追加されたメンバー
  */
 export const Player: Story = {
+  name: 'プレイヤー',
   args: {
     user: {
       user_id: '01HTESTUSER00000001AAA',
@@ -46,6 +47,7 @@ export const Player: Story = {
  * 観戦者として追加されたメンバー
  */
 export const Spectator: Story = {
+  name: '観戦者',
   args: {
     user: {
       user_id: '01HTESTUSER00000002BBB',

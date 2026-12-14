@@ -1,12 +1,13 @@
 import { isNil } from 'ramda';
 
+import { renameReplacingSync } from './renameRetry';
+
 import { randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
-  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -57,7 +58,7 @@ export const writeArtifact = (root: string, file: string, contents: string) => {
   const temporary = `${target}.${randomUUID()}.tmp`;
   try {
     writeFileSync(temporary, contents, { encoding: 'utf8', flag: 'wx' });
-    renameSync(temporary, target);
+    renameReplacingSync(temporary, target);
   } finally {
     rmSync(temporary, { force: true });
   }

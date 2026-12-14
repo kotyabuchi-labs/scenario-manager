@@ -17,16 +17,16 @@ export const tagsInputLabel = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 /**
  * 必須マーク
  */
 export const tagsInputRequired = css({
-  color: 'red.500',
+  color: 'text.error',
 });
 
 /**
@@ -38,7 +38,7 @@ export const tagsInputList = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'gray.100',
+  bg: 'bg.muted',
   borderRadius: 'md',
   position: 'relative',
 });
@@ -52,9 +52,10 @@ export const tagsInputListError = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'red.50',
+  bg: 'bg.error',
   borderRadius: 'md',
-  border: '[1px solid #D54443]',
+  // ほかの入力欄のエラーと同じく、赤い地と赤いリングで示す
+  outline: 'errorRing',
   position: 'relative',
 });
 
@@ -67,7 +68,7 @@ export const tagsInputListDisabled = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'gray.200',
+  bg: 'bg.disabled',
   borderRadius: 'md',
   position: 'relative',
 });
@@ -83,9 +84,9 @@ export const tagsInputItem = css({
   px: '2',
   bg: 'white',
   borderRadius: 'xs',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
-  fontSize: '[13px]',
-  color: 'gray.700',
+  boxShadow: 'sm',
+  fontSize: 'sm',
+  color: 'text.body',
 });
 
 /**
@@ -99,8 +100,8 @@ export const tagsInputRemoveButton = css({
   bg: 'transparent',
   border: 'none',
   cursor: 'pointer',
-  color: 'gray.400',
-  _hover: { color: 'gray.500' },
+  color: 'icon.muted',
+  _hover: { color: 'icon.default' },
 });
 
 /**
@@ -108,13 +109,15 @@ export const tagsInputRemoveButton = css({
  */
 export const tagsInputField = css({
   flex: '1',
-  minWidth: '[80px]',
+  minWidth: '20',
   bg: 'transparent',
   border: 'none',
   outline: 'none',
-  fontSize: '[14px]',
-  color: 'gray.800',
-  _placeholder: { color: 'gray.400' },
+  // iPhone の Safari がフォーカス時に拡大しないよう、タッチ操作の端末だけ 16px（control.ts の fieldFontSize と同じ）
+  fontSize: 'sm',
+  '@media (pointer: coarse)': { fontSize: 'md' },
+  color: 'text.body',
+  _placeholder: { color: 'text.placeholder' },
   _disabled: { cursor: 'not-allowed' },
 });
 
@@ -129,9 +132,9 @@ export const tagsInputSuggestions = css({
   mt: '1',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.08)]',
+  boxShadow: 'menu.default',
   padding: '1',
-  zIndex: '[10]',
+  zIndex: 'localDropdown',
 });
 
 /**
@@ -148,19 +151,19 @@ export const tagsInputSuggestionItem = css({
   bg: 'transparent',
   border: 'none',
   borderRadius: 'sm',
-  fontSize: '[13px]',
-  color: 'gray.700',
+  fontSize: 'sm',
+  color: 'text.body',
   cursor: 'pointer',
   textAlign: 'left',
-  _hover: { bg: 'green.50', color: 'primary.500' },
+  _hover: { bg: 'primary.subtleHover', color: 'primary.500' },
 });
 
 /**
  * エラーメッセージ
  */
 export const tagsInputError = css({
-  fontSize: '[12px]',
-  color: 'red.500',
+  fontSize: 'xs',
+  color: 'text.error',
 });
 
 /**

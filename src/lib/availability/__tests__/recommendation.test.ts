@@ -27,7 +27,7 @@ const player = (
 });
 
 describe('buildScheduleRecommendations', () => {
-  it('全員参加可 / 見学者除外可 のグループを分けて返す', () => {
+  it('全員参加可 / 観戦者除外可 のグループを分けて返す', () => {
     const participants: RecommendationParticipant[] = [
       player('keeper', 'KEEPER'),
       player('player1', 'PLAYER'),
@@ -54,7 +54,7 @@ describe('buildScheduleRecommendations', () => {
       'all_users',
       'required_users_only',
     ]);
-    expect(groups[1]?.note).toBe('ここから下は見学者が参加できない候補です');
+    expect(groups[1]?.note).toBe('ここから下は観戦者が参加できない候補です');
 
     const allUsersFirst = groups[0]?.items[0];
     expect(allUsersFirst?.timeBlocks).toEqual([

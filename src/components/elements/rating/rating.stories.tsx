@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（3/5）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     value: 3,
   },
@@ -39,6 +40,7 @@ export const Default: Story = {
  * 0（空）
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     value: 0,
   },
@@ -48,6 +50,7 @@ export const Empty: Story = {
  * 5（満点）
  */
 export const Full: Story = {
+  name: '満点',
   args: {
     value: 5,
   },
@@ -57,6 +60,7 @@ export const Full: Story = {
  * 読み取り専用
  */
 export const ReadOnly: Story = {
+  name: '読み取り専用',
   args: {
     value: 4,
     readOnly: true,
@@ -67,6 +71,7 @@ export const ReadOnly: Story = {
  * サイズバリエーション
  */
 export const Sizes: Story = {
+  name: 'サイズ',
   args: {
     value: 3,
     size: 'md',
@@ -84,6 +89,7 @@ export const Sizes: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     value: 0,
   },

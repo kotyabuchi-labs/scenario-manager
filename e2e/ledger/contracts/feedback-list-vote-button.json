@@ -1,0 +1,41 @@
+[
+  {
+    "target": "function:src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx#FeedbackCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みの利用者がフィードバック一覧を開くと、隔離seedで作った投稿のカードに投票ボタンが表示される。",
+        "basis": ["e2e/auth/feedback-detail.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "list-vote-button-visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "list-vote-button-visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

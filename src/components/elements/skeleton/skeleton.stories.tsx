@@ -1,9 +1,4 @@
-import {
-  Skeleton,
-  SkeletonAvatar,
-  SkeletonCard,
-  SkeletonText,
-} from './skeleton';
+import { Skeleton, SkeletonAvatar, SkeletonCard, SkeletonText } from './';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -24,6 +19,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（テキスト）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     width: 200,
     height: 16,
@@ -34,6 +30,7 @@ export const Default: Story = {
  * 複数行テキスト
  */
 export const TextLines: Story = {
+  name: '文章の行',
   args: {
     variant: 'text',
     width: 200,
@@ -45,6 +42,7 @@ export const TextLines: Story = {
  * 円形
  */
 export const Circle: Story = {
+  name: '円',
   args: {
     variant: 'circle',
     width: 48,
@@ -56,6 +54,7 @@ export const Circle: Story = {
  * 長方形
  */
 export const Rectangle: Story = {
+  name: '長方形',
   args: {
     variant: 'rectangle',
     width: 200,
@@ -67,6 +66,7 @@ export const Rectangle: Story = {
  * アニメーションなし
  */
 export const NoAnimation: Story = {
+  name: '動きなし',
   args: {
     width: 200,
     height: 16,
@@ -78,6 +78,7 @@ export const NoAnimation: Story = {
  * プリセット: テキスト
  */
 export const PresetText: Story = {
+  name: '文章の型',
   args: {
     width: 200,
     lines: 3,
@@ -89,6 +90,7 @@ export const PresetText: Story = {
  * プリセット: アバター
  */
 export const PresetAvatar: Story = {
+  name: 'アバターの型',
   args: {
     width: 200,
   },
@@ -99,6 +101,7 @@ export const PresetAvatar: Story = {
  * プリセット: カード
  */
 export const PresetCard: Story = {
+  name: 'カードの型',
   args: {
     width: 240,
   },

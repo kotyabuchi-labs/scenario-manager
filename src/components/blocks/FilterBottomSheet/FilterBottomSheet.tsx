@@ -188,7 +188,7 @@ export const FilterBottomSheet = ({
             <Button
               type="button"
               variant="ghost"
-              status="primary"
+              status="secondary"
               onClick={handleClear}
             >
               <ArrowCounterClockwise size={16} />

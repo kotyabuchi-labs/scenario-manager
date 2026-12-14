@@ -1,11 +1,12 @@
 import { revalidatePath } from 'next/cache';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { applyToSessionAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { withApplicationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidation';
 
 const TARGET =
   'action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction';
@@ -81,8 +82,8 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
             expect(
               saved.participants.filter((row) => row.user_id !== userId),
             ).toEqual(initial.participants);
-            expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-              `/sessions/${sessionId}`,
+            expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+              sessionRevalidationCalls(sessionId),
             );
             completeIntegrationCheck(evidence, TARGET, 'persist');
             completeIntegrationCheck(evidence, TARGET, 'authorization');

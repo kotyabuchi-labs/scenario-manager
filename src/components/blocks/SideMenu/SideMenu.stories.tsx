@@ -1,12 +1,23 @@
-import { userEvent, within } from '@storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 
 import { SideMenu } from './SideMenu';
 
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { AuthProvider } from '@/context';
+import { css } from '@/styled-system/css';
 
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import type { AuthUser } from '@/context/auth-context';
+
+const previewLayout = css({
+  display: 'flex',
+  gap: '6',
+  minHeight: 'dvh',
+  p: '6',
+  bg: 'bg.page',
+});
+const previewText = css({ m: '0', color: 'text.secondary' });
 
 // SideMenu は PC専用（lg以上）。スマホ等の狭い画面でも確認できるよう、
 // 既定でデスクトップ幅のビューポートで描画する。
@@ -27,6 +38,16 @@ const mockUser: AuthUser = {
   role: 'MEMBER',
 };
 
+const withAuth =
+  (user: AuthUser | null): Decorator =>
+  (Story) => (
+    <AuthProvider initialUser={user} initialDiscordMeta={null}>
+      <AuthPromptProvider>
+        <Story />
+      </AuthPromptProvider>
+    </AuthProvider>
+  );
+
 const meta = {
   title: 'Blocks/SideMenu',
   component: SideMenu,
@@ -36,17 +57,21 @@ const meta = {
     viewport: { options: desktopViewports },
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/home' },
+      navigation: { pathname: '/scenarios' },
     },
   },
   globals: {
     viewport: { value: 'desktop', isRotated: false },
   },
   decorators: [
+    // 実画面と同じく、外枠の余白の内側に置く（展開時はこの面の上に重なる）
     (Story) => (
-      <AuthProvider initialUser={null} initialDiscordMeta={null}>
+      <div className={previewLayout}>
         <Story />
-      </AuthProvider>
+        <p className={previewText}>
+          メイン領域（展開したメニューはこの上に重なる）
+        </p>
+      </div>
     ),
   ],
 } satisfies Meta<typeof SideMenu>;
@@ -54,62 +79,58 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * 未ログイン（ログインボタン表示）
- */
-export const LoggedOut: Story = {};
+/** 未ログイン時の閉じたメニュー。 */
+export const LoggedOut: Story = {
+  name: '未ログイン',
+  decorators: [withAuth(null)],
+};
 
-/** サイドメニューを畳んだ状態でも開く操作を残す。 */
-export const Collapsed: Story = {
+/** ログイン時。マイページと設定が加わる。 */
+export const LoggedIn: Story = {
+  name: 'ログイン済み',
+  decorators: [withAuth(mockUser)],
+};
+
+/**
+ * 展開状態。ホバーと同じ展開を、キーボードフォーカス（:focus-visible を含む間は展開）で再現する。
+ */
+export const ExpandedByKeyboard: Story = {
+  name: 'キーボードで展開',
+  decorators: [withAuth(mockUser)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'サイドメニューを閉じる' }),
-    );
+    const scenario = canvas.getByRole('link', { name: 'シナリオ' });
+    scenario.focus();
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole('link', { name: 'セッション' }),
+    ).toHaveFocus();
   },
 };
 
-/**
- * ログイン済み（シナリオ登録 + ユーザー表示）
- */
-export const LoggedIn: Story = {
-  decorators: [
-    (Story) => (
-      <AuthProvider initialUser={mockUser} initialDiscordMeta={null}>
-        <Story />
-      </AuthProvider>
-    ),
-  ],
-};
-
-/**
- * シナリオ画面でアクティブ（ログイン済み）
- */
-export const ActiveScenarios: Story = {
-  parameters: {
-    nextjs: { appDirectory: true, navigation: { pathname: '/scenarios' } },
-  },
-  decorators: [
-    (Story) => (
-      <AuthProvider initialUser={mockUser} initialDiscordMeta={null}>
-        <Story />
-      </AuthProvider>
-    ),
-  ],
-};
-
-/**
- * セッション画面でアクティブ（ログイン済み）
- */
+/** セッション画面を現在地として表示する。 */
 export const ActiveSessions: Story = {
+  name: 'セッションを選択中',
+  decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
   },
-  decorators: [
-    (Story) => (
-      <AuthProvider initialUser={mockUser} initialDiscordMeta={null}>
-        <Story />
-      </AuthProvider>
-    ),
-  ],
+};
+
+/** フィードバック詳細で下のグループのリンクを現在地として表示する。 */
+export const ActiveFeedback: Story = {
+  name: 'フィードバックを選択中',
+  decorators: [withAuth(mockUser)],
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/feedback/example' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('link', { name: 'フィードバック' }),
+    ).toHaveAttribute('aria-current', 'page');
+  },
 };

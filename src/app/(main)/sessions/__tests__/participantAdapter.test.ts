@@ -119,7 +119,7 @@ describe('Session Participant Adapter', () => {
     it('観戦者として参加申請できる', async () => {
       const input = {
         participantType: 'SPECTATOR' as const,
-        applicationMessage: '見学させてください',
+        applicationMessage: '観戦させてください',
       };
 
       const result = await applyToSession(

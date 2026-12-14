@@ -1,154 +1,149 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useTransition } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useQueryStates } from 'nuqs';
+import { isNotNil } from 'ramda';
+
+import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
 
 import {
+  DEFAULT_FILTER,
   type FilterParams,
   filterParsers,
+  getEncodedListSearchQuery,
 } from '@/app/(main)/scenarios/searchParams';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
+
+import type { FilterOptionGroup, FilterOptionState } from './interface';
 
 export type { FilterParams } from '@/app/(main)/scenarios/searchParams';
+
+type FilterStateOptions = {
+  onClear?: (next: FilterParams) => void;
+  /** nuqs の更新関数内で実行する判定。通知は onValidationResult に渡す。 */
+  validateFilter?: (next: FilterParams) => boolean;
+  onValidationResult?: (isValid: boolean, current: FilterParams) => void;
+};
+
+const validateFilterLength = (next: FilterParams) =>
+  !isSearchQueryTooLong(getEncodedListSearchQuery(next));
 
 /**
  * フィルター状態管理フック（即時適用モード）
  * - URLクエリパラメータと同期
- * - 即時適用（チップ選択）とdebounce適用（スライダー、キーワード）をサポート
+ * - 即時適用（分類・チェック）とdebounce適用（スライダー）をサポート
  */
-export const useFilterState = () => {
-  const [isPending, startTransition] = useTransition();
+export const useFilterState = ({
+  onClear,
+  validateFilter = validateFilterLength,
+  onValidationResult,
+}: FilterStateOptions = {}) => {
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [params, setParams] = useQueryStates(filterParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
-    startTransition,
+    shallow: true,
   });
 
-  // 即時適用（チップ選択など）
-  const applyFilter = useCallback(
-    <K extends keyof FilterParams>(key: K, value: FilterParams[K]) => {
-      setParams({ [key]: value });
-    },
-    [setParams],
-  );
-
-  // debounce適用（スライダー、キーワード検索）
-  const applyFilterDebounced = useCallback(
-    <K extends keyof FilterParams>(
-      key: K,
-      value: FilterParams[K],
-      delay = 300,
-    ) => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
+  const applyPatch = useCallback(
+    (getPatch: (current: FilterParams) => Partial<FilterParams>) => {
+      const result: {
+        value?: {
+          isValid: boolean;
+          current: FilterParams;
+        };
+      } = {};
+      // nuqs は更新関数を同期評価し、空のパッチは URL 更新に積まない。
+      void setParams((current) => {
+        const patch = getPatch(current);
+        const isValid = validateFilter({ ...current, ...patch });
+        result.value = { isValid, current };
+        return isValid ? patch : {};
+      });
+      if (isNotNil(result.value)) {
+        onValidationResult?.(result.value.isValid, result.value.current);
       }
+    },
+    [onValidationResult, setParams, validateFilter],
+  );
+
+  const setOption = useCallback(
+    (group: FilterOptionGroup, id: string, state: FilterOptionState) => {
+      applyPatch((current) => getFilterOptionPatch(current, group, id, state));
+    },
+    [applyPatch],
+  );
+
+  // 分類の変更
+  const setCategory = useCallback(
+    (category: FilterParams['is']) => {
+      applyPatch((current) => ({
+        is: category,
+        notIs: current.notIs.filter((value) => value !== category),
+      }));
+    },
+    [applyPatch],
+  );
+
+  const cancelPendingRange = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => cancelPendingRange, [cancelPendingRange]);
+
+  // 反映待ちの間に変わった条件や並び替えを含めて判定する。
+  const applyPatchRef = useRef(applyPatch);
+  useEffect(() => {
+    applyPatchRef.current = applyPatch;
+  }, [applyPatch]);
+
+  const scheduleRangePatch = useCallback(
+    (patch: Partial<FilterParams>) => {
+      cancelPendingRange();
       debounceTimerRef.current = setTimeout(() => {
-        setParams({ [key]: value });
-      }, delay);
+        debounceTimerRef.current = null;
+        applyPatchRef.current(() => patch);
+      }, 300);
     },
-    [setParams],
+    [cancelPendingRange],
   );
 
-  // システム選択の切り替え
-  const toggleSystem = useCallback(
-    (systemId: string) => {
-      const newSystems = params.systems.includes(systemId)
-        ? params.systems.filter((s) => s !== systemId)
-        : [...params.systems, systemId];
-      applyFilter('systems', newSystems);
-    },
-    [params.systems, applyFilter],
-  );
-
-  // タグ選択の切り替え
-  const toggleTag = useCallback(
-    (tagId: string) => {
-      const newTags = params.tags.includes(tagId)
-        ? params.tags.filter((t) => t !== tagId)
-        : [...params.tags, tagId];
-      applyFilter('tags', newTags);
-    },
-    [params.tags, applyFilter],
-  );
-
-  // プレイ人数の変更（debounce）
   const setPlayerRange = useCallback(
     (min: number | null, max: number | null) => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-      debounceTimerRef.current = setTimeout(() => {
-        setParams({ minPlayer: min, maxPlayer: max });
-      }, 300);
+      scheduleRangePatch({ minPlayer: min, maxPlayer: max });
     },
-    [setParams],
+    [scheduleRangePatch],
   );
 
-  // プレイ時間の変更（debounce）
   const setPlaytimeRange = useCallback(
     (min: number | null, max: number | null) => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-      debounceTimerRef.current = setTimeout(() => {
-        setParams({ minPlaytime: min, maxPlaytime: max });
-      }, 300);
+      scheduleRangePatch({ minPlaytime: min, maxPlaytime: max });
     },
-    [setParams],
-  );
-
-  // キーワード検索（debounce）
-  const setKeyword = useCallback(
-    (keyword: string) => {
-      applyFilterDebounced('q', keyword, 300);
-    },
-    [applyFilterDebounced],
+    [scheduleRangePatch],
   );
 
   // 全フィルタークリア
   const clearAll = useCallback(() => {
     // クリア後に保留中の検索が古い条件を再適用しないよう取り消す。
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-    setParams({
-      systems: [],
-      tags: [],
-      minPlayer: null,
-      maxPlayer: null,
-      minPlaytime: null,
-      maxPlaytime: null,
-      q: '',
-    });
-  }, [setParams]);
-
-  // アクティブなフィルター数
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (params.systems.length > 0) count += params.systems.length;
-    if (params.tags.length > 0) count += params.tags.length;
-    if (params.minPlayer !== null || params.maxPlayer !== null) count += 1;
-    if (params.minPlaytime !== null || params.maxPlaytime !== null) count += 1;
-    return count;
-  }, [params]);
+    cancelPendingRange();
+    onClear?.(DEFAULT_FILTER);
+    void setParams(DEFAULT_FILTER);
+  }, [cancelPendingRange, onClear, setParams]);
 
   return {
     mode: 'immediate' as const,
     params,
-    isPending,
-    activeFilterCount,
+    activeFilterCount: countActiveFilters(params),
     // 即時適用
-    toggleSystem,
-    toggleTag,
+    setOption,
+    setCategory,
     // debounce適用
     setPlayerRange,
     setPlaytimeRange,
-    setKeyword,
     // その他
-    applyFilter,
     clearAll,
   };
 };

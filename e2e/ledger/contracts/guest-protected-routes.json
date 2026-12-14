@@ -1,0 +1,314 @@
+[
+  {
+    "target": "surface:44c7beeeccdd04e5cbd2d49373cd56f50e724491d8c4719e6d6fe944fbef9859",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「フィードバック」を直接開くと画面固有のログイン案内が表示される。案内を閉じ、同じ画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d85107c13af1ef9726d664edcf8dacbaeb04cde456e006638fa3fd98090f025a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「フィードバック」のログイン案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4fac8e4986a3e4a0f2772ac59b584d96943ce2fa41ca61f32abd26f06eea5e12",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「参加申請管理」を直接開くと画面固有のログイン案内が表示される。案内を閉じ、同じ画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:44e887541fdf6c4768f659a8860406e35fbe5dca9e4f6ae2135cc85e6756897e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「参加申請管理」のログイン案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d17fdf4e3ec9a5f7e582f50ab0c57a47f50e01ddcfec2439af4ad3b6d5525137",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「スケジュールの提出」を直接開くと画面固有のログイン案内が表示される。案内を閉じ、同じ画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9c8505bb49bcf747685fa445336c0d56f5172a85a980e8257657823ea9a6d12e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「スケジュールの提出」のログイン案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7dff4424a26b315190aef8e87acd4f2a7f42538549a0a8c5da39a67d38d9c203",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「日程確定」を直接開くと画面固有のログイン案内が表示される。案内を閉じ、同じ画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:993691e162c188c53f85c98ece678f2df8d957c46f33b5eb87b8e517d5117e80",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「日程確定」のログイン案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/guest-protected-routes.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -4,18 +4,20 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { VideoLinkWithSession } from '../interface';
 
 const meta = {
-  title: 'Scenarios/Detail/VideoSection',
+  title: 'Pages/Scenarios/詳細/Components/VideoSection',
   component: VideoSection,
   parameters: {
     layout: 'padded',
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
+  args: { headingId: 'video-section-story-heading' },
+  render: (args, { id }) => {
+    const headingId = `${args.headingId}-${id}`;
+    return (
+      <section aria-labelledby={headingId}>
+        <VideoSection {...args} headingId={headingId} />
+      </section>
+    );
+  },
 } satisfies Meta<typeof VideoSection>;
 
 export default meta;
@@ -97,6 +99,7 @@ const mockVideos: VideoLinkWithSession[] = [
  * 複数の動画がある状態（ネタバレあり/なし混在）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     videos: mockVideos,
     isPlayed: true,
@@ -107,6 +110,7 @@ export const Default: Story = {
  * ネタバレなしの動画のみ
  */
 export const NoSpoilers: Story = {
+  name: 'ネタバレなし',
   args: {
     videos: mockVideos.filter((v) => !v.spoiler),
     isPlayed: true,
@@ -117,6 +121,7 @@ export const NoSpoilers: Story = {
  * 動画が1件のみ
  */
 export const SingleVideo: Story = {
+  name: '動画1件',
   args: {
     videos: mockVideos.slice(0, 1),
     isPlayed: true,
@@ -127,6 +132,7 @@ export const SingleVideo: Story = {
  * 動画がない状態（プレイ済み）
  */
 export const EmptyPlayed: Story = {
+  name: '空・プレイ済み',
   args: {
     videos: [],
     isPlayed: true,
@@ -137,6 +143,7 @@ export const EmptyPlayed: Story = {
  * 動画がない状態（未プレイ）
  */
 export const EmptyNotPlayed: Story = {
+  name: '空・未プレイ',
   args: {
     videos: [],
     isPlayed: false,
@@ -144,9 +151,10 @@ export const EmptyNotPlayed: Story = {
 };
 
 /**
- * 多数の動画がある状態（横スクロール確認用）
+ * 多数の動画がある状態
  */
 export const ManyVideos: Story = {
+  name: '動画が多い',
   args: {
     videos: [
       ...mockVideos,

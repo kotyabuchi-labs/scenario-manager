@@ -1,0 +1,304 @@
+[
+  {
+    "scenarioId": "responsive-page-stories",
+    "title": "ページStoryの画面幅とアプリの枠",
+    "cases": [
+      {
+        "caseId": "storybook-session-list-shell",
+        "title": "セッション一覧のページStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-list-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-history-shell",
+        "title": "セッション履歴のページStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx#HistoryBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-history-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-create-shell",
+        "title": "セッション作成の空フォームStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/new/_components/SessionForm.tsx#SessionForm",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-create-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-create-shell",
+        "title": "シナリオ登録の空フォームStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-create-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-import-shell",
+        "title": "シナリオ取込のURL入力Storyを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/scenarios/import/_components/ImportPageContent.tsx#ImportPageContent",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-import-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-list-shell",
+        "title": "募集一覧のページStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-list-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-shell",
+        "title": "セッション詳細のページStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx#SessionDetailContent",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-detail-shell",
+        "title": "募集詳細のページStoryを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx#RecruitmentDetailContent",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "recruitment-detail-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

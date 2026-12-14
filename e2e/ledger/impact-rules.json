@@ -35,9 +35,9 @@
         "action:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx#ScheduleConfirmPage/confirmTimeBlocksServerAction",
         "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
         "rpc:replace_confirmed_schedule_time_blocks",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace/handleConfirm"
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace/handleConfirm"
       ],
       "caseIds": [],
       "legacyPaths": [
@@ -70,7 +70,7 @@
       "id": "sessions",
       "reason": "セッション一覧・詳細・作成は画面遷移を介するため、登録済の画面ケースと旧testの両方に関連する。",
       "paths": [{ "kind": "directory", "path": "src/app/(main)/sessions" }],
-      "targets": ["page:src/app/(main)/sessions/[id]/page.tsx"],
+      "targets": ["page:src/app/(main)/sessions/(browse)/[id]/page.tsx"],
       "caseIds": [
         "legacy-session-timeline-created",
         "legacy-session-basic-info",
@@ -174,6 +174,16 @@
       "id": "repository-readme",
       "reason": "リポジトリ案内は実行設定・台帳・テストデータから独立している。",
       "paths": [{ "kind": "file", "path": "README.md" }]
+    },
+    {
+      "id": "agent-rules",
+      "reason": "開発の規約は AI エージェントが読む文書で、実行設定・台帳・テストデータから読み込まれない。",
+      "paths": [{ "kind": "directory", "path": ".claude/rules" }]
+    },
+    {
+      "id": "project-docs",
+      "reason": "計画・設計・手引きの文書は、実行設定・台帳・テストデータから読み込まれない。配下の .md だけが対象。",
+      "paths": [{ "kind": "directory", "path": "docs" }]
     }
   ]
 }

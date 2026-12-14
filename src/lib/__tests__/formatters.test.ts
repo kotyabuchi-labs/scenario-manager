@@ -90,11 +90,11 @@ describe('formatRelativeTime', () => {
     vi.useRealTimers();
   });
 
-  it('12ヶ月以上は日付表示', () => {
+  it('12ヶ月以上はJSTの日付表示', () => {
     const now = new Date('2026-02-12T12:00:00Z');
     vi.setSystemTime(now);
-    const result = formatRelativeTime('2024-12-01T12:00:00Z');
-    expect(result).toMatch(/2024/);
+    const result = formatRelativeTime('2024-12-01T15:30:00Z');
+    expect(result).toBe('2024/12/2');
     vi.useRealTimers();
   });
 });

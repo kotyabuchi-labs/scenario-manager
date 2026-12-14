@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { serializeBaseline } from './baseline';
+import { baselineDigest, serializeBaseline } from './baseline';
 import { captureInputs } from './fingerprint';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
@@ -465,6 +465,144 @@ describe('通常更新の保存境界', () => {
     expectNoWrites();
   });
 
+  it('作り直しでは明示した比較元を固定し、現在の保留を保存する', async () => {
+    const empty = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(BASE_FILES, empty);
+    setMigration(HEAD_FILES, empty);
+    setMigration(ARTIFACT_FILES);
+    await expect(
+      refreshLedger(ROOT, 'rebaseline', BASE_REF),
+    ).resolves.toMatchObject({
+      mode: 'rebaseline',
+      reviewRequired: true,
+      base: BASE,
+      pendingDigest: surfacePendingDigest(state.surfacePending),
+    });
+    expect(captureGitSnapshot).toHaveBeenCalledWith(
+      expect.objectContaining({ base: BASE, expectedHead: HEAD }),
+    );
+    expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+      serializeSurfacePending(state.surfacePending),
+    );
+    expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('作り直しでも比較元に無い契約不足は保存しない', async () => {
+    const empty = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(BASE_FILES, empty);
+    setMigration(HEAD_FILES, empty);
+    setMigration(ARTIFACT_FILES);
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      surfacePending: {
+        schemaVersion: 1,
+        items: [
+          {
+            category: 'deficiency',
+            deficiency: {
+              target: `surface:${'c'.repeat(64)}`,
+              aspect: 'contract',
+              layer: null,
+              caseId: null,
+              variant: null,
+              actorBindings: null,
+              profile: null,
+              project: null,
+              runtime: null,
+            },
+          },
+        ],
+      },
+    });
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
+      '作り直しで契約不足を増やせません',
+    );
+    expectNoWrites();
+  });
+
+  it('作り直しではcoreの未解決の呼び出しを入れ替え、両方の一覧を保存する', async () => {
+    const empty = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(BASE_FILES, empty);
+    setMigration(HEAD_FILES, empty);
+    setMigration(ARTIFACT_FILES);
+    const baseline: PendingBaseline = {
+      schemaVersion: 1,
+      items: [
+        {
+          category: 'source-diagnostic',
+          code: 'UNRESOLVED_CALL',
+          anchor: { ownerId: PAGE, syntaxHash: DIGEST, occurrence: 0 },
+        },
+      ],
+    };
+    vi.mocked(collectStaticState).mockResolvedValueOnce({ ...state, baseline });
+    await expect(
+      refreshLedger(ROOT, 'rebaseline', BASE_REF),
+    ).resolves.toMatchObject({
+      mode: 'rebaseline',
+      baselineDigest: baselineDigest(baseline),
+    });
+    expect(SAVED.get(ARTIFACTS.baseline)).toBe(serializeBaseline(baseline));
+  });
+
+  it('作り直しでも比較元に無いcoreの契約不足は保存しない', async () => {
+    const empty = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(BASE_FILES, empty);
+    setMigration(HEAD_FILES, empty);
+    setMigration(ARTIFACT_FILES);
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      baseline: {
+        schemaVersion: 1,
+        items: [
+          {
+            category: 'deficiency',
+            deficiency: {
+              target: PAGE,
+              aspect: 'contract',
+              layer: null,
+              caseId: null,
+              variant: null,
+              actorBindings: null,
+              profile: null,
+              project: null,
+              runtime: null,
+            },
+          },
+        ],
+      },
+    });
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
+      '不足を増やす更新はできません',
+    );
+    expectNoWrites();
+  });
+
+  it('作り直しでも作業ツリーの移行記録が変わっていれば保存しない', async () => {
+    const history = migrated();
+    setMigration(HEAD_FILES, history);
+    setMigration(ARTIFACT_FILES, {
+      ...history,
+      migration: { ...history.migration, ruleDigest: 'e'.repeat(64) },
+    });
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
+      '初期移行記録は変更できません',
+    );
+    expectNoWrites();
+  });
+
   it('通常更新の静的検査中にGit snapshotが変われば保存しない', async () => {
     setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
@@ -492,6 +630,9 @@ describe('通常更新の保存境界', () => {
   ] as const)('%sではwriterが候補検査と保存へ進まない', async (key) => {
     vi.stubEnv(key, 'true');
     await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(/CI/u);
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
+      /CI/u,
+    );
     await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(/CI/u);
     await expect(refreshLedger(ROOT, 'bootstrap')).rejects.toThrow(/CI/u);
     expect(collectStaticState).not.toHaveBeenCalled();

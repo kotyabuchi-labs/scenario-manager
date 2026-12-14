@@ -72,7 +72,7 @@ describe('全実行条件のverification plan', () => {
     ).toThrow();
   });
 
-  it('現行台帳の67業務登録を全profileで展開する', async () => {
+  it('現行台帳の全業務登録を公開ゲストも含めて展開する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const reports = ledger.profiles
       .filter(({ id }) => id !== 'integration')
@@ -120,27 +120,44 @@ describe('全実行条件のverification plan', () => {
           })),
         });
       });
+    const discoveries = [...reports, collection.discovery];
     const plan = createVerificationPlan({
       ledger,
-      discoveries: [...reports, collection.discovery],
+      discoveries,
       integrationCollection: collection,
     });
-    expect(plan.requirements).toHaveLength(67);
-    expect(
-      Object.fromEntries(
-        ['app', 'isolated', 'storybook', 'integration'].map((profile) => [
-          profile,
-          plan.requirements.filter((row) => row.profile === profile).length,
-        ]),
+    const expectedKeys = discoveries.flatMap(({ profile, tests }) =>
+      tests.map(({ project, testId, repeatEachIndex }) =>
+        JSON.stringify([profile, project, testId, repeatEachIndex]),
       ),
-    ).toEqual({ app: 18, isolated: 10, storybook: 9, integration: 30 });
+    );
+    expect(plan.requirements.map(({ key }) => key).sort()).toEqual(
+      expectedKeys.sort(),
+    );
+    expect(
+      [...new Set(plan.requirements.map(({ profile }) => profile))].sort(),
+    ).toEqual(['app', 'integration', 'isolated', 'storybook']);
+    expect(
+      plan.requirements
+        .filter(
+          ({ profile, test, claim }) =>
+            profile === 'app' &&
+            test.project === 'chromium' &&
+            claim?.caseId.startsWith('scenario-routing-') === true,
+        )
+        .map(({ execution }) => execution?.actorBindings),
+    ).toEqual(
+      Array.from({ length: 12 }, () => [
+        { role: 'visitor', actor: 'anonymous' },
+      ]),
+    );
     const first = collection.registrations[0];
     if (first === undefined) throw new Error('fixture不足');
     first.options.repeats = 1;
     expect(() =>
       createVerificationPlan({
         ledger,
-        discoveries: [...reports, collection.discovery],
+        discoveries,
         integrationCollection: collection,
       }),
     ).toThrow();

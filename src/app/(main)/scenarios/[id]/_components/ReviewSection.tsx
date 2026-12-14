@@ -1,19 +1,17 @@
 'use client';
 
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowsDownUp,
   CaretDown,
   FileText,
   Sparkle,
-  Star,
 } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
-import Link from 'next/link';
-import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { ReviewCard } from '@/components/blocks/ReviewCard';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
 import { Switch } from '@/components/elements/switch';
@@ -21,6 +19,7 @@ import { Switch } from '@/components/elements/switch';
 import type { ReviewSortOption, ReviewWithUser } from '../interface';
 
 type ReviewSectionProps = {
+  headingId: string;
   reviews: ReviewWithUser[];
   totalCount: number;
   currentUserId?: string;
@@ -30,7 +29,6 @@ type ReviewSectionProps = {
 
 const STORAGE_KEY_PREFIX = 'hiddenReviews_';
 
-// 並び順の選択肢（Select用）
 const REVIEW_SORT_ITEMS: { label: string; value: ReviewSortOption }[] = [
   { label: '新着順', value: 'newest' },
   { label: '高評価順', value: 'rating_high' },
@@ -40,185 +38,9 @@ const REVIEW_SORT_ITEMS: { label: string; value: ReviewSortOption }[] = [
 const isReviewSortOption = (value: string): value is ReviewSortOption =>
   REVIEW_SORT_ITEMS.some((item) => item.value === value);
 
-/**
- * 日付をフォーマットする
- */
-const formatDate = (date: string): string => {
-  return new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(date));
-};
-
-/**
- * 星評価を表示する
- */
-const StarRating = ({ rating }: { rating: number | null }) => {
-  if (isNil(rating)) return null;
-
-  return (
-    <div className={styles.reviewCard_stars}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          size={16}
-          weight={star <= rating ? 'fill' : 'regular'}
-          className={star <= rating ? '' : styles.reviewCard_starEmpty}
-        />
-      ))}
-    </div>
-  );
-};
-
-/**
- * レビューカード（Pencil準拠）
- */
-const ReviewCard = ({
-  review,
-  isOwner,
-  isHidden,
-  showHidden,
-  isSpoilerExpanded,
-  onToggleSpoiler,
-  onHide,
-  onShow,
-}: {
-  review: ReviewWithUser;
-  isOwner: boolean;
-  isHidden: boolean;
-  showHidden: boolean;
-  isSpoilerExpanded: boolean;
-  onToggleSpoiler: () => void;
-  onHide: () => void;
-  onShow: () => void;
-}) => {
-  // 非表示状態で、非表示コメント表示がOFFの場合は表示しない
-  if (isHidden && !showHidden) {
-    return null;
-  }
-
-  return (
-    <div
-      className={`${styles.reviewCard} ${isHidden ? styles.reviewCard_hidden : ''}`}
-    >
-      {/* ヘッダー: 星評価 + アクション */}
-      <div className={styles.reviewCard_header}>
-        <div className={styles.reviewCard_left}>
-          <StarRating rating={review.rating} />
-          {!isNil(review.rating) && (
-            <span className={styles.reviewCard_ratingValue}>
-              {review.rating.toFixed(1)}
-            </span>
-          )}
-        </div>
-        <div className={styles.reviewCard_actions}>
-          {isOwner ? (
-            <button type="button" className={styles.reviewCard_actionText}>
-              編集
-            </button>
-          ) : isHidden ? (
-            <button
-              type="button"
-              className={styles.reviewCard_actionText}
-              onClick={onShow}
-            >
-              再表示
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={styles.reviewCard_actionText}
-              onClick={onHide}
-            >
-              非表示
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 非表示状態の場合 */}
-      {isHidden ? (
-        <p className={styles.reviewCard_hiddenMessage}>
-          このコメントは非表示中です
-        </p>
-      ) : (
-        <>
-          {/* ユーザー情報 */}
-          <div className={styles.reviewCard_userInfo}>
-            {!isNil(review.user.image) ? (
-              <div className={styles.reviewCard_avatar}>
-                <Image
-                  src={review.user.image}
-                  alt={review.user.nickname}
-                  width={32}
-                  height={32}
-                  className={styles.review_avatarImage}
-                />
-              </div>
-            ) : (
-              <div className={styles.reviewCard_avatarPlaceholder}>
-                {review.user.nickname.charAt(0)}
-              </div>
-            )}
-            <Link
-              href={`/users/${review.user.userId}`}
-              className={styles.reviewCard_nameGroup}
-            >
-              <span>
-                <span className={styles.reviewCard_userName}>
-                  {review.user.nickname}
-                </span>
-                <span className={styles.reviewCard_handle}>
-                  @{review.user.userName}
-                </span>
-              </span>
-            </Link>
-            <span className={styles.reviewCard_date}>
-              {formatDate(review.createdAt)}
-            </span>
-          </div>
-
-          {/* コメント本文 */}
-          <div className={styles.reviewCard_content}>
-            {/* 公開コメント */}
-            {!isNil(review.openComment) && (
-              <p className={styles.reviewCard_commentText}>
-                {review.openComment}
-              </p>
-            )}
-
-            {/* ネタバレコメント */}
-            {!isNil(review.spoilerComment) && (
-              <>
-                <button
-                  type="button"
-                  className={styles.reviewCard_spoilerToggle}
-                  data-expanded={isSpoilerExpanded ? '' : undefined}
-                  onClick={onToggleSpoiler}
-                >
-                  <CaretDown size={14} />
-                  <span>
-                    {isSpoilerExpanded
-                      ? 'ネタバレを非表示'
-                      : 'ネタバレを表示する'}
-                  </span>
-                </button>
-                {isSpoilerExpanded && (
-                  <p className={styles.reviewCard_spoilerContent}>
-                    {review.spoilerComment}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </>
-      )}
-    </div>
-  );
-};
-
+/** シナリオのレビューを並び替え、表示状態を切り替える。 */
 export const ReviewSection = ({
+  headingId,
   reviews,
   totalCount,
   currentUserId,
@@ -230,21 +52,6 @@ export const ReviewSection = ({
   const [hiddenReviewIds, setHiddenReviewIds] = useState<Set<string>>(
     new Set(),
   );
-  const [expandedSpoilerIds, setExpandedSpoilerIds] = useState<Set<string>>(
-    new Set(),
-  );
-
-  const handleToggleSpoiler = (reviewId: string) => {
-    setExpandedSpoilerIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(reviewId)) {
-        next.delete(reviewId);
-      } else {
-        next.add(reviewId);
-      }
-      return next;
-    });
-  };
 
   // localStorageから非表示レビューを読み込む
   useEffect(() => {
@@ -266,21 +73,13 @@ export const ReviewSection = ({
     localStorage.setItem(storageKey, JSON.stringify([...ids]));
   };
 
-  const handleHideReview = (reviewId: string) => {
-    const newIds = new Set([...hiddenReviewIds, reviewId]);
-    setHiddenReviewIds(newIds);
-    saveHiddenReviews(newIds);
+  const handleToggleHiddenReview = (reviewId: string) => {
+    const next = new Set(hiddenReviewIds);
+    if (!next.delete(reviewId)) next.add(reviewId);
+    setHiddenReviewIds(next);
+    saveHiddenReviews(next);
   };
 
-  const handleShowReview = (reviewId: string) => {
-    const newIds = new Set(
-      [...hiddenReviewIds].filter((id) => id !== reviewId),
-    );
-    setHiddenReviewIds(newIds);
-    saveHiddenReviews(newIds);
-  };
-
-  // ソート済み・表示対象のレビュー（非表示中を先に除外し、区切り線の重複を防ぐ）
   const sortedReviews = [...reviews].sort((a, b) => {
     switch (sortOption) {
       case 'newest':
@@ -297,85 +96,85 @@ export const ReviewSection = ({
   });
 
   return (
-    <section id="reviews" className={styles.section}>
-      {/* ヘッダー: タイトルと同じ行に非表示コメントSwitch */}
-      <div className={styles.reviewsHeader}>
-        <h2 className={styles.section_title}>
-          コメント
-          <span className={styles.section_count}>（{totalCount}件）</span>
-        </h2>
-        <Switch
-          checked={showHidden}
-          onCheckedChange={(details) => setShowHidden(details.checked)}
-        >
-          非表示コメントを表示
-        </Switch>
-      </div>
-
-      {/* ソート行 */}
-      <div className={styles.reviewsControls}>
-        <div className={styles.reviewsSort}>
-          <Select
-            items={REVIEW_SORT_ITEMS}
-            value={[sortOption]}
-            onValueChange={(details) => {
-              const next = details.value[0];
-              if (next && isReviewSortOption(next)) {
-                setSortOption(next);
-              }
-            }}
-            variant="ghost"
-            prefix={<ArrowsDownUp size={16} />}
-            aria-label="コメントの並び順"
-          />
+    <div className={styles.reviewSection}>
+      <div className={styles.reviewSection_header}>
+        <div className={styles.reviewSection_heading}>
+          <h2 id={headingId} className={styles.reviewSection_title}>
+            レビュー
+          </h2>
+          <Badge size="sm" variant="muted">
+            {totalCount}
+            <span className={styles.srOnly}>件</span>
+          </Badge>
+        </div>
+        <div className={styles.reviewSection_controls}>
+          <div className={styles.reviewSection_sort}>
+            <Select
+              items={REVIEW_SORT_ITEMS}
+              value={[sortOption]}
+              onValueChange={(details) => {
+                const next = details.value[0];
+                if (next && isReviewSortOption(next)) {
+                  setSortOption(next);
+                }
+              }}
+              variant="subtle"
+              prefix={<ArrowsDownUp size={14} aria-hidden="true" />}
+              aria-label="コメントの並び順"
+            />
+          </div>
+          <Switch
+            checked={showHidden}
+            onCheckedChange={(details) => setShowHidden(details.checked)}
+          >
+            非表示コメントを表示
+          </Switch>
         </div>
       </div>
 
-      {/* レビュー一覧 */}
       {sortedReviews.length === 0 ? (
         <div className={styles.section_empty}>
           {isPlayed ? (
             <>
               <p className={styles.section_emptyText}>
-                <Sparkle size={16} />
+                <Sparkle size={14} aria-hidden="true" />
                 最初のレビュアーになりませんか？あなたの感想を共有してください！
               </p>
-              <button type="button" className={styles.section_ctaButton}>
+              <Button type="button" size="sm">
                 レビューを書く
-              </button>
+              </Button>
             </>
           ) : (
             <p className={styles.section_emptyText}>
-              <FileText size={16} />
+              <FileText size={14} aria-hidden="true" />
               まだレビューがありません。プレイしたら感想を書いてみましょう！
             </p>
           )}
         </div>
       ) : (
-        <div className={styles.reviewList}>
+        <div className={styles.reviewSection_list}>
           {sortedReviews
             .filter(
               (review) =>
                 showHidden || !hiddenReviewIds.has(review.userReviewId),
             )
-            .map((review, index) => (
-              <Fragment key={review.userReviewId}>
-                {index > 0 && <hr className={styles.listDivider} />}
-                <ReviewCard
-                  review={review}
-                  isOwner={currentUserId === review.userId}
-                  isHidden={hiddenReviewIds.has(review.userReviewId)}
-                  showHidden={showHidden}
-                  isSpoilerExpanded={expandedSpoilerIds.has(
-                    review.userReviewId,
-                  )}
-                  onToggleSpoiler={() =>
-                    handleToggleSpoiler(review.userReviewId)
-                  }
-                  onHide={() => handleHideReview(review.userReviewId)}
-                  onShow={() => handleShowReview(review.userReviewId)}
-                />
-              </Fragment>
+            .map((review) => (
+              <ReviewCard
+                key={review.userReviewId}
+                header={{
+                  kind: 'author',
+                  user: review.user,
+                  role: review.role,
+                  ...(currentUserId !== review.userId
+                    ? {
+                        onToggleHidden: () =>
+                          handleToggleHiddenReview(review.userReviewId),
+                      }
+                    : {}),
+                }}
+                review={review}
+                isHidden={hiddenReviewIds.has(review.userReviewId)}
+              />
             ))}
         </div>
       )}
@@ -383,11 +182,11 @@ export const ReviewSection = ({
       {/* もっと見るボタン（今後のページネーション用） */}
       {totalCount > reviews.length && (
         <div className={styles.loadMore}>
-          <Button variant="subtle">
-            もっと見る <CaretDown size={16} />
+          <Button variant="subtle" status="secondary" size="sm">
+            もっと見る <CaretDown size={14} aria-hidden="true" />
           </Button>
         </div>
       )}
-    </section>
+    </div>
   );
 };

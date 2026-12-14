@@ -1,3 +1,4 @@
-export { ScenarioDetailPanel } from './ScenarioDetailPanel';
-
-export type { ScenarioDetailPanelProps } from './ScenarioDetailPanel';
+export {
+  ScenarioDetailPanel,
+  type ScenarioDetailPanelProps,
+} from './ScenarioDetailPanel';

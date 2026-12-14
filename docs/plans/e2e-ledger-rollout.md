@@ -11,7 +11,7 @@ mainに未公開の前提UI等232コミットが含まれるため、ユーザ�
 | 項目 | 方針 | 理由 |
 | --- | --- | --- |
 | フォント | `@fontsource-variable/noto-sans-jp@5.3.1` を固定して共通CSSから配信 | Google応答形式によるbuild失敗を除き、unicode-range分割と日本語の自由入力を維持 |
-| Next | 16.1.6と既存interception patchを維持 | フォントだけのためにルーティング・build基盤まで変更しない |
+| Next | 16.5.1（patchなし） | 16.1.6同梱のReactで、Server Action直後に`useTransition`のpendingが戻らない不具合がE2Eを落としていた（16.3.0で修正）。横取りルートは廃止済みでinterception patchは不要 |
 | PR | UI＋ローカルテスト実行基盤と、自動抽出・台帳・品質ゲートを分離 | 前提PRも共有DBを使わず単独で検証可能にする |
 | CI | GitHub hostedでplan・両shard・aggregate・fixturesを受入 | WindowsのCI相当結果とは区別する |
 | bootstrap | 実際のPR base/head/baseline digestに固定 | 初回導入だけを許可し、head更新時は再照合する |

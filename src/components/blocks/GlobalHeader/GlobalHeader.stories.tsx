@@ -17,6 +17,10 @@ const meta = {
       },
     },
   },
+  // lg 以上では非表示（PC は SideMenu + DesktopHeader）のため、スマホ幅で描画する
+  globals: {
+    viewport: { value: 'smartphone390', isRotated: false },
+  },
   decorators: [
     (Story) => (
       <AuthProvider initialUser={null} initialDiscordMeta={null}>
@@ -33,12 +37,13 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト（未ログイン、scenarios画面）
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /**
  * ホーム画面
  */
 export const HomePage: Story = {
+  name: 'ホーム',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -53,6 +58,7 @@ export const HomePage: Story = {
  * シナリオ画面
  */
 export const ScenariosPage: Story = {
+  name: 'シナリオ',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -67,6 +73,7 @@ export const ScenariosPage: Story = {
  * セッション画面
  */
 export const SessionsPage: Story = {
+  name: 'セッション',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -78,14 +85,15 @@ export const SessionsPage: Story = {
 };
 
 /**
- * ユーザー画面
+ * ユーザー詳細
  */
-export const UsersPage: Story = {
+export const UserDetailPage: Story = {
+  name: 'ユーザー詳細',
   parameters: {
     nextjs: {
       appDirectory: true,
       navigation: {
-        pathname: '/users',
+        pathname: '/users/another-user',
       },
     },
   },

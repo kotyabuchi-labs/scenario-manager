@@ -1,0 +1,119 @@
+import { isNil } from 'ramda';
+
+import { getScenarioReviewStats } from '../../../scenarios/[id]/adapter';
+import { getSessionDetail } from '../../[id]/adapter';
+import { resolveSessionViewer } from '../../[id]/viewModel';
+import { getCurrentUserId } from '../../adapter';
+
+import {
+  ParticipantStatuses,
+  ParticipantTypes,
+  SessionPhases,
+} from '@/db/enum';
+import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { getFirstSessionSchedule } from '@/lib/sessionSchedule';
+import { ok } from '@/types/result';
+
+import type { Result } from '@/types/result';
+import type { EndedSessionView } from './interface';
+
+type EndedSessionRoute =
+  | { kind: 'redirect' }
+  | { kind: 'view'; view: EndedSessionView };
+
+/** 公開範囲を確認し、完了・中止のセッションの履歴詳細を組み立てる。 */
+export const loadEndedSessionView = async (
+  id: string,
+): Promise<Result<EndedSessionRoute>> => {
+  const currentUserId = await getCurrentUserId();
+  const result = await getSessionDetail(id, !isNil(currentUserId));
+  if (!result.success) return result;
+
+  const session = result.data;
+  const viewer = resolveSessionViewer(session, currentUserId);
+  if (!viewer.success) return viewer;
+
+  const { sessionPhase, scheduleDate, scheduleTimeBlocks } = session;
+  if (
+    sessionPhase !== SessionPhases.COMPLETED.value &&
+    sessionPhase !== SessionPhases.CANCELLED.value
+  ) {
+    return ok({ kind: 'redirect' });
+  }
+
+  let scenario: EndedSessionView['scenario'] = null;
+  if (!isNil(session.scenario)) {
+    const {
+      scenarioId,
+      name,
+      scenarioImageUrl,
+      minPlaytime,
+      maxPlaytime,
+      system,
+    } = session.scenario;
+    const stats = await getScenarioReviewStats(scenarioId);
+    if (!stats.success) return stats;
+    scenario = {
+      scenarioId,
+      name,
+      scenarioImageUrl,
+      minPlaytime,
+      maxPlaytime,
+      system: system?.name ? { name: system.name, color: system.color } : null,
+      ...stats.data,
+    };
+  }
+
+  const participants = session.participants
+    .filter(
+      ({ participantStatus }) =>
+        participantStatus === ParticipantStatuses.CONFIRMED.value,
+    )
+    .map(({ userId, participantType, user }) => ({
+      userId,
+      participantType,
+      nickname: user.nickname || user.userName,
+      image: user.image,
+    }));
+  const gm = session.keeper ?? session.creator;
+  const gmParticipant = participants.find(({ userId }) => userId === gm.userId);
+
+  const { participant, userRole } = viewer.data;
+  const confirmedRole =
+    participant?.participantStatus === ParticipantStatuses.CONFIRMED.value
+      ? participant.participantType
+      : null;
+  const viewerRole =
+    !isNil(currentUserId) && currentUserId === session.keeperId
+      ? ParticipantTypes.KEEPER.value
+      : (confirmedRole ?? (userRole === 'manager' ? 'host' : null));
+
+  const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
+  const durationMinutes =
+    sessionPhase === SessionPhases.COMPLETED.value &&
+    scheduleTimeBlocks.length > 0
+      ? calcTotalTimeBlockMinutes(scheduleTimeBlocks)
+      : null;
+
+  return ok({
+    kind: 'view',
+    view: {
+      gameSessionId: session.gameSessionId,
+      sessionName: session.sessionName,
+      sessionPhase,
+      completedAt: session.completedAt,
+      schedule: isNil(schedule)
+        ? null
+        : { date: schedule.date, durationMinutes },
+      scenario,
+      gm: {
+        userId: gm.userId,
+        displayName: gmParticipant?.nickname ?? gm.userName,
+        image: gmParticipant?.image ?? null,
+      },
+      participants,
+      viewerRole,
+      currentUserId,
+    },
+  });
+};

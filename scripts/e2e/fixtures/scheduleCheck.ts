@@ -17,12 +17,21 @@ const attachment = (name: string, value: unknown) => ({
 });
 export const scheduleEvidenceFixture = () => {
   const projects = ['chromium', 'mobile-chrome'];
-  const variants = ['creator-only', 'keeper-only', 'applicant'];
+  const variants = ['creator-only', 'keeper-only', 'applicant', 'voter'];
   const isApplication = (variant: string) => variant === 'applicant';
+  const isVote = (variant: string) => variant === 'voter';
   const caseId = (variant: string) =>
     isApplication(variant)
       ? 'session-application-round-trip'
-      : 'schedule-confirm-persist';
+      : isVote(variant)
+        ? 'feedback-vote-round-trip'
+        : 'schedule-confirm-persist';
+  const testFile = (variant: string) =>
+    isApplication(variant)
+      ? 'session-application.spec.ts'
+      : isVote(variant)
+        ? 'feedback-vote.spec.ts'
+        : 'schedule.spec.ts';
   const executions = variants.flatMap((variant) =>
     projects.map((project) => ({
       profile: 'isolated',
@@ -30,11 +39,17 @@ export const scheduleEvidenceFixture = () => {
       runtime: 'next-production',
       variant,
       actorBindings: [
-        { role: 'operator', actor: variant },
-        {
-          role: 'observer',
-          actor: isApplication(variant) ? 'creator-only' : 'confirmed-player',
-        },
+        { role: 'operator', actor: isVote(variant) ? 'outsider' : variant },
+        ...(!isVote(variant)
+          ? [
+              {
+                role: 'observer',
+                actor: isApplication(variant)
+                  ? 'creator-only'
+                  : 'confirmed-player',
+              },
+            ]
+          : []),
       ],
     })),
   );
@@ -61,7 +76,7 @@ export const scheduleEvidenceFixture = () => {
               { target: 'page:sample', aspect: 'persist', layer: 'browser' },
             ],
             executions: executions.filter(
-              ({ variant }) => !isApplication(variant),
+              ({ variant }) => !isApplication(variant) && !isVote(variant),
             ),
             testBindings: ['main'],
           },
@@ -99,6 +114,36 @@ export const scheduleEvidenceFixture = () => {
           },
         ],
       },
+      {
+        scenarioId: 'feedback-vote',
+        title: '投票',
+        cases: [
+          {
+            caseId: caseId('voter'),
+            title: '投票と取り消し',
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'feedback-vote',
+            roles: ['operator'],
+            checks: [
+              {
+                target:
+                  'function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton',
+                aspect: 'render',
+                layer: 'browser',
+              },
+              {
+                target:
+                  'surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8',
+                aspect: 'render',
+                layer: 'browser',
+              },
+            ],
+            executions: executions.filter(({ variant }) => isVote(variant)),
+            testBindings: ['main'],
+          },
+        ],
+      },
     ],
   });
   const discovery = discoverySchema.parse({
@@ -113,14 +158,13 @@ export const scheduleEvidenceFixture = () => {
     })),
     tests: executions.map((execution, index) => ({
       testId: `test-${index}`,
-      file: isApplication(execution.variant)
-        ? 'e2e/isolated/session-application.spec.ts'
-        : 'e2e/isolated/schedule.spec.ts',
+      file: `e2e/isolated/${testFile(execution.variant)}`,
       line: execution.variant === 'creator-only' ? 10 : 20,
       column: 3,
-      titlePath: isApplication(execution.variant)
-        ? [execution.variant]
-        : ['日程', execution.variant],
+      titlePath:
+        isApplication(execution.variant) || isVote(execution.variant)
+          ? [execution.variant]
+          : ['日程', execution.variant],
       project: execution.project,
       repeatEachIndex: 0,
       tags: [
@@ -136,12 +180,15 @@ export const scheduleEvidenceFixture = () => {
   const expected = createScheduleExpectations(ledger, discovery);
   const lease = environment().lease;
   const data = expected.map((entry, index) => {
-    const actors = [
-      'creator-only',
-      entry.fixture === 'session-application' ? 'applicant' : 'keeper-only',
-      'confirmed-player',
-      'outsider',
-    ].map((kind, actor) => ({
+    const actorKinds = isVote(entry.variant)
+      ? ['creator-only', 'outsider']
+      : [
+          'creator-only',
+          entry.fixture === 'session-application' ? 'applicant' : 'keeper-only',
+          'confirmed-player',
+          'outsider',
+        ];
+    const actors = actorKinds.map((kind, actor) => ({
       kind,
       authUserId: `00000000-0000-4000-8000-${String(index * 4 + actor + 1).padStart(12, '0')}`,
       appUserId: `01J${String(index * 4 + actor + 1).padStart(23, '0')}`,
@@ -173,14 +220,35 @@ export const scheduleEvidenceFixture = () => {
             status: 'removed',
           },
         ]),
-        {
-          resource: {
-            kind: 'game_sessions',
-            id: sessionId,
-            createdBy: at(actors, 0).appUserId,
-          },
-          status: 'removed',
-        },
+        ...(isVote(entry.variant)
+          ? [
+              {
+                resource: {
+                  kind: 'feedbacks',
+                  id: sessionId,
+                  userId: at(actors, 0).appUserId,
+                },
+                status: 'removed',
+              },
+              {
+                resource: {
+                  kind: 'feedback_votes',
+                  feedbackId: sessionId,
+                  userId: at(actors, 1).appUserId,
+                },
+                status: 'removed',
+              },
+            ]
+          : [
+              {
+                resource: {
+                  kind: 'game_sessions',
+                  id: sessionId,
+                  createdBy: at(actors, 0).appUserId,
+                },
+                status: 'removed',
+              },
+            ]),
         ...(entry.fixture === 'session-application'
           ? [
               {
@@ -221,17 +289,18 @@ export const scheduleEvidenceFixture = () => {
           attachments: [
             attachment('fixture-actors', {
               owner,
-              actors: [...actors, { kind: 'anonymous' }],
+              actors: isVote(entry.variant)
+                ? actors
+                : [...actors, { kind: 'anonymous' }],
             }),
             attachment('fixture-cleanup', { owner, result: journal.cleanup }),
             attachment(
               'fixture-used-actor',
               actors.find(({ kind }) => kind === entry.operator),
             ),
-            attachment(
-              'fixture-used-actor',
-              actors.find(({ kind }) => kind === entry.observer),
-            ),
+            ...actors
+              .filter(({ kind }) => kind === entry.observer)
+              .map((observer) => attachment('fixture-used-actor', observer)),
           ],
         },
       ],
@@ -244,9 +313,7 @@ export const scheduleEvidenceFixture = () => {
     return {
       id: first.testId,
       title: variant,
-      file: isApplication(variant)
-        ? 'session-application.spec.ts'
-        : 'schedule.spec.ts',
+      file: testFile(variant),
       line: first.line,
       column: first.column,
       tags: [`case:${caseId(variant)}`, `variant:${variant}`, 'binding:main'],
@@ -276,7 +343,13 @@ export const scheduleEvidenceFixture = () => {
       {
         title: 'session-application.spec.ts',
         file: 'session-application.spec.ts',
-        specs: specs.slice(2),
+        specs: specs.slice(2, 3),
+        suites: [],
+      },
+      {
+        title: 'feedback-vote.spec.ts',
+        file: 'feedback-vote.spec.ts',
+        specs: specs.slice(3),
         suites: [],
       },
     ],

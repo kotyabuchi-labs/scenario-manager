@@ -1,32 +1,37 @@
 import type {
   GameSessionRow,
-  ScenarioRow,
   ScenarioSystemRow,
   SessionParticipantRow,
-  TagRow,
-  UserRow,
 } from '@/db/helpers';
+import type { SessionScheduleRow } from '@/lib/sessionSchedule';
+import type { ScenarioCardData } from '../scenarios/interface';
 
-// 参加予定セッション（リレーション込み）
-export type UpcomingSession = GameSessionRow & {
-  scenario:
-    | (ScenarioRow & {
-        system: ScenarioSystemRow;
-      })
-    | null;
-  participants: Array<
-    SessionParticipantRow & {
-      user: UserRow;
-    }
-  >;
+export type HomeTodo = Pick<GameSessionRow, 'gameSessionId' | 'sessionName'> &
+  (
+    | {
+        kind: 'application';
+        pendingCount: number;
+        isHost: boolean;
+        isKeeper: boolean;
+      }
+    | { kind: 'availability' }
+  );
+
+export type UpcomingSession = Pick<
+  GameSessionRow,
+  'gameSessionId' | 'sessionName' | 'sessionPhase'
+> & {
+  systemName: string | null;
+  systemColor: ScenarioSystemRow['color'] | null;
+  isHost: boolean;
+  role: SessionParticipantRow['participantType'] | null;
+  schedule: SessionScheduleRow | null;
 };
 
-// 新着シナリオ（リレーション込み）
-export type NewScenario = ScenarioRow & {
-  system: ScenarioSystemRow;
-  scenarioTags: Array<{
-    tag: TagRow;
-  }>;
+export type UpcomingSessionsData = {
+  sessions: UpcomingSession[];
+  totalCount: number;
+  hasMore: boolean;
 };
 
 // アクティビティアイテム
@@ -52,22 +57,13 @@ export type CalendarSessionDate = {
 
 // Props型
 export type UpcomingSessionsProps = {
-  sessions: UpcomingSession[];
+  upcoming: UpcomingSessionsData | null;
 };
 
 export type NewScenariosProps = {
-  scenarios: NewScenario[];
-};
-
-export type HeroSectionProps = {
-  userName: string;
-  nextSession: UpcomingSession | null;
+  scenarios: ScenarioCardData[] | null;
 };
 
 export type ActivityTimelineProps = {
-  activities: ActivityItem[];
-};
-
-export type MiniCalendarProps = {
-  sessionDates: CalendarSessionDate[];
+  activities: ActivityItem[] | null;
 };

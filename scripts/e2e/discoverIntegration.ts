@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import type { VitestRunnerSelection } from './runnerSelection';
 
 const TIMEOUT_MS = 30_000;
+const STDERR_TAIL_LINES = 20;
 const ENV_NAMES = new Set([
   'PATH',
   'SYSTEMROOT',
@@ -38,6 +39,16 @@ const collectedSchema = z.strictObject({
 });
 
 /** 新verified一覧だけをDB・test bodyなしで収集し、runner optionsも保持する。 */
+/**
+ * 登録をファイルのパス順に並べる。ファイルの中の順（宣言の順）は保つ。
+ * Vitest はファイルの収集が終わった順に返すので、並べないと実行ごとに一覧の並びが変わり、
+ * CI の planner と worker の収集結果の照合（collection-digest）が揺れる。
+ */
+export const orderByFile = <T extends { file: string }>(tests: readonly T[]) =>
+  [...tests].sort((left, right) =>
+    left.file < right.file ? -1 : left.file > right.file ? 1 : 0,
+  );
+
 export const discoverIntegration = async ({
   root,
   selection,
@@ -113,7 +124,8 @@ export const discoverIntegration = async ({
   const entry = fileURLToPath(
     new URL('./integrationCollectEntry.mjs', import.meta.url),
   );
-  let failed = false;
+  // 失敗の理由（打ち切りか、子processの終了コードとエラーの末尾か）を残す。
+  let failure: string | undefined;
   await new Promise<void>((done) => {
     execFile(
       process.execPath,
@@ -125,8 +137,11 @@ export const discoverIntegration = async ({
         maxBuffer: 1024 * 1024,
         windowsHide: true,
       },
-      (error) => {
-        failed = !isNil(error);
+      (error, _stdout, stderr) => {
+        if (!isNil(error))
+          failure = error.killed
+            ? `Vitest収集を${timeoutMs}msで打ち切りました`
+            : `Vitest収集に失敗しました（終了コード ${String(error.code)}）\n${stderr.trim().split('\n').slice(-STDERR_TAIL_LINES).join('\n')}`;
         done();
       },
     );
@@ -143,10 +158,11 @@ export const discoverIntegration = async ({
     });
     if (contents.trim()) throw new Error('Vitest収集中の副作用を検出しました');
   }
-  if (failed) throw new Error('Vitest収集に失敗しました');
-  const collected = collectedSchema.parse(
+  if (!isNil(failure)) throw new Error(failure);
+  const parsed = collectedSchema.parse(
     JSON.parse(await readFile(join(directory, 'collection.json'), 'utf8')),
   );
+  const collected = { ...parsed, tests: orderByFile(parsed.tests) };
   if (
     collected.runner.pool !== 'threads' ||
     collected.runner.fileParallelism !== false ||

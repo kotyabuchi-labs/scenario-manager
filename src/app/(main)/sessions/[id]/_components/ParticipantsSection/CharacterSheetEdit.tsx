@@ -3,30 +3,30 @@
 import { useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle, Clock, PencilSimple, X } from '@phosphor-icons/react/ssr';
+import { PencilSimple, X } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateCharacterSheetAction } from '../../actions';
 import { type CharacterSheetValues, characterSheetSchema } from '../../schema';
 import * as styles from '../../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
+import { ParticipantTypes } from '@/db/enum';
 
 type CharacterSheetEditProps = {
   sessionId: string;
   characterSheetUrl: string | null;
   participantType: string;
-  isSessionCreator: boolean;
 };
 
 export const CharacterSheetEdit = ({
   sessionId,
   characterSheetUrl,
   participantType,
-  isSessionCreator,
 }: CharacterSheetEditProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -53,6 +53,7 @@ export const CharacterSheetEdit = ({
       setOptimisticUrl(normalizedUrl);
       try {
         const result = await updateCharacterSheetAction(sessionId, data.url);
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           setServerError(result.error?.message ?? '更新に失敗しました');
         } else {
@@ -82,7 +83,7 @@ export const CharacterSheetEdit = ({
           <Input
             type="url"
             placeholder="https://..."
-            size="sm"
+            size="xs"
             {...register('url')}
           />
         </div>
@@ -94,7 +95,8 @@ export const CharacterSheetEdit = ({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            status="secondary"
+            size="md"
             onClick={handleCancel}
             prefix={<X size={14} />}
           >
@@ -103,7 +105,7 @@ export const CharacterSheetEdit = ({
           <Button
             type="submit"
             variant="solid"
-            size="sm"
+            size="md"
             loading={isPending}
             loadingText="保存中..."
           >
@@ -114,85 +116,51 @@ export const CharacterSheetEdit = ({
     );
   }
 
-  // 通常モード
-  const labels: React.ReactNode[] = [];
+  const isPlayer = participantType === ParticipantTypes.PLAYER.value;
+  const hasUrl = !isNil(optimisticUrl);
 
-  if (isSessionCreator) {
-    labels.push(
-      <span key="creator" className={styles.participants_statusText}>
-        主催者
-      </span>,
-    );
-  }
-
-  if (!isNil(optimisticUrl)) {
-    labels.push(
-      <span
-        key="cs-submitted"
-        className={`${styles.participants_characterSheet} ${styles.participants_csSubmitted}`}
-      >
-        <CheckCircle size={14} weight="fill" />
-        CS提出済
-      </span>,
-    );
-    labels.push(
-      <a
-        key="cs-link"
-        href={optimisticUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.participants_csLink}
-      >
-        {optimisticUrl}
-      </a>,
-    );
-    labels.push(
-      <IconButton
-        key="cs-edit"
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-label="キャラクターシートURLを編集"
-        onClick={() => setIsEditing(true)}
-      >
-        <PencilSimple size={14} />
-      </IconButton>,
-    );
-  } else if (participantType === 'PLAYER') {
-    labels.push(
-      <span
-        key="cs-missing"
-        className={`${styles.participants_characterSheet} ${styles.participants_csNone}`}
-      >
-        <Clock weight="fill" size={14} />
-        CS未提出
-      </span>,
-    );
-    labels.push(
-      <button
-        key="cs-register"
-        type="button"
-        className={styles.participants_csEditButton}
-        onClick={() => setIsEditing(true)}
-      >
-        登録
-      </button>,
-    );
-  } else {
-    // SPECTATOR with no URL
-    labels.push(
-      <button
-        key="cs-register"
-        type="button"
-        className={styles.participants_csEditButton}
-        onClick={() => setIsEditing(true)}
-      >
-        登録
-      </button>,
-    );
-  }
-
-  return <div className={styles.participants_csEditWrap}>{labels}</div>;
+  return (
+    <div className={styles.participants_csEditWrap}>
+      {isPlayer && hasUrl ? (
+        <a
+          href={optimisticUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.participants_csLink}
+        >
+          キャラシあり
+        </a>
+      ) : (
+        <span
+          className={styles.participants_sheetStatus({ missing: isPlayer })}
+        >
+          {isPlayer ? 'キャラシ未提出' : 'キャラシ不要'}
+        </span>
+      )}
+      {hasUrl ? (
+        <IconButton
+          type="button"
+          variant="ghost"
+          status="secondary"
+          size="xs"
+          aria-label="キャラクターシートURLを編集"
+          onClick={() => setIsEditing(true)}
+        >
+          <PencilSimple size={14} />
+        </IconButton>
+      ) : (
+        <Button
+          type="button"
+          size="xs"
+          variant="subtle"
+          status="secondary"
+          onClick={() => setIsEditing(true)}
+        >
+          登録
+        </Button>
+      )}
+    </div>
+  );
 };
 
 export type { CharacterSheetEditProps };

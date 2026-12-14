@@ -1,6 +1,14 @@
 import { selectAnatomy } from '@ark-ui/react/select';
 import { defineSlotRecipe } from '@pandacss/dev';
 
+import {
+  controlSizes,
+  fieldBorder,
+  fieldFocus,
+  fieldInvalid,
+  fieldSurface,
+} from '../control';
+
 /**
  * Select スロットレシピ - 画面設計準拠
  */
@@ -11,7 +19,7 @@ export const select = defineSlotRecipe({
     root: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
+      gap: '1',
       w: 'full',
     },
     trigger: {
@@ -19,20 +27,15 @@ export const select = defineSlotRecipe({
       alignItems: 'center',
       justifyContent: 'space-between',
       w: 'full',
-      h: '44px',
-      px: '12px',
-      gap: '8px',
-      border: 'none',
-      borderRadius: '8px',
-      color: 'input.text',
-      fontSize: '14px',
+      px: '3',
+      gap: '2',
+      ...fieldBorder,
+      color: 'text.body',
+      fontSize: 'sm',
       fontFamily: 'body',
       cursor: 'pointer',
-      transition: 'all {durations.fast} ease-out',
-      _focusVisible: {
-        outline: '2px solid',
-        outlineColor: 'input.focusBorder',
-      },
+      transition: 'all {durations.fast} {easings.standardOut}',
+      _focusVisible: { outline: 'focusRing' },
       _disabled: {
         opacity: 'disabled',
         cursor: 'not-allowed',
@@ -40,7 +43,7 @@ export const select = defineSlotRecipe({
       whiteSpace: 'nowrap',
       overflow: 'hidden',
       '& [data-placeholder]': {
-        color: 'input.placeholder',
+        color: 'text.secondary',
       },
       // 先頭アイコン（prefix）
       '& [data-prefix]': {
@@ -60,7 +63,7 @@ export const select = defineSlotRecipe({
     },
     indicator: {
       color: 'icon.muted',
-      transition: 'transform {durations.fast} ease-out',
+      transition: 'transform {durations.fast} {easings.standardOut}',
       '[data-state=open] &': {
         transform: 'rotate(180deg)',
       },
@@ -70,13 +73,13 @@ export const select = defineSlotRecipe({
       display: 'flex',
       flexDirection: 'column',
       zIndex: 'dropdown',
-      bg: 'white',
-      borderRadius: '8px',
+      bg: 'bg.raised',
+      borderRadius: 'lg',
       boxShadow: 'menu.default',
       p: '1',
       gap: '0',
       outline: 'none',
-      maxH: '300px',
+      maxH: 'popoverMaxHeight',
       overflowY: 'auto',
       _hidden: {
         display: 'none',
@@ -85,24 +88,26 @@ export const select = defineSlotRecipe({
     item: {
       display: 'flex',
       alignItems: 'center',
-      px: '12px',
-      py: '8px',
-      gap: '8px',
-      fontSize: '14px',
-      color: 'menu.itemText',
+      px: '3',
+      py: '2',
+      gap: '2',
+      fontSize: 'sm',
+      color: 'text.body',
       cursor: 'pointer',
-      borderRadius: '4px',
-      transition: 'background-color {durations.faster} ease-out',
+      borderRadius: 'sm',
+      transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
-        bg: 'primary.subtleHover',
+        bg: 'bg.sunken',
       },
       _highlighted: {
-        bg: 'primary.subtleHover',
+        bg: 'bg.sunken',
       },
       _selected: {
         bg: 'primary.subtle',
         color: 'primary.text',
-        fontWeight: '500',
+        fontWeight: 'medium',
+        _hover: { bg: 'primary.subtleStrong' },
+        _highlighted: { bg: 'primary.subtleStrong' },
       },
       _disabled: {
         opacity: 'disabled',
@@ -114,7 +119,7 @@ export const select = defineSlotRecipe({
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',
-        color: 'menu.itemText',
+        color: 'text.body',
       },
       '& [data-icon=checked]': {
         display: 'none',
@@ -128,70 +133,89 @@ export const select = defineSlotRecipe({
       },
       // マルチセレクト: 連続選択グルーピング（角丸除去）
       '[data-multiple] &[data-state=checked]:has(+ [data-state=checked])': {
-        borderBottomLeftRadius: '0',
-        borderBottomRightRadius: '0',
+        borderBottomLeftRadius: 'square',
+        borderBottomRightRadius: 'square',
       },
       '[data-multiple] [data-state=checked] + &[data-state=checked]': {
-        borderTopLeftRadius: '0',
-        borderTopRightRadius: '0',
+        borderTopLeftRadius: 'square',
+        borderTopRightRadius: 'square',
       },
     },
     itemIndicator: {
       color: 'primary.text',
     },
     itemGroup: {
-      py: '4px',
+      py: '1',
     },
     itemGroupLabel: {
-      px: '12px',
-      py: '4px',
-      fontSize: '12px',
-      fontWeight: '600',
+      px: '3',
+      py: '1',
+      fontSize: 'xs',
+      fontWeight: 'semibold',
       color: 'text.secondary',
       textTransform: 'uppercase',
-      letterSpacing: '0.05em',
+      letterSpacing: 'wider',
     },
   },
   variants: {
+    size: {
+      xs: { trigger: controlSizes.xs },
+      sm: { trigger: controlSizes.sm },
+      md: { trigger: controlSizes.md },
+      lg: { trigger: controlSizes.lg },
+    },
     variant: {
       form: {
         trigger: {
-          bg: 'input.bg',
+          bg: 'bg.subtle',
           _hover: {
-            bg: 'gray.200',
+            bg: 'bg.muted',
           },
           _disabled: {
-            bg: 'input.bgDisabled',
+            bg: 'bg.disabled',
           },
         },
       },
       minimal: {
         trigger: {
           bg: 'white',
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
           _hover: {
-            bg: 'gray.50',
+            bg: 'bg.sunken',
           },
           _disabled: {
-            bg: 'gray.100',
+            bg: 'bg.disabled',
           },
         },
       },
-      // 背景なし。ラベル的に馴染ませたい箇所（並び替え等）向け
-      ghost: {
+      // 並び替えなど、補助操作向けの沈んだ面。
+      subtle: {
         trigger: {
-          bg: 'transparent',
+          bg: 'bg.sunken',
+          color: 'button.subtleText',
           _hover: {
-            bg: 'gray.100',
+            '&:not([disabled])': {
+              bg: 'bg.card',
+              borderColor: 'border.subtle',
+            },
           },
-          _disabled: {
-            bg: 'transparent',
-          },
+        },
+      },
+    },
+    focusStyle: {
+      ring: { trigger: fieldInvalid },
+      field: {
+        trigger: {
+          ...fieldSurface,
+          _hover: { bg: 'bg.muted' },
+          _focus: fieldFocus,
+          ...fieldInvalid,
         },
       },
     },
   },
   defaultVariants: {
     variant: 'form',
+    size: 'md',
+    focusStyle: 'ring',
   },
 });

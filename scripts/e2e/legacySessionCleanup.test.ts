@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURE_PARENT_REFERENCES } from '../../e2e/fixtures/fixtureCleanupRelations';
 import { fixtureOwnerTag } from '../../e2e/fixtures/fixtureManifest';
 import {
+  cleanupLegacyPreferences,
   cleanupLegacySession,
   cleanupLegacySessions,
 } from '../../e2e/fixtures/legacySessionCleanup';
@@ -468,6 +469,29 @@ describe('local専用UI session cleanup', () => {
     await cleanupLegacySessions(value.connection, value.context);
     expect(value.rows.get('game_sessions')).toEqual([foreign, seed]);
     expect(value.observed[0]?.filters).toEqual({ created_by_id: ACTOR });
+  });
+
+  it('専用actorが画面から作った設定行だけを消し、他の利用者の行を残す', async () => {
+    const value = await setup();
+    const own = { scenario_id: ID, user_id: ACTOR, is_played: false };
+    const foreign = { scenario_id: ID, user_id: OTHER, is_played: true };
+    value.rows.set('user_scenario_preferences', [own, foreign]);
+    await cleanupLegacyPreferences(value.connection, value.context);
+    expect(value.rows.get('user_scenario_preferences')).toEqual([foreign]);
+    expect(value.deleted.at(-1)).toMatchObject({
+      table: 'user_scenario_preferences',
+      filters: { user_id: ACTOR },
+    });
+  });
+
+  it('設定行を消せなければ失敗にし、DBの本文を出さない', async () => {
+    const value = await setup();
+    value.controls.deleteErrors.add('user_scenario_preferences');
+    const failure = cleanupLegacyPreferences(value.connection, value.context);
+    await expect(failure).rejects.toThrow(
+      'legacy設定行の後始末に失敗しました。',
+    );
+    await expect(failure).rejects.not.toThrow('private-db-error');
   });
 
   it('偽ownerTagと不正session IDはadmin接続前に拒否する', async () => {

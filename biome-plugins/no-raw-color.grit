@@ -1,0 +1,8 @@
+language js
+
+// 生の色（#hex・rgb・rgba・oklch・hsl・hsla）を検出する。色はトークンを参照する。
+// DB 由来の動的色（lib/tagColor.ts・lib/systemColor.ts）とトークン定義は biome.json の overrides で対象外にしている。
+JsStringLiteralExpression() as $v where {
+  $v <: r"__a__|#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(|hsla?\(|__z__",
+  register_diagnostic(span=$v, message="生の色は使わず、色トークンを参照してください（.claude/rules/styling-rules.md）", severity="error")
+}

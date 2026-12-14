@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { WarningCircle } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { type SessionLinkValues, sessionLinkSchema } from '../../schema';
@@ -48,6 +47,10 @@ export const LinkFormDialog = ({
   isPending,
   serverError,
 }: LinkFormDialogProps) => {
+  const formId = useId();
+  const linkTypeId = `${formId}-type`;
+  const urlId = `${formId}-url`;
+  const labelId = `${formId}-label`;
   const isEditing = !isNil(editingLink);
 
   const {
@@ -71,7 +74,7 @@ export const LinkFormDialog = ({
       if (isEditing) {
         reset({
           linkId: editingLink.linkId,
-          linkType: editingLink.linkType as SessionLinkValues['linkType'],
+          linkType: editingLink.linkType,
           url: editingLink.url,
           label: editingLink.label ?? '',
         });
@@ -90,7 +93,7 @@ export const LinkFormDialog = ({
   };
 
   const handleFormSubmit = (data: SessionLinkValues) => {
-    onSubmit(data);
+    if (!isPending) onSubmit(data);
   };
 
   const footer = (
@@ -101,10 +104,11 @@ export const LinkFormDialog = ({
       <Button
         type="submit"
         status="primary"
+        size="md"
         disabled={isPending}
         loading={isPending}
         loadingText="保存中..."
-        form="link-form"
+        form={formId}
       >
         {isEditing ? '更新' : '追加'}
       </Button>
@@ -116,30 +120,30 @@ export const LinkFormDialog = ({
       open={open}
       onOpenChange={onOpenChange}
       title={isEditing ? 'リンクを編集' : 'リンクを追加'}
+      size="md"
+      alert={serverError}
       footer={footer}
     >
       <form
-        id="link-form"
+        id={formId}
         onSubmit={handleSubmit(handleFormSubmit)}
         className={dialogStyles.dialog_form}
+        noValidate
       >
-        {/* サーバーエラー */}
-        {!isNil(serverError) && (
-          <div className={dialogStyles.dialog_serverError} role="alert">
-            <WarningCircle size={16} weight="fill" aria-hidden="true" />
-            {serverError}
-          </div>
-        )}
-
-        {/* リンクタイプ */}
         <div className={styles.linkForm_field}>
-          <span className={styles.linkForm_label}>リンクタイプ</span>
+          <label htmlFor={linkTypeId} className={styles.linkForm_label}>
+            リンクタイプ
+            <span className={dialogStyles.dialog_requiredBadge} aria-hidden>
+              必須
+            </span>
+          </label>
           <Controller
             name="linkType"
             control={control}
             render={({ field }) => (
               <Select
                 items={linkTypeItems}
+                ids={{ trigger: linkTypeId }}
                 value={[field.value]}
                 onValueChange={(details) => {
                   const selected = details.value[0];
@@ -149,34 +153,37 @@ export const LinkFormDialog = ({
                 }}
                 placeholder="リンクタイプを選択"
                 aria-label="リンクタイプ"
+                required
               />
             )}
           />
           <FieldError error={errors.linkType} />
         </div>
 
-        {/* URL */}
         <div className={styles.linkForm_field}>
-          <label htmlFor="link-url" className={styles.linkForm_label}>
+          <label htmlFor={urlId} className={styles.linkForm_label}>
             URL
+            <span className={dialogStyles.dialog_requiredBadge} aria-hidden>
+              必須
+            </span>
           </label>
           <Input
-            id="link-url"
+            id={urlId}
             type="url"
             placeholder="https://..."
+            required
             {...register('url')}
           />
           <FieldError error={errors.url} />
         </div>
 
-        {/* ラベル */}
         <div className={styles.linkForm_field}>
-          <label htmlFor="link-label" className={styles.linkForm_label}>
+          <label htmlFor={labelId} className={styles.linkForm_label}>
             ラベル
             <span className={styles.linkForm_optionalBadge}>任意</span>
           </label>
           <Input
-            id="link-label"
+            id={labelId}
             placeholder="表示名（省略時はリンクタイプ名）"
             {...register('label')}
           />

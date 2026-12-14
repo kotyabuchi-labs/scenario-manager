@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { deficiencyKey, orderedBindings } from './ledgerIdentity';
+import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
 import {
   surfaceMigrationSchema,
   surfacePendingItemSchema,
@@ -96,7 +97,7 @@ type SurfaceMigrationInput = {
   current: SurfaceObservation;
 };
 
-const assertPendingSubset = (base: SurfacePending, current: SurfacePending) => {
+const comparePending = (base: SurfacePending, current: SurfacePending) => {
   const baseKeys = normalizePending(base).items.map(surfacePendingKey);
   const allowed = new Set(baseKeys);
   const currentKeys = new Set<string>();
@@ -106,16 +107,19 @@ const assertPendingSubset = (base: SurfacePending, current: SurfacePending) => {
     currentKeys.add(key);
     if (!allowed.has(key)) added.push(item);
   }
-  if (added.length) throw new SurfacePendingSubsetError(added);
-  return baseKeys.filter((key) => !currentKeys.has(key));
+  return {
+    added,
+    retiredKeys: baseKeys.filter((key) => !currentKeys.has(key)),
+  };
 };
 
 /** 旧観測に実在する不足だけを許す初期移行記録を作る。 */
 export const buildSurfaceMigrationRecord = (input: SurfaceMigrationInput) => {
-  const retiredKeys = assertPendingSubset(
+  const { added, retiredKeys } = comparePending(
     input.old.pending,
     input.current.pending,
   );
+  if (added.length) throw new SurfacePendingSubsetError(added);
   return surfaceMigrationSchema.parse({
     schemaVersion: 1,
     fromVersion: 1,
@@ -158,24 +162,59 @@ export const checkSurfaceMigration = (
   return expected;
 };
 
-/** 移行済みのbaseから不足の増加・解消後の再追加・移行履歴の変更を拒否する。 */
+/** 初期移行で記録した履歴の変更を拒否する。 */
+export const assertSurfaceMigrationUnchanged = (
+  base: SurfaceMigration,
+  head: SurfaceMigration,
+) => {
+  if (
+    !isDeepStrictEqual(
+      surfaceMigrationSchema.parse(base),
+      surfaceMigrationSchema.parse(head),
+    )
+  )
+    throw new Error('既存のUI初期移行記録は変更できません。');
+};
+
+/** 移行後の保留は、承認された作り直しのときだけ契約不足以外を追加できる。 */
 export const checkSurfacePending = ({
   base,
   head,
   current,
+  rebaseline,
 }: {
   base: SavedSurfaceState;
   head: SavedSurfaceState;
   current: SurfacePending;
+  rebaseline?: {
+    base: string;
+    head: string;
+    /** 承認を照合するときだけ読む。 */
+    readBaselineDigest: () => string;
+    approval: string | undefined;
+  };
 }) => {
-  if (
-    !isDeepStrictEqual(
-      surfaceMigrationSchema.parse(base.migration),
-      surfaceMigrationSchema.parse(head.migration),
-    )
-  )
-    throw new Error('既存のUI初期移行記録は変更できません。');
-  assertPendingSubset(base.pending, current);
+  assertSurfaceMigrationUnchanged(base.migration, head.migration);
+  const { added } = comparePending(base.pending, current);
+  if (added.length) {
+    const approval = rebaseline?.approval;
+    if (isNil(rebaseline) || isNil(approval) || !approval.trim())
+      throw new SurfacePendingSubsetError(added);
+    verifyLedgerRebaselineApproval(
+      {
+        base: rebaseline.base,
+        head: rebaseline.head,
+        pendingDigest: surfacePendingDigest(head.pending),
+        baselineDigest: rebaseline.readBaselineDigest(),
+      },
+      approval,
+    );
+    const newDeficiencies = added.filter(
+      ({ category }) => category === 'deficiency',
+    );
+    if (newDeficiencies.length)
+      throw new SurfacePendingSubsetError(newDeficiencies);
+  }
   assertSavedPending(head.pending, current);
 };
 

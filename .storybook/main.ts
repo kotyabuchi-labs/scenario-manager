@@ -47,7 +47,6 @@ const config: StorybookConfig = {
         ...config.resolve,
         alias: {
           ...config.resolve?.alias,
-          'styled-system': path.resolve(__dirname, '../styled-system'),
           '@/styled-system/css': path.resolve(
             __dirname,
             '../styled-system/css',

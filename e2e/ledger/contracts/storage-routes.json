@@ -1,0 +1,224 @@
+[
+  {
+    "target": "api:src/app/api/avatars/[...key]/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/avatars/[...key]。形式に合わない3つのキー（名前の形・ハッシュの形・拡張子の違い）への GET に、ストレージを見ずに本文の無い 404 を返す。R2 は next start に無いため、取得の成功（形式・長いキャッシュ・nosniff）、ストレージに無いときの 404、取得失敗の 500 は route の単体テストで確かめる。",
+        "basis": [
+          "e2e/storage-routes.spec.ts",
+          "src/app/api/avatars/[...key]/route.ts",
+          "src/app/api/avatars/[...key]/__tests__/route.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/feedback/screenshots/[...key]。未ログインの GET に 401 と「ログインが必要です」を返す。ログイン済みでも、形式は正しいがどのフィードバックにも参照されていないキーと、形式に合わないキーに本文の無い 404 を返す。R2 は next start に無いため、取得の成功（形式・非公開の短いキャッシュ・nosniff）、取得失敗の 500 は route の単体テストで確かめる。",
+        "basis": [
+          "e2e/storage-routes.spec.ts",
+          "e2e/auth/storage-routes.spec.ts",
+          "src/app/api/feedback/screenshots/[...key]/route.ts",
+          "src/app/api/feedback/screenshots/[...key]/__tests__/route.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/avatars/[...key]/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/avatars/[...key]。形式に合わない3つのキー（名前の形・ハッシュの形・拡張子の違い）への GET に、ストレージを見ずに本文の無い 404 を返す。R2 は next start に無いため、取得の成功（形式・長いキャッシュ・nosniff）、ストレージに無いときの 404、取得失敗の 500 は route の単体テストで確かめる。",
+        "basis": [
+          "e2e/storage-routes.spec.ts",
+          "src/app/api/avatars/[...key]/route.ts",
+          "src/app/api/avatars/[...key]/__tests__/route.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "invalid-key",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/feedback/screenshots/[...key]。未ログインの GET に 401 と「ログインが必要です」を返す。ログイン済みでも、形式は正しいがどのフィードバックにも参照されていないキーと、形式に合わないキーに本文の無い 404 を返す。R2 は next start に無いため、取得の成功（形式・非公開の短いキャッシュ・nosniff）、取得失敗の 500 は route の単体テストで確かめる。",
+        "basis": [
+          "e2e/storage-routes.spec.ts",
+          "e2e/auth/storage-routes.spec.ts",
+          "src/app/api/feedback/screenshots/[...key]/route.ts",
+          "src/app/api/feedback/screenshots/[...key]/__tests__/route.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "unreferenced-key",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

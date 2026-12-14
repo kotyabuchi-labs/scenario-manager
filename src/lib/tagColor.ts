@@ -8,7 +8,7 @@ import { isNil } from 'ramda';
  * 同色相で導出でき、タグが何色増えてもコントラストを構造的に担保できる。
  *
  * 静的トークン（HEX）とは別系統の「データ駆動の動的色」であり、
- * CSS 変数経由で適用する（詳細は docs/redegins/design-direction.md）。
+ * CSS 変数経由で適用する（styling-rules.md「データ駆動の動的色」）。
  */
 
 export type TagColors = {

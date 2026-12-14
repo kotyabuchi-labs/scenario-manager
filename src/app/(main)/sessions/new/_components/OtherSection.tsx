@@ -1,14 +1,22 @@
-import { useEffect, useRef } from 'react';
+'use client';
+
+import { useEffect, useId, useRef } from 'react';
 import {
   Controller,
   useFieldArray,
   useFormContext,
   useWatch,
 } from 'react-hook-form';
-import { DotsThreeOutline, Wrench, XIcon } from '@phosphor-icons/react/ssr';
+import { PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
+import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
+import { Badge } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
+import { FieldError } from '@/components/elements/field-error/field-error';
 import { FormField } from '@/components/elements/form-field';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input';
@@ -17,216 +25,227 @@ import { Switch } from '@/components/elements/switch';
 
 import type { SessionFormInput } from '../schema';
 
-export const OtherSection = () => {
+const emptySchedule = { from: '', to: '' };
+
+type OtherSectionProps = {
+  id?: string;
+};
+
+export const OtherSection = ({ id }: OtherSectionProps) => {
+  const headingId = useId();
+  const dateLabelId = useId();
+  const dateDescriptionId = useId();
+  const beginnerLabelId = useId();
+  const beginnerDescriptionId = useId();
   const {
     control,
+    getValues,
     register,
     setValue,
     formState: { errors },
   } = useFormContext<SessionFormInput>();
   const scheduleType = useWatch({ name: 'scheduleType', control });
-  const scheduleCandidates = useWatch({
-    name: 'scheduleCandidates',
-    control,
-  });
+  const scheduleCandidates = useWatch({ name: 'scheduleCandidates', control });
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: 'scheduleCandidates',
   });
-  const lastAppendKeyRef = useRef<string | null>(null);
+  const lastAutoAppendId = useRef<string | null>(null);
 
   useEffect(() => {
     if (scheduleType !== 'specify') {
-      if (fields.length > 0) {
-        replace([]);
+      if (fields.length > 0) replace([]);
+      lastAutoAppendId.current = null;
+      return;
+    }
+
+    const lastField = fields.at(-1);
+    if (isNil(lastField)) {
+      if (!getValues('scheduleCandidates')?.length) {
+        append(emptySchedule, { shouldFocus: false });
       }
-      lastAppendKeyRef.current = null;
       return;
     }
-    if (fields.length === 0) {
-      append({ from: '', to: '' }, { shouldFocus: false });
-    }
-  }, [append, fields.length, replace, scheduleType]);
 
-  useEffect(() => {
-    if (scheduleType !== 'specify' || fields.length === 0) return;
-
-    const current = scheduleCandidates ?? [];
-    const last = current[current.length - 1] ?? { from: '', to: '' };
-    const secondLast = current[current.length - 2] ?? { from: '', to: '' };
-    const lastComplete = last.from.trim() !== '';
-    const lastEmpty = last.from.trim() === '' && (last.to?.trim() ?? '') === '';
-    const secondLastEmpty =
-      secondLast.from.trim() === '' && (secondLast.to?.trim() ?? '') === '';
-
-    const appendKey = `${current.length}:${last.from}:${last.to ?? ''}`;
-    if (lastComplete && lastAppendKeyRef.current !== appendKey) {
-      lastAppendKeyRef.current = appendKey;
-      append({ from: '', to: '' }, { shouldFocus: false });
-      return;
+    // 入力した行の下に空欄を補う。自動で足した空欄を削除した場合は同じ行を再追加しない。
+    const from = scheduleCandidates?.[fields.length - 1]?.from.trim();
+    if (from && lastAutoAppendId.current !== lastField.id) {
+      lastAutoAppendId.current = lastField.id;
+      append(emptySchedule, { shouldFocus: false });
     }
-    if (!lastComplete) {
-      lastAppendKeyRef.current = null;
-    }
-    if (current.length > 1 && lastEmpty && secondLastEmpty) {
-      remove(current.length - 1);
-    }
-  }, [append, fields.length, remove, scheduleCandidates, scheduleType]);
+  }, [append, fields, getValues, replace, scheduleCandidates, scheduleType]);
 
   return (
-    <section className={styles.form_section}>
-      <h2 className={styles.form_sectionHeader}>
-        <DotsThreeOutline className={styles.form_sectionIcon} />
-        その他
+    <section
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      className={creationLayout.creationSection}
+    >
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
+        日程と募集の設定
       </h2>
 
-      <div className={styles.form_miscGrid}>
-        {/* 開催日時 */}
-        <div className={styles.form_miscSpan}>
-          <div className={styles.form_optionRow}>
-            <div className={styles.form_optionText}>
-              <div className={styles.form_optionTitle}>
-                <span>開催日時</span>
-              </div>
-              <p className={styles.form_optionDescription}>
-                日時を指定する場合はオンにしてください
-              </p>
-            </div>
-            <Controller
-              name="scheduleType"
-              control={control}
-              render={({ field }) => (
-                <Switch
-                  checked={field.value === 'specify'}
-                  onCheckedChange={(d) => {
-                    const nextType = d.checked ? 'specify' : 'later';
-                    field.onChange(nextType);
-                    if (!d.checked) {
-                      setValue('scheduledAt', null);
-                      replace([]);
-                      return;
-                    }
-                    const current = scheduleCandidates ?? [];
-                    if (current.length === 0) {
-                      replace([{ from: '', to: '' }]);
-                    }
-                  }}
-                  ariaLabel="開催日時を指定"
-                />
-              )}
-            />
+      <div className={styles.settingSurface}>
+        <div className={styles.settingRow}>
+          <div className={styles.settingText}>
+            <span id={dateLabelId} className={styles.settingTitle}>
+              開催日時を指定
+            </span>
+            <p id={dateDescriptionId} className={styles.settingDescription}>
+              オフにすると、参加者のスケジュールを集めてから日程を決めます
+            </p>
           </div>
-          {scheduleType === 'specify' && (
+          <Controller
+            name="scheduleType"
+            control={control}
+            render={({ field }) => (
+              <Switch
+                checked={field.value === 'specify'}
+                onCheckedChange={({ checked }) => {
+                  field.onChange(checked ? 'specify' : 'later');
+                  if (!checked) setValue('scheduledAt', null);
+                }}
+                ariaLabelledBy={dateLabelId}
+                ariaDescribedBy={dateDescriptionId}
+              />
+            )}
+          />
+        </div>
+
+        {scheduleType === 'specify' && (
+          <div className={styles.scheduleList}>
             <FormField
               label="日時の入力"
-              hint="複数行で入力できます。終了時刻は必要な行だけ入力してください"
+              hideLegend
+              error={errors.scheduleCandidates?.root}
             >
-              <div className={styles.form_scheduleList}>
-                {fields.map((field, index) => {
-                  const value = scheduleCandidates?.[index] ?? {
-                    from: '',
-                    to: '',
-                  };
-                  const hasValue = value.from.trim() !== '';
-                  return (
+              {fields.map((field, index) => {
+                const candidate = scheduleCandidates?.[index];
+                const hasValue = Boolean(
+                  candidate?.from.trim() || candidate?.to?.trim(),
+                );
+                const canRemove = hasValue || fields.length > 1;
+                const rowError = errors.scheduleCandidates?.[index];
+                return (
+                  <div key={field.id}>
                     <div
-                      key={field.id}
-                      className={styles.form_scheduleRow}
-                      data-has-value={hasValue}
+                      className={styles.scheduleRow}
+                      data-can-remove={canRemove}
                     >
-                      <div className={styles.form_scheduleRange}>
+                      <div className={styles.scheduleRange}>
                         <Input
                           type="datetime-local"
-                          id={`scheduledFrom-${index + 1}`}
+                          size="form"
                           aria-label={`開催開始日時 ${index + 1}`}
-                          {...register(
-                            `scheduleCandidates.${index}.from` as const,
-                          )}
-                          className={styles.form_scheduleInput}
+                          aria-invalid={Boolean(rowError)}
+                          {...register(`scheduleCandidates.${index}.from`)}
+                          focusStyle="field"
                         />
-                        <span className={styles.form_scheduleRangeSeparator}>
+                        <span
+                          className={styles.scheduleSeparator}
+                          aria-hidden="true"
+                        >
                           〜
                         </span>
                         <Input
                           type="datetime-local"
-                          id={`scheduledTo-${index + 1}`}
+                          size="form"
                           aria-label={`開催終了日時 ${index + 1}`}
-                          {...register(
-                            `scheduleCandidates.${index}.to` as const,
-                          )}
-                          className={styles.form_scheduleInput}
+                          aria-invalid={Boolean(rowError)}
+                          {...register(`scheduleCandidates.${index}.to`)}
+                          focusStyle="field"
                         />
                       </div>
-                      <span className={styles.form_scheduleRemoveWrap}>
+                      <span className={styles.scheduleRemove}>
                         <IconButton
                           type="button"
                           variant="ghost"
-                          status="danger"
-                          size="sm"
-                          className={styles.form_scheduleRemoveButton}
-                          aria-label="日時を削除"
+                          status="secondary"
+                          size="xs"
+                          aria-label={`日時を削除 ${index + 1}`}
                           onClick={() => remove(index)}
-                          disabled={!hasValue}
+                          disabled={!canRemove}
                         >
-                          <XIcon />
+                          <TrashIcon aria-hidden="true" />
                         </IconButton>
                       </span>
                     </div>
-                  );
-                })}
-              </div>
+                    {rowError?.message && <FieldError error={rowError} />}
+                  </div>
+                );
+              })}
             </FormField>
-          )}
-        </div>
+            <Button
+              type="button"
+              variant="text"
+              status="secondary"
+              size="sm"
+              className={styles.scheduleAdd}
+              prefix={<PlusIcon aria-hidden="true" />}
+              onClick={() =>
+                append(emptySchedule, {
+                  focusName: `scheduleCandidates.${fields.length}.from`,
+                })
+              }
+            >
+              日時を追加
+            </Button>
+          </div>
+        )}
+      </div>
 
-        {/* 使用ツール */}
-        <FormField id="tools" label="使用ツール">
+      <div className={styles.recruitmentFields}>
+        <FormField id="tools" label="使用ツール" error={errors.tools}>
           <Input
+            size="form"
+            focusStyle="field"
             id="tools"
             {...register('tools')}
             placeholder="例: Discord + ココフォリア"
             maxLength={200}
-            prefix={<Wrench />}
           />
         </FormField>
 
-        {/* 追加募集人数 */}
-        <div>
-          <FormField label="追加募集人数" error={errors.recruitedPlayerCount}>
+        <FormField label="追加募集人数" error={errors.recruitedPlayerCount}>
+          <div className={styles.recruitmentCount}>
             <Controller
               name="recruitedPlayerCount"
               control={control}
               render={({ field }) => (
                 <NumberInput
+                  size="form"
+                  focusStyle="field"
                   aria-label="追加募集人数"
-                  value={field.value != null ? String(field.value) : ''}
-                  onValueChange={(d) => {
+                  value={isNil(field.value) ? '' : String(field.value)}
+                  onValueChange={({ valueAsNumber }) =>
                     field.onChange(
-                      Number.isNaN(d.valueAsNumber) ? null : d.valueAsNumber,
-                    );
-                  }}
+                      Number.isNaN(valueAsNumber) ? null : valueAsNumber,
+                    )
+                  }
                   min={0}
                   max={10}
                 />
               )}
             />
-          </FormField>
-          <p className={styles.form_helperText}>
-            ※ 0人の場合、募集は開始されません
-          </p>
-        </div>
+            <span aria-hidden="true">人</span>
+          </div>
+        </FormField>
       </div>
 
-      <div className={styles.form_optionCard}>
-        {/* 初心者歓迎 */}
-        <div className={styles.form_optionRow}>
-          <div className={styles.form_optionText}>
-            <div className={styles.form_optionTitle}>
-              <span>初心者歓迎</span>
-              <span className={styles.form_optionBadge}>おすすめ</span>
+      <div className={styles.settingSurface}>
+        <div className={styles.settingRow}>
+          <div className={styles.settingText}>
+            <div className={styles.beginnerTitle}>
+              <span id={beginnerLabelId} className={styles.settingTitle}>
+                初心者歓迎
+              </span>
+              <Badge size="xs" variant="muted">
+                おすすめ
+              </Badge>
             </div>
-            <p className={styles.form_optionDescription}>
-              TRPGに不慣れな方の参加も歓迎します
+            <p id={beginnerDescriptionId} className={styles.settingDescription}>
+              募集一覧で目印が付きます
             </p>
           </div>
           <Controller
@@ -235,39 +254,28 @@ export const OtherSection = () => {
             render={({ field }) => (
               <Switch
                 checked={field.value ?? false}
-                onCheckedChange={(d) => field.onChange(d.checked)}
-                ariaLabel="初心者歓迎"
+                onCheckedChange={({ checked }) => field.onChange(checked)}
+                ariaLabelledBy={beginnerLabelId}
+                ariaDescribedBy={beginnerDescriptionId}
               />
             )}
           />
         </div>
+      </div>
 
-        <div className={styles.form_optionDivider} />
-
-        {/* 公開範囲 */}
-        <div className={styles.form_optionRow}>
-          <div className={styles.form_optionText}>
-            <div className={styles.form_optionTitle}>
-              <span>フォロワー限定公開</span>
-            </div>
-            <p className={styles.form_optionDescription}>
-              フォロワー限定に切り替えると非フォロワーには表示されません
-            </p>
-          </div>
-          <Controller
-            name="visibility"
-            control={control}
-            render={({ field }) => (
-              <Switch
-                checked={field.value === 'FOLLOWERS_ONLY'}
-                onCheckedChange={(d) =>
-                  field.onChange(d.checked ? 'FOLLOWERS_ONLY' : 'PUBLIC')
-                }
-                ariaLabel="フォロワー限定公開"
-              />
-            )}
-          />
-        </div>
+      <div className={styles.settingSurface}>
+        <Controller
+          name="visibility"
+          control={control}
+          render={({ field }) => (
+            <SessionVisibilitySwitch
+              value={field.value}
+              onChange={field.onChange}
+              appearance="setting"
+              description="オンにすると、フォロワーだけが募集を見られます"
+            />
+          )}
+        />
       </div>
     </section>
   );

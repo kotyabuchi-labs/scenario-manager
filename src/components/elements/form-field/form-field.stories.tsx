@@ -6,7 +6,7 @@ import { FormField } from './form-field';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/FormField',
+  title: 'Elements/FormField',
   component: FormField,
   tags: ['autodocs'],
   argTypes: {
@@ -41,6 +41,7 @@ type Story = StoryObj<typeof meta>;
  * テキスト入力フィールド（単一入力）
  */
 export const WithInput: Story = {
+  name: '入力欄',
   args: {
     label: 'シナリオ名',
     id: 'name',
@@ -58,6 +59,7 @@ export const WithInput: Story = {
  * テキストエリア（単一入力）
  */
 export const WithTextarea: Story = {
+  name: '複数行の入力欄',
   args: {
     label: '概要',
     id: 'description',
@@ -75,6 +77,7 @@ export const WithTextarea: Story = {
  * エラー表示
  */
 export const WithError: Story = {
+  name: 'エラーあり',
   args: {
     label: 'シナリオ名',
     id: 'name',
@@ -94,6 +97,7 @@ export const WithError: Story = {
  * idを指定しない場合、fieldset/legendでラップされる
  */
 export const FieldGroup: Story = {
+  name: '入力のグループ',
   args: {
     label: 'システム',
     required: true,
@@ -114,6 +118,7 @@ export const FieldGroup: Story = {
  * グループ入力（エラーあり）
  */
 export const FieldGroupWithError: Story = {
+  name: '入力のグループ・エラーあり',
   args: {
     label: 'システム',
     required: true,
@@ -131,10 +136,17 @@ export const FieldGroupWithError: Story = {
   ),
 };
 
+export const ScreenReaderLegend: Story = {
+  name: '読み上げ専用の見出し',
+  ...FieldGroup,
+  args: { ...FieldGroup.args, hideLegend: true },
+};
+
 /**
  * ヒント付きフィールド
  */
 export const WithHint: Story = {
+  name: '補足つき',
   args: {
     label: 'サムネイルURL',
     id: 'thumbnailUrl',

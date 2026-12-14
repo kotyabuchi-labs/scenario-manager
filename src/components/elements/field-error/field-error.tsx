@@ -1,6 +1,8 @@
 import * as styles from './styles';
 
 type Props = {
+  /** 入力欄の aria-describedby から参照する id */
+  id?: string | undefined;
   error:
     | {
         message?: string;
@@ -12,13 +14,13 @@ type Props = {
  * フォームのフィールドエラー表示コンポーネント
  * React Hook Formのエラーオブジェクトを受け取り、エラーメッセージを表示する
  */
-export const FieldError = ({ error }: Props) => {
+export const FieldError = ({ id, error }: Props) => {
   if (!error) {
     return null;
   }
 
   return (
-    <div role="alert" className={styles.fieldError}>
+    <div id={id} role="alert" className={styles.fieldError}>
       <span className={styles.fieldError_message}>{error.message}</span>
     </div>
   );

@@ -1,0 +1,169 @@
+[
+  {
+    "scenarioId": "landing",
+    "title": "トップとサービス紹介の入口",
+    "cases": [
+      {
+        "caseId": "landing-guest-entry",
+        "title": "未ログインでトップの3か所のログインからDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:840da5a33f34f378ba2fcdd355abcaf87a6303c3a0634fe72cbe6172e2c8b752",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:78ad72d84998f6fcfec0c0cbc3c94e2c4de03867deb89a9a5907b2285b25866b",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:ff14673c76bd68a1913209d14d7700ce978172c515a7681fe48b657ad79c0ba8",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:2bde6a0029eb486cc22c09ee009153f336ca20f26cd85d9b3a3e62a9fb751749",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:a8bd6f4fc3f20a77c954bfbe07d7758de1db3e03df882c9e3e992ed0f1a4b7e4",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "about-page-links",
+        "title": "サービスについてのページから、フィードバックとシナリオ一覧へ移動できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:805905d3faf630c7281ae48e237a494105555376941abd79ca79b5ae2b05d3f6",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:ed2a2949c86c67e3c7267ff0b26138fbfb83eeead412f1a1ec0fa59914017e2e",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "landing-authenticated-home",
+        "title": "ログイン済みではトップの3か所が「ホームへ」になり、それぞれホームへ移動できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:29b7000bc16101ed3a43b48df8716f3827f7ef5a57e3120d7bc9d50d8bbf0149",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:c522142964b9dd43be174566c54074ab8514a2bf97cbe3e78cf7af6d305cb578",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "member",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "member",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

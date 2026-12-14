@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { writeFailureLog } from './failureLog';
 import { captureInputs, compareInputs } from './fingerprint';
 import { writeArtifact } from './ledgerArtifacts';
 import { prepareVerification } from './prepareVerification';
@@ -181,9 +182,10 @@ export const runVerification = async (
         : 'failed';
     state.phase = state.status === 'passed' ? 'complete' : 'verification';
     if (controller.signal.aborted) state.failure = 'INTERRUPTED';
-  } catch {
+  } catch (error) {
     state.status = 'failed';
     // SDK・runnerの生エラーは個別のprivate logに残し、公開receiptにはphaseだけを残す。
+    writeFailureLog(worktreeRoot, `${prefix}/failure.log`, error);
     state.failure = controller.signal.aborted
       ? 'INTERRUPTED'
       : 'VERIFICATION_FAILED';

@@ -55,25 +55,27 @@ describe('IconButton', () => {
   });
 
   describe('サイズバリエーション', () => {
-    // IBTN-07: size="sm"が正しく表示される
-    it('size="sm"がレンダリングできる', () => {
-      render(<Default size="sm" />);
+    it.each([
+      'xs',
+      'sm',
+      'md',
+      'lg',
+    ] as const)('size="%s" の高さと角丸で正方形にする', (size) => {
+      render(<Default size={size} />);
 
-      expect(screen.getByRole('button')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Like' })).toHaveClass(
+        `button--size_${size}`,
+        'asp_square',
+        'px_0',
+      );
     });
 
-    // IBTN-08: size="md"が正しく表示される
-    it('size="md"がレンダリングできる', () => {
-      render(<Default size="md" />);
+    it('subtle secondary の展開中は primary の線を使う', () => {
+      render(<Default variant="subtle" status="secondary" aria-expanded />);
 
-      expect(screen.getByRole('button')).toBeInTheDocument();
-    });
-
-    // IBTN-09: size="lg"が正しく表示される
-    it('size="lg"がレンダリングできる', () => {
-      render(<Default size="lg" />);
-
-      expect(screen.getByRole('button')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Like', expanded: true }),
+      ).toHaveClass('expanded:bd-c_border.primary');
     });
   });
 

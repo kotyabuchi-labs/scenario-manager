@@ -1,0 +1,53 @@
+[
+  {
+    "scenarioId": "session-link-dialog-stories",
+    "title": "セッション詳細Storyのリンク操作の閉じ方",
+    "cases": [
+      {
+        "caseId": "storybook-session-link-dialog-dismissal",
+        "title": "会場・ツールのリンク追加と削除確認をEscapeとキャンセルで閉じられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:c7fa71d265ecbdb49bf3c18164b07173381cecbc0d7c98ecd343ba667435ca64",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7d5e117e9fd832608e466cb5571156e679506e77e8e7a3dfd953c1f8b337f5bb",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8b7e92863c3b0761af703ac6a4f7a68d200faa68d17252f3730b3bd3b80184a9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3e28cb55bfb9f1172459b8d9e66bd89cc2f875f05f02f95405aa92029b1fee15",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6cdcbfbf6aa05abfc7ad8fa9816834e4cd5872572cbd0f0997a8891d8b2e704a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-link-dialogs-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

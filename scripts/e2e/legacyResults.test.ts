@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { legacyManifestSchema } from './legacy';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
 import {
   aggregateLegacyResults,
   parseLegacyProjectResults,
 } from './legacyResults';
 import { createLegacySelection } from './legacySelection';
-
-import { readFileSync } from 'node:fs';
 
 import type {
   JSONReportSpec,
@@ -16,12 +14,7 @@ import type {
   JSONReportTest,
 } from 'playwright/types/testReporter';
 
-const legacy = legacyManifestSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-tests.generated.json', 'utf8')),
-);
-const execution = legacyExecutionSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-execution.json', 'utf8')),
-);
+const { legacy, execution } = readLegacyRevisionFixture();
 const input = () => ({
   legacy: structuredClone(legacy),
   execution: structuredClone(execution),

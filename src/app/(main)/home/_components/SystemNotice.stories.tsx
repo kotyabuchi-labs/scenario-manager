@@ -1,9 +1,12 @@
 import { SystemNotice } from './SystemNotice';
 
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { css } from '@/styled-system/css';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/SystemNotice',
+  title: 'Pages/Home/ホーム/Components/SystemNotice',
   component: SystemNotice,
   tags: ['autodocs'],
   parameters: {
@@ -11,8 +14,10 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-        <Story />
+      <div className={css({ maxW: 'sidePanelWidth', mx: 'auto' })}>
+        <BrowsePanel layout="filter">
+          <Story />
+        </BrowsePanel>
       </div>
     ),
   ],
@@ -21,5 +26,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** デフォルト表示 */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

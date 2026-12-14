@@ -1,11 +1,9 @@
 import { notFound } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { getUserByAuthUserId, getUserById } from './adapter';
-import * as styles from './styles';
-
-import { ProfileCard } from '@/components/blocks/Profile';
-import { createClient } from '@/lib/supabase/server';
+import { UserDetailContent } from './_components/UserDetailContent';
+import { getUserById } from './adapter';
+import { getUserViewModel } from './viewModel';
 
 import type { Metadata } from 'next';
 import type { UserProfilePageProps } from './interface';
@@ -32,42 +30,9 @@ export default async function UserProfilePage({
   params,
 }: UserProfilePageProps) {
   const { id } = await params;
+  const result = await getUserViewModel(id);
+  if (!result.success) throw result.error;
+  if (isNil(result.data)) notFound();
 
-  // 対象ユーザーを取得
-  const result = await getUserById(id);
-  if (!result.success || isNil(result.data)) {
-    notFound();
-  }
-
-  const user = result.data;
-
-  // 現在のログインユーザーを取得（自分のプロフィールかどうかを判定）
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  let isOwnProfile = false;
-  if (authUser) {
-    const currentUserResult = await getUserByAuthUserId(authUser.id);
-    if (currentUserResult.success && currentUserResult.data) {
-      isOwnProfile = currentUserResult.data.userId === user.userId;
-    }
-  }
-
-  return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>{user.nickname}のプロフィール</h1>
-
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <ProfileCard user={user} showEditButton={isOwnProfile} />
-        </section>
-
-        {/* 将来実装: セッション履歴セクション */}
-        {/* 将来実装: 投稿動画セクション */}
-        {/* 将来実装: レビュー一覧セクション */}
-      </div>
-    </div>
-  );
+  return <UserDetailContent viewModel={result.data} />;
 }

@@ -1,0 +1,1 @@
+export { WorkspaceLayoutFrame } from './WorkspaceLayoutFrame';

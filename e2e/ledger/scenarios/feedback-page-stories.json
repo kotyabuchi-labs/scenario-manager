@@ -1,0 +1,103 @@
+[
+  {
+    "scenarioId": "feedback-page-stories",
+    "title": "フィードバックのページStory表示と操作",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-guest-navigation",
+        "title": "フィードバックのゲストStoryは共有ナビも未ログインになる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/_components/FeedbackBrowseLoginRequired.tsx#FeedbackBrowseLoginRequired",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx#DesktopHeader",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-navigation-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-list-controls",
+        "title": "フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx#FeedbackBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx#FeedbackPostAction",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-controls-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-detail-typography",
+        "title": "フィードバック詳細の見出しはモックの文字の大きさで表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetailHeader.tsx#FeedbackDetailHeader",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/feedback/[id]/_components/CommentSection.tsx#CommentSection",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "typography-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -2,12 +2,14 @@ import { isNil } from 'ramda';
 
 import {
   getScenarioDetail,
+  getScenarioPlayedCount,
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
   getUserByAuthUserId,
   getUserScenarioPreference,
 } from './adapter';
+import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
 import { createClient } from '@/lib/supabase/server';
 
@@ -23,11 +25,14 @@ export type ScenarioDetailViewModel = {
   reviews: ReviewWithUser[];
   reviewTotalCount: number;
   sessions: SessionWithKeeper[];
+  nextSession: SessionWithKeeper | null;
   videos: VideoLinkWithSession[];
+  playedCount: number;
   currentUserId?: string;
   isFavorite: boolean;
   isPlayed: boolean;
   isLoggedIn: boolean;
+  now: string;
 };
 
 /** 単独ページとインターセプト詳細で同じ表示データを組み立てる。 */
@@ -52,8 +57,9 @@ export const getScenarioDetailViewModel = async (
   if (!scenarioResult.success || isNil(scenarioResult.data)) return null;
 
   const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
-  const sessionsResult = await getScenarioSessions(id, 10);
+  const sessionsResult = await getScenarioSessions(id, currentUserId ?? null);
   const videosResult = await getScenarioVideoLinks(id, 20);
+  const playedCountResult = await getScenarioPlayedCount(id);
 
   let isFavorite = false;
   let isPlayed = false;
@@ -65,12 +71,19 @@ export const getScenarioDetailViewModel = async (
     }
   }
 
+  const sessions = sessionsResult.success ? sessionsResult.data : [];
+  // 並び順・次回の開催・行の表示で同じ時刻を使う。
+  const now = new Date();
+
   return {
     scenario: scenarioResult.data,
     reviews: reviewsResult.success ? reviewsResult.data.reviews : [],
     reviewTotalCount: reviewsResult.success ? reviewsResult.data.totalCount : 0,
-    sessions: sessionsResult.success ? sessionsResult.data : [],
+    sessions: sortRelatedSessions(sessions, now),
+    nextSession: pickNextSession(sessions, now),
+    now: now.toISOString(),
     videos: videosResult.success ? videosResult.data : [],
+    playedCount: playedCountResult.success ? playedCountResult.data : 0,
     ...(currentUserId ? { currentUserId } : {}),
     isFavorite,
     isPlayed,

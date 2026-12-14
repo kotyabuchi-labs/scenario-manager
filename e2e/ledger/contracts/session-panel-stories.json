@@ -1,0 +1,127 @@
+[
+  {
+    "target": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactList.tsx#SessionCompactList",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "詳細を開いた一覧のStoryを1920×480pxで表示すると、「一覧に戻る」と「表示の切り替え」が見え、切り替えの初期値は「すべて」。一覧は詳細の位置を保ったままスクロールできる。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/session-panels.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-open-1920x480",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx#SessionCompactRow",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "詳細を開いた一覧のStoryを1920×480pxで表示すると、現在の行は1件だけで、リンクの説明にシステム名・開始時刻・主催・GMが含まれる。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/session-panels.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-open-1920x480",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/TwoPaneLayout/TwoPaneDetailPane.tsx#TwoPaneDetailPane",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "詳細を開いた一覧のStoryを1920×480pxで表示し、目次の「参加者」を押すと、詳細だけがスクロールする。選んだ目次リンクは現在位置になり、一覧とページはスクロール位置を保つ。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/session-panels.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-open-1920x480",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "詳細を開いた一覧のStoryを1920×480pxで表示すると、参加者一覧は2列になり、先頭の参加者のアバターは40px四方の円形になる。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/session-panels.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-open-1920x480",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/SessionSchedule/SessionSchedule.tsx#SessionSchedule",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "複数日程のStoryで11月1日から4日までを順に4行表示し、開始と終了、開始だけ、終了だけ、日付だけの各行を対応する時刻表記で表示する。",
+        "basis": [
+          "src/components/blocks/SessionSchedule/SessionSchedule.stories.tsx",
+          ".storybook/tests/session-panels.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "multiple-dates",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import { getCurrentUserId } from '../adapter';
@@ -33,6 +32,7 @@ import {
   withdrawSchema,
 } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
@@ -77,7 +77,7 @@ const validatePhaseTransition = (current: string, next: string): boolean => {
 };
 
 /**
- * セッション基本情報を更新する（楽観的ロック付き）
+ * 管理者が公開範囲を含むセッションの基本情報を更新する（楽観的ロック付き）
  */
 export const updateBasicInfoAction = async (
   sessionId: string,
@@ -143,7 +143,7 @@ export const updateBasicInfoAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -184,7 +184,7 @@ export const updateMemoAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -225,7 +225,7 @@ export const upsertLinkAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(result.data);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -258,7 +258,7 @@ export const deleteLinkAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -312,7 +312,7 @@ export const updateCharacterSheetAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -351,7 +351,7 @@ export const applyToSessionAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -388,7 +388,7 @@ export const withdrawFromSessionAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -421,7 +421,7 @@ export const cancelApplicationAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -459,7 +459,7 @@ export const cancelSessionAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -517,7 +517,7 @@ export const completeSessionAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -582,7 +582,7 @@ export const updateSessionPhaseAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

@@ -1,6 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { cancelApplicationAction } from '../actions';
 import { getApplications } from '../applications/adapter';
@@ -9,6 +9,7 @@ import { cancelApplicationSchema } from '../schema';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { withApplicationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidation';
 
 const TARGET =
   'action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction';
@@ -83,8 +84,8 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
             sessionId,
             userId: applicantId,
           });
-          expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-            `/sessions/${sessionId}`,
+          expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+            sessionRevalidationCalls(sessionId),
           );
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');

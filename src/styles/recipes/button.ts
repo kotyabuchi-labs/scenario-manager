@@ -4,8 +4,8 @@ import { defineRecipe } from '@pandacss/dev';
  * ボタンレシピ - 画面設計準拠
  *
  * バリアント:
- * - variant: solid, subtle, ghost, outline
- * - status: primary, danger (色のセマンティクス)
+ * - variant: solid, subtle, ghost, outline, text（塗り方）
+ * - status: primary（ブランド色）, secondary（ニュートラル）, danger（危険）
  */
 export const button = defineRecipe({
   className: 'button',
@@ -13,10 +13,9 @@ export const button = defineRecipe({
   base: {
     alignItems: 'center',
     appearance: 'none',
-    borderRadius: '8px',
     cursor: 'pointer',
     display: 'inline-flex',
-    fontWeight: '500',
+    fontWeight: 'medium',
     fontFamily: 'body',
     isolation: 'isolate',
     minWidth: 'fit-content',
@@ -29,11 +28,12 @@ export const button = defineRecipe({
     userSelect: 'none',
     verticalAlign: 'middle',
     whiteSpace: 'nowrap',
-    gap: '8px',
+    gap: '2',
     _focusVisible: {
-      outline: '2px solid',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'primary.default',
-      outlineOffset: '2px',
+      outlineOffset: '0.5',
     },
     _disabled: {
       cursor: 'not-allowed',
@@ -56,56 +56,95 @@ export const button = defineRecipe({
       // Solid: 塗りつぶし
       solid: {},
       // Subtle: 薄い背景
-      subtle: {},
+      subtle: {
+        borderWidth: 'hairline',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
+      },
       // Ghost: 背景なし
       ghost: {},
+      text: {},
       // Outline: 枠線のみ
       outline: {
-        borderWidth: '[1px]',
+        borderWidth: 'hairline',
         borderStyle: 'solid',
-        borderColor: 'gray.100',
+        borderColor: 'border.subtle',
       },
     },
     /** カラーステータス */
     status: {
       primary: {},
+      secondary: {},
       danger: {},
     },
     /** サイズ */
     size: {
-      sm: {
-        h: '36px',
-        minW: '36px',
-        fontSize: '14px',
-        px: '16px',
+      xs: {
+        h: 'control.xs',
+        minW: 'control.xs',
+        borderRadius: 'xl',
+        fontSize: 'sm',
+        px: '3',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
+        },
+      },
+      sm: {
+        h: 'control.sm',
+        minW: 'control.sm',
+        borderRadius: 'control.sm',
+        fontSize: 'sm',
+        px: '4',
+        '& :where(svg)': {
+          width: '4',
+          height: '4',
         },
       },
       md: {
-        h: '44px',
-        minW: '44px',
-        fontSize: '14px',
-        px: '20px',
+        h: 'control.md',
+        minW: 'control.md',
+        borderRadius: 'control.md',
+        fontSize: 'sm',
+        px: '5',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
         },
       },
       lg: {
-        h: '48px',
-        minW: '48px',
-        fontSize: '14px',
-        px: '24px',
+        h: 'control.lg',
+        minW: 'control.lg',
+        borderRadius: 'control.lg',
+        fontSize: 'sm',
+        px: '5',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
         },
       },
     },
   },
   compoundVariants: [
+    {
+      variant: 'text',
+      css: {
+        bg: 'transparent',
+        color: 'text.body',
+        fontSize: 'supporting',
+        fontWeight: 'normal',
+        px: '1',
+        gap: '1.5',
+        '& :where(svg)': { width: '3.5', height: '3.5' },
+        _hover: { textDecoration: 'underline' },
+      },
+    },
+    {
+      variant: 'subtle',
+      css: {
+        _expanded: { borderColor: 'border.primary' },
+      },
+    },
     // Solid + Primary
     {
       variant: 'solid',
@@ -113,11 +152,24 @@ export const button = defineRecipe({
       css: {
         bg: 'button.primaryBg',
         color: 'button.primaryText',
-        fontWeight: '600',
-        boxShadow: 'sm',
+        fontWeight: 'semibold',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.primaryBgHover',
+          },
+        },
+      },
+    },
+    // Solid + Secondary
+    {
+      variant: 'solid',
+      status: 'secondary',
+      css: {
+        bg: 'button.secondaryBg',
+        color: 'button.secondaryText',
+        _hover: {
+          '&:not([disabled],[aria-disabled=true])': {
+            bg: 'button.secondaryBgHover',
           },
         },
       },
@@ -129,10 +181,9 @@ export const button = defineRecipe({
       css: {
         bg: 'button.destructiveBg',
         color: 'button.destructiveText',
-        fontWeight: '600',
-        boxShadow: 'sm',
+        fontWeight: 'semibold',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.destructiveBgHover',
           },
         },
@@ -143,11 +194,28 @@ export const button = defineRecipe({
       variant: 'subtle',
       status: 'primary',
       css: {
-        bg: 'button.subtleBg',
+        bg: 'primary.subtleHover',
+        color: 'primary.default',
+        _hover: {
+          '&:not([disabled],[aria-disabled=true])': {
+            bg: 'primary.subtle',
+          },
+        },
+      },
+    },
+    // Subtle + Secondary
+    {
+      variant: 'subtle',
+      status: 'secondary',
+      css: {
+        // 半透明のパネルの上でも面と見分けられるよう、下地より一段濃く見える半透明の地にする。
+        bg: 'bg.tint',
         color: 'button.subtleText',
         _hover: {
-          '&:not([disabled])': {
-            bg: 'button.subtleBgHover',
+          '&:not([disabled],[aria-disabled=true])': {
+            bg: 'bg.card',
+            borderColor: 'border.subtle',
+            _expanded: { borderColor: 'border.primary' },
           },
         },
       },
@@ -160,7 +228,7 @@ export const button = defineRecipe({
         bg: 'error.subtle',
         color: 'error.text',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'error.subtleHover',
           },
         },
@@ -172,9 +240,23 @@ export const button = defineRecipe({
       status: 'primary',
       css: {
         bg: 'transparent',
+        color: 'primary.default',
+        _hover: {
+          '&:not([disabled],[aria-disabled=true])': {
+            color: 'primary.hover',
+          },
+        },
+      },
+    },
+    // Ghost + Secondary
+    {
+      variant: 'ghost',
+      status: 'secondary',
+      css: {
+        bg: 'transparent',
         color: 'button.ghostText',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             color: 'button.ghostTextHover',
           },
         },
@@ -188,7 +270,7 @@ export const button = defineRecipe({
         bg: 'transparent',
         color: 'error.text',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             color: 'error.hover',
           },
         },
@@ -200,10 +282,25 @@ export const button = defineRecipe({
       status: 'primary',
       css: {
         bg: 'button.secondaryBg',
-        color: 'button.secondaryText',
-        boxShadow: 'sm',
+        color: 'primary.default',
+        borderColor: 'border.primary',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
+            bg: 'primary.subtleHover',
+            borderColor: 'border.primaryHover',
+          },
+        },
+      },
+    },
+    // Outline + Secondary
+    {
+      variant: 'outline',
+      status: 'secondary',
+      css: {
+        bg: 'button.secondaryBg',
+        color: 'button.secondaryText',
+        _hover: {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.secondaryBgHover',
           },
         },
@@ -216,9 +313,8 @@ export const button = defineRecipe({
       css: {
         bg: 'white',
         color: 'error.text',
-        boxShadow: 'sm',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'error.subtleHover',
           },
         },

@@ -18,6 +18,10 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - ユーザーが間違っている場合、同意してから修正するのではなく、最初から正しい方向を示す
 - コードレビューでは「問題なし」より「問題の発見」を優先する姿勢で臨む
 
+## Skills
+
+プロジェクトのスキルは `.agents/skills/` にある。これは skillshare が `.skillshare/skills/`（正本）から書き出した生成物なので、直接編集しない。スキルを直すときは `.skillshare/skills/` を編集し、`pnpm skills:sync` で配る。
+
 ## Commands
 
 | コマンド | 用途 |
@@ -38,7 +42,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - **Database**: PostgreSQL (Supabase) — Supabase JS Client
 - **Styling**: PandaCSS（`@/styled-system/*`）
 - **UI**: Ark UI + 自作コンポーネント
-- **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンなし）
+- **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンあり）
 - **Testing**: Vitest + Storybook + Playwright
 - **Hosting**: Cloudflare Pages (via OpenNext)
 
@@ -67,7 +71,7 @@ src/
 
 ## Key Patterns
 
-| パターン | 概要 | 詳細（下記ミラー） |
+| パターン | 概要 | 詳細（`.claude/rules/`） |
 |---------|------|---------|
 | DBアクセス | `createClient()` + Supabase生成型（`src/db/types.ts`） | - |
 | 型安全ルーティング | `typedRoutes: true` | - |

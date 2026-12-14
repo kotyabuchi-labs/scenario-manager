@@ -60,6 +60,7 @@ export const assertSurfaceReceipt = ({
   artifacts,
   inputs,
   bootstrapApproval,
+  ledgerRebaselineApproval,
 }: {
   root: string;
   policy: GithubEventPolicy;
@@ -67,6 +68,7 @@ export const assertSurfaceReceipt = ({
   artifacts: SurfaceV1Artifacts;
   inputs?: InputFingerprint;
   bootstrapApproval?: string | undefined;
+  ledgerRebaselineApproval?: string | undefined;
 }) => {
   const { head, staticBase } = policy;
   const { base, baselineDigest: coreBaselineDigest } = report;
@@ -108,6 +110,16 @@ export const assertSurfaceReceipt = ({
       base: previous,
       head: saved,
       current: saved.pending,
+      ...(staticBase.kind === 'push-bootstrap'
+        ? {}
+        : {
+            rebaseline: {
+              base,
+              head,
+              readBaselineDigest: () => coreBaselineDigest,
+              approval: ledgerRebaselineApproval,
+            },
+          }),
     });
     return;
   }

@@ -4,7 +4,25 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DatePicker, parseDate } from './date-picker';
 
+import { datePickerControl } from '@/styles/recipes/date-picker';
+
 describe('DatePicker', () => {
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<DatePicker size={size} />);
+    expect(screen.getByRole('textbox').parentElement).toHaveClass(
+      `datePickerControl--size_${size}`,
+    );
+    expect(datePickerControl.variants?.size?.[size]).toMatchObject({
+      h: `control.${size}`,
+      borderRadius: `control.${size}`,
+    });
+  });
+
   describe('レンダリング', () => {
     // DTP-01: デフォルト状態で正しく表示される
     it('入力フィールドをレンダリングできる', () => {

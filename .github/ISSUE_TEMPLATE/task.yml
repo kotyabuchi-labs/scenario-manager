@@ -1,0 +1,42 @@
+name: タスク
+description: バグ修正・機能追加・改善など。「起票」ラベルを付けると Claude が調査を始めます
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      description: なぜ必要か、いま何が困っているか
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: やりたいこと
+      description: 何をどう変えたいか。バグなら再現手順と期待する動き
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      description: どうなったら終わりか（箇条書き推奨）
+    validations:
+      required: false
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: 前提
+      description: |
+        先に片付いている必要がある issue / PR の番号を1行に1つ書く（例: #36）。
+        issue は完了でクローズ、PR はマージされると解決とみなします。未解決の間、Claude はこの issue に着手しません。
+        GitHub の「Blocked by」で指定したものも同じく待ちます。なければ空欄。
+      placeholder: "#36"
+    validations:
+      required: false
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考
+      description: 関係するファイル、計画書、画面モックの URL など
+    validations:
+      required: false

@@ -26,6 +26,8 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 
+import type { SessionBasicInfoValues } from '../schema';
+
 /**
  * セッション詳細ページのアダプター関数テスト
  *
@@ -151,6 +153,16 @@ describe('Session Detail Adapter', () => {
       }
     });
 
+    it('匿名表示では確定日程枠を取得せず公開詳細を返す', async () => {
+      const result = await getSessionDetail(sessionId, false);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.gameSessionId).toBe(sessionId);
+        expect(result.data.scheduleTimeBlocks).toEqual([]);
+      }
+    });
+
     // T-SD-005: WITHDRAWN参加者が除外される
     it('WITHDRAWN参加者が除外される', async () => {
       const result = await getSessionDetail(sessionId);
@@ -185,13 +197,13 @@ describe('Session Detail Adapter', () => {
         if (createdEvent) {
           expect(createdEvent).toHaveProperty('date');
           expect(createdEvent).toHaveProperty('description');
-          expect(createdEvent.description).toBe('セッション作成');
+          expect(createdEvent.description).toBe('セッションを作成');
         }
       }
     });
 
-    // T-ST-002: タイムラインが日時順でソートされている
-    it('タイムラインが日時順でソートされている', async () => {
+    // T-ST-002: タイムラインが新しい順でソートされている
+    it('タイムラインが新しい順でソートされている', async () => {
       const detailResult = await getSessionDetail(sessionId);
 
       expect(detailResult.success).toBe(true);
@@ -202,7 +214,7 @@ describe('Session Detail Adapter', () => {
             const prev = timeline[i - 1];
             const curr = timeline[i];
             if (prev && curr) {
-              expect(new Date(prev.date).getTime()).toBeLessThanOrEqual(
+              expect(new Date(prev.date).getTime()).toBeGreaterThanOrEqual(
                 new Date(curr.date).getTime(),
               );
             }
@@ -589,11 +601,12 @@ describe('Session Detail Adapter', () => {
       await cleanupSystems([scenarioSystemId]);
     });
 
-    const baseData = {
+    const baseData: SessionBasicInfoValues = {
       sessionName: '更新後セッション名',
       sessionDescription: '更新後の説明文',
       maxParticipantCount: 5,
       isBeginnerFriendly: true,
+      visibility: 'PUBLIC',
       scenarioId: null,
     };
 

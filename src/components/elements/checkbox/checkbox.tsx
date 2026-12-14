@@ -44,6 +44,12 @@ export type CheckboxProps = {
   value?: string;
 
   /**
+   * 見た目の種類。list は絞り込みの選択肢の行
+   * @default 'default'
+   */
+  variant?: 'default' | 'list';
+
+  /**
    * 追加のクラス名
    */
   className?: string;
@@ -78,6 +84,7 @@ export const Checkbox = ({
   children,
   name,
   value,
+  variant = 'default',
   className,
 }: CheckboxProps) => {
   return (
@@ -88,7 +95,7 @@ export const Checkbox = ({
       disabled={disabled}
       name={name}
       value={value}
-      className={`${styles.checkboxRoot} ${className ?? ''}`}
+      className={`${styles.checkboxRoot({ variant })} ${className ?? ''}`}
     >
       <ArkCheckbox.Control
         className={styles.checkboxControl({
@@ -97,7 +104,11 @@ export const Checkbox = ({
         })}
       >
         <ArkCheckbox.Indicator>
-          <Check size={14} color="#FFFFFF" />
+          <Check
+            size={14}
+            color="currentColor"
+            className={styles.checkboxIcon}
+          />
         </ArkCheckbox.Indicator>
       </ArkCheckbox.Control>
       {children && (

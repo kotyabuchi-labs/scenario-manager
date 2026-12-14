@@ -2,6 +2,8 @@
  * 画像のリサイズ・圧縮ユーティリティ
  */
 
+import { isNil } from 'ramda';
+
 type ResizeOptions = {
   /** 出力サイズ（正方形） */
   size?: number;
@@ -134,3 +136,63 @@ export const IMAGE_RESIZE_CONFIG = {
   format: DEFAULT_OPTIONS.format,
   maxOriginalSize: 5 * 1024 * 1024, // 5MB
 } as const;
+
+/** 画像を拡大せず、縦横比を保って指定の長辺に収める。 */
+export const fitWithin = (
+  width: number,
+  height: number,
+  maxSide: number,
+): { width: number; height: number } => {
+  const longestSide = Math.max(width, height);
+  if (longestSide <= maxSide) {
+    return { width, height };
+  }
+
+  const scale = Math.floor(maxSide) / longestSide;
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+};
+
+type ResizeKeepAspectOptions = Omit<ResizeOptions, 'size'> & {
+  maxSide?: number;
+};
+
+/** 画像全体を長辺の上限に収め、指定形式へ変換する。 */
+export const resizeImageKeepAspect = async (
+  file: File,
+  {
+    maxSide = 1920,
+    quality = 0.85,
+    format = 'image/webp',
+  }: ResizeKeepAspectOptions = {},
+): Promise<File> => {
+  const img = await loadImage(file);
+  const { width, height } = fitWithin(
+    img.naturalWidth,
+    img.naturalHeight,
+    maxSide,
+  );
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  if (isNil(ctx)) {
+    throw new Error('Canvas 2D context の取得に失敗しました');
+  }
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const blob = await canvasToBlob(canvas, format, quality);
+  if (blob.type !== format) {
+    throw new Error('指定された形式に変換できませんでした');
+  }
+
+  const ext = format === 'image/webp' ? 'webp' : 'jpg';
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+  return new File([blob], `${baseName}.${ext}`, { type: format });
+};

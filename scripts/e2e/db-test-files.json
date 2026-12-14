@@ -86,7 +86,32 @@
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/rpc.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで日程確定RPCの認可と原子性を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。"
     }
   ],
-  "mockedFiles": []
+  "mockedFiles": [
+    {
+      "path": "src/app/(main)/feedback/__tests__/toggleVote.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、投票のトグルが投票済みなら削除だけ・未投票なら追加だけを送ることを検証する。"
+    },
+    {
+      "path": "src/app/(main)/home/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、ホームのクエリ条件と応答の整形を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、お気に入りシナリオの検索条件を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/adapterWorkspace.test.ts",
+      "reason": "Supabaseクライアントのクエリチェーンをモックし、ワークスペースのアダプターを検証する。"
+    },
+    {
+      "path": "src/app/(main)/users/[id]/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKのfetchをスタブに固定し、利用者詳細と関連一覧の読み取り条件を検証する。"
+    }
+  ]
 }

@@ -16,11 +16,11 @@ export const alert = defineSlotRecipe({
   ],
   base: {
     root: {
-      borderRadius: '12px',
+      borderRadius: 'xl',
       display: 'flex',
-      gap: '16px',
-      px: '16px',
-      py: '12px',
+      gap: '4',
+      px: '4',
+      py: '3',
       width: 'full',
       alignItems: 'center',
     },
@@ -31,22 +31,22 @@ export const alert = defineSlotRecipe({
       display: 'flex',
       flexDirection: 'column',
       flexGrow: '1',
-      gap: '4px',
+      gap: '1',
     },
     title: {
-      fontWeight: '600',
-      fontSize: '14px',
+      fontWeight: 'semibold',
+      fontSize: 'sm',
     },
     description: {
-      fontSize: '14px',
+      fontSize: 'sm',
       opacity: 'hover',
     },
     actionButton: {
       flexShrink: '0',
-      width: '24px',
-      height: '24px',
+      width: '6',
+      height: '6',
       cursor: 'pointer',
-      transition: 'opacity {durations.fast} ease-out',
+      transition: 'opacity {durations.fast} {easings.standardOut}',
       opacity: '0.7',
       _hover: {
         opacity: '1',
@@ -162,7 +162,7 @@ export const alert = defineSlotRecipe({
       status: 'warning',
       css: {
         root: {
-          bg: 'bg.warning',
+          bg: 'warning.subtle',
           color: 'warning.text',
         },
         icon: {
@@ -190,11 +190,12 @@ export const alert = defineSlotRecipe({
       css: {
         root: {
           bg: 'primary.subtleHover',
-          borderLeft: '3px solid',
+          borderLeftWidth: 'medium',
+          borderLeftStyle: 'solid',
           borderColor: 'primary.default',
           borderRadius: 'none',
-          borderTopRightRadius: '8px',
-          borderBottomRightRadius: '8px',
+          borderTopRightRadius: 'lg',
+          borderBottomRightRadius: 'lg',
           color: 'primary.text',
         },
         icon: {
@@ -208,11 +209,12 @@ export const alert = defineSlotRecipe({
       css: {
         root: {
           bg: 'primary.subtleHover',
-          borderLeft: '3px solid',
+          borderLeftWidth: 'medium',
+          borderLeftStyle: 'solid',
           borderColor: 'primary.default',
           borderRadius: 'none',
-          borderTopRightRadius: '8px',
-          borderBottomRightRadius: '8px',
+          borderTopRightRadius: 'lg',
+          borderBottomRightRadius: 'lg',
           color: 'primary.text',
         },
         icon: {
@@ -225,12 +227,13 @@ export const alert = defineSlotRecipe({
       status: 'warning',
       css: {
         root: {
-          bg: 'bg.warning',
-          borderLeft: '3px solid',
+          bg: 'warning.subtle',
+          borderLeftWidth: 'medium',
+          borderLeftStyle: 'solid',
           borderColor: 'warning.default',
           borderRadius: 'none',
-          borderTopRightRadius: '8px',
-          borderBottomRightRadius: '8px',
+          borderTopRightRadius: 'lg',
+          borderBottomRightRadius: 'lg',
           color: 'warning.text',
         },
         icon: {
@@ -244,11 +247,12 @@ export const alert = defineSlotRecipe({
       css: {
         root: {
           bg: 'error.subtleHover',
-          borderLeft: '3px solid',
+          borderLeftWidth: 'medium',
+          borderLeftStyle: 'solid',
           borderColor: 'error.default',
           borderRadius: 'none',
-          borderTopRightRadius: '8px',
-          borderBottomRightRadius: '8px',
+          borderTopRightRadius: 'lg',
+          borderBottomRightRadius: 'lg',
           color: 'error.text',
         },
         icon: {

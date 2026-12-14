@@ -1,0 +1,9 @@
+language js
+
+// トークン名を任意値で包んだ指定（'[text.default]' など）を検出する。
+// PandaCSS はそのまま書き出すため無効な CSS になり、ブラウザに黙って捨てられる。
+`$k: $v` where {
+  $v <: JsStringLiteralExpression(),
+  $v <: r"__a__|^['\"]\[[a-zA-Z]+\.[a-zA-Z0-9.]+\]['\"]$|__z__",
+  register_diagnostic(span=$v, message="トークン名を '[...]' で包むと無効な CSS になります。'[' と ']' を外してトークン名だけを書いてください", severity="error")
+}

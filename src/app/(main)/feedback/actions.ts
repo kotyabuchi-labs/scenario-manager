@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
+import { feedbackPrioritySchema, feedbackStatusSchema } from './[id]/schema';
 import {
   checkCommentRateLimit,
   checkFeedbackRateLimit,
@@ -12,19 +13,11 @@ import {
   updateFeedbackStatus,
 } from './adapter';
 
-import {
-  extractValues,
-  FeedbackPriorities,
-  FeedbackStatuses,
-  Roles,
-} from '@/db/enum';
+import { Roles } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
-
-const VALID_STATUSES: readonly string[] = extractValues(FeedbackStatuses);
-const VALID_PRIORITIES: readonly string[] = extractValues(FeedbackPriorities);
 
 const logger = getAppLogger(['app', 'feedback']);
 
@@ -129,7 +122,7 @@ export const createCommentAction = async (
 export const updateStatusAction = async (
   feedbackId: string,
   status: string,
-  priority?: string,
+  priority?: string | null,
   adminNote?: string,
 ): Promise<Result<void>> => {
   if (!isValidUlid(feedbackId)) {
@@ -145,18 +138,20 @@ export const updateStatusAction = async (
     return err(new Error('管理者権限が必要です'));
   }
 
-  if (!VALID_STATUSES.includes(status)) {
+  const parsedStatus = feedbackStatusSchema.safeParse(status);
+  if (!parsedStatus.success) {
     return err(new Error('無効なステータスです'));
   }
 
-  if (!isNil(priority) && !VALID_PRIORITIES.includes(priority)) {
+  const parsedPriority = feedbackPrioritySchema.optional().safeParse(priority);
+  if (!parsedPriority.success) {
     return err(new Error('無効な優先度です'));
   }
 
   const result = await updateFeedbackStatus(
     feedbackId,
-    status,
-    priority,
+    parsedStatus.data,
+    parsedPriority.data,
     adminNote,
   );
 

@@ -1,0 +1,431 @@
+[
+  {
+    "target": "loading:src/app/(main)/profile/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「プロフィール設定を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/profile/loading.tsx",
+          "src/app/(main)/profile/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/scenarios/new/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「シナリオ登録を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/scenarios/new/loading.tsx",
+          "src/app/(main)/scenarios/new/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/scenarios/import/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「配布ページからの読み込みを準備中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/scenarios/import/loading.tsx",
+          "src/app/(main)/scenarios/import/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/new/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「セッション作成を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/new/loading.tsx",
+          "src/app/(main)/sessions/new/NewSessionLoading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/scenarios/(browse)/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「シナリオの詳細を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/scenarios/(browse)/[id]/loading.tsx",
+          "src/app/(main)/scenarios/[id]/_components/ScenarioDetailSkeleton.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/(browse)/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「セッション詳細を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/(browse)/[id]/loading.tsx",
+          "src/app/(main)/sessions/[id]/SessionDetailLoading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/history/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「セッションを読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/history/[id]/loading.tsx",
+          "src/app/(main)/sessions/history/[id]/_components/EndedSessionDetailSkeleton.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/recruitments/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「募集の詳細を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/recruitments/[id]/loading.tsx",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailSkeleton.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/feedback/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「フィードバックの詳細を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/feedback/[id]/loading.tsx",
+          "src/app/(main)/feedback/[id]/_components/FeedbackDetailSkeleton.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/users/[id]/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「公開プロフィールを読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/users/[id]/loading.tsx",
+          "src/app/(main)/users/[id]/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/[id]/schedule/availability/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「スケジュールの提出を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/[id]/schedule/availability/loading.tsx",
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityLoading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/[id]/schedule/confirm/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「日程の確定を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/[id]/schedule/confirm/loading.tsx",
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmLoading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/sessions/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッションの画面で共通に使う読み込み用コンポーネントをPCとモバイルで表示し、「読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/sessions/loading.tsx",
+          "src/app/(main)/sessions/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

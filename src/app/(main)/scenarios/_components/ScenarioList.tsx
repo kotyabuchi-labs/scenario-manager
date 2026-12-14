@@ -5,7 +5,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 
 import { ScenarioCard } from './ScenarioCard';
-import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeleton';
+import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeletonGrid';
 import * as styles from './styles';
 
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
@@ -15,14 +15,18 @@ import type { ScenarioListProps } from '../interface';
 
 type ScenarioListWithActionsProps = ScenarioListProps & {
   onReset?: () => void;
+  /** 未ログインで個人の分類がURLに指定されている空状態 */
+  requiresLogin?: boolean;
+  onRequireLogin?: () => void;
 };
 
 export const ScenarioList = ({
   scenarios,
   isLoading,
   onReset,
-  returnTo,
-  onScenarioOpen,
+  requiresLogin = false,
+  onRequireLogin,
+  listHref,
 }: ScenarioListWithActionsProps) => {
   if (isLoading) {
     return <ScenarioCardSkeletonGrid />;
@@ -43,21 +47,34 @@ export const ScenarioList = ({
 
         {/* サブテキスト */}
         <span className={styles.scenarioListEmptySubtext}>
-          検索条件を変更するか、新しいシナリオを登録してみませんか？
+          {requiresLogin
+            ? 'ログインするとお気に入りやプレイ記録で絞り込めます'
+            : '検索条件を変更するか、新しいシナリオを登録してみませんか？'}
         </span>
 
         {/* アクションボタン */}
         <div className={styles.scenarioListEmptyActions}>
-          <Button variant="outline" status="primary" onClick={onReset}>
-            <ArrowCounterClockwise size={16} />
+          <Button
+            variant="outline"
+            status="secondary"
+            size="sm"
+            onClick={onReset}
+          >
+            <ArrowCounterClockwise size={14} />
             条件をリセット
           </Button>
-          <ScenarioRegisterDialog>
-            <Button status="primary">
-              <Plus size={18} />
-              シナリオを登録する
+          {requiresLogin ? (
+            <Button status="primary" size="md" onClick={onRequireLogin}>
+              ログイン
             </Button>
-          </ScenarioRegisterDialog>
+          ) : (
+            <ScenarioRegisterDialog>
+              <Button status="primary" size="md">
+                <Plus size={16} />
+                シナリオを登録する
+              </Button>
+            </ScenarioRegisterDialog>
+          )}
         </div>
       </div>
     );
@@ -69,8 +86,7 @@ export const ScenarioList = ({
         <ScenarioCard
           key={scenario.scenarioId}
           scenario={scenario}
-          {...(returnTo ? { returnTo } : {})}
-          {...(onScenarioOpen ? { onOpen: onScenarioOpen } : {})}
+          listHref={listHref}
         />
       ))}
     </div>

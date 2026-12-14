@@ -1,14 +1,20 @@
 import { forwardRef } from 'react';
 import { ark } from '@ark-ui/react/factory';
-import { styled } from 'styled-system/jsx';
 
-import { textarea } from './styles';
+import { styled } from '@/styled-system/jsx';
+import { textarea } from '@/styled-system/recipes';
 
-import type { ComponentProps } from 'styled-system/types';
+import type { ComponentProps } from '@/styled-system/types';
+import type { FieldFocusStyle } from '@/styles/recipes/input';
 
 const StyledTextarea = styled(ark.textarea, textarea);
 
-type TextareaProps = ComponentProps<typeof StyledTextarea>;
+type StyledTextareaProps = ComponentProps<typeof StyledTextarea>;
+
+type TextareaProps = Omit<StyledTextareaProps, 'focusStyle'> & {
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
+};
 
 /**
  * テキストエリアコンポーネント

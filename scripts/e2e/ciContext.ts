@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { readCiSmokeReference } from './ciBootstrap';
+import { createCiCheckError } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import {
@@ -84,7 +85,7 @@ export const captureCiInputs = async (
     runtimeInputPaths: inputs.files.map(({ path }) => path),
   });
   if (snapshot.changedPaths.some(({ origin }) => origin !== 'committed'))
-    throw new Error('CIには未コミット変更のないcheckoutが必要です。');
+    throw createCiCheckError('uncommitted');
   return { inputs, snapshot };
 };
 
@@ -95,13 +96,15 @@ export const assertCiUnchanged = async (
   initial: Awaited<ReturnType<typeof captureCiInputs>>,
 ) => {
   const current = await captureCiInputs(root, context.eventPolicy);
+  if (!isDeepStrictEqual(await readCiContext(root, env), context))
+    throw createCiCheckError('context-changed');
+  if (current.snapshot.digest !== initial.snapshot.digest)
+    throw createCiCheckError('snapshot-changed');
   if (
-    !isDeepStrictEqual(await readCiContext(root, env), context) ||
-    current.snapshot.digest !== initial.snapshot.digest ||
     Object.values(compareInputs(initial.inputs, current.inputs)).some(
       (paths) => paths.length > 0,
     )
   )
-    throw new Error('CI実行中にイベント・Git snapshot・入力が変化しました。');
+    throw createCiCheckError('inputs-changed');
   return current;
 };

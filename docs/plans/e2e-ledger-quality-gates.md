@@ -570,9 +570,9 @@ WindowsとLinuxで抽出/選択fixtureを確認し、実DB/browserの主実行�
 
 ### Step 13-3. 規約と移行運用
 
-変更: .claude/rules/testing-patterns.md、.claude/skills/exec-plan/SKILL.md、scripts/export-codex-skills.ps1の既存出力先、必要なら.claude/rules/codex-harness.md。生成: AGENTS.mdと対象Codex skill。
+変更: .claude/rules/testing-patterns.md、.skillshare/skills/exec-plan/SKILL.md、必要なら.claude/rules/codex-harness.md。生成: AGENTS.mdと、`skillshare sync -p` で配る.claude/skills・.agents/skillsのコピー。
 
-testing-patternsを正本にしてquality:changed、実行不足/例外の扱い、assertionレビューを記載。gen:agentsで再生成し--check。Claude専用harnessも同じcommandを呼び、別の合否を作らない。skill exportは当該対象だけを更新し、他skillの変更を混ぜない。
+testing-patternsを正本にしてquality:changed、実行不足/例外の扱い、assertionレビューを記載。gen:agentsで再生成し--check。Claude専用harnessも同じcommandを呼び、別の合否を作らない。skillの同期は当該skillの変更だけを含め、他skillの変更を混ぜない。
 
 ### Review Checkpoint: Batch 13
 

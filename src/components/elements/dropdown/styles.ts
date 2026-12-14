@@ -19,19 +19,20 @@ export const dropdownTrigger = css({
   py: '2',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.08)]',
-  fontSize: '[14px]',
+  boxShadow: 'input.default',
+  fontSize: 'sm',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.50',
+    bg: 'bg.sunken',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -45,10 +46,10 @@ export const dropdownMenu = css({
   mt: '1',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.08)]',
+  boxShadow: 'menu.default',
   p: '1',
-  minW: '[160px]',
-  zIndex: '[10]',
+  minW: '40',
+  zIndex: 'localDropdown',
 });
 
 /**
@@ -63,34 +64,41 @@ export const dropdownItem = cva({
     px: '3',
     py: '2',
     borderRadius: 'sm',
-    fontSize: '[13px]',
+    fontSize: 'sm',
     textAlign: 'left',
     cursor: 'pointer',
     transitionProperty: 'common',
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _hover: {
-      bg: 'gray.100',
+      bg: 'bg.sunken',
+    },
+    _focusVisible: {
+      bg: 'bg.sunken',
     },
   },
   variants: {
     selected: {
       true: {
-        bg: 'green.50',
-        color: 'primary.500',
+        bg: 'primary.subtle',
+        color: 'primary.text',
+        fontWeight: 'medium',
         _hover: {
-          bg: 'green.50',
+          bg: 'primary.subtleStrong',
+        },
+        _focusVisible: {
+          bg: 'primary.subtleStrong',
         },
       },
       false: {
         bg: 'transparent',
-        color: 'gray.700',
+        color: 'text.body',
       },
     },
     disabled: {
       true: {
         cursor: 'not-allowed',
-        color: 'gray.400',
+        color: 'text.placeholder',
         opacity: 'disabled',
         _hover: {
           bg: 'transparent',

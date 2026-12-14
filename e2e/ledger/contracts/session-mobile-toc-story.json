@@ -1,0 +1,27 @@
+[
+  {
+    "target": "surface:99ff009a7730baa44c0a785bec4bc4452414150f5c6dbbb730c9c47f4e8c7296",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのセッション一覧で詳細を開いたStoryでは、「目次」ボタンでダイアログを開ける。「目次を閉じる」を押すと閉じてボタンにフォーカスが戻り、同じボタンから目次を開き直せる。",
+        "basis": [
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-toc-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

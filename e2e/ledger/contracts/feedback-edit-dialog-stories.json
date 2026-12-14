@@ -1,0 +1,77 @@
+[
+  {
+    "target": "surface:224b3a645f2d35b431d1ccf0f7b49ff08081564f22919d22d0e17488394fcc16",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作者のフィードバック詳細Storyで編集を開くと、既存の投稿タイトルと詳細がフォームに入っている。Escapeで編集ダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-edit-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-dialogs-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:42d539b9de2fec2494ac4296ffefa7a71f984c6f80dfde9513e83ce0be067210",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作者のフィードバック詳細Storyで編集を開き直し、編集ダイアログのフッターにある「キャンセル」を押すとダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-edit-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-dialogs-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:579956e207dd2986cd3d062728babd48488f8e3bfc8c950b7da53d4cbe4406fb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作者のフィードバック詳細Storyで削除確認に途中まで入力して「キャンセル」を押すと、削除確認が閉じる。同じ投稿の削除確認を開き直すと入力欄は空になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-edit-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-dialogs-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

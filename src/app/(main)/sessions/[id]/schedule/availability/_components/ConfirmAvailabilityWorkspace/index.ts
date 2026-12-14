@@ -1,0 +1,1 @@
+export { ConfirmAvailabilityWorkspace } from './ConfirmAvailabilityWorkspace';

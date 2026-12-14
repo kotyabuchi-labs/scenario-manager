@@ -1,22 +1,43 @@
 'use client';
 
+import { useId } from 'react';
 import {
   RadioGroup as ArkRadioGroup,
   type RadioGroupRootProps,
   type RadioGroupValueChangeDetails,
 } from '@ark-ui/react/radio-group';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
+
+import { Badge } from '@/components/elements/badge';
+import { underlineLabel } from '@/styles/interaction';
+
+import type { ComponentProps, ReactNode } from 'react';
 
 type RadioGroupItem = {
   label: string;
   value: string;
+  description?: string;
   disabled?: boolean;
+  /**
+   * 選ぼうとしたときに先に呼ぶ。event.preventDefault() すると選択を取り消し、
+   * 値も本物のラジオの checked も変えない（ログインを促すなど、条件付きで選ばせない項目に使う）
+   */
+  onClickCapture?: ComponentProps<typeof ArkRadioGroup.Item>['onClickCapture'];
+  /**
+   * 行の右端に出す件数（list で使う）。見た目は数だけ、読み上げは「{value}{unit}」
+   */
+  count?: { value: number; unit: string };
+  /** list の行頭に置く装飾。 */
+  leadingVisual?: ReactNode;
 };
+
+type RadioGroupVariant = 'chip' | 'list' | 'card';
 
 type RadioGroupProps = {
   /** 選択肢リスト */
-  items: RadioGroupItem[];
+  items: readonly RadioGroupItem[];
   /** 選択中の値 */
   value?: string;
   /** 値変更時のコールバック */
@@ -29,12 +50,17 @@ type RadioGroupProps = {
   defaultValue?: string;
   /** 横方向に配置 */
   orientation?: 'horizontal' | 'vertical';
+  /**
+   * 見た目。chip: チップ（既定） / list: 縦並びの一覧 / card: 説明つきの選択カード
+   * @default 'chip'
+   */
+  variant?: RadioGroupVariant;
 } & Omit<RadioGroupRootProps, 'value' | 'onValueChange'>;
 
 /**
  * ラジオグループコンポーネント
  *
- * Ark UI RadioGroupをベースに、シナリオ登録画面のチップ風デザインを適用
+ * Ark UI RadioGroupをベースにしたラジオグループ。見た目は variant で切り替える
  *
  * @example
  * const items = [
@@ -57,8 +83,11 @@ export const RadioGroup = ({
   name,
   defaultValue,
   orientation = 'horizontal',
+  variant = 'chip',
   ...rest
 }: RadioGroupProps) => {
+  const isList = variant === 'list';
+  const descriptionId = useId();
   return (
     <ArkRadioGroup.Root
       value={value}
@@ -70,21 +99,62 @@ export const RadioGroup = ({
       className={styles.radioGroup_root}
       {...rest}
     >
-      <div className={styles.radioGroup_items}>
+      <div className={styles.radioGroup_items({ variant, orientation })}>
         {items.map((item) => (
           <ArkRadioGroup.Item
             key={item.value}
             value={item.value}
             disabled={item.disabled}
-            className={styles.radioGroup_item}
+            onClickCapture={item.onClickCapture}
+            // list は行のホバーで名前に下線を出す（group）
+            className={`${styles.radioGroup_item({ variant })}${isList ? ' group' : ''}`}
           >
             <ArkRadioGroup.ItemControl
-              className={styles.radioGroup_itemControl}
+              className={styles.radioGroup_itemControl({ variant })}
             />
-            <ArkRadioGroup.ItemText className={styles.radioGroup_itemText}>
-              {item.label}
+            {isList && !isNil(item.leadingVisual) && (
+              <span aria-hidden="true">{item.leadingVisual}</span>
+            )}
+            <ArkRadioGroup.ItemText
+              className={styles.radioGroup_itemText({ variant })}
+            >
+              {isList ? (
+                <span className={underlineLabel}>{item.label}</span>
+              ) : (
+                item.label
+              )}
+              {!isNil(item.count) && (
+                <span className={styles.radioGroup_srOnly}>
+                  {` ${item.count.value}${item.count.unit}`}
+                </span>
+              )}
             </ArkRadioGroup.ItemText>
-            <ArkRadioGroup.ItemHiddenInput />
+            {!isNil(item.count) && (
+              <Badge
+                size="sm"
+                variant="muted"
+                className={styles.radioGroup_count}
+                aria-hidden="true"
+              >
+                {item.count.value}
+              </Badge>
+            )}
+            {!isNil(item.description) && (
+              <span
+                className={styles.radioGroup_description}
+                id={`${descriptionId}-${item.value}`}
+              >
+                {item.description}
+              </span>
+            )}
+            <ArkRadioGroup.ItemHiddenInput
+              aria-label={isNil(item.description) ? undefined : item.label}
+              aria-describedby={
+                isNil(item.description)
+                  ? undefined
+                  : `${descriptionId}-${item.value}`
+              }
+            />
           </ArkRadioGroup.Item>
         ))}
       </div>
@@ -92,4 +162,9 @@ export const RadioGroup = ({
   );
 };
 
-export type { RadioGroupProps, RadioGroupItem, RadioGroupValueChangeDetails };
+export type {
+  RadioGroupProps,
+  RadioGroupItem,
+  RadioGroupValueChangeDetails,
+  RadioGroupVariant,
+};

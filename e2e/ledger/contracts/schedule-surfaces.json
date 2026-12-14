@@ -1,12 +1,12 @@
 [
   {
-    "target": "surface:72ea6bb31d6f6217115d0b0155f0f981cc1f65f107ccc506680006b1cf821be1",
+    "target": "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "日程確定の通常位置にあるボタンを、creator-only/keeper-onlyの各登録でDESKTOP_DEVICE.viewportへ切り替えて確認する。対象が1つで表示・有効、他方の配置が非表示であることをassertし、このボタンから最初の複数枠保存を実行する。保存メッセージ、再読込後の候補、利用者JWTのDB再取得と別参加者の再表示を既存persist要件で照合する。",
+        "expectation": "日程確定の共通操作バーで、creator-onlyとkeeper-onlyの各登録がPC幅で複数枠を初回保存し、モバイル幅で再編集と全置換を行う。両方の画面幅で確定ボタンが一つだけ表示され、有効であることを確認する。保存メッセージ、再読込後の候補、利用者JWTのDB再取得と別参加者の再表示を既存persist要件で照合する。",
         "basis": [
           "docs/plans/e2e-ledger-quality-gates.md#step-14-1-実在する書き方を追跡",
           "e2e/isolated/schedule-confirmation.spec.ts",
@@ -83,15 +83,178 @@
     "notApplicable": []
   },
   {
-    "target": "surface:c95c305f994a06411b0ccbb6fa309364fd4b0cc9a85a285f9bde619fd093c94c",
+    "target": "surface:451324bb3d1b8ea49dfe270fda5e1cc4f741120a9d33f42d79c34abd416248e3",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "日程確定のモバイル固定バーにあるボタンを、creator-only/keeper-onlyの各登録でMOBILE_DEVICE.viewportへ切り替えて確認する。対象が1つで表示・有効、他方の配置が非表示であることをassertし、このボタンから再編集による全置換を実行する。保存メッセージ、再読込後の候補、利用者JWTのDB再取得と別参加者の再表示を既存persist要件で照合する。",
+        "expectation": "日程確定画面のモバイル幅で操作バーの「おすすめ (N)」ボタンを押すと、「候補と選択中の日程」が開き、選択した日程を確認できる。",
         "basis": [
-          "docs/plans/e2e-ledger-quality-gates.md#step-14-1-実在する書き方を追跡",
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "e2e/pages/schedule-confirm-page.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:644c36ed7360961f413b191ec71ed779eab300a2fa4b21eeddb9fcd216c5d295",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "日程確定画面のモバイル幅で「候補と選択中の日程」の「閉じる」ボタンを押すと、そのダイアログが表示されなくなる。",
+        "basis": [
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "e2e/pages/schedule-confirm-page.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "日程確定画面で開始・終了日時を入力し、「追加」を押すと、選択中の日程に入力した枠が表示される。PC幅とモバイル幅で、候補の全件数と時刻を確認する。",
+        "basis": [
           "e2e/isolated/schedule-confirmation.spec.ts",
           "e2e/pages/schedule-confirm-page.ts"
         ],

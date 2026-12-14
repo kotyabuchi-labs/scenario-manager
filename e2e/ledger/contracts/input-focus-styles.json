@@ -1,0 +1,34 @@
+[
+  {
+    "target": "module:src/components/elements/input/input.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "アイコン付きの field をクリックすると入力欄にフォーカスし、外枠の地が bg.sunken から bg.cardHover へ変わる。外側に実線の2pxリングが付き、内側の影は出ない。 直前の入力欄からTabでアイコン付きの field に入ると入力欄にフォーカスし、外枠に実線の2pxリングが付く。 アイコン付きの field にTabで入って2pxの実線リングを確認した後、別の入力欄へ移り、クリックで入り直しても同じ実線の2pxリングが付く。 アイコン付きの ring をクリックすると入力欄にフォーカスし、外枠に実線の2pxリングが付く。 アイコン付きの field の先頭にある検索アイコンをクリックすると、その入力欄にフォーカスが移る。",
+        "basis": [
+          "src/components/elements/input/input.stories.tsx",
+          ".storybook/tests/input-appearance.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "field-focus",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "ring-click",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

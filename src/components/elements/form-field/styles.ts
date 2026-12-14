@@ -24,22 +24,31 @@ export const formField_fieldset = css({
   },
 });
 
+export const formField_labelRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 // ラベル共通スタイル
 export const formField_label = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'input.label',
-  letterSpacing: '[0.01em]',
+  color: 'text.body',
+  letterSpacing: 'slightlyLoose',
 });
+
+export const formField_hiddenLegend = css({ srOnly: true });
 
 // 必須マーク
 export const formField_required = css({
   color: 'error.default',
-  ml: '[2px]',
+  ml: '0.5',
 });
 
 // ヒントテキスト
 export const formField_hint = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });

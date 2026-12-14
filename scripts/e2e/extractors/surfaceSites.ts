@@ -81,11 +81,18 @@ export const createSurfaceSites = (
     sites.set(id, existing);
     return site;
   };
-  const finish = () => {
+  const finish = (interactionSites: ReadonlySet<string>) => {
+    const relevant = new Set(interactionSites);
+    for (const encounters of pending.values())
+      for (const { scope } of encounters.values())
+        for (const id of scope.frame.mountSiteIds) relevant.add(id);
+
     const ambiguous = new Set<string>();
     for (const [id, { occurrences }] of sites) {
       if (occurrences.size === 1) continue;
       ambiguous.add(id);
+      // 操作や未解決の描画に到達しないmount同士は、操作の証拠を曖昧にしない。
+      if (!relevant.has(id)) continue;
       for (const [node, scopes] of occurrences)
         for (const scope of scopes.values())
           diagnose(

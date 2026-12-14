@@ -4,7 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { feedbackFormSchema } from './schema';
+import {
+  feedbackContextSchema,
+  feedbackFormSchema,
+  feedbackTextSchema,
+} from './schema';
 
 import {
   checkFeedbackRateLimit,
@@ -12,20 +16,15 @@ import {
 } from '@/app/(main)/feedback/adapter';
 import { Roles } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
+import {
+  deleteScreenshot,
+  putScreenshot,
+} from '@/lib/storage/feedbackScreenshots';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
-import type { FeedbackCategories } from '@/db/enum';
 import type { FeedbackFormValues } from './schema';
-
-type FeedbackCategoryValue =
-  (typeof FeedbackCategories)[keyof typeof FeedbackCategories]['value'];
-
-type CreateFeedbackInput = FeedbackFormValues & {
-  pageUrl?: string | undefined;
-  browserInfo?: string | undefined;
-};
 
 type CreateFeedbackResult = {
   feedbackId: string;
@@ -37,7 +36,7 @@ const logger = getAppLogger(['app', 'feedback']);
  * フィードバックを作成するServer Action
  */
 export const createFeedbackAction = async (
-  input: CreateFeedbackInput,
+  formData: FormData,
 ): Promise<Result<CreateFeedbackResult>> => {
   // 認証確認
   const supabase = await createClient();
@@ -45,12 +44,19 @@ export const createFeedbackAction = async (
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
+  if (isNil(authUser)) {
     return err(new Error('ログインが必要です'));
   }
 
-  // Zodバリデーション
-  const parsed = feedbackFormSchema.safeParse(input);
+  // 空のファイルや文字列は添付なしとして扱う
+  const attachment = formData.get('screenshot');
+  const parsed = feedbackFormSchema.safeParse({
+    category: formData.get('category'),
+    title: formData.get('title'),
+    description: formData.get('description'),
+    screenshot:
+      attachment instanceof File && attachment.size > 0 ? attachment : null,
+  });
   if (!parsed.success) {
     return err(
       new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
@@ -76,28 +82,59 @@ export const createFeedbackAction = async (
     }
   }
 
-  // フィードバック作成
+  const feedbackId = ulid();
+  const { category, title, description, screenshot } = parsed.data;
+  const { pageUrl, browserInfo } = feedbackContextSchema.parse({
+    pageUrl: formData.get('pageUrl'),
+    browserInfo: formData.get('browserInfo'),
+  });
+  const uploadedKeys: string[] = [];
+  let insertSucceeded = false;
+
   try {
-    const feedbackId = ulid();
+    if (!isNil(screenshot)) {
+      const upload = await putScreenshot(screenshot);
+      if (!upload.success) {
+        return err(new Error('スクリーンショットを保存できませんでした'));
+      }
+      uploadedKeys.push(upload.data);
+    }
+
     const { error } = await supabase.from('feedbacks').insert({
       feedback_id: feedbackId,
       user_id: user.user_id,
-      category: parsed.data.category as FeedbackCategoryValue,
-      title: parsed.data.title,
-      description: parsed.data.description,
-      page_url: input.pageUrl ?? null,
-      browser_info: input.browserInfo ?? null,
+      category,
+      title,
+      description,
+      page_url: pageUrl,
+      browser_info: browserInfo,
+      screenshot_url: uploadedKeys[0] ?? null,
     });
 
-    if (error) {
+    if (!isNil(error)) {
       return err(new Error('フィードバックの作成に失敗しました'));
     }
-
-    return ok({ feedbackId });
+    insertSucceeded = true;
   } catch (error) {
     logger.error`Failed to create feedback: ${error}`;
     return err(new Error('フィードバックの送信に失敗しました'));
+  } finally {
+    if (!insertSucceeded) {
+      for (const key of uploadedKeys) {
+        try {
+          const deletion = await deleteScreenshot(key);
+          if (!deletion.success) {
+            logger.warn`スクリーンショットを削除できませんでした: ${key} ${deletion.error}`;
+          }
+        } catch (error) {
+          logger.warn`スクリーンショットを削除できませんでした: ${key} ${error}`;
+        }
+      }
+    }
   }
+
+  revalidatePath('/feedback', 'layout');
+  return ok({ feedbackId });
 };
 
 /**
@@ -122,7 +159,7 @@ export const updateFeedbackAction = async (
   }
 
   // Zodバリデーション
-  const parsed = feedbackFormSchema.safeParse(input);
+  const parsed = feedbackTextSchema.safeParse(input);
   if (!parsed.success) {
     return err(
       new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),

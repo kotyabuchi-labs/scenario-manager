@@ -1,29 +1,49 @@
-import { Info } from '@phosphor-icons/react/ssr';
+'use client';
 
+import { useId, useOptimistic, useRef } from 'react';
+import Link from 'next/link';
+import { isNil } from 'ramda';
+
+import { countConfirmedParticipants } from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
+import { SessionActionCard } from './SessionActionCard';
 import { SessionActions } from './SessionActions';
+import { SessionCountdownCard } from './SessionCountdownCard';
+import { SessionDetailBackLink } from './SessionDetailBackLink';
+import { SessionDetailFrame } from './SessionDetailFrame';
 import { SessionPhaseStepper } from './SessionPhaseStepper';
+import { SessionStats } from './SessionStats';
 import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
+import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
+import { SectionToc } from '@/components/blocks/SectionToc';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
+import { Badge } from '@/components/elements/badge';
+import {
+  compareSessionSchedules,
+  toSessionSchedule,
+} from '@/lib/sessionSchedule';
 
 import type { Database } from '@/db/types';
 import type {
   ScenarioSystem,
-  SessionDetail,
+  SessionDetailView,
   TimelineEvent,
   UserRole,
 } from '../../interface';
 
 type SessionDetailContentProps = {
-  session: SessionDetail;
+  session: SessionDetailView;
   timeline: TimelineEvent[];
   userRole: UserRole;
   currentUserId: string | null;
+  /** サーバーが決めた日本時間の今日（YYYY-MM-DD）。 */
+  today: string;
   /** 現在のユーザーの参加ステータス */
   participantStatus?:
     | Database['public']['Enums']['participant_status']
@@ -38,83 +58,157 @@ export const SessionDetailContent = ({
   timeline,
   userRole,
   currentUserId,
+  today,
   participantStatus,
   hasAvailabilitySubmission = false,
   systems = [],
 }: SessionDetailContentProps) => {
+  const [optimisticTitle, setOptimisticTitle] = useOptimistic(
+    session.sessionName,
+  );
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const tocTitleId = useId();
+  const isManager = userRole === 'manager';
+  const prefix = `session-${session.gameSessionId}`;
+  const sections = [
+    { id: `${prefix}-basic`, label: '基本情報' },
+    ...(session.sessionDescription
+      ? [{ id: `${prefix}-description`, label: '募集内容' }]
+      : []),
+    { id: `${prefix}-participants`, label: '参加者' },
+    { id: `${prefix}-tools`, label: '会場・ツール' },
+    ...(isManager ? [{ id: `${prefix}-memo`, label: 'GMメモ' }] : []),
+    { id: `${prefix}-timeline`, label: 'タイムライン' },
+  ];
+  const confirmedCount = countConfirmedParticipants(session.participants);
+  const schedules = toSessionSchedule(
+    session.scheduleTimeBlocks,
+    session.scheduleDate,
+  ).sort(compareSessionSchedules);
+  const schedule =
+    schedules.find(({ date }) => date >= today) ?? schedules[0] ?? null;
+  const actionProps = {
+    session,
+    userRole,
+    currentUserId,
+    participantStatus,
+    hasAvailabilitySubmission,
+  };
   return (
-    <div className={styles.pageContainer}>
-      <PageHeader
-        backHref="/sessions"
-        title={session.sessionName}
-        actions={
-          <div className={styles.headerActions}>
-            <SessionActions
-              session={session}
-              userRole={userRole}
-              currentUserId={currentUserId}
-              participantStatus={participantStatus}
-              hasAvailabilitySubmission={hasAvailabilitySubmission}
-            />
-          </div>
-        }
-      />
-
-      <div className={styles.mainContent}>
-        <SessionPhaseStepper phase={session.sessionPhase} />
-
-        {/* 2カラムグリッド */}
-        <div className={styles.pageGrid}>
-          {/* メインカラム */}
-          <div className={styles.mainColumn}>
-            <BasicInfoSection
-              session={session}
-              showEditButton={userRole === 'manager'}
-              systems={systems}
-            />
-            <ParticipantsSection
-              participants={session.participants}
-              userRole={userRole}
-              currentUserId={currentUserId}
-              maxPlayer={session.maxParticipantCount ?? null}
-              creatorUserId={session.creator.userId}
-              sessionId={session.gameSessionId}
-              sessionPhase={session.sessionPhase}
-            />
-            {userRole === 'manager' && (
-              <GMNotesSection
-                memo={session.sessionMemo}
-                sessionId={session.gameSessionId}
-                showEditButton
+    <SessionDetailFrame
+      backBar={<SessionDetailBackLink hideInTwoPane={!isNil(currentUserId)} />}
+      mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
+      aside={
+        <>
+          <SessionActionCard {...actionProps} confirmedCount={confirmedCount} />
+          <div className={styles.detailAsideContents}>
+            <div>
+              <h2 id={tocTitleId} className={styles.detailTocTitle}>
+                目次
+              </h2>
+              <SectionToc
+                sections={sections}
+                appearance="rows"
+                ariaLabelledBy={tocTitleId}
               />
-            )}
-          </div>
-
-          {/* サイドバーカラム */}
-          <aside className={styles.sidebarColumn}>
-            <ToolsSection
-              links={session.links}
-              userRole={userRole}
-              sessionId={session.gameSessionId}
-            />
-            <TimelineSection events={timeline} />
-            <div className={styles.helpInfo}>
-              <div className={styles.helpInfo_row}>
-                <div className={styles.helpInfo_iconBox}>
-                  <Info size={22} weight="fill" />
-                </div>
-                <div className={styles.helpInfo_content}>
-                  <p className={styles.helpInfo_title}>お困りですか？</p>
-                  <p className={styles.helpInfo_message}>
-                    参加者管理や日程調整は画面上部のアクション、内容の編集は各セクションの操作ボタンから行えます。
-                  </p>
-                </div>
-              </div>
             </div>
-          </aside>
-        </div>
+            <SessionCountdownCard
+              session={session}
+              schedule={schedule}
+              today={today}
+              confirmedCount={confirmedCount}
+              userRole={userRole}
+            />
+          </div>
+        </>
+      }
+      intro={
+        <>
+          <header className={styles.detailIntro}>
+            {session.scenario?.system && (
+              <p className={styles.detailSystem}>
+                {session.scenario.system.name}
+              </p>
+            )}
+            <h1 ref={titleRef} tabIndex={-1} className={browseDetailTitle}>
+              {optimisticTitle}
+            </h1>
+            <div className={styles.detailChips}>
+              <SessionPhaseBadge phase={session.sessionPhase} />
+              {session.isBeginnerFriendly && (
+                <Badge className={styles.detailChip}>初心者歓迎</Badge>
+              )}
+              {isManager && (
+                <Badge className={styles.detailChip}>あなたが主催</Badge>
+              )}
+            </div>
+            {session.scenario ? (
+              <p className={styles.detailScenario}>
+                {'シナリオ: '}
+                <Link
+                  href={`/scenarios/${session.scenario.scenarioId}`}
+                  className={styles.detailScenarioLink}
+                >
+                  {session.scenario.name}
+                </Link>
+              </p>
+            ) : null}
+          </header>
+          {isManager ? (
+            <SessionPhaseStepper
+              phase={session.sessionPhase}
+              actions={<SessionActions {...actionProps} />}
+            />
+          ) : null}
+          <SessionStats
+            session={session}
+            schedule={schedule}
+            schedules={schedules}
+            confirmedCount={confirmedCount}
+          />
+        </>
+      }
+    >
+      <BasicInfoSection
+        session={session}
+        showEditButton={isManager}
+        systems={systems}
+        sectionPrefix={prefix}
+        onOptimisticNameChange={setOptimisticTitle}
+      />
+      <hr className={styles.subtleHr} />
+      <div id={`${prefix}-participants`}>
+        <ParticipantsSection
+          participants={session.participants}
+          userRole={userRole}
+          currentUserId={currentUserId}
+          maxPlayer={session.maxParticipantCount}
+          creatorUserId={session.creator.userId}
+          sessionId={session.gameSessionId}
+          sessionPhase={session.sessionPhase}
+        />
       </div>
-    </div>
+      <div id={`${prefix}-tools`}>
+        <ToolsSection
+          links={session.links}
+          userRole={userRole}
+          sessionId={session.gameSessionId}
+        />
+      </div>
+      {isManager && (
+        <div id={`${prefix}-memo`}>
+          <GMNotesSection
+            memo={session.sessionMemo ?? null}
+            sessionId={session.gameSessionId}
+            showEditButton
+          />
+        </div>
+      )}
+      <hr className={styles.subtleHr} />
+      <div id={`${prefix}-timeline`}>
+        <TimelineSection events={timeline} />
+      </div>
+    </SessionDetailFrame>
   );
 };
 

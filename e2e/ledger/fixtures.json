@@ -4,6 +4,10 @@
     "actors": ["creator-only"]
   },
   {
+    "id": "legacy-guest-seed",
+    "actors": ["anonymous"]
+  },
+  {
     "id": "schedule",
     "actors": [
       "anonymous",
@@ -25,6 +29,58 @@
   },
   {
     "id": "scenario-stories",
+    "actors": []
+  },
+  {
+    "id": "session-list-stories",
+    "actors": []
+  },
+  {
+    "id": "page-shell-stories",
+    "actors": []
+  },
+  {
+    "id": "feedback-page-stories",
+    "actors": []
+  },
+  {
+    "id": "recruitment-page-stories",
+    "actors": []
+  },
+  {
+    "id": "input-stories",
+    "actors": []
+  },
+  {
+    "id": "feedback-vote",
+    "actors": ["creator-only", "outsider"]
+  },
+  {
+    "id": "compact-list-stories",
+    "actors": []
+  },
+  {
+    "id": "session-history-detail-stories",
+    "actors": []
+  },
+  {
+    "id": "detail-panel-stories",
+    "actors": []
+  },
+  {
+    "id": "scenario-compact-search-stories",
+    "actors": []
+  },
+  {
+    "id": "session-detail-dialog-stories",
+    "actors": []
+  },
+  {
+    "id": "page-primary-action-stories",
+    "actors": []
+  },
+  {
+    "id": "detail-card-action-stories",
     "actors": []
   }
 ]

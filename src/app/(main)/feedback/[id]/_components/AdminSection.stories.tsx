@@ -1,72 +1,69 @@
+import { expect, fn, mocked } from 'storybook/test';
+
+import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
+import { updateStatusAction } from '../../actions';
 import { AdminSection } from './AdminSection';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/Detail/AdminSection',
+  title: 'Pages/Feedback/詳細/Components/AdminSection',
   component: AdminSection,
   parameters: {
     layout: 'padded',
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
+  args: {
+    feedback: mockFeedbackDetail,
+    onOptimisticSave: fn(),
+  },
 } satisfies Meta<typeof AdminSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 新規フィードバック（初期状態） */
 export const Default: Story = {
+  name: '未設定',
   args: {
-    feedbackId: '01JFEEDBACK0001',
-    currentStatus: 'NEW',
-    currentPriority: null,
-    currentAdminNote: null,
+    feedback: {
+      ...mockFeedbackDetail,
+      status: 'NEW',
+      priority: null,
+      adminNote: null,
+    },
   },
 };
 
-/** ステータス・優先度設定済み */
 export const WithSettings: Story = {
+  name: '設定済み',
   args: {
-    feedbackId: '01JFEEDBACK0001',
-    currentStatus: 'PLANNED',
-    currentPriority: 'HIGH',
-    currentAdminNote:
-      '次のスプリントで対応予定。デザインチームと要件を詰める必要あり。',
+    feedback: {
+      ...mockFeedbackDetail,
+      adminNote: '次のアップデートで対応予定です。',
+    },
   },
 };
 
-/** 対応中・緊急 */
-export const InProgressCritical: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0002',
-    currentStatus: 'IN_PROGRESS',
-    currentPriority: 'CRITICAL',
-    currentAdminNote: '本番環境で再現確認済み。ホットフィックスで対応する。',
+export const SaveFailed: Story = {
+  name: '保存失敗',
+  beforeEach: () => {
+    mocked(updateStatusAction).mockResolvedValue(
+      err(new Error('保存に失敗しました')),
+    );
   },
-};
-
-/** 完了済み */
-export const Done: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0003',
-    currentStatus: 'DONE',
-    currentPriority: 'MEDIUM',
-    currentAdminNote: 'v2.1.0でリリース済み。',
-  },
-};
-
-/** 運営メモなし・低優先度 */
-export const LowPriorityNoNote: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0004',
-    currentStatus: 'TRIAGED',
-    currentPriority: 'LOW',
-    currentAdminNote: null,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: /^対応中$/ }));
+    await userEvent.click(canvas.getByRole('radio', { name: /^未設定$/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /^保存$/ }));
+    const result = await canvas.findByText('保存に失敗しました');
+    await expect(result).toHaveAttribute('role', 'alert');
+    await expect(
+      canvas.getByRole('radio', { name: /^対応予定$/ }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(canvas.getByRole('radio', { name: /^高$/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   },
 };

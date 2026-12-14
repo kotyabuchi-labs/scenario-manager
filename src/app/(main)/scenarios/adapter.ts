@@ -1,187 +1,254 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
+import type { Database } from '@/db/types';
 import type {
   CreateScenarioInput,
+  ScenarioCardData,
+  ScenarioCategoryCounts,
   ScenarioSystem,
   ScenarioWithRelations,
   SearchParams,
-  SearchResult,
   SortOption,
   Tag,
 } from './interface';
 
-/**
- * タグANDフィルタ: 全タグを持つシナリオIDを取得
- */
-const getTagFilteredIds = async (
-  supabase: Awaited<ReturnType<typeof createDbClient>>,
-  tagIds: string[],
-): Promise<string[] | null> => {
-  const { data: tagData } = await supabase
-    .from('scenario_tags')
-    .select('scenario_id')
-    .in('tag_id', tagIds);
+type SearchScenariosResult = {
+  scenarios: ScenarioWithRelations[];
+  totalCount: number;
+};
 
-  if (!tagData) return null;
+type PreferenceUserId =
+  Database['public']['Tables']['user_scenario_preferences']['Row']['user_id'];
 
-  const scenarioTagCounts = new Map<string, number>();
-  for (const row of tagData) {
-    const count = scenarioTagCounts.get(row.scenario_id) ?? 0;
-    scenarioTagCounts.set(row.scenario_id, count + 1);
-  }
+const MINUTES_PER_HOUR = 60;
 
-  const ids: string[] = [];
-  for (const [scenarioId, count] of scenarioTagCounts) {
-    if (count >= tagIds.length) {
-      ids.push(scenarioId);
-    }
-  }
-  return ids;
+const PREFERENCE_COLUMNS = {
+  userId: 'user_id',
+  isLike: 'is_like',
+  scenarioId: 'scenario_id',
+  isPlayed: 'is_played',
+} as const;
+
+/** 件数を取得できなかったときの値。件数は補助的な表示なので、一覧の表示は止めない */
+export const UNKNOWN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: null,
+  fav: null,
+  played: null,
+  unplayed: null,
+};
+
+const nonEmptyValues = (values?: string[]) => {
+  const entries = values?.map((value) => value.trim()).filter(Boolean);
+  return entries?.length ? entries : undefined;
 };
 
 /**
- * ベースクエリにフィルタを適用する
- */
-const applyFilters = <
-  T extends {
-    in: (col: string, values: string[]) => T;
-    ilike: (col: string, pattern: string) => T;
-    lte: (col: string, value: number) => T;
-    gte: (col: string, value: number) => T;
-  },
->(
-  query: T,
-  params: SearchParams,
-  tagFilteredScenarioIds: string[] | null,
-): T => {
-  let q = query;
-
-  if (!isNil(params.systemIds) && params.systemIds.length > 0) {
-    q = q.in('scenario_system_id', params.systemIds);
-  }
-
-  if (!isNil(params.scenarioName) && params.scenarioName.trim() !== '') {
-    q = q.ilike('name', `%${params.scenarioName}%`);
-  }
-
-  if (!isNil(params.playerCount)) {
-    q = q
-      .lte('min_player', params.playerCount.max)
-      .gte('max_player', params.playerCount.min);
-  }
-
-  if (!isNil(params.playtime)) {
-    const minMinutes = params.playtime.min * 60;
-    const maxMinutes = params.playtime.max * 60;
-    q = q.lte('min_playtime', maxMinutes).gte('max_playtime', minMinutes);
-  }
-
-  if (tagFilteredScenarioIds) {
-    q = q.in('scenario_id', tagFilteredScenarioIds);
-  }
-
-  return q;
-};
-
-/**
- * シナリオを検索する
+ * DBでシナリオを絞り込み、並び順とページ範囲を適用する
  */
 export const searchScenarios = async (
   params: SearchParams,
   sort: SortOption = 'newest',
   limit = 20,
   offset = 0,
-): Promise<Result<SearchResult>> => {
-  try {
-    const supabase = await createDbClient();
+): Promise<Result<SearchScenariosResult>> => {
+  if (params.hasUnmatched === true) {
+    return ok({ scenarios: [], totalCount: 0 });
+  }
 
-    // タグANDフィルタ
-    let tagFilteredScenarioIds: string[] | null = null;
-    if (!isNil(params.tagIds) && params.tagIds.length > 0) {
-      const ids = await getTagFilteredIds(supabase, params.tagIds);
-      if (ids !== null && ids.length === 0) {
-        return ok({ scenarios: [], totalCount: 0 });
-      }
-      tagFilteredScenarioIds = ids;
+  try {
+    const { playerCount, playtime, category } = params;
+    const systemIds = nonEmptyValues(params.systemIds);
+    const excludedSystemIds = nonEmptyValues(params.excludedSystemIds);
+    const tagIds = nonEmptyValues(params.tagIds);
+    const excludedTagIds = nonEmptyValues(params.excludedTagIds);
+    const name = params.scenarioName?.trim();
+    const excludedNames = nonEmptyValues(params.excludedScenarioNames);
+    const author = params.authorName?.trim();
+    const excludedAuthors = nonEmptyValues(params.excludedAuthorNames);
+    const excludedCategories = nonEmptyValues(params.excludedCategories);
+
+    const args: Database['public']['Functions']['search_scenarios']['Args'] = {
+      ...(isNil(systemIds) ? {} : { p_system_ids: systemIds }),
+      ...(isNil(excludedSystemIds)
+        ? {}
+        : { p_not_system_ids: excludedSystemIds }),
+      ...(isNil(tagIds) ? {} : { p_tag_ids: tagIds }),
+      ...(isNil(excludedTagIds) ? {} : { p_not_tag_ids: excludedTagIds }),
+      ...(name ? { p_name: name } : {}),
+      ...(isNil(excludedNames) ? {} : { p_not_names: excludedNames }),
+      ...(author ? { p_author: author } : {}),
+      ...(isNil(excludedAuthors) ? {} : { p_not_authors: excludedAuthors }),
+      ...(isNil(playerCount)
+        ? {}
+        : {
+            p_player_min: playerCount.min,
+            p_player_max: playerCount.max,
+          }),
+      ...(isNil(playtime)
+        ? {}
+        : {
+            p_playtime_min_minutes: playtime.min * MINUTES_PER_HOUR,
+            p_playtime_max_minutes: playtime.max * MINUTES_PER_HOUR,
+          }),
+      ...(isNil(category) ? {} : { p_category: category }),
+      ...(isNil(excludedCategories)
+        ? {}
+        : { p_not_categories: excludedCategories }),
+    };
+
+    const supabase = await createDbClient();
+    const query = supabase
+      .rpc('search_scenarios', args, { count: 'exact' })
+      .select(
+        '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
+      );
+
+    // プレイ時間は生成カラムを使い、同値の場合はシナリオIDで順序を確定する。
+    switch (sort) {
+      case 'newest':
+        query.order('created_at', { ascending: false });
+        break;
+      case 'oldest':
+        query.order('created_at', { ascending: true });
+        break;
+      case 'playtime_asc':
+        query.order('sort_playtime_asc', {
+          ascending: true,
+          nullsFirst: false,
+        });
+        break;
+      case 'playtime_desc':
+        query.order('sort_playtime_desc', {
+          ascending: false,
+          nullsFirst: false,
+        });
+        break;
+    }
+    const { data, error, count } = await query
+      .order('scenario_id', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (!isNil(error)) {
+      return err(new Error(error.message));
     }
 
-    // 全ソートオプションはDB側ソート＋ページネーション
-    return searchWithDbSort(
-      supabase,
-      params,
-      tagFilteredScenarioIds,
-      sort,
-      limit,
-      offset,
-    );
+    return ok({
+      scenarios: (data ?? []).map(
+        (scenario) => camelCaseKeys(scenario) as ScenarioWithRelations,
+      ),
+      totalCount: count ?? 0,
+    });
+  } catch (error) {
+    return err(error instanceof Error ? error : new Error('Unknown error'));
+  }
+};
+
+/**
+ * シナリオ分類ごとの全体件数を取得する
+ */
+export const getScenarioCategoryCounts = async (
+  userId: string | null,
+): Promise<Result<ScenarioCategoryCounts>> => {
+  try {
+    const supabase = await createDbClient();
+    const { count: allCount, error: allError } = await supabase
+      .from('scenarios')
+      .select('*', { count: 'exact', head: true });
+
+    if (allError) {
+      return err(new Error(allError.message));
+    }
+
+    const all = allCount ?? 0;
+    if (isNil(userId)) {
+      return ok({ all, fav: null, played: null, unplayed: null });
+    }
+
+    const [favoriteResult, playedResult] = await Promise.all([
+      supabase
+        .from('user_scenario_preferences')
+        .select('*', { count: 'exact', head: true })
+        .eq(PREFERENCE_COLUMNS.userId, userId)
+        .eq(PREFERENCE_COLUMNS.isLike, true),
+      supabase
+        .from('user_scenario_preferences')
+        .select('*', { count: 'exact', head: true })
+        .eq(PREFERENCE_COLUMNS.userId, userId)
+        .eq(PREFERENCE_COLUMNS.isPlayed, true),
+    ]);
+
+    if (favoriteResult.error) {
+      return err(new Error(favoriteResult.error.message));
+    }
+
+    if (playedResult.error) {
+      return err(new Error(playedResult.error.message));
+    }
+
+    const fav = favoriteResult.count ?? 0;
+    const played = playedResult.count ?? 0;
+    return ok({ all, fav, played, unplayed: all - played });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
 
-/**
- * DB側ソート
- */
-const searchWithDbSort = async (
-  supabase: Awaited<ReturnType<typeof createDbClient>>,
-  params: SearchParams,
-  tagFilteredScenarioIds: string[] | null,
-  sort: SortOption,
-  limit: number,
-  offset: number,
-): Promise<Result<SearchResult>> => {
-  let query = supabase
-    .from('scenarios')
-    .select(
-      '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
-      { count: 'exact' },
-    );
+/** 指定したシナリオのうち、ユーザーがお気に入りに登録した ID を取得する。 */
+const getFavoriteScenarioIds = async (
+  userId: PreferenceUserId,
+  scenarioIds: ScenarioCardData['scenarioId'][],
+): Promise<Result<ScenarioCardData['scenarioId'][]>> => {
+  if (scenarioIds.length === 0) return ok([]);
 
-  query = applyFilters(query, params, tagFilteredScenarioIds);
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('user_scenario_preferences')
+      .select(PREFERENCE_COLUMNS.scenarioId)
+      .eq(PREFERENCE_COLUMNS.userId, userId)
+      .eq(PREFERENCE_COLUMNS.isLike, true)
+      .in(PREFERENCE_COLUMNS.scenarioId, scenarioIds);
 
-  // ソート（生成カラムで COALESCE 済みの値を使用、scenario_id をタイブレーカーに）
-  switch (sort) {
-    case 'newest':
-      query = query.order('created_at', { ascending: false });
-      break;
-    case 'oldest':
-      query = query.order('created_at', { ascending: true });
-      break;
-    case 'playtime_asc':
-      query = query.order('sort_playtime_asc', {
-        ascending: true,
-        nullsFirst: false,
-      });
-      break;
-    case 'playtime_desc':
-      query = query.order('sort_playtime_desc', {
-        ascending: false,
-        nullsFirst: false,
-      });
-      break;
+    if (!isNil(error)) return err(new Error(error.message));
+
+    return ok((data ?? []).map((row) => row.scenario_id));
+  } catch (error) {
+    return err(error instanceof Error ? error : new Error('Unknown error'));
   }
-  query = query
-    .order('scenario_id', { ascending: false })
-    .range(offset, offset + limit - 1);
+};
 
-  const { data, error, count } = await query;
+/** シナリオに閲覧者のお気に入り状態を付与し、取得エラー時は未登録として表示する。 */
+export const withScenarioFavorites = async <
+  T extends Pick<ScenarioCardData, 'scenarioId'>,
+>(
+  scenarios: readonly T[],
+  userId: PreferenceUserId | null,
+): Promise<
+  (Omit<T, 'isFavorite'> & Pick<ScenarioCardData, 'isFavorite'>)[]
+> => {
+  const favorites = isNil(userId)
+    ? ok([])
+    : await getFavoriteScenarioIds(
+        userId,
+        scenarios.map(({ scenarioId }) => scenarioId),
+      );
 
-  if (error) {
-    return err(new Error(error.message));
+  if (!favorites.success) {
+    getAppLogger(['app', 'scenarios'])
+      .error`お気に入りの取得に失敗しました ${favorites.error}`;
   }
 
-  return ok({
-    scenarios: (data ?? []).map(
-      (s) =>
-        camelCaseKeys(s as Record<string, unknown>) as ScenarioWithRelations,
-    ),
-    totalCount: count ?? 0,
-  });
+  const favoriteIds = new Set(favorites.success ? favorites.data : []);
+  return scenarios.map((scenario) => ({
+    ...scenario,
+    isFavorite: favoriteIds.has(scenario.scenarioId),
+  }));
 };
 
 /**

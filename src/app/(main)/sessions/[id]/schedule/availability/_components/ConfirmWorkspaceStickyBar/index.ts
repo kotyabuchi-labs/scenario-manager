@@ -1,0 +1,1 @@
+export { ConfirmWorkspaceStickyBar } from './ConfirmWorkspaceStickyBar';

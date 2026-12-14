@@ -1,0 +1,260 @@
+[
+  {
+    "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "複数日程の募集詳細Storyを1920px・390pxで開くと、モックの2件でそれぞれ日付と時刻の左端が揃い、日付の下に時刻が表示される。ページの横幅は表示幅を超えない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dates-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dates-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "未ログインの募集詳細Storyでは、320px・390px・820px・1920pxの各幅で、スクロールした申請ボタンが全体表示される。ボタンを押すと参加申請にログインが必要だと案内する。ログイン済みの未参加者の詳細Storyでは、モックの申請ボタンを押すとカードに承認待ちの案内が表示される。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-320",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-820",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mock-pending",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "管理者のセッション詳細Storyでは「基本情報を編集」を押すとセッション名の入力欄が表示され、キャンセルすると元のセッション名のh1を確認できる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c30e1be7195f7963cf6219b660de71a67a8f3dcab896f80a87eb6711f022486e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "管理者のセッション詳細Storyの基本情報でセッション名を変更して「キャンセル」を押すと入力欄が閉じ、元の見出しが表示される。編集を開き直すと元のセッション名が入力欄に入っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx",
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "管理者のセッション詳細Storyでは「GMメモ」の見出しを表示する。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx#RecruitmentFilters",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "合成データを用いる一覧Storyでは、1920pxの常設パネルと390pxで開く絞り込みシートの両方で、キーワードをEnterで適用し条件をクリアできる。390pxでは0件・4件の表示を確認し、条件をクリアした後は「4件を表示」でシートを閉じる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/RecruitmentSessionCard/RecruitmentSessionCard.tsx#RecruitmentSessionCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "合成データを用いる一覧Storyでは1920px・390pxとも最初のカードの枠線がなく、「星降る夜の約束」のカードに募集状態、作成者、プレイ時間、残り席数、募集詳細リンクを表示し、GMの項目を表示しない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentJoinSteps.tsx#RecruitmentJoinSteps",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "合成データを用いる募集詳細Storyでは、1920px・390pxとも「参加を申請」「GMが承認」「セッションの準備」の3ステップで、番号とタイトルを横に並べ、番号と左端が同じ位置になるよう説明をその下に表示する。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

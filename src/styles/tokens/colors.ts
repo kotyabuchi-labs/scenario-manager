@@ -16,11 +16,11 @@ import { colorValues } from './colorValues';
  *   L(明度): .965  .935  .875  .805  .740  .674  .585  .490  .400  .315
  *   C(彩度): .018  .032  .055  .075  .092  .103  .097  .082  .064  .046
  *
- * 基準は green.500 = oklch(0.674 0.103 148)（モックの「シナリオ登録」ボタン #68A872）。
- * ブランド色は green。semantic 側で primary → green を別名定義する（base は色相名のみ）。
- * モックの高彩度な電球色 yellow.vivid のみ、共通ランプとは別のアクセント。
- * 色相(H): red 20 / orange 62 / yellow 90 / green 148 / blue 245 / info 255 /
- *          indigo 282 / purple 312 / pink 352 / gray 265(極小彩度の青みグレー)
+ * 色相(H): red 20 / orange 62 / green 148 / blue 245 / info 255 / purple 312 / pink 352 /
+ *          gray 265(極小彩度の青みグレー)
+ *
+ * 主色・エラーの赤・状態の色・ニュートラル（mist / accent / danger / status）は
+ * このランプとは別に tone.ts で生成する（主色・エラー・状態の文字は同じ明度にそろえる）。
  *
  * 注: コントラスト比は厳守しない方針（ブランドの色味を優先したユーザー判断）。
  */

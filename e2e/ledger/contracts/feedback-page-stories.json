@@ -1,0 +1,135 @@
+[
+  {
+    "target": "function:src/app/(main)/feedback/_components/FeedbackBrowseLoginRequired.tsx#FeedbackBrowseLoginRequired",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログイン一覧Storyでログイン案内を表示し、「あとで」を押すと案内が閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-navigation-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx#DesktopHeader",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログイン一覧Storyで、案内を閉じた後に共有ヘッダーの「ログイン」ボタンが見える。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-navigation-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログイン一覧Storyで、案内を閉じた後のサイドメニューに「マイページ」と「設定」のリンクが表示されない。 1920pxのホームStoryではメインメニューの「ホーム」リンクを現在のページとして示す。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-navigation-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "home-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx#FeedbackBrowse",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧Storyでは「みんなのフィードバック」のh1を26px・weight 600で表示する。存在しない語を検索すると合成結果は0件になり、検索をクリアして「不具合」を選ぶと選択済みになり2件となる。一覧の区画内には新規投稿ボタンがなく、このStoryの操作中に `/api/feedback/` を含むリクエストは発生しない。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-controls-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx#FeedbackPostAction",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧Storyで共有ヘッダーの「フィードバックを送る」を押すと同名のダイアログが開き、Escape後は元のボタンへフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-controls-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

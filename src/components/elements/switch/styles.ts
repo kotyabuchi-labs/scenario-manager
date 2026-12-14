@@ -19,14 +19,14 @@ export const switchRoot = css({
  */
 export const switchControl = css({
   position: 'relative',
-  w: '[44px]',
+  w: '11',
   h: '6',
   borderRadius: 'full',
-  bg: 'gray.200',
+  bg: 'bg.track',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _checked: {
-    bg: 'primary.500',
+    bg: 'primary.default',
   },
 });
 
@@ -35,13 +35,14 @@ export const switchControl = css({
  */
 export const switchThumb = css({
   position: 'absolute',
-  top: '[3px]',
-  left: '[3px]',
-  w: '[18px]',
-  h: '[18px]',
-  borderRadius: '[10px]',
+  // 地（高さ 24px）の上下左右に 2px ずつ空けて、つまみを中央に置く
+  top: '0.5',
+  left: '0.5',
+  w: '5',
+  h: '5',
+  borderRadius: 'lg-plus',
   bg: 'white',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.12)]',
+  boxShadow: 'md',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _checked: {
@@ -53,11 +54,11 @@ export const switchThumb = css({
  * Switchのラベルスタイル
  */
 export const switchLabel = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'input.label',
-  letterSpacing: '[0.01em]',
+  color: 'text.secondary',
+  letterSpacing: 'slightlyLoose',
   _disabled: {
-    color: 'gray.400',
+    color: 'text.placeholder',
   },
 });

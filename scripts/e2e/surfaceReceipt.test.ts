@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineSchema } from './baseline';
+import { baselineDigest, baselineSchema } from './baseline';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { projectInventoryV1 } from './inventory';
-import { baselineDigest } from './staticGate';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
 import {
   surfaceMigrationDigest,
@@ -16,6 +15,7 @@ import {
 import { SURFACE_MIGRATION_INTRODUCTION } from './surfaceMigrationHistory';
 import { SURFACE_MIGRATION_V1_ORIGIN } from './surfaceMigrationObservation';
 import { surfaceObservationDigest } from './surfacePending';
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { assertSurfaceReceipt, surfaceReceiptSchema } from './surfaceReceipt';
 import { readRevisionFile } from './trustedRevision';
 
@@ -138,6 +138,48 @@ describe('移行済みbaseのCI静的証跡', () => {
         },
       }),
     ).toThrow('初期移行として');
+  });
+
+  it('保留を作り直した証跡には静的比較元と固定HEADの承認が必要になる', () => {
+    save(base, fixture);
+    put(base, artifacts.inventory, inventory);
+    const pending: SavedSurfaceState['pending'] = {
+      schemaVersion: 1,
+      items: [
+        {
+          category: 'render-diagnostic',
+          entry: { kind: 'product', id: 'page:src/app/page.tsx' },
+          code: 'SURFACE_UNRESOLVED_RENDER_VALUE',
+          mountSiteIds: [],
+          anchor: {
+            ownerId: 'function:render',
+            syntaxHash: digest,
+            occurrence: 0,
+          },
+        },
+      ],
+    };
+    save(head, { ...fixture, pending });
+    const pendingDigest = surfacePendingDigest(pending);
+    const changed = {
+      ...input,
+      report: { ...report, surfacePendingDigest: pendingDigest },
+    };
+
+    expect(() => assertSurfaceReceipt(changed)).toThrow(
+      SurfacePendingSubsetError,
+    );
+    expect(() =>
+      assertSurfaceReceipt({
+        ...changed,
+        ledgerRebaselineApproval: JSON.stringify({
+          base,
+          head,
+          pendingDigest,
+          baselineDigest: report.baselineDigest,
+        }),
+      }),
+    ).not.toThrow();
   });
 
   it.each([

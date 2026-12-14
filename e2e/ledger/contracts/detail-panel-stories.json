@@ -1,0 +1,209 @@
+[
+  {
+    "target": "surface:63322a26fcf5bd66069fb2cf1668bcccf7c46beafde27569512ff519b6a50200",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ詳細Storyで「目次」ボタンを押すと目次のダイアログが開き、「目次を閉じる」で閉じるとボタンにフォーカスが戻る。開き直してEscでも閉じられる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの本人のユーザー詳細Storyで「目次」ボタンを押すと目次のダイアログが開き、「目次を閉じる」で閉じるとボタンにフォーカスが戻る。開き直してEscでも閉じられる。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a282f4b580da2948b123cb9091046aebec415b8a26888e829cb72a1d82a5a179",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで、配布の「（別タブで開く）」リンクが配布先のURLを別タブで開く設定で表示される。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7ea2ff3ddc68e7ccea7c8f2916e2e015afe97ee2fe39cc05401c13cb3ef9df8e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで他の人のレビューを非表示にすると一覧から消え、「非表示コメントを表示」をオンにすると再表示ボタンつきで戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e24346a0c5fcf3ab200cb5a46f39d9dd3b420cfd4c7305174b2ef3890f4732aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでネタバレ動画は覆いで隠れ、「ネタバレ表示」をオンにすると覆いがすべて外れる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のユーザー詳細Storyで、プロフィール編集のリンクボタンが1つ表示され、遷移先が /profile になる。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920px・390pxのセッション詳細Storyで、見出しの下の「シナリオ:」にシナリオ名のリンクが表示され、遷移先がシナリオ詳細になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:da2b29101f396f6056f4a81097b786d2993486644417b96897cdb3f2f51907aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのセッション詳細Storyで、詳細の上に「一覧に戻る」リンクが1つだけ表示され、遷移先がセッション一覧になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "隔離DBで2週間前に開催して終わった（COMPLETED）セッションを作り、確定したプレイヤーが /sessions/history/<id> を開くと、同じURLのまま見出し（レベル1）にセッション名を、役割に「あなたはPL」を表示する。まだ終わっていない（PREPARATION）セッションを同じ形のURLで開くと /sessions/<id> に移り、通常の詳細の見出しを表示する。",
+        "basis": [
+          "e2e/isolated/session-history-detail.spec.ts",
+          "e2e/fixtures/test.ts",
+          "src/app/(main)/sessions/history/[id]/page.tsx",
+          "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

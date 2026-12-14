@@ -1,22 +1,29 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import { getAppLogger } from '@/lib/logger';
+import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys } from '@/lib/supabase/transform';
+import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
 
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
 type FeedbackStatus = Database['public']['Enums']['feedback_status'];
+type FeedbackPriority = Database['public']['Enums']['feedback_priority'];
+type FeedbackTableRow = Database['public']['Tables']['feedbacks']['Row'];
 
 import type {
   CommentWithUser,
+  FeedbackCounts,
   FeedbackDetail,
   FeedbackSearchParams,
   FeedbackSearchResult,
   FeedbackSortOption,
   FeedbackWithUser,
+  MergedFeedback,
 } from './interface';
 
 // --- 型安全マッピング関数 ---
@@ -44,20 +51,77 @@ const toCommentWithUser = <T extends Record<string, unknown>>(
   row: T,
 ): CommentWithUser => camelCaseKeys(row) as unknown as CommentWithUser;
 
+const toScreenshotUrl = (
+  key: FeedbackTableRow['screenshot_url'],
+): string | null => {
+  if (isNil(key)) return null;
+
+  const encodedKey = key.split('/').map(encodeURIComponent).join('/');
+  return `/api/feedback/screenshots/${encodedKey}`;
+};
+
 /** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
-const toFeedbackDetail = <T extends Record<string, unknown>>(
-  row: T,
+const toFeedbackDetail = (
+  row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
   comments: CommentWithUser[],
   hasVoted: boolean,
-  mergedCount: number,
+  mergedFeedbacks: MergedFeedback[],
+  statusHistory: FeedbackDetail['statusHistory'],
 ): FeedbackDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
     ...camel,
+    screenshotUrl: toScreenshotUrl(row.screenshot_url),
     comments,
     hasVoted,
-    mergedCount,
+    mergedFeedbacks,
+    statusHistory,
   } as unknown as FeedbackDetail;
+};
+
+type FeedbackCountRow = Omit<
+  Database['public']['Functions']['count_feedbacks_by_category_and_status']['Returns'][number],
+  'total'
+> & { total: number | string };
+
+const createZeroCounts = <Key extends string>(keys: readonly Key[]) =>
+  Object.fromEntries(keys.map((key) => [key, 0])) as Record<Key, number>;
+
+const aggregateFeedbackCounts = (
+  rows: readonly FeedbackCountRow[],
+): FeedbackCounts => {
+  const counts: FeedbackCounts = {
+    byCategory: createZeroCounts(extractValues(FeedbackCategories)),
+    byStatus: createZeroCounts(extractValues(FeedbackStatuses)),
+    total: 0,
+  };
+
+  for (const { category, status, total } of rows) {
+    const count = Number(total);
+    counts.byCategory[category] += count;
+    counts.byStatus[status] += count;
+    counts.total += count;
+  }
+
+  return counts;
+};
+
+/** フィードバック全体の種類別・状態別・合計の件数を取得する。 */
+export const getFeedbackCounts = async (): Promise<Result<FeedbackCounts>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase.rpc(
+      'count_feedbacks_by_category_and_status',
+    );
+
+    if (error) {
+      return err(new Error(error.message));
+    }
+
+    return ok(aggregateFeedbackCounts(data ?? []));
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
 };
 
 /**
@@ -135,11 +199,13 @@ export const searchFeedbacks = async (
     let votedIds = new Set<string>();
     if (!isNil(userId) && data && data.length > 0) {
       const feedbackIds = data.map((f) => f.feedback_id);
-      const { data: votes } = await supabase
+      const { data: votes, error: votesError } = await supabase
         .from('feedback_votes')
         .select('feedback_id')
         .eq('user_id', userId)
         .in('feedback_id', feedbackIds);
+
+      if (votesError) return err(new Error(votesError.message));
 
       if (votes) {
         votedIds = new Set(votes.map((v) => v.feedback_id));
@@ -171,7 +237,13 @@ export const getFeedbackById = async (
 
     const { data, error } = await supabase
       .from('feedbacks')
-      .select('*, user:users!feedbacks_user_id_fkey(user_id, nickname, image)')
+      .select(
+        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at)',
+      )
+      .order('changed_at', {
+        ascending: true,
+        referencedTable: 'status_history',
+      })
       .eq('feedback_id', id)
       .maybeSingle();
 
@@ -183,7 +255,7 @@ export const getFeedbackById = async (
       return ok(null);
     }
 
-    // コメント・投票済みフラグ・マージ元カウントを並列取得
+    // コメント・投票済みフラグ・統合元の投稿を並列取得
     const [commentsResult, voteResult, mergedResult] = await Promise.all([
       supabase
         .from('feedback_comments')
@@ -202,19 +274,29 @@ export const getFeedbackById = async (
         : Promise.resolve({ data: null }),
       supabase
         .from('feedbacks')
-        .select('feedback_id', { count: 'exact', head: true })
-        .eq('merged_into_id', id),
+        .select('feedback_id, title, status, created_at')
+        .eq('merged_into_id', id)
+        .order('created_at', { ascending: true }),
     ]);
 
     const commentsData = commentsResult.data;
     const hasVoted = !isNil(voteResult.data);
-    const mergedCount = mergedResult.count;
+    const mergedFeedbacks = camelCaseRows(mergedResult.data ?? []);
 
     const comments: CommentWithUser[] = (commentsData ?? []).map((c) =>
       toCommentWithUser(c),
     );
 
-    return ok(toFeedbackDetail(data, comments, hasVoted, mergedCount ?? 0));
+    const { status_history, ...feedback } = data;
+    return ok(
+      toFeedbackDetail(
+        feedback,
+        comments,
+        hasVoted,
+        mergedFeedbacks,
+        camelCaseRows(status_history),
+      ),
+    );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -305,35 +387,54 @@ export const createFeedbackComment = async (
  */
 export const updateFeedbackStatus = async (
   feedbackId: string,
-  status: string,
-  priority?: string,
+  status: FeedbackStatus,
+  priority?: FeedbackPriority | null,
   adminNote?: string,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
     const updateData: Database['public']['Tables']['feedbacks']['Update'] = {
-      status: status as FeedbackStatus,
+      status,
     };
-    if (!isNil(priority)) {
-      updateData.priority =
-        priority as Database['public']['Enums']['feedback_priority'];
+    if (priority !== undefined) {
+      updateData.priority = priority;
     }
     if (!isNil(adminNote)) {
       updateData.admin_note = adminNote;
     }
-    // DONE の場合は resolved_at を設定
+    let previousStatus: FeedbackStatus | undefined;
     if (status === 'DONE') {
-      updateData.resolved_at = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('feedbacks')
+        .select('status')
+        .eq('feedback_id', feedbackId)
+        .maybeSingle();
+      if (error) return err(new Error(error.message));
+      if (isNil(data)) {
+        return err(new Error('フィードバックが見つかりません'));
+      }
+      previousStatus = data.status;
+      if (previousStatus !== 'DONE') {
+        updateData.resolved_at = new Date().toISOString();
+      }
     }
 
-    const { error } = await supabase
+    const update = supabase
       .from('feedbacks')
       .update(updateData)
       .eq('feedback_id', feedbackId);
+    // 同時更新で完了日時を上書きしないよう、読み取った状態を更新条件にする。
+    const query = isNil(previousStatus)
+      ? update
+      : update.eq('status', previousStatus);
 
+    const { data, error } = await query.select('feedback_id');
     if (error) {
       return err(new Error(error.message));
+    }
+    if (isNil(data) || data.length === 0) {
+      return err(new Error('フィードバックを更新できませんでした'));
     }
 
     return ok(undefined);
@@ -343,6 +444,53 @@ export const updateFeedbackStatus = async (
     );
   }
 };
+
+const logger = getAppLogger(['app', 'feedback']);
+
+const lookupScreenshotReference = async (
+  key: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .select('feedback_id')
+      .eq('screenshot_url', key)
+      .limit(1);
+
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok((data?.length ?? 0) > 0);
+  } catch (error) {
+    return err(
+      error instanceof Error
+        ? error
+        : new Error('スクリーンショットの参照を確認できませんでした'),
+    );
+  }
+};
+
+/**
+ * キーを参照しているフィードバックがあるかを確認する。
+ * #33 で添付列が増えたら、この関数が使う検索条件に加える。
+ */
+export const isScreenshotKeyReferenced = async (
+  key: string,
+): Promise<boolean> => {
+  const reference = await lookupScreenshotReference(key);
+  if (!reference.success) {
+    logger.warn`スクリーンショットの参照を確認できませんでした: ${reference.error}`;
+    return false;
+  }
+  return reference.data;
+};
+
+/**
+ * フィードバック行から添付キーを集める。
+ * #33 で添付列が増えたら、この関数で集める対象に加える。
+ */
+const collectScreenshotKeys = (
+  row: Pick<FeedbackTableRow, 'screenshot_url'>,
+): string[] => (isNil(row.screenshot_url) ? [] : [row.screenshot_url]);
 
 /**
  * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）
@@ -357,7 +505,7 @@ export const deleteFeedback = async (
     // 投稿者本人 & ステータス NEW のみ削除可能
     const { data: feedback } = await supabase
       .from('feedbacks')
-      .select('user_id, status')
+      .select('user_id, status, screenshot_url')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
 
@@ -369,12 +517,34 @@ export const deleteFeedback = async (
       return err(new Error('受付中のフィードバックのみ削除できます'));
 
     // ON DELETE CASCADE により関連データ（投票・コメント）は自動削除される
-    const { error } = await supabase
+    const { data: deletedFeedback, error } = await supabase
       .from('feedbacks')
       .delete()
-      .eq('feedback_id', feedbackId);
+      .eq('feedback_id', feedbackId)
+      .eq('user_id', userId)
+      .eq('status', 'NEW')
+      .select('screenshot_url')
+      .maybeSingle();
 
-    if (error) return err(new Error(error.message));
+    if (!isNil(error)) return err(new Error(error.message));
+    if (isNil(deletedFeedback)) {
+      return err(new Error('フィードバックの削除に失敗しました'));
+    }
+
+    for (const key of collectScreenshotKeys(deletedFeedback)) {
+      // 他のフィードバックが参照している画像は削除しない。
+      const reference = await lookupScreenshotReference(key);
+      if (!reference.success) {
+        logger.warn`削除後のスクリーンショットの参照を確認できませんでした: ${reference.error}`;
+        continue;
+      }
+      if (reference.data) continue;
+
+      const deleted = await deleteScreenshot(key);
+      if (!deleted.success) {
+        logger.warn`スクリーンショットを削除できませんでした: ${deleted.error}`;
+      }
+    }
     return ok(undefined);
   } catch (e) {
     return err(

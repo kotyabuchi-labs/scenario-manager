@@ -1,6 +1,7 @@
 import type {
   GameScheduleTimeBlockRow,
   SessionAvailabilityTimeBlockRow,
+  UserRow,
 } from '@/db/helpers';
 import type { Database } from '@/db/types';
 
@@ -9,20 +10,17 @@ export type ParticipantType = Database['public']['Enums']['participant_type'];
 export type AvailabilityTimeBlockRow = SessionAvailabilityTimeBlockRow;
 export type ConfirmedScheduleTimeBlockRow = GameScheduleTimeBlockRow;
 
-export type AvailabilityTimeBlockWithUser = AvailabilityTimeBlockRow & {
-  userName: string;
-  participantType: ParticipantType;
-  isHost: boolean;
-};
+export type AvailabilityTimeBlockWithUser = AvailabilityTimeBlockRow &
+  Pick<ScheduleMember, 'userName' | 'participantType' | 'isHost'>;
 
 export type AvailabilityWorkspaceData = {
   sessionId: string;
   sessionName: string;
   minPlaytimeMinutes: number | null;
   currentUserId: string;
-  currentUserParticipantType: ParticipantType | null;
-  currentUserIsHost: boolean;
+  members: ScheduleMember[];
   myAvailabilityTimeBlocks: AvailabilityTimeBlockRow[];
+  myLastSubmittedAt: AvailabilityTimeBlockRow['updatedAt'] | null;
   otherUserAvailabilityTimeBlocks: AvailabilityTimeBlockWithUser[];
   confirmedScheduleTimeBlocks: ConfirmedScheduleTimeBlockRow[];
 };
@@ -71,21 +69,22 @@ export type RecommendationGroup = {
 };
 
 export type RecommendationParticipant = {
-  userId: string;
+  userId: UserRow['userId'];
   participantType: ParticipantType;
   isHost: boolean;
 };
+
+type ScheduleMember = RecommendationParticipant &
+  Pick<UserRow, 'userName'> & {
+    image?: UserRow['image'];
+    isCurrentUser: boolean;
+    hasSubmitted: boolean;
+    isRequired: boolean;
+  };
 
 export type RecommendationSourceTimeBlock = Pick<
   AvailabilityTimeBlockRow,
   'userId' | 'startAt' | 'endAt'
 >;
 
-export type CalendarDayBadge = {
-  dateKey: string;
-  markers: string[];
-  counts?: {
-    submissions: number;
-    overlapStrong: number;
-  };
-};
+export type { ScheduleMember };

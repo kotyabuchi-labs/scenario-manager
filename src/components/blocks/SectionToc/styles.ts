@@ -1,4 +1,5 @@
-import { cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { hatchSelected } from '@/styles/interaction';
 
 /**
  * SectionToc（目次）スタイル
@@ -13,13 +14,16 @@ export const nav = cva({
     orientation: {
       vertical: {
         flexDirection: 'column',
-        gap: '0.5',
+        gap: '1',
       },
       horizontal: {
         flexDirection: 'row',
         gap: '1',
+        p: '1',
+        minW: '0',
         overflowX: 'auto',
         // スクロールバーは控えめに
+        // biome-ignore lint/plugin: 横スクロールバーを細くする thin が Panda の scrollbarWidth の型にない
         scrollbarWidth: '[thin]',
       },
     },
@@ -27,60 +31,168 @@ export const nav = cva({
   defaultVariants: { orientation: 'vertical' },
 });
 
-export const item = cva({
+const item = cva({
   base: {
     position: 'relative',
+    isolation: 'isolate',
     textDecoration: 'none',
-    fontSize: 'sm',
-    fontWeight: 'medium',
-    color: 'text.secondary',
+    fontSize: 'xs',
+    color: 'text.body',
     whiteSpace: 'nowrap',
-    transitionProperty: 'common',
+    borderRadius: 'lg-plus',
+    bg: 'transparent',
+    transitionProperty: '[background-color]',
     transitionDuration: 'fast',
-    // 項目幅いっぱいの下線。左→右に伸びる
-    _after: {
-      content: '""',
-      position: 'absolute',
-      left: '0',
-      bottom: '0',
-      width: 'full',
-      height: '[2px]',
-      borderRadius: 'full',
-      bg: 'primary.500',
-      transform: 'scaleX(0)',
-      transformOrigin: 'left',
-      transitionProperty: '[transform]',
-      transitionDuration: 'normal',
-      transitionTimingFunction: 'ease-out',
-    },
-    // ホバー: 背景なし。文字色＋下線が左から伸びる
+    transitionTimingFunction: 'default',
+    // ホバー: 背景だけを変える（要素は動かさない）。ラベルの下線は underlineLabel 側
     _hover: {
-      color: 'text.body',
-      _after: { transform: 'scaleX(1)' },
+      bg: 'bg.hover',
     },
     _focusVisible: {
-      outline: '[2px solid]',
-      outlineColor: 'border.focus',
-      outlineOffset: '[2px]',
+      outline: 'focusRing',
+      outlineOffset: '0.5',
     },
   },
   variants: {
     orientation: {
-      vertical: { display: 'block', px: '2', py: '1.5' },
-      horizontal: { px: '2', py: '1.5', flexShrink: '0' },
+      vertical: {
+        display: 'block',
+        px: '3',
+        py: '2',
+      },
+      horizontal: {
+        px: '2.5',
+        py: '2',
+        flexShrink: '0',
+      },
     },
     active: {
-      // 選択中: 明るめの緑文字＋下線（表示）。
-      // 中間セクションの拾い過ぎは JS 側(activeId)の debounce で抑制する
+      // 選択中は明るい面と斜線で現在地を示す。
       true: {
-        color: 'primary.500',
+        bg: 'bg.card',
+        color: 'text.title',
         fontWeight: 'semibold',
-        // 色が確定してから少し遅れて下線が伸びる（即時に出ないように）
-        _after: { transform: 'scaleX(1)', transitionDelay: '[120ms]' },
-        _hover: { color: 'primary.500' },
+        _hover: { bg: 'bg.card' },
       },
       false: {},
     },
   },
   defaultVariants: { orientation: 'vertical', active: false },
+});
+
+// 目次リンク本体のクラス。親 group（ラベル下線用）と、選択中だけの斜線を合成する
+export const itemClassName = (props: {
+  orientation: 'vertical' | 'horizontal';
+  active: boolean;
+}) => cx('group', item(props), props.active && hatchSelected);
+
+// 選択中のラベルは下線を出さない（underlineLabel の代わりに使う）
+export const itemLabelActive = css({
+  textDecoration: 'none',
+});
+
+const row = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    width: 'full',
+    px: '3.5',
+    textDecoration: 'none',
+    bg: 'transparent',
+    _hover: { bg: 'bg.hover' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+    '&[aria-current="location"]': {
+      bg: 'bg.card',
+      _hover: { bg: 'bg.card' },
+    },
+  },
+  variants: {
+    progress: {
+      false: {
+        minH: '11',
+        py: '1.5',
+        borderRadius: 'xl-plus',
+        fontSize: 'sm',
+        color: 'text.body',
+        '&[aria-current="location"]': {
+          color: 'text.title',
+          fontWeight: 'semibold',
+        },
+      },
+      true: {
+        gap: '3',
+        py: '3',
+        borderRadius: '2xl',
+        fontSize: 'bodyCompact',
+        color: 'text.title',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+      },
+    },
+  },
+  defaultVariants: { progress: false },
+});
+
+export const rowItem = (options: Parameters<typeof row>[0]) =>
+  cx('group', row(options));
+
+export const rowCheck = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '6',
+  h: '6',
+  borderRadius: 'lg',
+  borderWidth: 'soft',
+  borderStyle: 'solid',
+  borderColor: 'border.control',
+  '&[data-complete="true"]': {
+    bg: 'primary.default',
+    borderColor: 'primary.default',
+    color: 'primary.textOnPrimary',
+  },
+});
+
+export const rowCheckLabel = css({ srOnly: true });
+
+export const rowNote = css({
+  marginInlineStart: 'auto',
+  flexShrink: '0',
+  fontSize: 'xs',
+  fontWeight: 'normal',
+  color: 'text.secondary',
+});
+
+export const surfaceNav = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  rowGap: '1',
+  columnGap: '4.5',
+  minW: '0',
+  p: '2.5',
+  borderWidth: 'hairline',
+  borderStyle: 'solid',
+  borderColor: 'border.subtle',
+  borderRadius: 'lg',
+  bg: 'primary.subtleHover',
+});
+export const surfaceItem = cva({
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    minH: '8',
+    fontSize: 'xs',
+    color: 'primary.text',
+    textDecoration: 'underline',
+    textUnderlineOffset: '4px',
+    _hover: { color: 'primary.hover' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  },
+  variants: {
+    active: {
+      true: { fontWeight: 'semibold', textDecorationThickness: '2px' },
+      false: {},
+    },
+  },
 });

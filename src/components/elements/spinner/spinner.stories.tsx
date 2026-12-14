@@ -3,7 +3,7 @@ import { Spinner } from './spinner';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Spinner',
+  title: 'Elements/Spinner',
   component: Spinner,
   tags: ['autodocs'],
   argTypes: {
@@ -22,6 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     size: 'md',
     loadingLabel: 'Loading...',

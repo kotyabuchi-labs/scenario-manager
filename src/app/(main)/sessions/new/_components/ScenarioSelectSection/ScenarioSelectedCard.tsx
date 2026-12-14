@@ -1,11 +1,15 @@
 'use client';
 
-import { Clock, Users, X } from '@phosphor-icons/react/ssr';
+import { ImageSquare, X } from '@phosphor-icons/react/ssr';
+import Image from 'next/image';
+import { isNil } from 'ramda';
 
-import { formatPlayerCount, formatPlaytime } from './formatters';
+import { formatHandoutType } from './formatters';
 import * as styles from './styles';
 
+import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 
 import type { ScenarioSummary } from '../../interface';
 
@@ -20,48 +24,53 @@ export const ScenarioSelectedCard = ({
   onClear,
   onChange,
 }: ScenarioSelectedCardProps) => {
+  const imageUrl = scenario.scenarioImageUrl;
+  const metadata = [
+    formatPlayerCount(scenario.minPlayer, scenario.maxPlayer),
+    formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime),
+    formatHandoutType(scenario.handoutType),
+  ];
+
   return (
     <div className={styles.scenarioCard}>
+      <div className={styles.scenarioCard_thumbnail} aria-hidden="true">
+        {!isNil(imageUrl) && imageUrl !== '' ? (
+          <Image
+            src={imageUrl}
+            alt=""
+            fill
+            unoptimized
+            className={styles.scenarioCard_image}
+          />
+        ) : (
+          <ImageSquare />
+        )}
+      </div>
       <div className={styles.scenarioCard_content}>
-        <span className={styles.scenarioCard_system}>
-          {scenario.systemName}
-        </span>
+        <p className={styles.scenarioCard_system}>{scenario.systemName}</p>
         <h3 className={styles.scenarioCard_title}>{scenario.name}</h3>
-        <div className={styles.scenarioCard_meta}>
-          <span className={styles.scenarioCard_metaItem}>
-            <Users size={14} aria-hidden="true" />
-            {formatPlayerCount(
-              scenario.minPlayer,
-              scenario.maxPlayer,
-              '未設定',
-            )}
-          </span>
-          <span className={styles.scenarioCard_metaItem}>
-            <Clock size={14} aria-hidden="true" />
-            {formatPlaytime(
-              scenario.minPlaytime,
-              scenario.maxPlaytime,
-              '未設定',
-            )}
-          </span>
-        </div>
+        <p className={styles.scenarioCard_meta}>{metadata.join(' ・ ')}</p>
       </div>
       <div className={styles.scenarioCard_actions}>
-        <button
+        <Button
           type="button"
-          className={styles.scenarioCard_changeLink}
+          variant="ghost"
+          status="secondary"
+          size="xs"
           onClick={onChange}
           aria-label="シナリオを変更"
         >
           変更
-        </button>
+        </Button>
         <IconButton
-          aria-label="シナリオの選択を解除"
+          type="button"
+          aria-label="シナリオの選択を外す"
           onClick={onClear}
           variant="ghost"
-          size="sm"
+          status="secondary"
+          size="xs"
         >
-          <X size={16} />
+          <X aria-hidden="true" />
         </IconButton>
       </div>
     </div>

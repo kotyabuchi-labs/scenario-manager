@@ -5,7 +5,10 @@ import { searchFeedbacks } from '@/app/(main)/feedback/adapter';
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { createClient } from '@/lib/supabase/server';
 
-import type { FeedbackSearchParams } from '@/app/(main)/feedback/interface';
+import type {
+  FeedbackSearchParams,
+  FeedbackSearchResponse,
+} from '@/app/(main)/feedback/interface';
 
 const VALID_STATUSES: readonly string[] = extractValues(FeedbackStatuses);
 const VALID_CATEGORIES: readonly string[] = extractValues(FeedbackCategories);
@@ -75,15 +78,22 @@ export async function GET(request: NextRequest) {
   const offset = Math.max(Number.isNaN(rawOffset) ? 0 : rawOffset, 0);
 
   // ログイン中のユーザーIDを取得（投票済みフラグ・自分の投稿フィルタ用）
-  let userId: string | undefined;
   const { data: user } = await supabase
     .from('users')
     .select('user_id')
     .eq('auth_user_id', authUser.id)
     .maybeSingle();
-  userId = user?.user_id;
+  const userId = user?.user_id;
 
-  if (params.mine && userId) {
+  if (statuses === '' || (params.mine && isNil(userId))) {
+    return NextResponse.json<FeedbackSearchResponse>({
+      feedbacks: [],
+      totalCount: 0,
+      userId: userId ?? null,
+    });
+  }
+
+  if (params.mine && !isNil(userId)) {
     params.userId = userId;
   }
 
@@ -93,5 +103,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: result.error.message }, { status: 500 });
   }
 
-  return NextResponse.json(result.data);
+  return NextResponse.json<FeedbackSearchResponse>({
+    ...result.data,
+    userId: userId ?? null,
+  });
 }

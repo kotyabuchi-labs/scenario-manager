@@ -1,9 +1,11 @@
+import { Camera, ImageSquare } from '@phosphor-icons/react/ssr';
+
 import { FileUpload } from './file-upload';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof FileUpload> = {
-  title: 'UI/FileUpload',
+  title: 'Elements/FileUpload',
   component: FileUpload,
   tags: ['autodocs'],
   argTypes: {
@@ -42,10 +44,33 @@ export default meta;
 
 type Story = StoryObj<typeof FileUpload>;
 
+/** ボタン型 */
+export const Button: Story = {
+  name: 'ボタン型',
+  args: {
+    variant: 'button',
+    triggerLabel: '画像を添付',
+    triggerIcon: <Camera aria-hidden />,
+    accept: 'image/*',
+  },
+};
+
+/** サムネイル型（画像を選ぶ箱） */
+export const Thumbnail: Story = {
+  name: 'サムネイル型',
+  args: {
+    variant: 'thumbnail',
+    triggerLabel: '画像を選ぶ',
+    triggerIcon: <ImageSquare size={28} aria-hidden />,
+    accept: 'image/*',
+  },
+};
+
 /**
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     dropzoneText: 'ファイルをドラッグ&ドロップ',
     hint: 'PNG, JPG, PDF (最大10MB)',
@@ -56,6 +81,7 @@ export const Default: Story = {
  * ラベル付き
  */
 export const WithLabel: Story = {
+  name: 'ラベルつき',
   args: {
     label: 'シナリオファイル',
     dropzoneText: 'PDFファイルをドラッグ&ドロップ',
@@ -68,6 +94,7 @@ export const WithLabel: Story = {
  * 画像アップロード
  */
 export const ImageUpload: Story = {
+  name: '画像のアップロード',
   args: {
     label: 'サムネイル画像',
     dropzoneText: '画像をドラッグ&ドロップ',
@@ -81,6 +108,7 @@ export const ImageUpload: Story = {
  * 複数ファイル
  */
 export const MultipleFiles: Story = {
+  name: '複数ファイル',
   args: {
     label: '参考資料',
     dropzoneText: 'ファイルをドラッグ&ドロップ',
@@ -94,6 +122,7 @@ export const MultipleFiles: Story = {
  * コンパクトモード
  */
 export const Compact: Story = {
+  name: 'コンパクト',
   args: {
     dropzoneText: 'ファイルを選択',
     compact: true,
@@ -104,6 +133,7 @@ export const Compact: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     dropzoneText: 'ファイルをアップロードできません',
     disabled: true,
@@ -114,6 +144,7 @@ export const Disabled: Story = {
  * カスタムファイルタイプ
  */
 export const CustomAccept: Story = {
+  name: '受け付ける形式の指定',
   args: {
     label: 'ドキュメント',
     dropzoneText: 'ドキュメントをドラッグ&ドロップ',
@@ -134,6 +165,7 @@ export const CustomAccept: Story = {
  * ファイルサイズ制限
  */
 export const WithSizeLimit: Story = {
+  name: 'サイズの上限つき',
   args: {
     label: 'アイコン画像',
     dropzoneText: '画像をドラッグ&ドロップ',

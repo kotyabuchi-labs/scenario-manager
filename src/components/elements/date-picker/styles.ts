@@ -11,40 +11,24 @@ export const datePicker_root = css({
   w: 'full',
 });
 
-export const datePicker_control = css({
-  display: 'flex',
-  alignItems: 'center',
-  h: '[44px]',
-  borderRadius: '[2]',
-  bg: 'input.bg',
-  overflow: 'hidden',
-  transitionProperty: 'background',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _focusWithin: {
-    outline: '[2px solid]',
-    outlineColor: 'border.focus',
-  },
-  _hover: {
-    bg: 'gray.200',
-  },
-});
-
 export const datePicker_input = css({
   w: 'full',
+  minW: '0',
   pl: '3',
   py: '2',
   border: 'none',
   bg: 'transparent',
-  color: 'input.text',
-  fontSize: '[14px]',
+  color: 'text.body',
+  // iPhone の Safari がフォーカス時に拡大しないよう、タッチ操作の端末だけ 16px（control.ts の fieldFontSize と同じ）
+  fontSize: 'sm',
+  '@media (pointer: coarse)': { fontSize: 'md' },
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
-    color: 'input.placeholder',
+    color: 'text.secondary',
   },
   _disabled: {
-    opacity: '[disabled]',
+    opacity: 'disabled',
     cursor: 'not-allowed',
   },
 });
@@ -55,7 +39,7 @@ export const datePicker_trigger = css({
   justifyContent: 'center',
   p: '2',
   border: 'none',
-  borderRadius: '[1]',
+  borderRadius: 'sm',
   bg: 'transparent',
   color: 'icon.muted',
   cursor: 'pointer',
@@ -93,8 +77,8 @@ export const datePicker_positioner = css({
 });
 
 export const datePicker_content = css({
-  bg: 'menu.bg',
-  borderRadius: '[3]',
+  bg: 'bg.raised',
+  borderRadius: 'xl',
   boxShadow: 'menu.default',
   p: '4',
   outline: 'none',
@@ -120,15 +104,15 @@ export const datePicker_navButton = css({
   bg: 'transparent',
   color: 'text.secondary',
   cursor: 'pointer',
-  borderRadius: '[2]',
+  borderRadius: 'lg',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.sunken',
   },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
   },
 });
@@ -142,26 +126,26 @@ export const datePicker_viewTrigger = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'semibold',
   cursor: 'pointer',
-  borderRadius: '[2]',
+  borderRadius: 'lg',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.sunken',
   },
 });
 
 export const datePicker_table = css({
   w: 'full',
   borderCollapse: 'separate',
-  borderSpacing: '[1px]',
+  borderSpacing: '0.5',
 });
 
 export const datePicker_tableHeader = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   fontWeight: 'medium',
   textAlign: 'center',
@@ -176,7 +160,7 @@ export const datePicker_tableHeader = css({
 
 export const datePicker_tableCell = css({
   textAlign: 'center',
-  p: '[1px]',
+  p: '0.5',
 });
 
 export const datePicker_day = css({
@@ -188,27 +172,29 @@ export const datePicker_day = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   cursor: 'pointer',
-  borderRadius: '[2]',
+  borderRadius: 'lg',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   position: 'relative',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.muted',
   },
   _selected: {
     bg: 'primary.default',
     color: 'primary.textOnPrimary',
     fontWeight: 'semibold',
+    // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+    _hover: { bg: 'primary.default' },
   },
   _today: {
     fontWeight: 'bold',
     _before: {
       content: '""',
       position: 'absolute',
-      bottom: '[2px]',
+      bottom: '0.5',
       left: '[50%]',
       transform: '[translateX(-50%)]',
       w: '1',
@@ -224,7 +210,7 @@ export const datePicker_day = css({
   },
   '&[data-outside-range]': {
     color: 'text.secondary',
-    opacity: '[disabled]',
+    opacity: 'disabled',
   },
   '&[data-holiday-type="sunday"]&:not([data-selected])&:not([data-in-range])': {
     color: 'error.default',
@@ -234,18 +220,12 @@ export const datePicker_day = css({
       color: 'info.default',
     },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
     _hover: {
       bg: 'transparent',
     },
   },
-});
-
-export const datePicker_monthYear = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(3, 1fr)]',
-  gap: '1',
 });
 
 export const datePicker_monthYearCell = css({
@@ -257,22 +237,24 @@ export const datePicker_monthYearCell = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   cursor: 'pointer',
-  borderRadius: '[2]',
+  borderRadius: 'lg',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.muted',
   },
   _selected: {
     bg: 'primary.default',
     color: 'primary.textOnPrimary',
     fontWeight: 'semibold',
+    // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+    _hover: { bg: 'primary.default' },
   },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
   },
 });

@@ -1,31 +1,83 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * 未認証ユーザーの認証リダイレクトテスト
+ * 未ログインのユーザーが認証を必要とする画面を直接開くテスト
  * 認証なしプロジェクト（chromium / mobile-chrome）で実行
  */
-test.describe('認証リダイレクト', () => {
-  test('未認証ユーザーは /profile からトップにリダイレクトされる', async ({
-    page,
-  }) => {
-    await page.goto('/profile');
-    await page.waitForURL('/');
-    await expect(page).toHaveURL('/');
-  });
+test.describe('ログインが必要な画面の認証案内', () => {
+  for (const [path, title, message, caseId] of [
+    [
+      '/profile',
+      'プロフィール設定',
+      'プロフィールを編集するにはログインが必要です',
+      'guest-profile-login-prompt',
+    ],
+    [
+      '/scenarios/new',
+      'シナリオ登録',
+      'シナリオを登録するにはログインが必要です',
+      'guest-scenario-new-login-prompt',
+    ],
+    [
+      '/sessions/new',
+      '新規セッション',
+      'セッションを作成するにはログインが必要です',
+      'guest-session-new-login-prompt',
+    ],
+  ] as const) {
+    test(
+      `未ログインで ${path} を開くとログインを案内する`,
+      {
+        tag: [
+          `@case:${caseId}`,
+          '@variant:guest-direct-navigation',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await page.goto(path);
 
-  test('未認証ユーザーは /scenarios/new からトップにリダイレクトされる', async ({
-    page,
-  }) => {
-    await page.goto('/scenarios/new');
-    await page.waitForURL('/');
-    await expect(page).toHaveURL('/');
-  });
+        const loginName = 'ログイン / 新規登録';
+        const dialog = page.getByRole('dialog', {
+          name: loginName,
+          exact: true,
+        });
+        const later = dialog.getByRole('button', {
+          name: 'あとで',
+          exact: true,
+        });
 
-  test('未認証ユーザーは /sessions/new からトップにリダイレクトされる', async ({
-    page,
-  }) => {
-    await page.goto('/sessions/new');
-    await page.waitForURL('/');
-    await expect(page).toHaveURL('/');
-  });
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByText(message, { exact: true })).toBeVisible();
+        await expect(page).toHaveURL(path);
+        await later.click();
+        await expect(dialog).toBeHidden();
+
+        const region = page.getByRole('region', { name: title, exact: true });
+        await expect(
+          region.getByRole('heading', { name: title, exact: true, level: 1 }),
+        ).toBeVisible();
+        await expect(region.getByText(message, { exact: true })).toBeVisible();
+        const loginButton = region.getByRole('button', {
+          name: loginName,
+          exact: true,
+        });
+        await expect(loginButton).toBeVisible();
+        await loginButton.click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByText(message, { exact: true })).toBeVisible();
+        await expect(page).toHaveURL(path);
+        await later.click();
+        await expect(dialog).toBeHidden();
+
+        const top = region.getByRole('link', {
+          name: 'トップへ戻る',
+          exact: true,
+        });
+        await expect(top).toHaveAttribute('href', '/');
+        await top.click();
+        await expect(page).toHaveURL('/');
+      },
+    );
+  }
 });

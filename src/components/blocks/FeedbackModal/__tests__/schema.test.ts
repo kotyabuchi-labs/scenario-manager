@@ -166,7 +166,7 @@ describe('feedbackFormSchema', () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe('内容を入力してください');
+        expect(result.error.issues[0]?.message).toBe('詳細を入力してください');
       }
     });
 
@@ -180,7 +180,7 @@ describe('feedbackFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '内容は2000文字以内で入力してください',
+          '詳細は2000文字以内で入力してください',
         );
       }
     });
@@ -192,6 +192,73 @@ describe('feedbackFormSchema', () => {
         title: 'テストタイトル',
       });
       expect(result.success).toBe(false);
+    });
+  });
+
+  describe('screenshot', () => {
+    const input = {
+      category: FeedbackCategories.BUG.value,
+      title: '添付のテスト',
+      description: 'テスト内容',
+    };
+
+    it.each([
+      [FeedbackCategories.BUG.value, 'image/png'],
+      [FeedbackCategories.UI_UX.value, 'image/jpeg'],
+      [FeedbackCategories.BUG.value, 'image/webp'],
+      [FeedbackCategories.FEATURE.value, 'image/png'],
+      [FeedbackCategories.OTHER.value, 'image/png'],
+    ])('%sで%sのスクリーンショットを受け付ける', (category, type) => {
+      const screenshot = new File(['画像'], 'screenshot', { type });
+
+      expect(
+        feedbackFormSchema.parse({ ...input, category, screenshot }),
+      ).toHaveProperty('screenshot', screenshot);
+    });
+
+    it('スクリーンショットにnullを指定できる', () => {
+      expect(
+        feedbackFormSchema.safeParse({
+          ...input,
+          category: FeedbackCategories.FEATURE.value,
+          screenshot: null,
+        }).success,
+      ).toBe(true);
+    });
+
+    it('許可されていない画像形式を拒否する', () => {
+      const screenshot = new File(['画像'], 'screenshot.gif', {
+        type: 'image/gif',
+      });
+
+      expect(
+        feedbackFormSchema.safeParse({ ...input, screenshot }).error?.issues,
+      ).toMatchObject([
+        {
+          path: ['screenshot'],
+          message: 'スクリーンショットはPNG、JPEG、WebP形式にしてください',
+        },
+      ]);
+    });
+
+    it.each([
+      [5 * 1024 * 1024, true],
+      [5 * 1024 * 1024 + 1, false],
+    ])('サイズが%dバイトのとき検証結果が%sになる', (size, success) => {
+      const screenshot = new File([new Uint8Array(size)], 'screenshot.png', {
+        type: 'image/png',
+      });
+      const result = feedbackFormSchema.safeParse({ ...input, screenshot });
+
+      expect(result.success).toBe(success);
+      if (!success) {
+        expect(result.error?.issues).toMatchObject([
+          {
+            path: ['screenshot'],
+            message: 'スクリーンショットは5MB以下にしてください',
+          },
+        ]);
+      }
     });
   });
 

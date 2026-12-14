@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createCallbackAdapters } from './callbackAdapters';
+import { readTerminalFormSubmit } from './callbackFormSubmit';
 import { finalizeCallbackResults } from './callbackResults';
 import {
   branch,
@@ -36,6 +37,7 @@ export const resolveSurfaceCallbacks = ({
   index,
   candidates,
   readProp,
+  readLocalCondition,
   nodes,
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
@@ -53,6 +55,59 @@ export const resolveSurfaceCallbacks = ({
     routes.set(url, [...(routes.get(url) ?? []), id]);
   }
   const hashSyntax = createHashSyntax();
+  const isSegmentReference = (value: ts.Expression): boolean =>
+    ts.isIdentifier(value) ||
+    (ts.isPropertyAccessExpression(value) &&
+      !value.questionDotToken &&
+      isSegmentReference(value.expression));
+  /** 差し込みが変数や属性の参照だけで、値が文字列か数値に決まっているか。 */
+  const isSegmentValue = (expression: ts.Expression) => {
+    const value = unwrapExpression(expression);
+    if (!isSegmentReference(value)) return false;
+    const type = context.checker.getTypeAtLocation(value);
+    return (type.isUnion() ? type.types : [type]).every(
+      (part) =>
+        (part.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike)) !==
+        0,
+    );
+  };
+  /**
+   * `/sessions/${id}` のように、差し込みが区切り1つをまるごと占めるテンプレートを、
+   * その位置だけが動的な区切り（[id]）のページ1つに対応づける。
+   */
+  const templateRoute = (template: ts.TemplateExpression) => {
+    const SLOT = '\u0000';
+    const texts = [
+      template.head.text,
+      ...template.templateSpans.map(({ literal }) => literal.text),
+    ];
+    if (
+      texts.some((text) => /[?#[\]\\]/u.test(text)) ||
+      !template.templateSpans.every(({ expression }) =>
+        isSegmentValue(expression),
+      )
+    )
+      return undefined;
+    const pattern = texts.join(SLOT).split('/');
+    if (
+      pattern[0] !== '' ||
+      pattern.some((part) => part.includes(SLOT) && part !== SLOT)
+    )
+      return undefined;
+    const matched = [...routes].filter(([url]) => {
+      const segments = url.split('/');
+      return (
+        segments.length === pattern.length &&
+        segments.every((segment, position) =>
+          pattern[position] === SLOT
+            ? /^\[[^.[\]]+\]$/u.test(segment)
+            : segment === pattern[position],
+        )
+      );
+    });
+    const ids = matched.length === 1 ? matched[0]?.[1] : undefined;
+    return ids?.length === 1 ? ids[0] : undefined;
+  };
 
   const analyze = (candidate: Candidate): Draft => {
     const { site } = candidate;
@@ -195,9 +250,23 @@ export const resolveSurfaceCallbacks = ({
           }
         }
       }
+      const id = ts.isTemplateExpression(value)
+        ? templateRoute(value)
+        : undefined;
+      if (!isNil(id)) {
+        trace.targets.add(id);
+        flow(trace, 'navigate-to', caller, nodeEndpoint(id), value);
+        return;
+      }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
     };
     const active = new Set<ts.Node>();
+    const formSubmit = readTerminalFormSubmit(
+      context.checker,
+      candidate,
+      adapters,
+    );
+    let validation: Draft['branches'] | undefined;
     const interpret = (trace: Trace, handler: Handler, occurrence: ts.Node) => {
       const { expression, frame, from } = handler;
       if (active.size >= MAX_DEPTH || trace.visits >= MAX_VISITS) {
@@ -217,6 +286,24 @@ export const resolveSurfaceCallbacks = ({
           for (const arm of isNil(choice)
             ? [expression.whenTrue, expression.whenFalse]
             : [choice ? expression.whenTrue : expression.whenFalse]) {
+            const result = unwrapExpression(arm);
+            if (
+              !isNil(choice) &&
+              !isNil(
+                readLocalCondition?.(
+                  frame,
+                  unwrapExpression(expression.condition),
+                ),
+              ) &&
+              ts.isIdentifier(result) &&
+              result.text === 'undefined' &&
+              isNil(
+                context.checker.getSymbolAtLocation(result)?.valueDeclaration,
+              )
+            ) {
+              trace.omitted = true;
+              continue;
+            }
             const resolved = chase(
               trace,
               {
@@ -275,7 +362,12 @@ export const resolveSurfaceCallbacks = ({
       }
     };
 
-    const truth = createCallbackTruth(index, readProp, syntax);
+    const truth = createCallbackTruth(
+      index,
+      readProp,
+      syntax,
+      readLocalCondition,
+    );
     const walkCall = (
       trace: Trace,
       call: ts.CallExpression,
@@ -283,6 +375,27 @@ export const resolveSurfaceCallbacks = ({
       owner: SurfaceEndpoint,
     ) => {
       syntax(trace, call);
+      if (
+        !isNil(formSubmit) &&
+        active.size === 1 &&
+        active.has(formSubmit.handler)
+      ) {
+        if (formSubmit.eventMethods.has(call)) return;
+        if (formSubmit.invocation === call) {
+          const valid = cloneTrace(trace);
+          interpret(
+            valid,
+            { expression: formSubmit.valid, frame, from: owner },
+            call,
+          );
+          // invalidコールバックがない場合も、RHF自身の検証失敗経路がある。
+          validation = [
+            branch('valid', valid),
+            branch('invalid', cloneTrace(trace)),
+          ];
+          return;
+        }
+      }
       const callee = unwrapExpression(call.expression);
       if (
         (ts.isElementAccessExpression(callee) ||
@@ -344,12 +457,34 @@ export const resolveSurfaceCallbacks = ({
         walk(trace, argument, frame, owner);
       const kind = adapters.callKind(call.expression);
       const argument = call.arguments[0];
-      if (kind === 'local-state') return;
+      if (kind === 'local-state' || kind === 'query-cache') return;
+      if (isNil(kind) && adapters.isPureCall(call)) {
+        // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
+        for (const item of call.arguments)
+          if (
+            (ts.isArrowFunction(item) || ts.isFunctionExpression(item)) &&
+            !isNil(item.body)
+          )
+            walk(trace, item.body, frame, owner);
+        return;
+      }
       if (
         kind === 'transition' &&
         call.arguments.length === 1 &&
         !isNil(argument) &&
-        inlineFunction(argument)
+        (inlineFunction(argument) ||
+          (!call.questionDotToken &&
+            ts.isIdentifier(callee) &&
+            isNil(adapters.alias(callee)) &&
+            ts.isIdentifier(argument) &&
+            !adapters.isReassigned(callee) &&
+            !adapters.isTypeOnlyReference(argument) &&
+            !adapters.isReassigned(argument) &&
+            isNil(readProp(frame, argument)) &&
+            context.checker
+              .getSymbolAtLocation(argument)
+              ?.declarations?.some(ts.isImportSpecifier) &&
+            actions.has(index.resolveFunction(argument)?.id ?? '')))
       ) {
         interpret(trace, { expression: argument, frame, from: owner }, call);
         return;
@@ -427,7 +562,11 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(node, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (ts.isNewExpression(node))
+      if (
+        ts.isNewExpression(node) &&
+        !adapters.isQueryConstruction(node) &&
+        !adapters.isPureConstruction(node)
+      )
         issue(trace, node, 'SURFACE_CALLBACK_CALL_UNKNOWN');
       return ts.isReturnStatement(node) || ts.isThrowStatement(node);
     }
@@ -491,7 +630,7 @@ export const resolveSurfaceCallbacks = ({
       };
     }
     interpret(initial, value, expression);
-    return { candidate, branches: [branch('handler', initial)] };
+    return { candidate, branches: validation ?? [branch('handler', initial)] };
   };
 
   return finalizeCallbackResults(index, candidates.map(analyze));

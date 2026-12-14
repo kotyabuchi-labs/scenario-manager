@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { HandoutTypes } from '@/db/enum';
@@ -10,6 +11,7 @@ const ALLOWED_IMAGE_TYPES = [
   'image/gif',
 ] as const;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+export const SCENARIO_DESCRIPTION_MAX_LENGTH = 2000;
 
 // 画像ファイルのZodスキーマ
 const imageFileSchema = z
@@ -29,16 +31,17 @@ const imageFileSchema = z
   .optional()
   .nullable();
 
+export const parseOptionalNumber = (value: string | number | undefined) => {
+  if (isNil(value) || value === '') return undefined;
+  const number = typeof value === 'number' ? value : Number.parseInt(value, 10);
+  return Number.isNaN(number) ? undefined : number;
+};
+
 // 空文字列をundefinedに変換して数値としてバリデーション
 const optionalNumberString = (min: number, max: number, fieldName: string) =>
   z
     .union([z.string(), z.number(), z.undefined()])
-    .transform((val) => {
-      if (val === '' || val === undefined || val === null) return undefined;
-      const num =
-        typeof val === 'number' ? val : Number.parseInt(String(val), 10);
-      return Number.isNaN(num) ? undefined : num;
-    })
+    .transform(parseOptionalNumber)
     .pipe(
       z
         .number()
@@ -74,7 +77,10 @@ export const scenarioFormSchema = z
       .transform((val) => (val === '' ? undefined : val)),
     description: z
       .string()
-      .max(2000, '概要は2000文字以内で入力してください')
+      .max(
+        SCENARIO_DESCRIPTION_MAX_LENGTH,
+        `概要は${SCENARIO_DESCRIPTION_MAX_LENGTH}文字以内で入力してください`,
+      )
       .optional()
       .transform((val) => (val === '' ? undefined : val)),
     // 画像ファイル（アップロード前）

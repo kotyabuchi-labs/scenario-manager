@@ -1,3 +1,4 @@
+import { createCiCheckError } from './ciCheckFailure';
 import {
   assertCiUnchanged,
   captureCiInputs,
@@ -6,9 +7,11 @@ import {
   readCiLedgers,
   writeCiArtifact,
 } from './ciContext';
+import { toPublicFailedTests } from './ciDiagnostics';
 import {
   digestCiFullCollection,
   digestCiPartitionManifest,
+  isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
 import {
@@ -61,21 +64,28 @@ export const runCiShard = async (
       rawManifest,
       {
         bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
+        ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
         inputs: initial.inputs,
       },
     )),
   });
+  // 空のshardはjobごと起動しない約束のため、起動されたら計画の取り違えとして止める。
+  if (isEmptyPlan(plans[shard]))
+    throw new Error(`plannerが空のshardを実行しようとしました: ${shard}`);
   onProgress?.({ phase: 'collection' });
   const prepared = await prepareVerificationDetails(root);
+  // どの比較で外れたかだけを固定名で残し、digestの値や差分は公開診断に出さない。
+  if (prepared.inputs.digest !== manifest.inputsDigest)
+    throw createCiCheckError('inputs-digest');
+  if (digestVerificationPlan(prepared.plan) !== manifest.fullPlanDigest)
+    throw createCiCheckError('plan-digest');
   if (
-    prepared.inputs.digest !== manifest.inputsDigest ||
-    digestVerificationPlan(prepared.plan) !== manifest.fullPlanDigest ||
     digestCiFullCollection(
       prepared.discoveries,
       prepared.integrationCollection,
     ) !== manifest.fullCollectionDigest
   )
-    throw new Error('CI workerの全登録がplannerと一致しません。');
+    throw createCiCheckError('collection-digest');
   const checkpoint = () =>
     assertCiUnchanged(root, env, context, initial).then(() => {});
   await checkpoint();
@@ -99,7 +109,15 @@ export const runCiShard = async (
   onProgress?.({
     phase: 'receipt',
     verificationId: run.verificationId,
-    ...(run.verification ? { issueCount: run.verification.issues.length } : {}),
+    ...(run.verification
+      ? {
+          issueCount: run.verification.issues.length,
+          failedTests: toPublicFailedTests(
+            run.verification.issues,
+            plans[shard],
+          ),
+        }
+      : {}),
     // 未起動stageやテスト失敗も後始末の照合条件を満たさないため、回収漏れと断定しない。
     cleanup:
       run.execution &&

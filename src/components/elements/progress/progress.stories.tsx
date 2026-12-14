@@ -32,6 +32,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（バー形式、65%）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     value: 65,
     label: 'Progress',
@@ -49,6 +50,7 @@ export const Default: Story = {
  * 0%
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     value: 0,
     label: 'Progress',
@@ -66,6 +68,7 @@ export const Empty: Story = {
  * 100%
  */
 export const Complete: Story = {
+  name: '完了',
   args: {
     value: 100,
     label: 'Progress',
@@ -83,6 +86,7 @@ export const Complete: Story = {
  * ラベルなし
  */
 export const NoLabel: Story = {
+  name: 'ラベルなし',
   args: {
     value: 50,
     showValue: false,
@@ -100,6 +104,7 @@ export const NoLabel: Story = {
  * サークル形式
  */
 export const Circle: Story = {
+  name: '円',
   args: {
     value: 65,
     variant: 'circle',
@@ -110,6 +115,7 @@ export const Circle: Story = {
  * サークル - サイズバリエーション
  */
 export const CircleSizes: Story = {
+  name: '円のサイズ',
   args: {
     value: 65,
     variant: 'circle',

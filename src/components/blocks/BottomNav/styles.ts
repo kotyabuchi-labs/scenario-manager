@@ -1,136 +1,288 @@
 import { css, cva } from '@/styled-system/css';
 
-export const navWrapper = cva({
-  base: {
-    position: 'fixed',
-    bottom: '0',
-    left: '0',
-    right: '0',
-    zIndex: 'modal',
-    transitionProperty: '[transform]',
-    transitionDuration: 'normal',
-    transitionTimingFunction: 'ease-out',
-    md: { display: 'none' },
-  },
-  variants: {
-    visible: {
-      true: { transform: 'translateY(0)' },
-      false: { transform: '[translateY(calc(100% + 16px))]' },
-    },
-  },
-  defaultVariants: { visible: true },
-});
-
-export const nav = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(5,minmax(0,1fr))]',
+// 画面の下に浮かぶカプセル（タブ）と、右に離して置く丸いボタン（クイック操作）
+export const navWrapper = css({
+  position: 'fixed',
+  bottom: '[var(--mobile-bottom-nav-gap)]',
+  left: '4',
+  right: '4',
+  zIndex: 'modal',
+  display: 'flex',
   alignItems: 'center',
-  height: '[calc(104px + env(safe-area-inset-bottom))]',
-  pb: '[calc(20px + env(safe-area-inset-bottom))]',
-  bg: 'bg.card',
-  borderTopLeftRadius: '2xl',
-  borderTopRightRadius: '2xl',
-  borderTopWidth: '1px',
-  borderTopStyle: 'solid',
-  borderColor: 'border.paper',
-  boxShadow: 'card.default',
+  gap: '2.5',
+  md: { display: 'none' },
 });
 
-export const navItem = cva({
+export const nav = cva({
   base: {
+    // タブの幅。選んでいないタブはアイコンだけ、選んでいるタブは名前も出すので広い
+    '--bottom-nav-tab-width': '54px',
+    '--bottom-nav-tab-width-active': '102px',
+    position: 'relative',
     display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 'full',
-    height: 'full',
-    minW: '0',
+    flexShrink: 0,
     gap: '0.5',
-    pt: '1',
-    color: 'text.secondary',
-    cursor: 'pointer',
-    textDecoration: 'none',
-    transitionProperty: '[color]',
-    transitionDuration: 'fast',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '[-2px]' },
+    height: '[var(--mobile-bottom-nav-bar-height)]',
+    p: '1',
+    borderRadius: 'full',
+    bg: 'bg.glass',
+    backdropFilter: 'auto',
+    backdropBlur: 'lg',
+    boxShadow: 'glass.default',
+    transitionProperty: '[height,gap,opacity,visibility]',
+    transitionDuration: 'slow',
+    transitionTimingFunction: 'glide',
   },
   variants: {
-    active: {
-      true: { color: 'primary.default', fontWeight: 'semibold' },
+    collapsed: {
+      true: { height: '[var(--mobile-bottom-nav-mini-height)]', gap: '0' },
+      false: {},
+    },
+    // 縮んだ形で現在地のタブが無いときは、カプセルごと消して丸いボタンだけを残す
+    empty: {
+      true: {
+        // biome-ignore lint/plugin: 現在地の無い縮んだカプセルは完全に透明にする。
+        opacity: '[0]',
+        visibility: 'hidden',
+      },
       false: {},
     },
   },
+  defaultVariants: { collapsed: false, empty: false },
 });
 
-export const navIcon = cva({
+// 選んでいるタブの後ろの白いカプセル。タブを切り替えると、前のタブから滑って移る
+// left は「カプセルの内側の余白 4px ＋（タブの幅＋タブの間 2px）× 何番目か」
+export const indicator = cva({
+  base: {
+    position: 'absolute',
+    top: '1',
+    bottom: '1',
+    width: '[var(--bottom-nav-tab-width-active)]',
+    borderRadius: 'full',
+    bg: 'bg.raised',
+    boxShadow: 'card.default',
+    transitionProperty: '[left,opacity]',
+    transitionDuration: 'slow',
+    transitionTimingFunction: 'glide',
+  },
+  variants: {
+    position: {
+      0: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 0)]' },
+      1: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 1)]' },
+      2: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 2)]' },
+      3: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 3)]' },
+    },
+    collapsed: { true: {}, false: {} },
+  },
+  compoundVariants: [
+    {
+      // 縮んだ形では、選んでいるタブと一緒に左端へ寄りながら消える
+      collapsed: true,
+      css: {
+        left: '1',
+        // biome-ignore lint/plugin: 縮んだ形では白いカプセルを出さない。
+        opacity: '[0]',
+      },
+    },
+  ],
+  defaultVariants: { collapsed: false },
+});
+
+export const navTab = cva({
+  base: {
+    position: 'relative',
+    flexShrink: 0,
+    width: '[var(--bottom-nav-tab-width)]',
+    height: 'full',
+    borderRadius: 'full',
+    overflow: 'hidden',
+    color: 'text.body',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    transitionProperty: '[width,opacity,color,background-color]',
+    transitionDuration: 'slow',
+    transitionTimingFunction: 'glide',
+    _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
+  },
+  variants: {
+    active: {
+      true: {
+        width: '[var(--bottom-nav-tab-width-active)]',
+        color: 'text.title',
+      },
+      false: { _hover: { bg: 'bg.hover' } },
+    },
+    collapsed: { true: {}, false: {} },
+  },
+  compoundVariants: [
+    {
+      // 選んでいないタブは、薄れながら幅を 0 まで縮める
+      active: false,
+      collapsed: true,
+      css: {
+        width: '0',
+        // biome-ignore lint/plugin: 縮んだ形では選んでいないタブを完全に透明にする。
+        opacity: '[0]',
+        pointerEvents: 'none',
+        transitionDuration: 'normal',
+      },
+    },
+    {
+      // 選んでいるタブは、アイコンと名前を横に並べた幅に変わる
+      active: true,
+      collapsed: true,
+      css: {
+        // 左の余白 12・アイコン 24・間 8・名前・右の余白 16。名前は 13px の全角文字（文字数はタブに CSS 変数で渡す）
+        width: '[calc(60px + var(--bottom-nav-label-chars) * 13px)]',
+        _hover: { bg: 'bg.hover' },
+      },
+    },
+  ],
+  defaultVariants: { collapsed: false },
+});
+
+// 縮むときは横の移動を先に、戻るときは縦の移動を先に済ませ、アイコンと名前が途中で重ならないようにする
+// （トランジションは行き先の状態に書いた時間で動くので、状態ごとに縦と横の時間を変える）
+
+// アイコンはタブの中央に置き、選ぶと上へ動く。縮んだ形では左端へ移る
+export const tabIcon = cva({
+  base: {
+    position: 'absolute',
+    top: '[50%]',
+    left: '[50%]',
+    display: 'flex',
+    transform: '[translate(-50%, -50%)]',
+    transitionProperty: '[top,left,transform]',
+    transitionDuration:
+      '[var(--durations-normal), var(--durations-slow), var(--durations-slow)]',
+    transitionTimingFunction: 'glide',
+  },
+  variants: {
+    active: {
+      true: { top: '[calc(50% - 8px)]' },
+      false: {},
+    },
+    collapsed: { true: {}, false: {} },
+  },
+  compoundVariants: [
+    {
+      active: true,
+      collapsed: true,
+      css: {
+        top: '[50%]',
+        left: '3',
+        transform: '[translate(0, -50%)]',
+        transitionProperty: '[top,left,transform]',
+        transitionDuration:
+          '[var(--durations-slow), var(--durations-normal), var(--durations-normal)]',
+        transitionTimingFunction: 'glide',
+      },
+    },
+  ],
+  defaultVariants: { collapsed: false },
+});
+
+// 名前はアイコンの下に出る。縮んだ形ではアイコンの右へ滑って移る
+export const tabLabel = cva({
+  base: {
+    position: 'absolute',
+    left: '[50%]',
+    bottom: '2',
+    fontSize: 'xs',
+    fontWeight: 'bold',
+    lineHeight: 'tight',
+    whiteSpace: 'nowrap',
+  },
+  variants: {
+    active: {
+      true: {
+        // biome-ignore lint/plugin: 選んだタブの名前は完全に見せる。
+        opacity: '[1]',
+        transform: '[translate(-50%, 0)]',
+        // アイコンが上がりきる少し後に、下から浮き上がって出る
+        transitionProperty: '[opacity,transform,left,bottom,font-size]',
+        transitionDuration:
+          '[var(--durations-slow), var(--durations-slow), var(--durations-slow), var(--durations-normal), var(--durations-slow)]',
+        transitionTimingFunction: 'glide',
+        transitionDelay:
+          '[var(--durations-faster), var(--durations-faster), 0s, 0s, 0s]',
+      },
+      false: {
+        // biome-ignore lint/plugin: 選んでいないタブはアイコンだけを見せ、名前は透明にして下へ沈める。
+        opacity: '[0]',
+        transform: '[translate(-50%, 10px)]',
+        transitionProperty: '[opacity,transform]',
+        transitionDuration: '[var(--durations-slow), var(--durations-slow)]',
+        transitionTimingFunction: 'glide',
+      },
+    },
+    collapsed: { true: {}, false: {} },
+  },
+  compoundVariants: [
+    {
+      // 左の余白 12・アイコン 24・間 8 の右。縦は縮んだタブ（高さ 44）の中央
+      active: true,
+      collapsed: true,
+      css: {
+        left: '[calc(12px + 24px + 8px)]',
+        bottom: '3.5',
+        fontSize: 'xs-plus',
+        transform: '[translate(0, 0)]',
+        transitionProperty: '[opacity,transform,left,bottom,font-size]',
+        transitionDuration:
+          '[var(--durations-slow), var(--durations-normal), var(--durations-normal), var(--durations-slow), var(--durations-slow)]',
+        transitionTimingFunction: 'glide',
+        // biome-ignore lint/plugin: 縮むときは、戻るとき用の名前の待ち時間を消してすぐ動かす（待ち時間のトークンに 0 は無い）。
+        transitionDelay: '[0s]',
+      },
+    },
+  ],
+  defaultVariants: { collapsed: false },
+});
+
+export const quickActions = css({
+  position: 'relative',
+  flexShrink: 0,
+  // タブが無い（縮んだ形で現在地が無い）ときも右端に置く
+  ml: 'auto',
+});
+
+export const fab = cva({
   base: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '16',
-    height: '11',
+    width: '[var(--mobile-bottom-nav-bar-height)]',
+    height: '[var(--mobile-bottom-nav-bar-height)]',
+    border: 'none',
     borderRadius: 'full',
+    bg: 'bg.glass',
+    backdropFilter: 'auto',
+    backdropBlur: 'lg',
+    boxShadow: 'glass.default',
+    color: 'text.body',
+    cursor: 'pointer',
+    transitionProperty: '[width,height,background-color,color]',
+    transitionDuration: 'slow',
+    transitionTimingFunction: 'glide',
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   },
   variants: {
-    active: {
-      true: { bg: 'primary.subtleHover' },
-      false: { bg: 'transparent' },
+    open: {
+      // 開いている間は濃い地に × を出し、押せば閉じることを示す
+      true: { bg: 'primary.default', color: 'primary.textOnPrimary' },
+      false: { _hover: { bg: 'bg.raised' } },
+    },
+    collapsed: {
+      true: {
+        width: '[var(--mobile-bottom-nav-mini-height)]',
+        height: '[var(--mobile-bottom-nav-mini-height)]',
+      },
+      false: {},
     },
   },
-});
-
-export const navLabel = css({
-  fontSize: 'sm',
-  lineHeight: 'tight',
-  whiteSpace: 'nowrap',
-  '@media (max-width: 359px)': { fontSize: 'xs' },
-});
-
-export const fabWrapper = css({
-  position: 'relative',
-  width: 'full',
-  height: 'full',
-});
-
-export const fab = css({
-  position: 'relative',
-  zIndex: '[3]',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  width: 'full',
-  height: 'full',
-  pb: '2',
-  border: 'none',
-  bg: 'transparent',
-  cursor: 'pointer',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '[-2px]' },
-});
-
-export const fabCircle = css({
-  position: 'absolute',
-  top: '-2',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '12',
-  height: '12',
-  borderRadius: 'full',
-  bg: 'primary.default',
-  color: 'primary.textOnPrimary',
-  boxShadow: 'button.primary',
-  transitionProperty: '[transform,box-shadow]',
-  transitionDuration: 'fast',
-  _hover: { transform: 'scale(1.05)', boxShadow: 'button.primaryHover' },
-  _active: { transform: 'scale(0.95)' },
-});
-
-export const fabLabel = css({
-  color: 'primary.default',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  lineHeight: 'tight',
+  defaultVariants: { open: false, collapsed: false },
 });
 
 export const speedDial_overlay = cva({
@@ -143,6 +295,7 @@ export const speedDial_overlay = cva({
     appearance: 'none',
     cursor: 'default',
     p: '0',
+    // biome-ignore lint/plugin: 下部ナビを閉じたときは背面を覆うボタンを完全に透明にする。
     opacity: '[0]',
     pointerEvents: 'none',
     transitionProperty: '[opacity]',
@@ -150,34 +303,35 @@ export const speedDial_overlay = cva({
   },
   variants: {
     visible: {
-      true: { opacity: '[1]', pointerEvents: 'auto' },
+      true: {
+        // biome-ignore lint/plugin: 下部ナビの展開時は、背景色に設定した暗さまでバックドロップを表示する。
+        opacity: '[1]',
+        pointerEvents: 'auto',
+      },
       false: {},
     },
   },
   defaultVariants: { visible: false },
 });
 
+// クイック操作のメニュー。丸いボタンの上に、右端をそろえて出す
 export const speedDial_menu = cva({
   base: {
     position: 'absolute',
-    bottom: '[calc(100% + 8px)]',
-    left: '[50%]',
-    zIndex: '[1]',
-    width: '[min(300px,calc(100vw - 32px))]',
+    bottom: '[calc(100% + 24px)]',
+    right: '0',
+    width: '[min(248px, calc(100vw - 32px))]',
     maxH: '[60dvh]',
     overflowY: 'auto',
-    px: '2',
-    py: '1',
+    p: '2',
     bg: 'bg.card',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: 'border.paper',
-    borderRadius: 'xl',
-    boxShadow: 'card.default',
+    borderRadius: '3xl',
+    boxShadow: 'card.hover',
+    // biome-ignore lint/plugin: 下部ナビにメニューを格納するときは下方向への移動と同時にフェードアウトする。
     opacity: '[0]',
     visibility: 'hidden',
     pointerEvents: 'none',
-    transform: '[translate(-50%, 8px)]',
+    transform: '[translateY(8px)]',
     transitionProperty: '[opacity,transform,visibility]',
     transitionDuration: 'normal',
     transitionTimingFunction: 'ease-out',
@@ -185,10 +339,11 @@ export const speedDial_menu = cva({
   variants: {
     visible: {
       true: {
+        // biome-ignore lint/plugin: 下部ナビのメニューが所定の位置に着いたときに文字を完全に表示する。
         opacity: '[1]',
         visibility: 'visible',
         pointerEvents: 'auto',
-        transform: '[translate(-50%, 0)]',
+        transform: '[translateY(0)]',
       },
       false: {},
     },

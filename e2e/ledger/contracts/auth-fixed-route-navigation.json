@@ -1,0 +1,310 @@
+[
+  {
+    "target": "function:src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx#ScenarioRegisterDialog",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みのPCではシナリオ一覧のヘッダー、モバイルではクイック操作から登録ダイアログを開く。「手動で入力」を押すと /scenarios/new に移り、シナリオ登録の見出しを表示する。",
+        "basis": [
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "manual-entry",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "manual-entry",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:884f90f875943c045d125e25f66cb72415c04142bce7fbe78d0636606b7d1a83",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みのPC・モバイルで、インポートページの「手動で入力する場合はこちら」を押すと /scenarios/new に移り、シナリオ登録の見出しを表示する。",
+        "basis": [
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "manual-entry",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "manual-entry",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/sessions/history/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "ログイン済みでセッション一覧の「過去のセッション」から /sessions/history を開くと、ページが履歴の一覧と概要の取得を先読みし、「過去のセッション」の見出しを表示して概要 API が応答する（ページ自体は描画内容を持たない）。 作成者の個人のセッション一覧には参加予定と日程調整が表示され、履歴への導線から履歴を開いて一覧へ戻れる。旧履歴URLはフィルターを保ったまま履歴へ移る。",
+        "basis": [
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/(main)/sessions/history/page.tsx",
+          "e2e/auth/sessions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "upcoming-and-scheduling",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "upcoming-and-scheduling",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "history-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "history-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "history-round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "history-round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "legacy-history-url",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "legacy-history-url",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "api:src/app/api/sessions/history/overview/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/history/overview。ログイン済みで /sessions/history を開いたときの同一オリジンの GET が HTTP 200 と Cache-Control: private, no-store を返し、日本時間の今年の year と、summary（件数・GM回数・遊んだ分・同卓者数）と facets（役割・状態の件数とシステムの一覧）を数値で返す。共有環境のため件数そのものは比べない。",
+        "basis": [
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/api/sessions/history/overview/route.ts",
+          "src/app/api/sessions/history/overview/__tests__"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/sessions/history/overview/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "/api/sessions/history/overview。ログイン済みで /sessions/history を開いたときの同一オリジンの GET が HTTP 200 と Cache-Control: private, no-store を返し、日本時間の今年の year と、summary と facets を数値で返す。",
+        "basis": [
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/api/sessions/history/overview/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

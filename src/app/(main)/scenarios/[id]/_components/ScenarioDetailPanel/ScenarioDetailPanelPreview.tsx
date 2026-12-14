@@ -1,0 +1,116 @@
+import { useState } from 'react';
+
+import { tags } from '../../../_components/ScenarioListPanel/fixtures';
+import { pickNextSession, sortRelatedSessions } from '../../relatedSessions';
+import { getScenarioDetailSections } from '../../sections';
+import {
+  reviewFixtures,
+  scenarioFixture,
+  sessionFixtures,
+  videoFixture,
+} from './fixtures';
+import {
+  ScenarioDetailPanel,
+  type ScenarioDetailPanelProps,
+} from './ScenarioDetailPanel';
+
+const now = '2026-12-01T00:00:00.000Z';
+const storyDate = new Date(now);
+const scenario = {
+  ...scenarioFixture,
+  scenarioId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+  scenarioSystemId: 'coc7',
+  system: { ...scenarioFixture.system, systemId: 'coc7' },
+  tags: tags.slice(0, 2),
+  description:
+    '潮風が運ぶ不穏な噂。閉ざされた港町で起きる連続失踪事件を追う、現代日本クローズドシナリオ。',
+  avgRating: 4.5,
+  reviewCount: reviewFixtures.length,
+};
+
+export const detailStoryArgs = {
+  scenario,
+  sections: getScenarioDetailSections(scenario),
+  sessions: sortRelatedSessions(sessionFixtures, storyDate),
+  nextSession: pickNextSession(sessionFixtures, storyDate),
+  reviews: reviewFixtures.map((review) => ({
+    ...review,
+    scenarioId: scenario.scenarioId,
+  })),
+  reviewTotalCount: reviewFixtures.length,
+  videos: [
+    {
+      ...videoFixture,
+      scenarioId: scenario.scenarioId,
+      videoUrl: 'https://example.com/videos/haruka',
+    },
+    {
+      ...videoFixture,
+      videoLinkId: 'v2',
+      scenarioId: scenario.scenarioId,
+      videoUrl: 'https://example.com/videos/ren',
+      spoiler: false,
+      user: { userId: 'u3', nickname: 'レン' },
+    },
+  ],
+  playedCount: 32,
+  now,
+  isLoggedIn: true,
+  isFavorite: false,
+  isPlayed: false,
+  onSetFavorite: async () => {},
+  onTogglePlayed: async () => {},
+} satisfies ScenarioDetailPanelProps;
+
+export const detailStoryVariants = {
+  noImage: { scenario: { ...scenario, scenarioImageUrl: null } },
+  noReviews: {
+    scenario: { ...scenario, avgRating: null, reviewCount: 0 },
+    reviews: [],
+    reviewTotalCount: 0,
+  },
+  noSessions: { sessions: [], nextSession: null },
+  longContent: {
+    scenario: {
+      ...scenario,
+      name: '閉ざされた港町に残された約束と失踪事件の真相を探る長い物語',
+      description:
+        '潮風が運ぶ不穏な噂を頼りに、町の住人たちの記憶をたどります。\n'.repeat(
+          20,
+        ),
+    },
+  },
+  loggedOut: { isLoggedIn: false },
+  played: { isPlayed: true, playedCount: detailStoryArgs.playedCount + 1 },
+} satisfies Record<string, Partial<ScenarioDetailPanelProps>>;
+
+/**
+ * Server Action の再検証後に確定する表示を、ローカルで再現する。
+ * Storybook 専用（詳細ページ・パネル・2ペインの Story で共有する）。アプリからは使わない。
+ */
+export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
+  const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
+  const [playedOverride, setPlayedOverride] = useState<boolean>();
+  const isFavorite = favoriteOverride ?? args.isFavorite;
+  const isPlayed = playedOverride ?? args.isPlayed;
+  const playedCount =
+    args.playedCount + Number(isPlayed) - Number(args.isPlayed);
+
+  return (
+    <ScenarioDetailPanel
+      {...args}
+      sections={getScenarioDetailSections(args.scenario)}
+      isFavorite={isFavorite}
+      isPlayed={isPlayed}
+      playedCount={playedCount}
+      onSetFavorite={async (nextValue) => {
+        await args.onSetFavorite(nextValue);
+        setFavoriteOverride(nextValue);
+      }}
+      onTogglePlayed={async () => {
+        await args.onTogglePlayed();
+        setPlayedOverride(!isPlayed);
+      }}
+    />
+  );
+};

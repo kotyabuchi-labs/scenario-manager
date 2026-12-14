@@ -49,7 +49,9 @@ describe('MemberSearchInput', () => {
     it('検索入力が表示される', () => {
       render(<MemberSearchInput {...defaultProps} />);
 
-      expect(screen.getByLabelText('メンバー検索')).toBeInTheDocument();
+      expect(
+        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -62,7 +64,7 @@ describe('MemberSearchInput', () => {
 
       render(<MemberSearchInput {...defaultProps} />);
 
-      const input = screen.getByLabelText('メンバー検索');
+      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       // デバウンス前はまだ呼ばれていない
@@ -79,7 +81,7 @@ describe('MemberSearchInput', () => {
     it('1文字では検索されない', async () => {
       render(<MemberSearchInput {...defaultProps} />);
 
-      const input = screen.getByLabelText('メンバー検索');
+      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
       fireEvent.change(input, { target: { value: 't' } });
 
       await act(async () => {
@@ -101,7 +103,7 @@ describe('MemberSearchInput', () => {
 
       render(<MemberSearchInput {...defaultProps} onSelect={onSelect} />);
 
-      const input = screen.getByLabelText('メンバー検索');
+      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       await act(async () => {
@@ -133,7 +135,7 @@ describe('MemberSearchInput', () => {
         />,
       );
 
-      const input = screen.getByLabelText('メンバー検索');
+      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       await act(async () => {

@@ -1,0 +1,85 @@
+[
+  {
+    "scenarioId": "guest-protected-routes",
+    "title": "未ログインで直接開く画面のログイン案内とトップへの導線",
+    "cases": [
+      {
+        "caseId": "guest-protected-route-prompts",
+        "title": "未ログインで4画面の案内を開き直し、トップへ戻れる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:44c7beeeccdd04e5cbd2d49373cd56f50e724491d8c4719e6d6fe944fbef9859",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:d85107c13af1ef9726d664edcf8dacbaeb04cde456e006638fa3fd98090f025a",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:4fac8e4986a3e4a0f2772ac59b584d96943ce2fa41ca61f32abd26f06eea5e12",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:44e887541fdf6c4768f659a8860406e35fbe5dca9e4f6ae2135cc85e6756897e",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:d17fdf4e3ec9a5f7e582f50ab0c57a47f50e01ddcfec2439af4ad3b6d5525137",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:9c8505bb49bcf747685fa445336c0d56f5172a85a980e8257657823ea9a6d12e",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:7dff4424a26b315190aef8e87acd4f2a7f42538549a0a8c5da39a67d38d9c203",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:993691e162c188c53f85c98ece678f2df8d957c46f33b5eb87b8e517d5117e80",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

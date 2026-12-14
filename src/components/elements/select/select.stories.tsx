@@ -2,13 +2,18 @@ import { useState } from 'react';
 
 import { Select } from './select';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Select> = {
-  title: 'UI/Select',
+  title: 'Elements/Select',
   component: Select,
   tags: ['autodocs'],
   argTypes: {
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
+    variant: { control: 'select', options: ['form', 'minimal', 'subtle'] },
     placeholder: {
       control: 'text',
       description: 'プレースホルダー',
@@ -40,6 +45,7 @@ const systems = [
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: systems,
     placeholder: 'システムを選択',
@@ -50,6 +56,7 @@ export const Default: Story = {
  * 選択済み
  */
 export const WithValue: Story = {
+  name: '値あり',
   render: () => {
     const [value, setValue] = useState(['coc7']);
     return (
@@ -67,6 +74,7 @@ export const WithValue: Story = {
  * 複数選択
  */
 export const Multiple: Story = {
+  name: '複数選択',
   render: () => {
     const [value, setValue] = useState<string[]>([]);
     return (
@@ -85,6 +93,7 @@ export const Multiple: Story = {
  * 無効な選択肢を含む
  */
 export const WithDisabledItems: Story = {
+  name: '無効な項目あり',
   args: {
     items: [
       { label: '利用可能', value: 'available' },
@@ -99,6 +108,7 @@ export const WithDisabledItems: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     items: systems,
     placeholder: '選択できません',
@@ -113,6 +123,7 @@ export const Disabled: Story = {
  * 初期値で連続する3アイテムを選択状態にしている。
  */
 export const MultipleWithSelection: Story = {
+  name: '複数選択・選択あり',
   render: () => {
     const [value, setValue] = useState(['coc7', 'dnd5e', 'sw25']);
     return (
@@ -131,6 +142,7 @@ export const MultipleWithSelection: Story = {
  * 長いリスト
  */
 export const LongList: Story = {
+  name: '長い一覧',
   args: {
     items: Array.from({ length: 20 }).map((_, i) => ({
       label: `オプション ${i + 1}`,
@@ -138,4 +150,26 @@ export const LongList: Story = {
     })),
     placeholder: 'オプションを選択',
   },
+};
+
+export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['form', 'minimal', 'subtle'] as const).map((variant) => (
+        <VStack key={variant} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <Select
+              key={size}
+              items={systems}
+              size={size}
+              variant={variant}
+              focusStyle={size === 'lg' ? 'field' : 'ring'}
+              placeholder={variant + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

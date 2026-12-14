@@ -1,0 +1,60 @@
+[
+  {
+    "scenarioId": "public-recruitment-empty-search",
+    "title": "公開募集のキーワード検索で一致する募集がない",
+    "cases": [
+      {
+        "caseId": "guest-public-recruitment-empty-search",
+        "title": "存在しないキーワードで絞り込むと空メッセージが表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/recruitments/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/search/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "non-matching-keyword",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "non-matching-keyword",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

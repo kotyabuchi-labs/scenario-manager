@@ -1,0 +1,42 @@
+import { useForm } from 'react-hook-form';
+
+import { profileSettingsArgs } from '../__mocks__/profile';
+import { ProfilePreview } from './ProfilePreview';
+
+import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
+import type { ProfileFormValues } from './schema';
+
+type PreviewStoryProps = Omit<
+  ComponentProps<typeof ProfilePreview>,
+  'control'
+> & {
+  initialValues: ProfileFormValues;
+};
+
+const PreviewStory = ({ initialValues, ...props }: PreviewStoryProps) => {
+  const { control } = useForm<ProfileFormValues>({
+    defaultValues: initialValues,
+  });
+  return <ProfilePreview {...props} control={control} />;
+};
+
+const meta = {
+  title: 'Pages/Profile/設定/Components/ProfilePreview',
+  component: PreviewStory,
+  args: {
+    userId: profileSettingsArgs.userId,
+    avatar: profileSettingsArgs.avatar,
+    initialValues: profileSettingsArgs.initialValues,
+  },
+} satisfies Meta<typeof PreviewStory>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: '既定' };
+
+export const Empty: Story = {
+  name: '空',
+  args: { initialValues: { nickname: '', userName: '', bio: '' } },
+};

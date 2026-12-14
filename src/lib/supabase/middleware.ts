@@ -34,12 +34,12 @@ export const updateSession = async (request: NextRequest) => {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isProtectedRoute =
-    request.nextUrl.pathname.startsWith('/home') ||
-    request.nextUrl.pathname.startsWith('/profile');
+  // 未ログインのホームはランディングが代わりになる。
+  // ほかのログインが必要な画面は、各ページで LoginRequired を出してその場でログインを促す。
+  const isHomeRoute = request.nextUrl.pathname.startsWith('/home');
 
-  // 未ログインで保護ルートにアクセス → ランディングへ
-  if (!user && isProtectedRoute) {
+  // 未ログインでホームにアクセス → ランディングへ
+  if (!user && isHomeRoute) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     return NextResponse.redirect(url);

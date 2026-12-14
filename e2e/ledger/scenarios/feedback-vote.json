@@ -1,0 +1,55 @@
+[
+  {
+    "scenarioId": "feedback-vote",
+    "title": "フィードバック詳細での投票と取り消し",
+    "cases": [
+      {
+        "caseId": "feedback-vote-round-trip",
+        "title": "同じ投稿を再読み込みして投票と取り消しを確認できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "feedback-vote",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

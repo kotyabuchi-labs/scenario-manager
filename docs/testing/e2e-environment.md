@@ -69,6 +69,25 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 
 `stopped`は後始末の完了であり、テスト成功ではない。過去の`failure`を保持する。SIGKILL・OS終了ではfinallyを保証できないため、残ったlockをPIDや古いmtimeだけで回収しない。Windowsで`pnpm.cmd`経由のCtrl+Cがプロセスツリーを終了させる場合も同じ。プログラムからの協調キャンセルには`probeEnvironment(root, signal)`を使う。復旧にはmanifest、owner、lock identityと実資源の再照合が必要。自動復旧コマンドはまだない。
 
+## 順番待ちキュー
+
+固定ポートと Docker を使う実行は、同じ PC・同じユーザーの worktree 間で到着順に1件ずつ進む（`scripts/e2e/gateQueue.ts`）。`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に並ぶ。前段の lint・型・unit・e2e-tools も、別の実行と重なると CPU を取り合って時間切れになるため。そのほかの実行は `probeEnvironment` の環境 lock 取得の直前と、Storybook 検証の起動前で並ぶ。process 内では最初の1回だけ並ぶ。順番は process の終了まで持ち、段の終わりや shadow の2回の検証の合間では手放さない。
+
+- 置き場所は OS temp の `scenario-manager-gate-queue-v1/`。札は `seq-<連番>.json` を `wx` で作り、先頭の札の持ち主が決まった名前の「実行中」待受（Windows は名前付きパイプ、Linux は abstract socket）を取れたときだけ進む。OS が同じ名前の待受を1つしか許さず、持ち主が死ぬと解放するので、2つが同時に進まない。`active.json` は表示用の記録。
+- 札の持ち主は process の間、名前付きパイプ（Windows）か abstract socket（Linux）で待ち受ける。待っている側はすぐ前の持ち主へつないだまま待ち、接続が切れたら並びを読み直す。持ち主が強制終了されても OS が接続を切るため、PID や時刻では判断しない。つなげず ENOENT・ECONNREFUSED になった札だけを、中身を再照合してから消す。
+- 順番が来ても環境 lock が残っていれば、lock を消さずに15秒ごとに取り直し、持ち主の runId を表示する。2分たっても取れなければ、上の手順で残った資源と lock を確かめる案内を出す。lock の自動回収はしない方針のまま。
+- `pnpm gate:queue` で一時停止の有無・実行中の段と経過・待機中の順番を表示する。実行中の段は持ち主が `status-<札ID>.json` に書く。待つのをやめるときは Ctrl+C。
+- `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
+
+## クラウドのコンテナで回す
+
+Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
+
+- クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さない。スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `public.ecr.aws/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
+- ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
+- Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
+- 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:legacy:local --project chromium` が成功した。
+
 ## 証跡と秘密値
 
 初回失敗run: `19dde0ee35aa`。manifestの後始末結果は`complete`、残留container/network/volumeは0、lockも解放済み。CLIによる自動後始末後の観測のため、この失敗runに実稼働imageの証明はない。

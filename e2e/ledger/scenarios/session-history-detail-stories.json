@@ -1,0 +1,80 @@
+[
+  {
+    "scenarioId": "session-history-detail-stories",
+    "title": "完了したセッションの詳細から関連する画面へ移る",
+    "cases": [
+      {
+        "caseId": "storybook-session-history-detail-links",
+        "title": "完了したセッションの詳細はGM・シナリオ・セッション詳細へのリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-history-detail-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:93f75b0fbcf0cc5e5899e3e47dac49b7baee1cf4d5266d1614a85f8002146099",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1b1620ecca77dbe747e1bc20864a185bef92ca66c0c4741875dbcb6536e6045a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:afc5079a3a6bc51e8a48924eb940b76bad02694fb39f5c78a24ccc6d17a39fa6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b9af8b21151d88b60f347baa166a4c09bedf2ee8f2a02ced2ff23e7906d93b02",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-history-detail-back",
+        "title": "スマホでは完了したセッションの詳細の上に過去のセッション一覧へ戻るリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-history-detail-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:2b868730b680f1596f3bf8c4e48009ea3450644e9bcbac18e221d1e944159cab",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

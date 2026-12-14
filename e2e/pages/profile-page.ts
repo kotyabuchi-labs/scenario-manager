@@ -19,7 +19,7 @@ export class ProfilePage extends BasePage {
     this.nicknameInput = page.locator('#nickname');
     this.bioTextarea = page.locator('#bio');
     this.publicProfileLink = page.getByRole('link', {
-      name: '公開プロフィールを見る',
+      name: '公開プロフィールを開く',
     });
     this.submitButton = page.getByRole('button', { name: '更新する' });
   }

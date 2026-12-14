@@ -1,5 +1,11 @@
 import { defineRecipe } from '@pandacss/dev';
 
+const currentPageSurface = {
+  bg: 'primary.subtleHover',
+  boxShadow: 'inset 0 0 0 {borderWidths.hairline} {colors.border.focus}',
+};
+const currentPage = { ...currentPageSurface, _hover: currentPageSurface };
+
 /**
  * カードレシピ - 画面設計準拠
  */
@@ -8,48 +14,41 @@ export const card = defineRecipe({
   base: {
     display: 'flex',
     flexDirection: 'column',
-    bg: 'card.bg',
-    borderRadius: '16px',
-    overflow: 'hidden',
-    transition: 'all {durations.fast} ease-out',
-    boxShadow: 'card.default',
+    bg: 'bg.card',
+    boxShadow: 'none',
   },
   variants: {
-    /** 浮遊感のバリエーション */
-    elevation: {
-      // フラット: 影なし
-      flat: {
-        boxShadow: 'none',
-      },
-      // 標準（デフォルト）
-      raised: {
-        boxShadow: 'card.default',
-      },
-      // 強調
-      elevated: {
-        boxShadow: 'card.hover',
-      },
-    },
-    /** インタラクティブ（ホバー可能） */
     interactive: {
       true: {
         cursor: 'pointer',
+        transitionProperty: 'background-color',
+        transitionDuration: 'fast',
         _hover: {
-          boxShadow: 'card.hover',
-          transform: 'translateY(-2px)',
+          bg: 'bg.cardHover',
         },
+        _currentPage: currentPage,
+        '&:has(a[aria-current="page"])': currentPage,
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
       },
     },
-    /** パディング */
+    radius: {
+      md: { borderRadius: '3xl-minus' },
+      lg: { borderRadius: '3xl' },
+    },
+    overflow: {
+      hidden: { overflow: 'hidden' },
+      visible: { overflow: 'visible' },
+    },
     padding: {
       none: { p: '0' },
-      sm: { p: '12px' },
-      md: { p: '16px' },
-      lg: { p: '24px' },
+      sm: { p: '3' },
+      md: { p: '4' },
+      lg: { p: '6' },
     },
   },
   defaultVariants: {
-    elevation: 'raised',
+    radius: 'lg',
+    overflow: 'hidden',
     padding: 'lg',
   },
 });

@@ -5,7 +5,7 @@ import { Slider } from './slider';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Slider> = {
-  title: 'UI/Slider',
+  title: 'Elements/Slider',
   component: Slider,
   tags: ['autodocs'],
   argTypes: {
@@ -56,6 +56,7 @@ type Story = StoryObj<typeof Slider>;
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     min: 0,
     max: 100,
@@ -69,6 +70,7 @@ export const Default: Story = {
  * 範囲スライダー
  */
 export const Range: Story = {
+  name: '範囲',
   render: () => {
     const [value, setValue] = useState([20, 80]);
     return (
@@ -94,6 +96,7 @@ export const Range: Story = {
  * showValue でスライダー下部に選択値を中央配置で表示。
  */
 export const PlaytimeSlider: Story = {
+  name: 'プレイ時間のスライダー',
   render: () => {
     const [value, setValue] = useState([3, 8]);
     return (
@@ -120,6 +123,7 @@ export const PlaytimeSlider: Story = {
  * シナリオ検索で使用するプレイ人数スライダーの例。
  */
 export const PlayerCountSlider: Story = {
+  name: 'プレイ人数のスライダー',
   render: () => {
     const [value, setValue] = useState([2, 6]);
     return (
@@ -144,6 +148,7 @@ export const PlayerCountSlider: Story = {
  * マーカー付き
  */
 export const WithMarkers: Story = {
+  name: '目盛りつき',
   args: {
     min: 0,
     max: 100,
@@ -164,6 +169,7 @@ export const WithMarkers: Story = {
  * カスタムフォーマット
  */
 export const CustomFormat: Story = {
+  name: '表示形式の指定',
   args: {
     min: 1,
     max: 20,
@@ -178,6 +184,7 @@ export const CustomFormat: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     min: 0,
     max: 100,
@@ -192,6 +199,7 @@ export const Disabled: Story = {
  * ラベルなし
  */
 export const NoLabel: Story = {
+  name: 'ラベルなし',
   args: {
     min: 0,
     max: 100,
@@ -205,6 +213,7 @@ export const NoLabel: Story = {
  * ラベルを表示せず、範囲テキストと値表示のみを使用する例。
  */
 export const RangeLabelsOnly: Story = {
+  name: '範囲のラベルのみ',
   render: () => {
     const [value, setValue] = useState([25, 75]);
     return (

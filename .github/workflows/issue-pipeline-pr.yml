@@ -1,0 +1,61 @@
+# Claude が作った PR（claude/pipeline-issue-<番号>-... ブランチ）が閉じられたら、元の issue の状態ラベルを更新する
+#
+# - マージされた: 「完了」にする（issue 自体は PR 本文の Closes #<番号> で GitHub が閉じる）
+# - マージせずに閉じた: 「要確認」にする
+name: Issue Pipeline PR
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: startsWith(github.event.pull_request.head.ref, 'claude/pipeline-issue-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts/issue-pipeline
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { LABELS, STATE_LABELS, REPORT_MARKER } = require('./.github/scripts/issue-pipeline/labels.cjs')
+            const pr = context.payload.pull_request
+            const match = /^claude\/pipeline-issue-(\d+)-/.exec(pr.head.ref)
+            if (match === null) {
+              core.info(`issue 番号を読み取れないブランチ名です: ${pr.head.ref}`)
+              return
+            }
+            const issueNumber = Number(match[1])
+            const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: issueNumber })
+            const keep = issue.labels
+              .map((l) => (typeof l === 'string' ? l : l.name))
+              .filter((name) => !STATE_LABELS.includes(name))
+
+            if (pr.merged) {
+              await github.rest.issues.setLabels({ ...context.repo, issue_number: issueNumber, labels: [...keep, LABELS.DONE] })
+              if (issue.state === 'open') {
+                await github.rest.issues.update({ ...context.repo, issue_number: issueNumber, state: 'closed', state_reason: 'completed' })
+              }
+              return
+            }
+
+            await github.rest.issues.setLabels({ ...context.repo, issue_number: issueNumber, labels: [...keep, LABELS.NEEDS_INFO] })
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issueNumber,
+              body: [
+                REPORT_MARKER,
+                `PR #${pr.number} がマージされずに閉じられたため「要確認」にしました。`,
+                'やり直す場合は、方針をこの issue に書いてから「承認済み」（実装から）か「起票」（調査から）を付けてください。',
+              ].join('\n'),
+            })

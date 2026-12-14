@@ -10,7 +10,32 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '14.1';
+    PostgrestVersion: '14.18';
+  };
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
   public: {
     Tables: {
@@ -101,6 +126,42 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      feedback_status_history: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          feedback_id: string;
+          status: Database['public']['Enums']['feedback_status'];
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          feedback_id: string;
+          status: Database['public']['Enums']['feedback_status'];
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          feedback_id?: string;
+          status?: Database['public']['Enums']['feedback_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_status_history_changed_by_fkey';
+            columns: ['changed_by'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'feedback_status_history_feedback_id_fkey';
+            columns: ['feedback_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedbacks';
+            referencedColumns: ['feedback_id'];
           },
         ];
       };
@@ -271,6 +332,7 @@ export type Database = {
           remaining_seat_count: number;
           scenario_id: string | null;
           schedule_date: string | null;
+          schedule_confirmed_at: string | null;
           schedule_phase: Database['public']['Enums']['schedule_phase'];
           scheduled_at: string | null;
           session_description: string;
@@ -295,6 +357,7 @@ export type Database = {
           remaining_seat_count?: number;
           scenario_id?: string | null;
           schedule_date?: string | null;
+          schedule_confirmed_at?: string | null;
           schedule_phase?: Database['public']['Enums']['schedule_phase'];
           scheduled_at?: string | null;
           session_description?: string;
@@ -319,6 +382,7 @@ export type Database = {
           remaining_seat_count?: number;
           scenario_id?: string | null;
           schedule_date?: string | null;
+          schedule_confirmed_at?: string | null;
           schedule_phase?: Database['public']['Enums']['schedule_phase'];
           scheduled_at?: string | null;
           session_description?: string;
@@ -399,18 +463,21 @@ export type Database = {
       };
       scenario_systems: {
         Row: {
+          color: string;
           created_at: string;
           name: string;
           system_id: string;
           updated_at: string;
         };
         Insert: {
+          color?: string;
           created_at?: string;
           name: string;
           system_id: string;
           updated_at?: string;
         };
         Update: {
+          color?: string;
           created_at?: string;
           name?: string;
           system_id?: string;
@@ -996,6 +1063,21 @@ export type Database = {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
       };
+      count_feedbacks_by_category_and_status: {
+        Args: never;
+        Returns: {
+          category: Database['public']['Enums']['feedback_category'];
+          status: Database['public']['Enums']['feedback_status'];
+          total: number;
+        }[];
+      };
+      count_scenario_players: {
+        Args: { p_scenario_ids: string[] };
+        Returns: {
+          played_count: number;
+          scenario_id: string;
+        }[];
+      };
       create_session_transaction: {
         Args: {
           p_creator_participant_type: Database['public']['Enums']['participant_type'];
@@ -1025,6 +1107,9 @@ export type Database = {
         }[];
       };
       current_app_user_id: { Args: never; Returns: string };
+      escape_like_pattern: { Args: { p_value: string }; Returns: string };
+      is_moderator: { Args: never; Returns: boolean };
+      is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
       replace_availability_time_blocks: {
         Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
         Returns: {
@@ -1063,6 +1148,54 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'game_schedule_time_blocks';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      search_scenarios: {
+        Args: {
+          p_author?: string;
+          p_category?: string;
+          p_name?: string;
+          p_not_authors?: string[];
+          p_not_categories?: string[];
+          p_not_names?: string[];
+          p_not_system_ids?: string[];
+          p_not_tag_ids?: string[];
+          p_player_max?: number;
+          p_player_min?: number;
+          p_playtime_max_minutes?: number;
+          p_playtime_min_minutes?: number;
+          p_system_ids?: string[];
+          p_tag_ids?: string[];
+        };
+        Returns: {
+          author: string | null;
+          created_at: string;
+          created_by_id: string | null;
+          description: string | null;
+          distribute_url: string | null;
+          handout_type: Database['public']['Enums']['handout_type'];
+          max_player: number | null;
+          max_playtime: number | null;
+          min_player: number | null;
+          min_playtime: number | null;
+          name: string;
+          scenario_id: string;
+          scenario_image_url: string | null;
+          scenario_system_id: string;
+          sort_playtime_asc: number | null;
+          sort_playtime_desc: number | null;
+          source_fetched_at: string | null;
+          source_type:
+            | Database['public']['Enums']['scenario_source_type']
+            | null;
+          source_url: string | null;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'scenarios';
           isOneToOne: false;
           isSetofReturn: true;
         };
@@ -1225,6 +1358,9 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       feedback_category: ['BUG', 'FEATURE', 'UI_UX', 'OTHER'],

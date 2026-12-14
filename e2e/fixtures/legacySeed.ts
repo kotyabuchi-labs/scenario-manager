@@ -5,7 +5,7 @@ import { ulid } from 'ulid';
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { createCaseActors } from './actors';
 import { fixtureOwnerTag } from './fixtureManifest';
-import { fixtureManifestSchema } from './fixtureSchema';
+import { fixtureManifestSchema, legacyFilterTagName } from './fixtureSchema';
 import { createSessionFixture } from './sessions';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -23,6 +23,7 @@ const MAX_PLAYTIME = 240;
 export const prepareLegacySeed = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
+  { shouldSeedScenarioFilterTag = false } = {},
 ) => {
   await assertFixtureConnection(connection);
   const manifest = fixtureManifestSchema.parse(journal.snapshot());
@@ -126,6 +127,52 @@ export const prepareLegacySeed = async (
     )
       throw new Error('legacy seedの追加シナリオ作成に失敗しました。');
     await journal.record(resource);
+  }
+  if (shouldSeedScenarioFilterTag) {
+    const tag: FixtureResource = {
+      kind: 'tags',
+      id: ulid(),
+      name: legacyFilterTagName(journal.ownerTag),
+    };
+    const tagRow: Database['public']['Tables']['tags']['Insert'] = {
+      tag_id: tag.id,
+      name: tag.name,
+    };
+    await journal.reserve(tag);
+    const created = await admin
+      .from('tags')
+      .insert(tagRow)
+      .select('tag_id, name')
+      .single();
+    if (
+      !isNil(created.error) ||
+      created.data?.tag_id !== tag.id ||
+      created.data.name !== tag.name
+    )
+      throw new Error('legacy seedの絞り込みタグの作成に失敗しました。');
+    await journal.record(tag);
+    const link: FixtureResource = {
+      kind: 'scenario_tags',
+      scenarioId: session.scenarioId,
+      tagId: tag.id,
+    };
+    const linkRow: Database['public']['Tables']['scenario_tags']['Insert'] = {
+      scenario_id: link.scenarioId,
+      tag_id: link.tagId,
+    };
+    await journal.reserve(link);
+    const linked = await admin
+      .from('scenario_tags')
+      .insert(linkRow)
+      .select('scenario_id, tag_id')
+      .single();
+    if (
+      !isNil(linked.error) ||
+      linked.data?.scenario_id !== link.scenarioId ||
+      linked.data.tag_id !== link.tagId
+    )
+      throw new Error('legacy seedの絞り込みタグ付与の作成に失敗しました。');
+    await journal.record(link);
   }
   const feedbackId = ulid();
   const feedbackResource: FixtureResource = {

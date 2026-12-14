@@ -1,8 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Check } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
+
+import { useTwoPaneDetailScroller } from '@/components/blocks/TwoPaneLayout';
+import { underlineLabel } from '@/styles/interaction';
 
 export type TocSection = {
   /** 対応するセクション要素の id（アンカー先） */
@@ -15,6 +26,13 @@ export type SectionTocProps = {
   sections: TocSection[];
   /** 並び @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
+  appearance?: 'default' | 'surfaceLinks' | 'rows' | 'progress';
+  /** 目次の見出しを参照する場合に指定 */
+  ariaLabelledBy?: string;
+  /** 詳細ペインの外でスクロール領域を指定する場合に渡す。 */
+  scrollViewportRef?: RefObject<HTMLDivElement | null>;
+  /** progress の行に補足を出す。完了を示す行に isComplete を指定する。 */
+  details?: Partial<Record<string, { note: string; isComplete?: boolean }>>;
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
@@ -31,73 +49,232 @@ export type SectionTocProps = {
 export const SectionToc = ({
   sections,
   orientation = 'vertical',
+  appearance = 'default',
+  ariaLabelledBy,
+  scrollViewportRef,
+  details,
   activeId,
 }: SectionTocProps) => {
   const [autoActive, setAutoActive] = useState<string | undefined>(
     sections[0]?.id,
   );
   const active = activeId ?? autoActive;
+  // 目次で選んだ区画。短い区画では後ろの区画も上側の帯に入るので、
+  // 利用者が自分でスクロールするまでは帯の判定で上書きしない。
+  const selectedIdRef = useRef<string | undefined>(undefined);
+  const isProgress = appearance === 'progress';
+  const hasRows = appearance === 'rows' || isProgress;
+  const detailScrollerRef = useTwoPaneDetailScroller();
+  const scrollerRef = scrollViewportRef ?? detailScrollerRef;
+  const getScrollRoot = useCallback(() => {
+    const viewport = scrollerRef?.current;
+    if (isNil(viewport)) return null;
+
+    const { overflowY } = getComputedStyle(viewport);
+    return overflowY === 'auto' || overflowY === 'scroll' ? viewport : null;
+  }, [scrollerRef]);
 
   useEffect(() => {
     // 制御モード / セクションなし / IO 非対応環境では何もしない
-    if (activeId !== undefined) return;
+    if (!isNil(activeId)) return;
     if (sections.length === 0) return;
     if (typeof IntersectionObserver === 'undefined') return;
 
     const elements = sections
       .map((s) => document.getElementById(s.id))
-      .filter((el): el is HTMLElement => el !== null);
+      .filter((el): el is HTMLElement => !isNil(el));
     if (elements.length === 0) return;
 
-    // スクロールで通過するだけの中間セクションを拾わないよう、確定を debounce する。
-    // これで色・太さ・下線が「止まった時の最終セクション」だけにまとめて切り替わる。
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let observer: IntersectionObserver | null = null;
+    let removeScrollListener: (() => void) | undefined;
+    let observedHeight: number | undefined;
+    const updateObserver = () => {
+      const root = getScrollRoot();
+      const height =
+        root?.clientHeight ?? document.documentElement.clientHeight;
+      if (observer?.root === root && observedHeight === height) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // 画面上部に最も近い「表示中」セクションを現在地にする
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const next = visible[0]?.target.id;
-        if (!next) return;
-        clearTimeout(timer);
-        timer = setTimeout(() => setAutoActive(next), 140);
-      },
-      // 下側を大きく除外して「上端付近のセクション」を選ぶ
-      { rootMargin: '0px 0px -70% 0px', threshold: [0, 1] },
-    );
+      // rootMargin の % は横幅基準なので、表示領域の上側 30% を高さから求める。
+      const bottomMargin = Math.round(height * -0.7);
 
-    for (const el of elements) observer.observe(el);
-    return () => {
+      observer?.disconnect();
+      removeScrollListener?.();
       clearTimeout(timer);
-      observer.disconnect();
+      const visible = new Set<Element>();
+      const updateActive = (isAtEnd: boolean) => {
+        // 末尾までスクロールしても最後の区画が上側の帯に届かない場合がある。
+        const next = isAtEnd
+          ? elements.at(-1)?.id
+          : elements.findLast((element) => visible.has(element))?.id;
+        clearTimeout(timer);
+        if (isNil(next) || !isNil(selectedIdRef.current)) return;
+        timer = setTimeout(() => {
+          if (isNil(selectedIdRef.current)) setAutoActive(next);
+        }, 140);
+      };
+      const isAtScrollEnd = () => {
+        if (isNil(root)) return false;
+        const maxScrollTop = root.scrollHeight - root.clientHeight;
+        return maxScrollTop > 0 && maxScrollTop - root.scrollTop <= 1;
+      };
+      let wasAtEnd = isAtScrollEnd();
+      const handleScroll = () => {
+        const isAtEnd = isAtScrollEnd();
+        if (wasAtEnd === isAtEnd) return;
+        wasAtEnd = isAtEnd;
+        updateActive(isAtEnd);
+      };
+      root?.addEventListener('scroll', handleScroll, { passive: true });
+      removeScrollListener = () =>
+        root?.removeEventListener('scroll', handleScroll);
+
+      const nextObserver = new IntersectionObserver(
+        (entries) => {
+          if (observer !== nextObserver) return;
+          for (const { isIntersecting, target } of entries) {
+            if (isIntersecting) visible.add(target);
+            else visible.delete(target);
+          }
+
+          // 通過するだけの区画は停止後まで切り替えない。
+          updateActive(isAtScrollEnd());
+        },
+        {
+          root,
+          rootMargin: `0px 0px ${bottomMargin}px 0px`,
+          threshold: [0, 1],
+        },
+      );
+      observer = nextObserver;
+      observedHeight = height;
+      for (const el of elements) nextObserver.observe(el);
     };
-  }, [sections, activeId]);
+
+    updateObserver();
+    // コンテナクエリでスクロール領域が変わるため、viewport のサイズ変化を監視する。
+    const viewport = scrollerRef?.current;
+    let resizeObserver: ResizeObserver | undefined;
+    if (!isNil(viewport) && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateObserver);
+      resizeObserver.observe(viewport);
+    }
+    window.addEventListener('resize', updateObserver);
+    // 利用者自身のスクロール操作で、目次で選んだ区画の固定を外す。
+    const releaseSelection = () => {
+      selectedIdRef.current = undefined;
+    };
+    const userScrollEvents = ['wheel', 'touchmove', 'keydown'] as const;
+    for (const type of userScrollEvents) {
+      window.addEventListener(type, releaseSelection, {
+        capture: true,
+        passive: true,
+      });
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateObserver);
+      for (const type of userScrollEvents) {
+        window.removeEventListener(type, releaseSelection, { capture: true });
+      }
+      resizeObserver?.disconnect();
+      observer?.disconnect();
+      removeScrollListener?.();
+      observer = null;
+      clearTimeout(timer);
+    };
+  }, [sections, activeId, getScrollRoot, scrollerRef]);
 
   if (sections.length === 0) return null;
 
   const handleClick = (e: React.MouseEvent, id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      e.preventDefault();
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (isNil(el)) return;
+
+    e.preventDefault();
+    if (isNil(activeId)) {
+      selectedIdRef.current = id;
+      setAutoActive(id);
     }
+    if (el.getAttribute('tabindex') === '-1') {
+      el.focus({ preventScroll: true });
+    }
+    const behavior = 'smooth';
+    const root = getScrollRoot();
+    if (isNil(root)) {
+      el.scrollIntoView({ behavior, block: 'start' });
+      return;
+    }
+
+    // 詳細では scrollIntoView と同じようにセクションのスクロール余白を保つ。
+    const marginTop =
+      Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    root.scrollTo({
+      top:
+        root.scrollTop +
+        el.getBoundingClientRect().top -
+        root.getBoundingClientRect().top -
+        marginTop,
+      behavior,
+    });
   };
 
   return (
-    <nav aria-label="目次" className={styles.nav({ orientation })}>
+    <nav
+      aria-label={isNil(ariaLabelledBy) ? '目次' : undefined}
+      aria-labelledby={ariaLabelledBy}
+      className={
+        appearance === 'surfaceLinks'
+          ? styles.surfaceNav
+          : styles.nav({
+              orientation: hasRows ? 'vertical' : orientation,
+            })
+      }
+    >
       {sections.map((section) => {
         const isActive = section.id === active;
+        const detail = isProgress ? details?.[section.id] : undefined;
+        const isComplete = detail?.isComplete ?? false;
         return (
           <a
             key={section.id}
             href={`#${section.id}`}
             aria-current={isActive ? 'location' : undefined}
-            className={styles.item({ orientation, active: isActive })}
+            className={
+              appearance === 'surfaceLinks'
+                ? styles.surfaceItem({ active: isActive })
+                : hasRows
+                  ? styles.rowItem({ progress: isProgress })
+                  : styles.itemClassName({ orientation, active: isActive })
+            }
             onClick={(e) => handleClick(e, section.id)}
           >
-            {section.label}
+            {isProgress ? (
+              <span
+                className={styles.rowCheck}
+                data-complete={isComplete}
+                aria-hidden={isComplete ? undefined : true}
+              >
+                {isComplete ? (
+                  <>
+                    <Check weight="bold" size={14} aria-hidden="true" />
+                    <span className={styles.rowCheckLabel}>完了</span>
+                  </>
+                ) : null}
+              </span>
+            ) : null}
+            {appearance === 'surfaceLinks' ? (
+              section.label
+            ) : (
+              <span
+                className={isActive ? styles.itemLabelActive : underlineLabel}
+              >
+                {section.label}
+              </span>
+            )}
+            {detail ? (
+              <span className={styles.rowNote}>{detail.note}</span>
+            ) : null}
           </a>
         );
       })}

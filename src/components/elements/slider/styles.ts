@@ -11,17 +11,10 @@ export const slider_root = css({
   w: 'full',
 });
 
-// 後方互換性のため残す（旧レイアウト用）
-export const slider_header = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-});
-
 export const slider_label = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 export const slider_labelHidden = css({
@@ -35,9 +28,9 @@ export const slider_rangeLabels = css({
 });
 
 export const slider_rangeLabel = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   fontWeight: 'normal',
-  color: 'gray.500',
+  color: 'text.secondary',
 });
 
 export const slider_valueContainer = css({
@@ -46,9 +39,9 @@ export const slider_valueContainer = css({
 });
 
 export const slider_output = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'slider.valueText',
+  color: 'primary.default',
 });
 
 export const slider_control = css({
@@ -68,14 +61,14 @@ export const slider_track = css({
   w: 'full',
   h: '1.5',
   borderRadius: 'full',
-  bg: 'slider.track',
+  bg: 'bg.track',
 });
 
 export const slider_range = css({
   position: 'absolute',
   h: 'full',
   borderRadius: 'full',
-  bg: 'slider.fill',
+  bg: 'primary.default',
 });
 
 export const slider_thumb = css({
@@ -85,29 +78,23 @@ export const slider_thumb = css({
   w: '5',
   h: '5',
   borderRadius: 'full',
-  bg: 'slider.thumb',
-  boxShadow: 'slider.thumb',
+  // グリーントーン: 影なし・白地に深緑の枠。ホバーでは動かさない
+  bg: 'bg.raised',
+  borderWidth: 'thin',
+  borderStyle: 'solid',
+  borderColor: 'primary.default',
   cursor: 'grab',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    transform: '[scale(1.1)]',
-  },
   _active: {
     cursor: 'grabbing',
-    transform: '[scale(1.15)]',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
-    outlineOffset: '[-1px]',
+    outlineOffset: '0.5',
   },
   _disabled: {
     cursor: 'not-allowed',
-    _hover: {
-      transform: 'none',
-    },
   },
 });
 
@@ -118,7 +105,7 @@ export const slider_markerGroup = css({
 });
 
 export const slider_marker = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   position: 'absolute',
   transform: '[translateX(-50%)]',

@@ -1,0 +1,193 @@
+import { isNil } from 'ramda';
+import { expect, fn, within } from 'storybook/test';
+
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
+import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
+import { LoginPrompt } from '../_components/LoginPrompt';
+import { SessionsBrowse } from '../_components/SessionsBrowse';
+import ErrorPage from '../error';
+import sessionsMeta from '../SessionsPage.stories';
+import { SessionDetailContent } from './_components/SessionDetailContent';
+import contentMeta, {
+  Cancelled as CancelledContent,
+  Completed as CompletedContent,
+  Default as DefaultContent,
+  Empty as EmptyContent,
+  AsGuest as GuestContent,
+  InProgress as InProgressContent,
+  MultipleDates as MultipleDatesContent,
+  AsParticipant as ParticipantContent,
+  Preparation as PreparationContent,
+} from './_components/SessionDetailContent.stories';
+import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const SESSION_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+
+const meta = {
+  title: 'Pages/Sessions/詳細',
+  component: SessionDetailContent,
+  parameters: {
+    layout: 'fullscreen',
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/sessions/${SESSION_ID}` },
+    },
+  },
+  args: { ...contentMeta.args, ...DefaultContent.args },
+  render: (args) => (
+    <SessionDetailContent
+      {...args}
+      session={{ ...args.session, gameSessionId: SESSION_ID }}
+    />
+  ),
+  decorators: [
+    (Story, { args }) => {
+      const userId = args.currentUserId;
+      return (
+        <SessionBrowseStoryFrame
+          basePath="/sessions"
+          user={isNil(userId) ? null : { ...pageStoryUser, userId }}
+          list={
+            isNil(userId) ? (
+              <LoginPrompt message="参加予定を確認するにはログインが必要です" />
+            ) : (
+              <SessionsBrowse {...sessionsMeta.args} viewerId={userId} />
+            )
+          }
+        >
+          <Story />
+        </SessionBrowseStoryFrame>
+      );
+    },
+  ],
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+} satisfies Meta<typeof SessionDetailContent>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default = {
+  name: '既定',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pane = canvas.queryByRole('region', { name: 'セッション一覧' });
+    if (isNil(pane)) {
+      const detail = canvas.getByRole('region', { name: 'セッション詳細' });
+      await expect(
+        within(detail).getByRole('link', { name: '一覧に戻る' }),
+      ).toBeVisible();
+      return;
+    }
+    const compactList = await within(pane).findByRole('navigation', {
+      name: 'セッション',
+    });
+    const selected = await within(compactList).findByRole('link', {
+      name: DefaultContent.args.session.sessionName,
+    });
+    await expect(selected).toHaveAttribute('aria-current', 'page');
+    await expect(
+      canvas.getAllByRole('link', { name: '一覧に戻る' }),
+    ).toHaveLength(1);
+  },
+} satisfies Story;
+export const Mobile = {
+  name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+  play: Default.play,
+} satisfies Story;
+export const Loading: Story = {
+  name: '読み込み中',
+  render: () => <SessionDetailSkeleton />,
+};
+export const MobileLoading: Story = {
+  name: '読み込み中（スマホ）',
+  ...Loading,
+  globals: Mobile.globals,
+};
+export const AsParticipant: Story = { ...ParticipantContent, name: '参加者' };
+export const AsGuest: Story = { ...GuestContent, name: 'ゲスト' };
+/** ログイン済みで、まだ参加していない人。参加申請のダイアログを開ける。 */
+export const AsVisitor: Story = {
+  name: '未参加',
+  args: { ...GuestContent.args, currentUserId: '01HVISITOR0000000000000001' },
+};
+export const AsPending: Story = {
+  name: '承認待ち',
+  args: {
+    ...AsParticipant.args,
+    currentUserId: '01HPLAYER000000000000000002',
+    participantStatus: 'PENDING',
+    timeline: (AsParticipant.args?.timeline ?? []).filter(
+      ({ type }) => type !== 'approved',
+    ),
+  },
+};
+export const Empty: Story = { ...EmptyContent, name: '空' };
+export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+export const MultipleDates: Story = {
+  ...MultipleDatesContent,
+  name: '複数日程',
+};
+export const InProgress: Story = { ...InProgressContent, name: '開催中' };
+export const Completed: Story = { ...CompletedContent, name: '完了' };
+export const Cancelled: Story = { ...CancelledContent, name: '中止' };
+
+export const MobileParticipant: Story = {
+  name: '参加者（スマホ）',
+  ...AsParticipant,
+  globals: Mobile.globals,
+};
+export const MobileGuest: Story = {
+  name: 'ゲスト（スマホ）',
+  ...AsGuest,
+  globals: Mobile.globals,
+};
+export const MobilePending: Story = {
+  name: '承認待ち（スマホ）',
+  ...AsPending,
+  globals: Mobile.globals,
+};
+export const MobileEmpty: Story = {
+  name: '空（スマホ）',
+  ...Empty,
+  globals: Mobile.globals,
+};
+export const MobilePreparation: Story = {
+  name: '準備中（スマホ）',
+  ...Preparation,
+  globals: Mobile.globals,
+};
+export const MobileMultipleDates: Story = {
+  name: '複数日程（スマホ）',
+  ...MultipleDates,
+  globals: Mobile.globals,
+};
+export const MobileInProgress: Story = {
+  name: '開催中（スマホ）',
+  ...InProgress,
+  globals: Mobile.globals,
+};
+export const MobileCompleted: Story = {
+  name: '完了（スマホ）',
+  ...Completed,
+  globals: Mobile.globals,
+};
+export const MobileCancelled: Story = {
+  name: '中止（スマホ）',
+  ...Cancelled,
+  globals: Mobile.globals,
+};
+export const Failed: Story = {
+  name: '取得失敗',
+  render: () => (
+    <ErrorPage
+      error={new Error('セッションの取得に失敗しました')}
+      reset={fn()}
+    />
+  ),
+};
+export const MobileFailed: Story = {
+  name: '取得失敗（スマホ）',
+  ...Failed,
+  globals: Mobile.globals,
+};

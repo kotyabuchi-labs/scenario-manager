@@ -1,13 +1,18 @@
+import { fn, userEvent, within } from 'storybook/test';
+
 import { createScenarioSystem } from '../../../__mocks__/sessionMocks';
 import { BasicInfoSection } from './BasicInfoSection';
+
+import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser, SessionDetail } from '../../../interface';
 
 const meta = {
-  title: 'Sessions/詳細/BasicInfoSection',
+  title: 'Pages/Sessions/詳細/Components/BasicInfoSection',
   component: BasicInfoSection,
   tags: ['autodocs'],
+  args: { onUpdate: fn(async () => ok(undefined)) },
 } satisfies Meta<typeof BasicInfoSection>;
 
 export default meta;
@@ -103,11 +108,13 @@ const mockSession: SessionDetail = {
     system: {
       systemId: '01HSYSTEM00000000000000001',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     },
   } as SessionDetail['scenario'],
   scheduleDate: null,
+  scheduleConfirmedAt: null,
   schedulePhase: 'ADJUSTING',
   scheduleTimeBlocks: [],
   participants: mockParticipants,
@@ -120,10 +127,12 @@ const mockSystems = [
   createScenarioSystem({
     systemId: '01HSYSTEM00000000000000001',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
   }),
   createScenarioSystem({
     systemId: '01HSYSTEM00000000000000002',
     name: 'ダブルクロス',
+    color: 'oklch(0.674 0.103 245)',
   }),
 ];
 
@@ -131,6 +140,7 @@ const mockSystems = [
  * 基本表示（managerビュー、編集ボタンあり）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     session: mockSession,
     showEditButton: true,
@@ -138,10 +148,31 @@ export const Default: Story = {
   },
 };
 
+/** フォロワー限定公開の基本情報。 */
+export const FollowersOnly: Story = {
+  name: 'フォロワー限定公開',
+  args: {
+    ...Default.args,
+    session: { ...mockSession, visibility: 'FOLLOWERS_ONLY' },
+  },
+};
+
+/** 保存済みの公開範囲を初期値にした編集フォーム。 */
+export const Editing: Story = {
+  name: '編集中',
+  args: { ...FollowersOnly.args },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: '基本情報を編集' }),
+    );
+  },
+};
+
 /**
  * participantビュー（編集ボタンなし）
  */
 export const AsParticipant: Story = {
+  name: '参加者',
   args: {
     session: mockSession,
     showEditButton: false,
@@ -153,6 +184,7 @@ export const AsParticipant: Story = {
  * シナリオ未設定の状態
  */
 export const WithoutScenario: Story = {
+  name: 'シナリオなし',
   args: {
     session: {
       ...mockSession,

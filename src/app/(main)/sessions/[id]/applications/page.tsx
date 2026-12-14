@@ -4,12 +4,10 @@ import { isNil } from 'ramda';
 import { getCurrentUserId } from '../../adapter';
 import { isSessionManager } from '../../participantAdapter';
 import { ApplicationApprovalContent } from './_components/ApplicationApprovalContent';
-import { getApplications, getSessionBasicInfo } from './adapter';
-import * as styles from './styles';
+import { getApplicationSessionSummary, getApplications } from './adapter';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
-
-import type { Route } from 'next';
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 
 export const metadata = {
   title: '参加申請管理',
@@ -17,10 +15,19 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
-export default async function ApplicationsPage({ params }: PageProps) {
+export default async function ApplicationsPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
 
   if (!id) {
     notFound();
@@ -29,44 +36,36 @@ export default async function ApplicationsPage({ params }: PageProps) {
   // 認証チェック
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/');
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="参加申請を管理するにはログインが必要です"
+      />
+    );
   }
 
   // 認可チェック（GM/作成者のみアクセス可能）
   const isManager = await isSessionManager(id, currentUserId);
   if (!isManager) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   // データ並列取得
-  const [applicationsResult, basicInfoResult] = await Promise.all([
+  const [applicationsResult, summaryResult] = await Promise.all([
     getApplications(id),
-    getSessionBasicInfo(id),
+    getApplicationSessionSummary(id),
   ]);
 
-  if (!applicationsResult.success) {
+  if (!applicationsResult.success || !summaryResult.success) {
     notFound();
   }
-
-  if (!basicInfoResult.success) {
-    notFound();
-  }
-
-  const applications = applicationsResult.data;
-  const { sessionName, maxPlayer } = basicInfoResult.data;
 
   return (
-    <div className={styles.pageContainer}>
-      <PageHeader backHref={`/sessions/${id}` as Route} title="参加申請管理" />
-
-      <div className={styles.mainContent}>
-        <ApplicationApprovalContent
-          sessionId={id}
-          sessionName={sessionName}
-          maxPlayer={maxPlayer}
-          applications={applications}
-        />
-      </div>
-    </div>
+    <ApplicationApprovalContent
+      sessionId={id}
+      summary={summaryResult.data}
+      applications={applicationsResult.data}
+      backHref={detailReturnTo}
+    />
   );
 }

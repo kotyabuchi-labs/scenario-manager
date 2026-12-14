@@ -7,12 +7,16 @@ import { useRouter } from 'next/navigation';
 import { deleteFeedbackAction } from '../../actions';
 import * as styles from './styles';
 
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { Button } from '@/components/elements/button/button';
-import { Modal } from '@/components/elements/modal/modal';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { FeedbackFormValues } from '@/components/blocks/FeedbackModal/schema';
+
+const DELETE_ERROR_MESSAGE =
+  '削除に失敗しました。時間をおいて再度お試しください';
+const DELETE_CONFIRM_TEXT = '削除する';
 
 type ActionSectionProps = {
   feedbackId: string;
@@ -34,6 +38,7 @@ export const ActionSection = ({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
 
@@ -55,18 +60,22 @@ export const ActionSection = ({
   if (!canEdit && !canDelete) return null;
 
   const handleDelete = () => {
+    if (isPending) return;
+    setDeleteError(null);
     startTransition(async () => {
-      const result = await deleteFeedbackAction(feedbackId);
-      if (result.success) {
-        addMessage('success', 'フィードバックを削除しました');
-        router.push('/feedback');
-      } else {
-        setIsDeleteModalOpen(false);
-        addMessage(
-          'danger',
-          '削除に失敗しました。時間をおいて再度お試しください',
-        );
+      try {
+        const result = await deleteFeedbackAction(feedbackId);
+        if (!result.success) {
+          setDeleteError(DELETE_ERROR_MESSAGE);
+          return;
+        }
+      } catch {
+        setDeleteError(DELETE_ERROR_MESSAGE);
+        return;
       }
+
+      addMessage('success', 'フィードバックを削除しました');
+      router.push('/feedback');
     });
   };
 
@@ -76,7 +85,7 @@ export const ActionSection = ({
         <>
           <Button
             variant="outline"
-            status="primary"
+            status="secondary"
             size="sm"
             onClick={() => setIsEditModalOpen(true)}
             aria-label="このフィードバックを編集"
@@ -97,42 +106,29 @@ export const ActionSection = ({
           <Button
             status="danger"
             size="sm"
-            onClick={() => setIsDeleteModalOpen(true)}
+            onClick={() => {
+              setDeleteError(null);
+              setIsDeleteModalOpen(true);
+            }}
             aria-label="このフィードバックを削除"
           >
             <Trash size={16} />
             削除
           </Button>
 
-          <Modal
+          <ConfirmDialog
+            tone="critical"
             open={isDeleteModalOpen}
             onOpenChange={(d) => setIsDeleteModalOpen(d.open)}
-            title="フィードバックの削除"
-            footer={
-              <>
-                <Button
-                  size="sm"
-                  onClick={() => setIsDeleteModalOpen(false)}
-                  disabled={isPending}
-                >
-                  キャンセル
-                </Button>
-                <Button
-                  status="danger"
-                  size="sm"
-                  onClick={handleDelete}
-                  loading={isPending}
-                  loadingText="削除中..."
-                >
-                  削除する
-                </Button>
-              </>
-            }
-          >
-            <p className={styles.deleteConfirm_message}>
-              このフィードバックを削除しますか？関連する投票・コメントもすべて削除されます。この操作は取り消せません。
-            </p>
-          </Modal>
+            title="フィードバックを削除しますか？"
+            description={`「${feedback.title}」を削除します。`}
+            warning="関連する投票・コメントもすべて削除されます。"
+            confirmText={DELETE_CONFIRM_TEXT}
+            confirmLabel={DELETE_CONFIRM_TEXT}
+            onConfirm={handleDelete}
+            pending={isPending}
+            error={deleteError}
+          />
         </>
       )}
     </div>

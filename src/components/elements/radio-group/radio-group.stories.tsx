@@ -5,7 +5,7 @@ import { RadioGroup } from './radio-group';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof RadioGroup> = {
-  title: 'UI/RadioGroup',
+  title: 'Elements/RadioGroup',
   component: RadioGroup,
   tags: ['autodocs'],
   argTypes: {
@@ -35,6 +35,7 @@ const visibilityItems = [
  * デフォルト（横並び）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: visibilityItems,
     defaultValue: 'public',
@@ -46,6 +47,7 @@ export const Default: Story = {
  * 縦並び
  */
 export const Vertical: Story = {
+  name: '縦並び',
   args: {
     items: visibilityItems,
     defaultValue: 'public',
@@ -58,6 +60,7 @@ export const Vertical: Story = {
  * 制御された状態
  */
 export const Controlled: Story = {
+  name: '外部で制御',
   render: () => {
     const [value, setValue] = useState('public');
     return (
@@ -78,6 +81,7 @@ export const Controlled: Story = {
  * 一部無効な選択肢
  */
 export const WithDisabledItems: Story = {
+  name: '無効な項目あり',
   args: {
     items: [
       { label: '通常', value: 'normal' },
@@ -93,6 +97,7 @@ export const WithDisabledItems: Story = {
  * 全体が無効
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     items: visibilityItems,
     defaultValue: 'public',
@@ -105,6 +110,7 @@ export const Disabled: Story = {
  * 二択
  */
 export const Binary: Story = {
+  name: '2択',
   args: {
     items: [
       { label: 'はい', value: 'yes' },
@@ -119,6 +125,7 @@ export const Binary: Story = {
  * 難易度選択
  */
 export const DifficultySelection: Story = {
+  name: '難易度の選択',
   args: {
     items: [
       { label: '初心者向け', value: 'beginner' },

@@ -1,39 +1,59 @@
-import { mockUpcomingSessions } from './_mocks';
+import { mockHomeDate, mockNextSession } from './_mocks';
 import { HeroSection } from './HeroSection';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
+const panelWidth = css({ w: 'sidePanelWidth', maxW: 'full' });
+
 const meta = {
-  title: 'Dashboard/HeroSection',
+  title: 'Pages/Home/ホーム/Components/HeroSection',
   component: HeroSection,
   tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-  },
+  parameters: { layout: 'padded' },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-        <Story />
+      <div className={panelWidth}>
+        <BrowsePanel layout="filter">
+          <Story />
+        </BrowsePanel>
       </div>
     ),
   ],
+  args: {
+    userName: 'たろう',
+    today: mockHomeDate,
+    todayLabel: '3月8日（日）',
+    nextSession: mockNextSession,
+  },
 } satisfies Meta<typeof HeroSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** カウントダウンあり（次のセッションが存在） */
-export const Default: Story = {
+export const Default: Story = { name: '既定' };
+
+export const Today: Story = {
+  name: '当日',
   args: {
-    userName: 'たろう',
-    nextSession: mockUpcomingSessions[0] ?? null,
+    today: '2026-03-15',
+    todayLabel: '3月15日（日）',
+    nextSession: { ...mockNextSession, daysUntil: 0 },
   },
 };
 
-/** セッションなし */
-export const NoSession: Story = {
+export const Past: Story = {
+  name: '過去',
   args: {
-    userName: 'はなこ',
-    nextSession: null,
+    today: '2026-03-16',
+    todayLabel: '3月16日（月）',
+    nextSession: { ...mockNextSession, daysUntil: -1 },
   },
+};
+
+export const NoSession: Story = {
+  name: 'セッションなし',
+  args: { nextSession: null },
 };

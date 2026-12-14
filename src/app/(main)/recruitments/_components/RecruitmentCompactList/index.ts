@@ -1,0 +1,1 @@
+export { RecruitmentCompactList } from './RecruitmentCompactList';

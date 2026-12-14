@@ -12,6 +12,7 @@ import {
 import { replaceAvailabilityTimeBlocks } from './adapter';
 import { saveAvailabilityTimeBlocksSchema } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
@@ -23,7 +24,7 @@ import type { SaveAvailabilityTimeBlocksValues } from './schema';
 const logger = getAppLogger(['app', 'sessions', 'availability']);
 
 /**
- * 承認済み参加者（見学含む）またはセッション管理者のみスケジュールを提出可能
+ * 承認済み参加者（観戦含む）またはセッション管理者のみスケジュールを提出可能
  */
 const canSubmitAvailability = async (
   sessionId: string,
@@ -90,7 +91,7 @@ export const saveAvailabilityTimeBlocksAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     revalidatePath(`/sessions/${sessionId}/schedule/availability`);
     revalidatePath(`/sessions/${sessionId}/schedule/confirm`);
 

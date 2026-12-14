@@ -1,0 +1,80 @@
+[
+  {
+    "target": "surface:4bbbb903722e5d68028eb7cd9e6484bdf6e03993f600c3b551abeaacad37b08e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインでフィードバック詳細URLを直接開くと、フィードバック詳細用のログイン案内が表示される。案内を閉じた後に詳細の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内が表示される。",
+        "basis": ["e2e/feedback-detail-guest.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6b6e63d7cc32ead66a3c7171cff3ba3043b82f71f616dee5fba6c73046799593",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインでフィードバック詳細のログイン案内を閉じ、「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/feedback-detail-guest.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

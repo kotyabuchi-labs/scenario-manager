@@ -11,7 +11,10 @@ import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
 import { buildLegacy, legacyKey, legacyManifestSchema } from './legacy';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
+import {
+  legacyExecutionSchema,
+  legacyExecutionTargetKey,
+} from './legacyExecutionSchema';
 import { verifyLegacyOrigins } from './legacyOrigin';
 import { createLegacySelection } from './legacySelection';
 import { validateLedger } from './requirements';
@@ -118,7 +121,7 @@ export const prepareVerificationDetails = async (root: string) => {
   await verifyLegacyOrigins(root, execution);
   const currentLegacy = await buildLegacy(root, [app]);
   const byLegacyKey = new Map(
-    execution.entries.map((entry) => [entry.key, entry]),
+    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
   );
   const byTestKey = new Map(
     app.tests.map((test) => [legacyKey('app', test), test]),
@@ -136,7 +139,10 @@ export const prepareVerificationDetails = async (root: string) => {
       const test = byTestKey.get(row.key);
       if (isNil(entry) || isNil(test))
         throw new Error('legacy実行集合の対応がありません。');
-      if (entry.disposition !== 'replacement')
+      if (
+        entry.disposition !== 'replacement' &&
+        entry.disposition !== 'registered'
+      )
         allowedExtraTests.push({
           profile: 'app',
           runtime: 'next-production',

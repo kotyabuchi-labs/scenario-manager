@@ -3,12 +3,28 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Textarea } from './textarea';
 import * as stories from './textarea.stories';
+
+import { textarea as textareaRecipe } from '@/styles/recipes/textarea';
 
 const { Default, Sizes, Disabled, WithValue, LongText, WithMaxLength } =
   composeStories(stories);
 
 describe('Textarea', () => {
+  it.each([
+    ['sm', '20'],
+    ['md', 'multilineField'],
+    ['lg', '40'],
+  ] as const)('サイズ %s の最小高さと共通の角丸を適用する', (size, height) => {
+    render(<Textarea size={size} />);
+    expect(screen.getByRole('textbox')).toHaveClass(`textarea--size_${size}`);
+    expect(textareaRecipe.base?.borderRadius).toBe('control.md');
+    expect(textareaRecipe.variants?.size?.[size]).toMatchObject({
+      minH: height,
+    });
+  });
+
   describe('レンダリング', () => {
     // TXA-01: デフォルト状態で正しくレンダリングされる
     it('デフォルト状態でレンダリングできる', () => {

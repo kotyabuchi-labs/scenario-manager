@@ -1,0 +1,169 @@
+[
+  {
+    "target": "function:src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx#SessionActionCard",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "詳細Storyでは、ゲスト・承認待ち・参加者の各状態に応じた見出しの操作カードが同時に1件だけ見え、詳細の固定フッターを表示しない。1920pxでは基本情報の右、目次・開催日程の上に表示する。390pxでは目次と開催日程を隠し、想定時間を含む行の下かつ基本情報見出しの上に配置する。390pxのゲストStoryでは、申請ボタンを画面中央にスクロールすると全体が表示され、下部ナビに重ならずボタンの中央にポインターが届く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-guest-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-pending-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-participant-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-guest-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-pending-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "as-participant-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-apply-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx#LoginPrompt",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション一覧の未ログインStoryで「ログイン / 新規登録」を押すと案内のダイアログが開く。操作の確認中に認証・RESTの各パスへのリクエストは生じない。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-login",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/new/_components/SessionCreationSidebar.tsx#SessionCreationSidebar",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1600pxの入力済みStoryでは目次のマーカーが4件、完了状態が2件で、各マーカーは24px角になる。基本情報を現在位置として表示する。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1600",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/new/_components/SessionRecruitmentPreview.tsx#SessionRecruitmentPreview",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1600pxの入力済みStoryでは募集のプレビューに指定されたモックのタイトルを表示する。プレビューは1列で日付が募集状態より上に表示される。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1600",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/new/_components/OtherSection.tsx#OtherSection",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1600pxの入力済みStoryでは「日程と募集の設定」に日時の入力グループがあり、最初の開始日時・終了日時と使用ツールの各入力欄の高さが48pxになる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1600",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -3,12 +3,26 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Chip } from './Chip';
 import * as stories from './chip.stories';
 
-const { Default, Selected, Removable, Disabled, Sizes } =
-  composeStories(stories);
+import { chip as chipRecipe } from '@/styles/recipes/chip';
+
+const { Default, Selected, Removable, Disabled } = composeStories(stories);
 
 describe('Chip', () => {
+  it('レシピが高さ・角丸・選択中の配色を設定する', () => {
+    expect(chipRecipe.base?.root).toMatchObject({
+      height: 'control.xs',
+      borderRadius: 'xl',
+      bg: 'bg.subtle',
+    });
+    expect(chipRecipe.variants?.selected?.true?.root).toMatchObject({
+      bg: 'bg.selectedStrong',
+      color: 'text.white',
+    });
+  });
+
   describe('レンダリング', () => {
     // CHP-01: 必須Propsのみで正しくレンダリングされる
     it('デフォルト状態でレンダリングできる', () => {
@@ -40,29 +54,6 @@ describe('Chip', () => {
 
       const chip = screen.getByRole('button');
       expect(chip).toHaveAttribute('aria-pressed', 'false');
-    });
-  });
-
-  describe('サイズバリエーション', () => {
-    // CHP-05: size="sm"が正しく表示される
-    it('size="sm"がレンダリングできる', () => {
-      render(<Sizes />);
-
-      expect(screen.getByText('Small')).toBeInTheDocument();
-    });
-
-    // CHP-06: size="md"が正しく表示される
-    it('size="md"がレンダリングできる', () => {
-      render(<Sizes />);
-
-      expect(screen.getByText('Medium')).toBeInTheDocument();
-    });
-
-    // CHP-07: size="lg"が正しく表示される
-    it('size="lg"がレンダリングできる', () => {
-      render(<Sizes />);
-
-      expect(screen.getByText('Large')).toBeInTheDocument();
     });
   });
 
@@ -129,6 +120,35 @@ describe('Chip', () => {
 
       expect(screen.queryByLabelText(/を削除/i)).not.toBeInTheDocument();
     });
+
+    it('削除ボタンを選択ボタンと別にキーボードで操作できる', async () => {
+      const user = userEvent.setup();
+      const handleRemove = vi.fn();
+
+      render(<Removable onRemove={handleRemove} />);
+
+      const select = screen.getByRole('button', { name: 'ホラー' });
+      const remove = screen.getByRole('button', { name: 'ホラーを削除' });
+      expect(select).not.toContainElement(remove);
+      await user.tab();
+      expect(select).toHaveFocus();
+      await user.tab();
+      expect(remove).toHaveFocus();
+      await user.keyboard('{Enter}');
+      expect(handleRemove).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('選べないチップ', () => {
+    it('onClick が無いときはラベルをボタンにせず、削除ボタンだけを置く', () => {
+      render(<Chip label="ホラー" removable onRemove={vi.fn()} />);
+
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      expect(
+        screen.getByRole('button', { name: 'ホラーを削除' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('ホラー')).not.toHaveAttribute('aria-pressed');
+    });
   });
 
   describe('無効状態', () => {
@@ -137,6 +157,17 @@ describe('Chip', () => {
       render(<Disabled />);
 
       expect(screen.getByRole('button')).toBeDisabled();
+    });
+
+    it('disabled=trueで削除ボタンも無効になる', async () => {
+      const user = userEvent.setup();
+      const handleRemove = vi.fn();
+      render(<Removable disabled onRemove={handleRemove} />);
+
+      const remove = screen.getByRole('button', { name: 'ホラーを削除' });
+      expect(remove).toBeDisabled();
+      await user.click(remove);
+      expect(handleRemove).not.toHaveBeenCalled();
     });
   });
 

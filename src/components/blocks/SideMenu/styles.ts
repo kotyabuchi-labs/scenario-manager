@@ -3,337 +3,173 @@ import { css, cva } from '@/styled-system/css';
 /**
  * SideMenu（PCグローバルナビ）スタイル
  *
- * PC（lg以上）でのみ表示する左サイドメニュー。折りたたみ時は内容に合わせた幅になる。
+ * - 外枠（aside）はアイコン列の幅だけを確保する。幅は展開しても変わらないので、メイン領域は動かない。
+ * - 内側のパネルを absolute で置き、ホバー・キーボードフォーカス中だけ幅を広げてメイン領域の上に重ねる。
+ * - 閉じている間のラベルは各項目の overflow で隠す（DOM には残し、アクセシブル名を保つ）。
  * モバイルは BottomNav / SpeedDialFAB が担うため非表示。
  */
-export const sideMenu = cva({
-  base: {
-    display: 'none',
-    lg: { display: 'flex' },
-    flexDirection: 'column',
-    position: 'sticky',
-    top: '0',
-    height: '[100dvh]',
-    flexShrink: '0',
-    zIndex: 'sticky',
-    bg: 'sideMenu.bg',
-    boxShadow: 'xl',
-  },
-  variants: {
-    collapsed: {
-      true: { width: '[max-content]' },
-      // false: { width: '[240px]' },
-    },
-  },
-  defaultVariants: { collapsed: false },
-});
 
-export const sideMenuContent = css({
-  display: 'flex',
-  flexDirection: 'column',
-  height: 'full',
-  overflowY: 'auto',
-  p: '4',
-  gap: '8',
-});
-
-export const header = css({
-  display: 'flex',
-  alignItems: 'center',
-  minHeight: '11',
-});
-
-export const toggleHandle = css({
-  position: 'absolute',
-  top: '[50%]',
-  right: '-6',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '6',
-  height: '28',
-  bg: 'transparent',
-  transform: 'translateY(-50%)',
-  color: 'primary.default',
-  cursor: 'pointer',
-  _hover: { color: 'sideMenu.brand' },
-  _focusVisible: { outline: '[2px solid]', outlineColor: 'border.focus' },
-  _before: {
-    content: '""',
-    position: 'absolute',
-    inset: '[0 auto 0 0]',
-    width: '5',
-    background: 'sideMenu.bg',
-    clipPath:
-      'path("M 0 0 C 0 18 2 25 7 31 C 15 36 20 44 20 56 C 20 68 15 76 7 81 C 2 87 0 94 0 112 Z")',
-    filter: '[drop-shadow(5px 2px 5px rgb(28 51 32 / .08))]',
-    transition: '[background 180ms ease]',
-  },
-});
-
-export const toggleHandleIcon = css({
-  position: 'relative',
-  zIndex: '[1]',
-  marginLeft: '-3',
-});
-
-// ロゴエリア
-export const logo = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-  height: '9',
-  minW: '0',
-  textDecoration: 'none',
-});
-
-export const logoCollapsed = css({
-  justifyContent: 'center',
-  mx: 'auto',
-});
-
-export const logoIconFrame = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '9',
-  height: '9',
-  borderRadius: 'lg',
-  bg: 'primary.50',
+export const sideMenu = css({
+  display: 'none',
+  lg: { display: 'block' },
+  position: 'sticky',
+  // アプリ外枠の余白（MainLayoutContent の p: 6）と揃え、上下に余白を残して画面に収める
+  top: '6',
+  alignSelf: 'flex-start',
   flexShrink: '0',
+  // 閉じた列の幅 = 項目・ブランドタイルの大きさ（sizes.11 = 44px）＋パネルの左右余白（p: 3）
+  width: '[calc(token(sizes.11) + token(spacing.3) * 2)]',
+  height: '[calc(100dvh - token(spacing.12))]',
+  // 展開したパネルをメイン領域（後続の兄弟要素）より上に重ねる
+  zIndex: 'fixed',
 });
 
-export const logoIcon = css({
-  color: 'sideMenu.brand',
-});
-
-export const logoTexts = css({
+export const panel = css({
+  position: 'absolute',
+  top: '0',
+  bottom: '0',
+  left: '0',
   display: 'flex',
   flexDirection: 'column',
-  gap: '0.5',
-  minW: '0',
+  gap: '2.5',
+  width: 'full',
+  // 上下左右の余白を揃える。閉じた列の幅（sideMenu の width）もこの値から求めている
+  p: '3',
+  overflowX: 'hidden',
+  overflowY: 'auto',
+  // 内側の項目の角丸（radii.lg）に余白を足し、外側と内側の曲線を同心にする
+  borderRadius: '[calc(token(radii.lg) + token(spacing.3))]',
+  bg: 'bg.frame',
+  transitionProperty: '[width, box-shadow]',
+  transitionDuration: 'normal',
+  transitionTimingFunction: 'default',
+  // 閉じる遅延。ポインタが一瞬外れただけで畳まないようにする
+  transitionDelay: 'faster',
+  _hover: {
+    width: '60',
+    // デザイン原則（影なし）の例外: 展開中のパネルはメイン領域の上に本当に浮くため、影で重なりを示す。
+    // 閉じた列は影を付けない
+    boxShadow: 'menu.default',
+    // 開く遅延。ポインタが横切っただけで開かないようにする
+    transitionDelay: 'faster',
+  },
+  // キーボード操作中は待たせずに開く。マウスのクリックで残るフォーカスでは開いたままにしない
+  _focusVisibleWithin: {
+    width: '60',
+    boxShadow: 'menu.default',
+    // biome-ignore lint/plugin: キーボード操作時に開く遅延をなくす 0s のトークンがない
+    transitionDelay: '[0s]',
+  },
 });
 
-export const logoTitle = css({
+// ブランド（ホームへのリンク）
+export const brand = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  flexShrink: '0',
+  width: 'full',
+  mb: '3.5',
+  overflow: 'hidden',
+  borderRadius: 'lg',
+  textDecoration: 'none',
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '-0.5',
+  },
+});
+
+export const brandTile = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: '0',
+  width: '11',
+  height: '11',
+  borderRadius: 'lg',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
+});
+
+export const brandLabel = css({
   fontSize: 'md',
   fontWeight: 'bold',
-  color: 'sideMenu.brand',
-  lineHeight: 'tight',
-  truncate: true,
+  color: 'primary.default',
+  whiteSpace: 'nowrap',
 });
 
-export const logoSubtitle = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  lineHeight: 'tight',
-  truncate: true,
-});
-
-// ナビゲーション
 export const nav = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1.5',
+  gap: '2.5',
 });
 
-export const navItem = cva({
+export const bottom = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+  mt: 'auto',
+});
+
+// ナビ・下部の項目。閉じた列では 44px の正方形になり、ラベルは overflow で隠れる
+export const item = cva({
   base: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: '3',
-    px: '3',
-    height: '11',
+    gap: '2',
     flexShrink: '0',
+    width: 'full',
+    height: '11',
+    overflow: 'hidden',
     borderRadius: 'lg',
+    bg: 'transparent',
+    border: 'none',
     fontSize: 'sm',
     fontWeight: 'medium',
+    textAlign: 'start',
     textDecoration: 'none',
-    transitionProperty: 'common',
+    cursor: 'pointer',
+    transitionProperty: '[background-color, color]',
     transitionDuration: 'fast',
+    transitionTimingFunction: 'default',
     _focusVisible: {
-      outline: '[2px solid]',
-      outlineColor: 'border.focus',
-      outlineOffset: '[-2px]',
+      outline: 'focusRing',
+      outlineOffset: '-0.5',
     },
   },
   variants: {
     active: {
       true: {
-        bg: 'sideMenu.activeItemBg',
-        color: 'sideMenu.activeItemText',
+        bg: 'bg.muted',
+        color: 'text.title',
         fontWeight: 'semibold',
       },
       false: {
-        color: 'sideMenu.inactiveItemText',
-        _hover: {
-          bg: 'sideMenu.itemBgHover',
-        },
+        color: 'text.body',
+        _hover: { bg: 'bg.subtle' },
       },
     },
   },
 });
 
-export const compactAction = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 'full',
-  height: '10',
-  borderRadius: 'lg',
-  color: 'sideMenu.inactiveItemIcon',
-  cursor: 'pointer',
-  _hover: { bg: 'sideMenu.itemBgHover' },
-  _focusVisible: { outline: '[2px solid]', outlineColor: 'border.focus' },
-});
-
-export const compactPrimaryAction = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 'full',
-  height: '10',
-  borderRadius: 'lg',
-  color: 'button.primaryText',
-  bg: 'button.primaryBg',
-  cursor: 'pointer',
-  _hover: { bg: 'button.primaryBgHover' },
-  _focusVisible: { outline: '[2px solid]', outlineColor: 'border.focus' },
-});
-
-export const navIcon = cva({
+// アイコンの枠。展開してもアイコンの位置は動かない
+export const itemIcon = cva({
   base: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: '0',
+    width: '11',
+    height: '11',
   },
   variants: {
     active: {
-      true: { color: 'sideMenu.activeItemIcon' },
-      false: { color: 'sideMenu.inactiveItemIcon' },
+      true: { color: 'text.title' },
+      false: { color: 'text.body' },
     },
   },
 });
 
-// 下部エリア（CTA + ユーザー）
-export const bottom = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-  mt: 'auto',
-});
-
-export const aboutLink = css({
-  alignSelf: 'center',
-  color: 'text.secondary',
-  fontSize: 'xs',
-  lineHeight: 'normal',
-  textDecoration: 'underline',
-  textUnderlineOffset: '[3px]',
-  _hover: { color: 'primary.text' },
-  _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: 'border.focus',
-    outlineOffset: '[3px]',
-  },
-});
-
-export const aboutPlaceholder = css({
-  fontSize: 'xs',
-  lineHeight: 'normal',
-  visibility: 'hidden',
-});
-
-export const registerButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '2',
-  width: 'full',
-  height: '10',
-  px: '4',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'button.primaryText',
-  bg: 'button.primaryBg',
-  boxShadow: 'button.primary',
-  borderRadius: 'lg',
-  cursor: 'pointer',
-  border: 'none',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'button.primaryBgHover',
-  },
-});
-
-export const userButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  width: 'full',
-  px: '2',
-  py: '2',
-  borderRadius: 'lg',
-  bg: 'transparent',
-  cursor: 'pointer',
-  border: 'none',
-  textDecoration: 'none',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'sideMenu.itemBgHover',
-  },
-  _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: 'border.focus',
-    outlineOffset: '[-2px]',
-  },
-});
-
-export const avatar = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '9',
-  height: '9',
-  borderRadius: 'full',
-  bg: 'avatar.bg',
-  color: 'avatar.icon',
-  overflow: 'hidden',
-  flexShrink: '0',
-});
-
-export const avatarImage = css({
-  width: 'full',
-  height: 'full',
-  objectFit: 'cover',
-});
-
-export const userName = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.body',
-  truncate: true,
-});
-
-export const loginButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '2',
-  width: 'full',
-  height: '10',
-  px: '4',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'button.primaryText',
-  bg: 'button.primaryBg',
-  boxShadow: 'button.primary',
-  borderRadius: 'lg',
-  cursor: 'pointer',
-  border: 'none',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'button.primaryBgHover',
-  },
+export const itemLabel = css({
+  whiteSpace: 'nowrap',
 });

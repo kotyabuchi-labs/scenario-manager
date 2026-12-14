@@ -4,18 +4,20 @@ import {
   createReview,
   deleteReview,
   getScenarioDetail,
+  getScenarioPlayedCount,
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
   getUserByAuthUserId,
   getUserScenarioPreference,
-  toggleFavorite,
+  setFavorite,
   togglePlayed,
   updateReview,
 } from '../adapter';
 
 import { randomUUID } from 'node:crypto';
 import {
+  addParticipant,
   cleanupPreferences,
   cleanupReviews,
   cleanupScenarios,
@@ -53,6 +55,7 @@ describe('Scenario Detail Adapter', () => {
   let scenarioId: string;
   let sessionId: string;
   let reviewId: string;
+  const createdScenarioIds: string[] = [];
   const createdReviewIds: string[] = [];
   const createdPreferencePairs: Array<{
     userId: string;
@@ -76,11 +79,13 @@ describe('Scenario Detail Adapter', () => {
       name: '[TEST] シナリオ詳細テスト用',
     });
     scenarioId = scenario.scenario_id;
+    createdScenarioIds.push(scenarioId);
 
     const session = await createTestSession({
       keeperUserId: mainUserId,
       phase: 'COMPLETED',
       scenario_id: scenarioId,
+      visibility: 'PUBLIC',
     });
     sessionId = session.game_session_id;
 
@@ -107,7 +112,7 @@ describe('Scenario Detail Adapter', () => {
     await cleanupPreferences(createdPreferencePairs);
     await cleanupReviews(createdReviewIds);
     await cleanupSessions([sessionId]);
-    await cleanupScenarios([scenarioId]);
+    await cleanupScenarios(createdScenarioIds);
     await cleanupUsers([mainUserId, otherUserId]);
     await cleanupSystems([systemId]);
   });
@@ -146,6 +151,14 @@ describe('Scenario Detail Adapter', () => {
   });
 
   describe('getScenarioReviews', () => {
+    const roleReviewIds: string[] = [];
+    const roleReviewerIds: string[] = [];
+
+    afterAll(async () => {
+      await cleanupReviews(roleReviewIds);
+      await cleanupUsers(roleReviewerIds);
+    });
+
     // T-SR-001: 存在しないシナリオIDで空配列を返す
     it('存在しないシナリオIDで空配列を返す', async () => {
       const nonExistentId = 'non-existent-scenario-id-12345';
@@ -198,41 +211,238 @@ describe('Scenario Detail Adapter', () => {
         expect(page1.data.totalCount).toBe(page2.data.totalCount);
       }
     });
+
+    it('セッションのGMとPLを判定し、セッションのないレビューの役割はnullにする', async () => {
+      const playerReview = await createTestReview({
+        userId: otherUserId,
+        scenarioId,
+        sessionId,
+      });
+      roleReviewIds.push(playerReview.user_review_id);
+
+      const standaloneReviewer = await createTestUser();
+      roleReviewerIds.push(standaloneReviewer.user_id);
+      const standaloneReview = await createTestReview({
+        userId: standaloneReviewer.user_id,
+        scenarioId,
+      });
+      roleReviewIds.push(standaloneReview.user_review_id);
+
+      const result = await getScenarioReviews(scenarioId);
+      if (!result.success) throw result.error;
+
+      const { reviews } = result.data;
+      expect(
+        new Map(reviews.map(({ userReviewId, role }) => [userReviewId, role])),
+      ).toEqual(
+        new Map([
+          [reviewId, 'GM'],
+          [playerReview.user_review_id, 'PL'],
+          [standaloneReview.user_review_id, null],
+        ]),
+      );
+      for (const review of reviews) {
+        expect(review).not.toHaveProperty('session');
+      }
+    });
+  });
+
+  describe('getScenarioPlayedCount', () => {
+    it('対象シナリオのプレイ済みだけを数え、該当がなければ0を返す', async () => {
+      const scenario = await createTestScenario({
+        systemId,
+        createdById: mainUserId,
+      });
+      const countScenarioId = scenario.scenario_id;
+      createdScenarioIds.push(countScenarioId);
+
+      await createTestPreference({
+        userId: otherUserId,
+        scenarioId: countScenarioId,
+        is_played: false,
+      });
+      createdPreferencePairs.push({
+        userId: otherUserId,
+        scenarioId: countScenarioId,
+      });
+
+      await expect(getScenarioPlayedCount(countScenarioId)).resolves.toEqual({
+        success: true,
+        data: 0,
+      });
+
+      await createTestPreference({
+        userId: mainUserId,
+        scenarioId: countScenarioId,
+        is_played: true,
+      });
+      createdPreferencePairs.push({
+        userId: mainUserId,
+        scenarioId: countScenarioId,
+      });
+
+      await expect(getScenarioPlayedCount(countScenarioId)).resolves.toEqual({
+        success: true,
+        data: 1,
+      });
+    });
   });
 
   describe('getScenarioSessions', () => {
-    // T-SS-001: 存在しないシナリオIDで空配列を返す
-    it('存在しないシナリオIDで空配列を返す', async () => {
-      const nonExistentId = 'non-existent-scenario-id-12345';
+    let recruitingSessionId: string;
+    let cancelledSessionId: string;
+    let privateCompletedSessionId: string;
+    let privateRecruitingSessionId: string;
+    const createdSessionIds: string[] = [];
 
-      const result = await getScenarioSessions(nonExistentId);
+    beforeAll(async () => {
+      const recruitingSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'RECRUITING',
+        scenario_id: scenarioId,
+        visibility: 'PUBLIC',
+        max_participant_count: 5,
+        remaining_seat_count: 2,
+        schedule_date: null,
+        scheduled_at: '2026-12-07T20:00:00',
+      });
+      recruitingSessionId = recruitingSession.game_session_id;
+      createdSessionIds.push(recruitingSessionId);
 
-      if (result.success) {
-        expect(result.data).toEqual([]);
-      } else {
-        // DB接続エラーの場合はテストをスキップ扱い
-        console.warn('DB接続エラー: テストをスキップ', result.error.message);
-        expect(true).toBe(true);
-      }
+      const cancelledSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'CANCELLED',
+        scenario_id: scenarioId,
+        visibility: 'PUBLIC',
+      });
+      cancelledSessionId = cancelledSession.game_session_id;
+      createdSessionIds.push(cancelledSessionId);
+
+      const privateCompletedSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'COMPLETED',
+        scenario_id: scenarioId,
+        visibility: 'FOLLOWERS_ONLY',
+        max_participant_count: 0,
+        remaining_seat_count: 0,
+        schedule_date: '2026-12-05T19:00:00',
+        scheduled_at: '2026-12-04T20:00:00',
+      });
+      privateCompletedSessionId = privateCompletedSession.game_session_id;
+      createdSessionIds.push(privateCompletedSessionId);
+
+      const privateRecruitingSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'RECRUITING',
+        scenario_id: scenarioId,
+        visibility: 'FOLLOWERS_ONLY',
+      });
+      privateRecruitingSessionId = privateRecruitingSession.game_session_id;
+      createdSessionIds.push(privateRecruitingSessionId);
+
+      await addParticipant({
+        sessionId: privateCompletedSessionId,
+        userId: otherUserId,
+        type: 'PLAYER',
+        status: 'PENDING',
+      });
+      // 参加をやめた人には、公開でないセッションを見せない
+      await addParticipant({
+        sessionId: privateRecruitingSessionId,
+        userId: otherUserId,
+        type: 'PLAYER',
+        status: 'WITHDRAWN',
+      });
     });
 
-    // T-SS-002: COMPLETEDのセッションのみ取得できる
-    it('COMPLETEDのセッションのみ取得できる', async () => {
-      const result = await getScenarioSessions(scenarioId);
+    afterAll(async () => {
+      await cleanupSessions(createdSessionIds);
+    });
 
-      expect(result.success).toBe(true);
-      if (result.success && result.data.length > 0) {
-        // すべてCOMPLETEDであることを確認
-        for (const session of result.data) {
-          expect(session.sessionPhase).toBe('COMPLETED');
-        }
-        // 必要なプロパティが存在することを確認
-        const firstSession = result.data[0];
-        expect(firstSession).toHaveProperty('gameSessionId');
-        expect(firstSession).toHaveProperty('keeper');
-        expect(firstSession).toHaveProperty('participantCount');
-        expect(firstSession).toHaveProperty('scheduleDate');
-      }
+    const fetchSessions = async (viewerUserId: string | null) => {
+      const result = await getScenarioSessions(scenarioId, viewerUserId);
+      if (!result.success) throw result.error;
+      return result.data;
+    };
+
+    it('存在しないシナリオIDで空配列を返す', async () => {
+      const result = await getScenarioSessions(
+        'non-existent-scenario-id-12345',
+        null,
+      );
+
+      expect(result).toEqual({ success: true, data: [] });
+    });
+
+    it('募集中と完了したセッションを取得し、CANCELLEDを含まない', async () => {
+      const sessions = await fetchSessions(mainUserId);
+      const sessionIds = sessions.map((session) => session.gameSessionId);
+
+      expect(sessionIds).toContain(recruitingSessionId);
+      expect(sessionIds).toContain(sessionId);
+      expect(sessionIds).not.toContain(cancelledSessionId);
+    });
+
+    it('未ログインではPUBLICのセッションだけ取得できる', async () => {
+      const sessions = await fetchSessions(null);
+
+      expect(new Set(sessions.map((session) => session.gameSessionId))).toEqual(
+        new Set([recruitingSessionId, sessionId]),
+      );
+    });
+
+    it('FOLLOWERS_ONLYのセッションはGMと参加者だけ取得できる', async () => {
+      const keeperSessions = await fetchSessions(mainUserId);
+      const participantSessions = await fetchSessions(otherUserId);
+
+      expect(keeperSessions.map((session) => session.gameSessionId)).toEqual(
+        expect.arrayContaining([
+          privateCompletedSessionId,
+          privateRecruitingSessionId,
+        ]),
+      );
+      expect(
+        new Set(participantSessions.map((session) => session.gameSessionId)),
+      ).toEqual(
+        new Set([recruitingSessionId, sessionId, privateCompletedSessionId]),
+      );
+    });
+
+    it('定員から参加者数を計算し、確定日程がなければscheduled_atを使う', async () => {
+      const sessions = await fetchSessions(null);
+      const session = sessions.find(
+        (candidate) => candidate.gameSessionId === recruitingSessionId,
+      );
+
+      expect(session).toMatchObject({
+        participantCount: 3,
+        maxParticipantCount: 5,
+        schedule: {
+          date: '2026-12-07',
+          startTime: '20:00',
+          endTime: null,
+          endDate: null,
+        },
+      });
+    });
+
+    it('定員なしでは確定した参加者を数え、schedule_dateを優先する', async () => {
+      const sessions = await fetchSessions(mainUserId);
+      const session = sessions.find(
+        (candidate) => candidate.gameSessionId === privateCompletedSessionId,
+      );
+
+      expect(session).toMatchObject({
+        participantCount: 1,
+        maxParticipantCount: null,
+        keeper: { userId: mainUserId },
+        schedule: {
+          date: '2026-12-05',
+          startTime: '19:00',
+          endTime: null,
+          endDate: null,
+        },
+      });
     });
   });
 
@@ -332,10 +542,10 @@ describe('Scenario Detail Adapter', () => {
     });
   });
 
-  describe('toggleFavorite', () => {
+  describe('setFavorite', () => {
     // T-TF-001: 存在しない組み合わせで新規作成される
     it('存在しない組み合わせで新規作成される', async () => {
-      const result = await toggleFavorite(scenarioId, otherUserId);
+      const result = await setFavorite(scenarioId, otherUserId, true);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -348,41 +558,34 @@ describe('Scenario Detail Adapter', () => {
       }
     });
 
-    // T-TF-002: 既存のお気に入りがトグルされる
-    it('既存のお気に入りがトグルされる', async () => {
-      // 1回目のトグル
-      const result1 = await toggleFavorite(scenarioId, mainUserId);
-      expect(result1.success).toBe(true);
-      const firstValue = result1.success ? result1.data : null;
-
-      // 2回目のトグル
-      const result2 = await toggleFavorite(scenarioId, mainUserId);
-      expect(result2.success).toBe(true);
-
-      if (result2.success && firstValue !== null) {
-        // 値が反転していることを確認
-        expect(result2.data).toBe(!firstValue);
+    // T-TF-002: 同じ値を繰り返し保存しても反転しない
+    it('指定値を繰り返し保存でき、プレイ済み状態を保持する', async () => {
+      for (const isFavorite of [true, true, false]) {
+        expect(await setFavorite(scenarioId, mainUserId, isFavorite)).toEqual({
+          success: true,
+          data: isFavorite,
+        });
+        expect(
+          await getUserScenarioPreference(scenarioId, mainUserId),
+        ).toMatchObject({
+          success: true,
+          data: { isLike: isFavorite, isPlayed: true },
+        });
       }
     });
 
     // T-TF-101: 存在しないシナリオIDでエラー
-    it('存在しないシナリオIDでエラーまたは成功', async () => {
+    it('存在しないシナリオIDでは更新に失敗する', async () => {
       const nonExistentScenarioId = 'non-existent-scenario-id-12345';
       const nonExistentUserId = 'non-existent-user-id-12345';
 
-      const result = await toggleFavorite(
+      const result = await setFavorite(
         nonExistentScenarioId,
         nonExistentUserId,
+        true,
       );
 
-      // 外部キー制約があればエラー、なければ成功
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      } else {
-        // FK制約がない場合はinsert可能
-        console.warn('FK制約なしでinsert成功');
-        expect(result.data).toBe(true);
-      }
+      expect(result.success).toBe(false);
     });
   });
 
@@ -390,7 +593,7 @@ describe('Scenario Detail Adapter', () => {
     // T-TP-001: 存在しない組み合わせで新規作成される
     it('存在しない組み合わせで新規作成される', async () => {
       // otherUserで既にpreference作られているのでmainUserの別トグル機能をテスト
-      // togglePlayedはtoggleFavoriteと同じpreferenceレコードを使う
+      // プレイ済みとお気に入りは同じ設定レコードを使う
       const result = await togglePlayed(scenarioId, otherUserId);
 
       expect(result.success).toBe(true);
@@ -418,7 +621,7 @@ describe('Scenario Detail Adapter', () => {
     });
 
     // T-TP-101: 存在しないシナリオIDでエラー
-    it('存在しないシナリオIDでエラーまたは成功', async () => {
+    it('存在しないシナリオIDでは更新に失敗する', async () => {
       const nonExistentScenarioId = 'non-existent-scenario-id-12345';
       const nonExistentUserId = 'non-existent-user-id-12345';
 
@@ -427,14 +630,7 @@ describe('Scenario Detail Adapter', () => {
         nonExistentUserId,
       );
 
-      // 外部キー制約があればエラー、なければ成功
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      } else {
-        // FK制約がない場合はinsert可能
-        console.warn('FK制約なしでinsert成功');
-        expect(result.data).toBe(true);
-      }
+      expect(result.success).toBe(false);
     });
   });
 

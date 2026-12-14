@@ -11,6 +11,7 @@ import {
   withIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidation';
 
 import type { AvailabilityTimeBlockInput } from '../../availability/interface';
 
@@ -67,13 +68,10 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
                 createdBy: block.created_by,
               })),
             );
-            expect(vi.mocked(revalidatePath)).toHaveBeenCalledTimes(2);
-            expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith(
-              `/sessions/${sessionId}`,
-            );
-            expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith(
-              `/sessions/${sessionId}/schedule/confirm`,
-            );
+            expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+              ...sessionRevalidationCalls(sessionId),
+              [`/sessions/${sessionId}/schedule/confirm`],
+            ]);
             completeIntegrationCheck(evidence, TARGET, 'persist');
             completeIntegrationCheck(evidence, TARGET, 'authorization');
           },

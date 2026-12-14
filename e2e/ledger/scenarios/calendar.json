@@ -95,7 +95,7 @@
       },
       {
         "caseId": "schedule-calendar-unconfirmed",
-        "title": "未確定日程が既知IDと表示情報で返る",
+        "title": "未確定卓は確定結果に含まれず、提出枠を既知IDと日時で取得できる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "schedule",

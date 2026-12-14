@@ -1,5 +1,7 @@
 import ts from 'typescript';
 
+import { createMutableBuilderReader } from './databaseMutableBuilder';
+import { createDatabaseParameters } from './databaseParameters';
 import { returnExpressions, unwrapExpression } from './dependencyProvenance';
 
 import type { SourceContext } from '../source';
@@ -8,6 +10,28 @@ import type { DependencyProvenance } from './dependencyProvenance';
 
 type Call = ts.CallExpression | ts.NewExpression;
 type Bindings = Map<ts.Symbol, ts.Expression>;
+const queryMethods = new Set([
+  'select',
+  'eq',
+  'neq',
+  'gte',
+  'lt',
+  'in',
+  'is',
+  'not',
+  'or',
+  'filter',
+  'order',
+  'range',
+  'limit',
+  'single',
+  'maybeSingle',
+]);
+const builderClasses = new Set([
+  'PostgrestQueryBuilder',
+  'PostgrestFilterBuilder',
+  'PostgrestTransformBuilder',
+]);
 const literal = (node: ts.Node | undefined) =>
   node && ts.isStringLiteralLike(node) ? node.text : undefined;
 const sdkFile = (node: ts.Node, includeSsr = false) => {
@@ -195,13 +219,209 @@ export const createDatabaseResolver = (
     }
     return false;
   };
-  return (call: Call) => {
+  const namedMethod = (call: Call) => {
+    const expression = call.expression;
+    if (
+      !ts.isPropertyAccessExpression(expression) ||
+      expression.questionDotToken ||
+      !ts.isIdentifier(expression.name) ||
+      (ts.isCallExpression(call) && call.questionDotToken)
+    )
+      return undefined;
+    const declaration = context.checker.getResolvedSignature(call)?.declaration;
+    const declarations = provenance.declarations(expression.name);
+    return { expression, declaration, declarations };
+  };
+  const injectedClient = createDatabaseParameters(context, index, (call) => {
+    const access = namedMethod(call);
+    return Boolean(
+      access?.declaration &&
+        method(call) &&
+        access.declarations.length > 0 &&
+        access.declarations.every(
+          (origin) => sdkFile(origin) && memberName(origin),
+        ),
+    );
+  });
+  const verifiedFactory = (factory: ts.Expression) =>
+    provenance.externalImplementation(factory) && publicSchema(factory);
+  const dbCalls = new WeakMap<
+    Call,
+    {
+      kind: 'table' | 'rpc';
+      hasKnownClient: boolean;
+      hasPublicSchema: boolean;
+    }
+  >();
+  const resolve = (call: Call) => {
+    const cached = dbCalls.get(call);
+    if (cached) return cached;
     const kind = method(call);
     if (!kind) return undefined;
-    return {
+    const access = namedMethod(call);
+    const hasProvenArgument =
+      access !== undefined &&
+      access.declarations.length > 0 &&
+      access.declarations.every(
+        (origin) => sdkFile(origin) && memberName(origin),
+      ) &&
+      injectedClient(access.expression.expression, verifiedFactory);
+    const result = {
       kind,
-      hasKnownClient: provenance.externalImplementation(call.expression),
-      hasPublicSchema: publicSchema(call.expression),
+      hasKnownClient:
+        hasProvenArgument || provenance.externalImplementation(call.expression),
+      hasPublicSchema: hasProvenArgument || publicSchema(call.expression),
     };
+    dbCalls.set(call, result);
+    return result;
   };
+  const fluentMethod = (call: ts.CallExpression) => {
+    const access = namedMethod(call);
+    if (
+      !access ||
+      !ts.isIdentifier(access.expression.name) ||
+      !queryMethods.has(access.expression.name.text) ||
+      !access.declaration ||
+      access.declarations.length === 0
+    )
+      return undefined;
+    const all = [access.declaration, ...access.declarations];
+    const genuine = all.every(
+      (item) =>
+        /\/node_modules\/@supabase\/postgrest-js\//u.test(
+          item.getSourceFile().fileName.replaceAll('\\', '/'),
+        ) &&
+        ts.isMethodDeclaration(item) &&
+        ts.isClassDeclaration(item.parent) &&
+        item.parent.name !== undefined &&
+        builderClasses.has(item.parent.name.text),
+    );
+    return genuine ? access.expression : undefined;
+  };
+
+  const knownDb = (call: ts.CallExpression) => {
+    const db = resolve(call);
+    return db?.hasKnownClient === true &&
+      db.hasPublicSchema &&
+      literal(call.arguments[0]) !== undefined
+      ? db
+      : undefined;
+  };
+
+  const freshFactory = (
+    input: ts.Expression,
+    visited = new Set<ts.Node>(),
+  ): boolean => {
+    const factory = unwrapExpression(input);
+    if (
+      visited.has(factory) ||
+      !(ts.isCallExpression(factory) || ts.isNewExpression(factory))
+    )
+      return false;
+    const declaration =
+      context.checker.getResolvedSignature(factory)?.declaration;
+    if (declaration && isFactory(factory, declaration)) {
+      const path = declaration.getSourceFile().fileName.replaceAll('\\', '/');
+      // ブラウザー用factoryは、別の呼び出しから使われたclientを返し得る。
+      if (
+        ts.isNewExpression(factory) ||
+        (ts.isFunctionDeclaration(declaration) &&
+          declaration.name?.text === 'createClient')
+      )
+        return /\/node_modules\/@supabase\/supabase-js\//u.test(path);
+      return (
+        ts.isFunctionDeclaration(declaration) &&
+        declaration.name?.text === 'createServerClient' &&
+        /\/node_modules\/@supabase\/ssr\//u.test(path)
+      );
+    }
+    const relay = index.resolveFunction(factory.expression);
+    if (!relay) return false;
+    const returns = returnExpressions(relay);
+    const nested = new Set([...visited, factory]);
+    return (
+      returns.length > 0 &&
+      returns.every((result) => freshFactory(result, nested))
+    );
+  };
+
+  const tableWithStableClient = (root: ts.CallExpression) => {
+    const db = knownDb(root);
+    if (db?.kind !== 'table') return false;
+    const access = namedMethod(root);
+    if (!access) return false;
+    const receiver = unwrapExpression(access.expression.expression);
+    if (freshFactory(receiver)) return true;
+    if (!ts.isIdentifier(receiver)) return false;
+    const symbol = context.checker.getSymbolAtLocation(receiver);
+    const declaration = symbol?.valueDeclaration;
+    if (!declaration) return false;
+    if (ts.isParameter(declaration))
+      return injectedClient(
+        receiver,
+        (factory) => verifiedFactory(factory) && freshFactory(factory),
+      );
+    if (
+      !ts.isVariableDeclaration(declaration) ||
+      !declaration.initializer ||
+      !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      !ts.isBlock(declaration.parent.parent.parent) ||
+      declaration.getEnd() >= receiver.getStart() ||
+      receiver.end > declaration.parent.parent.parent.end ||
+      !freshFactory(declaration.initializer)
+    )
+      return false;
+    const usedEarlier = (node: ts.Node): true | undefined => {
+      if (node.end <= declaration.getEnd() || node.pos >= receiver.getStart())
+        return undefined;
+      if (ts.isIdentifier(node) && node.getStart() < receiver.getStart()) {
+        const parent = node.parent;
+        const reference = ts.isShorthandPropertyAssignment(parent)
+          ? context.checker.getShorthandAssignmentValueSymbol(parent)
+          : context.checker.getSymbolAtLocation(node);
+        if (reference === symbol) return true;
+      }
+      return ts.forEachChild(node, usedEarlier);
+    };
+    return !usedEarlier(declaration.parent.parent.parent);
+  };
+
+  const readMutableBuilder = createMutableBuilderReader(
+    context,
+    index,
+    (call) =>
+      fluentMethod(call) !== undefined &&
+      !call.arguments.some(ts.isSpreadElement),
+    (initializer) => {
+      let root = initializer;
+      while (
+        ts.isCallExpression(root) &&
+        !root.arguments.some(ts.isSpreadElement)
+      ) {
+        const member = fluentMethod(root);
+        if (!member) return tableWithStableClient(root);
+        root = member.expression;
+      }
+      return false;
+    },
+  );
+
+  const chains = new WeakMap<Call, boolean>();
+  const isKnownQueryBuilder = (call: Call): boolean => {
+    const cached = chains.get(call);
+    if (cached !== undefined) return cached;
+    if (!ts.isCallExpression(call)) return false;
+    const member = fluentMethod(call);
+    if (!member) return false;
+    const receiver = unwrapExpression(member.expression);
+    const known =
+      ts.isCallExpression(receiver) && !receiver.questionDotToken
+        ? isKnownQueryBuilder(receiver) || knownDb(receiver) !== undefined
+        : ts.isIdentifier(receiver) && readMutableBuilder(receiver);
+    chains.set(call, known);
+    return known;
+  };
+  return { resolve, isKnownQueryBuilder };
 };

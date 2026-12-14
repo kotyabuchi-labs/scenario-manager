@@ -21,6 +21,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（10ページ、1ページ目）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     page: 1,
     totalPages: 10,
@@ -32,6 +33,7 @@ export const Default: Story = {
  * 中間ページ
  */
 export const MiddlePage: Story = {
+  name: '途中のページ',
   args: {
     page: 5,
     totalPages: 10,
@@ -43,6 +45,7 @@ export const MiddlePage: Story = {
  * 最終ページ
  */
 export const LastPage: Story = {
+  name: '最後のページ',
   args: {
     page: 10,
     totalPages: 10,
@@ -54,6 +57,7 @@ export const LastPage: Story = {
  * 少ないページ数
  */
 export const FewPages: Story = {
+  name: 'ページが少ない',
   args: {
     page: 1,
     totalPages: 3,
@@ -65,6 +69,7 @@ export const FewPages: Story = {
  * 多いページ数
  */
 export const ManyPages: Story = {
+  name: 'ページが多い',
   args: {
     page: 50,
     totalPages: 100,
@@ -76,6 +81,7 @@ export const ManyPages: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     page: 1,
     totalPages: 10,

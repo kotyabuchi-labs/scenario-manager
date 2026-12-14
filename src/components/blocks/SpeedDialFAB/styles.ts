@@ -14,7 +14,7 @@ export const speedDialFAB_container = css({
 
 export const speedDialFAB_fab = css({
   position: 'relative',
-  zIndex: '[3]',
+  zIndex: 'floatingControl',
   width: '14',
   height: '14',
   borderRadius: 'full',
@@ -29,19 +29,20 @@ export const speedDialFAB_fab = css({
   _hover: {
     boxShadow: 'button.primaryHover',
   },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '[2px]' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const speedDialFAB_overlay = cva({
   base: {
     position: 'fixed',
     inset: '0',
-    zIndex: '[1]',
+    zIndex: 'raised',
     bg: 'overlay.backdrop',
     border: 'none',
     appearance: 'none',
     cursor: 'default',
     p: '0',
+    // biome-ignore lint/plugin: FAB を閉じた状態では、全画面の背景ボタンを透過させる。
     opacity: '[0]',
     pointerEvents: 'none',
     transitionProperty: '[opacity]',
@@ -49,7 +50,11 @@ export const speedDialFAB_overlay = cva({
   },
   variants: {
     visible: {
-      true: { opacity: '[1]', pointerEvents: 'auto' },
+      true: {
+        // biome-ignore lint/plugin: FAB の展開時は背後を覆う背景色を元の濃さで表示する。
+        opacity: '[1]',
+        pointerEvents: 'auto',
+      },
       false: {},
     },
   },
@@ -61,19 +66,20 @@ export const speedDialFAB_menu = cva({
     position: 'absolute',
     bottom: '[calc(100% + 8px)]',
     right: '0',
-    zIndex: '[2]',
+    zIndex: 'localOverlay',
     width: '72',
     maxW: '[calc(100vw - 32px)]',
     maxH: '[60dvh]',
     overflowY: 'auto',
     bg: 'bg.card',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     borderRadius: 'xl',
     boxShadow: 'card.default',
     px: '2',
     py: '2',
+    // biome-ignore lint/plugin: デスクトップの操作メニューを閉じるときは、下に移動しながら完全に消す。
     opacity: '[0]',
     visibility: 'hidden',
     pointerEvents: 'none',
@@ -85,6 +91,7 @@ export const speedDialFAB_menu = cva({
   variants: {
     visible: {
       true: {
+        // biome-ignore lint/plugin: 操作メニューを開き切った位置で項目を完全に表示する。
         opacity: '[1]',
         visibility: 'visible',
         pointerEvents: 'auto',
@@ -160,9 +167,9 @@ export const speedDialFAB_menuIcon = css({
 
 /** Shared: divider style (used by SpeedDialPanel) */
 export const speedDialFAB_divider = css({
-  height: '[1px]',
-  bg: 'border.paper',
-  border: 'none',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
   mx: '2',
   my: '0.5',
 });

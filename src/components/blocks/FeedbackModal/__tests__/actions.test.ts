@@ -1,16 +1,39 @@
-import { describe, expect, it } from 'vitest';
+import { isNil } from 'ramda';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { feedbackFormSchema } from '../schema';
+import { createFeedbackAction, updateFeedbackAction } from '../actions';
+import { feedbackContextSchema, feedbackFormSchema } from '../schema';
 
-import { FeedbackCategories } from '@/db/enum';
+import {
+  checkFeedbackRateLimit,
+  updateFeedback,
+} from '@/app/(main)/feedback/adapter';
+import { FeedbackCategories, Roles } from '@/db/enum';
+import {
+  deleteScreenshot,
+  putScreenshot,
+} from '@/lib/storage/feedbackScreenshots';
+import { err, ok } from '@/types/result';
 
-/**
- * フィードバックフォームスキーマのバリデーションテスト
- *
- * Server Action（createFeedbackAction / updateFeedbackAction）は
- * 認証・DB接続が必要な統合テストのためスキップし、
- * Zodスキーマのバリデーションロジックを単体テストする。
- */
+const { from, getUser, insert, maybeSingle } = vi.hoisted(() => ({
+  from: vi.fn(),
+  getUser: vi.fn(),
+  insert: vi.fn(),
+  maybeSingle: vi.fn(),
+}));
+
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/app/(main)/feedback/adapter', () => ({
+  checkFeedbackRateLimit: vi.fn(),
+  updateFeedback: vi.fn(),
+}));
+vi.mock('@/lib/storage/feedbackScreenshots', () => ({
+  deleteScreenshot: vi.fn(),
+  putScreenshot: vi.fn(),
+}));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({ auth: { getUser }, from }),
+}));
 describe('feedbackFormSchema', () => {
   describe('有効な入力', () => {
     it('すべてのフィールドが正しい場合にパースが成功する', () => {
@@ -107,7 +130,7 @@ describe('feedbackFormSchema', () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe('内容を入力してください');
+        expect(result.error.issues[0]?.message).toBe('詳細を入力してください');
       }
     });
 
@@ -129,7 +152,7 @@ describe('feedbackFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '内容は2000文字以内で入力してください',
+          '詳細は2000文字以内で入力してください',
         );
       }
     });
@@ -153,17 +176,233 @@ describe('feedbackFormSchema', () => {
   });
 });
 
-/**
- * Server Action統合テスト（認証・DB接続が必要なためスキップ）
- */
-describe('createFeedbackAction（統合テスト）', () => {
-  it.skip('有効な入力でフィードバックが作成される', () => {});
-  it.skip('未認証ユーザーでエラーを返す', () => {});
-  it.skip('DBにユーザーが存在しない場合エラーを返す', () => {});
+describe('feedbackContextSchema', () => {
+  it('上限までの文字列はそのまま残す', () => {
+    expect(
+      feedbackContextSchema.parse({
+        pageUrl: `https://example.com/${'a'.repeat(2028)}`,
+        browserInfo: 'b'.repeat(512),
+      }),
+    ).toEqual({
+      pageUrl: `https://example.com/${'a'.repeat(2028)}`,
+      browserInfo: 'b'.repeat(512),
+    });
+  });
+
+  it('上限を超えた分は送信を拒まずに切り詰める', () => {
+    const parsed = feedbackContextSchema.parse({
+      pageUrl: 'u'.repeat(5000),
+      browserInfo: 'b'.repeat(1000),
+    });
+    expect(parsed.pageUrl).toHaveLength(2048);
+    expect(parsed.browserInfo).toHaveLength(512);
+  });
+
+  it('未送信やファイルは null にする', () => {
+    expect(
+      feedbackContextSchema.parse({
+        pageUrl: null,
+        browserInfo: new File(['x'], 'x.txt'),
+      }),
+    ).toEqual({ pageUrl: null, browserInfo: null });
+  });
+});
+
+describe('createFeedbackAction', () => {
+  const screenshotKey =
+    'feedback-screenshots/1700000000000-4c752f05-76c8-418b-9d10-6508fd5d9dec.png';
+  const screenshot = new File(['画像'], 'screenshot.png', {
+    type: 'image/png',
+  });
+
+  const createFormData = (attachment?: File | string) => {
+    const formData = new FormData();
+    formData.set('category', FeedbackCategories.BUG.value);
+    formData.set('title', '表示の不具合');
+    formData.set('description', '画面を開くと一覧が表示されません。');
+    if (!isNil(attachment)) {
+      formData.set('screenshot', attachment);
+    }
+    return formData;
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    maybeSingle.mockResolvedValue({
+      data: { user_id: 'feedback-user', role: Roles.MEMBER.value },
+    });
+    from.mockImplementation((table: string) => {
+      if (table === 'users') {
+        return { select: () => ({ eq: () => ({ maybeSingle }) }) };
+      }
+      if (table === 'feedbacks') return { insert };
+      throw new Error(`想定外のテーブル: ${table}`);
+    });
+    insert.mockResolvedValue({ error: null });
+    vi.mocked(checkFeedbackRateLimit).mockResolvedValue(
+      ok({ isLimited: false, remaining: 10 }),
+    );
+    vi.mocked(putScreenshot).mockResolvedValue(ok(screenshotKey));
+    vi.mocked(deleteScreenshot).mockResolvedValue(ok(undefined));
+  });
+
+  it('有効な入力でフィードバックが作成される', async () => {
+    const formData = createFormData();
+    formData.set('pageUrl', 'https://example.com/scenarios');
+    formData.set('browserInfo', 'テストブラウザー');
+
+    const result = await createFeedbackAction(formData);
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { feedbackId: expect.any(String) },
+    });
+    expect(insert).toHaveBeenCalledWith({
+      feedback_id: result.success ? result.data.feedbackId : undefined,
+      user_id: 'feedback-user',
+      category: 'BUG',
+      title: '表示の不具合',
+      description: '画面を開くと一覧が表示されません。',
+      page_url: 'https://example.com/scenarios',
+      browser_info: 'テストブラウザー',
+      screenshot_url: null,
+    });
+  });
+
+  it('未認証ユーザーでエラーを返す', async () => {
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+    const formData = createFormData(screenshot);
+    formData.delete('title');
+
+    await expect(createFeedbackAction(formData)).resolves.toEqual(
+      err(new Error('ログインが必要です')),
+    );
+    expect(from).not.toHaveBeenCalled();
+    expect(putScreenshot).not.toHaveBeenCalled();
+  });
+
+  it('DBにユーザーが存在しない場合エラーを返す', async () => {
+    maybeSingle.mockResolvedValueOnce({ data: null });
+
+    await expect(
+      createFeedbackAction(createFormData(screenshot)),
+    ).resolves.toEqual(err(new Error('ユーザーが見つかりません')));
+    expect(checkFeedbackRateLimit).not.toHaveBeenCalled();
+    expect(putScreenshot).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('画像を保存してから、そのキーをフィードバックに記録する', async () => {
+    const result = await createFeedbackAction(createFormData(screenshot));
+
+    expect(result.success).toBe(true);
+    expect(putScreenshot).toHaveBeenCalledWith(screenshot);
+    expect(putScreenshot).toHaveBeenCalledBefore(insert);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ screenshot_url: screenshotKey }),
+    );
+    expect(deleteScreenshot).not.toHaveBeenCalled();
+  });
+
+  it('画像の保存に失敗した場合はフィードバックを作成しない', async () => {
+    vi.mocked(putScreenshot).mockResolvedValueOnce(
+      err(new Error('R2 unavailable')),
+    );
+
+    await expect(
+      createFeedbackAction(createFormData(screenshot)),
+    ).resolves.toEqual(
+      err(new Error('スクリーンショットを保存できませんでした')),
+    );
+    expect(insert).not.toHaveBeenCalled();
+    expect(deleteScreenshot).not.toHaveBeenCalled();
+  });
+
+  it('insertがエラーを返した場合は保存した画像を削除する', async () => {
+    insert.mockResolvedValueOnce({ error: { message: 'insert failed' } });
+
+    await expect(
+      createFeedbackAction(createFormData(screenshot)),
+    ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
+    expect(deleteScreenshot).toHaveBeenCalledWith(screenshotKey);
+    expect(insert).toHaveBeenCalledBefore(vi.mocked(deleteScreenshot));
+  });
+
+  it('insertで例外が発生した場合も保存した画像を削除する', async () => {
+    insert.mockRejectedValueOnce(new Error('DB unavailable'));
+
+    await expect(
+      createFeedbackAction(createFormData(screenshot)),
+    ).resolves.toEqual(err(new Error('フィードバックの送信に失敗しました')));
+    expect(deleteScreenshot).toHaveBeenCalledWith(screenshotKey);
+    expect(insert).toHaveBeenCalledBefore(vi.mocked(deleteScreenshot));
+  });
+
+  it('投稿上限に達している場合は画像を保存しない', async () => {
+    vi.mocked(checkFeedbackRateLimit).mockResolvedValueOnce(
+      ok({ isLimited: true, remaining: 0 }),
+    );
+
+    await expect(
+      createFeedbackAction(createFormData(screenshot)),
+    ).resolves.toEqual(
+      err(new Error('投稿上限に達しました。しばらくお待ちください。')),
+    );
+    expect(putScreenshot).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { label: '指定なし', attachment: undefined },
+    {
+      label: '空のファイル',
+      attachment: new File([], 'empty.png', { type: 'image/png' }),
+    },
+    { label: '文字列', attachment: screenshotKey },
+  ])('添付が$labelの場合はR2を操作しない', async ({ attachment }) => {
+    const result = await createFeedbackAction(createFormData(attachment));
+
+    expect(result.success).toBe(true);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        screenshot_url: null,
+      }),
+    );
+    expect(putScreenshot).not.toHaveBeenCalled();
+    expect(deleteScreenshot).not.toHaveBeenCalled();
+  });
 });
 
 describe('updateFeedbackAction（統合テスト）', () => {
-  it.skip('有効な入力でフィードバックが更新される', () => {});
+  it('本文の項目だけを検証してフィードバックを更新する', async () => {
+    vi.resetAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    maybeSingle.mockResolvedValue({ data: { user_id: 'feedback-user' } });
+    from.mockReturnValue({ select: () => ({ eq: () => ({ maybeSingle }) }) });
+    vi.mocked(updateFeedback).mockResolvedValue(ok(undefined));
+    const feedbackId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+    const input = {
+      category: FeedbackCategories.FEATURE.value,
+      title: '更新したタイトル',
+      description: '更新した詳細です。',
+    };
+
+    await expect(
+      updateFeedbackAction(feedbackId, {
+        ...input,
+        screenshot: new File(['画像'], 'screenshot.png', { type: 'image/png' }),
+      }),
+    ).resolves.toEqual(ok(undefined));
+
+    expect(updateFeedback).toHaveBeenCalledWith(
+      feedbackId,
+      'feedback-user',
+      input,
+    );
+    expect(putScreenshot).not.toHaveBeenCalled();
+    expect(deleteScreenshot).not.toHaveBeenCalled();
+  });
   it.skip('未認証ユーザーでエラーを返す', () => {});
   it.skip('他ユーザーのフィードバックは更新できない', () => {});
   it.skip('ステータスがNEW/TRIAGED以外は更新できない', () => {});

@@ -1,47 +1,61 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
-import { Dialog } from '@ark-ui/react/dialog';
-import { Portal } from '@ark-ui/react/portal';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Check, User } from '@phosphor-icons/react/ssr';
+import { ArrowRight } from '@phosphor-icons/react/ssr';
 
+import { registerUser } from './actions';
+import { SignupBasicForm } from './SignupBasicForm';
+import { SignupCompletion } from './SignupCompletion';
+import { SignupDetailsFooter } from './SignupDetailsFooter';
+import { SignupDetailsForm } from './SignupDetailsForm';
+import { SignupSteps } from './SignupSteps';
 import { signupFormSchema, signupStep2Schema } from './schema';
-import * as styles from './styles';
 
-import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
-import { FormField } from '@/components/elements/form-field/form-field';
-import { Input } from '@/components/elements/input';
-import { Textarea } from '@/components/elements/textarea';
+import { Modal } from '@/components/elements/modal';
 
-import type { z } from 'zod';
-import type { SignupFormValues } from './schema';
+import type { Ref } from 'react';
+import type {
+  SignupFormValues,
+  SignupStep2Input,
+  SignupStep2Values,
+} from './schema';
 
-export type SignupFormData = {
-  userName: string;
-  nickname: string;
-  bio?: string | undefined;
-  favoriteScenarios?: string | undefined;
-};
-
-export type SignupModalProps = {
+type SignupModalProps = {
   isOpen: boolean;
-  onSubmit: (data: SignupFormData) => Promise<boolean>;
   onComplete: () => void;
   defaultUserName?: string;
   defaultNickname?: string;
   avatarUrl?: string;
   isCheckingUserName?: boolean;
   userNameAvailable?: boolean;
-  initialStep?: number;
+  initialStep?: 1 | 2 | 3;
   defaultBio?: string;
-  defaultFavoriteSystems?: string[];
   defaultFavoriteScenarios?: string;
-  isSubmitting?: boolean;
 };
 
+const renderBasicFooter = (formId: string) => (
+  <Button
+    type="submit"
+    form={formId}
+    suffix={<ArrowRight size={16} aria-hidden />}
+  >
+    次へ
+  </Button>
+);
+
+const renderCompletionFooter = (
+  startRef: Ref<HTMLButtonElement>,
+  onComplete: () => void,
+) => (
+  <Button ref={startRef} type="button" w="full" onClick={onComplete}>
+    はじめる
+  </Button>
+);
+
+/** 初回ログイン時のプロフィール設定を案内する。 */
 export const SignupModal = ({
   isOpen,
   defaultUserName = '',
@@ -51,306 +65,135 @@ export const SignupModal = ({
   userNameAvailable,
   initialStep = 1,
   defaultBio = '',
-  defaultFavoriteSystems: _defaultFavoriteSystems = [],
   defaultFavoriteScenarios = '',
-  isSubmitting = false,
-  onSubmit,
   onComplete,
 }: SignupModalProps) => {
   const [step, setStep] = useState(initialStep);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, startTransition] = useTransition();
+  const previousStep = useRef(step);
+  const startRef = useRef<HTMLButtonElement>(null);
+  const formId = useId();
 
   const step1Form = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
-    defaultValues: {
-      userName: defaultUserName,
-      nickname: defaultNickname,
-    },
+    defaultValues: { userName: defaultUserName, nickname: defaultNickname },
   });
-
-  const step2Form = useForm<z.input<typeof signupStep2Schema>>({
+  const step2Form = useForm<SignupStep2Input, unknown, SignupStep2Values>({
     resolver: zodResolver(signupStep2Schema),
     defaultValues: {
       bio: defaultBio,
       favoriteScenarios: defaultFavoriteScenarios,
     },
   });
+  const { setFocus: focusStep1 } = step1Form;
+  const { setFocus: focusStep2 } = step2Form;
+
+  useEffect(() => {
+    // 初回は Modal がフォーカスし、開いたまま手順が変わった場合はここで移す。
+    const didStepChange = previousStep.current !== step;
+    previousStep.current = step;
+    if (!isOpen || !didStepChange) return;
+
+    if (step === 1) focusStep1('userName');
+    if (step === 2) focusStep2('bio');
+    if (step === 3) startRef.current?.focus();
+  }, [focusStep1, focusStep2, isOpen, step]);
 
   const handleStep1Submit = step1Form.handleSubmit(() => {
     setStep(2);
   });
 
-  const submitAllData = async (step2Data?: {
-    bio?: string | undefined;
-    favoriteScenarios?: string | undefined;
-  }) => {
-    const step1Data = step1Form.getValues();
-    const formData: SignupFormData = {
-      userName: step1Data.userName,
-      nickname: step1Data.nickname,
-      bio: step2Data?.bio,
-      favoriteScenarios: step2Data?.favoriteScenarios,
-    };
-    const success = await onSubmit(formData);
-    if (success) {
-      setStep(3);
+  const submitProfile = (details?: SignupStep2Values) => {
+    if (isSubmitting) return;
+    setServerError(null);
+
+    startTransition(async () => {
+      try {
+        const result = await registerUser({
+          ...step1Form.getValues(),
+          ...details,
+        });
+        if (!result.success) {
+          if (result.field === 'userName') {
+            setStep(1);
+            step1Form.setError('userName', { message: result.error });
+          } else {
+            setServerError(result.error);
+          }
+          return;
+        }
+        setStep(3);
+      } catch {
+        setServerError('ユーザー登録に失敗しました');
+      }
+    });
+  };
+
+  const handleStep2Submit = step2Form.handleSubmit(submitProfile);
+  const handleBack = () => {
+    setServerError(null);
+    setStep(1);
+  };
+
+  const renderFooter = () => {
+    switch (step) {
+      case 1:
+        return renderBasicFooter(formId);
+      case 2:
+        return (
+          <SignupDetailsFooter
+            formId={formId}
+            isSubmitting={isSubmitting}
+            onBack={handleBack}
+            onSkip={() => submitProfile()}
+          />
+        );
+      case 3:
+        return renderCompletionFooter(startRef, onComplete);
     }
   };
 
-  const handleStep2Submit = step2Form.handleSubmit(async (data) => {
-    await submitAllData({
-      bio: data.bio,
-      favoriteScenarios: data.favoriteScenarios,
-    });
-  });
-
-  const handleSkip = async () => {
-    await submitAllData();
-  };
-
-  const handleStart = () => {
-    onComplete();
-  };
-
-  const hasStep1Errors =
-    step1Form.formState.isSubmitted &&
-    Object.keys(step1Form.formState.errors).length > 0;
-
-  const bioValue = step2Form.watch('bio') ?? '';
-  const favScenariosValue = step2Form.watch('favoriteScenarios') ?? '';
-
-  if (!isOpen) return null;
-
   return (
-    <Dialog.Root
-      open={true}
+    <Modal
+      open={isOpen}
       onOpenChange={() => {
-        /* 閉じさせない */
+        // プロフィール設定は登録が完了するまで続ける。
       }}
+      title="プロフィール設定"
+      size="md"
+      showCloseButton={false}
       closeOnInteractOutside={false}
-      onEscapeKeyDown={(e) => e.preventDefault()}
+      closeOnEscape={false}
+      initialFocus={step === 3 ? () => startRef.current : 'field'}
+      alert={serverError}
+      footer={renderFooter()}
     >
-      <Portal>
-        <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Positioner className={styles.positioner}>
-          <Dialog.Content className={styles.content}>
-            <Dialog.Title className={styles.visuallyHidden}>
-              プロフィール設定
-            </Dialog.Title>
-
-            {step === 3 ? (
-              /* ── 完了画面 ── */
-              <div className={styles.completionCard}>
-                <div className={styles.checkCircle}>
-                  <Check size={32} />
-                </div>
-                <div className={styles.titleGroup}>
-                  <h2 className={styles.title}>登録が完了しました！</h2>
-                  <p className={styles.subtitle}>
-                    プロフィールはいつでも編集できます
-                  </p>
-                </div>
-                <Button type="button" w="full" onClick={handleStart}>
-                  はじめる
-                  <ArrowRight size={16} />
-                </Button>
-              </div>
-            ) : (
-              <div className={styles.cardBody}>
-                {/* ステップインジケーター */}
-                <div className={styles.stepIndicator}>
-                  <div className={styles.stepIndicator_labelRow}>
-                    <span className={styles.stepIndicator_stepText}>
-                      ステップ {step}/2
-                    </span>
-                    <span className={styles.stepIndicator_descText}>
-                      {step === 1 ? '基本情報' : '追加情報'}
-                    </span>
-                  </div>
-                  <div className={styles.stepIndicator_barBg}>
-                    <div
-                      className={
-                        step === 1 && hasStep1Errors
-                          ? styles.stepIndicator_barFillError
-                          : step === 1
-                            ? styles.stepIndicator_barFillStep1
-                            : styles.stepIndicator_barFillStep2
-                      }
-                    />
-                  </div>
-                </div>
-
-                {step === 1 ? (
-                  <form
-                    onSubmit={handleStep1Submit}
-                    className={styles.stepForm}
-                  >
-                    {/* アバター */}
-                    <div className={styles.avatarSlot}>
-                      {avatarUrl ? (
-                        <Avatar src={avatarUrl} alt="アバター" size="xl" />
-                      ) : (
-                        <div className={styles.avatarCircle}>
-                          <User size={32} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* タイトルグループ */}
-                    <div
-                      className={`${styles.titleGroup} ${styles.titleGroupCentered}`}
-                    >
-                      <h2 className={styles.title}>プロフィール設定</h2>
-                      <p className={styles.subtitle}>
-                        はじめに、あなたのプロフィールを設定しましょう
-                      </p>
-                    </div>
-
-                    {/* フォーム */}
-                    <div className={styles.formGroup}>
-                      <FormField
-                        id="signup-username"
-                        label="ユーザーID"
-                        required
-                        error={step1Form.formState.errors.userName}
-                      >
-                        <Input
-                          id="signup-username"
-                          type="text"
-                          placeholder="例: taro_trpg"
-                          hasError={!!step1Form.formState.errors.userName}
-                          {...step1Form.register('userName')}
-                        />
-                        <span className={styles.fieldHint}>
-                          英数字とアンダースコア（3〜20文字）
-                        </span>
-                        {isCheckingUserName && (
-                          <p
-                            className={styles.usernameStatusChecking}
-                            data-testid="username-checking"
-                          >
-                            確認中...
-                          </p>
-                        )}
-                        {!isCheckingUserName && userNameAvailable === true && (
-                          <p
-                            className={styles.usernameStatusAvailable}
-                            data-testid="username-available"
-                          >
-                            使用可能
-                          </p>
-                        )}
-                        {!isCheckingUserName && userNameAvailable === false && (
-                          <p className={styles.errorText}>
-                            このユーザーIDは既に使用されています
-                          </p>
-                        )}
-                      </FormField>
-
-                      <FormField
-                        id="signup-nickname"
-                        label="表示名"
-                        required
-                        error={step1Form.formState.errors.nickname}
-                      >
-                        <Input
-                          id="signup-nickname"
-                          type="text"
-                          placeholder="例: 太郎"
-                          hasError={!!step1Form.formState.errors.nickname}
-                          {...step1Form.register('nickname')}
-                        />
-                      </FormField>
-                    </div>
-
-                    {/* 次へボタン */}
-                    <Button type="submit" w="full">
-                      次へ
-                    </Button>
-                  </form>
-                ) : (
-                  <form
-                    onSubmit={handleStep2Submit}
-                    className={styles.stepForm}
-                  >
-                    {/* タイトルグループ */}
-                    <div className={styles.titleGroup}>
-                      <h2 className={styles.title}>追加情報（任意）</h2>
-                      <p className={styles.subtitle}>
-                        スキップして後から設定することもできます
-                      </p>
-                    </div>
-
-                    {/* フォーム */}
-                    <div className={styles.formGroup}>
-                      <FormField
-                        id="signup-bio"
-                        label="自己紹介（500文字以内）"
-                      >
-                        <Textarea
-                          id="signup-bio"
-                          placeholder="例: TRPGが大好きです。CoC7版をメインに遊んでいます。"
-                          {...step2Form.register('bio')}
-                        />
-                        <span className={styles.charCounter}>
-                          {bioValue.length}/500
-                        </span>
-                      </FormField>
-
-                      <FormField label="好きなシステム">
-                        <div className={styles.chipGroup}>
-                          {/* TODO: チップ選択UI */}
-                        </div>
-                      </FormField>
-
-                      <FormField
-                        id="signup-favorite-scenarios"
-                        label="好きなシナリオ（500文字以内）"
-                      >
-                        <Textarea
-                          id="signup-favorite-scenarios"
-                          placeholder="例: 狂気山脈、悪霊の家"
-                          {...step2Form.register('favoriteScenarios')}
-                        />
-                        <span className={styles.charCounter}>
-                          {favScenariosValue.length}/500
-                        </span>
-                      </FormField>
-                    </div>
-
-                    {/* フッターボタン */}
-                    <div className={styles.footerButtons}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => setStep(1)}
-                      >
-                        戻る
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        flex="1"
-                        onClick={handleSkip}
-                        disabled={isSubmitting}
-                      >
-                        スキップ
-                      </Button>
-                      <Button
-                        type="submit"
-                        flex="1"
-                        loading={isSubmitting}
-                        loadingText="登録中..."
-                      >
-                        登録する
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            )}
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+      {step === 3 ? (
+        <SignupCompletion />
+      ) : (
+        <>
+          <SignupSteps step={step} />
+          {step === 1 ? (
+            <SignupBasicForm
+              form={step1Form}
+              formId={formId}
+              onSubmit={handleStep1Submit}
+              avatarUrl={avatarUrl}
+              isCheckingUserName={isCheckingUserName}
+              userNameAvailable={userNameAvailable}
+            />
+          ) : (
+            <SignupDetailsForm
+              form={step2Form}
+              formId={formId}
+              onSubmit={handleStep2Submit}
+            />
+          )}
+        </>
+      )}
+    </Modal>
   );
 };
+
+export type { SignupModalProps };

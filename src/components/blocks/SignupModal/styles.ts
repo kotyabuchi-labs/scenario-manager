@@ -1,167 +1,82 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
-export const backdrop = css({
-  position: 'fixed',
-  inset: '0',
-  bg: 'overlay.dark',
-  backdropFilter: '[blur(4px)]',
-  zIndex: 'overlay',
-});
-
-export const positioner = css({
-  position: 'fixed',
-  inset: '0',
+export const steps = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
-  zIndex: 'modal',
-  p: { base: '3', md: '4' },
+  gap: '2.5',
+  listStyle: 'none',
 });
 
-export const content = css({
-  bg: 'dialog.bg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  borderRadius: '2xl',
-  boxShadow: 'dialog.default',
-  maxW: '[560px]',
-  w: 'full',
-  maxH: '[95dvh]',
-  overflowY: 'auto',
-});
-
-export const cardBody = css({
-  p: { base: '6', md: '8' },
+export const step = css({
   display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
-});
-
-export const stepIndicator = css({
-  display: 'flex',
-  flexDirection: 'column',
+  alignItems: 'center',
   gap: '2',
-  w: 'full',
-});
-
-export const stepIndicator_labelRow = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-});
-
-export const stepIndicator_stepText = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'text.secondary',
+  '&[aria-current="step"]': {
+    fontWeight: 'bold',
+    color: 'text.title',
+  },
+  _first: {
+    _after: {
+      content: '""',
+      w: { base: '5', sm: '10' },
+      h: '0.5',
+      rounded: 'full',
+      bg: 'border.default',
+    },
+  },
 });
 
-export const stepIndicator_descText = css({
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'primary.default',
+export const stepCircle = cva({
+  base: {
+    display: 'grid',
+    placeItems: 'center',
+    flexShrink: '0',
+    boxSize: '[calc(token(sizes.6) + token(sizes.0.5))]',
+    rounded: 'full',
+    borderWidth: 'thin',
+    borderStyle: 'solid',
+    borderColor: 'border.default',
+    fontSize: 'xs-plus',
+    fontWeight: 'bold',
+  },
+  variants: {
+    filled: {
+      true: {
+        bg: 'bg.selectedStrong',
+        borderColor: 'bg.selectedStrong',
+        color: 'text.white',
+      },
+    },
+  },
 });
 
-export const stepIndicator_barBg = css({
-  w: 'full',
-  h: '1',
-  borderRadius: 'full',
-  bg: 'input.bg',
-  overflow: 'hidden',
-});
-
-const stepIndicator_barFill = {
-  h: 'full',
-  borderRadius: 'full',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-} as const;
-
-export const stepIndicator_barFillStep1 = css({
-  ...stepIndicator_barFill,
-  w: '[50%]',
-  bg: 'primary.default',
-});
-
-export const stepIndicator_barFillStep2 = css({
-  ...stepIndicator_barFill,
-  w: 'full',
-  bg: 'primary.default',
-});
-
-export const stepIndicator_barFillError = css({
-  ...stepIndicator_barFill,
-  w: '[50%]',
-  bg: 'error.default',
-});
-
-export const avatarSlot = css({
-  display: 'flex',
-  justifyContent: 'center',
-});
-
-export const avatarCircle = css({
-  w: '16',
-  h: '16',
-  borderRadius: 'full',
-  bg: 'primary.subtle',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: 'primary.default',
-});
-
-export const titleGroup = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-});
-
-export const titleGroupCentered = css({
-  textAlign: 'center',
-});
-
-export const title = css({
-  fontSize: 'xl',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
-export const subtitle = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
+export const visuallyHidden = css({ srOnly: true });
 
 export const stepForm = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '6',
+  gap: '4.5',
 });
 
-export const formGroup = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  w: 'full',
+export const intro = css({
+  fontSize: 'sm-plus',
+  color: 'text.body',
 });
 
-export const errorText = css({
-  fontSize: 'xs',
-  color: 'error.default',
-  mt: '1',
-});
-
-export const usernameStatusChecking = css({
-  fontSize: 'xs',
-  mt: '1',
+export const optionalIntro = css({
+  display: 'grid',
+  gap: '0.5',
   color: 'text.secondary',
+  fontSize: 'xs-plus',
 });
 
-export const usernameStatusAvailable = css({
-  fontSize: 'xs',
-  mt: '1',
-  color: 'text.success',
+export const optionalTitle = css({
+  color: 'text.title',
+  fontWeight: 'semibold',
+  fontSize: 'sm-plus',
 });
 
 export const fieldHint = css({
@@ -169,56 +84,65 @@ export const fieldHint = css({
   color: 'text.secondary',
 });
 
+export const usernameStatusAvailable = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  color: 'text.success',
+  fontSize: 'xs-plus',
+  fontWeight: 'semibold',
+});
+
+export const errorText = css({
+  color: 'text.error',
+  fontSize: 'xs-plus',
+});
+
 export const charCounter = css({
+  alignSelf: 'flex-end',
   fontSize: 'xs',
   color: 'text.secondary',
-  textAlign: 'right',
-  mt: '1',
 });
 
 export const footerButtons = css({
   display: 'flex',
-  flexDirection: 'row',
+  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  alignItems: 'center',
   gap: '2',
   w: 'full',
-  mt: '1',
 });
 
-export const chipGroup = css({
+export const footerActions = css({
   display: 'flex',
   flexWrap: 'wrap',
+  justifyContent: 'flex-end',
   gap: '2',
+  ms: 'auto',
 });
 
-export const completionCard = css({
+export const completion = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: '6',
+  gap: '2.5',
+  p: '1',
   textAlign: 'center',
-  py: '12',
-  px: '10',
+  fontSize: 'sm',
+  color: 'text.body',
 });
 
-export const checkCircle = css({
-  w: '16',
-  h: '16',
-  borderRadius: 'full',
+export const completionIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  boxSize: '16',
+  rounded: 'full',
   bg: 'primary.subtle',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: 'primary.default',
+  color: 'text.success',
 });
 
-export const visuallyHidden = css({
-  position: 'absolute',
-  w: '[1px]',
-  h: '[1px]',
-  p: '0',
-  m: '[-1px]',
-  overflow: 'hidden',
-  clip: '[rect(0, 0, 0, 0)]',
-  whiteSpace: 'nowrap',
-  borderWidth: '0',
+export const completionTitle = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
 });

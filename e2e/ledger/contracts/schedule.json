@@ -562,17 +562,18 @@
     ]
   },
   {
-    "target": "page:src/app/(main)/sessions/[id]/page.tsx",
+    "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
     "classification": "read",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "確定操作後と再編集後、operatorの再読込と別のconfirmed-player（承認済みPLAYER）のブラウザcontextで、保存した同じ複数の確定枠をセッション詳細に表示する。",
+        "expectation": "確定操作後と再編集後、operatorの再読込と別のconfirmed-player（承認済みPLAYER）のブラウザcontextで、保存した同じ複数の確定枠をセッション詳細に表示する。 作成者がセッション一覧から詳細を開くと2ペインで表示し、再読込後も保つ。左の一覧で別の詳細へ移っても一覧取得APIを呼び直さず、詳細から一覧へ戻るとスクロール位置とカードのフォーカスを戻す。主催者が募集の詳細URLを開くとセッション詳細へ、終わっていないセッションを履歴の詳細URLで開くと通常の詳細へ移る。",
         "basis": [
           "docs/plans/session-availability-confirmation-redesign.md:789",
           "docs/plans/session-availability-confirmation-redesign.md:1245",
-          "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化"
+          "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化",
+          "e2e/auth/session-routing.desktop.spec.ts"
         ],
         "executions": [
           {
@@ -638,6 +639,66 @@
                 "actor": "confirmed-player"
               }
             ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "two-pane-reload",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "owner-recruitment-redirect",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "switch-detail-cache",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "history-redirect",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "return-focus",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
           }
         ]
       }
@@ -645,7 +706,7 @@
     "notApplicable": []
   },
   {
-    "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
+    "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
     "classification": "support",
     "requirements": [
       {
@@ -662,6 +723,38 @@
             "project": "",
             "runtime": "storybook",
             "variant": "save-error",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "準備中で自分が管理するセッションの日程確定画面で、おすすめ候補を選んで確定した後に成功表示が出る。",
+        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recommendation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recommendation",
             "actorBindings": [
               {
                 "role": "operator",

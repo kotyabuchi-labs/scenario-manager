@@ -6,15 +6,19 @@ import type { Locator, Page } from '@playwright/test';
  * セッション一覧ページのPage Object
  */
 export class SessionsPage extends BasePage {
-  // タブ
-  readonly publicTabButton: Locator;
-  readonly upcomingTabButton: Locator;
-  readonly historyTabButton: Locator;
+  readonly listPane: Locator;
+  readonly detailPane: Locator;
+  readonly detailToc: Locator;
 
-  // 公開卓タブのコンテンツ
-  readonly sessionCards: Locator;
+  // 公開募集のコンテンツ
+  readonly recruitmentCards: Locator;
+  readonly recruitmentApplyHeading: Locator;
   readonly resultCount: Locator;
-  readonly sortTrigger: Locator;
+  readonly sortGroup: Locator;
+  readonly emptyMessage: Locator;
+  private readonly filters: Locator;
+  private readonly filterButton: Locator;
+  private readonly filterSheet: Locator;
 
   // LoginPrompt
   readonly loginPromptText: Locator;
@@ -22,51 +26,102 @@ export class SessionsPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    // タブボタン
-    this.publicTabButton = page.getByRole('link', {
-      name: '公開卓を探す',
+    this.listPane = page.getByRole('region', {
+      name: 'セッション一覧',
       exact: true,
     });
-    this.upcomingTabButton = page
-      .getByRole('button', { name: '参加予定', exact: true })
-      .or(page.getByRole('link', { name: '参加予定', exact: true }));
-    this.historyTabButton = page
-      .getByRole('button', { name: '参加履歴', exact: true })
-      .or(page.getByRole('link', { name: '参加履歴', exact: true }));
+    this.detailPane = page.getByRole('region', {
+      name: 'セッション詳細',
+      exact: true,
+    });
+    this.detailToc = this.detailPane.getByRole('navigation', {
+      name: '目次',
+      exact: true,
+    });
 
-    // 公開卓タブのコンテンツ
-    // ULID形式のIDは01で始まるため、/sessions/new等を除外できる
-    this.sessionCards = page.locator('a[href^="/sessions/0"]');
-    // レスポンシブ重複（可視/不可視の2要素）に備え可視要素に限定
-    this.resultCount = page
-      .getByText(/\d+件のセッションが見つかりました/)
+    this.recruitmentCards = this.listPane.getByRole('article');
+    this.recruitmentApplyHeading = this.detailPane.getByRole('heading', {
+      level: 2,
+      name: '参加を申請する',
+      exact: true,
+    });
+    this.resultCount = this.listPane
+      .locator('[aria-live="polite"]')
+      .and(this.listPane.getByText(/^\d+件$/))
       .filter({ visible: true });
-    // ソートのArkUI Select（「並び替え」ラベルの隣にあるSelectに限定し、フィルタ用Selectと区別）
-    const sortArea = page.getByText('並び替え').locator('..');
-    this.sortTrigger = sortArea.locator(
-      '[data-scope="select"][data-part="trigger"]',
-    );
+    this.sortGroup = this.listPane.getByRole('radiogroup', {
+      name: '並び替え',
+      exact: true,
+    });
+    this.emptyMessage = this.listPane.getByRole('heading', {
+      name: '条件に合う募集はありません',
+      exact: true,
+    });
+    this.filterButton = this.listPane
+      .getByRole('button', { name: /^絞り込み/ })
+      .filter({ visible: true });
+    this.filterSheet = page.getByRole('dialog', {
+      name: '絞り込み',
+      exact: true,
+    });
+    this.filters = this.listPane
+      .getByRole('region', { name: '絞り込み', exact: true })
+      .or(this.filterSheet)
+      .filter({ visible: true });
 
     // LoginPrompt
     this.loginPromptText = page.getByText(/ログインが必要です/);
   }
 
-  /** セッション一覧ページに遷移 */
+  /** 公開募集一覧に遷移 */
   async goto() {
-    await this.navigate('/sessions');
+    await this.navigate('/recruitments');
   }
 
-  /** 指定タブに遷移 */
-  async gotoTab(tab: 'public' | 'upcoming' | 'history') {
-    await this.navigate(`/sessions?tab=${tab}`);
+  /** 個人の一覧または履歴に遷移 */
+  async gotoPersonal(view: 'upcoming' | 'history') {
+    await this.navigate(view === 'history' ? '/sessions/history' : '/sessions');
   }
 
-  /** ソートオプションを選択（ArkUI Select経由） */
-  async selectSort(label: string) {
-    await this.sortTrigger.click();
-    await this.page
-      .locator('[data-scope="select"][data-part="item"]')
-      .filter({ hasText: label })
-      .click();
+  /** 狭い画面ではシートを開いて履歴リンクを表示する。 */
+  async showHistoryLink() {
+    const link = this.page
+      .getByRole('link', { name: '過去のセッション', exact: true })
+      .filter({ visible: true });
+    await link.or(this.filterButton).first().waitFor({ state: 'visible' });
+    if (await this.filterButton.isVisible()) await this.filterButton.click();
+    return link;
+  }
+
+  /** 過去のセッションから予定のグループへ戻るリンク。狭い画面ではシートを開いてから返す */
+  async upcomingGroupLink(label: string) {
+    const link = this.page
+      .getByRole('navigation', { name: '表示の切り替え' })
+      .getByRole('link', { name: new RegExp(`^${label}`) })
+      .filter({ visible: true });
+    await link.or(this.filterButton).first().waitFor({ state: 'visible' });
+    if (await this.filterButton.isVisible()) await this.filterButton.click();
+    return link;
+  }
+
+  /** 常設パネルかシートでキーワードを確定する */
+  async search(keyword: string) {
+    await this.filters.or(this.filterButton).waitFor({ state: 'visible' });
+    const shouldOpenSheet = await this.filterButton.isVisible();
+    if (shouldOpenSheet) await this.filterButton.click();
+
+    const input = this.filters.getByRole('searchbox', {
+      name: 'キーワード',
+      exact: true,
+    });
+    await input.fill(keyword);
+    await input.press('Enter');
+
+    if (shouldOpenSheet) {
+      await this.filterSheet
+        .getByRole('button', { name: /^\d+件を表示$/ })
+        .click();
+      await this.filterSheet.waitFor({ state: 'hidden' });
+    }
   }
 }

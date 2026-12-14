@@ -1,10 +1,12 @@
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from './button';
 import * as stories from './button.stories';
+
+import { button as buttonRecipe } from '@/styles/recipes/button';
 
 // StorybookのStoryからテスト用コンポーネントを生成
 const { Default } = composeStories(stories);
@@ -49,28 +51,56 @@ describe('Button', () => {
       expect(screen.getByRole('button')).toBeInTheDocument();
     });
 
+    it('status="secondary"がレンダリングできる', () => {
+      render(<Default variant="outline" status="secondary" />);
+      expect(screen.getByRole('button')).toBeInTheDocument();
+    });
+
     // BTN-07: status="danger"が正しく表示される
     it('status="danger"がレンダリングできる', () => {
       render(<Default status="danger" />);
       expect(screen.getByRole('button')).toBeInTheDocument();
     });
 
-    // BTN-08: size="sm"が正しく表示される
-    it('size="sm"がレンダリングできる', () => {
-      render(<Default size="sm" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
+    it.each([
+      'xs',
+      'sm',
+      'md',
+      'lg',
+    ] as const)('size="%s" の高さと角丸を適用する', (size) => {
+      const controlToken = `control.${size}`;
+      render(<Default size={size} />);
+      expect(screen.getByRole('button')).toHaveClass(`button--size_${size}`);
+      expect(buttonRecipe.variants?.size?.[size]).toMatchObject({
+        h: controlToken,
+        minW: controlToken,
+        borderRadius: size === 'xs' ? 'xl' : controlToken,
+      });
     });
 
-    // BTN-09: size="md"が正しく表示される
-    it('size="md"がレンダリングできる', () => {
-      render(<Default size="md" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
-    });
+    it('subtle secondary の展開中はホバー中も primary の線を使う', () => {
+      render(<Default variant="subtle" status="secondary" aria-expanded />);
 
-    // BTN-10: size="lg"が正しく表示される
-    it('size="lg"がレンダリングできる', () => {
-      render(<Default size="lg" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
+      const control = screen.getByRole('button', {
+        name: 'Button',
+        expanded: true,
+      });
+      expect(control).toHaveClass('bg_bg.tint', 'expanded:bd-c_border.primary');
+      expect(buttonRecipe.compoundVariants).toContainEqual(
+        expect.objectContaining({
+          variant: 'subtle',
+          status: 'secondary',
+          css: expect.objectContaining({
+            _hover: {
+              '&:not([disabled],[aria-disabled=true])': {
+                bg: 'bg.card',
+                borderColor: 'border.subtle',
+                _expanded: { borderColor: 'border.primary' },
+              },
+            },
+          }),
+        }),
+      );
     });
 
     // BTN-11: propsでvariantを変更できる
@@ -109,16 +139,54 @@ describe('Button', () => {
       expect(handleClick).not.toHaveBeenCalled();
     });
 
-    // BTN-14: loading時はonClickが呼ばれない
-    it('loading状態ではクリックできない', async () => {
+    // BTN-14: loading時はクリック処理とフォーム送信を止める
+    it('loading状態ではクリックとEnterでフォームを送信できない', async () => {
       const user = userEvent.setup();
       const handleClick = vi.fn();
+      const handleSubmit = vi.fn();
 
-      render(<Default loading onClick={handleClick} />);
+      render(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit();
+          }}
+        >
+          <Button type="submit" loading onClick={handleClick}>
+            保存
+          </Button>
+        </form>,
+      );
 
       const button = screen.getByRole('button');
       await user.click(button);
+      await user.keyboard('{Enter}');
+
       expect(handleClick).not.toHaveBeenCalled();
+      expect(handleSubmit).not.toHaveBeenCalled();
+    });
+
+    it('asChildでもloading状態では子要素のクリック処理と遷移を止める', () => {
+      const handleClick = vi.fn();
+      const handleLinkClick = vi.fn();
+      const content = (loading: boolean) => (
+        <Button asChild loading={loading} onClick={handleClick}>
+          <a href="https://example.com/next-page" onClick={handleLinkClick}>
+            次のページ
+          </a>
+        </Button>
+      );
+      const { rerender } = render(content(false));
+      const link = screen.getByRole('link', { name: '次のページ' });
+      link.focus();
+      rerender(content(true));
+
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+      expect(link).not.toHaveAttribute('disabled');
+      expect(link).toHaveFocus();
+      expect(fireEvent.click(link)).toBe(false);
+      expect(handleClick).not.toHaveBeenCalled();
+      expect(handleLinkClick).not.toHaveBeenCalled();
     });
 
     // BTN-15: Enterキーでクリックできる
@@ -184,10 +252,22 @@ describe('Button', () => {
     });
 
     // BTN-21: disabled時にdisabled属性が設定される
-    it('disabled時にdisabled属性が設定される', () => {
-      render(<Default disabled />);
+    it.each([false, true])('disabledはloading=%sでも有効になる', (loading) => {
+      render(<Default disabled loading={loading} />);
 
       expect(screen.getByRole('button')).toBeDisabled();
+    });
+
+    it('loadingに切り替えてもフォーカスが残りaria-disabledが付く', () => {
+      const { rerender } = render(<Default />);
+      const button = screen.getByRole('button');
+      button.focus();
+
+      rerender(<Default loading />);
+
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toBeDisabled();
+      expect(button).toHaveFocus();
     });
 
     // BTN-22: フォーカス可能

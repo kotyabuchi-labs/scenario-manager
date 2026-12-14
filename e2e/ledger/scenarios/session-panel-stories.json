@@ -1,0 +1,73 @@
+[
+  {
+    "scenarioId": "session-panel-stories",
+    "title": "Storybookのセッション一覧・詳細と日程表示",
+    "cases": [
+      {
+        "caseId": "storybook-session-panels-independent-scroll",
+        "title": "PCでは一覧と詳細が独立してスクロールし、詳細の目次が現在地に追従する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactList.tsx#SessionCompactList",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx#SessionCompactRow",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/TwoPaneLayout/TwoPaneDetailPane.tsx#TwoPaneDetailPane",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-open-1920x480",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-schedule-four-time-forms",
+        "title": "複数日の日付と4種類の時刻を表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/SessionSchedule/SessionSchedule.tsx#SessionSchedule",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "multiple-dates",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

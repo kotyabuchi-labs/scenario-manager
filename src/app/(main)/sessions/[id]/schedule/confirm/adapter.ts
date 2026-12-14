@@ -1,7 +1,9 @@
+import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
+import { ParticipantStatuses } from '@/db/enum';
 import { buildScheduleRecommendations } from '@/lib/availability/recommendation';
+import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, toRecordArray } from '@/lib/supabase/transform';
@@ -11,8 +13,6 @@ import type {
   AvailabilityTimeBlockInput,
   ConfirmedScheduleTimeBlockRow,
   RecommendationGroup,
-  RecommendationParticipant,
-  RecommendationSourceTimeBlock,
 } from '../availability/interface';
 
 const logger = getAppLogger(['app', 'sessions', 'schedule', 'confirm']);
@@ -141,7 +141,7 @@ export const getScheduleRecommendations = async (
         .maybeSingle(),
       supabase
         .from('session_participants')
-        .select('user_id, participant_type, participant_status')
+        .select('user_id, participant_type')
         .eq('session_id', sessionId)
         .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
       supabase
@@ -155,7 +155,7 @@ export const getScheduleRecommendations = async (
       logger.error`おすすめ取得(セッション)エラー: ${sessionError.message}`;
       return err(new Error(sessionError.message));
     }
-    if (!session) {
+    if (isNil(session)) {
       return err(new Error('セッションが見つかりません'));
     }
     if (participantsError) {
@@ -167,32 +167,17 @@ export const getScheduleRecommendations = async (
       return err(new Error(availabilityTimeBlocksError.message));
     }
 
-    const participantMap = new Map<string, RecommendationParticipant>();
-    for (const participant of participants ?? []) {
-      participantMap.set(participant.user_id, {
-        userId: participant.user_id,
-        participantType: participant.participant_type,
-        isHost: participant.user_id === session.created_by_id,
-      });
-    }
+    const timeBlocks = availabilityTimeBlocks ?? [];
+    const members = buildScheduleMembers({
+      participants: participants ?? [],
+      hostUserId: session.created_by_id,
+      userNames: new Map(),
+      submittedUserIds: new Set(timeBlocks.map((block) => block.user_id)),
+      currentUserId: null,
+    });
+    const participantUserIds = new Set(members.map((member) => member.userId));
 
-    // 主催者が session_participants に存在しないケースを考慮して required user として補完
-    if (!participantMap.has(session.created_by_id)) {
-      participantMap.set(session.created_by_id, {
-        userId: session.created_by_id,
-        participantType: ParticipantTypes.KEEPER.value,
-        isHost: true,
-      });
-    }
-
-    const participantsForRecommendation = [...participantMap.values()];
-    const participantUserIds = new Set(
-      participantsForRecommendation.map((participant) => participant.userId),
-    );
-
-    const timeBlocksForRecommendation: RecommendationSourceTimeBlock[] = (
-      availabilityTimeBlocks ?? []
-    )
+    const timeBlocksForRecommendation = timeBlocks
       .filter((block) => participantUserIds.has(block.user_id))
       .map((block) => ({
         userId: block.user_id,
@@ -209,7 +194,7 @@ export const getScheduleRecommendations = async (
         ?.min_playtime as number | null | undefined) ?? null;
 
     const recommendations = buildScheduleRecommendations({
-      participants: participantsForRecommendation,
+      participants: members,
       timeBlocks: timeBlocksForRecommendation,
       minPlaytimeMinutes,
     });

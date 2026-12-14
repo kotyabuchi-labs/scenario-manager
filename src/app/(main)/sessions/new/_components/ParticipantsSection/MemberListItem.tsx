@@ -1,26 +1,30 @@
 'use client';
 
-import { Trash } from '@phosphor-icons/react/ssr';
+import { XIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
-import {
-  RadioGroup,
-  type RadioGroupItem,
-} from '@/components/elements/radio-group';
+import { Select, type SelectItem } from '@/components/elements/select';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { Database } from '@/db/types';
 import type { UserSummary } from '../../actions';
 
 type ParticipantType = Database['public']['Enums']['participant_type'];
 
-const roleItems: RadioGroupItem[] = [
-  { label: 'PL', value: 'PLAYER' },
-  { label: '見学', value: 'SPECTATOR' },
-  { label: 'GM/KP', value: 'KEEPER' },
+const roles = [
+  ParticipantTypes.PLAYER,
+  ParticipantTypes.SPECTATOR,
+  ParticipantTypes.KEEPER,
 ];
+
+const roleItems: SelectItem[] = roles.map(({ value, label }) => ({
+  label,
+  value,
+}));
 
 type MemberListItemProps = {
   /** ユーザー情報 */
@@ -40,36 +44,47 @@ export const MemberListItem = ({
   onRemove,
 }: MemberListItemProps) => {
   return (
-    <div className={styles.memberItem}>
+    <li className={styles.memberItem}>
       <div className={styles.memberItem_info}>
         <Avatar
           {...(user.image ? { src: user.image } : {})}
-          alt={user.nickname}
-          size="sm"
+          alt=""
+          size="md"
+          shape="square"
+          initial={Array.from(user.nickname)[0] ?? ''}
         />
-        <div className={styles.memberItem_text}>
-          <span className={styles.memberItem_nickname}>{user.nickname}</span>
-          <span className={styles.memberItem_username}>@{user.user_name}</span>
-        </div>
+        <span
+          className={styles.memberItem_nickname}
+          title={`@${user.user_name}`}
+        >
+          {user.nickname}
+        </span>
       </div>
 
       <div className={styles.memberItem_actions}>
-        <RadioGroup
+        <Select
           items={roleItems}
-          value={role}
-          onValueChange={(d) => onRoleChange(d.value as ParticipantType)}
-          orientation="horizontal"
+          value={[role]}
+          onValueChange={({ value }) => {
+            const selected = roles.find((item) => item.value === value[0]);
+            if (!isNil(selected)) onRoleChange(selected.value);
+          }}
+          aria-label={`${user.nickname}さんの参加種別`}
+          variant="minimal"
+          size="xs"
         />
         <IconButton
-          aria-label={`${user.nickname}を削除`}
+          type="button"
+          aria-label={`${user.nickname}さんの招待を外す`}
           onClick={onRemove}
           variant="ghost"
-          size="sm"
+          status="secondary"
+          size="xs"
         >
-          <Trash size={16} />
+          <XIcon aria-hidden="true" />
         </IconButton>
       </div>
-    </div>
+    </li>
   );
 };
 

@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { baselineDigest } from './baseline';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
@@ -13,11 +14,7 @@ import { projectSelection, selectImpacts } from './select';
 import { selectedPreparation } from './selectedPreparation';
 import { selectionReason } from './selectionSchema';
 import { buildSnapshotInventories } from './snapshotInventory';
-import {
-  baselineDigest,
-  checkStaticState,
-  collectStaticState,
-} from './staticGate';
+import { checkStaticState, collectStaticState } from './staticGate';
 import { recordStaticLedgerFailure } from './staticLedgerFailure';
 import { surfaceSelectionBaseline } from './surfacePending';
 import { resolveRevisions } from './trustedRevision';
@@ -69,6 +66,7 @@ export const prepareChangedVerification = async (input: {
       ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
         ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
         : {}),
+      ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
     });
   } catch (error) {
     throw recordStaticLedgerFailure({

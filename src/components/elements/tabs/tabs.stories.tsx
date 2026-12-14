@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Tabs } from './tabs';
 
 import { css } from '@/styled-system/css';
+import { Grid, VStack } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { TabItem } from './tabs';
@@ -30,6 +31,7 @@ const defaultItems: TabItem[] = [
  * デフォルトスタイル
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: defaultItems,
     defaultValue: 'tab1',
@@ -40,6 +42,7 @@ export const Default: Story = {
  * アンダーラインスタイル
  */
 export const Underline: Story = {
+  name: '下線',
   args: {
     items: defaultItems,
     defaultValue: 'tab1',
@@ -47,10 +50,32 @@ export const Underline: Story = {
   },
 };
 
+export const Segmented: Story = {
+  name: '等幅のセグメント',
+  args: {
+    variant: 'segmented',
+    listLabel: 'アクティビティの絞り込み',
+    defaultValue: 'all',
+    items: [
+      { value: 'all', label: 'すべて', content: 'すべての活動' },
+      { value: 'session', label: 'セッション', content: 'セッションの活動' },
+      { value: 'scenario', label: 'シナリオ', content: 'シナリオの活動' },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div className={css({ w: 'asideColumnWidth', maxW: 'full' })}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /**
  * 無効タブあり
  */
 export const WithDisabled: Story = {
+  name: '無効なタブあり',
   args: {
     items: [
       { value: 'tab1', label: 'タブ1', content: <div>タブ1の内容です</div> },
@@ -70,6 +95,7 @@ export const WithDisabled: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     items: defaultItems,
   },
@@ -82,10 +108,39 @@ export const Interactive: Story = {
           onValueChange={(details) => setValue(details.value)}
           items={defaultItems}
         />
-        <p className={css({ mt: '4', fontSize: '[14px]', color: 'gray.500' })}>
+        <p className={css({ mt: '4', fontSize: 'sm', color: 'gray.500' })}>
           選択中: {value}
         </p>
       </div>
     );
   },
+};
+
+export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
+  args: { items: defaultItems, defaultValue: 'tab1' },
+  render: (args) => (
+    <VStack alignItems="stretch" gap="4">
+      <Tabs {...args} variant="default" listLabel="デフォルト" />
+      <Tabs {...args} variant="underline" listLabel="下線" />
+      <Grid columns={{ base: 1, md: 2 }} gap="3">
+        {(['raised', 'none'] as const).map((selectionShadow) => (
+          <VStack key={selectionShadow} alignItems="stretch" gap="3">
+            {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+              <div key={size}>
+                <p>{selectionShadow + ' / ' + size}</p>
+                <Tabs
+                  {...args}
+                  variant="segmented"
+                  size={size}
+                  selectionShadow={selectionShadow}
+                  listLabel={selectionShadow + ' / ' + size}
+                />
+              </div>
+            ))}
+          </VStack>
+        ))}
+      </Grid>
+    </VStack>
+  ),
 };

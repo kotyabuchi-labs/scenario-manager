@@ -2,14 +2,14 @@ import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { User } from '@/components/blocks/Profile';
+import type { UserRow } from '@/db/helpers';
 
 /**
  * Supabase Auth UID でユーザーを取得する
  */
 export const getUserByAuthUserId = async (
   authUserId: string,
-): Promise<Result<User | null>> => {
+): Promise<Result<UserRow | null>> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
@@ -22,7 +22,7 @@ export const getUserByAuthUserId = async (
       return err(new Error(error.message));
     }
 
-    return ok(data ? (camelCaseKeys(data) as User) : null);
+    return ok(data ? camelCaseKeys(data) : null);
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('ユーザーの取得に失敗しました'),
@@ -36,7 +36,7 @@ export const getUserByAuthUserId = async (
 export const updateUserProfile = async (
   userId: string,
   input: { userName: string; nickname: string; bio: string | undefined },
-): Promise<Result<User>> => {
+): Promise<Result<UserRow>> => {
   try {
     const supabase = await createDbClient();
 
@@ -72,7 +72,7 @@ export const updateUserProfile = async (
       return err(new Error('ユーザーが見つかりません'));
     }
 
-    return ok(camelCaseKeys(updated) as User);
+    return ok(camelCaseKeys(updated));
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('プロフィールの更新に失敗しました'),

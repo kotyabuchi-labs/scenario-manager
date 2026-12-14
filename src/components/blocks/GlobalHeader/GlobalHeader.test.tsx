@@ -65,12 +65,8 @@ describe('GlobalHeader', () => {
       expect(
         screen.getByRole('link', { name: 'セッション' }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'スケジュール' }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'ユーザー' }),
-      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'スケジュール' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'ユーザー' })).toBeNull();
     });
 
     it('ロゴがホームへのリンクになっている', () => {
@@ -104,13 +100,37 @@ describe('GlobalHeader', () => {
         'href',
         '/sessions',
       );
-      expect(
-        screen.getByRole('link', { name: 'スケジュール' }),
-      ).toHaveAttribute('href', '/schedules');
-      expect(screen.getByRole('link', { name: 'ユーザー' })).toHaveAttribute(
-        'href',
-        '/users',
-      );
+    });
+  });
+
+  describe('セッション作成ボタン', () => {
+    it.each([
+      ['/sessions', 1],
+      ['/sessions/new', 0],
+      ['/scenarios', 0],
+    ])('%s では作成リンクを %i 個出す', (pathname, count) => {
+      mockPathname.mockReturnValue(pathname);
+      mockUseAuth.mockReturnValue({
+        user: {
+          userId: 'test-user',
+          discordId: 'discord-123',
+          nickname: 'Test',
+          avatar: null,
+          role: 'MEMBER',
+        },
+        discordMeta: null,
+        isLoading: false,
+        isAuthenticated: true,
+        isNewUser: false,
+        setUser: vi.fn(),
+        clearUser: vi.fn(),
+      });
+      render(<GlobalHeader />);
+      const links = screen.queryAllByRole('link', { name: 'セッションを作成' });
+      expect(links).toHaveLength(count);
+      for (const link of links) {
+        expect(link).toHaveAttribute('href', '/sessions/new');
+      }
     });
   });
 
@@ -188,10 +208,46 @@ describe('GlobalHeader', () => {
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });
 
-    it('ユーザー画面でレンダリングできる', () => {
-      mockPathname.mockReturnValue('/users');
+    it('ユーザー詳細でレンダリングできる', () => {
+      mockPathname.mockReturnValue('/users/another-user');
       render(<GlobalHeader />);
       expect(screen.getByRole('banner')).toBeInTheDocument();
+    });
+  });
+
+  describe('マイページ', () => {
+    it.each([
+      ['/scenarios', undefined],
+      ['/users/%E3%81%AF%E3%82%8B%E3%81%8B', 'page'],
+    ])('%s ではアバターを本人のマイページへのリンクにする（aria-current=%s）', (pathname, current) => {
+      mockPathname.mockReturnValue(pathname);
+      mockUseAuth.mockReturnValue({
+        user: {
+          userId: 'はるか',
+          discordId: 'discord-123',
+          nickname: 'はるか',
+          avatar: null,
+          role: 'MEMBER',
+        },
+        discordMeta: null,
+        isLoading: false,
+        isAuthenticated: true,
+        isNewUser: false,
+        setUser: vi.fn(),
+        clearUser: vi.fn(),
+      });
+      render(<GlobalHeader />);
+
+      const myPage = screen.getByRole('link', { name: 'マイページ' });
+      expect(myPage).toHaveAttribute(
+        'href',
+        '/users/%E3%81%AF%E3%82%8B%E3%81%8B',
+      );
+      if (current === undefined) {
+        expect(myPage).not.toHaveAttribute('aria-current');
+      } else {
+        expect(myPage).toHaveAttribute('aria-current', current);
+      }
     });
   });
 });

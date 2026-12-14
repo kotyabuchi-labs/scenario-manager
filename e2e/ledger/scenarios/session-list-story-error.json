@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "session-list-story-error",
+    "title": "セッション一覧の取得失敗Story",
+    "cases": [
+      {
+        "caseId": "session-list-story-error",
+        "title": "開催日程が決まっている一覧の取得失敗を全画面で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx#UpcomingSessionGroup",
+            "aspect": "error-feedback",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scheduled-fetch-error",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

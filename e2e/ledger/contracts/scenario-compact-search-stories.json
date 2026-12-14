@@ -1,0 +1,127 @@
+[
+  {
+    "target": "surface:475b23ed5d98813151798c1dd2c507edfa2c18e3e75b25ad40225150e6a24289",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の検索欄に「is:」と入れて出た候補をEscで閉じたあと、入力欄を押すと候補が開き直す。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-compact-search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2c7cd4984b313d4263bd3a96246a1afa5bc893c06571d3ed61b5da5f2ad1ef85",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の「検索欄をクリア」を押すと検索欄が空になり、入力欄にフォーカスが残る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-compact-search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7612960f5866d0cc22173cabfe5eb70b30ce929a36ad07f3d42dc9d4b4d449cc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の「検索の書き方」を押すと、本文つきの「検索の書き方」ダイアログが開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-compact-search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dc19312634e8efc0e8097cbced6b723e0ad9fef54bd1083daffa03c92bb61e1a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、開いた「検索の書き方」ダイアログはEscで閉じられる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-compact-search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9ce7d578c7565e6d7b720cdc0f75e04509dc5362bf81526c683af5feaa5564bf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の「絞り込み」を開いてEscで閉じると、ダイアログが閉じて「絞り込み」ボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-compact-search.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

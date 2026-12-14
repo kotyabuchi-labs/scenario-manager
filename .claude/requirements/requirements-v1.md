@@ -534,14 +534,15 @@ function matchesPlayerCount(
   scenario: { minPlayer: number | null; maxPlayer: number | null },
   filter: { min: number; max: number }
 ): boolean {
-  // null値を持つシナリオは常に含める
-  if (scenario.minPlayer === null || scenario.maxPlayer === null) {
-    return true;
-  }
-  // 範囲重複判定
-  return scenario.minPlayer <= filter.max && scenario.maxPlayer >= filter.min;
+  // 範囲重複判定。未設定（null）の端は制限なしとして扱う
+  return (
+    (scenario.minPlayer === null || scenario.minPlayer <= filter.max) &&
+    (scenario.maxPlayer === null || scenario.maxPlayer >= filter.min)
+  );
 }
 ```
+
+実装は DB 関数 `search_scenarios`（`supabase/migrations/0027_search_scenarios_include_unset_range.sql`）。
 
 ### 5.12 日本語検索の正規化
 
@@ -1358,12 +1359,16 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 
 ## 12. 画面一覧
 
+> 2026-12 時点の `src/app/` のルートに合わせている。未実装のものは対応する GitHub Issue を添える。
+
 ### 12.1 認証系
 
 | 画面 | パス | 説明 |
 |------|------|------|
-| ログイン | /login | Discord OAuth |
-| 新規登録 | /signup | 初回ログイン時のプロフィール設定 |
+| ランディング | / | 未ログイン時のトップ。Discord でログイン |
+| ログイン | （専用ページなし） | ランディング・ヘッダーのボタンから Discord OAuth。コールバックは /auth/callback |
+| 新規登録 | （専用ページなし） | 初回ログイン時にモーダル（SignupModal）でプロフィールを設定 |
+| ログアウト | /logout | ログアウト処理 |
 
 ### 12.2 メイン系
 
@@ -1371,15 +1376,27 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 |------|------|------|
 | ホーム | /home | ダッシュボード |
 | シナリオ一覧 | /scenarios | 検索・一覧 |
-| シナリオ詳細 | /scenarios/[id] | 詳細・レビュー |
+| シナリオ詳細 | /scenarios/[id] | 詳細・レビュー（一覧の右ペインにも表示） |
 | シナリオ登録 | /scenarios/new | 新規登録フォーム |
-| シナリオ編集 | /scenarios/[id]/edit | 編集フォーム |
-| セッション一覧 | /sessions | 自分の参加セッション |
-| セッション詳細 | /sessions/[id] | 詳細・参加者 |
+| シナリオのインポート | /scenarios/import | URL（BOOTH・TALTO）から取り込み |
+| シナリオ編集 | /scenarios/[id]/edit | 未実装（Issue #18） |
+| 募集一覧 | /recruitments | 公開されている募集中のセッション |
+| 募集詳細 | /recruitments/[id] | 募集の詳細・参加申請 |
+| セッション一覧 | /sessions | 自分が参加・主催しているセッション |
+| セッション詳細 | /sessions/[id] | 詳細・参加者（一覧の右に表示） |
 | セッション作成 | /sessions/new | 新規作成フォーム |
-| ユーザー一覧 | /users | ユーザー検索 |
+| 参加申請の承認 | /sessions/[id]/applications | 主催者が参加申請を承認・却下 |
+| スケジュール提出 | /sessions/[id]/schedule/availability | 参加者が空き時間（スケジュール）を提出 |
+| 日程の確定 | /sessions/[id]/schedule/confirm | 主催者が開催日程を確定 |
+| セッション履歴 | /sessions/history | 終わったセッションの一覧 |
+| セッション履歴の詳細 | /sessions/history/[id] | 終わったセッションの詳細 |
+| スケジュール | /schedules | 仮ページ（中身は未実装、Issue #19） |
+| ユーザー一覧 | /users | 仮ページ（中身は未実装、Issue #19） |
 | ユーザー詳細 | /users/[id] | プロフィール・履歴 |
-| マイページ | /users/me | 自分のプロフィール |
+| プロフィール設定 | /profile | 自分のプロフィールの編集 |
+| フィードバック一覧 | /feedback | 要望・不具合の一覧・投稿 |
+| フィードバック詳細 | /feedback/[id] | 詳細・投票・コメント |
+| サービスについて | /about | 概要と権利表記 |
 
 ### 12.3 ダッシュボード（/home）
 
@@ -1397,11 +1414,14 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 ```
 [未ログイン]
     │
-    ├─→ /login ─→ Discord OAuth ─→ /home
+    ├─→ /（ランディング） ─→ Discord OAuth ─→ /auth/callback ─→ /home
+    │                                         （初回はモーダルでプロフィール設定）
     │
-    └─→ /scenarios（閲覧のみ）
-           │
-           └─→ /scenarios/[id]（閲覧のみ）
+    ├─→ /scenarios（閲覧のみ）
+    │      └─→ /scenarios/[id]（閲覧のみ）
+    │
+    └─→ /recruitments（閲覧のみ）
+           └─→ /recruitments/[id]（閲覧のみ）
 
 [ログイン済み]
     │
@@ -1413,21 +1433,30 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     ├─→ /scenarios
     │      ├─→ 検索 → 結果一覧
     │      ├─→ /scenarios/new → 登録完了 → /scenarios/[id]
+    │      ├─→ /scenarios/import → 取り込み → /scenarios/[id]
     │      └─→ /scenarios/[id]
-    │             ├─→ /scenarios/[id]/edit
+    │             ├─→ /scenarios/[id]/edit（未実装、Issue #18）
     │             ├─→ セッション作成 → /sessions/new
-    │             └─→ レビュー投稿
+    │             └─→ レビュー投稿（Issue #17）
+    │
+    ├─→ /recruitments
+    │      └─→ /recruitments/[id] → 参加申請
     │
     ├─→ /sessions
     │      ├─→ /sessions/[id]
-    │      │      ├─→ 参加申請
-    │      │      ├─→ 日程調整
-    │      │      └─→ 動画登録
-    │      └─→ /sessions/new → /sessions/[id]
+    │      │      ├─→ /sessions/[id]/applications（参加申請の承認）
+    │      │      ├─→ /sessions/[id]/schedule/availability（スケジュール提出）
+    │      │      ├─→ /sessions/[id]/schedule/confirm（日程の確定）
+    │      │      └─→ 動画登録（未実装、Issue #20）
+    │      ├─→ /sessions/new → /sessions/[id]
+    │      └─→ /sessions/history → /sessions/history/[id]
     │
-    └─→ /users
-           ├─→ /users/[id]
-           └─→ /users/me → 編集
+    ├─→ /feedback → /feedback/[id]
+    │
+    ├─→ /users（仮ページ、Issue #19）
+    │      └─→ /users/[id]
+    │
+    └─→ /profile（プロフィール設定）
 ```
 
 ---

@@ -1,1 +1,0 @@
-export { ProfileEditFormWrapper } from './ProfileEditFormWrapper';

@@ -1,210 +1,172 @@
 'use client';
 
-import { useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useRef, useState } from 'react';
+import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
+import {
+  getApplicationOverview,
+  type OptimisticStatus,
+} from '../applicationOverview';
+import { searchParamsParsers } from '../searchParams';
 import * as styles from '../styles';
 import { ApplicationCard } from './ApplicationCard';
-import { FilterBar } from './FilterBar';
+import { ApplicationsSidePanel } from './ApplicationsSidePanel';
 
-import { Pagination } from '@/components/elements/pagination';
-import { Progress } from '@/components/elements/progress';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
+import { Card } from '@/components/elements/card/card';
+import { ToggleGroup } from '@/components/elements/toggle-group';
 
-import type { ApplicationWithUser } from '../adapter';
-
-/** 1ページあたりの表示件数（2列 x 3行） */
-const ITEMS_PER_PAGE = 6;
+import type { Route } from 'next';
+import type {
+  ApplicationSessionSummary,
+  ApplicationWithUser,
+} from '../interface';
+import type { ApplicationSearchParams } from '../searchParams';
 
 type ApplicationApprovalContentProps = {
   sessionId: string;
-  sessionName: string;
-  maxPlayer: number | null;
+  summary: ApplicationSessionSummary;
   applications: ApplicationWithUser[];
+  backHref: Route;
 };
 
-/** 楽観的更新のアクション */
-type OptimisticAction =
-  | { type: 'APPROVE'; userId: string }
-  | { type: 'REJECT'; userId: string };
+type OptimisticAction = { userId: string; status: OptimisticStatus };
 
-/**
- * 申請承認コンテンツ（Client Component）
- * 楽観的更新・フィルタータブを管理する
- */
+// 共通部品は label が無いと value を読み上げるため、表示文字と同じ label を渡す。
+const SORT_OPTIONS = (
+  [
+    { value: 'newest', label: '新しい順' },
+    { value: 'oldest', label: '古い順' },
+    { value: 'name', label: '名前順' },
+  ] satisfies { value: ApplicationSearchParams['sort']; label: string }[]
+).map((option) => ({ ...option, item: option.label }));
+
+const EMPTY_OPTIMISTIC_STATUSES = new Map<string, OptimisticStatus>();
+
+/** 参加申請の一覧とセッション要約を、URL と楽観的更新に同期して表示する。 */
 export const ApplicationApprovalContent = ({
   sessionId,
-  sessionName,
-  maxPlayer,
+  summary,
   applications,
+  backHref,
 }: ApplicationApprovalContentProps) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortValue, setSortValue] = useState('newest');
-  const [filterValue, setFilterValue] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [, startTransition] = useTransition();
-
-  /**
-   * 楽観的更新: userId → 'CONFIRMED' | 'REJECTED' のマップを管理
-   */
-  const [optimisticStatuses, updateOptimisticStatuses] = useOptimistic<
-    Map<string, string>,
-    OptimisticAction
-  >(new Map(), (current, action) => {
-    const next = new Map(current);
-    if (action.type === 'APPROVE') {
-      next.set(action.userId, 'CONFIRMED');
-    } else {
-      next.delete(action.userId);
-    }
-    return next;
+  const titleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [notice, setNotice] = useState('');
+  const [params, setParams] = useQueryStates(searchParamsParsers, {
+    history: 'replace',
+    scroll: false,
+    shallow: true,
   });
+  const [optimisticStatuses, updateOptimisticStatuses] = useOptimistic(
+    EMPTY_OPTIMISTIC_STATUSES,
+    (current, { userId, status }: OptimisticAction) =>
+      new Map(current).set(userId, status),
+  );
 
-  /**
-   * 楽観的更新のステータス変更ハンドラ（ApplicationCard に渡す）
-   */
-  const handleStatusChange = (
-    userId: string,
-    newStatus: 'CONFIRMED' | 'REJECTED',
-  ) => {
-    startTransition(() => {
-      updateOptimisticStatuses(
-        newStatus === 'CONFIRMED'
-          ? { type: 'APPROVE', userId }
-          : { type: 'REJECT', userId },
-      );
-    });
+  const { status, sort, q } = params;
+  const {
+    counts,
+    items,
+    visibleCount,
+    occupied,
+    isPlayerSeatFull,
+    spectatorCount,
+  } = getApplicationOverview(applications, optimisticStatuses, params, summary);
+
+  // 操作したボタンは承認・拒否のあと一覧から消えるため、フォーカスを一覧の見出しへ移す。
+  const handleSucceeded = (message: string) => {
+    setNotice(message);
+    headingRef.current?.focus();
   };
 
-  /**
-   * 楽観的更新後の承認済みカウント（ヘッダー統計表示用）
-   */
-  const optimisticConfirmedCount = applications.filter((app) => {
-    const effectiveStatus =
-      optimisticStatuses.get(app.userId) ?? app.participantStatus;
-    return effectiveStatus === 'CONFIRMED';
-  }).length;
-
-  /**
-   * フィルタリング・ソート・検索を適用した申請一覧
-   */
-  const filteredApplications = applications
-    .filter((app) => {
-      if (filterValue === 'all') return true;
-      const effectiveStatus =
-        optimisticStatuses.get(app.userId) ?? app.participantStatus;
-      return filterValue === 'pending'
-        ? effectiveStatus === 'PENDING'
-        : effectiveStatus === 'CONFIRMED';
-    })
-    .filter((app) => {
-      if (searchQuery === '') return true;
-      const query = searchQuery.toLowerCase();
-      const name = app.user.userName.toLowerCase();
-      const nick = (app.user.nickname ?? '').toLowerCase();
-      return name.includes(query) || nick.includes(query);
-    })
-    .toSorted((a, b) => {
-      if (sortValue === 'name') {
-        return a.user.userName.localeCompare(b.user.userName, 'ja');
-      }
-      const aTime = a.appliedAt ?? '';
-      const bTime = b.appliedAt ?? '';
-      return sortValue === 'newest'
-        ? bTime.localeCompare(aTime)
-        : aTime.localeCompare(bTime);
-    });
-
-  /**
-   * ページネーション計算
-   */
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredApplications.length / ITEMS_PER_PAGE),
-  );
-  const safePage = Math.min(currentPage, totalPages);
-  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
-  const pageItems = filteredApplications.slice(
-    startIndex,
-    startIndex + ITEMS_PER_PAGE,
-  );
-
   return (
-    <main>
-      {/* 統計エリア */}
-      <div className={styles.approval_statsBar}>
-        <p className={styles.approval_sessionName}>{sessionName}</p>
-        <div className={styles.approval_statsRight}>
-          <span className={styles.approval_statsLabel}>参加予定</span>
-          <span className={styles.approval_statsNumber}>
-            {optimisticConfirmedCount}
-          </span>
-          {!isNil(maxPlayer) && maxPlayer > 0 && (
-            <>
-              <span className={styles.approval_statsMax}>/ {maxPlayer}名</span>
-              <Progress
-                value={optimisticConfirmedCount}
-                max={maxPlayer}
-                showValue={false}
-                label="参加予定者数"
-                className={styles.approval_progressBar}
-              />
-            </>
-          )}
-        </div>
-      </div>
+    <div className={styles.layoutContainer}>
+      <div className={styles.pageGrid}>
+        <ApplicationsSidePanel
+          backHref={backHref}
+          summary={summary}
+          occupied={occupied}
+          spectatorCount={spectatorCount}
+          counts={counts}
+          status={status}
+          q={q}
+          onStatusChange={(value) => void setParams({ status: value })}
+          onSearchChange={(value) => void setParams({ q: value })}
+        />
 
-      {/* フィルターバー */}
-      <FilterBar
-        searchQuery={searchQuery}
-        onSearchChange={(v) => {
-          setSearchQuery(v);
-          setCurrentPage(1);
-        }}
-        sortValue={sortValue}
-        onSortChange={(v) => {
-          setSortValue(v);
-          setCurrentPage(1);
-        }}
-        filterValue={filterValue}
-        onFilterChange={(v) => {
-          setFilterValue(v);
-          setCurrentPage(1);
-        }}
-      />
+        <BrowsePanel layout="list" aria-labelledby={titleId}>
+          <div className={styles.approval_content}>
+            <BrowsePanelHeader
+              id={titleId}
+              headingRef={headingRef}
+              level="h1"
+              layout="list"
+              title="参加申請"
+              titleAddon={
+                <span className={styles.approval_count}>
+                  {`${visibleCount}件`}
+                </span>
+              }
+              actions={
+                <ToggleGroup
+                  aria-label="並び替え"
+                  className={styles.approval_sort}
+                  items={SORT_OPTIONS}
+                  value={sort}
+                  onValueChange={({ value }) => {
+                    const option = SORT_OPTIONS.find(
+                      (item) => item.value === value,
+                    );
+                    if (!isNil(option)) void setParams({ sort: option.value });
+                  }}
+                />
+              }
+            />
 
-      {/* 申請カードグリッド */}
-      {filteredApplications.length === 0 ? (
-        <p className={styles.approval_empty}>
-          {searchQuery
-            ? '検索条件に一致する申請はありません'
-            : filterValue !== 'all'
-              ? `${filterValue === 'pending' ? '承認待ち' : '承認済み'}の申請はありません`
-              : '申請はまだありません'}
-        </p>
-      ) : (
-        <>
-          <div className={styles.approval_grid}>
-            {pageItems.map((application) => (
-              <ApplicationCard
-                key={application.userId}
-                application={application}
-                sessionId={sessionId}
-                optimisticStatus={optimisticStatuses.get(application.userId)}
-                onStatusChange={handleStatusChange}
-              />
-            ))}
+            {visibleCount === 0 ? (
+              <Card className={styles.approval_empty} padding="none">
+                <strong className={styles.approval_emptyTitle}>
+                  {q.trim()
+                    ? '検索条件に一致する申請はありません'
+                    : 'この状態の申請はありません'}
+                </strong>
+                <p>
+                  {q.trim()
+                    ? '名前の一部で検索できます'
+                    : '新しい申請が届くと、ここに出ます'}
+                </p>
+              </Card>
+            ) : null}
+
+            {/* 絞り込みから外れた通信中の申請は hidden で残し、失敗したときにエラーを出す */}
+            {items.length > 0 ? (
+              <ul className={styles.approval_grid} hidden={visibleCount === 0}>
+                {items.map(({ application, optimisticStatus, isVisible }) => (
+                  <li key={application.userId} hidden={!isVisible}>
+                    <ApplicationCard
+                      application={application}
+                      sessionId={sessionId}
+                      optimisticStatus={optimisticStatus}
+                      isPlayerSeatFull={isPlayerSeatFull}
+                      onStatusChange={(userId, next) =>
+                        updateOptimisticStatuses({ userId, status: next })
+                      }
+                      onSucceeded={handleSucceeded}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <output className={styles.approval_notice}>{notice}</output>
           </div>
-          {totalPages > 1 && (
-            <div className={styles.approval_pagination}>
-              <Pagination
-                page={safePage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
-            </div>
-          )}
-        </>
-      )}
-    </main>
+        </BrowsePanel>
+      </div>
+    </div>
   );
 };

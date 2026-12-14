@@ -7,10 +7,10 @@ import { css } from '@/styled-system/css';
  * 部分幅（%指定）のときは中央寄せ（mx: auto）になる。
  */
 export const divider = css({
-  width: 'full',
-  height: '[1px]',
+  width: 'var(--divider-width, 100%)',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
   flexShrink: '0',
-  border: 'none',
-  backgroundColor: 'border.subtle',
   mx: 'auto',
 });

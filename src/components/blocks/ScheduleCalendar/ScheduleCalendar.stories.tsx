@@ -1,20 +1,12 @@
 import { useState } from 'react';
 
 import { ScheduleCalendar } from './ScheduleCalendar';
+import { calendar_storyContainer } from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-const makeDate = (offsetDays: number): Date => {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() + offsetDays);
-  return date;
-};
-
-const selectedSeed = [makeDate(10), makeDate(17)];
-
 const meta = {
-  title: 'Sessions/ScheduleCalendar',
+  title: 'Blocks/ScheduleCalendar',
   component: ScheduleCalendar,
   tags: ['autodocs'],
   parameters: {
@@ -22,14 +14,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          maxWidth: 640,
-          margin: '0 auto',
-          padding: 24,
-          background: '#fff',
-        }}
-      >
+      <div className={calendar_storyContainer}>
         <Story />
       </div>
     ),
@@ -41,31 +26,43 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
-    selectedDates: [],
+    selectedDates: [new Date(2026, 11, 6)],
     onSelect: () => {},
+    disabled: [],
+    days: {
+      '2026-12-06': {
+        level: 0,
+        lines: ['19:00〜21:00', '22:00〜23:30'],
+        caption: '他2人が参加可能',
+        label: '自分のスケジュール2件、他2人が参加可能',
+      },
+      '2026-12-07': {
+        level: 1,
+        caption: '1/4',
+        label: '1人以上。必須参加者4人中1人が参加可能',
+      },
+      '2026-12-08': {
+        level: 2,
+        caption: '2/4',
+        label: '半数以上。必須参加者4人中2人が参加可能',
+      },
+      '2026-12-09': {
+        level: 3,
+        caption: '4/4',
+        label: '全員。必須参加者4人中4人が参加可能',
+      },
+    },
   },
-  render: () => {
-    const [selectedDates, setSelectedDates] = useState<Date[]>(selectedSeed);
-
-    const markers = {
-      [selectedSeed[0]?.toISOString().slice(0, 10) ?? '']: {
-        dots: ['#60a5fa', '#fb923c', '#c084fc'],
-      },
-      [makeDate(3).toISOString().slice(0, 10)]: {
-        dots: ['#34d399'],
-      },
-      [makeDate(13).toISOString().slice(0, 10)]: {
-        dots: ['#60a5fa'],
-      },
-    };
+  render: (args) => {
+    const [selectedDates, setSelectedDates] = useState(args.selectedDates);
 
     return (
       <ScheduleCalendar
+        {...args}
         selectedDates={selectedDates}
         onSelect={setSelectedDates}
-        multiple
-        markers={markers}
       />
     );
   },

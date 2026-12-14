@@ -2,7 +2,9 @@
 
 import { ToggleGroup as ArkToggleGroup } from '@ark-ui/react/toggle-group';
 
-import * as styles from './styles';
+import { toggleGroup } from '@/styled-system/recipes';
+
+import type { ControlSize } from '@/styles/recipes/input';
 
 export type ToggleItem = {
   /**
@@ -21,24 +23,30 @@ export type ToggleItem = {
   label?: string;
 };
 
-export type ToggleGroupProps = {
+type ToggleGroupBaseProps = {
+  'aria-label'?: string;
+  disabled?: boolean;
+  items: ToggleItem[];
+  className?: string;
+  variant?: 'default' | 'wrapped';
+  /** 各項目の高さと角丸の段。既定は通常 sm、折り返し時 xs。 */
+  size?: ControlSize;
+  /** 項目の幅。既定は同じ幅にそろえる。文字の幅に合わせるときは hug。 */
+  itemWidth?: 'equal' | 'hug';
+};
+
+export type ToggleGroupProps = ToggleGroupBaseProps & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (details: { value: string }) => void;
   multiple?: false;
-  disabled?: boolean;
-  items: ToggleItem[];
-  className?: string;
 };
 
-export type MultipleToggleGroupProps = {
+export type MultipleToggleGroupProps = ToggleGroupBaseProps & {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (details: { value: string[] }) => void;
   multiple: true;
-  disabled?: boolean;
-  items: ToggleItem[];
-  className?: string;
 };
 
 /**
@@ -63,9 +71,15 @@ export const ToggleGroup = ({
   disabled = false,
   items,
   className,
+  variant = 'default',
+  size = variant === 'wrapped' ? 'xs' : 'sm',
+  itemWidth = 'equal',
+  'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
+  const classes = toggleGroup({ variant, size, itemWidth });
   return (
     <ArkToggleGroup.Root
+      aria-label={ariaLabel}
       value={value ? (multiple ? value : [value]) : undefined}
       defaultValue={
         defaultValue ? (multiple ? defaultValue : [defaultValue]) : undefined
@@ -81,15 +95,14 @@ export const ToggleGroup = ({
       }}
       multiple={multiple}
       disabled={disabled}
-      style={{ minWidth: items.length * 40 + 8 }}
-      className={`${styles.toggleGroupRoot} ${className ?? ''}`}
+      className={className ? `${classes.root} ${className}` : classes.root}
     >
       {items.map((item) => (
         <ArkToggleGroup.Item
           key={item.value}
           value={item.value}
           aria-label={item.label ?? item.value}
-          className={styles.toggleGroupItem}
+          className={classes.item}
         >
           {item.item}
         </ArkToggleGroup.Item>

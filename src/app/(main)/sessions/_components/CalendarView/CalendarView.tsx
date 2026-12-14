@@ -1,277 +1,295 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { isNil } from 'ramda';
 
+import {
+  getCalendarAvailabilityEntries,
+  getCalendarMonthSessions,
+  getCalendarSessionEntries,
+  getCalendarWeeks,
+} from '../../calendarMonth';
+import {
+  canShiftCalendarMonth,
+  getCalendarRange,
+  parseCalendarMonth,
+} from '../../calendarRange';
+import {
+  calendarAvailabilityQueryOptions,
+  calendarQueryOptions,
+  upcomingListQueryOptions,
+} from '../../listQueries';
+import { toListQuery } from '../../routeState';
+import { serializeUpcomingSearchParams } from '../../searchParams';
+import { getUpcomingGroupVisibility } from '../../upcomingGroups';
+import { CalendarAgenda } from './CalendarAgenda';
+import { CalendarLegend } from './CalendarLegend';
+import { CalendarMonthSessions } from './CalendarMonthSessions';
+import { CalendarMonthTable } from './CalendarMonthTable';
 import * as styles from './styles';
+import { useMonthGesture } from './useMonthGesture';
 
-import type { MySessionWithRole } from '../../interface';
+import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { Button } from '@/components/elements/button/button';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { SkeletonStatus } from '@/components/elements/skeleton';
+
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
 
 type CalendarViewProps = {
-  sessions: MySessionWithRole[];
+  upcomingFilters: UpcomingFiltersState;
+  fetcher?: typeof fetch;
+  viewerId?: string | null;
+  /** サーバーが決めた日本時間の今日（YYYY-MM-DD）。 */
+  today: string;
 };
 
-const getDaysInMonth = (year: number, month: number): number => {
-  return new Date(year, month + 1, 0).getDate();
+const scrollToDay = (element: HTMLElement | null) => {
+  // CSS で非表示のマス・行にはレイアウト上のボックスがなく、スクロールしない。
+  element?.scrollIntoView?.({ block: 'nearest' });
 };
 
-const getFirstDayOfMonth = (year: number, month: number): number => {
-  return new Date(year, month, 1).getDay();
-};
-
-const formatDate = (year: number, month: number, day: number): string => {
-  const m = String(month + 1).padStart(2, '0');
-  const d = String(day).padStart(2, '0');
-  return `${year}-${m}-${d}`;
-};
-
-const isSameDay = (date1: Date, date2: Date): boolean => {
-  return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
+/** URL と問い合わせをカレンダーとセッション一覧につなぐ。 */
+export const CalendarView = ({
+  upcomingFilters,
+  fetcher,
+  viewerId = null,
+  today,
+}: CalendarViewProps) => {
+  const { isListVisible } = useTwoPaneState();
+  const headingId = useId();
+  const { params, setParams } = upcomingFilters;
+  const { availability, day, group, upcomingSort } = params;
+  const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
+  const { year, month } = parseCalendarMonth(params.month) ?? {
+    year: Number(today.slice(0, 4)),
+    month: Number(today.slice(5, 7)),
+  };
+  const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+  const listQuery = toListQuery(
+    '/sessions',
+    serializeUpcomingSearchParams({
+      ...params,
+      view: 'calendar',
+      month: monthKey,
+    }),
   );
-};
 
-export const CalendarView = ({ sessions }: CalendarViewProps) => {
-  const today = new Date();
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  // セッションを日付ごとにグループ化
-  const { scheduledSessions, unscheduledSessions } = useMemo(() => {
-    const scheduled: Map<string, MySessionWithRole[]> = new Map();
-    const unscheduled: MySessionWithRole[] = [];
-
-    for (const session of sessions) {
-      const scheduleDate = session.scheduleDate;
-      if (scheduleDate) {
-        const date = new Date(scheduleDate);
-        const dateKey = formatDate(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate(),
-        );
-        const existing = scheduled.get(dateKey) ?? [];
-        existing.push(session);
-        scheduled.set(dateKey, existing);
-      } else {
-        unscheduled.push(session);
-      }
+  const calendar = useQuery({
+    ...calendarQueryOptions(viewerId, year, month, fetcher),
+    enabled: isListVisible,
+  });
+  const overlay = useQuery({
+    ...calendarAvailabilityQueryOptions(viewerId, year, month, fetcher),
+    enabled: isListVisible && availability,
+  });
+  const unscheduled = useInfiniteQuery({
+    ...upcomingListQueryOptions(
+      viewerId,
+      upcomingSort,
+      unscheduledGroup ?? 'unscheduled',
+      fetcher,
+    ),
+    enabled: isListVisible && !isNil(unscheduledGroup),
+  });
+  // 月の移動中は、前の月と日付が重なるマスにも古いデータを入れない。
+  const sessions = calendar.isPlaceholderData
+    ? undefined
+    : calendar.data?.sessions;
+  const blocks =
+    availability && !overlay.isPlaceholderData
+      ? overlay.data?.blocks
+      : undefined;
+  const range = useMemo(() => getCalendarRange(year, month), [year, month]);
+  const weeks = useMemo(
+    () => getCalendarWeeks(year, month, today),
+    [year, month, today],
+  );
+  const sessionEntries = useMemo(
+    () => getCalendarSessionEntries(sessions ?? [], range),
+    [sessions, range],
+  );
+  const availabilityEntries = useMemo(
+    () => getCalendarAvailabilityEntries(blocks ?? [], range),
+    [blocks, range],
+  );
+  const monthSessions = useMemo(
+    () => getCalendarMonthSessions(sessions ?? [], sessionEntries, monthKey),
+    [sessions, sessionEntries, monthKey],
+  );
+  const availabilityTitles = new Map<string, string>();
+  for (const [dateKey, entries] of availabilityEntries) {
+    if (!dateKey.startsWith(monthKey)) continue;
+    for (const { gameSessionId, title } of entries) {
+      availabilityTitles.set(gameSessionId, title);
     }
+  }
 
-    return { scheduledSessions: scheduled, unscheduledSessions: unscheduled };
-  }, [sessions]);
-
-  // カレンダーの日付を生成
-  const calendarDays = useMemo(() => {
-    const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-    const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
-    const days: {
-      day: number;
-      isCurrentMonth: boolean;
-      isToday: boolean;
-      dateKey: string;
-    }[] = [];
-
-    // 前月の日付を埋める
-    const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-    const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-    const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-    for (let i = firstDay - 1; i >= 0; i--) {
-      const day = daysInPrevMonth - i;
-      days.push({
-        day,
-        isCurrentMonth: false,
-        isToday: false,
-        dateKey: formatDate(prevYear, prevMonth, day),
-      });
-    }
-
-    // 当月の日付
-    for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(currentYear, currentMonth, day);
-      days.push({
-        day,
-        isCurrentMonth: true,
-        isToday: isSameDay(date, today),
-        dateKey: formatDate(currentYear, currentMonth, day),
-      });
-    }
-
-    // 次月の日付を埋める（6行 × 7日 = 42日分になるまで）
-    const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
-    const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
-    let nextDay = 1;
-    while (days.length < 42) {
-      days.push({
-        day: nextDay,
-        isCurrentMonth: false,
-        isToday: false,
-        dateKey: formatDate(nextYear, nextMonth, nextDay),
-      });
-      nextDay++;
-    }
-
-    return days;
-  }, [currentYear, currentMonth, today]);
-
-  const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentYear(currentYear - 1);
-      setCurrentMonth(11);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
-    setSelectedDate(null);
+  const canGoBack = canShiftCalendarMonth(year, month, -1);
+  const canGoForward = canShiftCalendarMonth(year, month, 1);
+  const handleMonthChange = (delta: -1 | 1) => {
+    const target = new Date(Date.UTC(year, month - 1 + delta, 1));
+    void setParams(
+      { month: target.toISOString().slice(0, 7), day: null },
+      { history: 'replace' },
+    );
   };
-
-  const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentYear(currentYear + 1);
-      setCurrentMonth(0);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
-    setSelectedDate(null);
+  const gestureRef = useMonthGesture((delta) => {
+    if (canShiftCalendarMonth(year, month, delta)) handleMonthChange(delta);
+  });
+  const isCalendarLoading =
+    isListVisible &&
+    calendar.isFetching &&
+    (calendar.isPending || calendar.isPlaceholderData);
+  const isOverlayLoading =
+    isListVisible &&
+    availability &&
+    overlay.isFetching &&
+    (overlay.isPending || overlay.isPlaceholderData);
+  const isScheduledEmpty =
+    calendar.isSuccess &&
+    !calendar.isFetching &&
+    !calendar.isPlaceholderData &&
+    monthSessions.length === 0;
+  const calendarDays = {
+    weeks,
+    sessionEntries,
+    availabilityEntries,
+    listQuery,
+    highlightedDate: isListVisible ? day : null,
+    scrollToDay,
+    isBusy: isCalendarLoading || isOverlayLoading,
   };
-
-  const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-
-  // 選択された日付のセッション
-  const selectedSessions = selectedDate
-    ? (scheduledSessions.get(selectedDate) ?? [])
-    : [];
 
   return (
-    <div>
-      <div className={styles.calendarContainer}>
-        <div className={styles.calendarHeader}>
-          <button
-            type="button"
-            className={styles.calendarNavButton}
-            onClick={handlePrevMonth}
-            aria-label="前月"
+    <div className={styles.calendar_layout}>
+      <section className={styles.calendar_section} aria-labelledby={headingId}>
+        <div className={styles.calendar_header}>
+          <h2
+            id={headingId}
+            aria-live="polite"
+            className={styles.calendar_title}
           >
-            <CaretLeft size={20} />
-          </button>
-          <h2 className={styles.calendarTitle}>
-            {currentYear}年{currentMonth + 1}月
+            {`${year}年${month}月`}
           </h2>
-          <button
-            type="button"
-            className={styles.calendarNavButton}
-            onClick={handleNextMonth}
-            aria-label="次月"
-          >
-            <CaretRight size={20} />
-          </button>
+          <div className={styles.calendar_switch}>
+            <LabeledSwitch
+              label="出したスケジュールを重ねる"
+              description="日程を調整中の卓に出した空き時間"
+              checked={availability}
+              onCheckedChange={({ checked }) =>
+                void setParams(
+                  { availability: checked },
+                  { history: 'replace' },
+                )
+              }
+            />
+          </div>
+          <hr className={styles.calendar_divider} />
+          <div className={styles.calendar_monthNav}>
+            <IconButton
+              type="button"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              aria-label="前の月"
+              aria-disabled={!canGoBack}
+              onClick={canGoBack ? () => handleMonthChange(-1) : undefined}
+            >
+              <CaretLeft aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              type="button"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              aria-label="次の月"
+              aria-disabled={!canGoForward}
+              onClick={canGoForward ? () => handleMonthChange(1) : undefined}
+            >
+              <CaretRight aria-hidden="true" />
+            </IconButton>
+          </div>
         </div>
-
-        <div className={styles.calendarGrid}>
-          <div className={styles.calendarWeekHeader}>
-            {weekdays.map((day) => (
-              <div key={day} className={styles.calendarWeekDay}>
-                {day}
-              </div>
-            ))}
-          </div>
-
-          {calendarDays.map((dayInfo, index) => {
-            const daySessions = scheduledSessions.get(dayInfo.dateKey) ?? [];
-            const isSelected = selectedDate === dayInfo.dateKey;
-
-            return (
-              <button
-                key={`${dayInfo.dateKey}-${index}`}
-                type="button"
-                className={styles.calendarDay({
-                  isCurrentMonth: dayInfo.isCurrentMonth,
-                  isToday: dayInfo.isToday,
-                })}
-                onClick={() =>
-                  setSelectedDate(isSelected ? null : dayInfo.dateKey)
-                }
-                style={{
-                  outline: isSelected
-                    ? '2px solid var(--colors-primary-500)'
-                    : 'none',
-                }}
-              >
-                <span
-                  className={styles.calendarDayNumber({
-                    isCurrentMonth: dayInfo.isCurrentMonth,
-                    isToday: dayInfo.isToday,
-                  })}
-                >
-                  {dayInfo.day}
-                </span>
-                {daySessions.length > 0 && (
-                  <div className={styles.calendar_sessionDots}>
-                    {daySessions.slice(0, 2).map((session) => (
-                      <span
-                        key={session.gameSessionId}
-                        className={styles.calendarSessionDot}
-                      >
-                        {session.sessionName.slice(0, 4)}
-                      </span>
-                    ))}
-                    {daySessions.length > 2 && (
-                      <span className={styles.calendarSessionDot}>
-                        +{daySessions.length - 2}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </button>
-            );
-          })}
+        <CalendarLegend
+          isAvailabilityShown={availability}
+          availabilityTitles={[...availabilityTitles.values()]}
+        />
+        {calendar.isError && !calendar.isFetching ? (
+          <p role="alert" className={styles.calendar_message}>
+            カレンダーを取得できませんでした。
+            <Button
+              type="button"
+              variant="ghost"
+              status="secondary"
+              size="sm"
+              onClick={() => void calendar.refetch({ cancelRefetch: false })}
+            >
+              再試行
+            </Button>
+          </p>
+        ) : null}
+        {availability && overlay.isError && !overlay.isFetching ? (
+          <p role="alert" className={styles.calendar_message}>
+            出したスケジュールを取得できませんでした。
+            <Button
+              type="button"
+              variant="ghost"
+              status="secondary"
+              size="sm"
+              onClick={() => void overlay.refetch({ cancelRefetch: false })}
+            >
+              再試行
+            </Button>
+          </p>
+        ) : null}
+        {isScheduledEmpty ? (
+          <p className={styles.calendar_message}>
+            この月に日程が決まったセッションはありません
+          </p>
+        ) : null}
+        {availability &&
+        overlay.isSuccess &&
+        !overlay.isFetching &&
+        !overlay.isPlaceholderData &&
+        availabilityTitles.size === 0 ? (
+          <p className={styles.calendar_message}>
+            この月に出したスケジュールはありません
+          </p>
+        ) : null}
+        {isCalendarLoading ? (
+          <SkeletonStatus label="カレンダーを読み込み中" />
+        ) : null}
+        {isOverlayLoading ? (
+          <SkeletonStatus label="出したスケジュールを読み込み中" />
+        ) : null}
+        <div ref={gestureRef} className={styles.calendar_gestureArea}>
+          <CalendarMonthTable headingId={headingId} {...calendarDays} />
+          <CalendarAgenda {...calendarDays} />
         </div>
-
-        {/* 選択した日付のセッション一覧 */}
-        {selectedDate && selectedSessions.length > 0 && (
-          <div className={styles.calendarUnscheduledSection}>
-            <h3 className={styles.calendarUnscheduledTitle}>
-              {selectedDate.replace(/-/g, '/')}のセッション
-            </h3>
-            <div className={styles.calendarUnscheduledList}>
-              {selectedSessions.map((session) => (
-                <Link
-                  key={session.gameSessionId}
-                  href={`/sessions/${session.gameSessionId}`}
-                  className={styles.calendarSessionDot}
-                >
-                  {session.sessionName}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 日程未確定セッション */}
-        {unscheduledSessions.length > 0 && (
-          <div className={styles.calendarUnscheduledSection}>
-            <h3 className={styles.calendarUnscheduledTitle}>
-              日程未確定のセッション: {unscheduledSessions.length}件
-            </h3>
-            <div className={styles.calendarUnscheduledList}>
-              {unscheduledSessions.map((session) => (
-                <Link
-                  key={session.gameSessionId}
-                  href={`/sessions/${session.gameSessionId}`}
-                  className={styles.calendarUnscheduledItem}
-                >
-                  {session.sessionName}（
-                  {session.sessionPhase === 'RECRUITING' ? '募集中' : '準備中'}
-                  ）
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      </section>
+      <CalendarMonthSessions
+        listQuery={listQuery}
+        scheduled={
+          showScheduled
+            ? {
+                rows: monthSessions,
+                isLoading: isCalendarLoading,
+                isEmpty: isScheduledEmpty,
+                isError: calendar.isError && !calendar.isFetching,
+                onRetry: () => void calendar.refetch({ cancelRefetch: false }),
+              }
+            : undefined
+        }
+        unscheduled={
+          isNil(unscheduledGroup)
+            ? undefined
+            : { group: unscheduledGroup, query: unscheduled }
+        }
+      />
     </div>
   );
 };

@@ -6,10 +6,43 @@ import {
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
+  sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
   withdrawSchema,
 } from '../schema';
+
+describe('sessionBasicInfoSchema', () => {
+  const basicInfo = {
+    sessionName: 'テストセッション',
+    sessionDescription: '参加者を募集します',
+    maxParticipantCount: 4,
+    isBeginnerFriendly: true,
+    scenarioId: null,
+  };
+
+  it.each([
+    'PUBLIC',
+    'FOLLOWERS_ONLY',
+  ])('公開範囲 %s を受け付ける', (visibility) => {
+    const result = sessionBasicInfoSchema.safeParse({
+      ...basicInfo,
+      visibility,
+    });
+    expect(result).toMatchObject({ success: true, data: { visibility } });
+  });
+
+  it.each([
+    'PRIVATE',
+    undefined,
+  ])('公開範囲が %s のときは拒否する', (visibility) => {
+    const result = sessionBasicInfoSchema.safeParse({
+      ...basicInfo,
+      visibility,
+    });
+    expect(result.error?.issues[0]?.path).toEqual(['visibility']);
+  });
+});
 
 describe('sessionMemoSchema', () => {
   it('空文字のメモはバリデーション成功する', () => {
@@ -235,7 +268,7 @@ describe('cancelSessionSchema', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe(
-        'キャンセル理由は500文字以内で入力してください',
+        '取り消し理由は500文字以内で入力してください',
       );
     }
   });

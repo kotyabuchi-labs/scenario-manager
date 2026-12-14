@@ -53,6 +53,7 @@ type Story = StoryObj<typeof meta>;
  * 縦（PC右固定の目次）＋実セクション。スクロールで現在地が自動追従。
  */
 export const Vertical: Story = {
+  name: '縦並び',
   args: { sections },
   render: (args) => (
     <div
@@ -60,7 +61,7 @@ export const Vertical: Story = {
         display: 'flex',
         gap: 24,
         padding: 24,
-        background: 'var(--colors-canvas)',
+        background: 'var(--colors-bg-page)',
         alignItems: 'flex-start',
       }}
     >
@@ -76,14 +77,15 @@ export const Vertical: Story = {
  * 横（狭幅の上部固定向け）＋実セクション。
  */
 export const Horizontal: Story = {
+  name: '横並び',
   args: { sections, orientation: 'horizontal' },
   render: (args) => (
-    <div style={{ background: 'var(--colors-canvas)', minHeight: '100dvh' }}>
+    <div style={{ background: 'var(--colors-bg-page)', minHeight: '100dvh' }}>
       <div
         style={{
           position: 'sticky',
           top: 0,
-          background: 'var(--colors-canvas)',
+          background: 'var(--colors-bg-page)',
           padding: '12px 24px',
           zIndex: 1,
         }}
@@ -101,6 +103,7 @@ export const Horizontal: Story = {
  * 現在地を外部制御（activeId）。スクロール非依存の表示確認用。
  */
 export const Controlled: Story = {
+  name: '外部で制御',
   args: { sections, activeId: 'sessions' },
   decorators: [
     (Story) => (
@@ -115,6 +118,7 @@ export const Controlled: Story = {
  * 少数セクション（2件）
  */
 export const FewSections: Story = {
+  name: '区画が少ない',
   args: {
     sections: [
       { id: 'overview', label: '概要' },
@@ -129,4 +133,32 @@ export const FewSections: Story = {
       </div>
     ),
   ],
+};
+
+/** 幅いっぱいの行で並べる目次。現在地は面だけで示す（シナリオ詳細の右列）。 */
+export const Rows: Story = {
+  name: '行',
+  ...Vertical,
+  args: { sections, appearance: 'rows' },
+};
+
+export const Progress: Story = {
+  name: '進み具合',
+  ...Rows,
+  args: {
+    ...Rows.args,
+    appearance: 'progress',
+    details: {
+      overview: { note: '必須', isComplete: true },
+      info: { note: '必須', isComplete: false },
+      ho: { note: '任意' },
+    },
+  },
+};
+
+/** セッション詳細用の囲み付きアンカー。狭幅では折り返す。 */
+export const SurfaceLinks: Story = {
+  name: '面のリンク',
+  ...Horizontal,
+  args: { sections, orientation: 'horizontal', appearance: 'surfaceLinks' },
 };

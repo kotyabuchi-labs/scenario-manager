@@ -1,4 +1,8 @@
-import type { FilterParams } from '@/app/(main)/scenarios/searchParams';
+import type { ScenarioCategoryCounts } from '@/app/(main)/scenarios/interface';
+import type {
+  FilterParams,
+  ScenarioCategory,
+} from '@/app/(main)/scenarios/searchParams';
 
 export type SystemItem = {
   systemId: string;
@@ -10,6 +14,14 @@ export type TagItem = {
   name: string;
 };
 
+/** チップ・チェックボックスに並べる選択肢（システム・タグ共通） */
+export type FilterOption = {
+  id: string;
+  name: string;
+};
+
+export type FilterOptionGroup = 'systems' | 'tags';
+export type FilterOptionState = 'none' | 'include' | 'exclude';
 /**
  * FilterPanel が依存する共通インターフェース
  * useFilterState / useFilterDraft の両方がこの型を満たす
@@ -17,19 +29,22 @@ export type TagItem = {
 export type FilterStateBase = {
   mode: 'immediate' | 'draft';
   params: FilterParams;
-  isPending: boolean;
   activeFilterCount: number;
-  toggleSystem: (systemId: string) => void;
-  toggleTag: (tagId: string) => void;
+  setOption: (
+    group: FilterOptionGroup,
+    id: string,
+    state: FilterOptionState,
+  ) => void;
+  setCategory: (category: ScenarioCategory | null) => void;
   setPlayerRange: (min: number | null, max: number | null) => void;
   setPlaytimeRange: (min: number | null, max: number | null) => void;
-  setKeyword: (q: string) => void;
   clearAll: () => void;
   /** ドラフトモード時のみ存在。検索ボタン押下でURLに一括反映 */
-  commit?: () => void;
+  commit?: () => boolean;
 };
 
-export type FilterPanelVariant = 'sidebar' | 'bottomsheet';
+/** sidebar: 一覧上部・重ねて開くパネル用のチップ表示 / bottomsheet: モバイルのシート / panel: PC の常設絞り込みパネル（チェックボックスの縦リスト） */
+export type FilterPanelVariant = 'sidebar' | 'bottomsheet' | 'panel';
 
 export type FilterPanelProps = {
   /** 表示バリアント */
@@ -46,4 +61,8 @@ export type FilterPanelProps = {
   showSystems?: boolean;
   /** パネル内「フィルターをクリア」ボタンの表示制御（デフォルト: true） */
   showClear?: boolean;
+  /** 分類ごとの件数。指定時だけ分類セクションを表示する */
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  /** 個人の分類を利用できないときにログインを促す */
+  onRequireLogin?: (() => void) | undefined;
 };

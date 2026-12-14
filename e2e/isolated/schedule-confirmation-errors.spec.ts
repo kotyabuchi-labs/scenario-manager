@@ -55,7 +55,7 @@ test(
         end: start,
         error: '終了日時は開始日時より後にしてください',
       },
-      { start, end, error: '既存の確定候補と時間が重複しています' },
+      { start, end, error: '選択中の日程と時間が重複しています' },
     ]) {
       // blurによる30分丸めを含む通常操作で、editor自身の入力拒否を確認する。
       await confirm.startInput.fill(input.start);
@@ -126,11 +126,9 @@ test(
 
     // ActionのZod上限を実リクエストで拒否する。RPC途中失敗の証拠にはしない。
     await confirm.confirm();
-    await expect(
-      confirm.editor
-        .locator('..')
-        .getByText('確定日程は20件以内にしてください', { exact: true }),
-    ).toBeVisible();
+    await expect(confirm.actionBar.getByRole('alert')).toHaveText(
+      '日程を確定できませんでした。確定日程は20件以内にしてください',
+    );
     await confirm.expectCandidates(draft);
     await expect(confirm.confirmButton).toBeEnabled();
     await expect(confirm.startInput).toBeEnabled();
@@ -143,10 +141,7 @@ test(
 
     const lastBlock = draft.at(-1);
     if (!lastBlock) throw new Error('追加候補がありません。');
-    await confirm.candidateRows
-      .nth(draft.length - 1)
-      .getByRole('button', { name: '削除', exact: true })
-      .click();
+    await confirm.removeTimeBlock(draft.length - 1);
     await confirm.expectCandidates(draft.slice(0, -1));
     await confirm.addTimeBlock(lastBlock);
     await confirm.expectCandidates(draft);

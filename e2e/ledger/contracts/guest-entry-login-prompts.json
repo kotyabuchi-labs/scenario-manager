@@ -1,0 +1,332 @@
+[
+  {
+    "target": "surface:126cc1b1c594bb702ba9244e65063717d7f0a97ac8173d5615540a277848513f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「プロフィール設定」を直接開くと画面固有の案内が表示され、元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/redirect.spec.ts", "src/app/(main)/profile/page.tsx"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:68b0e4640f77eec1d8735e45ca09cf3fc53f6ffa57a7d0fbe8c9b798240b332b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「プロフィール設定」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/redirect.spec.ts", "src/app/(main)/profile/page.tsx"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:da80655c72475c9c4ade34f379131feec3edf687eecc2101d44d3f0f71013090",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「シナリオ登録」を直接開くと画面固有の案内が表示され、元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": [
+          "e2e/redirect.spec.ts",
+          "src/app/(main)/scenarios/new/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bbe06c564cc5f7157224c4bdc6a01f08306d23291b78206c7cc516f0513a533a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「シナリオ登録」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": [
+          "e2e/redirect.spec.ts",
+          "src/app/(main)/scenarios/new/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5f0d3ab14d24f70375d0d41c85e7d997188b28fe36e0e070b6029da9cad6c556",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「新規セッション」を直接開くと画面固有の案内が表示され、元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": [
+          "e2e/redirect.spec.ts",
+          "src/app/(main)/sessions/new/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ace00f3e40e3a597e7600306508439c1adf10b48427702ad1d3d46b1e71e47bd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「新規セッション」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": [
+          "e2e/redirect.spec.ts",
+          "src/app/(main)/sessions/new/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:07011a36e2c299c9d71cb5287d134b06b84abc7d106d052f09f0f0f65b21f45a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「配布ページから読み込む」を直接開くと画面固有の案内が表示され、インポート元URLのクエリを含む元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": [
+          "e2e/scenarios/import-redirect.spec.ts",
+          "src/app/(main)/scenarios/import/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:344eff21909705528e1b717618cae9289818ae02116bf9499749e795fbe096ac",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「配布ページから読み込む」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": [
+          "e2e/scenarios/import-redirect.spec.ts",
+          "src/app/(main)/scenarios/import/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

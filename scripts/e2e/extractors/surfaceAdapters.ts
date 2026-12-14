@@ -3,6 +3,18 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createChildSlotVerifier } from './surfaceChildForwarding';
+import {
+  createStaticPandaClassVerifier,
+  isDecorativePhosphorIcon,
+} from './surfaceDecorativeIcons';
+import {
+  createLinkButtonVerifier,
+  LINK_BUTTON_PATH,
+} from './surfaceLinkButton';
+import {
+  createReactContextProviderVerifier,
+  createReactSuspenseVerifier,
+} from './surfaceReactBoundaries';
 
 import type { SourceContext } from '../source';
 import type { SourceIndex } from '../sourceIndex';
@@ -42,6 +54,7 @@ const arkEvents = new Map<string, readonly EventProp[]>([
     ],
   ],
   ['Tabs.Root', [{ name: 'onValueChange', event: 'select' }]],
+  ['Switch.Root', [{ name: 'onCheckedChange', event: 'change' }]],
 ]);
 const arkSlots = new Set([
   ...arkEvents.keys(),
@@ -53,6 +66,38 @@ const arkSlots = new Set([
   'Dialog.Title',
   'Dialog.Trigger',
   'Portal',
+  'Switch.Control',
+  'Switch.HiddenInput',
+  'Switch.Label',
+  'Switch.Thumb',
+]);
+
+const drawerSlotFiles = new Map([
+  ['Drawer.Root', 'drawer-root'],
+  ['Drawer.Backdrop', 'drawer-backdrop'],
+  ['Drawer.Positioner', 'drawer-positioner'],
+  ['Drawer.Content', 'drawer-content'],
+  ['Drawer.Title', 'drawer-title'],
+  ['Drawer.Description', 'drawer-description'],
+  ['Drawer.Trigger', 'drawer-trigger'],
+  ['Drawer.CloseTrigger', 'drawer-close-trigger'],
+  ['Drawer.Grabber', 'drawer-grabber'],
+  ['Drawer.GrabberIndicator', 'drawer-grabber-indicator'],
+]);
+
+/** 条件付きconstで Dialog の同じ役割と入れ替えて使う Drawer の部位。 */
+const conditionalDrawerSlots = new Set([
+  'Drawer.Title',
+  'Drawer.Description',
+  'Drawer.Trigger',
+  'Drawer.CloseTrigger',
+]);
+
+const conditionalDialogSlots = new Set([
+  'Dialog.CloseTrigger',
+  'Dialog.Description',
+  'Dialog.Title',
+  'Dialog.Trigger',
 ]);
 
 const checkedQualifiers = new WeakMap<ts.Symbol, boolean>();
@@ -148,6 +193,8 @@ const importIdentity = (context: SourceContext, input: ts.Expression) => {
     if (
       isNil(imported) ||
       !ts.isImportDeclaration(imported.statement) ||
+      imported.statement.importClause?.isTypeOnly ||
+      (ts.isImportSpecifier(declaration) && declaration.isTypeOnly) ||
       !ts.isStringLiteralLike(imported.statement.moduleSpecifier)
     )
       return undefined;
@@ -187,13 +234,39 @@ const importIdentity = (context: SourceContext, input: ts.Expression) => {
   return find(input, []);
 };
 
-const functionReturns = (body: ts.ConciseBody) => {
+const functionReturns = (
+  body: ts.ConciseBody,
+  resolveCondition?: (node: ts.Expression) => boolean | undefined,
+) => {
   if (!ts.isBlock(body)) return [body];
   const returns: ts.Expression[] = [];
-  const visit = (node: ts.Node) => {
-    if (ts.isReturnStatement(node) && !isNil(node.expression))
-      returns.push(node.expression);
-    if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+  const visit = (node: ts.Node): boolean => {
+    if (ts.isFunctionLike(node)) return false;
+    if (ts.isReturnStatement(node)) {
+      if (!isNil(node.expression)) returns.push(node.expression);
+      return true;
+    }
+    if (!isNil(resolveCondition)) {
+      if (ts.isBlock(node)) return node.statements.some(visit);
+      if (ts.isIfStatement(node)) {
+        const condition = resolveCondition(node.expression);
+        const returnsFromThen =
+          condition !== false && visit(node.thenStatement);
+        const returnsFromElse =
+          condition !== true &&
+          !isNil(node.elseStatement) &&
+          visit(node.elseStatement);
+        return condition === true
+          ? returnsFromThen
+          : condition === false
+            ? returnsFromElse
+            : returnsFromThen && returnsFromElse;
+      }
+    }
+    ts.forEachChild(node, (child) => {
+      visit(child);
+    });
+    return false;
   };
   visit(body);
   return returns;
@@ -223,7 +296,9 @@ const isGeneratedStyled = (
   if (
     !ts.isImportDeclaration(statement) ||
     !ts.isStringLiteralLike(statement.moduleSpecifier) ||
-    statement.moduleSpecifier.text !== 'styled-system/jsx' ||
+    !['styled-system/jsx', '@/styled-system/jsx'].includes(
+      statement.moduleSpecifier.text,
+    ) ||
     !(symbol.flags & ts.SymbolFlags.Alias)
   )
     return false;
@@ -242,11 +317,155 @@ const isGeneratedStyled = (
   );
 };
 
+type ButtonForwarding = 'legacy' | 'guarded';
+
+const createButtonForwardingProof = (
+  checker: ts.TypeChecker,
+  restSymbol: ts.Symbol,
+  refSymbol: ts.Symbol | undefined,
+  loadingSymbol: ts.Symbol | undefined,
+) => {
+  const reads = new Set<ts.Expression>();
+  const isReference = (node: ts.Node, symbol: ts.Symbol | undefined) =>
+    !isNil(symbol) &&
+    ts.isIdentifier(node) &&
+    checker.getSymbolAtLocation(node) === symbol;
+
+  const readsRest = (node: ts.Expression, property: string) => {
+    const receiver = ts.isPropertyAccessExpression(node)
+      ? node.name.text === property
+        ? node.expression
+        : undefined
+      : ts.isElementAccessExpression(node) &&
+          ts.isStringLiteral(node.argumentExpression) &&
+          node.argumentExpression.text === property
+        ? node.expression
+        : undefined;
+    if (isNil(receiver) || !isReference(receiver, restSymbol)) return false;
+    reads.add(receiver);
+    return true;
+  };
+  const whenLoading = (node: ts.Expression) =>
+    ts.isConditionalExpression(node) &&
+    isReference(node.condition, loadingSymbol)
+      ? node
+      : undefined;
+
+  const isGuard = (expression: ts.Expression, methods: readonly string[]) => {
+    if (!ts.isArrowFunction(expression) || expression.parameters.length !== 1)
+      return false;
+    const parameter = expression.parameters[0];
+    if (
+      isNil(parameter) ||
+      !ts.isIdentifier(parameter.name) ||
+      !isNil(parameter.initializer) ||
+      !isNil(parameter.dotDotDotToken)
+    )
+      return false;
+    const event = checker.getSymbolAtLocation(parameter.name);
+    const body = expression.body;
+    const calls = ts.isBlock(body)
+      ? body.statements.map((statement) =>
+          ts.isExpressionStatement(statement)
+            ? statement.expression
+            : undefined,
+        )
+      : [body];
+    return (
+      calls.length === methods.length &&
+      calls.every(
+        (call, i) =>
+          !isNil(call) &&
+          ts.isCallExpression(call) &&
+          isNil(call.questionDotToken) &&
+          call.arguments.length === 0 &&
+          ts.isPropertyAccessExpression(call.expression) &&
+          isNil(call.expression.questionDotToken) &&
+          call.expression.name.text === methods[i] &&
+          isReference(call.expression.expression, event),
+      )
+    );
+  };
+
+  const isAriaDisabled = (node: ts.Expression) => {
+    const alias = ts.isIdentifier(node)
+      ? checker.getSymbolAtLocation(node)?.valueDeclaration
+      : undefined;
+    const value =
+      !isNil(alias) &&
+      ts.isVariableDeclaration(alias) &&
+      ts.isVariableDeclarationList(alias.parent) &&
+      (alias.parent.flags & ts.NodeFlags.Const) !== 0 &&
+      alias.getSourceFile() === node.getSourceFile()
+        ? alias.initializer
+        : node;
+    const conditional = isNil(value) ? undefined : whenLoading(value);
+    return (
+      !isNil(conditional) &&
+      conditional.whenTrue.kind === ts.SyntaxKind.TrueKeyword &&
+      readsRest(conditional.whenFalse, 'aria-disabled')
+    );
+  };
+
+  const verify = (opening: Opening, isSlot: boolean) => {
+    const [spread, ...attributes] = opening.attributes.properties;
+    if (
+      isNil(spread) ||
+      !ts.isJsxSpreadAttribute(spread) ||
+      !isReference(spread.expression, restSymbol)
+    )
+      return undefined;
+    reads.add(spread.expression);
+
+    const seen = new Set<string>();
+    for (const attribute of attributes) {
+      if (!ts.isJsxAttribute(attribute) || !ts.isIdentifier(attribute.name))
+        return undefined;
+      const name = attribute.name.text;
+      const initializer = attribute.initializer;
+      const value =
+        !isNil(initializer) && ts.isJsxExpression(initializer)
+          ? initializer.expression
+          : undefined;
+      if (seen.has(name) || isNil(value)) return undefined;
+      seen.add(name);
+      if (name === 'ref' && isReference(value, refSymbol)) continue;
+      if (
+        name === 'disabled' &&
+        ts.isBinaryExpression(value) &&
+        value.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
+        isReference(value.left, loadingSymbol) &&
+        readsRest(value.right, 'disabled')
+      )
+        continue;
+      if (name === 'aria-disabled' && isAriaDisabled(value)) continue;
+      const expected = isSlot ? 'onClickCapture' : 'onClick';
+      const conditional = name === expected ? whenLoading(value) : undefined;
+      if (
+        isNil(conditional) ||
+        !readsRest(conditional.whenFalse, expected) ||
+        !isGuard(
+          conditional.whenTrue,
+          isSlot ? ['preventDefault', 'stopPropagation'] : ['preventDefault'],
+        )
+      )
+        return undefined;
+    }
+    const guard = isSlot ? 'onClickCapture' : 'onClick';
+    if (!seen.has('aria-disabled') && !seen.has(guard)) return 'legacy';
+    return seen.has('aria-disabled') && seen.has(guard) && !seen.has('disabled')
+      ? 'guarded'
+      : undefined;
+  };
+
+  return { reads, readsRest, verify };
+};
+
 /** 既知ButtonだけをforwardRef・rest転送・本来のArk要素で検証する。 */
 const isForwardedButton = (
   context: SourceContext,
   declaration: ts.VariableDeclaration,
-) => {
+): ButtonForwarding | false => {
   const checker = context.checker;
   const initial = declaration.initializer;
   if (isNil(initial) || !ts.isCallExpression(initial)) return false;
@@ -333,77 +552,100 @@ const isForwardedButton = (
     loadingSymbol,
   );
 
-  // 残余を別の処理へ渡す・書き換える場合は既知転送と認定しない。
+  const ref = render.parameters[1]?.name;
+  const refSymbol = isNil(ref) ? undefined : checker.getSymbolAtLocation(ref);
+  const proof = createButtonForwardingProof(
+    checker,
+    restSymbol,
+    refSymbol,
+    loadingSymbol,
+  );
+  const slotConditions = new Set<ts.IfStatement>();
+  for (const statement of render.body.statements) {
+    if (
+      ts.isIfStatement(statement) &&
+      proof.readsRest(statement.expression, 'asChild')
+    )
+      slotConditions.add(statement);
+  }
+
+  const returns = functionReturns(render.body);
+  if (returns.length === 0) return false;
+  const modes = new Set<ButtonForwarding>();
+  let slotReturns = 0;
+  let mainReturns = 0;
+  for (const expression of returns) {
+    const opening = openingOf(expression);
+    if (isNil(opening) || !hasChildSlot(unwrapExpression(expression)))
+      return false;
+    const styled = checker.getSymbolAtLocation(
+      opening.tagName,
+    )?.valueDeclaration;
+    if (
+      isNil(styled) ||
+      !ts.isVariableDeclaration(styled) ||
+      !ts.isVariableDeclarationList(styled.parent) ||
+      (styled.parent.flags & ts.NodeFlags.Const) === 0 ||
+      styled.getSourceFile() !== declaration.getSourceFile() ||
+      isNil(styled.initializer) ||
+      !ts.isCallExpression(styled.initializer) ||
+      !isGeneratedStyled(context, styled.initializer.expression)
+    )
+      return false;
+    const target = styled.initializer.arguments[0];
+    if (isNil(target)) return false;
+    const ark = importIdentity(context, target);
+    if (
+      ark?.moduleName !== '@ark-ui/react/factory' ||
+      ark.name !== 'ark.button'
+    )
+      return false;
+
+    const returnStatement = expression.parent;
+    const block = returnStatement.parent;
+    const owner = ts.isBlock(block) ? block.parent : block;
+    const isSlot =
+      ts.isIfStatement(owner) &&
+      isNil(owner.elseStatement) &&
+      owner.thenStatement === (ts.isBlock(block) ? block : returnStatement) &&
+      slotConditions.has(owner);
+    const mode = proof.verify(opening, isSlot);
+    if (isNil(mode)) return false;
+    modes.add(mode);
+    if (isSlot) slotReturns++;
+    if (block === render.body) mainReturns++;
+  }
+  if (modes.size !== 1) return false;
+  const guarded = modes.has('guarded');
+  if (
+    guarded &&
+    (slotConditions.size !== 1 ||
+      slotReturns !== 1 ||
+      mainReturns !== 1 ||
+      returns.length !== 2 ||
+      !isNil(loading?.initializer))
+  )
+    return false;
+
+  // 残余は検証済みの読み取りと転送にだけ使い、変更や別処理への引き渡しを拒否する。
   let cleanRest = true;
   const inspect = (node: ts.Node) => {
     if (
       ts.isIdentifier(node) &&
-      checker.getSymbolAtLocation(node) === parameterSymbol &&
-      node !== object.initializer
-    )
-      cleanRest = false;
-    if (
-      ts.isIdentifier(node) &&
-      node !== rest.name &&
-      checker.getSymbolAtLocation(node) === restSymbol
+      node !== object.initializer &&
+      node !== rest.name
     ) {
-      const parent = node.parent;
-      const read =
-        ts.isPropertyAccessExpression(parent) &&
-        parent.expression === node &&
-        ((parent.name.text === 'asChild' &&
-          ts.isIfStatement(parent.parent) &&
-          parent.parent.expression === parent) ||
-          (parent.name.text === 'disabled' &&
-            ts.isBinaryExpression(parent.parent) &&
-            parent.parent.operatorToken.kind === ts.SyntaxKind.BarBarToken));
-      if (!read && !ts.isJsxSpreadAttribute(parent)) cleanRest = false;
+      const symbol = checker.getSymbolAtLocation(node);
+      if (
+        symbol === parameterSymbol ||
+        (symbol === restSymbol && !proof.reads.has(node))
+      )
+        cleanRest = false;
     }
     if (cleanRest) ts.forEachChild(node, inspect);
   };
   inspect(render.body);
-  if (!cleanRest) return false;
-  const returns = functionReturns(render.body);
-  return (
-    returns.length > 0 &&
-    returns.every((expression) => {
-      const opening = openingOf(expression);
-      if (isNil(opening) || !hasChildSlot(unwrapExpression(expression)))
-        return false;
-      const styled = checker.getSymbolAtLocation(
-        opening.tagName,
-      )?.valueDeclaration;
-      if (
-        isNil(styled) ||
-        !ts.isVariableDeclaration(styled) ||
-        styled.getSourceFile() !== declaration.getSourceFile() ||
-        isNil(styled.initializer) ||
-        !ts.isCallExpression(styled.initializer) ||
-        !isGeneratedStyled(context, styled.initializer.expression)
-      )
-        return false;
-      const target = styled.initializer.arguments[0];
-      if (isNil(target)) return false;
-      const ark = importIdentity(context, target);
-      if (
-        ark?.moduleName !== '@ark-ui/react/factory' ||
-        ark.name !== 'ark.button'
-      )
-        return false;
-      const [spread, ...restAttributes] = opening.attributes.properties;
-      return (
-        !isNil(spread) &&
-        ts.isJsxSpreadAttribute(spread) &&
-        checker.getSymbolAtLocation(spread.expression) === restSymbol &&
-        restAttributes.every(
-          (attribute) =>
-            ts.isJsxAttribute(attribute) &&
-            ts.isIdentifier(attribute.name) &&
-            ['ref', 'disabled'].includes(attribute.name.text),
-        )
-      );
-    })
-  );
+  return cleanRest && (guarded ? 'guarded' : 'legacy');
 };
 
 /** JSXとrender式の既知境界を、文字列だけの一致に頼らず認定する。 */
@@ -411,18 +653,185 @@ export const createSurfaceAdapters = (
   context: SourceContext,
   index: SourceIndex,
 ) => {
-  const buttons = new WeakMap<ts.VariableDeclaration, boolean>();
+  const buttons = new WeakMap<
+    ts.VariableDeclaration,
+    ButtonForwarding | false
+  >();
+  const isReactExport = (expression: ts.Expression, name: string) => {
+    const identity = importIdentity(context, expression);
+    return identity?.moduleName === 'react' && identity.name === name;
+  };
+  const contextProvider = createReactContextProviderVerifier(
+    context,
+    index,
+    isReactExport,
+  );
+  const isSuspense = createReactSuspenseVerifier(context, isReactExport);
+  const isStaticPandaClass = createStaticPandaClassVerifier(
+    context,
+    index,
+    (symbol, declaration) =>
+      safeQualifier(context.checker, symbol, declaration),
+  );
+  const isLinkButton = createLinkButtonVerifier(
+    context,
+    index,
+    (expression) => isGeneratedStyled(context, expression),
+    (expression) => {
+      const identity = importIdentity(context, expression);
+      return (
+        identity?.moduleName === 'next/link' && identity.name === 'default'
+      );
+    },
+  );
+  const intrinsicTag = (name: string) => {
+    const events =
+      name === 'form'
+        ? [...intrinsicEvents, ...formEvents]
+        : name === 'a'
+          ? [...intrinsicEvents, ...navigationEvents]
+          : intrinsicEvents;
+    return { id: `intrinsic:${name}`, events, rendersChildren: true };
+  };
+  const arkTag = (
+    imported: ReturnType<typeof importIdentity>,
+    slots: ReadonlySet<string> = arkSlots,
+  ) => {
+    if (
+      imported?.packageName !== '@ark-ui/react' ||
+      !slots.has(imported.name) ||
+      (imported.name.startsWith('Switch.') &&
+        imported.moduleName !== '@ark-ui/react/switch')
+    )
+      return undefined;
+    return {
+      id: `package:${imported.moduleName}#${imported.name}`,
+      events: arkEvents.get(imported.name) ?? [],
+      rendersChildren: imported.name !== 'Switch.HiddenInput',
+    };
+  };
+  // 固定のArk Drawer実装で描画とpresenceの由来を確認できた部位だけを追う。
+  const drawerTag = (
+    member: ts.Expression,
+    imported: ReturnType<typeof importIdentity>,
+  ) => {
+    if (
+      imported?.moduleName !== '@ark-ui/react/drawer' ||
+      !ts.isPropertyAccessExpression(member) ||
+      member.questionDotToken
+    )
+      return undefined;
+    const file = drawerSlotFiles.get(imported.name);
+    if (isNil(file)) return undefined;
+    const checker = context.checker;
+    const symbol = checker.getSymbolAtLocation(member.name);
+    const resolved =
+      !isNil(symbol) && symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+    const declaration = resolved?.valueDeclaration;
+    if (
+      isNil(declaration) ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isIdentifier(declaration.name) ||
+      declaration.name.text !== imported.name.replace('.', '')
+    )
+      return undefined;
+    const path = normalizePath(declaration.getSourceFile().fileName);
+    const stem = `/node_modules/@ark-ui/react/dist/components/drawer/${file}`;
+    if (!(path.endsWith(`${stem}.d.ts`) || path.endsWith(`${stem}.d.cts`)))
+      return undefined;
+    return {
+      id: `package:@ark-ui/react/drawer#${imported.name}`,
+      events:
+        imported.name === 'Drawer.Root'
+          ? [{ name: 'onOpenChange', event: 'open-change' } satisfies EventProp]
+          : [],
+      rendersChildren: true,
+      drawerSlot: imported.name,
+    };
+  };
+  // Ark の ark.div などは asChild でも子へ属性を合成するだけで、どちらでも子と渡した操作が描画される。
+  const arkElementName = (imported: ReturnType<typeof importIdentity>) =>
+    imported?.packageName === '@ark-ui/react'
+      ? /^ark\.([a-z][a-z0-9]*)$/u.exec(imported.name)?.[1]
+      : undefined;
+  const elementName = (target: ts.Expression | undefined) => {
+    if (isNil(target)) return undefined;
+    if (ts.isStringLiteral(target))
+      return /^[a-z][a-z0-9]*$/u.test(target.text) ? target.text : undefined;
+    return arkElementName(importIdentity(context, target));
+  };
+  let writtenProperties: Map<ts.Symbol, Set<string>> | undefined;
+  /** 部品に書き込まれたproperty名。defaultPropsなどで描画や操作を変えうる。 */
+  const propertyWrites = (symbol: ts.Symbol) => {
+    if (isNil(writtenProperties)) {
+      const found = new Map<ts.Symbol, Set<string>>();
+      const visit = (node: ts.Node) => {
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+          ts.isPropertyAccessExpression(node.left)
+        ) {
+          const target = context.checker.getSymbolAtLocation(
+            node.left.expression,
+          );
+          const owner =
+            !isNil(target) && target.flags & ts.SymbolFlags.Alias
+              ? context.checker.getAliasedSymbol(target)
+              : target;
+          if (!isNil(owner))
+            found.set(
+              owner,
+              new Set([...(found.get(owner) ?? []), node.left.name.text]),
+            );
+        }
+        ts.forEachChild(node, visit);
+      };
+      for (const { sourceFile } of context.files) visit(sourceFile);
+      writtenProperties = found;
+    }
+    return writtenProperties.get(symbol) ?? new Set<string>();
+  };
+  /** PandaCSS の styled で Ark の要素または要素名を包んだ部品を、その要素として扱う。 */
+  const styledElementTag = (declared: ts.Declaration | undefined) => {
+    if (
+      isNil(declared) ||
+      !ts.isVariableDeclaration(declared) ||
+      !ts.isIdentifier(declared.name) ||
+      !ts.isVariableDeclarationList(declared.parent) ||
+      (declared.parent.flags & ts.NodeFlags.Const) === 0
+    )
+      return undefined;
+    const path = index.filePath(declared);
+    const call = declared.initializer;
+    if (
+      isNil(path) ||
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      call.arguments.some(ts.isSpreadElement) ||
+      !isGeneratedStyled(context, call.expression)
+    )
+      return undefined;
+    const element = elementName(call.arguments[0]);
+    const symbol = context.checker.getSymbolAtLocation(declared.name);
+    if (
+      isNil(element) ||
+      isNil(symbol) ||
+      [...propertyWrites(symbol)].some((name) => name !== 'displayName')
+    )
+      return undefined;
+    return {
+      id: `styled:${path}#${declared.name.text}`,
+      events: intrinsicTag(element).events,
+      rendersChildren: true,
+    };
+  };
   const tag = (opening: Opening) => {
     const name = opening.tagName;
-    if (ts.isIdentifier(name) && /^[a-z]/u.test(name.text)) {
-      const events =
-        name.text === 'form'
-          ? [...intrinsicEvents, ...formEvents]
-          : name.text === 'a'
-            ? [...intrinsicEvents, ...navigationEvents]
-            : intrinsicEvents;
-      return { id: `intrinsic:${name.text}`, events, rendersChildren: true };
-    }
+    if (ts.isIdentifier(name) && /^[a-z]/u.test(name.text))
+      return intrinsicTag(name.text);
     if (ts.isJsxNamespacedName(name)) return undefined;
     const checker = context.checker;
     const symbol = checker.getSymbolAtLocation(name);
@@ -446,25 +855,74 @@ export const createSurfaceAdapters = (
           events: intrinsicEvents,
           rendersChildren: false,
           isButton: true,
+          suppressesClickWhileLoading: known === 'guarded',
         };
     }
+    const styled = styledElementTag(declared);
+    if (!isNil(styled)) return styled;
+    if (isLinkButton(opening, declared))
+      return {
+        id: `export:${LINK_BUTTON_PATH}#LinkButton`,
+        events: navigationEvents,
+        rendersChildren: true,
+        isStyledLinkButton: true,
+      };
+    const provider = contextProvider(opening);
+    if (!isNil(provider))
+      return {
+        id: provider,
+        events: [],
+        rendersChildren: true,
+      };
+    if (isSuspense(opening))
+      return {
+        id: 'package:react#Suspense',
+        events: [],
+        isSuspense: true,
+        rendersChildren: true,
+      };
     const imported = importIdentity(context, name);
+    if (
+      imported?.moduleName === 'react-hook-form' &&
+      imported.name === 'Controller' &&
+      ts.isIdentifier(name) &&
+      symbol?.declarations?.some(ts.isImportSpecifier)
+    )
+      return {
+        id: 'package:react-hook-form#Controller',
+        events: [],
+        rendersChildren: false,
+        isFormController: true,
+      };
+    if (
+      imported?.moduleName === '@phosphor-icons/react/ssr' &&
+      isDecorativePhosphorIcon(
+        opening,
+        imported.name,
+        symbol?.declarations?.[0],
+        declared,
+        isStaticPandaClass,
+      )
+    )
+      return {
+        id: `package:@phosphor-icons/react/ssr#${imported.name}`,
+        events: [],
+        rendersChildren: false,
+      };
     if (imported?.moduleName === 'next/link' && imported.name === 'default')
       return {
         id: 'package:next/link#default',
         events: navigationEvents,
         rendersChildren: true,
       };
-    if (
-      imported?.packageName === '@ark-ui/react' &&
-      arkSlots.has(imported.name)
-    )
+    const element = arkElementName(imported);
+    if (!isNil(element) && !isNil(imported))
       return {
         id: `package:${imported.moduleName}#${imported.name}`,
-        events: arkEvents.get(imported.name) ?? [],
+        events: intrinsicTag(element).events,
         rendersChildren: true,
       };
-    return undefined;
+    return drawerTag(name, imported) ?? arkTag(imported);
   };
   const portalChild = (call: ts.CallExpression) => {
     const imported = importIdentity(context, call.expression);
@@ -473,7 +931,21 @@ export const createSurfaceAdapters = (
       ? call.arguments[0]
       : undefined;
   };
-  return { tag, portalChild };
+  return {
+    tag,
+    intrinsicTag,
+    portalChild,
+    conditionalArkTag: (expression: ts.Expression) => {
+      const member = unwrapExpression(expression);
+      if (!ts.isPropertyAccessExpression(member) || member.questionDotToken)
+        return undefined;
+      const imported = importIdentity(context, member);
+      const drawer = drawerTag(member, imported);
+      return !isNil(drawer) && conditionalDrawerSlots.has(drawer.drawerSlot)
+        ? drawer
+        : arkTag(imported, conditionalDialogSlots);
+    },
+  };
 };
 
 export { functionReturns };

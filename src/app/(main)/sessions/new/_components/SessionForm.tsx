@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   type FieldErrors,
   FormProvider,
@@ -8,8 +8,8 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MegaphoneIcon } from '@phosphor-icons/react/ssr';
 
+import { creationSections } from '../creationSections';
 import {
   type SessionFormInput,
   type SessionFormValues,
@@ -19,19 +19,27 @@ import { BasicInfoSection } from './BasicInfoSection';
 import { OtherSection } from './OtherSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { ScenarioSelectSection } from './ScenarioSelectSection';
-import * as styles from './styles';
+import { SessionCreationSidebar } from './SessionCreationSidebar';
+import { SessionRecruitmentPreview } from './SessionRecruitmentPreview';
+import { SessionSubmitBar } from './SessionSubmitBar';
 
-import { Button } from '@/components/elements/button/button';
+import { creationLayout } from '@/components/blocks/CreationLayout';
+import { ScrollArea } from '@/components/elements/scroll-area';
 
 import type { ScenarioSummary, SystemSummary } from '../interface';
 
 type SessionFormProps = {
   onSubmit?: (data: SessionFormValues) => void;
-  defaultValues?: Partial<SessionFormInput>;
+  /** 入力済みの表示を再現するための初期値。シナリオと招待は別に管理する。 */
+  defaultValues?: Partial<
+    Omit<SessionFormInput, 'scenarioId' | 'invitedMembers'>
+  >;
   isSubmitting?: boolean;
   errors?: FieldErrors<SessionFormInput>;
   systems: SystemSummary[];
-  currentUserId?: string;
+  currentUserId?: string | undefined;
+  creatorName?: string;
+  initialScenario?: ScenarioSummary;
 };
 
 export const SessionForm = ({
@@ -41,13 +49,15 @@ export const SessionForm = ({
   errors: externalErrors,
   systems,
   currentUserId,
+  creatorName = '',
+  initialScenario,
 }: SessionFormProps) => {
   const formMethod = useForm<SessionFormInput>({
     resolver: zodResolver(sessionFormSchema),
     defaultValues: {
       sessionName: defaultValues?.sessionName ?? '',
       sessionDescription: defaultValues?.sessionDescription ?? '',
-      scenarioId: defaultValues?.scenarioId ?? null,
+      scenarioId: initialScenario?.scenarioId ?? null,
       scheduledAt: defaultValues?.scheduledAt ?? null,
       scheduleCandidates: defaultValues?.scheduleCandidates ?? [],
       recruitedPlayerCount: defaultValues?.recruitedPlayerCount ?? 0,
@@ -56,12 +66,19 @@ export const SessionForm = ({
       visibility: defaultValues?.visibility ?? 'PUBLIC',
       scheduleType: defaultValues?.scheduleType ?? 'later',
       creatorParticipantType: defaultValues?.creatorParticipantType ?? 'KEEPER',
+      invitedMembers: [],
     },
   });
   const { handleSubmit, control, setValue, formState } = formMethod;
 
-  const [selectedScenario, setSelectedScenario] =
-    useState<ScenarioSummary | null>(null);
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
+  // 表示用の情報を保持し、選択の有無と ID は RHF の値で判断する。
+  const [scenarioDetails, setScenarioDetails] = useState(initialScenario);
+  const scenarioId = useWatch({ name: 'scenarioId', control });
+  const selectedScenario =
+    scenarioDetails?.scenarioId === scenarioId
+      ? (scenarioDetails ?? null)
+      : null;
 
   const invitedMembers = useWatch({ name: 'invitedMembers', control }) ?? [];
   const creatorParticipantType =
@@ -83,8 +100,8 @@ export const SessionForm = ({
   }, [creatorParticipantType, currentUserId, invitedMembers]);
 
   const handleScenarioSelect = (scenario: ScenarioSummary | null) => {
-    setValue('scenarioId', scenario?.scenarioId ?? null);
-    setSelectedScenario(scenario);
+    setValue('scenarioId', scenario?.scenarioId ?? null, { shouldDirty: true });
+    setScenarioDetails(scenario ?? undefined);
   };
 
   const onFormSubmit = (data: SessionFormInput) => {
@@ -122,48 +139,49 @@ export const SessionForm = ({
   };
 
   return (
-    <div className={styles.form_card}>
-      <FormProvider {...formMethod}>
-        <form onSubmit={handleSubmit(onFormSubmit)}>
-          <div className={styles.form_body}>
-            {/* サーバー側エラー優先、なければクライアントバリデーション(formState)を表示 */}
-            <BasicInfoSection errors={externalErrors ?? formState.errors} />
-
-            <hr className={styles.form_divider} />
-
-            <ParticipantsSection />
-
-            <hr className={styles.form_divider} />
-
-            <ScenarioSelectSection
-              systems={systems}
-              selectedScenario={selectedScenario}
-              onSelect={handleScenarioSelect}
-              invitedMembers={invitedMembersWithCreator}
-            />
-
-            <hr className={styles.form_divider} />
-
-            <OtherSection />
-
-            <hr className={styles.form_divider} />
-
-            {/* 送信ボタン */}
-            <div className={styles.form_submitArea}>
-              <Button
-                type="submit"
-                status="primary"
-                disabled={isSubmitting}
-                loading={isSubmitting}
-                loadingText="作成中..."
-                prefix={<MegaphoneIcon weight="fill" size={16} />}
+    <FormProvider {...formMethod}>
+      <div className={creationLayout.creationShell}>
+        <div className={creationLayout.creationGrid}>
+          <SessionCreationSidebar scrollViewportRef={scrollViewportRef} />
+          <div className={creationLayout.creationWorkspaceSurface}>
+            <form
+              className={creationLayout.creationWorkspace}
+              aria-labelledby="create-session-title"
+              onSubmit={handleSubmit(onFormSubmit)}
+            >
+              <ScrollArea
+                className={creationLayout.creationScrollArea}
+                viewportClassName={creationLayout.creationScrollViewport}
+                viewportRef={scrollViewportRef}
+                scrollbar="hidden"
               >
-                セッションを作成
-              </Button>
-            </div>
+                <div className={creationLayout.creationSections}>
+                  {/* サーバー側エラーを優先し、なければクライアント側の検証結果を表示する。 */}
+                  <BasicInfoSection
+                    id={creationSections.basic.id}
+                    errors={externalErrors ?? formState.errors}
+                  />
+                  <ScenarioSelectSection
+                    id={creationSections.scenario.id}
+                    systems={systems}
+                    selectedScenario={selectedScenario}
+                    onSelect={handleScenarioSelect}
+                    invitedMembers={invitedMembersWithCreator}
+                  />
+                  <ParticipantsSection id={creationSections.participants.id} />
+                  <OtherSection id={creationSections.settings.id} />
+                </div>
+              </ScrollArea>
+              <SessionSubmitBar isSubmitting={isSubmitting} />
+              <SessionRecruitmentPreview
+                scenario={selectedScenario}
+                creatorName={creatorName}
+                currentUserId={currentUserId}
+              />
+            </form>
           </div>
-        </form>
-      </FormProvider>
-    </div>
+        </div>
+      </div>
+    </FormProvider>
   );
 };

@@ -5,12 +5,12 @@ export const header = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   width: 'full',
-  height: '[56px]',
+  height: '14',
   px: '4',
   bg: 'bg.card',
   boxShadow: 'header.default',
   md: {
-    height: '[64px]',
+    height: '16',
     px: '8',
   },
   lg: {
@@ -23,7 +23,6 @@ export const logo = css({
   alignItems: 'center',
   gap: '2',
   minW: '0',
-  flexShrink: '0',
   cursor: 'pointer',
   textDecoration: 'none',
 });
@@ -47,7 +46,7 @@ export const logoText = css({
   fontSize: { base: 'md', md: 'lg' },
   fontWeight: 'bold',
   color: 'primary.text',
-  whiteSpace: 'nowrap',
+  truncate: true,
 });
 
 export const navLinks = css({
@@ -104,7 +103,7 @@ export const navLinkText = cva({
 export const navLinkLine = cva({
   base: {
     width: 'full',
-    height: '[2px]',
+    height: '0.5',
     borderRadius: 'full',
     transitionProperty: 'common',
     transitionDuration: 'normal',
@@ -125,85 +124,19 @@ export const userArea = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
+  flexShrink: '0',
 });
 
-export const avatar = css({
-  width: '11',
-  height: '11',
-  borderRadius: 'full',
-  bg: 'primary.subtle',
-  color: 'primary.text',
+export const avatarTrigger = css({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  overflow: 'hidden',
+  borderRadius: 'full',
   cursor: 'pointer',
-});
-
-export const avatarImage = css({
-  width: 'full',
-  height: 'full',
-  objectFit: 'cover',
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '0.5',
+  },
 });
 
 export const registerButton = css({
-  display: 'none',
-  alignItems: 'center',
-  md: {
-    display: 'flex',
-  },
-  gap: '2',
-  px: '4',
-  height: '11',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'button.primaryText',
-  bg: 'button.primaryBg',
-  boxShadow: 'button.primary',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  textDecoration: 'none',
-  border: 'none',
-  _hover: {
-    bg: 'button.primaryBgHover',
-  },
-});
-
-export const authButton = cva({
-  base: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2',
-    px: '3',
-    minH: '11',
-    fontSize: 'sm',
-    fontWeight: 'semibold',
-    borderRadius: 'md',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: 'border.paper',
-    cursor: 'pointer',
-    transitionProperty: 'common',
-    transitionDuration: 'normal',
-  },
-  variants: {
-    variant: {
-      login: {
-        color: 'primary.text',
-        bg: 'bg.card',
-        _hover: {
-          bg: 'primary.subtleHover',
-        },
-      },
-      signup: {
-        color: 'primary.textOnPrimary',
-        bg: 'primary.default',
-        _hover: {
-          bg: 'primary.hover',
-        },
-      },
-    },
-  },
+  display: { base: 'none', md: 'inline-flex' },
 });

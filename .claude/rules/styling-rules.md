@@ -74,11 +74,39 @@ import { button } from '@/styled-system/recipes'
 <button className={button({ variant: 'primary', size: 'md' })}>
 ```
 
+## 別ファイルの値を `css()`・`cva()` に渡さない（必須）
+
+PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド時に静的に読み取って CSS を作る。**別のファイルから import した値（定数・オブジェクト）は追えない**ため、クラス名だけが付いて CSS が生成されない（画面では高さや角丸が効かず、DOM 上はクラスが付いて見えるので気づきにくい）。
+
+| 書き方 | 扱い |
+|---|---|
+| `css()`/`cva()` の中に値を直接書く、同じファイル内の定数を使う | OK |
+| `import { controlSizes } from '@/styles/control'` を `cva({ variants: { size: controlSizes } })` に渡す | **禁止**（CSS が生成されない） |
+| 複数の部品で共有したい大きさ・角丸・状態のスタイル | `src/styles/recipes/` の config recipe（`defineRecipe` / `defineSlotRecipe`）にする。config recipe は設定の読み込み時に評価されるので import した値が使える |
+| 型だけの import（`import type { ControlSize }`） | OK |
+
+- クラス名の文字列だけを確かめるテストでは、この不具合を拾えない。共有のスタイルを足したら、`pnpm exec panda cssgen --outfile <一時ファイル>` の出力に該当クラスの規則があるかを確かめる。
+- 2026-11 に Input・Textarea などが `@/styles/control` の値を `cva()` に渡し、検索欄の高さが 0 になって E2E が落ちた。
+
 ## トークンの活用
 
 - **トークンの確認にはPandaCSS MCPツールを使用する**（ファイル直読みより優先）
 - スペーシング: 数値トークン (`4`, `8`, `16`) を使用
 - マジックナンバー禁止
+
+### 任意値 `'[...]'`（Biome で検出する）
+
+`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。どれも error で、`pnpm check` と lefthook（ステージしたファイル）のコミットで止まる（移行の経緯は `docs/plans/done/panda-token-cleanup.md`）。
+
+| 書き方 | 扱い |
+|---|---|
+| `fontSize: '[13px]'`、`h: '[41px]'`、`opacity: '[0.5]'` など、トークンで表せる値 | **禁止**。トークンに置き換える。無ければ役割名でトークンを足す（下の「トークンの2層構造と追加ルール」） |
+| `color: '[text.default]'` のようにトークン名を `[]` で包む | **禁止（error）**。無効な CSS になり、ブラウザに黙って捨てられる。`'text.default'` と書く |
+| `calc()`・`env()`・`min()`・`max()`・`clamp()`・`minmax()`・`repeat()`・`var(--…)`・割合・`vh`/`dvh`/`vw`・グラデーション・`translate`/`rotate`/`scale`/`blur` | 許す（プラグインが対象外にしている） |
+| `gridTemplateColumns`・`gridRow` などの grid、`transitionProperty`、`mask`・`filter`・`clipPath`・`content` | 許す（トークンの無いプロパティ） |
+| 上のどれにも当たらない正当な値（線の太さ `1px` など、トークンが用意されるまでのもの） | `// biome-ignore lint/plugin: 理由` を付ける。理由の無い ignore は書かない |
+| 生の色（`#hex`・`rgb()`・`rgba()`・`oklch()`・`hsl()`） | 禁止。色トークンを参照する。例外は `lib/tagColor.ts`・`lib/systemColor.ts`（DB 由来の動的色）とトークンの定義ファイル |
+| `style={{…}}` | 禁止。例外は CSS 変数の注入（動的色・実行時の割合や位置）だけで、`biome-ignore` に理由を書く |
 
 ### PandaCSS MCP（トークン確認時は必ず使用）
 
@@ -106,7 +134,7 @@ MCPツールはPandaCSSが設定を解析済みの構造化データとして返
 | **semantic（`semanticTokens`）** | `src/styles/semanticTokens.ts` | base に **意味・役割を与えた別名**。コンポーネントはこちらを参照 | 用途・役割（`bg.card`, `text.body`, `border.default`） | base への参照（`{colors.green.500}`） |
 
 - **`colors` と `semanticTokens` は別物**。`colors`＝「どんな色があるか」、`semanticTokens`＝「その色を何に使うか」。semantic は必ず base を参照し、**semantic やコンポーネントに生の色値（oklch/hex）を直書きしない**。
-- コンポーネントが参照するのは原則 **semantic トークン**。base を直接参照するのは意味付け不要な純粋な色相利用（例: `systemBadge.green`）に限る。
+- コンポーネントが参照するのは原則 **semantic トークン**。base を直接参照するのは意味付け不要な純粋な色相利用（例: 色相そのものを見せる色見本やバッジ）に限る。
 
 **トークン追加ルール（同じ色のトークンを乱立させないため）:**
 

@@ -3,6 +3,9 @@ import ts from 'typescript';
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createDatabaseResolver } from './database';
 import { createDependencyProvenance } from './dependencyProvenance';
+import { createReactEffectLocals } from './reactEffectLocals';
+import { createReactMemoCallbacks } from './reactMemoCallbacks';
+import { createZodConstructionReader } from './zodConstruction';
 
 import type {
   InventoryDiagnostic,
@@ -11,6 +14,8 @@ import type {
 } from '../inventorySchema';
 import type { SourceContext } from '../source';
 import type { SourceIndex } from '../sourceIndex';
+import type { EffectFunction } from './reactEffectLocals';
+import type { ScopedCallback } from './reactMemoCallbacks';
 
 type DependencyExtraction = {
   nodes: InventoryNode[];
@@ -54,6 +59,23 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const database = createDatabaseResolver(context, index, provenance);
+  const isZodConstruction = createZodConstructionReader(
+    context,
+    index,
+    provenance,
+  );
+  const memoCallbacks = createReactMemoCallbacks(context, index);
+  const effectLocals = createReactEffectLocals(context, index);
+  const invokedFunctions = new Map<string, ScopedCallback>();
+  const recordEffect = (fn: EffectFunction) => {
+    for (
+      let scope: EffectFunction | undefined = fn;
+      scope;
+      scope = scope.parent
+    )
+      invokedFunctions.set(scope.id, scope);
+  };
+  const edgesInFunction = new Map<string, InventoryEdge[]>();
   const addEdge = (
     from: string,
     to: string,
@@ -62,6 +84,12 @@ export const extractDependencies = (
   ) => {
     const edge = { from, to, kind, source: index.location(node) };
     edges.set(JSON.stringify(edge), edge);
+    if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return;
+    const callback = memoCallbacks.owner(node) ?? effectLocals.owner(node);
+    if (!callback) return;
+    const ownEdges = edgesInFunction.get(callback.id) ?? [];
+    ownEdges.push({ ...edge, from: callback.id });
+    edgesInFunction.set(callback.id, ownEdges);
   };
   const moduleId = (node: ts.Node) => {
     const generated = provenance.generatedPath(node);
@@ -161,12 +189,29 @@ export const extractDependencies = (
       }
       return;
     }
+    const memo = ts.isCallExpression(call)
+      ? memoCallbacks.target(call)
+      : undefined;
+    if (memo) {
+      invokedFunctions.set(memo.id, memo);
+      addEdge(owner(call), memo.id, 'calls', call);
+      return;
+    }
+    const effect = ts.isCallExpression(call)
+      ? effectLocals.target(call)
+      : undefined;
+    if (effect) {
+      recordEffect(effect.caller);
+      recordEffect(effect.callee);
+      addEdge(effect.caller.id, effect.callee.id, 'calls', call);
+      return;
+    }
     const target = index.resolveFunction(call.expression);
     if (target) {
       addEdge(owner(call), target.id, 'calls', call);
       return;
     }
-    const connection = database(call);
+    const connection = database.resolve(call);
     if (connection) {
       const { kind } = connection;
       if (!connection.hasKnownClient) {
@@ -217,6 +262,8 @@ export const extractDependencies = (
         return;
       }
     }
+    if (database.isKnownQueryBuilder(call)) return;
+    if (ts.isCallExpression(call) && isZodConstruction(call)) return;
     if (provenance.externalImplementation(call.expression)) {
       const reference = ts.isPropertyAccessExpression(call.expression)
         ? call.expression.name
@@ -288,6 +335,20 @@ export const extractDependencies = (
       ts.forEachChild(node, visit);
     };
     visit(file.sourceFile);
+  }
+  for (const callback of invokedFunctions.values()) {
+    nodes.set(callback.id, {
+      id: callback.id,
+      kind: 'function',
+      symbol: callback.name,
+      source: index.location(callback.body),
+      slots: [],
+    });
+    addEdge(moduleId(callback.body), callback.id, 'contains', callback.body);
+    addEdge(callback.ownerId, callback.id, 'contains', callback.body);
+    // 既存の所属からの依存を保持しつつ、実際に呼ばれたコールバックにも結ぶ。
+    for (const edge of edgesInFunction.get(callback.id) ?? [])
+      edges.set(JSON.stringify(edge), edge);
   }
   return {
     nodes: [...nodes.values()].sort((a, b) => compare(a.id, b.id)),

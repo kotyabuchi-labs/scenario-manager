@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { discoverIntegration } from './discoverIntegration';
 import { integrationLedgerFixture } from './fixtures/integrationLedger';
-import { runIntegrationCheck } from './integrationCheck';
+import {
+  describeIntegrationResult,
+  runIntegrationCheck,
+} from './integrationCheck';
 import { createIntegrationExpectations } from './integrationExpectations';
 import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
@@ -20,6 +23,7 @@ vi.mock('./requirements', () => ({ validateLedger: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runIntegrationCheck', () => ({
   INTEGRATION_RECEIPT: 'test-results/quality/integration-check.json',
+  INTEGRATION_FAILURE_LOG: 'test-results/quality/integration-failure.log',
   runIntegrationEnvironment: vi.fn(),
 }));
 
@@ -92,6 +96,13 @@ describe('integrationの実行入口', () => {
         phase: 'discovery',
       });
       expect(runIntegrationEnvironment).not.toHaveBeenCalled();
+      // 原因は受領記録でなく、非公開の失敗ログに残す
+      if (fault === 'collector')
+        expect(writeArtifact).toHaveBeenCalledWith(
+          '/repository',
+          'test-results/quality/integration-failure.log',
+          expect.stringContaining('collector failed'),
+        );
       expect(writeArtifact).toHaveBeenLastCalledWith(
         '/repository',
         INTEGRATION_RECEIPT,
@@ -148,5 +159,29 @@ describe('integrationの実行入口', () => {
       status: 'failed',
       phase: 'evidence',
     });
+  });
+});
+
+describe('手元で流したあとの案内', () => {
+  it('実行ログと fixture の記録の場所を示し、成功なら失敗ログを示さない', () => {
+    const text = describeIntegrationResult('/repository-missing', {
+      status: 'passed',
+      runId: 'abc123',
+    });
+    expect(text).toContain('統合テスト: 成功');
+    expect(text).toContain(
+      'test-results/environments/run-abc123/integration.private.log',
+    );
+    expect(text).toContain('test-results/environments/run-abc123/fixtures/');
+    expect(text).not.toContain('失敗の原因');
+  });
+
+  it('環境を起動する前に失敗したら、run の場所は示さない', () => {
+    const text = describeIntegrationResult('/repository-missing', {
+      status: 'failed',
+      runId: null,
+    });
+    expect(text).toContain('統合テスト: 失敗');
+    expect(text).not.toContain('test-results/environments');
   });
 });

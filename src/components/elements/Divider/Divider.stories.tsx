@@ -29,19 +29,18 @@ type Story = StoryObj<typeof meta>;
 /**
  * フル幅（既定）
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /**
  * 親幅の50%（中央寄せ）
  */
-export const Half: Story = {
-  args: { width: 50 },
-};
+export const Half: Story = { name: '半分の幅', args: { width: 50 } };
 
 /**
  * 各幅の比較
  */
 export const Widths: Story = {
+  name: '幅',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <Divider />

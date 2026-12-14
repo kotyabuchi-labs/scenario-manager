@@ -1,8 +1,10 @@
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { Skeleton } from './skeleton';
 import * as stories from './skeleton.stories';
+import { skeletonStatus_label } from './styles';
 
 const {
   Default,
@@ -53,8 +55,8 @@ describe('Skeleton', () => {
 
       // 3行分のスケルトンが表示される
       const status = screen.getByRole('status');
-      const lines = status.querySelectorAll('div');
-      expect(lines.length).toBe(3);
+      const lines = status.querySelector('[aria-hidden="true"] > div');
+      expect(lines?.children).toHaveLength(3);
     });
   });
 
@@ -91,27 +93,29 @@ describe('Skeleton', () => {
   });
 
   describe('アクセシビリティ', () => {
-    // SKL-10: aria-busy="true"が設定される
-    it('aria-busy="true"が設定される', () => {
-      render(<Default />);
+    it.each([
+      Default,
+      TextLines,
+      PresetAvatar,
+      PresetCard,
+    ])('読み込み状態を一度だけ文で通知する', (Story) => {
+      render(<Story />);
 
-      const skeleton = screen.getByRole('status');
-      expect(skeleton).toHaveAttribute('aria-busy', 'true');
+      const label = '読み込み中';
+      const status = screen.getByRole('status', { name: label });
+      const announcement = within(status).getByText(label);
+      expect(screen.getAllByRole('status', { hidden: true })).toEqual([status]);
+      expect(status).not.toHaveAttribute('aria-busy');
+      expect(announcement).toHaveClass(skeletonStatus_label);
+      expect(announcement.closest('[aria-hidden="true"]')).toBeNull();
     });
 
-    // SKL-11: aria-labelが設定される
-    it('aria-labelが設定される', () => {
-      render(<Default />);
+    it('withA11y=false のときは読み込み状態を通知しない', () => {
+      render(<Skeleton withA11y={false} />);
 
-      const skeleton = screen.getByRole('status');
-      expect(skeleton).toHaveAttribute('aria-label', '読み込み中');
-    });
-
-    // SKL-12: role="status"が設定される
-    it('role="status"が設定される', () => {
-      render(<Default />);
-
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('status', { hidden: true }),
+      ).not.toBeInTheDocument();
     });
   });
 });

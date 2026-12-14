@@ -1,0 +1,427 @@
+[
+  {
+    "target": "surface:a16d48e936f3fbe334d8108321e3adde36b3ddd2839c0acb74e6774d8c9ab6e7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログインのセッション一覧Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bb6ec3567771bf3206a27055cfbff678a3e8141e627108000a1767c8aaf60322",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログインのセッション履歴Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8dd644dfb538b6ad2429d5676e522eaf986dd7670101451a123ac61538d9eb5d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログインのホームStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "basis": [
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ef9352aa7dbb9ddd7be7e5fa35cefd0d04f154f1ed3ae12e8e7a160a199c1953",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプロフィール設定Storyで表示名を入力すると「未保存の変更があります」が出る。",
+        "basis": [
+          "src/app/(main)/profile/ProfilePage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d4aa672f9d651a572a84b9069935a9ca00a66bc30db8c625d5063a6afb545c0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプロフィール設定Storyで「変更を取り消す」を押すと、表示名が元の値に戻る。",
+        "basis": [
+          "src/app/(main)/profile/ProfilePage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f3d83f7924e5ccf65aa71a321e82db5481e4cf22452fa80d715d3d05f3c1515c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプロフィール設定Storyで「更新する」を押すと「プロフィールを更新しました」が出て、未保存の表示が消える。",
+        "basis": [
+          "src/app/(main)/profile/ProfilePage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:91f8171e131d0fc1bbb9c532247e2beafdb9f80ea948a2c0d4696f8e1256f16e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプロフィール設定Storyで「ログアウト」を押すと、ボタンが送信中になる。",
+        "basis": [
+          "src/app/(main)/profile/ProfilePage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ取り込みStoryで対応外のURLを入れて「読み込む」を押すと、URL欄がエラーになる。",
+        "basis": [
+          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e62a1b71b4f88e4a2f3e8f2daa8e579555452dd74725c15038817bdaaedd6dbb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請管理Storyの「セッション詳細に戻る」は、セッション詳細へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "workspace-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d28a1dbe13cdd9a493f6633bc36fd6982b04a0435a0dea356b46563a7d0111d1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyの「セッション詳細に戻る」は、セッション詳細へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "workspace-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6fb936050c2e50a5aae9093657ad93f2426695cdb6611f5cebd7e69ffbc16650",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyの「セッション詳細に戻る」は、セッション詳細へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "workspace-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:92a20e1730bc9a3bc40267bb4ffe9d875a990cfad372a9dbfb78e4688b13c4aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未提出のスケジュールの提出Storyで開始と終了を入れて「スケジュールを追加」を押すと、未保存の変更になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c47bc7646ead6d827e83cb85791881af6bcdd1792df00688b8871896545c0d22",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで「提出を保存」を押すと、未保存の表示が消える。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5d2af5da46e36fbf7259cf0ff1055aec343c937179572afd2efd27187c42d9e6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのスケジュールの提出Storyで「他の人のスケジュール」を押すと、他の人のスケジュールの画面が開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6feb5b5b60f62fc7eceb3537b29c078ff03f040cc9a7a1e61ab57a95a4dd7977",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのスケジュールの提出Storyで開いた他の人のスケジュールは、Escと「閉じる」で閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "availability-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで編集してタイトルを変え「更新する」を押すと、ダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e05ca11055b06e128b1511e97c6d79b39669361aa5d6b79e3e422cdd798da73d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで削除確認に「削除する」と入れて確定すると、ボタンが送信中になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

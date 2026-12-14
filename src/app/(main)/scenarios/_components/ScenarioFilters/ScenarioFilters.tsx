@@ -1,100 +1,88 @@
 'use client';
 
-import { Collapsible } from '@ark-ui/react/collapsible';
-import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react/ssr';
+import { useId } from 'react';
 
 import * as styles from './styles';
 
+import {
+  BrowseFilterClearButton,
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { FilterPanel } from '@/components/blocks/FilterPanel';
-import { Button } from '@/components/elements/button/button';
 
 import type {
+  FilterStateBase,
   SystemItem,
   TagItem,
-  UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
+import type { ScenarioCategoryCounts } from '../../interface';
 
 export type ScenarioFiltersProps = {
   systems: SystemItem[];
   tags: TagItem[];
-  draftState: UseFilterDraftReturn;
-  /** 詳細フィルターの初期展開状態 @default false */
-  defaultExpanded?: boolean;
+  /** 即時適用のフィルター状態（useFilterState） */
+  filterState: FilterStateBase;
+  /** 条件（キーワードを含む）を指定中か。指定中だけクリアを出す */
+  canClear: boolean;
+  /** 条件とキーワードをすべて解除する */
+  onClear: () => void;
+  /**
+   * 変わるとスライダーなどの表示を確定済みの条件から作り直す。
+   * クリア直後、反映待ちだった操作の表示が残らないようにする（呼び出し側がクリアのたびに増やす）
+   */
+  resetKey?: number;
+  /** 分類ごとの件数。指定時だけ分類セクションを表示する */
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  /** 個人の分類を利用できないときにログインを促す */
+  onRequireLogin?: (() => void) | undefined;
 };
 
 /**
- * ScenarioFilters - 一覧ペイン上部のインライン検索フィルター
+ * ScenarioFilters - PC の一覧の左に常設する「絞り込み」パネル
  *
- * 基本行（フリーワード）を常時表示し、詳細フィルター（システム/タグ/人数/
- * プレイ時間）を Ark UI Collapsible として「詳細フィルター」見出しで開閉する。
- * 旧 SearchSidebar / SearchTopBar のインライン置き換え（第一イテレーション）。
+ * 見出し「絞り込み」＋クリア、その下に FilterPanel（panel バリアント:
+ * 「条件」カードのレンジスライダー、システム・タグのチェックボックス）を縦に並べる。
+ * 常に見えているパネルなので確定ボタンは置かず、操作した時点で一覧へ反映する（即時適用）。
  */
 export const ScenarioFilters = ({
   systems,
   tags,
-  draftState,
-  defaultExpanded = false,
+  filterState,
+  canClear,
+  onClear,
+  resetKey = 0,
+  categoryCounts,
+  onRequireLogin,
 }: ScenarioFiltersProps) => {
-  const { params, setKeyword, commit, clearAll, activeFilterCount } =
-    draftState;
+  const titleId = useId();
 
   return (
-    <section className={styles.panel} aria-label="シナリオ検索フィルター">
-      {/* 基本行: フリーワード */}
-      <div className={styles.basicRow}>
-        <div className={styles.keywordWrap}>
-          <MagnifyingGlass className={styles.keywordIcon} />
-          <input
-            type="search"
-            className={styles.keywordInput}
-            placeholder="シナリオ名"
-            value={params.q}
-            onChange={(e) => setKeyword(e.target.value)}
-            aria-label="フリーワード検索"
-          />
-        </div>
+    <BrowsePanel aria-labelledby={titleId}>
+      <div className={styles.stack}>
+        <BrowsePanelHeader
+          id={titleId}
+          title="絞り込み"
+          actions={
+            canClear ? (
+              <BrowseFilterClearButton
+                label="フィルターをクリア"
+                onClick={onClear}
+              />
+            ) : null
+          }
+        />
+        <FilterPanel
+          key={resetKey}
+          variant="panel"
+          systems={systems}
+          tags={tags}
+          filterState={filterState}
+          showClear={false}
+          categoryCounts={categoryCounts}
+          onRequireLogin={onRequireLogin}
+        />
       </div>
-
-      {/* 詳細フィルター（Ark UI Collapsible） */}
-      <Collapsible.Root
-        defaultOpen={defaultExpanded}
-        className={styles.collapsible}
-      >
-        <Collapsible.Trigger className={styles.collapsibleHeader}>
-          <span className={styles.collapsibleTitleGroup}>
-            詳細フィルター
-            {activeFilterCount > 0 && (
-              <span className={styles.toggleBadge}>{activeFilterCount}</span>
-            )}
-          </span>
-          <Collapsible.Indicator className={styles.indicator}>
-            <CaretDown size={14} />
-          </Collapsible.Indicator>
-        </Collapsible.Trigger>
-
-        <Collapsible.Content className={styles.detail}>
-          <FilterPanel
-            variant="sidebar"
-            systems={systems}
-            tags={tags}
-            filterState={draftState}
-            showClear={false}
-          />
-        </Collapsible.Content>
-      </Collapsible.Root>
-
-      {/* フッター: クリア + 検索 */}
-      <div className={styles.footer}>
-        {(activeFilterCount > 0 || params.q !== '') && (
-          <Button type="button" variant="ghost" onClick={clearAll}>
-            フィルターをクリア
-          </Button>
-        )}
-        <Button type="button" status="primary" onClick={() => commit()}>
-          <MagnifyingGlass size={16} />
-          この条件で検索
-        </Button>
-      </div>
-    </section>
+    </BrowsePanel>
   );
 };

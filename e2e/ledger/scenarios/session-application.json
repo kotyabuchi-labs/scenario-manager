@@ -258,6 +258,21 @@
             "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction",
             "aspect": "persist",
             "layer": "browser"
+          },
+          {
+            "target": "surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [

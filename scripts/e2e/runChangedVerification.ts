@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { writeFailureLog } from './failureLog';
 import { writeArtifact } from './ledgerArtifacts';
 import { prepareChangedVerification } from './prepareChangedVerification';
 import { selectedPreparation } from './selectedPreparation';
@@ -258,8 +259,10 @@ export const runChangedVerification = async (
     await checkpoint(state.phase);
     if (controller.signal.aborted) throw new Error('検証が中断されました。');
     state.phase = 'complete';
-  } catch {
+  } catch (error) {
     state.status = 'failed';
+    if (hasDirectory)
+      writeFailureLog(worktreeRoot, `${prefix}/failure.log`, error);
     state.failure = controller.signal.aborted
       ? 'INTERRUPTED'
       : 'SELECTION_VERIFICATION_FAILED';

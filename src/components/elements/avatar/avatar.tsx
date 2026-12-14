@@ -1,17 +1,23 @@
 import { User } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-const iconSizeMap = {
-  xs: 12,
-  sm: 16,
-  md: 20,
-  lg: 24,
-  xl: 32,
+import { isAvatarPath } from '@/lib/storage/discordAvatarRules';
+
+const imageSizeMap = {
+  xs: 24,
+  sm: 28,
+  md: 36,
+  'md-plus': 40,
+  lg: 44,
+  xl: 64,
+  'xl-plus': 72,
+  '2xl': 100,
 } as const;
 
-export type AvatarProps = {
+type AvatarProps = styles.AvatarVariants & {
   /**
    * 画像URL
    */
@@ -23,10 +29,9 @@ export type AvatarProps = {
   alt?: string;
 
   /**
-   * サイズ
-   * @default 'md'
+   * 画像がないときに表示するイニシャル
    */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  initial?: string;
 
   /**
    * カスタムフォールバック要素
@@ -37,13 +42,13 @@ export type AvatarProps = {
    * 追加のクラス名
    */
   className?: string;
-};
+} & Pick<React.ComponentProps<'span'>, 'aria-hidden'>;
 
 /**
  * アバターコンポーネント
  *
  * ユーザーのプロフィール画像を表示する。
- * 画像がない場合はフォールバックアイコンを表示する。
+ * 画像がない場合はイニシャルかフォールバックを表示する。
  *
  * @example
  * // 画像あり
@@ -54,53 +59,60 @@ export type AvatarProps = {
  * <Avatar alt="ユーザー名" />
  *
  * @example
- * // カスタムフォールバック（イニシャル）
- * <Avatar fallback={<span>AB</span>} />
+ * // 角丸のイニシャル
+ * <Avatar shape="square" initial="AB" />
  */
 export const Avatar = ({
   src,
   alt,
   size = 'md',
+  shape = 'circle',
+  tone = 'primary',
+  initial,
   fallback,
   className,
+  'aria-hidden': ariaHidden,
 }: AvatarProps) => {
-  const iconSize = iconSizeMap[size];
-
-  const renderContent = () => {
-    if (src) {
-      return (
-        <Image
-          src={src}
-          alt={alt || ''}
-          className={styles.avatarImage()}
-          width={iconSize}
-          height={iconSize}
-        />
-      );
-    }
-
-    if (fallback) {
-      return (
-        <div data-testid="avatar-fallback" className={styles.avatarFallback()}>
-          {fallback}
-        </div>
-      );
-    }
-
-    return (
-      <div data-testid="avatar-fallback" className={styles.avatarFallback()}>
-        <User size={iconSize} />
-      </div>
-    );
-  };
+  const imageSize = imageSizeMap[size];
+  // 画像が無いときも、alt があれば名前として読み上げられるようにする
+  const hasTextAlternative = !src && !ariaHidden && !isNil(alt) && alt !== '';
 
   return (
-    <div
+    <span
       data-testid="avatar"
       data-size={size}
-      className={`${styles.avatar({ size })} ${className ?? ''}`}
+      data-shape={shape}
+      aria-hidden={ariaHidden}
+      {...(hasTextAlternative ? { role: 'img', 'aria-label': alt } : {})}
+      className={`${styles.avatar({ size, shape })} ${className ?? ''}`}
     >
-      {renderContent()}
-    </div>
+      {src ? (
+        <Image
+          src={src}
+          alt={alt ?? ''}
+          className={styles.avatarImage()}
+          width={imageSize}
+          height={imageSize}
+          // R2 に写したアイコンは API の経路（/api/avatars/…）から返す。本番の画像の最適化は
+          // 相対パスを静的ファイルからしか取らないため、この経路だけ最適化を通さずブラウザに直接読ませる
+          unoptimized={isAvatarPath(src)}
+        />
+      ) : (
+        <span
+          data-testid="avatar-fallback"
+          className={styles.avatarFallback({ tone })}
+        >
+          {!isNil(initial) && initial !== '' ? (
+            <span className={styles.avatarInitial} aria-hidden="true">
+              {initial}
+            </span>
+          ) : (
+            (fallback ?? <User size={imageSize / 2} aria-hidden="true" />)
+          )}
+        </span>
+      )}
+    </span>
   );
 };
+
+export type { AvatarProps };

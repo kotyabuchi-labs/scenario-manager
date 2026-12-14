@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { FIXTURE_PARENT_REFERENCES } from '../../e2e/fixtures/fixtureCleanupRelations';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
+import { legacyFilterTagName } from '../../e2e/fixtures/fixtureSchema';
 import { EXPECTED_ENVIRONMENT_CATALOG } from './environmentCatalogExpected';
 import {
   createFeedbackCleanupFixture,
   feedback,
 } from './fixtures/environment/feedbackCleanup';
-import { scenario, session, user } from './fixtures/environment/fixtureCleanup';
+import {
+  createCleanupFixture,
+  scenario,
+  session,
+  user,
+} from './fixtures/environment/fixtureCleanup';
 
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
@@ -32,13 +38,32 @@ const setup = () => {
   return value;
 };
 
+const tagId = '01J00000000000000000000008';
+const setupWithTag = () => {
+  const value = createCleanupFixture('legacy-suite');
+  mocks.createClient.mockReturnValue(value.client);
+  const name = legacyFilterTagName(value.journal.ownerTag);
+  value.manifest.resources.push(
+    { resource: { kind: 'tags', id: tagId, name }, status: 'created' },
+    {
+      resource: { kind: 'scenario_tags', scenarioId: scenario.id, tagId },
+      status: 'reserved',
+    },
+  );
+  const tag = { tag_id: tagId, name };
+  const link = { scenario_id: scenario.id, tag_id: tagId };
+  value.rows.set('tags', [tag]);
+  value.rows.set('scenario_tags', [link]);
+  return { ...value, tag, link };
+};
+
 describe('親削除による記録外の行変更を防ぐ', () => {
   it('固定catalogにある全incoming FKと検査一覧が完全一致する', () => {
     const expected = EXPECTED_ENVIRONMENT_CATALOG.constraints
       .filter((constraint) => constraint.type === 'f')
       .flatMap((constraint) => {
         const match =
-          /^FOREIGN KEY \(([^)]+)\) REFERENCES (users|scenarios|game_sessions|feedbacks)\(/.exec(
+          /^FOREIGN KEY \(([^)]+)\) REFERENCES (users|scenarios|game_sessions|feedbacks|tags)\(/.exec(
             constraint.definition,
           );
         if (isNil(match)) return [];
@@ -56,8 +81,8 @@ describe('親削除による記録外の行変更を防ぐ', () => {
     );
     expect(
       expected.filter((reference) => reference.parent !== 'feedbacks'),
-    ).toHaveLength(26);
-    expect(expected).toHaveLength(28);
+    ).toHaveLength(28);
+    expect(expected).toHaveLength(31);
   });
 
   it('未記録participantを残し、session削除とscenarioのSET NULLを止める', async () => {
@@ -84,9 +109,10 @@ describe('親削除による記録外の行変更を防ぐ', () => {
   it.each(
     FIXTURE_PARENT_REFERENCES,
   )('$table / $column の未記録行がある親 $parent を削除しない', async (reference) => {
-    const value = setup();
+    const value = reference.parent === 'tags' ? setupWithTag() : setup();
     const ids = {
       feedbacks: feedback.id,
+      tags: tagId,
       users: user.id,
       scenarios: scenario.id,
       game_sessions: session.id,
@@ -103,6 +129,73 @@ describe('親削除による記録外の行変更を防ぐ', () => {
     expect(result.status).toBe('incomplete');
     expect(value.deleted).not.toContain(reference.parent);
     expect(value.rows.get(reference.table)).toContainEqual(foreign);
+  });
+
+  it('予約済みの付与を複合キーで先に消し、無関係なタグと付与を残す', async () => {
+    const value = setupWithTag();
+    const otherTag = { tag_id: 'other-tag', name: '別タグ' };
+    const otherLink = {
+      scenario_id: 'other-scenario',
+      tag_id: otherTag.tag_id,
+    };
+    value.rows.get('tags')?.push(otherTag);
+    value.rows.get('scenario_tags')?.push(otherLink);
+
+    expect(await cleanupFixture(value.connection, value.journal)).toMatchObject(
+      {
+        status: 'complete',
+        remaining: [],
+      },
+    );
+    expect(value.deleted.indexOf('scenario_tags')).toBeLessThan(
+      value.deleted.indexOf('tags'),
+    );
+    expect(value.deleted.indexOf('scenario_tags')).toBeLessThan(
+      value.deleted.indexOf('scenarios'),
+    );
+    expect(value.observed).toContainEqual({
+      table: 'scenario_tags',
+      deleting: true,
+      filters: value.link,
+    });
+    expect(value.observed).toContainEqual({
+      table: 'tags',
+      deleting: true,
+      filters: value.tag,
+    });
+    expect(value.rows.get('tags')).toEqual([otherTag]);
+    expect(value.rows.get('scenario_tags')).toEqual([otherLink]);
+  });
+
+  it('予約済み付与の削除が失敗したらタグとシナリオの両親を残す', async () => {
+    const value = setupWithTag();
+    value.deleteErrors.add('scenario_tags');
+    expect(await cleanupFixture(value.connection, value.journal)).toMatchObject(
+      {
+        status: 'incomplete',
+      },
+    );
+    expect(value.deleted).not.toContain('tags');
+    expect(value.deleted).not.toContain('scenarios');
+    expect(value.rows.get('scenario_tags')).toEqual([value.link]);
+  });
+
+  it('所有タグと同じIDでも名前が違えば付与もタグも削除しない', async () => {
+    const value = setupWithTag();
+    const replacement = { ...value.tag, name: '別タグ' };
+    value.rows.set('tags', [replacement]);
+    expect(await cleanupFixture(value.connection, value.journal)).toMatchObject(
+      {
+        status: 'incomplete',
+        issues: expect.arrayContaining([
+          { code: 'OWNERSHIP_MISMATCH', resource: `tags:${tagId}` },
+        ]),
+      },
+    );
+    expect(value.deleted).not.toContain('tags');
+    expect(value.deleted).not.toContain('scenario_tags');
+    expect(value.rows.get('scenario_tags')).toEqual([value.link]);
+    expect(value.rows.get('tags')).toEqual([replacement]);
   });
 
   it('未記録session_linksのtable/columnだけを実journalへ保存する', async () => {

@@ -6,14 +6,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { updateBasicInfoAction } from '../../actions';
 import {
   type SessionBasicInfoValues,
   sessionBasicInfoSchema,
 } from '../../schema';
 import * as styles from '../../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
+import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
@@ -22,17 +23,19 @@ import { Switch } from '@/components/elements/switch';
 import { Textarea } from '@/components/elements/textarea/textarea';
 
 import type { ScenarioSummary } from '@/app/(main)/sessions/new/interface';
-import type { ScenarioSystem, SessionDetail } from '../../../interface';
+import type { ScenarioSystem, SessionDetailView } from '../../../interface';
+import type { updateBasicInfoAction } from '../../actions';
 
 type BasicInfoEditFormProps = {
   sessionId: string;
   initialValues: SessionBasicInfoValues;
   expectedUpdatedAt: string;
+  onUpdate: typeof updateBasicInfoAction;
   onSaved: () => void;
   onCancel: () => void;
   onOptimisticUpdate: (data: SessionBasicInfoValues) => void;
   /** 現在のシナリオ情報 */
-  scenario?: SessionDetail['scenario'];
+  scenario?: SessionDetailView['scenario'];
   /** シナリオ変更可能な場合にシステム一覧を渡す */
   systems?: ScenarioSystem[] | undefined;
 };
@@ -41,6 +44,7 @@ export const BasicInfoEditForm = ({
   sessionId,
   initialValues,
   expectedUpdatedAt,
+  onUpdate,
   onSaved,
   onCancel,
   onOptimisticUpdate,
@@ -64,6 +68,7 @@ export const BasicInfoEditForm = ({
     formState: { errors },
     watch,
     setValue,
+    resetField,
   } = useForm<SessionBasicInfoValues>({
     resolver: zodResolver(sessionBasicInfoSchema),
     defaultValues: initialValues,
@@ -95,21 +100,17 @@ export const BasicInfoEditForm = ({
     startTransition(async () => {
       onOptimisticUpdate(data);
       try {
-        const result = await updateBasicInfoAction(
-          sessionId,
-          expectedUpdatedAt,
-          data,
-        );
-        if (!result.success) {
-          setServerError(
-            result.error?.message ?? '基本情報の更新に失敗しました',
-          );
-        } else {
+        const result = await onUpdate(sessionId, expectedUpdatedAt, data);
+        if (result.success) {
+          markSessionListsDirty();
           onSaved();
+          return;
         }
+        setServerError(result.error?.message ?? '基本情報の更新に失敗しました');
       } catch {
         setServerError('基本情報の更新に失敗しました');
       }
+      resetField('visibility');
     });
   };
 
@@ -121,15 +122,15 @@ export const BasicInfoEditForm = ({
       {/* シナリオ変更 */}
       {canEditScenario && (
         <div className={styles.basicInfoEdit_scenarioField}>
-          <p className={styles.info_scenarioLabel}>シナリオ</p>
+          <p className={styles.basicInfoEdit_scenarioLabel}>シナリオ</p>
           <div className={styles.basicInfoEdit_scenarioValue}>
             <p className={styles.info_valueText}>{displayScenarioName}</p>
             <div className={styles.basicInfoEdit_scenarioActions}>
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="ghost"
-                status="primary"
+                status="secondary"
                 prefix={<MagnifyingGlass size={14} />}
                 onClick={() => setIsScenarioModalOpen(true)}
                 aria-label="シナリオを変更"
@@ -139,7 +140,7 @@ export const BasicInfoEditForm = ({
               {!isNil(watchedScenarioId) && (
                 <Button
                   type="button"
-                  size="sm"
+                  size="xs"
                   variant="ghost"
                   status="danger"
                   prefix={<Trash size={14} />}
@@ -181,7 +182,6 @@ export const BasicInfoEditForm = ({
       </FormField>
 
       <FormField
-        id="maxParticipantCount"
         label="参加上限数"
         error={errors.maxParticipantCount}
         hint="0 = 制限なし"
@@ -192,7 +192,7 @@ export const BasicInfoEditForm = ({
             control={control}
             render={({ field }) => (
               <NumberInput
-                id="maxParticipantCount"
+                aria-label="参加上限数"
                 value={field.value != null ? String(field.value) : ''}
                 onValueChange={(d) => {
                   field.onChange(
@@ -222,15 +222,30 @@ export const BasicInfoEditForm = ({
         />
       </div>
 
+      <Controller
+        name="visibility"
+        control={control}
+        render={({ field }) => (
+          <SessionVisibilitySwitch
+            value={field.value}
+            onChange={field.onChange}
+            disabled={isPending}
+          />
+        )}
+      />
+
       {!isNil(serverError) && (
-        <p className={styles.basicInfoEdit_error}>{serverError}</p>
+        <p role="alert" className={styles.basicInfoEdit_error}>
+          {serverError}
+        </p>
       )}
 
       <div className={styles.basicInfoEdit_actions}>
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          status="secondary"
+          size="md"
           disabled={isPending}
           onClick={handleCancel}
         >
@@ -239,7 +254,7 @@ export const BasicInfoEditForm = ({
         <Button
           type="submit"
           variant="solid"
-          size="sm"
+          size="md"
           loading={isPending}
           loadingText="保存中..."
         >

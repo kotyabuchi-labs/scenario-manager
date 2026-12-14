@@ -7,7 +7,12 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!docs/designs/mocks/frost/parts/**"],
+    "includes": [
+      "**",
+      "!docs/designs/mocks",
+      "!**/.skillshare-manifest.json",
+      "!!.claude/worktrees"
+    ],
     "maxSize": 8388608
   },
   "formatter": {
@@ -68,6 +73,29 @@
     }
   },
   "overrides": [
+    {
+      "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__tests__/**",
+        "!**/__mocks__/**",
+        "!**/fixtures.ts",
+        "!**/_mocks.ts",
+        "!src/styles/tokens/**",
+        "!src/styles/semanticTokens.ts",
+        "!src/lib/tagColor.ts",
+        "!src/lib/systemColor.ts"
+      ],
+      "plugins": [
+        "./biome-plugins/no-arbitrary-value.grit",
+        "./biome-plugins/no-bracketed-token.grit",
+        "./biome-plugins/no-raw-color.grit",
+        "./biome-plugins/no-style-attr.grit"
+      ]
+    },
     {
       "includes": [
         "e2e/ledger/*.generated.json",

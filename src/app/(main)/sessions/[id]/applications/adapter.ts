@@ -5,43 +5,12 @@ import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, toRecord } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { Database } from '@/db/types';
-import type { CamelCaseKeys } from '@/lib/supabase/transform';
+import type {
+  ApplicationSessionSummary,
+  ApplicationWithUser,
+} from './interface';
 
 const logger = getAppLogger(['app', 'sessions']);
-
-type SessionParticipantRow =
-  Database['public']['Tables']['session_participants']['Row'];
-type UserRow = Database['public']['Tables']['users']['Row'];
-
-/**
- * ユーザー情報付き申請情報（Supabase生成型から導出）
- */
-export type ApplicationWithUser = CamelCaseKeys<
-  Pick<
-    SessionParticipantRow,
-    | 'session_id'
-    | 'user_id'
-    | 'participant_type'
-    | 'participant_status'
-    | 'application_message'
-    | 'applied_at'
-    | 'approved_at'
-  >
-> & {
-  user: CamelCaseKeys<
-    Pick<UserRow, 'user_id' | 'user_name' | 'nickname' | 'image' | 'bio'>
-  >;
-};
-
-/**
- * 申請統計
- */
-export type ApplicationStats = {
-  total: number;
-  pending: number;
-  confirmed: number;
-};
 
 /**
  * セッションの申請一覧を取得する（PENDING・CONFIRMED のみ、WITHDRAWN除外）
@@ -55,7 +24,7 @@ export const getApplications = async (
     const { data, error } = await supabase
       .from('session_participants')
       .select(
-        'session_id, user_id, participant_type, participant_status, application_message, applied_at, approved_at, users(*)',
+        'session_id, user_id, participant_type, participant_status, application_message, applied_at, approved_at, users(user_id, user_name, nickname, image, bio)',
       )
       .eq('session_id', sessionId)
       .neq('participant_status', 'WITHDRAWN')
@@ -90,39 +59,39 @@ export const getApplications = async (
 };
 
 /**
- * 申請リストから統計を算出する（DBクエリなしの純粋変換）
- * getApplications の結果を再利用して二重アクセスを排除
+ * 参加申請管理に表示するセッションの要約と確定日程を取得する。
  */
-export const computeApplicationStats = (
-  applications: ApplicationWithUser[],
-): ApplicationStats => {
-  const pending = applications.filter(
-    (a) => a.participantStatus === 'PENDING',
-  ).length;
-  const confirmed = applications.filter(
-    (a) => a.participantStatus === 'CONFIRMED',
-  ).length;
-  return { total: applications.length, pending, confirmed };
-};
-
-/**
- * セッション名と最大プレイヤー数を取得する
- */
-export const getSessionBasicInfo = async (
+export const getApplicationSessionSummary = async (
   sessionId: string,
-): Promise<Result<{ sessionName: string; maxPlayer: number | null }>> => {
+): Promise<Result<ApplicationSessionSummary>> => {
   try {
     const supabase = await createDbClient();
 
-    const { data, error } = await supabase
-      .from('game_sessions')
-      .select('session_name, max_participant_count')
-      .eq('game_session_id', sessionId)
-      .maybeSingle();
+    const [
+      { data, error },
+      { data: scheduleTimeBlocks, error: scheduleTimeBlocksError },
+    ] = await Promise.all([
+      supabase
+        .from('game_sessions')
+        .select(
+          'session_name, session_phase, schedule_date, max_participant_count, remaining_seat_count',
+        )
+        .eq('game_session_id', sessionId)
+        .maybeSingle(),
+      supabase
+        .from('game_schedule_time_blocks')
+        .select('start_at, end_at')
+        .eq('session_id', sessionId)
+        .order('block_order', { ascending: true }),
+    ]);
 
     if (error) {
-      logger.error`セッション基本情報取得エラー: ${error.message}`;
+      logger.error`セッション要約取得エラー: ${error.message}`;
       return err(new Error(error.message));
+    }
+    if (scheduleTimeBlocksError) {
+      logger.error`確定日程取得エラー: ${scheduleTimeBlocksError.message}`;
+      return err(new Error(scheduleTimeBlocksError.message));
     }
 
     if (isNil(data)) {
@@ -131,10 +100,17 @@ export const getSessionBasicInfo = async (
 
     return ok({
       sessionName: data.session_name,
-      maxPlayer: data.max_participant_count,
+      sessionPhase: data.session_phase,
+      scheduleDate: data.schedule_date,
+      maxParticipantCount: data.max_participant_count,
+      remainingSeatCount: data.remaining_seat_count,
+      scheduleTimeBlocks: (scheduleTimeBlocks ?? []).map((block) => ({
+        startAt: block.start_at,
+        endAt: block.end_at,
+      })),
     });
   } catch (e) {
-    logger.error`getSessionBasicInfo 予期しないエラー: ${e}`;
+    logger.error`getApplicationSessionSummary 予期しないエラー: ${e}`;
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };

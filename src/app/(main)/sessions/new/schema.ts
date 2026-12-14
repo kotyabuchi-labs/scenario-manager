@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
+
+import { SessionVisibilities } from '@/db/enum';
+
 /**
  * セッション募集フォームのバリデーションスキーマ
  * 要件: requirements-session-flow.md Section 3.2
@@ -18,6 +22,8 @@ const iso8601Pattern =
 const isValidDateTime = (val: string) =>
   datetimeLocalPattern.test(val) || iso8601Pattern.test(val);
 
+export const SESSION_DESCRIPTION_MAX_LENGTH = 500;
+
 export const sessionFormSchema = z.object({
   // セッション名（必須）
   sessionName: z
@@ -25,11 +31,14 @@ export const sessionFormSchema = z.object({
     .min(1, 'セッション名を入力してください')
     .max(100, 'セッション名は100文字以内で入力してください'),
 
-  // 募集文（必須）- 唯一の「必須」項目として設計上重要
+  // 募集文（必須）
   sessionDescription: z
     .string()
     .min(1, '募集文を入力してください')
-    .max(500, '募集文は500文字以内で入力してください'),
+    .max(
+      SESSION_DESCRIPTION_MAX_LENGTH,
+      `募集文は${SESSION_DESCRIPTION_MAX_LENGTH}文字以内で入力してください`,
+    ),
 
   // シナリオID（任意）- 未定の場合はnull/undefined
   scenarioId: z
@@ -90,11 +99,7 @@ export const sessionFormSchema = z.object({
   isBeginnerFriendly: z.boolean().default(false),
 
   // 公開範囲
-  visibility: z
-    .enum(['PUBLIC', 'FOLLOWERS_ONLY'], {
-      message: '公開範囲を選択してください',
-    })
-    .default('PUBLIC'),
+  visibility: sessionVisibilitySchema.default(SessionVisibilities.PUBLIC.value),
 
   // 作成者の参加種別（作成時に必ず参加者として追加）
   creatorParticipantType: z

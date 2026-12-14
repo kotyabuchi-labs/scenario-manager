@@ -101,6 +101,44 @@ function Owner({ onConfirm: confirm }: { onConfirm?: () => Promise<void> }) {
     );
   });
 
+  it('実React transitionを介したnamed Actionだけを特定する', () => {
+    const { candidate, resolve } = setup(`
+import { useTransition as realTransition } from 'react';
+import { save as realAction } from './actions';
+import type { save as typeOnly } from './actions';
+const local = () => realAction();
+const [, transition] = realTransition();
+const fake = () => [false, () => {}];
+const [, fakeTransition] = fake();
+const changed = () => {
+  const [, start] = realTransition();
+  start = () => {};
+  return start(realAction);
+};
+const transitionAlias = transition;
+const observed = [
+  () => transition(realAction),
+  () => fakeTransition(realAction),
+  () => transition(typeOnly),
+  () => transition?.(realAction),
+  () => transition(local),
+  () => transitionAlias(realAction),
+  changed,
+];
+`);
+    const { bindings } = resolve(
+      [0, 1, 2, 3, 4, 5, 6].map((i) => candidate(i)),
+    );
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+      ...Array.from({ length: 6 }, () => ({
+        kind: 'unresolved',
+        targetIds: [],
+        diagnostics: expect.any(Array),
+      })),
+    ]);
+  });
+
   it('RHFのvalidとinvalidを別枝にし、同名のローカル関数をRHFと扱わない', () => {
     const { candidate, resolve } = setup(`
 import { save, invalid } from './actions';

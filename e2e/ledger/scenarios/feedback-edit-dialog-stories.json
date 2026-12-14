@@ -1,0 +1,43 @@
+[
+  {
+    "scenarioId": "feedback-edit-dialog-stories",
+    "title": "フィードバック作者の編集と削除確認のページStory",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-author-dialog-dismissal",
+        "title": "作者が編集を閉じ、削除確認をキャンセルすると入力が初期化される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:224b3a645f2d35b431d1ccf0f7b49ff08081564f22919d22d0e17488394fcc16",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:42d539b9de2fec2494ac4296ffefa7a71f984c6f80dfde9513e83ce0be067210",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:579956e207dd2986cd3d062728babd48488f8e3bfc8c950b7da53d4cbe4406fb",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-dialogs-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

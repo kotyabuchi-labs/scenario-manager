@@ -35,30 +35,35 @@ export default definePreset({
         slideInFromTop: {
           '0%': {
             opacity: '0',
-            transform: 'translateY(-16px)',
+            transform: 'translateY(calc(-1 * var(--spacing-4)))',
           },
           '100%': {
             opacity: '1',
             transform: 'translateY(0)',
-          },
-        },
-        slideInFromRight: {
-          '0%': {
-            transform: 'translateX(100%)',
-          },
-          '100%': {
-            transform: 'translateX(0)',
           },
         },
         slideInUp: {
           '0%': {
             opacity: '0',
-            transform: 'translateY(16px)',
+            transform: 'translateY(var(--spacing-4))',
           },
           '100%': {
             opacity: '1',
             transform: 'translateY(0)',
           },
+        },
+        // スマホのシート。指で下げた位置（Ark Drawer の --drawer-translate-y）から出入りする
+        sheetIn: {
+          '0%': { transform: 'translate3d(0, 100%, 0)' },
+          '100%': {
+            transform: 'translate3d(0, var(--drawer-translate-y, 0px), 0)',
+          },
+        },
+        sheetOut: {
+          '0%': {
+            transform: 'translate3d(0, var(--drawer-translate-y, 0px), 0)',
+          },
+          '100%': { transform: 'translate3d(0, 100%, 0)' },
         },
         slideOutDown: {
           '0%': {
@@ -67,7 +72,7 @@ export default definePreset({
           },
           '100%': {
             opacity: '0',
-            transform: 'translateY(16px)',
+            transform: 'translateY(var(--spacing-4))',
           },
         },
         fadeIn: {

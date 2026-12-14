@@ -1,165 +1,142 @@
 'use client';
 
-import { useCallback, useState, useTransition } from 'react';
-import { Calendar, CaretDown, ListBullets } from '@phosphor-icons/react/ssr';
-import { useQueryStates } from 'nuqs';
+import { Calendar, ListBullets } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
-import { searchParamsParsers } from '../../searchParams';
+import { getUpcomingGroupVisibility } from '../../upcomingGroups';
 import { CalendarView } from '../CalendarView';
-import { EmptyState } from '../EmptyState';
-import { SessionList } from '../SessionList';
+import { SessionPagePanel } from '../SessionPagePanel';
 import * as styles from './styles';
+import { UpcomingSessionGroup } from './UpcomingSessionGroup';
 
-import { Button } from '@/components/elements/button/button';
+import { Badge } from '@/components/elements/badge';
 import { Select } from '@/components/elements/select/select';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
-import { getAppLogger } from '@/lib/logger';
 
-import type { SelectValueChangeDetails } from '@/components/elements/select/select';
+import type { ReactNode } from 'react';
 import type { ToggleItem } from '@/components/elements/toggle-group/toggle-group';
-import type {
-  MySessionWithRole,
-  SearchResult,
-  UpcomingSortOption,
-  ViewType,
-} from '../../interface';
+import type { NextUpcomingSession } from '../../interface';
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
 
 type UpcomingTabProps = {
-  initialResult: SearchResult<MySessionWithRole>;
+  upcomingFilters: UpcomingFiltersState;
+  viewerId?: string | null;
+  fetcher?: typeof fetch;
+  today: string;
+  nextSession?: NextUpcomingSession | null | undefined;
+  /** 見出しの横に出す、選んでいるグループの件数（読み込み中は出さない） */
+  totalCount?: number | undefined;
+  /** 狭い画面で左の列の代わりに出す「絞り込み」 */
+  filterAction?: ReactNode;
 };
 
 const viewToggleItems: ToggleItem[] = [
-  { value: 'list', item: <ListBullets size={18} />, label: 'リスト表示' },
-  { value: 'calendar', item: <Calendar size={18} />, label: 'カレンダー表示' },
+  {
+    value: 'list',
+    item: <ListBullets size={18} aria-hidden />,
+    label: 'リスト表示',
+  },
+  {
+    value: 'calendar',
+    item: <Calendar size={18} aria-hidden />,
+    label: 'カレンダー表示',
+  },
 ];
 
-export const UpcomingTab = ({ initialResult }: UpcomingTabProps) => {
-  const [isPending, startTransition] = useTransition();
-
-  const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: false,
-    startTransition,
-  });
-
-  const [searchResult, setSearchResult] =
-    useState<SearchResult<MySessionWithRole>>(initialResult);
-  const [offset, setOffset] = useState(0);
-
-  // ビュー切替はローカルstate
-  const [currentView, setCurrentView] = useState<ViewType>('list');
-
-  const handleSortChange = useCallback(
-    async (newSort: UpcomingSortOption) => {
-      await setQueryParams({ upcomingSort: newSort });
-
-      try {
-        const response = await fetch(
-          `/api/sessions/upcoming?sort=${newSort}&limit=20&offset=0`,
-        );
-        if (response.ok) {
-          const data =
-            (await response.json()) as SearchResult<MySessionWithRole>;
-          setSearchResult(data);
-          setOffset(0);
-        }
-      } catch (error) {
-        getAppLogger(['app', 'sessions']).error`Sort change failed: ${error}`;
-      }
-    },
-    [setQueryParams],
-  );
-
-  const handleLoadMore = useCallback(async () => {
-    const newOffset = offset + 20;
-
-    try {
-      const response = await fetch(
-        `/api/sessions/upcoming?sort=${queryParams.upcomingSort}&limit=20&offset=${newOffset}`,
-      );
-      if (response.ok) {
-        const data = (await response.json()) as SearchResult<MySessionWithRole>;
-        setSearchResult((prev) => ({
-          sessions: [...prev.sessions, ...data.sessions],
-          totalCount: data.totalCount,
-        }));
-        setOffset(newOffset);
-      }
-    } catch (error) {
-      getAppLogger(['app', 'sessions']).error`Load more failed: ${error}`;
-    }
-  }, [offset, queryParams.upcomingSort]);
-
-  const hasMore = searchResult.sessions.length < searchResult.totalCount;
-  const isCalendarView = currentView === 'calendar';
-
-  const handleViewChange = (newView: ViewType) => {
-    setCurrentView(newView);
-  };
-
+export const UpcomingTab = ({
+  upcomingFilters,
+  viewerId = null,
+  fetcher,
+  today,
+  nextSession,
+  totalCount,
+  filterAction,
+}: UpcomingTabProps) => {
+  const { params, setParams, listQuery } = upcomingFilters;
+  const { group, upcomingSort, view } = params;
+  const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
   return (
-    <div className={styles.contentArea_upcoming}>
-      {/* Pencil準拠: 左にビュー切替、右に並び替え */}
-      <div className={styles.resultHeader}>
-        <ToggleGroup
-          value={currentView}
-          onValueChange={(details) => {
-            const newView = details.value[0] as ViewType | undefined;
-            if (newView) handleViewChange(newView);
-          }}
-          items={viewToggleItems}
-        />
-        <div className={styles.resultHeader_sortArea}>
-          <span className={styles.resultHeader_sortLabel}>並び替え</span>
-          <Select
-            items={[
-              { value: 'date_asc', label: '開催日順' },
-              { value: 'created_desc', label: '登録日順' },
-            ]}
-            value={[queryParams.upcomingSort]}
-            onValueChange={(
-              details: SelectValueChangeDetails<{
-                label: string;
-                value: string;
-              }>,
-            ) => {
-              const val = details.value[0] as UpcomingSortOption | undefined;
-              if (val) handleSortChange(val);
-            }}
-            variant="minimal"
+    <SessionPagePanel
+      title="セッション"
+      headingAction={
+        isNil(totalCount) ? null : (
+          <>
+            <Badge size="sm" variant="muted" aria-hidden="true">
+              {totalCount}
+            </Badge>
+            <span className={styles.srOnly}>{totalCount}件</span>
+          </>
+        )
+      }
+      actions={
+        // シナリオ一覧と同じく、並び替えを見出しの右に置く。「絞り込み」と表示形式は下の段（styles 参照）
+        <>
+          <div className={styles.sortSelectWrapper}>
+            <Select
+              items={[
+                { value: 'date_asc', label: '開催日順' },
+                { value: 'created_desc', label: '登録日順' },
+              ]}
+              value={[upcomingSort]}
+              onValueChange={({ value: [sort] }) => {
+                if (sort === 'date_asc' || sort === 'created_desc')
+                  void setParams({ upcomingSort: sort });
+              }}
+              variant="minimal"
+              aria-label="各グループ内の並び替え"
+            />
+          </div>
+          <div className={styles.headerSubRow}>
+            {filterAction}
+            <div className={styles.viewToggle}>
+              <ToggleGroup
+                aria-label="セッションの表示形式"
+                value={view}
+                onValueChange={({ value }) => {
+                  if (value === 'list' || value === 'calendar')
+                    void setParams({ view: value });
+                }}
+                items={viewToggleItems}
+              />
+            </div>
+          </div>
+        </>
+      }
+    >
+      <div className={styles.contentArea_upcoming}>
+        {view === 'calendar' ? (
+          <CalendarView
+            upcomingFilters={upcomingFilters}
+            viewerId={viewerId}
+            today={today}
+            {...(fetcher ? { fetcher } : {})}
           />
-        </div>
+        ) : (
+          <>
+            {showScheduled ? (
+              <UpcomingSessionGroup
+                group="scheduled"
+                viewerId={viewerId}
+                sort={upcomingSort}
+                fetcher={fetcher}
+                listQuery={listQuery}
+                nextSession={nextSession}
+              />
+            ) : null}
+            {isNil(unscheduledGroup) ? null : (
+              <UpcomingSessionGroup
+                key={unscheduledGroup}
+                group={unscheduledGroup}
+                viewerId={viewerId}
+                sort={upcomingSort}
+                fetcher={fetcher}
+                listQuery={listQuery}
+                nextSession={nextSession}
+              />
+            )}
+          </>
+        )}
       </div>
-
-      {searchResult.sessions.length === 0 ? (
-        <EmptyState type="upcoming" />
-      ) : (
-        <div
-          className={`${styles.viewContainer} ${isPending ? styles.viewContainer_pending : ''}`}
-        >
-          {/* リストパネル: カレンダー時は右サイドパネルに縮小 */}
-          <div className={styles.listPanel({ calendarView: isCalendarView })}>
-            <SessionList sessions={searchResult.sessions} variant="my" />
-            {hasMore && !isCalendarView && (
-              <div className={styles.moreButtonArea}>
-                <Button variant="subtle" onClick={handleLoadMore}>
-                  <CaretDown size={16} /> もっと見る
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* カレンダーパネル: 左から展開 */}
-          <div
-            className={styles.calendarPanel({ calendarView: isCalendarView })}
-          >
-            {isCalendarView && (
-              <CalendarView sessions={searchResult.sessions} />
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+    </SessionPagePanel>
   );
 };

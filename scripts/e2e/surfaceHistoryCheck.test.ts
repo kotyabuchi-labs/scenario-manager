@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { resolveGitCommit } from './gitObjects';
 import { writeArtifact } from './ledgerArtifacts';
-import { baselineDigest } from './staticGate';
 import { readSurfaceMigrationHistoryAtRevision } from './surfaceGate';
 import { runSurfaceHistoryCheck } from './surfaceHistoryCheck';
 import {

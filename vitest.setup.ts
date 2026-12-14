@@ -39,3 +39,22 @@ vi.mock('@/lib/supabase/client', () => ({
 vi.mock('@/__tests__/helpers/testClient', () => ({
   getTestClient: rejectDatabaseAccess,
 }));
+
+// ファイル単位で jsdom にしたテスト（`@vitest-environment jsdom`）向けに、jsdom に無い matchMedia を補う。
+// どのクエリにも一致しない。vi.resetAllMocks() で消えないよう vi.fn にしない
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  const noop = () => undefined;
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: noop,
+      removeListener: noop,
+      addEventListener: noop,
+      removeEventListener: noop,
+      dispatchEvent: () => false,
+    }),
+  });
+}

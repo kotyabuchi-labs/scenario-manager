@@ -1,20 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import { impactFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
-import {
-  baselineDigest,
-  checkStaticState,
-  collectStaticState,
-} from './staticGate';
+import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
+import { checkStaticState, collectStaticState } from './staticGate';
+import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { resolveRevisions } from './trustedRevision';
 
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
-vi.mock('./staticGate', () => ({
+vi.mock('./baseline', async (original) => ({
+  ...(await original<typeof import('./baseline')>()),
   baselineDigest: vi.fn(),
+}));
+vi.mock('./staticGate', () => ({
   checkStaticState: vi.fn(),
   collectStaticState: vi.fn(),
 }));
@@ -159,6 +161,64 @@ describe('単独の静的台帳CLI', () => {
     expect(stdout).not.toHaveBeenCalled();
     expect(resolveRevisions).not.toHaveBeenCalled();
     expect(collectStaticState).not.toHaveBeenCalled();
+  });
+
+  it('承認の不一致を専用コードで報告し、承認値は表示しない', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const approval = 'fixture-approval';
+    const failure = 'LEDGER_REBASELINE_APPROVAL_MISMATCH';
+    vi.mocked(checkStaticState).mockRejectedValueOnce(
+      new LedgerRebaselineApprovalError(),
+    );
+
+    await expect(
+      runLedgerCheck(['--base', revisions.base], root, {
+        ...env,
+        E2E_LEDGER_REBASELINE_APPROVAL: approval,
+      }),
+    ).rejects.toThrow(failure);
+    expect(checkStaticState).toHaveBeenCalledWith(
+      expect.objectContaining({ ledgerRebaselineApproval: approval }),
+    );
+    expect(savedReport()).toEqual({
+      stage: 'M1-static',
+      status: 'failed',
+      ...revisions,
+      failure,
+    });
+    expect(stderr).toHaveBeenCalledExactlyOnceWith(
+      `[e2e-static] ${JSON.stringify({ failure, artifactPath })}\n`,
+    );
+  });
+
+  it('UI側の失敗でも、先に見つけたcore側の不一致を証跡に残す', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const failure = 'LEDGER_REBASELINE_APPROVAL_MISMATCH';
+    const coreIssues = [
+      {
+        code: 'NEW_PENDING_ITEM',
+        subject: '["deficiency","fixture"]',
+        message: '信頼したbaseに存在しない不足は追加できません。',
+      },
+    ];
+    vi.mocked(checkStaticState).mockRejectedValueOnce(
+      new StaticCoreIssuesError(
+        coreIssues,
+        new LedgerRebaselineApprovalError(),
+      ),
+    );
+
+    await expect(check()).rejects.toThrow(failure);
+    expect(savedReport()).toEqual({
+      stage: 'M1-static',
+      status: 'failed',
+      ...revisions,
+      failure,
+      coreIssues,
+    });
+    expect(stderr).toHaveBeenCalledExactlyOnceWith(
+      `[e2e-static] ${JSON.stringify({ failure, artifactPath, coreIssues: 1 })}\n`,
+    );
   });
 
   it('比較元解決の生エラーを証跡・CLIへ出さない', async () => {

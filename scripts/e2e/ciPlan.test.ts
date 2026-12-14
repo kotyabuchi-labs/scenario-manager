@@ -9,14 +9,13 @@ import {
 } from './ciContext';
 import { ciPartitionManifestSchema } from './ciPartitionSchema';
 import { planCiVerification } from './ciPlan';
-import { ciRuntimeFixture } from './fixtures/ciRuntime';
+import { ciRuntimeSkippedLegacyFixture } from './fixtures/ciRuntime';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { mergeImpactGraphs } from './impactGraph';
 import { loadImpactRules } from './loadImpactRules';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
-import { runQualityChecks } from './qualityChecks';
 import * as selectionPreparation from './selectedPreparation';
 import { prepareVerificationDirectory } from './verificationContext';
 
@@ -30,7 +29,6 @@ vi.mock('./ciContext', () => ({
 vi.mock('./prepareChangedVerification', () => ({
   prepareChangedVerification: vi.fn(),
 }));
-vi.mock('./qualityChecks', () => ({ runQualityChecks: vi.fn() }));
 vi.mock('./verificationContext', () => ({
   prepareVerificationDirectory: vi.fn(),
 }));
@@ -41,7 +39,8 @@ const signal = new AbortController().signal;
 const order: string[] = [];
 
 const selectionFixture = () => {
-  const setup = ciRuntimeFixture();
+  // 文書のみのPR（legacy-localは空）を基準にする。
+  const setup = ciRuntimeSkippedLegacyFixture();
   const { prepared, initial, fixture, context } = setup;
   const { eventPolicy } = context;
   if (eventPolicy.event !== 'pull_request')
@@ -126,10 +125,6 @@ beforeEach(() => {
   });
   vi.mocked(readCiLedgers).mockResolvedValue(setup.ledgers);
   vi.mocked(prepareVerificationDirectory).mockReturnValue('fixture-directory');
-  vi.mocked(runQualityChecks).mockImplementation(async ({ checkpoint }) => {
-    order.push('quality');
-    await checkpoint?.('check:ci');
-  });
   vi.mocked(prepareChangedVerification).mockImplementation(async () => {
     order.push('prepare');
     return setup.selection;
@@ -140,17 +135,16 @@ beforeEach(() => {
 });
 
 describe('CI planner', () => {
-  it('品質前段とNoOp検査の後に、固定smokeを含むmanifestを出す', async () => {
+  it('NoOp検査の後に固定smokeを含むmanifestを出し、空のlegacy-localを知らせる', async () => {
     const result = await planCiVerification(root, env, signal);
     expect(result).toEqual({
       status: 'passed',
       phase: 'plan',
       workflow: setup.context.workflow,
       head: setup.context.eventPolicy.head,
+      legacyLocal: false,
     });
     expect(order).toEqual([
-      'quality',
-      'checkpoint',
       'prepare',
       'ci-plan',
       'checkpoint',
@@ -170,7 +164,7 @@ describe('CI planner', () => {
       manifest.shards.map(({ id, requiredKeys }) => [id, requiredKeys]),
     ).toEqual([
       ['required', [setup.fixture.storyRow.key]],
-      ['legacy-local', [setup.fixture.appRow.key]],
+      ['legacy-local', []],
     ]);
     expect(writes[1]).toEqual([
       root,
@@ -190,9 +184,10 @@ describe('CI planner', () => {
       throw new PlaywrightSelectionRepresentationError();
     });
     try {
+      // 全件へ戻した計画ではlegacy-localも流す。
       await expect(
         planCiVerification(root, env, signal),
-      ).resolves.toMatchObject({ status: 'passed' });
+      ).resolves.toMatchObject({ status: 'passed', legacyLocal: true });
       const manifest = ciPartitionManifestSchema.parse(
         vi.mocked(writeCiArtifact).mock.calls[0]?.[2],
       );
@@ -213,14 +208,15 @@ describe('CI planner', () => {
     }
   });
 
-  it('品質前段の失敗や由来の差があればmanifestを出さない', async () => {
-    vi.mocked(runQualityChecks).mockRejectedValueOnce(new Error('前段の失敗'));
+  it('E2E計画の準備の失敗や由来の差があればmanifestを出さない', async () => {
+    vi.mocked(prepareChangedVerification).mockRejectedValueOnce(
+      new Error('静的検査の失敗'),
+    );
     const onProgress = vi.fn();
     await expect(
       planCiVerification(root, env, signal, onProgress),
-    ).rejects.toThrow('前段');
-    expect(onProgress).toHaveBeenLastCalledWith({ phase: 'quality' });
-    expect(vi.mocked(prepareChangedVerification)).not.toHaveBeenCalled();
+    ).rejects.toThrow('静的検査');
+    expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
     vi.mocked(prepareChangedVerification).mockResolvedValueOnce({
       ...setup.selection,
       capture: {

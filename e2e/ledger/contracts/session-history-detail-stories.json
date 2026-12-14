@@ -1,0 +1,155 @@
+[
+  {
+    "target": "surface:93f75b0fbcf0cc5e5899e3e47dac49b7baee1cf4d5266d1614a85f8002146099",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "完了したセッションの詳細Storyを1920px・390pxで開くと、GMの「GM しおり」リンクが表示され、遷移先がGMのユーザー詳細になる。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1b1620ecca77dbe747e1bc20864a185bef92ca66c0c4741875dbcb6536e6045a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "完了したセッションの詳細Storyを1920px・390pxで開くと、見出しの「シナリオ 廃線ラストトレイン」リンクが表示され、遷移先がシナリオ詳細になる。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:afc5079a3a6bc51e8a48924eb940b76bad02694fb39f5c78a24ccc6d17a39fa6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "完了したセッションの詳細Storyを1920px・390pxで開くと、「セッションの案内」に遊んだシナリオのカードが表示され、遷移先がシナリオ詳細になる。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b9af8b21151d88b60f347baa166a4c09bedf2ee8f2a02ced2ff23e7906d93b02",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "完了したセッションの詳細Storyを1920px・390pxで開くと、「セッション詳細を開く」ボタンが表示され、遷移先が同じセッションの詳細になる。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2b868730b680f1596f3bf8c4e48009ea3450644e9bcbac18e221d1e944159cab",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "完了したセッションの詳細Storyを390pxで開くと、詳細の上に「一覧に戻る」リンクが1つだけ表示され、遷移先が過去のセッション一覧になる。PCでは左の一覧が同じ役割を持つため出さない。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -1,7 +1,13 @@
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+
 import { ApplicationApprovalContent } from './ApplicationApprovalContent';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ApplicationWithUser } from '../adapter';
+import type { Route } from 'next';
+import type {
+  ApplicationSessionSummary,
+  ApplicationWithUser,
+} from '../interface';
 
 // --- モックデータ ---
 
@@ -128,12 +134,36 @@ const manyPendingApplications: ApplicationWithUser[] = [
   }),
 ];
 
+const summary: ApplicationSessionSummary = {
+  sessionName: '深淵の呼び声 - 第1回セッション',
+  sessionPhase: 'RECRUITING',
+  scheduleDate: null,
+  maxParticipantCount: 0,
+  remainingSeatCount: 0,
+  scheduleTimeBlocks: [],
+};
+
 // --- Meta ---
 
 const meta = {
-  title: 'Sessions/参加申請管理/ApplicationApprovalContent',
+  title: 'Pages/Sessions/参加申請管理/Components/ApplicationApprovalContent',
   component: ApplicationApprovalContent,
   tags: ['autodocs'],
+  args: {
+    sessionId: '01HSESSION0000000000000001',
+    backHref: '/sessions/01HSESSION0000000000000001' as Route,
+    summary,
+  },
+  decorators: [
+    (Story, { parameters }) => (
+      <NuqsTestingAdapter
+        hasMemory
+        searchParams={parameters.searchParams ?? ''}
+      >
+        <Story />
+      </NuqsTestingAdapter>
+    ),
+  ],
   parameters: {
     layout: 'fullscreen',
   },
@@ -148,13 +178,11 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト状態。
  * PENDING 2件 + CONFIRMED 1件の合計3件。
- * フィルターバー（検索・ソート・フィルター）の動作を確認できる。
+ * 初期表示は承認待ちの2件。
  */
 export const Default: Story = {
+  name: '既定',
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: null,
     applications: [
       pendingApplicationA,
       pendingApplicationB,
@@ -165,13 +193,11 @@ export const Default: Story = {
 
 /**
  * 申請0件の空状態。
- * 「申請はまだありません」メッセージが表示される。
+ * 「この状態の申請はありません」メッセージが表示される。
  */
 export const Empty: Story = {
+  name: '空',
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: null,
     applications: [],
   },
 };
@@ -179,13 +205,12 @@ export const Empty: Story = {
 /**
  * 全員承認済み状態。
  * PENDING 0件、CONFIRMED 2件。
- * フィルターで「承認待ち」を選択すると空状態が表示される。
+ * 承認済みフィルターで2件を表示する。
  */
 export const AllConfirmed: Story = {
+  name: 'すべて承認済み',
+  parameters: { searchParams: '?status=confirmed' },
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: null,
     applications: [confirmedApplicationC, confirmedApplicationD],
   },
 };
@@ -196,23 +221,19 @@ export const AllConfirmed: Story = {
  * カードグリッドのレイアウト確認に使用する。
  */
 export const ManyPending: Story = {
+  name: '承認待ちが多い',
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: null,
     applications: manyPendingApplications,
   },
 };
 
 /**
- * maxPlayer設定あり（4人）。
- * ヘッダーの承認済みバッジに「承認済み 2 / 4 件」と上限が表示される。
+ * プレイヤーの席を2 / 4で表示する。
  */
 export const WithMaxPlayer: Story = {
+  name: '最大人数つき',
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: 4,
+    summary: { ...summary, maxParticipantCount: 4, remainingSeatCount: 2 },
     applications: [
       pendingApplicationA,
       confirmedApplicationC,
@@ -222,14 +243,13 @@ export const WithMaxPlayer: Story = {
 };
 
 /**
- * ページネーション表示（8件）。
- * 1ページ6件で2ページに分割される。
+ * 申請8件をまとめて表示する。
  */
-export const WithPagination: Story = {
+export const AllApplications: Story = {
+  name: 'すべての申請',
+  parameters: { searchParams: '?status=all' },
   args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '深淵の呼び声 - 第1回セッション',
-    maxPlayer: 10,
+    summary: { ...summary, maxParticipantCount: 10, remainingSeatCount: 8 },
     applications: [
       ...manyPendingApplications,
       confirmedApplicationC,

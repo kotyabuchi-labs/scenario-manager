@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import {
   ArrowSquareOut,
   DiscordLogo,
@@ -10,11 +9,10 @@ import {
   Trash,
 } from '@phosphor-icons/react/ssr';
 
+import { getLinkLabels } from './getLinkLabels';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
-import { SessionLinkTypes } from '@/db/enum';
 
 import type { SessionLink } from '../../../interface';
 
@@ -22,7 +20,7 @@ type LinkItemProps = {
   link: SessionLink;
   isManager: boolean;
   onEdit: (link: SessionLink) => void;
-  onDelete: (linkId: string) => void;
+  onRequestDelete: (link: SessionLink) => void;
   isPending: boolean;
 };
 
@@ -52,70 +50,20 @@ const getLinkTypeVariant = (
   }
 };
 
-/** linkType の日本語ラベルを返す */
-const getLinkTypeLabel = (linkType: string): string => {
-  const found = Object.values(SessionLinkTypes).find(
-    (item) => item.value === linkType,
-  );
-  return found?.label ?? linkType;
-};
-
 export const LinkItem = ({
   link,
   isManager,
   onEdit,
-  onDelete,
+  onRequestDelete,
   isPending,
 }: LinkItemProps) => {
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const displayLabel = link.label ?? getLinkTypeLabel(link.linkType);
-
-  /** 削除確認をキャンセル */
-  const handleCancelDelete = () => {
-    setIsConfirmingDelete(false);
-  };
-
-  /** 削除を確定 */
-  const handleConfirmDelete = () => {
-    setIsConfirmingDelete(false);
-    onDelete(link.linkId);
-  };
-
-  // 削除確認中の表示
-  if (isConfirmingDelete) {
-    return (
-      <div className={styles.deleteConfirm}>
-        <p className={styles.deleteConfirm_text}>
-          「{displayLabel}」を削除しますか？
-        </p>
-        <div className={styles.deleteConfirm_actions}>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={handleCancelDelete}
-          >
-            キャンセル
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="solid"
-            status="danger"
-            onClick={handleConfirmDelete}
-            disabled={isPending}
-          >
-            削除
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const { typeLabel, displayLabel } = getLinkLabels(link);
+  const host = URL.canParse(link.url) ? new URL(link.url).hostname : null;
 
   return (
     <div className={styles.linkItem}>
-      {/* アイコン */}
       <div
+        aria-hidden="true"
         className={styles.linkItem_icon({
           linkType: getLinkTypeVariant(link.linkType),
         })}
@@ -123,18 +71,20 @@ export const LinkItem = ({
         {getLinkTypeIcon(link.linkType)}
       </div>
 
-      {/* コンテンツ */}
       <div className={styles.linkItem_content}>
-        <span className={styles.linkItem_label}>{displayLabel}</span>
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.linkItem_url}
+          className={styles.linkItem_label}
         >
-          {link.url}
-          <ArrowSquareOut size={12} />
+          {displayLabel}
         </a>
+        <p className={styles.linkItem_meta}>
+          {typeLabel}
+          {host && ' ・ '}
+          {host}
+        </p>
       </div>
 
       {/* マネージャーのみ: 編集・削除ボタン */}
@@ -142,8 +92,9 @@ export const LinkItem = ({
         <div className={styles.linkItem_actions}>
           <IconButton
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
+            status="secondary"
             aria-label={`${displayLabel}を編集`}
             onClick={() => onEdit(link)}
             disabled={isPending}
@@ -152,16 +103,22 @@ export const LinkItem = ({
           </IconButton>
           <IconButton
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
+            status="secondary"
             aria-label={`${displayLabel}を削除`}
-            onClick={() => setIsConfirmingDelete(true)}
+            onClick={() => onRequestDelete(link)}
             disabled={isPending}
           >
             <Trash size={16} />
           </IconButton>
         </div>
       )}
+      <ArrowSquareOut
+        size={18}
+        className={styles.linkItem_external}
+        aria-hidden="true"
+      />
     </div>
   );
 };

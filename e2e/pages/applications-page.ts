@@ -2,19 +2,40 @@ import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
 
+/** 状態の絞り込みの選択肢（左パネルの radio のラベル） */
+type ApplicationStatusLabel = 'すべて' | '承認待ち' | '承認済み';
+
 /**
  * 申請管理ページのPage Object
  *
- * ステータス絞り込みはタブから Select（ArkUI）へリデザイン済み。
+ * 左パネルにセッションの要約・状態の絞り込み（radio）・検索、
+ * 右パネルに見出し「参加申請」と申請カードの一覧を置く。
  */
 export class ApplicationsPage extends BasePage {
-  /** ステータスフィルターの Select トリガー */
-  readonly filterTrigger: Locator;
+  /** 一覧の見出し（h1） */
+  readonly heading: Locator;
+  /** 状態の絞り込み */
+  readonly statusGroup: Locator;
+  /** 申請者名の検索欄 */
+  readonly searchInput: Locator;
+  /** 申請カード */
+  readonly applicationCards: Locator;
+  /** セッション詳細へ戻るリンク */
+  readonly backLink: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.filterTrigger = page.getByRole('combobox', {
-      name: 'ステータスでフィルター',
+    this.heading = page.getByRole('heading', {
+      level: 1,
+      name: '参加申請',
+      exact: true,
+    });
+    this.statusGroup = page.getByRole('radiogroup', { name: '状態' });
+    this.searchInput = page.getByRole('searchbox', { name: '申請者名で検索' });
+    this.applicationCards = page.getByRole('article', { name: /さんの申請$/ });
+    this.backLink = page.getByRole('link', {
+      name: 'セッション詳細に戻る',
+      exact: true,
     });
   }
 
@@ -23,21 +44,15 @@ export class ApplicationsPage extends BasePage {
     await this.navigate(`/sessions/${sessionId}/applications`);
   }
 
-  /** フィルター Select を開く */
-  async openFilter() {
-    await this.filterTrigger.click();
+  /** 状態の選択肢（名前は「承認待ち 2件」のように件数を含む） */
+  statusOption(label: ApplicationStatusLabel): Locator {
+    return this.statusGroup.getByRole('radio', {
+      name: new RegExp(`^${label}`),
+    });
   }
 
-  /** ラベルからフィルターの選択肢ロケータを取得 */
-  filterOption(label: string): Locator {
-    return this.page
-      .locator('[data-scope="select"][data-part="item"]')
-      .filter({ hasText: label });
-  }
-
-  /** フィルターを選択（trigger を開いて option をクリック） */
-  async selectFilter(label: string) {
-    await this.filterTrigger.click();
-    await this.filterOption(label).click();
+  /** 状態を選ぶ（radio の input は隠れているため、見えているラベルを押す） */
+  async selectStatus(label: ApplicationStatusLabel) {
+    await this.statusGroup.getByText(label, { exact: true }).click();
   }
 }

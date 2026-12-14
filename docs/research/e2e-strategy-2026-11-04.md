@@ -53,7 +53,7 @@ CIの順序は [.github/workflows/test.yml:12](C:/Development/Nextjs/scenario-ma
 
 [cleanup.ts:64](C:/Development/Nextjs/scenario-manager/e2e/helpers/cleanup.ts:64) はservice-role keyがなければreturnし、CIのE2E stepはそのkeyを渡していない。削除APIのerrorも確認していない。共有環境へservice-roleを追加するだけでは解消せず、隔離先と削除対象を限定する必要がある。
 
-過去の [E2E基盤計画](C:/Development/Nextjs/scenario-manager/docs/plans/e2e-testing-plan.md) は本番DB接続と記載し、現行の [testing-patterns.md](C:/Development/Nextjs/scenario-manager/.claude/rules/testing-patterns.md) は共有cloud Supabaseと記載している。現在のSecrets接続先は未確認であり、本番と断定しない。
+過去の [E2E基盤計画](C:/Development/Nextjs/scenario-manager/docs/plans/done/e2e-testing-plan.md) は本番DB接続と記載し、現行の [testing-patterns.md](C:/Development/Nextjs/scenario-manager/.claude/rules/testing-patterns.md) は共有cloud Supabaseと記載している。現在のSecrets接続先は未確認であり、本番と断定しない。
 
 **3. 全体構成**
 

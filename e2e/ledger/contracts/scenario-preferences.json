@@ -1,0 +1,184 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "setFavoriteForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、お気に入りの保存で is_like が true、解除で false になる。先に遊んだを付けた行では解除しても is_played を保ち、/scenarios/<id> と /home を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "setFavoriteForCurrentUserAction。利用者JWTの本人の行だけを書き、未ログインでは「ログインが必要です」で拒否してシナリオの設定行を作らず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "setFavoriteForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "togglePlayedForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、最初の操作で is_played が true の行を作り、もう一度で false に戻す。お気に入りを付けた行でも is_like を保ち、/scenarios/<id> を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "togglePlayedForCurrentUserAction。利用者JWTの本人の行だけを書き、未ログインでは「ログインが必要です」で拒否してシナリオの設定行を作らず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "togglePlayedForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

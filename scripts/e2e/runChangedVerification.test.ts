@@ -359,7 +359,7 @@ describe('差分検証のroot入口', () => {
     expect(runVerification).not.toHaveBeenCalled();
   });
 
-  it('全体静的検査に失敗した場合は0件選択へ進まず、生の例外を保存しない', async () => {
+  it('全体静的検査に失敗した場合は0件選択へ進まず、生の例外はreceiptでなくfailure.logに残す', async () => {
     vi.mocked(prepareChangedVerification).mockImplementationOnce(
       async ({ onPhase }) => {
         onPhase?.('static-ledger');
@@ -375,11 +375,17 @@ describe('差分検証のroot入口', () => {
       failure: 'SELECTION_VERIFICATION_FAILED',
     });
     expect(runVerification).not.toHaveBeenCalled();
+    const calls = vi.mocked(writeArtifact).mock.calls;
+    const isFailureLog = ([, file]: (typeof calls)[number]) =>
+      file.endsWith('/failure.log');
     expect(
-      vi
-        .mocked(writeArtifact)
-        .mock.calls.every(([, , contents]) => !contents.includes(privateError)),
+      calls
+        .filter((call) => !isFailureLog(call))
+        .every(([, , contents]) => !contents.includes(privateError)),
     ).toBe(true);
+    const logs = calls.filter(isFailureLog);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]?.[2]).toContain(privateError);
     expectLatestReceipt(result);
   });
 

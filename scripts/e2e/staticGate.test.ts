@@ -9,18 +9,13 @@ import {
   vi,
 } from 'vitest';
 
-import { serializeBaseline } from './baseline';
+import { baselineDigest, serializeBaseline } from './baseline';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import { refreshLedger } from './ledgerRefresh';
-import {
-  ARTIFACTS,
-  baselineDigest,
-  checkStaticState,
-  collectStaticState,
-} from './staticGate';
+import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
 import { execFileSync } from 'node:child_process';
 import { lstatSync, realpathSync } from 'node:fs';

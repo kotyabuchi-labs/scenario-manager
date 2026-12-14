@@ -1,12 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
-import { AtIcon, SpinnerGapIcon } from '@phosphor-icons/react/ssr';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
+import { MagnifyingGlassIcon, SpinnerGapIcon } from '@phosphor-icons/react/ssr';
 
 import { searchUsersAction } from '../../actions';
 import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
+import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 
 import type { UserSummary } from '../../actions';
@@ -25,6 +33,8 @@ export const MemberSearchInput = ({
   onSelect,
   excludeUserIds,
 }: MemberSearchInputProps) => {
+  const inputId = useId();
+  const listboxId = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<UserSummary[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -127,81 +137,84 @@ export const MemberSearchInput = ({
     activeIndex >= 0 ? results[activeIndex]?.user_id : undefined;
 
   return (
-    <div ref={containerRef} className={styles.memberSearch}>
-      <div className={styles.memberSearch_inputWrapper}>
-        <Input
-          value={query}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          placeholder="ユーザー名で検索"
-          aria-label="メンバー検索"
-          aria-expanded={isOpen}
-          role="combobox"
-          aria-controls="member-search-listbox"
-          aria-autocomplete="list"
-          aria-activedescendant={
-            activeUserId ? `member-option-${activeUserId}` : undefined
-          }
-          autoComplete="off"
-          prefix={
-            <AtIcon
-              className={styles.memberSearch_prefixIcon}
-              size="16"
-              aria-hidden="true"
-            />
-          }
-          aria-busy={isPending}
-          suffix={
-            isPending && (
-              <SpinnerGapIcon
-                className={styles.memberSearch_loadingIcon}
-                aria-hidden="true"
-              />
-            )
-          }
-        />
-      </div>
-
-      {isOpen && results.length > 0 && (
-        <div
-          id="member-search-listbox"
-          role="listbox"
-          className={styles.memberSearch_dropdown}
-        >
-          {results.map((user, index) => (
-            <div
-              key={user.user_id}
-              id={`member-option-${user.user_id}`}
-              role="option"
-              tabIndex={-1}
-              aria-selected={index === activeIndex}
-              data-active={index === activeIndex ? 'true' : undefined}
-              className={styles.memberSearch_item}
-              onClick={() => handleSelect(user)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleSelect(user);
-                }
-              }}
-            >
-              <Avatar
-                {...(user.image ? { src: user.image } : {})}
-                alt={user.nickname}
-                size="sm"
-              />
-              <div className={styles.memberSearch_itemText}>
-                <span className={styles.memberSearch_nickname}>
-                  {user.nickname}
-                </span>
-                <span className={styles.memberSearch_username}>
-                  @{user.user_name}
-                </span>
-              </div>
-            </div>
-          ))}
+    <FormField id={inputId} label="メンバーを招待">
+      <div ref={containerRef} className={styles.memberSearch}>
+        <div className={styles.memberSearch_inputWrapper}>
+          <Input
+            id={inputId}
+            size="form"
+            focusStyle="field"
+            value={query}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder="ユーザー名で検索"
+            aria-expanded={isOpen}
+            role="combobox"
+            aria-controls={isOpen ? listboxId : undefined}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              isOpen && activeUserId
+                ? `${listboxId}-${activeUserId}`
+                : undefined
+            }
+            autoComplete="off"
+            prefix={<MagnifyingGlassIcon aria-hidden="true" />}
+            aria-busy={isPending}
+            suffix={
+              isPending && (
+                <SpinnerGapIcon
+                  className={styles.memberSearch_loadingIcon}
+                  aria-hidden="true"
+                />
+              )
+            }
+          />
         </div>
-      )}
-    </div>
+
+        {isOpen && results.length > 0 && (
+          <div
+            id={listboxId}
+            role="listbox"
+            aria-label="招待するメンバーの検索結果"
+            className={styles.memberSearch_dropdown}
+          >
+            {results.map((user, index) => (
+              <div
+                key={user.user_id}
+                id={`${listboxId}-${user.user_id}`}
+                role="option"
+                tabIndex={-1}
+                aria-selected={index === activeIndex}
+                data-active={index === activeIndex ? 'true' : undefined}
+                className={styles.memberSearch_item}
+                onClick={() => handleSelect(user)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelect(user);
+                  }
+                }}
+              >
+                <Avatar
+                  {...(user.image ? { src: user.image } : {})}
+                  alt=""
+                  size="md"
+                  shape="square"
+                  initial={Array.from(user.nickname)[0] ?? ''}
+                />
+                <div className={styles.memberSearch_itemText}>
+                  <span className={styles.memberSearch_nickname}>
+                    {user.nickname}
+                  </span>
+                  <span className={styles.memberSearch_username}>
+                    @{user.user_name}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </FormField>
   );
 };

@@ -1,22 +1,26 @@
 import { Button } from '@/components/elements/button/button';
 
-import type { MouseEventHandler, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 
-type ModalDismissButtonProps = {
-  children: ReactNode;
-  onClick?: MouseEventHandler<HTMLButtonElement>;
-  disabled?: boolean;
+type ModalDismissButtonProps = Pick<
+  ComponentProps<typeof Button>,
+  'onClick' | 'disabled' | 'ref'
+> & {
+  children: ComponentProps<typeof Button>['children'];
 };
 
 export const ModalDismissButton = ({
   children,
   onClick,
   disabled,
+  ref,
 }: ModalDismissButtonProps) => (
   <Button
+    ref={ref}
     type="button"
-    variant="ghost"
-    status="primary"
+    variant="subtle"
+    status="secondary"
+    size="md"
     onClick={onClick}
     disabled={disabled}
   >

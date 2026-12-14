@@ -1,0 +1,84 @@
+import { css, cva } from '@/styled-system/css';
+
+const dashedBorder = {
+  borderWidth: 'soft',
+  borderStyle: 'dashed',
+  borderColor: 'border.default',
+} as const;
+
+const surface = {
+  bg: 'bg.card',
+  flexDirection: 'column',
+  py: '3.5',
+  px: '4',
+} as const;
+
+export const participantCard = cva({
+  base: {
+    display: 'flex',
+    gap: '2.5',
+    minW: '0',
+    borderRadius: '2xl-plus',
+  },
+  variants: {
+    variant: {
+      member: surface,
+      schedule: { ...surface, borderRadius: '3xl-minus' },
+      vacant: {
+        ...dashedBorder,
+        alignItems: 'center',
+        gap: '3',
+        py: '3.5',
+        px: '4',
+        fontSize: 'sm',
+        color: 'text.secondary',
+      },
+    },
+  },
+});
+
+export const participantCard_header = cva({
+  base: { display: 'flex', alignItems: 'center' },
+  variants: {
+    variant: {
+      member: { gap: '3' },
+      schedule: { gap: '2.5' },
+    },
+  },
+  defaultVariants: { variant: 'member' },
+});
+
+export const participantCard_copy = css({
+  display: 'grid',
+  gap: '0.5',
+  flex: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
+});
+
+export const participantCard_name = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const participantCard_detail = css({
+  minW: '0',
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const participantCard_roles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  flexShrink: '0',
+  justifyContent: 'end',
+  gap: '1',
+});
+
+export const participantCard_vacantAvatar = css({
+  ...dashedBorder,
+  boxSize: '10',
+  flexShrink: '0',
+  borderRadius: 'full',
+});

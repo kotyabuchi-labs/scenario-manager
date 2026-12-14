@@ -1,0 +1,1 @@
+export { FeedbackCompactList } from './FeedbackCompactList';

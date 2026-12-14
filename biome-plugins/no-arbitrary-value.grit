@@ -1,0 +1,14 @@
+language js
+
+// PandaCSS の任意値 '[...]' を検出する。
+// トークンで表せない値（calc・env・min・max・clamp・minmax・repeat・CSS 変数・割合・ビューポート単位・
+// グラデーション・変形）と、トークンの無いプロパティ（grid・transitionProperty・mask・filter など）は許す。
+// それ以外の正当な例外は `// biome-ignore lint/plugin: 理由` を付ける。
+// 正規表現の両端のダミー（__a__・__z__）は、Biome 2.3 で先頭と末尾の選択肢が無視されることがあるための対策。
+`$k: $v` where {
+  $v <: JsStringLiteralExpression(),
+  $v <: r"^['\"]\[.+\]['\"]$",
+  not $v <: r"__a__|env\(|calc\(|min\(|max\(|clamp\(|minmax\(|repeat\(|var\(--|gradient\(|translate|rotate\(|scale\(|blur\(|%\]|vh\]|dvh\]|svh\]|vw\]|__z__",
+  not $k <: r"__a__|gridTemplateColumns|gridTemplateRows|gridTemplateAreas|gridColumn|gridRow|gridArea|transitionProperty|maskImage|WebkitMaskImage|mask|filter|backdropFilter|clipPath|content|__z__",
+  register_diagnostic(span=$v, message="任意値 '[...]' はトークンに置き換えてください（.claude/rules/styling-rules.md の「任意値」）", severity="error")
+}

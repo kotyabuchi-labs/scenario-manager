@@ -7,24 +7,11 @@ export const toastContainer = css({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '3',
-  width: '[320px]',
+  width: '80',
   padding: '4',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 4px 12px rgba(0, 0, 0, 0.08)]',
-});
-
-/**
- * アイコンコンテナスタイル
- */
-export const toastIconContainer = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '6',
-  height: '6',
-  borderRadius: 'lg',
-  flexShrink: '0',
+  boxShadow: 'menu.default',
 });
 
 /**
@@ -39,18 +26,18 @@ export const toastContent = css({
  * タイトルスタイル
  */
 export const toastTitle = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.800',
+  color: 'text.body',
 });
 
 /**
  * 説明スタイル
  */
 export const toastDescription = css({
-  fontSize: '[13px]',
-  color: 'gray.500',
-  mt: '[2px]',
+  fontSize: 'sm',
+  color: 'text.secondary',
+  mt: '0.5',
 });
 
 /**
@@ -64,32 +51,10 @@ export const toastCloseButton = css({
   bg: 'transparent',
   border: 'none',
   cursor: 'pointer',
-  color: 'gray.400',
+  color: 'icon.muted',
   flexShrink: '0',
-  _hover: { color: 'gray.500' },
+  _hover: { color: 'icon.default' },
 });
-
-/**
- * ステータスごとの設定
- */
-export const statusConfig = {
-  success: {
-    iconBg: 'primary.100',
-    iconColor: 'primary.500',
-  },
-  error: {
-    iconBg: 'red.100',
-    iconColor: 'red.500',
-  },
-  info: {
-    iconBg: 'info.100',
-    iconColor: 'info.500',
-  },
-  warning: {
-    iconBg: 'orange.100',
-    iconColor: 'orange.500',
-  },
-} as const;
 
 /**
  * Successアイコンコンテナスタイル
@@ -102,7 +67,7 @@ export const toastIconContainerSuccess = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'primary.100',
+  backgroundColor: 'primary.subtle',
   color: 'primary.500',
 });
 
@@ -117,8 +82,8 @@ export const toastIconContainerError = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'red.100',
-  color: 'red.500',
+  backgroundColor: 'error.subtle',
+  color: 'error.text',
 });
 
 /**
@@ -132,8 +97,8 @@ export const toastIconContainerInfo = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'info.100',
-  color: 'info.500',
+  backgroundColor: 'info.subtle',
+  color: 'info.text',
 });
 
 /**
@@ -147,6 +112,6 @@ export const toastIconContainerWarning = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'orange.100',
-  color: 'orange.500',
+  backgroundColor: 'warning.subtle',
+  color: 'warning.text',
 });

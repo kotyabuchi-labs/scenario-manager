@@ -1,0 +1,68 @@
+[
+  {
+    "target": "page:src/app/(main)/recruitments/[id]/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "セッション作成者が自分の募集詳細URLを直接開くと、同じセッションIDの詳細へリダイレクトされる。遷移先に作成したセッション名の見出しが表示され、詳細面に応じた目次のナビゲーションまたはボタンと、セッション一覧を指すリンクが確認できる。 未ログインで募集詳細を開くと、募集本文と申請カードが表示され、主催者向けの操作は表示されない。",
+        "basis": [
+          "e2e/auth/session-subpages.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

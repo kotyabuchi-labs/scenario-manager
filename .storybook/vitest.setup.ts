@@ -17,19 +17,21 @@ vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 // scrollTo mock for jsdom (Ark UIのzag-jsが使用)
 Element.prototype.scrollTo = vi.fn();
 
-// matchMedia mock for jsdom
+// jsdom に無い matchMedia を補う。どのクエリにも一致しない。
+// テストが vi.resetAllMocks() を呼んでも消えないよう、vi.fn にしない
+const noop = () => undefined;
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
+  value: (query: string) => ({
     matches: false,
     media: query,
     onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
+    addListener: noop,
+    removeListener: noop,
+    addEventListener: noop,
+    removeEventListener: noop,
+    dispatchEvent: () => false,
+  }),
 });
 
 // テスト間でDOMをクリーンアップ

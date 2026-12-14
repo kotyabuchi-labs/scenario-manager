@@ -1,0 +1,58 @@
+[
+  {
+    "scenarioId": "input-focus-styles",
+    "title": "入力欄のフォーカス表示とアイコン操作",
+    "cases": [
+      {
+        "title": "field の地・リングとアイコンによるフォーカスを確認する",
+        "caseId": "storybook-input-field-focus",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "input-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "module:src/components/elements/input/input.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "field-focus",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "title": "ring はクリックでフォーカスすると 2px のリングを出す",
+        "caseId": "storybook-input-ring-click",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "input-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "module:src/components/elements/input/input.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "ring-click",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

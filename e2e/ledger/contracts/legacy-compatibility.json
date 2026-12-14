@@ -239,9 +239,14 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["browser"],
-        "expectation": "最小入力を送信してULID形式の詳細URLへ遷移した後、見出しh1に作成時のセッション名が表示される。再読込やDB照合による永続化の検証は含めない。",
-        "basis": ["e2e/auth/session-create.spec.ts"],
+        "layers": ["browser", "storybook"],
+        "expectation": "最小入力を送信してULID形式の詳細URLへ遷移した後、見出しh1に作成時のセッション名が表示される。再読込やDB照合による永続化の検証は含めない。 セッション詳細のStoryでは、1920px・390pxともモックのセッション名のh1を32px・weight 700で表示する。 作成者が最小入力でセッションを作成すると詳細へ移り、参加者の一覧に「主催」「GM」のバッジ付きで作成者が表示され、スマホの幅の戻るリンクで一覧へ戻れる。詳細にアクセシビリティ違反が無い。",
+        "basis": [
+          "e2e/auth/session-create.spec.ts",
+          ".storybook/tests/pages.spec.ts",
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          "e2e/auth/session-flow.spec.ts"
+        ],
         "executions": [
           {
             "profile": "app",
@@ -260,6 +265,116 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "default",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "session-detail-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "detail-a11y",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "detail-a11y",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "create-to-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "create-to-detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "participants",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "participants",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "back-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "back-link",
             "actorBindings": [
               {
                 "role": "operator",

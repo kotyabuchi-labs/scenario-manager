@@ -3,8 +3,10 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await expect(page.locator('#storybook-root')).not.toBeEmpty();
+  await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
+  await expect(page.locator('#storybook-root')).not.toBeEmpty({
+    timeout: 30_000,
+  });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 };
 
@@ -18,22 +20,38 @@ const expectNoHorizontalOverflow = async (page: Page) => {
 
 for (const width of [320, 390, 600, 1280]) {
   test(
-    `詳細の戻る・操作ボタンが${width}px幅で収まる`,
+    `詳細の目次と操作ボタンが${width}px幅で収まる`,
     { tag: ['@case:scenario-detail-responsive', `@variant:width-${width}`] },
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await openStory(page, 'scenarios-scenariodetailpanel--page-variant');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(
-        page.getByRole('link', { name: 'シナリオ一覧に戻る', exact: true }),
-      ).toBeVisible();
-      const favorite = page.getByRole('button', { name: 'お気に入り' });
-      const createSession = page.getByRole('link', {
-        name: 'セッションを作成',
+      await openStory(
+        page,
+        'pages-scenarios-詳細-components-scenariodetailpanel--default',
+      );
+      const heading = page.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveCSS('font-size', '32px');
+      await expect(heading).toHaveCSS('font-weight', '700');
+      const article = page.getByRole('article');
+      const favorite = article.getByRole('button', {
+        name: 'お気に入り',
+        exact: true,
+      });
+      const createSession = article.getByRole('link', {
+        name: 'このシナリオで募集する',
         exact: true,
       });
       await expect(favorite).toBeInViewport();
       await expect(createSession).toBeInViewport();
+      if (width < 920) {
+        await expect(
+          page.getByRole('button', { name: '目次', exact: true }),
+        ).toBeVisible();
+      } else {
+        await expect(
+          page.getByRole('navigation', { name: '目次', exact: true }),
+        ).toBeVisible();
+      }
       await expectNoHorizontalOverflow(page);
     },
   );
@@ -44,11 +62,15 @@ test(
   { tag: ['@case:scenario-search-reset', '@variant:mobile'] },
   async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await openStory(page, 'scenarios-scenariolistpanel--default');
-    const search = page.getByRole('searchbox', { name: 'フリーワード検索' });
+    await openStory(
+      page,
+      'pages-scenarios-一覧-components-scenariolistpanel--default',
+    );
+    // 検索欄は補完の候補を出すため combobox になっている。
+    const search = page.getByRole('combobox', { name: 'フリーワード検索' });
     await search.fill('検索に一致しない固有語');
     await expect(search).toHaveValue('検索に一致しない固有語');
-    await page.getByRole('button', { name: 'この条件で検索' }).click();
+    await search.press('Enter');
     await expect(
       page.getByText('検索結果：0件', { exact: true }),
     ).toBeVisible();
@@ -64,34 +86,56 @@ test(
 );
 
 test(
-  '2ペインの下限幅で左右1:1と検索結果行を保つ',
+  '1360pxの2ペインで左の絞り込みを重ねて開ける',
   { tag: ['@case:scenario-two-pane', '@variant:minimum-width'] },
   async ({ page }) => {
-    // Storyの左右余白48pxを除いた740pxが2ペインの利用可能幅。
-    await page.setViewportSize({ width: 788, height: 900 });
-    await openStory(page, 'scenarios-twopane--default');
-    await page.getByRole('button', { name: '詳細フィルター' }).click();
+    await page.setViewportSize({ width: 1360, height: 900 });
+    await openStory(page, 'pages-scenarios-詳細--without-aside');
+
+    const list = page.getByRole('region', {
+      name: 'シナリオ一覧',
+      exact: true,
+    });
+    const detail = page.getByRole('region', {
+      name: 'シナリオ詳細',
+      exact: true,
+    });
+    await expect(list).toBeVisible();
+    await expect(detail).toBeVisible();
+    const listBounds = await list.evaluate((element) => {
+      const { right, width } = element.getBoundingClientRect();
+      return { right, width };
+    });
+    const detailLeft = await detail.evaluate(
+      (element) => element.getBoundingClientRect().left,
+    );
+    expect(listBounds.right).toBeLessThan(detailLeft);
+    expect(listBounds.width).toBeGreaterThanOrEqual(280);
+    expect(listBounds.width).toBeLessThanOrEqual(330);
     await expect(
-      page.getByText('プレイ人数', { exact: true }).first(),
+      list.getByRole('link', { name: '一覧に戻る', exact: true }),
     ).toBeVisible();
+    await expect(
+      detail.getByRole('button', { name: '目次', exact: true }),
+    ).toBeVisible();
+    await expect(
+      detail.getByRole('navigation', { name: '目次', exact: true }),
+    ).toHaveCount(0);
 
-    const paneWidths = await page
-      .locator('#storybook-root > div > div > div')
-      .evaluate((grid) =>
-        Array.from(grid.children, (pane) => pane.getBoundingClientRect().width),
-      );
-    expect(paneWidths).toHaveLength(2);
-    expect(paneWidths[0]).toBeCloseTo(paneWidths[1], 0);
-    expect(paneWidths[0]).toBeGreaterThanOrEqual(358);
+    await expect(
+      list.getByRole('link', { name: /海辺の町の怪奇譚/ }),
+    ).toHaveAttribute('aria-current', 'page');
 
-    const sortLabelLines = await page
-      .getByText('並び替え：', { exact: true })
-      .evaluate((label) => {
-        const range = document.createRange();
-        range.selectNodeContents(label);
-        return range.getClientRects().length;
-      });
-    expect(sortLabelLines).toBe(1);
+    const trigger = list.getByRole('button', { name: '絞り込み', exact: true });
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: '絞り込み' });
+    // 見出しの文字とスライダーの読み上げ用ラベルが同じ名前なので、スライダーで確かめる。
+    await expect(
+      dialog.getByRole('slider', { name: 'プレイ人数' }).first(),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
     await expectNoHorizontalOverflow(page);
   },
 );
@@ -101,20 +145,27 @@ test(
   { tag: ['@case:scenario-favorite-error', '@variant:save-failure'] },
   async ({ page }) => {
     await page.setViewportSize({ width: 600, height: 900 });
-    await openStory(page, 'scenarios-scenariodetailpanel--favorite-failure');
+    await openStory(
+      page,
+      'pages-scenarios-詳細-components-scenariodetailpanel--favorite-failure',
+    );
     const favorite = page.getByRole('button', { name: 'お気に入り' });
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await favorite.click();
-    await expect(favorite).toBeDisabled();
-    await expect(page.getByRole('alert')).toContainText('更新に失敗しました');
-    await expect(favorite).toHaveAttribute('aria-pressed', 'false');
-    await expect(favorite).toBeEnabled();
-    await favorite.click();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(favorite).toBeDisabled();
-    await expect(page.getByRole('alert')).toContainText('更新に失敗しました');
-    await expect(favorite).toHaveAttribute('aria-pressed', 'false');
-    await expect(favorite).toBeEnabled();
+    const errorNotice = page.getByRole('alert').getByRole('heading', {
+      name: 'お気に入りを保存できませんでした',
+      exact: true,
+    });
+    for (const attempt of [1, 2]) {
+      await expect(errorNotice).toHaveCount(0);
+      await favorite.click();
+      await expect(favorite).toBeDisabled();
+      await expect(errorNotice).toBeVisible();
+      await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+      await expect(favorite).toBeEnabled();
+      if (attempt === 1)
+        await page
+          .getByRole('button', { name: 'alert action', exact: true })
+          .click();
+    }
   },
 );
 
@@ -125,7 +176,7 @@ test(
     await page.setViewportSize({ width: 320, height: 844 });
     await openStory(
       page,
-      'scenarios-scenariodetailpanel--long-unbroken-content',
+      'pages-scenarios-詳細-components-scenariodetailpanel--long-unbroken-content',
     );
     const heading = page.getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();

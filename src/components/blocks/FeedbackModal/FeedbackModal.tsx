@@ -1,13 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useForm } from 'react-hook-form';
+import { RadioGroup } from '@ark-ui/react/radio-group';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowRight,
   Bug,
-  Camera,
-  ChatCircleDots,
+  ChatCircle,
+  Check,
+  Clock,
   CursorClick,
   Info,
   Lightbulb,
@@ -21,379 +30,426 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
+import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
-import { Radio } from '@/components/elements/radio';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
 
-import type { Route } from 'next';
+import type { ReactNode } from 'react';
 
-const TITLE_PLACEHOLDERS: Record<string, string> = {
-  [FeedbackCategories.BUG.value]: 'どんなことが起きましたか？',
-  [FeedbackCategories.FEATURE.value]: 'どんな機能があると嬉しいですか？',
-  [FeedbackCategories.UI_UX.value]: 'どこが使いづらいと感じましたか？',
-  [FeedbackCategories.OTHER.value]: 'どんなことでもお気軽にどうぞ',
+const CATEGORY_FIELDS = {
+  [FeedbackCategories.BUG.value]: {
+    Icon: Bug,
+    title: '例: 募集一覧でシステムを2つ選ぶと、1件も出なくなる',
+    description:
+      '例: スマホで募集一覧を開き、システムで「クトゥルフ神話TRPG」と「エモクロアTRPG」を選ぶと、何も出なくなりました。',
+  },
+  [FeedbackCategories.FEATURE.value]: {
+    Icon: Lightbulb,
+    title: '例: スマホで募集を絞り込みたい',
+    description:
+      '例: 外出先で、遊べるシステムと曜日に合う募集だけを探したいです。',
+  },
+  [FeedbackCategories.UI_UX.value]: {
+    Icon: CursorClick,
+    title: '例: 日程を確定するボタンが見つけにくい',
+    description: '例: 候補を選んだあと、どこを押せば確定できるのか迷いました。',
+  },
+  [FeedbackCategories.OTHER.value]: {
+    Icon: ChatCircle,
+    title: '例: 友だちに紹介するページがほしい',
+    description: '例: 気になったこと・思いついたことを自由に書いてください。',
+  },
 };
 
-const DESCRIPTION_PLACEHOLDERS: Record<string, string> = {
-  [FeedbackCategories.BUG.value]: '詳しく教えていただけると助かります',
-  [FeedbackCategories.FEATURE.value]: 'どんな場面で使いたいか教えてください',
-  [FeedbackCategories.UI_UX.value]: '改善のアイデアがあれば教えてください',
-  [FeedbackCategories.OTHER.value]: '自由にお書きください',
+const DEFAULT_VALUES: FeedbackFormValues = {
+  category: FeedbackCategories.FEATURE.value,
+  title: '',
+  description: '',
 };
 
-const SHOW_SCREENSHOT: Record<string, boolean> = {
-  [FeedbackCategories.BUG.value]: true,
-  [FeedbackCategories.FEATURE.value]: false,
-  [FeedbackCategories.UI_UX.value]: true,
-  [FeedbackCategories.OTHER.value]: false,
-};
-
-const CATEGORY_ICONS = {
-  [FeedbackCategories.BUG.value]: Bug,
-  [FeedbackCategories.FEATURE.value]: Lightbulb,
-  [FeedbackCategories.UI_UX.value]: CursorClick,
-  [FeedbackCategories.OTHER.value]: ChatCircleDots,
-};
-
-const CATEGORY_LABELS: Record<FeedbackFormValues['category'], string> = {
-  [FeedbackCategories.BUG.value]: '不具合',
-  [FeedbackCategories.FEATURE.value]: '機能要望',
-  [FeedbackCategories.UI_UX.value]: '画面・操作性',
-  [FeedbackCategories.OTHER.value]: 'その他',
-};
-
-type EditTarget = {
+type EditTarget = Pick<
+  FeedbackFormValues,
+  'category' | 'title' | 'description'
+> & {
   feedbackId: string;
-  category: FeedbackFormValues['category'];
-  title: string;
-  description: string;
+};
+
+const toFeedbackFormData = ({
+  category,
+  title,
+  description,
+  screenshot,
+}: FeedbackFormValues) => {
+  const formData = new FormData();
+  formData.set('category', category);
+  formData.set('title', title);
+  formData.set('description', description);
+  formData.set('pageUrl', window.location.href);
+  formData.set(
+    'browserInfo',
+    `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
+  );
+  if (!isNil(screenshot)) formData.set('screenshot', screenshot);
+  return formData;
 };
 
 type FeedbackModalProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
+  /** 送信が成功したあとに呼ぶ（一覧の再取得など、呼び出し側の後処理） */
+  onSuccess?: () => void;
+  trigger?: ReactNode;
   editTarget?: EditTarget;
 };
 
 export const FeedbackModal = ({
   open,
   onOpenChange,
+  onSuccess,
+  trigger,
   editTarget,
 }: FeedbackModalProps) => {
   const isEditMode = !isNil(editTarget);
+  const formId = useId();
+  const titleId = `${formId}-title`;
+  const descriptionId = `${formId}-description`;
+  const publicationNoticeId = `${formId}-publication`;
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
-  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isPreparingScreenshot, setIsPreparingScreenshot] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const showRateLimit = isRateLimited && !isEditMode && !isSubmitted;
+  const showStatus = isSubmitted || showRateLimit;
 
-  // モーダル表示時にレート制限チェック（新規作成時のみ）
   useEffect(() => {
     if (!open || isEditMode) return;
+
+    let active = true;
     const check = async () => {
       try {
         const result = await checkRateLimitAction();
-        if (result.success && result.data.isLimited) {
-          setIsRateLimited(true);
-        } else {
-          setIsRateLimited(false);
-        }
+        if (active) setIsRateLimited(result.success && result.data.isLimited);
       } catch {
-        // レート制限チェック失敗時はレート制限なしとして動作継続
-        setIsRateLimited(false);
+        // レート制限チェックが失敗しても、送信時の判定は有効。
+        if (active) setIsRateLimited(false);
       }
     };
-    check();
+    void check();
+    return () => {
+      active = false;
+    };
   }, [open, isEditMode]);
+
+  // 親が毎回新しい関数を渡しても、閉じるタイマーを張り直さないようにする
+  const closeAfterEdit = useEffectEvent(() => onOpenChange({ open: false }));
+
+  useEffect(() => {
+    // 送信中は閉じるボタンが無効なので、送信が終わってから移す
+    if (!open || !showStatus || isPending) return;
+
+    // 開いた後に状態が変わるので、見出しの閉じるボタンにフォーカスを移す。
+    closeButtonRef.current?.focus();
+
+    if (!isSubmitted || !isEditMode) return;
+    const timer = setTimeout(closeAfterEdit, 2000);
+    return () => clearTimeout(timer);
+  }, [open, showStatus, isPending, isSubmitted, isEditMode]);
 
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    setError,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm<FeedbackFormValues>({
     resolver: zodResolver(feedbackFormSchema),
-    defaultValues: {
-      category: FeedbackCategories.BUG.value,
-      title: '',
-      description: '',
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
-  // reset を ref で安定化し、依存配列から除外して無限ループリスクを回避
-  const resetRef = useRef(reset);
-  resetRef.current = reset;
+  const editCategory = editTarget?.category;
+  const editTitle = editTarget?.title;
+  const editDescription = editTarget?.description;
 
-  // 編集モード: editTarget 変更時にフォームを初期値にリセット
   useEffect(() => {
-    if (editTarget) {
-      resetRef.current({
-        category: editTarget.category,
-        title: editTarget.title,
-        description: editTarget.description,
-      });
+    reset({
+      category: editCategory ?? DEFAULT_VALUES.category,
+      title: editTitle ?? DEFAULT_VALUES.title,
+      description: editDescription ?? DEFAULT_VALUES.description,
+    });
+  }, [editCategory, editTitle, editDescription, reset]);
+
+  const category = watch('category');
+  const screenshot = watch('screenshot');
+  // 種類を切り替えても画面が揺れないよう、添付欄はどの種類でも出す
+  const canAttachScreenshot = !isEditMode && !showStatus;
+  const placeholders = CATEGORY_FIELDS[category];
+
+  const handleScreenshotChange = (file: File | null) => {
+    if (isNil(file)) {
+      setValue('screenshot', null);
+      clearErrors('screenshot');
+      return;
     }
-  }, [editTarget]);
-
-  const selectedCategory = watch('category');
-
-  const handleCategoryChange = (details: { value: string | null }) => {
-    if (!isNil(details.value)) {
-      setValue('category', details.value as FeedbackFormValues['category']);
-    }
-  };
-
-  const handleSuccess = () => {
-    setIsSubmitted(true);
-    reset();
-    if (successTimerRef.current) clearTimeout(successTimerRef.current);
-    successTimerRef.current = setTimeout(() => {
-      onOpenChange({ open: false });
-    }, 2000);
+    setValue('screenshot', file, { shouldValidate: true });
   };
 
   const onSubmit = (data: FeedbackFormValues) => {
+    // 送信中に Enter でもう一度送られても、二重に投稿しない
+    if (isPending || isPreparingScreenshot) return;
     setServerError(null);
+    const failureMessage = isEditMode
+      ? '更新に失敗しました'
+      : '送信に失敗しました';
 
     startTransition(async () => {
-      if (isEditMode) {
-        const result = await updateFeedbackAction(editTarget.feedbackId, data);
+      try {
+        const result = isEditMode
+          ? await updateFeedbackAction(editTarget.feedbackId, data)
+          : await createFeedbackAction(toFeedbackFormData(data));
 
         if (!result.success) {
-          setServerError(result.error?.message ?? '更新に失敗しました');
-        } else {
-          handleSuccess();
+          setServerError(result.error?.message ?? failureMessage);
+          return;
         }
-      } else {
-        const browserInfo =
-          typeof window !== 'undefined'
-            ? `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`
-            : undefined;
-        const pageUrl =
-          typeof window !== 'undefined' ? window.location.href : undefined;
-
-        const result = await createFeedbackAction({
-          ...data,
-          pageUrl,
-          browserInfo,
-        });
-
-        if (!result.success) {
-          setServerError(result.error?.message ?? '送信に失敗しました');
-        } else {
-          handleSuccess();
-        }
+      } catch {
+        setServerError(failureMessage);
+        return;
       }
+
+      setIsSubmitted(true);
+      onSuccess?.();
     });
   };
 
-  const handleClose = () => {
-    if (successTimerRef.current) clearTimeout(successTimerRef.current);
-    onOpenChange({ open: false });
-  };
+  const handleClose = () => onOpenChange({ open: false });
 
   const handleExitComplete = () => {
     reset();
     setServerError(null);
     setIsSubmitted(false);
+    setIsRateLimited(false);
   };
 
-  const handleModalOpenChange = (details: { open: boolean }) => {
-    if (!details.open) {
-      handleClose();
-      return;
-    }
-    onOpenChange(details);
-  };
-
-  const footer =
-    isSubmitted || isRateLimited ? null : (
-      <>
-        <ModalDismissButton onClick={handleClose}>
-          キャンセル
-        </ModalDismissButton>
-        <Button
-          type="submit"
-          status="primary"
-          disabled={isPending}
-          loading={isPending}
-          loadingText={isEditMode ? '更新中...' : '送信中...'}
-          form="feedback-form"
-        >
-          <PaperPlaneTilt size={16} weight="fill" />
-          {isEditMode ? '更新する' : '送信する'}
-        </Button>
-      </>
-    );
+  const statusClassName = isSubmitted
+    ? styles.successMessage
+    : showRateLimit
+      ? styles.rateLimitMessage
+      : styles.emptyStatus;
+  const feedbackLink = (
+    <Link
+      href="/feedback"
+      className={styles.feedbackLink}
+      aria-disabled={isPending || undefined}
+      onNavigate={(event) => {
+        if (isPending) {
+          event.preventDefault();
+          return;
+        }
+        handleClose();
+      }}
+    >
+      みんなのフィードバックを見る <ArrowRight size={14} aria-hidden />
+    </Link>
+  );
+  const footer = showStatus ? null : (
+    <>
+      <ModalDismissButton disabled={isPending} onClick={handleClose}>
+        キャンセル
+      </ModalDismissButton>
+      <Button
+        type="submit"
+        status="primary"
+        size="md"
+        disabled={isPreparingScreenshot}
+        loading={isPending}
+        loadingText={isEditMode ? '更新中...' : '送信中...'}
+        prefix={
+          isEditMode ? undefined : <PaperPlaneTilt size={16} aria-hidden />
+        }
+        form={formId}
+      >
+        {isEditMode ? '更新する' : '送信する'}
+      </Button>
+    </>
+  );
 
   return (
     <Modal
       open={open}
-      onOpenChange={handleModalOpenChange}
+      onOpenChange={onOpenChange}
+      dismissible={!isPending}
       onExitComplete={handleExitComplete}
       title={isEditMode ? 'フィードバックを編集' : 'フィードバックを送る'}
+      trigger={trigger}
       footer={footer}
+      initialFocus={showStatus ? 'close' : 'field'}
+      closeButtonRef={closeButtonRef}
+      alert={showStatus ? null : serverError}
       mobileSheet
     >
-      {isRateLimited ? (
-        <output className={styles.successMessage}>
-          <p>1日のフィードバック投稿上限（10件）に達しました。</p>
-          <p>明日またお試しください。</p>
-          <Link
-            href={'/feedback' as Route}
-            className={styles.hintLink}
-            onClick={handleClose}
-          >
-            みんなのフィードバックを見る <ArrowRight size={14} aria-hidden />
-          </Link>
-        </output>
-      ) : isSubmitted ? (
-        <output className={styles.successMessage}>
-          {isEditMode ? (
-            <p>フィードバックを更新しました。</p>
-          ) : (
-            <>
-              <p>ご意見・ご要望をお送りいただきありがとうございます。</p>
-              <p>より良いサービス作りに役立てさせていただきます。</p>
-            </>
-          )}
-        </output>
-      ) : (
+      <output className={statusClassName}>
+        {isSubmitted ? (
+          <>
+            <span className={styles.successIcon} aria-hidden>
+              <Check size={18} weight="bold" />
+            </span>
+            {isEditMode ? (
+              <strong>フィードバックを更新しました。</strong>
+            ) : (
+              <span className={styles.successDetails}>
+                <strong>
+                  ご意見・ご要望をお送りいただきありがとうございます。
+                </strong>
+                <span>
+                  より良いサービス作りに役立てさせていただきます。
+                  対応の状況は、投稿の詳細ページで確認できます。
+                </span>
+              </span>
+            )}
+          </>
+        ) : showRateLimit ? (
+          <>
+            <span className={styles.rateLimitIcon} aria-hidden>
+              <Clock size={26} />
+            </span>
+            <strong className={styles.rateLimitTitle}>
+              1日のフィードバック投稿上限（10件）に達しました。
+            </strong>
+            <span>明日またお試しください。</span>
+            {feedbackLink}
+          </>
+        ) : null}
+      </output>
+      {!showStatus && (
         <form
-          id="feedback-form"
+          id={formId}
           onSubmit={handleSubmit(onSubmit)}
           className={styles.form}
+          noValidate
         >
-          {!isNil(serverError) && (
-            <div className={styles.serverError}>{serverError}</div>
-          )}
-
-          {/* 種類 */}
-          <div className={styles.field}>
-            <span className={styles.label}>種類</span>
-            <Radio
-              value={selectedCategory}
-              onValueChange={handleCategoryChange}
+          <div>
+            <RadioGroup.Root
+              aria-label="種類"
               name="category"
-              className={styles.radioGroup}
+              value={category}
+              onValueChange={({ value }) => {
+                const nextCategory =
+                  feedbackFormSchema.shape.category.safeParse(value);
+                if (nextCategory.success) {
+                  setValue('category', nextCategory.data);
+                }
+              }}
+              className={styles.categoryGrid}
             >
-              {Object.values(FeedbackCategories).map((category) => {
-                const CategoryIcon = CATEGORY_ICONS[category.value];
+              {Object.values(FeedbackCategories).map(({ value, label }) => {
+                const { Icon } = CATEGORY_FIELDS[value];
                 return (
-                  <Radio.Item
-                    key={category.value}
-                    value={category.value}
-                    className={styles.categoryItem}
+                  <RadioGroup.Item
+                    key={value}
+                    value={value}
+                    className={styles.categoryTile}
                   >
-                    <span className={styles.categoryOption}>
-                      <CategoryIcon
-                        size={18}
-                        weight={
-                          selectedCategory === category.value
-                            ? 'fill'
-                            : 'regular'
-                        }
-                        aria-hidden="true"
-                      />
-                      {CATEGORY_LABELS[category.value]}
-                    </span>
-                  </Radio.Item>
+                    <Icon
+                      size={22}
+                      weight={category === value ? 'bold' : 'regular'}
+                      aria-hidden="true"
+                    />
+                    <RadioGroup.ItemText>{label}</RadioGroup.ItemText>
+                    <RadioGroup.ItemHiddenInput />
+                  </RadioGroup.Item>
                 );
               })}
-            </Radio>
+            </RadioGroup.Root>
             <FieldError error={errors.category} />
           </div>
 
-          {/* タイトル */}
-          <div className={styles.field}>
-            <label htmlFor="feedback-title" className={styles.label}>
-              タイトル
-              <span className={styles.required}>*</span>
-            </label>
+          <FormField
+            id={titleId}
+            label="タイトル"
+            required
+            requiredText="必須"
+            error={errors.title}
+          >
             <Input
-              type="text"
-              id="feedback-title"
+              id={titleId}
+              size="lg"
+              focusStyle="field"
               {...register('title')}
-              placeholder={TITLE_PLACEHOLDERS[selectedCategory]}
+              placeholder={placeholders.title}
               maxLength={100}
+              required
+              aria-invalid={!isNil(errors.title)}
             />
-            <FieldError error={errors.title} />
-          </div>
+          </FormField>
 
-          {/* 詳細 */}
-          <div className={styles.field}>
-            <label htmlFor="feedback-description" className={styles.label}>
-              詳細
-              <span className={styles.required}>*</span>
-            </label>
+          <FormField
+            id={descriptionId}
+            label="詳細"
+            required
+            requiredText="必須"
+            error={errors.description}
+          >
             <Textarea
-              id="feedback-description"
+              id={descriptionId}
+              focusStyle="field"
               {...register('description')}
-              placeholder={DESCRIPTION_PLACEHOLDERS[selectedCategory]}
+              placeholder={placeholders.description}
+              rows={5}
               maxLength={2000}
+              required
+              aria-invalid={!isNil(errors.description)}
+              aria-describedby={isEditMode ? undefined : publicationNoticeId}
             />
-            <FieldError error={errors.description} />
-          </div>
+          </FormField>
 
-          {/* 新規作成時のみ表示する要素 */}
+          {canAttachScreenshot && (
+            <ScreenshotField
+              value={screenshot}
+              onChange={handleScreenshotChange}
+              onReject={() =>
+                setError('screenshot', {
+                  message: 'PNG・JPEG・WebP 形式の画像を選んでください',
+                })
+              }
+              onPreparingChange={setIsPreparingScreenshot}
+              error={errors.screenshot}
+              disabled={isPending}
+            />
+          )}
+
           {!isEditMode && (
             <>
-              {/* スクリーンショット添付 */}
-              {SHOW_SCREENSHOT[selectedCategory] && (
-                <div>
-                  <Button
-                    type="button"
-                    variant="subtle"
-                    status="primary"
-                    size="sm"
-                  >
-                    <Camera size={16} />
-                    スクリーンショットを添付
-                  </Button>
-                </div>
-              )}
-
-              {/* ヒントボックス */}
-              <div className={styles.hintBox}>
-                <div className={styles.hintRow}>
-                  <Lightbulb
-                    size={16}
-                    weight="fill"
-                    className={styles.hintIcon}
-                  />
-                  <span className={styles.hintText}>
-                    似た声がないか覗いてみませんか？
-                  </span>
-                </div>
-                <div className={styles.hintRow}>
-                  <span className={styles.hintSpacer} />
-                  <Link
-                    href={'/feedback' as Route}
-                    className={styles.hintLink}
-                    onClick={handleClose}
-                  >
-                    みんなのフィードバックを見る{' '}
-                    <ArrowRight size={14} aria-hidden />
-                  </Link>
-                </div>
-              </div>
-
-              {/* メタ情報 */}
-              <div className={styles.noticeRow}>
-                <Info size={14} className={styles.noticeIcon} />
-                <span className={styles.noticeText}>
-                  現在のページURLやブラウザの情報が自動で送信されます
+              <p id={publicationNoticeId} className={styles.notice}>
+                送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます
+              </p>
+              <div className={styles.similarFeedback}>
+                <Lightbulb
+                  size={16}
+                  className={styles.noticeIcon}
+                  aria-hidden
+                />
+                <span className={styles.similarFeedbackPrompt}>
+                  似た声がないか覗いてみませんか？
                 </span>
+                {feedbackLink}
               </div>
+              <p className={styles.notice}>
+                <Info size={14} className={styles.noticeIcon} aria-hidden />
+                現在のページURLやブラウザの情報が自動で送信されます
+              </p>
             </>
           )}
         </form>

@@ -1,0 +1,55 @@
+[
+  {
+    "scenarioId": "feedback-detail-author",
+    "title": "フィードバック詳細での作者の削除確認",
+    "cases": [
+      {
+        "caseId": "feedback-detail-delete-dismissal",
+        "title": "削除確認は合言葉で有効になり、Escapeとキャンセルの後も投稿を表示できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-seed",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:b0bc6767868b46a1cce0f31acf4a4e2a67e9cda2e835566d18e6cd9759e78a61",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:dd510a28562769e49a9b1cc7606ee46fd904c69676213b89c2d01dad61bc09fe",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "author",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { LinkFormDialog } from './LinkFormDialog';
 
@@ -16,7 +16,7 @@ const existingLink: SessionLink = {
 };
 
 const meta = {
-  title: 'Sessions/詳細/ダイアログ/LinkFormDialog',
+  title: 'Pages/Sessions/詳細/Components/LinkFormDialog',
   component: LinkFormDialog,
   tags: ['autodocs'],
   args: {
@@ -43,5 +43,13 @@ export const Edit: Story = {
   name: 'Edit（編集）',
   args: {
     editingLink: existingLink,
+  },
+};
+
+export const SaveFailed: Story = {
+  name: '保存失敗',
+  args: {
+    editingLink: existingLink,
+    serverError: 'リンクを保存できませんでした。',
   },
 };

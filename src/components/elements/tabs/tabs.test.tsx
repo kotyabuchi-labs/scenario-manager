@@ -3,11 +3,56 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Tabs } from './tabs';
 import * as stories from './tabs.stories';
+
+import { tabs as tabsRecipe } from '@/styles/recipes/tabs';
 
 const { Default, Underline, WithDisabled } = composeStories(stories);
 
 describe('Tabs', () => {
+  it('セグメントの選択中のタブの影を外せる', () => {
+    render(
+      <Tabs
+        variant="segmented"
+        selectionShadow="none"
+        items={[{ value: 'one', label: '1', content: '内容' }]}
+        defaultValue="one"
+      />,
+    );
+
+    const tab = screen.getByRole('tab', { selected: true });
+    expect(tab).toHaveClass('tabs__trigger--variant_segmented');
+    expect(tab).not.toHaveClass('tabs__trigger--selectionShadow_raised');
+    expect(tabsRecipe.variants?.variant?.segmented?.trigger).toMatchObject({
+      _selected: { bg: 'bg.card', color: 'text.title' },
+    });
+    expect(tabsRecipe.variants?.selectionShadow?.none).toEqual({});
+  });
+
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(
+      <Tabs
+        variant="segmented"
+        size={size}
+        items={[{ value: 'one', label: '1', content: '内容' }]}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: '1' })).toHaveClass(
+      `tabs__trigger--size_${size}`,
+    );
+    expect(screen.getByRole('tablist')).toHaveClass(`tabs__list--size_${size}`);
+    expect(tabsRecipe.variants?.size?.[size]).toMatchObject({
+      list: { borderRadius: `segment.${size}` },
+      trigger: { h: `control.${size}`, borderRadius: `control.${size}` },
+    });
+  });
+
   describe('レンダリング', () => {
     // TAB-01: デフォルトスタイルで正しく表示される
     it('デフォルトスタイルで正しく表示される', () => {

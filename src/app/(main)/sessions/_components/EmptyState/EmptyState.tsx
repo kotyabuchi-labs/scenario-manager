@@ -1,27 +1,19 @@
-'use client';
-
 import {
   CalendarX,
   ClockCounterClockwise,
   MagnifyingGlass,
-  MagnifyingGlassMinus,
-  Plus,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import * as styles from './styles';
 
-import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { Button } from '@/components/elements/button/button';
 
 type EmptyStateProps = {
-  type: 'upcoming' | 'history' | 'public';
-  onReset?: () => void;
-  isLoggedIn?: boolean;
+  type: 'upcoming' | 'history';
 };
 
-export const EmptyState = ({ type, isLoggedIn = false }: EmptyStateProps) => {
-  const openAuthPrompt = useAuthPrompt();
+export const EmptyState = ({ type }: EmptyStateProps) => {
   if (type === 'upcoming') {
     return (
       <div className={styles.emptyState}>
@@ -32,57 +24,27 @@ export const EmptyState = ({ type, isLoggedIn = false }: EmptyStateProps) => {
         <p className={styles.emptyState_subtitle}>
           公開卓を探して参加してみましょう
         </p>
-        <Link href="/sessions?tab=public">
-          <Button status="primary">
-            <MagnifyingGlass size={16} />
+        <Button status="primary" asChild>
+          <Link href="/recruitments">
+            <MagnifyingGlass size={16} aria-hidden="true" />
             公開卓を探す
-          </Button>
-        </Link>
-      </div>
-    );
-  }
-
-  if (type === 'history') {
-    return (
-      <div className={styles.emptyState}>
-        <ClockCounterClockwise className={styles.emptyState_icon} />
-        <p className={styles.emptyState_title}>参加履歴はまだありません</p>
-        <p className={styles.emptyState_subtitle}>
-          セッションに参加すると、ここに履歴が表示されます
-        </p>
-        <Link href="/sessions?tab=public">
-          <Button status="primary">
-            <MagnifyingGlass size={16} />
-            公開卓を探す
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     );
   }
 
   return (
     <div className={styles.emptyState}>
-      <MagnifyingGlassMinus className={styles.emptyState_icon} />
-      <p className={styles.emptyState_title}>
-        条件に一致するセッションが見つかりませんでした
-      </p>
+      <ClockCounterClockwise className={styles.emptyState_icon} />
+      <p className={styles.emptyState_title}>参加履歴はまだありません</p>
       <p className={styles.emptyState_subtitle}>
-        検索条件を変更するか、新しいセッションを作成してみましょう
+        セッションに参加すると、ここに履歴が表示されます
       </p>
       <Button status="primary" asChild>
-        <Link
-          href="/sessions/new"
-          onClick={(event) => {
-            if (isLoggedIn) return;
-            event.preventDefault();
-            openAuthPrompt({
-              message: 'セッションを作成するにはログインが必要です。',
-              returnTo: '/sessions/new',
-            });
-          }}
-        >
-          <Plus size={16} />
-          セッションを作成する
+        <Link href="/recruitments">
+          <MagnifyingGlass size={16} aria-hidden="true" />
+          公開卓を探す
         </Link>
       </Button>
     </div>

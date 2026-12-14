@@ -6,21 +6,32 @@ import type { Locator, Page } from '@playwright/test';
 export class ScenarioDetailPage extends BasePage {
   readonly pane: Locator;
   readonly title: Locator;
+  /** 旧モバイル登録が参照する、刷新前の詳細操作。 */
   readonly closeControl: Locator;
   readonly backControl: Locator;
   readonly article: Locator;
   readonly playerCount: Locator;
   readonly playTime: Locator;
+  readonly overviewHeading: Locator;
+  readonly basicInfoHeading: Locator;
   readonly sessionHeading: Locator;
+  readonly nextSessionHeading: Locator;
   readonly videoHeading: Locator;
   readonly reviewHeading: Locator;
+  readonly createSessionLink: Locator;
+  readonly playedToggle: Locator;
   readonly toc: Locator;
+  /** 詳細ペインのスクロール領域（2ペイン時。ScrollArea のスクロール要素） */
+  readonly scrollArea: Locator;
   readonly tocTrigger: Locator;
 
   constructor(page: Page) {
     super(page);
 
-    this.pane = page.getByRole('region', { name: 'シナリオ詳細' });
+    this.pane = page
+      .getByRole('region', { name: 'シナリオ詳細', exact: true })
+      .filter({ visible: true });
+    this.scrollArea = this.pane.locator('[data-can-scroll-down]').first();
     this.title = this.pane.getByRole('heading', { level: 1 });
     this.closeControl = this.pane
       .getByRole('button', { name: '閉じる' })
@@ -28,16 +39,54 @@ export class ScenarioDetailPage extends BasePage {
     this.backControl = this.pane
       .getByRole('button', { name: 'シナリオ一覧に戻る' })
       .or(this.pane.getByRole('link', { name: 'シナリオ一覧に戻る' }));
-    this.article = this.pane.locator('article');
-    this.playerCount = this.article.getByText(/\d+人/);
-    this.playTime = this.article.getByText(/\d+.*(?:時間|分)/);
-    this.sessionHeading = this.pane.getByRole('heading', {
-      name: /関連セッション/,
+    this.article = this.pane.getByRole('article');
+    this.playerCount = this.article
+      .getByRole('term')
+      .filter({ hasText: /^プレイ人数$/ })
+      .locator('..')
+      .getByRole('definition');
+    this.playTime = this.article
+      .getByRole('term')
+      .filter({ hasText: /^想定時間$/ })
+      .locator('..')
+      .getByRole('definition');
+    this.overviewHeading = this.article.getByRole('heading', {
+      name: '概要',
+      exact: true,
     });
-    this.videoHeading = this.pane.getByRole('heading', { name: /プレイ動画/ });
-    this.reviewHeading = this.pane.getByRole('heading', { name: /コメント/ });
-    this.toc = page.getByRole('navigation', { name: '目次' });
-    this.tocTrigger = page.getByRole('button', { name: '目次', exact: true });
+    this.basicInfoHeading = this.article.getByRole('heading', {
+      name: '基本情報',
+      exact: true,
+    });
+    this.sessionHeading = this.pane.getByRole('heading', {
+      name: '関連セッション',
+      exact: true,
+    });
+    this.nextSessionHeading = this.pane.getByRole('heading', {
+      name: '次回の開催',
+      exact: true,
+    });
+    this.videoHeading = this.pane.getByRole('heading', {
+      name: 'プレイ動画',
+      exact: true,
+    });
+    this.reviewHeading = this.pane.getByRole('heading', { name: /レビュー/ });
+    this.createSessionLink = this.article.getByRole('link', {
+      name: 'このシナリオで募集する',
+      exact: true,
+    });
+    this.playedToggle = this.article.getByRole('button', {
+      name: 'プレイ済み',
+      exact: true,
+    });
+    // 狭い画面の目次はポータルに描画される。
+    this.toc = page
+      .getByRole('navigation', { name: '目次', exact: true })
+      .filter({ visible: true });
+    this.tocTrigger = this.pane.getByRole('button', {
+      name: '目次',
+      exact: true,
+    });
   }
 
   async goto(scenarioId: string, query = '') {

@@ -1,9 +1,14 @@
+import { expect, mocked, within } from 'storybook/test';
+
+import { deleteFeedbackAction } from '../../actions';
 import { ActionSection } from './ActionSection';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/Detail/ActionSection',
+  title: 'Pages/Feedback/詳細/Components/ActionSection',
   component: ActionSection,
   parameters: {
     layout: 'padded',
@@ -14,34 +19,89 @@ const meta = {
       },
     },
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof ActionSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const openDeleteDialog = async ({
+  canvasElement,
+  userEvent,
+}: Parameters<NonNullable<Story['play']>>[0]) => {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', {
+      name: 'このフィードバックを削除',
+    }),
+  );
+  const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+    'alertdialog',
+    { name: 'フィードバックを削除しますか？' },
+  );
+  const content = within(dialog);
+
+  return {
+    content,
+    input: content.getByRole('textbox', {
+      name: '確認のため「削除する」と入力してください',
+    }),
+    confirm: content.getByRole('button', { name: '削除する' }),
+  };
+};
+
+const authorNewArgs = {
+  feedbackId: '01JFEEDBACK0001',
+  isAuthor: true,
+  status: 'NEW',
+  feedback: {
+    category: 'FEATURE',
+    title: 'ダークモードに対応してほしい',
+    description: '夜間に使用する際、画面が明るすぎて目が疲れます。',
+  },
+} satisfies NonNullable<Story['args']>;
+
 /** 自分の投稿（NEW） - 編集・削除両方表示 */
-export const AuthorNew: Story = {
-  args: {
-    feedbackId: '01JFEEDBACK0001',
-    isAuthor: true,
-    status: 'NEW',
-    feedback: {
-      category: 'FEATURE',
-      title: 'ダークモードに対応してほしい',
-      description: '夜間に使用する際、画面が明るすぎて目が疲れます。',
-    },
+export const AuthorNew: Story = { name: '作者・新規', args: authorNewArgs };
+
+export const DeleteConfirmation: Story = {
+  name: '削除の確認',
+  args: authorNewArgs,
+  play: async (context) => {
+    const { input, confirm } = await openDeleteDialog(context);
+
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await context.userEvent.click(confirm);
+    await context.userEvent.type(input, '削除{Enter}');
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await expect(deleteFeedbackAction).not.toHaveBeenCalled();
+    await context.userEvent.clear(input);
+  },
+};
+
+export const DeleteError: Story = {
+  name: '削除失敗',
+  args: authorNewArgs,
+  beforeEach: () => {
+    mocked(deleteFeedbackAction).mockResolvedValueOnce(
+      err(new Error('削除に失敗しました')),
+    );
+  },
+  play: async (context) => {
+    const { content, input, confirm } = await openDeleteDialog(context);
+
+    await context.userEvent.type(input, '削除する');
+    await expect(confirm).not.toHaveAttribute('aria-disabled');
+    await context.userEvent.click(confirm);
+
+    await expect(await content.findByRole('alert')).toHaveTextContent(
+      '削除に失敗しました。時間をおいて再度お試しください',
+    );
+    await expect(input).toHaveValue('削除する');
   },
 };
 
 /** 自分の投稿（TRIAGED） - 編集のみ表示 */
 export const AuthorTriaged: Story = {
+  name: '作者・確認済み',
   args: {
     feedbackId: '01JFEEDBACK0002',
     isAuthor: true,
@@ -56,6 +116,7 @@ export const AuthorTriaged: Story = {
 
 /** 自分の投稿（PLANNED以降） - 操作不可（非表示） */
 export const AuthorPlanned: Story = {
+  name: '作者・対応予定',
   args: {
     feedbackId: '01JFEEDBACK0003',
     isAuthor: true,
@@ -70,6 +131,7 @@ export const AuthorPlanned: Story = {
 
 /** 他人の投稿（非表示） */
 export const NotAuthor: Story = {
+  name: '作者以外',
   args: {
     feedbackId: '01JFEEDBACK0001',
     isAuthor: false,

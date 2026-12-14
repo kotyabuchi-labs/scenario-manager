@@ -4,6 +4,9 @@ import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { Button } from '@/components/elements/button/button';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
+
 export type PaginationProps = {
   /**
    * 現在のページ番号
@@ -98,15 +101,17 @@ export const Pagination = ({
   return (
     <nav aria-label="ページネーション" className={className}>
       <div className={styles.paginationRoot}>
-        <button
+        <IconButton
           type="button"
+          size="xs"
+          variant="subtle"
+          status="secondary"
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
           aria-label="前のページ"
-          className={styles.paginationButton({ variant: 'nav' })}
         >
           <CaretLeft size={16} />
-        </button>
+        </IconButton>
 
         {pages.map((p, index) =>
           p === 'ellipsis' ? (
@@ -118,30 +123,32 @@ export const Pagination = ({
               ...
             </span>
           ) : (
-            <button
+            <Button
               key={p}
               type="button"
+              size="xs"
+              variant={p === page ? 'solid' : 'subtle'}
+              status={p === page ? 'primary' : 'secondary'}
               onClick={() => onPageChange(p)}
               aria-current={p === page ? 'page' : undefined}
               aria-label={`ページ ${p}`}
-              className={styles.paginationButton({
-                variant: p === page ? 'active' : 'page',
-              })}
             >
               {p}
-            </button>
+            </Button>
           ),
         )}
 
-        <button
+        <IconButton
           type="button"
+          size="xs"
+          variant="subtle"
+          status="secondary"
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
           aria-label="次のページ"
-          className={styles.paginationButton({ variant: 'nav' })}
         >
           <CaretRight size={16} />
-        </button>
+        </IconButton>
       </div>
     </nav>
   );

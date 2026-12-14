@@ -3,7 +3,7 @@
 E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、このプロジェクトで実証済みの知見。
 新規テスト作成・既存テスト修正・UIリデザイン時に必ず参照すること。
 
-> 出典: 2026-06 のテストグリーン化作業（E2E 63失敗 → 286 passed）。経緯は `.claude/PROGRESS.md` の「E2Eテスト失敗の分類と対応方針」参照。
+> 出典: 2026-06 のテストグリーン化作業（E2E 63失敗 → 286 passed）。（当時の進捗ファイルは廃止。残課題は GitHub Issue で管理する）
 
 ---
 
@@ -19,9 +19,17 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm e2e:ledger:check --base <ref>` | 抽出・台帳・全登録・不足baselineの静的整合 |
 | `pnpm e2e:verify:all` | runtime単独の全件検証。lint/型/静的M1の代替ではない |
 | `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit / 抽出・台帳・runner基盤の回帰 |
+| `pnpm test:integration:local` | 専用のローカル Supabase を起動し、統合テストだけを全件流す（数分）。失敗の原因は `test-results/quality/integration-failure.log`、実行ログと fixture の記録は終了時に表示する場所にある。手元の確認用で、品質ゲートの成功証拠にしない。品質ゲートなど別の実行が動いていれば、順番待ちのキューに並んで終わるのを待つ |
+| `pnpm test:e2e:legacy:local [--project <名前>]` | 専用の環境で旧 E2E を流す。`--project` で4構成（`chromium` / `mobile-chrome` / `chromium-auth` / `mobile-chrome-auth`）の1つだけを流せる。結果と原因のログ（`test-results/environments/run-<ID>/legacy-failure.log` など）の場所を終了時に表示する。`e2e/.auth/user.json`（旧設定の `test:e2e` が作るログイン状態）が残っていると起動前に止まるので、旧設定の E2E が動いていないことを確かめてから消す。手元の確認用で品質ゲートの成功証拠にしない。別の実行が動いていれば、順番待ちのキューに並ぶ |
+| `pnpm gate:queue [status\|pause\|resume]` | 固定ポートと Docker を使う実行の順番待ちを表示する（既定）。`pause` で新しい実行を始めないようにし（実行中は最後まで続ける）、`resume` で再開する |
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
+台帳（契約・case・spec の tag・旧 test の扱い）の書き換え方とエラーコードごとの直し方は `docs/testing/e2e-ledger-howto.md` を参照する。
+
+- 同じ PC の worktree 間で、`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に、それ以外の固定ポートと Docker を使う実行（環境 lock の取得と Storybook の起動）はその直前に、到着順のキューに並ぶ。前段の vitest どうしも CPU を取り合うと時間切れになるため、`quality:changed` は前段から順番に流す。順番は process の終了まで持ち、段の合間に割り込まれない。`test:integration:local` などは並ぶ前にテストを収集するので、待っている間はその worktree を編集しない（INPUT_UNSTABLE になる）。仕組みは `docs/testing/e2e-environment.md` の「順番待ちキュー」。
 - ownerが専用local SupabaseとNext productionを起動する。Next 23100、Supabase 27321/27322（shadow 27320）、Storybook 6007（`e2e/isolatedRuntime.ts`で一元管理）を使い、既存プロセスを流用・killしない。終了後は所有runのprocess/container/network/volume/lockと認証情報を回収する。復旧は `docs/testing/e2e-environment.md` を参照。
+- isolatedまたはlegacyを含む検証ではNextの本番ビルドを1回だけ実行し、isolatedとlegacyの各構成で共有する。ビルドは検証の終わりに削除し、検証をまたいで使い回さない。
+- 検証の中では、Docker を使う列（integration → isolated → legacy）と Storybook の列を並行に流す。Storybook は isolated の後に始まる（isolated が無ければ Next のビルドの後、ビルドも無ければ integration の後）。isolated の fixture 作成が Storybook の起動と重なって失敗したため、重ねるのは legacy だけにしている。片方が失敗したら、shadow 付きの partial で後始末が済んでいる場合を除き、もう片方も中断する。receipt の checkpoint は列ごとに順序を確かめ、stages・runs は固定順で書き出す。
 - `test:e2e` / `test:e2e:dev` / `:ui` / `:headed` は旧設定の個別調査用であり、品質ゲートの成功証拠にしない。共通ゲートに共有cloud key/email/passwordを渡さない。
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
 - skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない。legacyの既存例外は明示目録の一致だけを確認し、requiredの成功件数に混ぜない。deferred-liveと旧integrationは未実行として残す。

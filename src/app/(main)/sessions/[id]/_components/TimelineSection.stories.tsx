@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { TimelineEvent } from '../../interface';
 
 const meta = {
-  title: 'Sessions/詳細/TimelineSection',
+  title: 'Pages/Sessions/詳細/Components/TimelineSection',
   component: TimelineSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof TimelineSection>;
@@ -17,13 +17,13 @@ const mockEvents: TimelineEvent[] = [
   {
     type: 'created',
     date: '2026-02-01T10:00:00Z',
-    description: 'セッション作成',
+    description: 'セッションを作成',
   },
   {
     type: 'applied',
     date: '2026-02-02T12:00:00Z',
     actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
-    description: 'プレイヤーAが参加申請',
+    description: 'プレイヤーAさんが参加を申請',
   },
   {
     type: 'approved',
@@ -38,12 +38,12 @@ const allTypeEvents: TimelineEvent[] = [
   {
     type: 'date_confirmed',
     date: '2026-02-15T10:00:00Z',
-    description: '開催日程を確定',
+    description: '日程を3月1日（日）20:00に確定',
   },
   {
     type: 'completed',
     date: '2026-03-01T18:00:00Z',
-    description: 'セッション完了',
+    description: 'セッションを完了',
   },
 ];
 
@@ -51,8 +51,9 @@ const allTypeEvents: TimelineEvent[] = [
  * 基本的なタイムライン（created, applied, approved の3イベント）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
-    events: mockEvents,
+    events: [...mockEvents].reverse(),
   },
 };
 
@@ -60,8 +61,9 @@ export const Default: Story = {
  * 全5種類のイベント（created, applied, approved, date_confirmed, completed）
  */
 export const AllTypes: Story = {
+  name: 'すべての種類',
   args: {
-    events: allTypeEvents,
+    events: [...allTypeEvents].reverse(),
   },
 };
 
@@ -69,6 +71,7 @@ export const AllTypes: Story = {
  * イベントが0件の空状態
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     events: [],
   },

@@ -1,14 +1,28 @@
 import { cache } from 'react';
 
+import {
+  ParticipantStatuses,
+  ParticipantTypes,
+  SchedulePhases,
+  SessionPhases,
+} from '@/db/enum';
+import { getSessionActionData } from '@/lib/getSessionActionData';
+import {
+  compareSessionSchedules,
+  getTokyoDate,
+  getUpcomingSessionSchedule,
+  toSessionSchedule,
+  withUtcOffsetFallback,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
+import type { ScenarioCardData } from '../scenarios/interface';
 import type {
   ActivityItem,
   CalendarSessionDate,
-  NewScenario,
-  UpcomingSession,
+  HomeTodo,
+  UpcomingSessionsData,
 } from './interface';
 
 /**
@@ -44,107 +58,190 @@ export const getDashboardUser = cache(
   },
 );
 
-/**
- * 参加予定のセッションを取得（最大3件）
- * RECRUITING/PREPARATION/IN_PROGRESS/COMPLETED を対象とし、UI側で視覚的に区別
- */
+// 確定ブロックの日付は取得後に絞り込むため、表示件数より多く候補を取る。
+const UPCOMING_SESSION_FETCH_LIMIT = 200;
+
+/** 表示に使うJSTの日程と開始時刻で並べた先頭4件と、取得範囲内の総数を返す。 */
 export const getUpcomingSessions = async (
   userId: string,
-): Promise<Result<UpcomingSession[]>> => {
+  today = getTokyoDate(),
+): Promise<Result<UpcomingSessionsData>> => {
   try {
     const supabase = await createDbClient();
 
-    const { data: participantSessions, error: partError } = await supabase
+    const { data: participations, error: participationError } = await supabase
       .from('session_participants')
-      .select('session_id')
-      .eq('user_id', userId);
+      .select(
+        'session_id, participant_type, session:game_sessions!inner(session_phase)',
+      )
+      .eq('user_id', userId)
+      .neq('session.session_phase', SessionPhases.COMPLETED.value)
+      .neq('session.session_phase', SessionPhases.CANCELLED.value)
+      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
+    if (participationError) return err(new Error(participationError.message));
 
-    if (partError) {
-      return err(new Error(partError.message));
+    const roles = new Map(
+      participations.map((p) => [p.session_id, p.participant_type]),
+    );
+    const conditions = [`created_by_id.eq.${userId}`, `keeper_id.eq.${userId}`];
+    if (roles.size > 0) {
+      conditions.push(`game_session_id.in.(${[...roles.keys()].join(',')})`);
     }
 
-    if (!participantSessions || participantSessions.length === 0) {
-      return ok([]);
-    }
-
-    const sessionIds = participantSessions.map((p) => p.session_id);
-
-    const { data: sessions, error: sessError } = await supabase
+    const { data, error } = await supabase
       .from('game_sessions')
       .select(
         `
-        *,
-        scenario:scenarios(
-          *,
-          system:scenario_systems(*)
-        ),
-        participants:session_participants(
-          *,
-          user:users(*)
-        )
-      `,
+        game_session_id, session_name, session_phase, schedule_date,
+        scheduled_at, created_by_id, keeper_id,
+        scenario:scenarios(system:scenario_systems(name, color)),
+        schedule_blocks:game_schedule_time_blocks(start_at, end_at)
+        `,
       )
-      .in('game_session_id', sessionIds)
-      .in('session_phase', [
-        'RECRUITING',
-        'PREPARATION',
-        'IN_PROGRESS',
-        'COMPLETED',
-      ])
-      .order('created_at', { ascending: false })
-      .limit(3);
+      .or(conditions.join(','))
+      .neq('session_phase', SessionPhases.COMPLETED.value)
+      .neq('session_phase', SessionPhases.CANCELLED.value)
+      .order('game_session_id', { ascending: false })
+      .limit(UPCOMING_SESSION_FETCH_LIMIT);
+    if (error) return err(new Error(error.message));
 
-    if (sessError) {
-      return err(new Error(sessError.message));
+    const sessions = data.flatMap((session) => {
+      const schedule = getUpcomingSessionSchedule(
+        session.schedule_date,
+        session.scheduled_at,
+        session.schedule_blocks.map(({ start_at, end_at }) => ({
+          startAt: start_at,
+          endAt: end_at,
+        })),
+        today,
+      );
+      if (!schedule) return [];
+
+      return [
+        {
+          gameSessionId: session.game_session_id,
+          sessionName: session.session_name,
+          sessionPhase: session.session_phase,
+          systemName: session.scenario?.system?.name ?? null,
+          systemColor: session.scenario?.system?.color ?? null,
+          isHost: session.created_by_id === userId,
+          role:
+            session.keeper_id === userId
+              ? ParticipantTypes.KEEPER.value
+              : (roles.get(session.game_session_id) ?? null),
+          schedule,
+        },
+      ];
+    });
+
+    sessions.sort((a, b) => compareSessionSchedules(a.schedule, b.schedule));
+    return ok({
+      totalCount: sessions.length,
+      hasMore: data.length === UPCOMING_SESSION_FETCH_LIMIT,
+      sessions: sessions.slice(0, 4),
+    });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 主催卓の参加申請と、自分のスケジュール提出待ちを取得する。 */
+export const getHomeTodos = async (
+  userId: string,
+): Promise<Result<HomeTodo[]>> => {
+  try {
+    const supabase = await createDbClient();
+    const hostConditions = `created_by_id.eq.${userId},keeper_id.eq.${userId}`;
+    const adjustingSessions = <Columns extends string>(columns: Columns) =>
+      supabase
+        .from('game_sessions')
+        .select(columns)
+        .eq('schedule_phase', SchedulePhases.ADJUSTING.value)
+        .neq('session_phase', SessionPhases.COMPLETED.value)
+        .neq('session_phase', SessionPhases.CANCELLED.value);
+
+    const [actionData, hosted, participating] = await Promise.all([
+      getSessionActionData(supabase, userId, { kind: 'todo' }),
+      adjustingSessions('game_session_id, session_name').or(hostConditions),
+      adjustingSessions(
+        'game_session_id, session_name, participant:session_participants!inner(user_id)',
+      )
+        .eq('participant.user_id', userId)
+        .eq(
+          'participant.participant_status',
+          ParticipantStatuses.CONFIRMED.value,
+        ),
+    ]);
+
+    if (!actionData.success) return actionData;
+    if (hosted.error) return err(new Error(hosted.error.message));
+    if (participating.error) return err(new Error(participating.error.message));
+
+    // 主催と参加で同じ卓を重ねず、本人の提出行がある卓を取り除く。
+    const awaitingSubmission = new Map(
+      [...hosted.data, ...participating.data].map((session) => [
+        session.game_session_id,
+        session.session_name,
+      ]),
+    );
+    for (const sessionId of actionData.data.submittedSessionIds) {
+      awaitingSubmission.delete(sessionId);
     }
 
-    return ok(
-      (sessions ?? []).map(
-        (s) => camelCaseKeys(s as Record<string, unknown>) as UpcomingSession,
-      ),
-    );
+    return ok([
+      ...actionData.data.pendingApplications.map((session) => ({
+        kind: 'application' as const,
+        ...session,
+      })),
+      ...[...awaitingSubmission]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([gameSessionId, sessionName]) => ({
+          kind: 'availability' as const,
+          gameSessionId,
+          sessionName,
+        })),
+    ]);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
 
 /**
- * 新着シナリオを取得（最大3件）
+ * 新着シナリオを取得（最大4件）
  */
-export const getNewScenarios = async (): Promise<Result<NewScenario[]>> => {
+export const getNewScenarios = async (): Promise<
+  Result<Omit<ScenarioCardData, 'isFavorite'>[]>
+> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
       .from('scenarios')
       .select(
         `
-        *,
-        system:scenario_systems(*),
+        scenarioId:scenario_id, name, description, scenarioImageUrl:scenario_image_url,
+        minPlayer:min_player, maxPlayer:max_player,
+        minPlaytime:min_playtime, maxPlaytime:max_playtime,
+        system:scenario_systems(name, color),
         scenarioTags:scenario_tags(
-          tag:tags(*)
+          tag:tags(tagId:tag_id, name, color)
         )
       `,
       )
       .order('created_at', { ascending: false })
-      .limit(3);
+      .limit(4);
 
     if (error) {
       return err(new Error(error.message));
     }
 
-    return ok(
-      (data ?? []).map(
-        (s) => camelCaseKeys(s as Record<string, unknown>) as NewScenario,
-      ),
-    );
+    return ok(data);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
 
 /**
- * 最近のアクティビティを取得（最大5件）
- * 複数テーブルから活動を取得し、timestamp降順でマージ
+ * 種類ごとに最近のアクティビティを最大5件取得し、日時の降順で返す。
  */
 export const getRecentActivity = async (
   userId: string,
@@ -152,44 +249,23 @@ export const getRecentActivity = async (
   try {
     const supabase = await createDbClient();
 
-    // keeper セッション情報 + ユーザーシナリオ情報を並列取得
-    const [{ data: keeperSessions }, { data: userScenarios }] =
-      await Promise.all([
-        supabase
-          .from('game_sessions')
-          .select('game_session_id, session_name')
-          .or(`keeper_id.eq.${userId},created_by_id.eq.${userId}`),
-        supabase
-          .from('scenarios')
-          .select('scenario_id, name')
-          .eq('created_by_id', userId),
-      ]);
-
-    const keeperSessionIds =
-      keeperSessions?.map((s) => s.game_session_id) ?? [];
-    const sessionNameMap = new Map(
-      keeperSessions?.map((s) => [s.game_session_id, s.session_name]) ?? [],
-    );
-
-    const userScenarioIds = userScenarios?.map((s) => s.scenario_id) ?? [];
-    const scenarioNameMap = new Map(
-      userScenarios?.map((s) => [s.scenario_id, s.name]) ?? [],
-    );
+    const hosted = `keeper_id.eq.${userId},created_by_id.eq.${userId}`;
 
     // 4種類のアクティビティを並列取得
     const [participantResult, scenarioResult, completedResult, reviewResult] =
       await Promise.all([
         // 1. セッションへの参加者
-        keeperSessionIds.length > 0
-          ? supabase
-              .from('session_participants')
-              .select('user_id, applied_at, session_id, user:users(nickname)')
-              .in('session_id', keeperSessionIds)
-              .neq('user_id', userId)
-              .not('applied_at', 'is', null)
-              .order('applied_at', { ascending: false })
-              .limit(5)
-          : Promise.resolve({ data: null }),
+        supabase
+          .from('session_participants')
+          .select(
+            'user_id, applied_at, session_id, participant_status, user:users(nickname), session:game_sessions!inner(session_name)',
+          )
+          .or(hosted, { referencedTable: 'session' })
+          .neq('user_id', userId)
+          .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+          .not('applied_at', 'is', null)
+          .order('applied_at', { ascending: false })
+          .limit(5),
 
         // 2. シナリオ更新
         supabase
@@ -200,42 +276,50 @@ export const getRecentActivity = async (
           .limit(5),
 
         // 3. セッション完了
-        keeperSessionIds.length > 0
-          ? supabase
-              .from('game_sessions')
-              .select('game_session_id, session_name, updated_at')
-              .or(`keeper_id.eq.${userId},created_by_id.eq.${userId}`)
-              .eq('session_phase', 'COMPLETED')
-              .order('updated_at', { ascending: false })
-              .limit(5)
-          : Promise.resolve({ data: null }),
+        supabase
+          .from('game_sessions')
+          .select('game_session_id, session_name, completed_at, updated_at')
+          .or(hosted)
+          .eq('session_phase', SessionPhases.COMPLETED.value)
+          .order('completed_at', { ascending: false, nullsFirst: false })
+          .order('updated_at', { ascending: false })
+          .limit(5),
 
         // 4. レビュー投稿
-        userScenarioIds.length > 0
-          ? supabase
-              .from('user_reviews')
-              .select(
-                'user_review_id, created_at, scenario_id, user:users(nickname)',
-              )
-              .in('scenario_id', userScenarioIds)
-              .neq('user_id', userId)
-              .order('created_at', { ascending: false })
-              .limit(5)
-          : Promise.resolve({ data: null }),
+        supabase
+          .from('user_reviews')
+          .select('user_review_id, created_at, scenario:scenarios!inner(name)')
+          .eq('scenario.created_by_id', userId)
+          .neq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(5),
       ]);
+
+    const error =
+      participantResult.error ??
+      scenarioResult.error ??
+      completedResult.error ??
+      reviewResult.error;
+    if (error) return err(new Error(error.message));
 
     const activities: ActivityItem[] = [];
 
     // 参加者アクティビティ
     for (const p of participantResult.data ?? []) {
-      const user = p.user as { nickname: string } | null;
+      if (!p.applied_at) continue;
+      const actorName = p.user?.nickname ?? '不明';
+      const targetName = p.session.session_name;
+      const action =
+        p.participant_status === ParticipantStatuses.CONFIRMED.value
+          ? '参加しました'
+          : '参加を申請しました';
       activities.push({
         id: `participant-${p.session_id}-${p.user_id}`,
         type: 'participant_joined',
-        description: `${user?.nickname ?? '不明'}さんが「${sessionNameMap.get(p.session_id) ?? 'セッション'}」に参加しました`,
-        actorName: user?.nickname ?? '不明',
-        targetName: sessionNameMap.get(p.session_id) ?? '',
-        timestamp: p.applied_at ?? new Date().toISOString(),
+        description: `${actorName}さんが「${targetName}」に${action}`,
+        actorName,
+        targetName,
+        timestamp: withUtcOffsetFallback(p.applied_at),
       });
     }
 
@@ -244,10 +328,10 @@ export const getRecentActivity = async (
       activities.push({
         id: `scenario-${s.scenario_id}`,
         type: 'scenario_updated',
-        description: `「${s.name}」を更新しました`,
+        description: `あなたの「${s.name}」が更新されました`,
         actorName: '',
         targetName: s.name,
-        timestamp: s.updated_at,
+        timestamp: withUtcOffsetFallback(s.updated_at),
       });
     }
 
@@ -256,98 +340,86 @@ export const getRecentActivity = async (
       activities.push({
         id: `session-${s.game_session_id}`,
         type: 'session_completed',
-        description: `「${s.session_name}」が完了しました`,
+        description: `「${s.session_name}」が完了しました。感想を書きませんか`,
         actorName: '',
         targetName: s.session_name,
-        timestamp: s.updated_at,
+        timestamp: withUtcOffsetFallback(s.completed_at ?? s.updated_at),
       });
     }
 
     // レビューアクティビティ
     for (const r of reviewResult.data ?? []) {
-      const user = r.user as { nickname: string } | null;
+      const targetName = r.scenario.name;
       activities.push({
         id: `review-${r.user_review_id}`,
         type: 'review_created',
-        description: `${user?.nickname ?? '不明'}さんが「${scenarioNameMap.get(r.scenario_id) ?? 'シナリオ'}」にレビューを投稿しました`,
-        actorName: user?.nickname ?? '不明',
-        targetName: scenarioNameMap.get(r.scenario_id) ?? '',
-        timestamp: r.created_at,
+        description: `あなたの「${targetName}」に新しいレビューが付きました`,
+        actorName: '',
+        targetName,
+        timestamp: withUtcOffsetFallback(r.created_at),
       });
     }
 
-    return ok(mergeAndSortActivities(activities));
+    return ok(
+      activities.sort(
+        (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
+      ),
+    );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
 
 /**
- * アクティビティ配列をtimestamp降順でソートし、最大5件に制限する
- * getRecentActivityから抽出した純粋関数（テスト容易性のため）
- */
-export const mergeAndSortActivities = (
-  activities: ActivityItem[],
-): ActivityItem[] => {
-  return activities
-    .sort(
-      (a, b) =>
-        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-    )
-    .slice(0, 5);
-};
-
-/**
- * 指定期間のセッション日程を取得（カレンダー用）
+ * 指定期間（終了日を含まない）のセッション日程を取得（カレンダー用）
  * ユーザーが参加または主催しているセッションの日程を返す
  */
 export const getSessionDatesForRange = async (
   userId: string,
   startDate: string,
-  endDate: string,
+  endDateExclusive: string,
 ): Promise<Result<CalendarSessionDate[]>> => {
   try {
     const supabase = await createDbClient();
 
-    // ユーザーが関連するセッションIDを取得
+    const columns = 'game_session_id, session_name, schedule_date';
     const [participantResult, keeperResult] = await Promise.all([
       supabase
         .from('session_participants')
-        .select('session_id')
-        .eq('user_id', userId),
+        .select(`session:game_sessions!inner(${columns})`)
+        .eq('user_id', userId)
+        .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+        .gte('session.schedule_date', startDate)
+        .lt('session.schedule_date', endDateExclusive),
       supabase
         .from('game_sessions')
-        .select('game_session_id')
-        .or(`keeper_id.eq.${userId},created_by_id.eq.${userId}`),
+        .select(columns)
+        .or(`keeper_id.eq.${userId},created_by_id.eq.${userId}`)
+        .gte('schedule_date', startDate)
+        .lt('schedule_date', endDateExclusive),
     ]);
 
-    const sessionIds = new Set([
-      ...(participantResult.data?.map((p) => p.session_id) ?? []),
-      ...(keeperResult.data?.map((s) => s.game_session_id) ?? []),
-    ]);
-
-    if (sessionIds.size === 0) {
-      return ok([]);
+    if (participantResult.error) {
+      return err(new Error(participantResult.error.message));
     }
-
-    const { data, error } = await supabase
-      .from('game_sessions')
-      .select('schedule_date, game_session_id, session_name')
-      .in('game_session_id', [...sessionIds])
-      .not('schedule_date', 'is', null)
-      .gte('schedule_date', startDate)
-      .lte('schedule_date', endDate);
-
-    if (error) {
-      return err(new Error(error.message));
+    if (keeperResult.error) {
+      return err(new Error(keeperResult.error.message));
+    }
+    const sessions = new Map(
+      keeperResult.data.map((session) => [session.game_session_id, session]),
+    );
+    for (const { session } of participantResult.data) {
+      sessions.set(session.game_session_id, session);
     }
 
     return ok(
-      (data ?? []).map((d) => ({
-        scheduleDate: d.schedule_date as string,
-        sessionId: d.game_session_id,
-        sessionName: d.session_name,
-      })),
+      [...sessions.values()].flatMap((session) =>
+        toSessionSchedule([], session.schedule_date).map(({ date }) => ({
+          scheduleDate: date,
+          sessionId: session.game_session_id,
+          sessionName: session.session_name,
+        })),
+      ),
     );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

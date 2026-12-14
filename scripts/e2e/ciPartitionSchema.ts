@@ -23,7 +23,7 @@ const keys = z.array(z.string().min(1));
 const shard = z.strictObject({
   id: ciShardIdSchema,
   planDigest: selectionDigestSchema,
-  requiredKeys: keys.min(1),
+  requiredKeys: keys,
   extraKeys: keys,
 });
 
@@ -52,7 +52,8 @@ export const ciPartitionManifestSchema = z.strictObject({
   runnerSelectionFallback: z.literal(true).optional(),
   projectionReasons: z.array(selectionReasonSchema),
   shards: z.tuple([
-    shard.extend({ id: z.literal('required') }),
+    shard.extend({ id: z.literal('required'), requiredKeys: keys.min(1) }),
+    // PRで変更選択がlegacyを要さない場合だけ、legacy-localは空になる。
     shard.extend({ id: z.literal('legacy-local') }),
   ]),
 });

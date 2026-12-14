@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioSearchModal } from './ScenarioSearchModal';
@@ -17,20 +17,41 @@ const mockScenarios: ScenarioSummary[] = [
   {
     scenarioId: '01HTESTSCENARIO001AAAA',
     name: 'テストシナリオA',
+    author: 'テスト作者A',
     systemName: 'クトゥルフ神話TRPG',
+    systemColor: 'oklch(0.674 0.103 245)',
     minPlayer: 3,
     maxPlayer: 5,
     minPlaytime: 120,
     maxPlaytime: 180,
+    handoutType: 'SECRET',
+    scenarioImageUrl: null,
   },
   {
     scenarioId: '01HTESTSCENARIO002BBBB',
     name: 'テストシナリオB',
+    author: 'テスト作者B',
     systemName: 'ソード・ワールド2.5',
+    systemColor: 'oklch(0.674 0.103 153)',
     minPlayer: 2,
     maxPlayer: 4,
     minPlaytime: 60,
     maxPlaytime: 90,
+    handoutType: 'PUBLIC',
+    scenarioImageUrl: null,
+  },
+  {
+    scenarioId: '01HTESTSCENARIO003CCCC',
+    name: 'テストシナリオC',
+    author: null,
+    systemName: 'インセイン',
+    systemColor: 'oklch(0.674 0.103 20)',
+    minPlayer: null,
+    maxPlayer: null,
+    minPlaytime: null,
+    maxPlaytime: null,
+    handoutType: 'NONE',
+    scenarioImageUrl: null,
   },
 ];
 
@@ -134,6 +155,31 @@ describe('ScenarioSearchModal', () => {
         expect.objectContaining({ scenarioName: 'テスト' }),
       );
     });
+
+    it.each([
+      ['シナリオIDまたは詳細URLで検索', '01HTESTSCENARIO001AAAA'],
+      ['シナリオ名で検索', 'テスト'],
+    ])('%sの入力を消してフォーカスを戻せる', async (label, value) => {
+      render(<ScenarioSearchModal {...defaultProps} />);
+      const input = screen.getByLabelText(label);
+
+      expect(
+        screen.queryByRole('button', { name: '入力を消す' }),
+      ).not.toBeInTheDocument();
+
+      fireEvent.change(input, { target: { value } });
+      const clearButton = screen.getByRole('button', { name: '入力を消す' });
+      expect(clearButton).toHaveAttribute('aria-controls', input.id);
+      fireEvent.click(clearButton);
+
+      expect(input).toHaveValue('');
+      expect(input).toHaveFocus();
+      expect(clearButton).not.toBeInTheDocument();
+
+      await act(async () => {
+        vi.advanceTimersByTime(500);
+      });
+    });
   });
 
   describe('シナリオ選択', () => {
@@ -159,10 +205,27 @@ describe('ScenarioSearchModal', () => {
         await Promise.resolve();
       });
 
-      expect(screen.getByText('テストシナリオA')).toBeInTheDocument();
+      const results = screen.getByRole('radiogroup', {
+        name: 'シナリオの候補',
+      });
+      const firstScenario = within(results).getByRole('radio', {
+        name: /テストシナリオA/,
+        checked: false,
+      });
+      expect(firstScenario).toHaveTextContent('3〜5人');
+      expect(firstScenario).toHaveTextContent('2〜3時間');
+      expect(firstScenario).toHaveTextContent('テスト作者A');
 
-      // シナリオをクリックして選択
-      fireEvent.click(screen.getByText('テストシナリオA'));
+      const secondScenario = within(results).getByRole('radio', {
+        name: /テストシナリオB/,
+        checked: false,
+      });
+      expect(secondScenario).toHaveTextContent('2〜4人');
+      expect(secondScenario).toHaveTextContent('1〜2時間');
+      expect(secondScenario).toHaveTextContent('テスト作者B');
+
+      fireEvent.click(firstScenario);
+      expect(firstScenario).toBeChecked();
 
       // 「選択」ボタンをクリック
       fireEvent.click(screen.getByRole('button', { name: /選択/ }));
@@ -170,11 +233,13 @@ describe('ScenarioSearchModal', () => {
       expect(onSelect).toHaveBeenCalledWith(mockScenarios[0]);
     });
 
-    it('未選択時は「選択」ボタンが disabled', () => {
+    it('未選択時は「選択」ボタンが押せない', () => {
       render(<ScenarioSearchModal {...defaultProps} />);
 
       const confirmButton = screen.getByRole('button', { name: /選択/ });
-      expect(confirmButton).toBeDisabled();
+      expect(confirmButton).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.click(confirmButton);
+      expect(defaultProps.onSelect).not.toHaveBeenCalled();
     });
 
     it('シナリオを選択すると「選択」ボタンが有効になる', async () => {
@@ -185,8 +250,8 @@ describe('ScenarioSearchModal', () => {
 
       render(<ScenarioSearchModal {...defaultProps} />);
 
-      // 選択前は disabled
-      expect(screen.getByRole('button', { name: /選択/ })).toBeDisabled();
+      const confirmButton = screen.getByRole('button', { name: /選択/ });
+      expect(confirmButton).toHaveAttribute('aria-disabled', 'true');
 
       // 検索して結果を表示
       const input = screen.getByLabelText('シナリオ名で検索');
@@ -201,13 +266,53 @@ describe('ScenarioSearchModal', () => {
         await Promise.resolve();
       });
 
-      expect(screen.getByText('テストシナリオA')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('radio', { name: /テストシナリオA/ }));
+      expect(confirmButton).not.toHaveAttribute('aria-disabled', 'true');
+    });
 
-      // シナリオをクリック
-      fireEvent.click(screen.getByText('テストシナリオA'));
+    it('矢印キーでフォーカスと選択を移動し Enter で確定する', async () => {
+      const onSelect = vi.fn();
+      mockSearchAction.mockResolvedValue({
+        success: true,
+        data: mockScenarios,
+      });
 
-      // 選択後は enabled
-      expect(screen.getByRole('button', { name: /選択/ })).not.toBeDisabled();
+      render(<ScenarioSearchModal {...defaultProps} onSelect={onSelect} />);
+      await act(async () => {
+        vi.advanceTimersByTime(500);
+      });
+
+      const results = screen.getByRole('radiogroup', {
+        name: 'シナリオの候補',
+      });
+      const firstScenario = within(results).getByRole('radio', {
+        name: /テストシナリオA/,
+      });
+      const secondScenario = within(results).getByRole('radio', {
+        name: /テストシナリオB/,
+      });
+      const lastScenario = within(results).getByRole('radio', {
+        name: /テストシナリオC/,
+      });
+
+      expect(firstScenario).toHaveAttribute('tabindex', '0');
+      expect(secondScenario).toHaveAttribute('tabindex', '-1');
+      firstScenario.focus();
+
+      fireEvent.keyDown(firstScenario, { key: 'ArrowUp' });
+      expect(lastScenario).toHaveFocus();
+      expect(lastScenario).toBeChecked();
+      expect(firstScenario).toHaveAttribute('tabindex', '-1');
+      expect(lastScenario).toHaveAttribute('tabindex', '0');
+
+      fireEvent.keyDown(lastScenario, { key: 'ArrowDown' });
+      expect(firstScenario).toHaveFocus();
+      expect(firstScenario).toBeChecked();
+      expect(lastScenario).not.toBeChecked();
+      expect(onSelect).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(firstScenario, { key: 'Enter' });
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(mockScenarios[0]);
     });
   });
 });

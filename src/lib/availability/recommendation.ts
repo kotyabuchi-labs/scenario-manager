@@ -89,7 +89,7 @@ const minutesToLabel = (minutes: number): string => {
 };
 
 const groupLabel = (group: RecommendationGroupType): string =>
-  group === 'all_users' ? '全ユーザー参加可' : '見学者を除けば全員参加可';
+  group === 'all_users' ? '全ユーザー参加可' : '観戦者を除けば全員参加可';
 
 const normalizeParticipants = (
   participants: RecommendationParticipant[],
@@ -643,8 +643,8 @@ export const buildScheduleRecommendations = ({
   if (uniqueRequiredUsersOnlyItems.length > 0) {
     groups.push({
       group: 'required_users_only',
-      title: '見学者を除けば参加できる候補',
-      note: 'ここから下は見学者が参加できない候補です',
+      title: '観戦者を除けば参加できる候補',
+      note: 'ここから下は観戦者が参加できない候補です',
       items: uniqueRequiredUsersOnlyItems,
     });
   }

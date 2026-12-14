@@ -12,30 +12,32 @@ import { defineTokens } from '@pandacss/dev';
  * - 9以上: ページレベルの余白
  */
 export const spacing = defineTokens.spacing({
+  badge: {
+    count: { value: '0.5625rem' },
+    status: { value: '0.6875rem' },
+  },
+  // 線1本ぶんの隙間（区切り線をちょうど収める。線の太さ borderWidths.hairline と同じ値）
+  hairline: { value: '{borderWidths.hairline}' },
   // 基本スケール（4px単位）
   0: { value: '0' },
+  0.5: { value: '0.125rem' },
   1: { value: '4px' },
+  1.5: { value: '0.375rem' },
   2: { value: '8px' },
+  2.5: { value: '0.625rem' },
   3: { value: '12px' },
+  3.5: { value: '0.875rem' },
   4: { value: '16px' },
+  4.5: { value: '{sizes.4.5}' },
   5: { value: '20px' },
+  5.5: { value: '1.375rem' },
   6: { value: '24px' },
   7: { value: '28px' },
   8: { value: '32px' },
   9: { value: '36px' },
   10: { value: '40px' },
   12: { value: '48px' },
-  14: { value: '56px' },
   16: { value: '64px' },
   20: { value: '80px' },
-  24: { value: '96px' },
-
-  // セマンティックエイリアス（後方互換 + 可読性）
-  xs: { value: '{spacing.1}' }, // 4px
-  sm: { value: '{spacing.2}' }, // 8px
-  md: { value: '{spacing.4}' }, // 16px
-  lg: { value: '{spacing.6}' }, // 24px
-  xl: { value: '{spacing.8}' }, // 32px
-  '2xl': { value: '{spacing.12}' }, // 48px
-  '3xl': { value: '{spacing.16}' }, // 64px
+  30: { value: '7.5rem' },
 });

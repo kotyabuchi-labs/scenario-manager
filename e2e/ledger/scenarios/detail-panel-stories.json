@@ -1,0 +1,175 @@
+[
+  {
+    "scenarioId": "detail-panel-stories",
+    "title": "詳細画面の目次・リンク・表示の切り替え",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-detail-toc-mobile",
+        "title": "スマホのシナリオ詳細は目次をダイアログで開閉できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:63322a26fcf5bd66069fb2cf1668bcccf7c46beafde27569512ff519b6a50200",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-user-detail-toc-mobile",
+        "title": "スマホのユーザー詳細は目次をダイアログで開閉できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-detail-controls",
+        "title": "シナリオ詳細の配布リンク・非表示コメントの表示・ネタバレ表示を切り替えられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:a282f4b580da2948b123cb9091046aebec415b8a26888e829cb72a1d82a5a179",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7ea2ff3ddc68e7ccea7c8f2916e2e015afe97ee2fe39cc05401c13cb3ef9df8e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e24346a0c5fcf3ab200cb5a46f39d9dd3b420cfd4c7305174b2ef3890f4732aa",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-user-detail-own-profile-link",
+        "title": "自分のユーザー詳細はプロフィール設定へのリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-scenario-link",
+        "title": "セッション詳細の見出しの下にシナリオへのリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-back-mobile",
+        "title": "スマホのセッション詳細は上にセッション一覧へ戻るリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:da2b29101f396f6056f4a81097b786d2993486644417b96897cdb3f2f51907aa",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

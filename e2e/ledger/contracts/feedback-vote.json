@@ -1,0 +1,83 @@
+[
+  {
+    "target": "function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "隔離された投稿の詳細を未投票の利用者が開くと、投票ボタンは未選択で0票を示す。押すと選択済みで1票になり、同じ投稿を再読み込みしても表示を確認できる。再度押すと未選択の0票へ戻り、再読み込みしても同じ表示になる。",
+        "basis": ["e2e/isolated/feedback-vote.spec.ts"],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "隔離した投稿の詳細で、投稿者とは別の利用者が「投票する」を押すと、未選択の0票から選択済みの1票になり、同じ詳細の再読み込み後もその表示を保つ。もう一度押すと未選択の0票になり、再読み込み後もその表示を保つ。Chromiumとmobile-chromeで観測する。",
+        "basis": [
+          "e2e/isolated/feedback-vote.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackDetailHeader.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "voter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

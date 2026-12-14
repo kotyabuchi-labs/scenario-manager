@@ -3,11 +3,33 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ToggleGroup } from './toggle-group';
 import * as stories from './toggle-group.stories';
+
+import { toggleGroup as toggleGroupRecipe } from '@/styles/recipes/toggle-group';
 
 const { Default, Multiple, Disabled } = composeStories(stories);
 
 describe('ToggleGroup', () => {
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<ToggleGroup items={[{ value: 'one', item: '1' }]} size={size} />);
+    expect(screen.getByRole('radio', { name: 'one' })).toHaveClass(
+      `toggleGroup__item--size_${size}`,
+    );
+    expect(screen.getByRole('radiogroup')).toHaveClass(
+      `toggleGroup__root--size_${size}`,
+    );
+    expect(toggleGroupRecipe.variants?.size?.[size]).toMatchObject({
+      root: { borderRadius: `segment.${size}` },
+      item: { h: `control.${size}`, borderRadius: `control.${size}` },
+    });
+  });
+
   describe('レンダリング', () => {
     // TGL-01: デフォルト状態で正しく表示される
     it('デフォルト状態で正しく表示される', () => {

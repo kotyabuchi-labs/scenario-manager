@@ -1,11 +1,11 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
-import { baselineSchema } from './baseline';
+import { baselineDigest, baselineSchema } from './baseline';
 import { ciPartitionManifestSchema } from './ciPartitionSchema';
 import { githubEventPolicySchema } from './githubEventSchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
-import { ARTIFACTS, baselineDigest } from './staticGate';
+import { ARTIFACTS } from './staticGate';
 import { assertSurfaceReceipt, surfaceReceiptSchema } from './surfaceReceipt';
 import { readRevisionFile } from './trustedRevision';
 
@@ -39,6 +39,7 @@ const reportSchema = z.object({
 
 type CiStaticReportOptions = {
   bootstrapApproval?: string | undefined;
+  ledgerRebaselineApproval?: string | undefined;
   inputs?: InputFingerprint;
 };
 
@@ -93,6 +94,9 @@ export const assertCiStaticReport = (
     report,
     artifacts: ARTIFACTS,
     ...options,
+    ledgerRebaselineApproval: isBootstrap
+      ? undefined
+      : options.ledgerRebaselineApproval,
   });
   return report;
 };

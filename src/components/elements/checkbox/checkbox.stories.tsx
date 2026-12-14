@@ -27,14 +27,13 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト状態
  */
-export const Default: Story = {
-  args: {},
-};
+export const Default: Story = { name: '既定', args: {} };
 
 /**
  * チェック済み
  */
 export const Checked: Story = {
+  name: 'チェックあり',
   args: {
     checked: true,
   },
@@ -44,6 +43,7 @@ export const Checked: Story = {
  * 未チェック
  */
 export const Unchecked: Story = {
+  name: 'チェックなし',
   args: {
     checked: false,
   },
@@ -53,6 +53,7 @@ export const Unchecked: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     disabled: true,
   },
@@ -62,6 +63,7 @@ export const Disabled: Story = {
  * ラベル付き
  */
 export const WithLabel: Story = {
+  name: 'ラベルつき',
   args: {
     children: '利用規約に同意する',
   },
@@ -71,6 +73,7 @@ export const WithLabel: Story = {
  * 制御コンポーネント
  */
 export const Controlled: Story = {
+  name: '外部で制御',
   render: () => {
     const [isChecked, setIsChecked] = useState(false);
     return (
@@ -88,6 +91,7 @@ export const Controlled: Story = {
  * フォームでの使用
  */
 export const InForm: Story = {
+  name: 'フォームの中',
   render: () => (
     <form>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

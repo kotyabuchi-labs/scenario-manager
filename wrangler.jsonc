@@ -12,6 +12,10 @@
     {
       "binding": "SCENARIO_IMAGES",
       "bucket_name": "scenario-images"
+    },
+    {
+      "binding": "FEEDBACK_SCREENSHOTS",
+      "bucket_name": "feedback-screenshots"
     }
   ],
   "observability": {

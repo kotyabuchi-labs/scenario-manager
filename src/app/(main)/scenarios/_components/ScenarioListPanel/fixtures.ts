@@ -1,4 +1,4 @@
-import type { ScenarioWithRelations } from '../../interface';
+import type { ScenarioListItem } from '../../interface';
 
 const timestamp = '2026-07-01T00:00:00.000Z';
 
@@ -6,36 +6,42 @@ export const systems = [
   {
     systemId: 'coc7',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'coc6',
     name: 'CoC 6版',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'sw25',
     name: 'ソード・ワールド2.5',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'emo',
     name: 'エモクロアTRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'ins',
     name: 'インセイン',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'dx',
     name: 'ダブルクロス The 3rd',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
@@ -56,9 +62,10 @@ export const tags = [
 }));
 
 export const createScenario = (
-  overrides: Partial<ScenarioWithRelations> = {},
-): ScenarioWithRelations => ({
+  overrides: Partial<ScenarioListItem> = {},
+): ScenarioListItem => ({
   scenarioId: 'scenario-seaside',
+  isFavorite: false,
   name: '海辺のあいまいな約束',
   description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
   author: '海の作者',
@@ -71,6 +78,7 @@ export const createScenario = (
   system: {
     systemId: 'coc6',
     name: 'CoC 6版',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
@@ -92,11 +100,13 @@ export const scenarios = [
   createScenario(),
   createScenario({
     scenarioId: 'scenario-twilight',
+    isFavorite: true,
     name: '黄昏の街で、きみに問う',
     scenarioSystemId: 'coc7',
     system: {
       systemId: 'coc7',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: timestamp,
       updatedAt: timestamp,
     },
@@ -116,6 +126,7 @@ export const scenarios = [
     system: {
       systemId: 'emo',
       name: 'エモクロアTRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: timestamp,
       updatedAt: timestamp,
     },
@@ -128,6 +139,7 @@ export const scenarios = [
   }),
   createScenario({
     scenarioId: 'scenario-rain',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '雨上がりに君と',
     createdAt: '2026-07-04T00:00:00.000Z',
   }),
@@ -138,6 +150,7 @@ export const scenarios = [
   }),
   createScenario({
     scenarioId: 'scenario-end',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '終末にさよなら',
     createdAt: '2026-07-06T00:00:00.000Z',
   }),

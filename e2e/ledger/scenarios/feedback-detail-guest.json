@@ -1,0 +1,55 @@
+[
+  {
+    "scenarioId": "feedback-detail-guest",
+    "title": "未ログイン向けフィードバック詳細の案内と導線",
+    "cases": [
+      {
+        "caseId": "feedback-detail-guest-prompt",
+        "title": "未ログインでフィードバック詳細の案内を開き直し、トップへ戻れる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:4bbbb903722e5d68028eb7cd9e6484bdf6e03993f600c3b551abeaacad37b08e",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:6b6e63d7cc32ead66a3c7171cff3ba3043b82f71f616dee5fba6c73046799593",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

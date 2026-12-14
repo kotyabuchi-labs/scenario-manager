@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Select } from './select';
 
+import { select as selectRecipe } from '@/styles/recipes/select';
+
 const mockItems = [
   { label: 'りんご', value: 'apple' },
   { label: 'バナナ', value: 'banana' },
@@ -17,6 +19,36 @@ const mockItemsWithDisabled = [
 ];
 
 describe('Select', () => {
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<Select items={[]} size={size} />);
+    expect(screen.getByRole('combobox')).toHaveClass(
+      `select__trigger--size_${size}`,
+    );
+    expect(selectRecipe.variants?.size?.[size]?.trigger).toEqual({
+      h: `control.${size}`,
+      borderRadius: `control.${size}`,
+    });
+  });
+
+  it('subtle で沈んだ面とホバー時の境界線を適用する', () => {
+    render(<Select items={[]} variant="subtle" aria-label="並び順" />);
+
+    expect(screen.getByRole('combobox', { name: '並び順' })).toHaveClass(
+      'select__trigger--variant_subtle',
+    );
+    expect(selectRecipe.variants?.variant?.subtle?.trigger).toMatchObject({
+      bg: 'bg.sunken',
+      _hover: {
+        '&:not([disabled])': { bg: 'bg.card', borderColor: 'border.subtle' },
+      },
+    });
+  });
+
   it('プレースホルダーを表示できる', () => {
     render(
       <Select

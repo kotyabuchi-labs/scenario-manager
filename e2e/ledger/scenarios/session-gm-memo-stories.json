@@ -1,0 +1,48 @@
+[
+  {
+    "scenarioId": "session-gm-memo-stories",
+    "title": "セッション詳細StoryのGMメモ編集",
+    "cases": [
+      {
+        "caseId": "storybook-session-gm-memo-cancel",
+        "title": "GMメモの下書きをキャンセルし、編集を開き直すと元のメモを表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:4c57ea29ccfbbb84cbff04942588143255c7a91cf4be4dc41eb522ed09cb1661",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:41ad319a5226b65cec8a5b6a379bbbee706dc41837c004d2ac0de941908fe41c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803",
+            "aspect": "error-feedback",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

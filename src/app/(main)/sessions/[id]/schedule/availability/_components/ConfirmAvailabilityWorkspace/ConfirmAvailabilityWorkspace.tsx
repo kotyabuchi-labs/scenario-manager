@@ -1,0 +1,281 @@
+'use client';
+
+import { useId, useMemo, useOptimistic, useState, useTransition } from 'react';
+import { isSameDay } from 'date-fns';
+import { isNil } from 'ramda';
+
+import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
+import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
+import { ConfirmSidebarContent } from '../ConfirmSidebarContent';
+import { ConfirmWorkspaceLayout } from '../ConfirmWorkspaceLayout';
+import { ConfirmWorkspaceStickyBar } from '../ConfirmWorkspaceStickyBar';
+import { buildConfirmCalendarDays, calendarLegendItems } from '../calendarDays';
+import { DayTimeline } from '../DayTimeline';
+import { sectionStack } from '../styles';
+import * as styles from './styles';
+
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import {
+  isOverlappingTimeBlock,
+  isSameTimeBlock,
+  sortTimeBlocksByStart,
+} from '@/lib/availability/timeBlockUtils';
+import { err, ok, type Result } from '@/types/result';
+
+import type { Route } from 'next';
+import type { confirmScheduleTimeBlocksAction } from '../../../confirm/actions';
+import type {
+  AvailabilityTimeBlockInput,
+  AvailabilityWorkspaceData,
+  RecommendationGroup,
+  RecommendationItem,
+} from '../../interface';
+import type { WorkspaceHeading } from '../workspaceLayoutProps';
+
+type ConfirmScheduleTimeBlocksResult = Awaited<
+  ReturnType<typeof confirmScheduleTimeBlocksAction>
+>;
+
+type ConfirmAvailabilityWorkspaceProps = {
+  heading?: WorkspaceHeading | undefined;
+  workspaceData: AvailabilityWorkspaceData;
+  cancelHref: Route<string>;
+  recommendationGroups: RecommendationGroup[];
+  onConfirmTimeBlocks: (
+    timeBlocks: AvailabilityTimeBlockInput[],
+  ) =>
+    | Promise<ConfirmScheduleTimeBlocksResult>
+    | ConfirmScheduleTimeBlocksResult;
+};
+
+const normalizeTimeBlocks = (
+  timeBlocks: AvailabilityTimeBlockInput[],
+): AvailabilityTimeBlockInput[] =>
+  sortTimeBlocksByStart(
+    timeBlocks.map((block) => ({
+      startAt: new Date(block.startAt).toISOString(),
+      endAt: new Date(block.endAt).toISOString(),
+    })),
+  );
+
+const toggleRecommendationTimeBlocks = (
+  currentTimeBlocks: AvailabilityTimeBlockInput[],
+  item: RecommendationItem,
+): Result<AvailabilityTimeBlockInput[]> => {
+  const allSelected = item.timeBlocks.every((block) =>
+    currentTimeBlocks.some((current) => isSameTimeBlock(current, block)),
+  );
+
+  if (allSelected) {
+    return {
+      success: true,
+      data: currentTimeBlocks.filter(
+        (current) =>
+          !item.timeBlocks.some((block) => isSameTimeBlock(current, block)),
+      ),
+    };
+  }
+
+  const timeBlocksToAdd = item.timeBlocks.filter(
+    (block) =>
+      !currentTimeBlocks.some((current) => isSameTimeBlock(current, block)),
+  );
+
+  for (const nextBlock of timeBlocksToAdd) {
+    const overlaps = currentTimeBlocks.some(
+      (current) =>
+        !isSameTimeBlock(current, nextBlock) &&
+        isOverlappingTimeBlock(current, nextBlock),
+    );
+    if (overlaps) {
+      return err(
+        new Error('選択中の日程と時間が重複するため、この候補は追加できません'),
+      );
+    }
+  }
+
+  return {
+    success: true,
+    data: normalizeTimeBlocks([...currentTimeBlocks, ...timeBlocksToAdd]),
+  };
+};
+
+export const ConfirmAvailabilityWorkspace = ({
+  heading,
+  workspaceData,
+  cancelHref,
+  recommendationGroups,
+  onConfirmTimeBlocks,
+}: ConfirmAvailabilityWorkspaceProps) => {
+  const calendarHeadingId = useId();
+  const editorHeadingId = useId();
+  const [selectedTimeBlocks, setSelectedTimeBlocks] = useState(() =>
+    normalizeTimeBlocks(workspaceData.confirmedScheduleTimeBlocks),
+  );
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const firstBlock =
+      selectedTimeBlocks[0] ??
+      recommendationGroups.find((group) => group.items.length > 0)?.items[0]
+        ?.timeBlocks[0];
+    return isNil(firstBlock) ? new Date() : new Date(firstBlock.startAt);
+  });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [confirmFeedback, setConfirmFeedback] =
+    useState<Result<string, string>>();
+  const [feedback, setOptimisticFeedback] = useOptimistic(confirmFeedback);
+  const [recommendationError, setRecommendationError] = useState<string>();
+  const [isPending, startTransition] = useTransition();
+
+  const days = buildConfirmCalendarDays(workspaceData, selectedTimeBlocks);
+  const { myAvailabilityTimeBlocks, otherUserAvailabilityTimeBlocks } =
+    workspaceData;
+  const availabilityTimeBlocks = useMemo(
+    () => [...myAvailabilityTimeBlocks, ...otherUserAvailabilityTimeBlocks],
+    [myAvailabilityTimeBlocks, otherUserAvailabilityTimeBlocks],
+  );
+
+  const updateSelection = (nextBlocks: AvailabilityTimeBlockInput[]) => {
+    setSelectedTimeBlocks(nextBlocks);
+    setConfirmFeedback(undefined);
+    setRecommendationError(undefined);
+  };
+
+  const addTimeBlock = (
+    block: AvailabilityTimeBlockInput,
+  ): { ok: true } | { ok: false; message: string } => {
+    const hasOverlap = selectedTimeBlocks.some((current) =>
+      isOverlappingTimeBlock(current, block),
+    );
+    if (hasOverlap) {
+      return { ok: false, message: '選択中の日程と時間が重複しています' };
+    }
+
+    updateSelection(sortTimeBlocksByStart([...selectedTimeBlocks, block]));
+    setSelectedDate(new Date(block.startAt));
+    return { ok: true };
+  };
+
+  const handleToggleRecommendation = (item: RecommendationItem) => {
+    const result = toggleRecommendationTimeBlocks(selectedTimeBlocks, item);
+    if (!result.success) {
+      setRecommendationError(result.error.message);
+      return;
+    }
+
+    updateSelection(result.data);
+    const firstTimeBlock = item.timeBlocks[0];
+    if (!isNil(firstTimeBlock)) {
+      setSelectedDate(new Date(firstTimeBlock.startAt));
+    }
+  };
+
+  const handleConfirm = () => {
+    setConfirmFeedback(undefined);
+    startTransition(async () => {
+      setOptimisticFeedback(ok('日程を確定しています。'));
+      try {
+        const result = await onConfirmTimeBlocks(selectedTimeBlocks);
+        if (!result.success) {
+          setConfirmFeedback(err(result.error.message));
+          return;
+        }
+      } catch {
+        setConfirmFeedback(err('再度お試しください。'));
+        return;
+      }
+      markSessionListsDirty();
+      setConfirmFeedback(ok('確定日程を保存しました。'));
+    });
+  };
+
+  const selectedDateRecommendationCount = recommendationGroups
+    .flatMap((group) => group.items)
+    .filter((item) =>
+      item.timeBlocks.some((block) => isSameDay(block.startAt, selectedDate)),
+    ).length;
+
+  return (
+    <ConfirmWorkspaceLayout
+      heading={heading}
+      mobileSidebarOpen={mobileSidebarOpen}
+      onMobileSidebarOpenChange={setMobileSidebarOpen}
+      calendarSection={
+        <BaseAvailabilityCalendar
+          selectedDate={selectedDate}
+          onSelectDate={(date) => {
+            if (!isNil(date)) {
+              setSelectedDate(date);
+            }
+          }}
+          days={days}
+          legendItems={Object.values(calendarLegendItems.confirm)}
+          legendLabel="参加できる必須参加者の凡例"
+          headingId={calendarHeadingId}
+          title="日程確定カレンダー"
+        />
+      }
+      selectedTimeBlocksSection={
+        <div className={sectionStack}>
+          <DayTimeline
+            date={selectedDate}
+            members={workspaceData.members}
+            blocks={availabilityTimeBlocks}
+          />
+          <AvailabilityTimeBlockEditor
+            selectedDate={selectedDate}
+            onAddTimeBlock={addTimeBlock}
+            isPending={isPending}
+            labelledBy={editorHeadingId}
+            header={
+              <BrowsePanelHeader
+                id={editorHeadingId}
+                title="日程を追加"
+                titleAddon={
+                  <p className={styles.editorNote}>30分単位 / 日跨ぎ可</p>
+                }
+              />
+            }
+            actionLabel="追加"
+            actionPlacement="inline"
+          />
+        </div>
+      }
+      sidebarSection={
+        <ConfirmSidebarContent
+          groups={recommendationGroups}
+          selectedTimeBlocks={selectedTimeBlocks}
+          onClickRecommendation={handleToggleRecommendation}
+          onRemoveTimeBlock={(index) =>
+            updateSelection(
+              selectedTimeBlocks.filter(
+                (_, currentIndex) => currentIndex !== index,
+              ),
+            )
+          }
+          isPending={isPending}
+          errorMessage={recommendationError}
+        />
+      }
+      stickyBar={
+        <ConfirmWorkspaceStickyBar
+          timeBlocks={selectedTimeBlocks}
+          minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
+          primaryActionLabel={isPending ? '確定中...' : '日程を確定'}
+          onPrimaryAction={handleConfirm}
+          primaryDisabled={isPending || selectedTimeBlocks.length === 0}
+          cancelHref={cancelHref}
+          statusText={feedback?.success ? feedback.data : undefined}
+          errorText={
+            feedback?.success === false
+              ? `日程を確定できませんでした。${feedback.error}`
+              : undefined
+          }
+          sidebarToggleLabel={`おすすめ (${selectedDateRecommendationCount})`}
+          onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
+          sidebarOpen={mobileSidebarOpen}
+        />
+      }
+    />
+  );
+};

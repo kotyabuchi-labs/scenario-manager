@@ -1,86 +1,199 @@
 'use client';
 
 import { useRef } from 'react';
-import { Dialog } from '@ark-ui/react/dialog';
+import { Dialog, type DialogRootProps } from '@ark-ui/react/dialog';
+import { Drawer } from '@ark-ui/react/drawer';
 import { Portal } from '@ark-ui/react/portal';
+import { Warning } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { ModalCloseButton } from './ModalCloseButton';
 import * as styles from './styles';
+import { useCoarsePointer } from './useCoarsePointer';
+import { useVisualViewportBox } from './useVisualViewportBox';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
-type ModalProps = {
+type ModalProps = Pick<
+  DialogRootProps,
+  'role' | 'closeOnInteractOutside' | 'closeOnEscape'
+> & {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
   onExitComplete?: () => void;
   title: string;
   children: ReactNode;
+  trigger?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
-  headerVariant?: 'default' | 'danger';
-  headerIcon?: ReactNode;
+  /** false の間は閉じられない（送信中など）。閉じる要求を親に伝えず、× とハンドルも効かなくする。 */
+  dismissible?: boolean;
+  showCloseButton?: boolean;
+  initialFocus?: 'field' | 'close' | (() => HTMLElement | null);
+  description?: ReactNode;
+  alert?: string | null;
+  /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */
+  closeButtonRef?: RefObject<HTMLButtonElement | null>;
 };
 
+const FIELD_SELECTOR =
+  ':is(input:not([type="hidden"], [type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [role="combobox"]):not(:disabled, [aria-disabled="true"])';
+
+/** 入力・説明・確認に共通するダイアログ。 */
 export const Modal = ({
   open,
   onOpenChange,
   onExitComplete,
   title,
   children,
+  trigger,
   footer,
   size = 'md',
   mobileSheet = false,
-  headerVariant = 'default',
-  headerIcon,
+  dismissible = true,
+  role = 'dialog',
+  showCloseButton = true,
+  closeOnInteractOutside = false,
+  closeOnEscape = true,
+  initialFocus = 'field',
+  description,
+  alert,
+  closeButtonRef,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const viewportBox = useVisualViewportBox(open, contentRef);
+  const isCoarsePointer = useCoarsePointer();
+
+  const getInitialFocus = () => {
+    const fallback = closeRef.current ?? contentRef.current;
+
+    if (typeof initialFocus === 'function') return initialFocus() ?? fallback;
+    if (initialFocus === 'close' || isNil(bodyRef.current)) return fallback;
+
+    const fields =
+      bodyRef.current.querySelectorAll<HTMLElement>(FIELD_SELECTOR);
+    return (
+      Array.from(fields).find(
+        (field) => !field.closest('[hidden], [inert], [aria-hidden="true"]'),
+      ) ?? fallback
+    );
+  };
+
+  // スマホのシートは指で下げて閉じられる Drawer、それ以外は Dialog。中身は共通
+  const Trigger = mobileSheet ? Drawer.Trigger : Dialog.Trigger;
+  const Title = mobileSheet ? Drawer.Title : Dialog.Title;
+  const CloseTrigger = mobileSheet ? Drawer.CloseTrigger : Dialog.CloseTrigger;
+  const Description = mobileSheet ? Drawer.Description : Dialog.Description;
+  // 閉じる要求を断ると、指で下げたシートがその位置で止まる（Ark の Drawer は親が閉じるのを待つ）。
+  // 断るのではなく、閉じられない間は閉じる操作そのものを効かなくする
+  const rootProps = {
+    open,
+    onOpenChange: (details: { open: boolean }) => {
+      if (dismissible || details.open) onOpenChange(details);
+    },
+    onExitComplete,
+    role,
+    closeOnInteractOutside: dismissible && closeOnInteractOutside,
+    closeOnEscape: dismissible && closeOnEscape,
+    restoreFocus: true,
+    lazyMount: true,
+    unmountOnExit: true,
+    initialFocusEl: getInitialFocus,
+  };
+
+  const triggerElement = trigger ? <Trigger asChild>{trigger}</Trigger> : null;
+
+  const frame = (
+    <>
+      <header className={styles.header}>
+        <Title className={styles.title}>{title}</Title>
+        {showCloseButton ? (
+          <CloseTrigger asChild>
+            <ModalCloseButton
+              disabled={!dismissible}
+              ref={(node) => {
+                closeRef.current = node;
+                if (closeButtonRef) closeButtonRef.current = node;
+              }}
+            />
+          </CloseTrigger>
+        ) : null}
+      </header>
+      <div className={styles.scrollArea({ mobileSheet })}>
+        <div ref={bodyRef} className={styles.body({ mobileSheet })}>
+          {isNil(description) ? null : (
+            <Description asChild>
+              <div className={styles.description}>{description}</div>
+            </Description>
+          )}
+          {children}
+        </div>
+        {alert ? (
+          <div className={styles.alert} role="alert">
+            <Warning size={16} className={styles.alertIcon} aria-hidden />
+            <span>{alert}</span>
+          </div>
+        ) : null}
+        {footer ? <footer className={styles.footer}>{footer}</footer> : null}
+      </div>
+    </>
+  );
+
+  if (mobileSheet) {
+    return (
+      <Drawer.Root {...rootProps}>
+        {triggerElement}
+        <Portal>
+          <Drawer.Backdrop className={styles.backdrop} />
+          <Drawer.Positioner
+            className={styles.positioner({ mobileSheet })}
+            // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
+            style={viewportBox}
+          >
+            {/* 指で操作するときは面のどこからでも下げられる（入力欄・スクロール途中・文字の選択中は Ark が除く）。
+                マウスでは本文の選択やダイアログの見た目と取り合わないよう、ハンドルだけにする */}
+            <Drawer.Content
+              ref={contentRef}
+              draggable={dismissible && isCoarsePointer}
+              className={styles.content({ size, mobileSheet })}
+            >
+              {dismissible ? (
+                <Drawer.Grabber className={styles.sheetGrabber}>
+                  <Drawer.GrabberIndicator
+                    className={styles.sheetGrabberIndicator}
+                  />
+                </Drawer.Grabber>
+              ) : (
+                <div className={styles.sheetGrabber} data-disabled="">
+                  <div className={styles.sheetGrabberIndicator} />
+                </div>
+              )}
+              {frame}
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+    );
+  }
 
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={onOpenChange}
-      onExitComplete={onExitComplete}
-      closeOnInteractOutside
-      lazyMount
-      unmountOnExit
-      initialFocusEl={() => contentRef.current}
-    >
+    <Dialog.Root {...rootProps}>
+      {triggerElement}
       <Portal>
         <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Positioner className={styles.positioner({ mobileSheet })}>
+        <Dialog.Positioner
+          className={styles.positioner({ mobileSheet })}
+          // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
+          style={viewportBox}
+        >
           <Dialog.Content
             ref={contentRef}
             className={styles.content({ size, mobileSheet })}
           >
-            {mobileSheet && <div className={styles.sheetHandle} aria-hidden />}
-            {headerVariant === 'danger' ? (
-              <header className={styles.headerDanger}>
-                {headerIcon && (
-                  <span className={styles.headerIcon_style}>{headerIcon}</span>
-                )}
-                <Dialog.Title className={styles.titleDanger}>
-                  {title}
-                </Dialog.Title>
-              </header>
-            ) : (
-              <>
-                <header className={styles.header}>
-                  <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-                  <Dialog.CloseTrigger asChild>
-                    <ModalCloseButton />
-                  </Dialog.CloseTrigger>
-                </header>
-                <hr className={styles.divider} />
-              </>
-            )}
-            <div className={styles.body}>{children}</div>
-            {footer && (
-              <>
-                <hr className={styles.divider} />
-                <footer className={styles.footer}>{footer}</footer>
-              </>
-            )}
+            {frame}
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

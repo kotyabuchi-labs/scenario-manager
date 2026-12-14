@@ -1,7 +1,7 @@
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { getCalendarSessions } from '../adapter';
+import { getCalendarAvailability, getCalendarSessions } from '../adapter';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -52,10 +52,13 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
           expect(result.success).toBe(true);
           if (!result.success)
             throw new Error('カレンダー取得が拒否されました');
-          expect(result.data).toEqual({
-            sessions: [],
-            unscheduledSessions: [],
-          });
+          expect(result.data).toEqual({ sessions: [] });
+          const availability = await withIntegrationRequest(
+            actor,
+            fixture.journal.ownerTag,
+            () => getCalendarAvailability(missingId, YEAR, MONTH),
+          );
+          expect(availability).toEqual({ success: true, data: { blocks: [] } });
           completeIntegrationCheck(evidence, TARGET, 'response');
         },
         { startAt: START_AT },
@@ -106,12 +109,21 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
                   gameSessionId: fixture.session.sessionId,
                   sessionName: `E2E session ${fixture.session.sessionId}`,
                   sessionPhase: 'PREPARATION',
-                  scenarioName: `E2E scenario ${fixture.session.scenarioId}`,
+                  schedulePhase: 'CONFIRMED',
                   scheduleDate: saved.session.schedule_date,
+                  scenario: {
+                    name: `E2E scenario ${fixture.session.scenarioId}`,
+                    system: { name: 'E2Eテストシステム' },
+                  },
+                  scheduleTimeBlocks: saved.blocks.map((block) => ({
+                    startAt: block.start_at,
+                    endAt: block.end_at,
+                  })),
                   myRole: 'SPECTATOR',
+                  isOrganizer: true,
+                  isHost: true,
                 },
               ],
-              unscheduledSessions: [],
             });
             completeIntegrationCheck(evidence, TARGET, 'response');
           },
@@ -122,7 +134,7 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
   }
 
   test(
-    '日程未確定セッションが別配列で返される',
+    '日程未確定セッションは確定済み日程から除外され、提出枠を別に取得できる',
     {
       meta: {
         ledger: {
@@ -151,24 +163,29 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
           expect(result.success).toBe(true);
           if (!result.success)
             throw new Error('カレンダー取得が拒否されました');
+          expect(result.data).toEqual({ sessions: [] });
+          const availability = await withIntegrationRequest(
+            actor,
+            fixture.journal.ownerTag,
+            () =>
+              getCalendarAvailability(actor.identity.appUserId, YEAR, MONTH),
+          );
+          expect(availability.success).toBe(true);
+          if (!availability.success)
+            throw new Error('カレンダーの提出枠取得が拒否されました');
           expect(
-            result.data.unscheduledSessions.map(
-              (session) => session.gameSessionId,
-            ),
-          ).toEqual([fixture.session.sessionId]);
-          expect(result.data).toEqual({
-            sessions: [],
-            unscheduledSessions: [
-              {
-                gameSessionId: fixture.session.sessionId,
-                sessionName: `E2E session ${fixture.session.sessionId}`,
-                sessionPhase: 'PREPARATION',
-                scenarioName: `E2E scenario ${fixture.session.scenarioId}`,
-                scheduleDate: null,
-                myRole: 'SPECTATOR',
-              },
-            ],
-          });
+            availability.data.blocks.map((block) => ({
+              ...block,
+              startAt: new Date(block.startAt).toISOString(),
+              endAt: new Date(block.endAt).toISOString(),
+            })),
+          ).toEqual([
+            {
+              gameSessionId: fixture.session.sessionId,
+              sessionName: `E2E session ${fixture.session.sessionId}`,
+              ...fixture.session.timeBlock,
+            },
+          ]);
           completeIntegrationCheck(evidence, TARGET, 'response');
         },
         { startAt: START_AT },

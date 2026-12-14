@@ -70,8 +70,6 @@ export const Rating = ({
   className,
 }: RatingProps) => {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
-  const { iconSize, gap } = styles.sizeMap[size];
-
   const displayValue = hoverValue ?? value;
 
   const handleClick = (index: number) => {
@@ -93,7 +91,6 @@ export const Rating = ({
       role="radiogroup"
       aria-label="評価"
       className={`${styles.ratingRoot} ${className ?? ''}`}
-      style={{ gap }}
       onMouseLeave={handleMouseLeave}
     >
       {Array.from({ length: max }).map((_, index) => {
@@ -111,9 +108,8 @@ export const Rating = ({
             className={styles.ratingButton}
           >
             <Star
-              size={iconSize}
+              className={styles.ratingIcon({ size, filled: isFilled })}
               weight={isFilled ? 'fill' : 'regular'}
-              color={isFilled ? styles.colors.filled : styles.colors.empty}
             />
           </button>
         );

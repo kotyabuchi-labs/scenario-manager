@@ -141,6 +141,11 @@
             "target": "function:src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx#CancelSessionDialog",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "surface:f5896495dc9b2ae8dad101faed50e7440f75e2460d1a18fc387a7175df5daf2e",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [

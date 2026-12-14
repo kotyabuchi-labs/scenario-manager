@@ -11,10 +11,23 @@ import type { DiscoveredTest } from './discoverySchema';
 const PROJECTS = ['chromium', 'mobile-chrome'];
 const APPLICATION_CASE = 'session-application-round-trip';
 const APPLICATION_FIXTURE = 'session-application';
+const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
+const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
+const FEEDBACK_VOTE_RENDER_TARGETS = [
+  'function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton',
+  'surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8',
+];
 const APPLICATION_ACTIONS = [
   'action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction',
   'action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction',
 ];
+const APPLICATION_RENDER_SURFACES = new Set([
+  'surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82',
+  'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
+  'surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3',
+]);
+/** 日程の fixture で、表示だけを確かめる case の操作に使える立場。 */
+const READ_ONLY_OPERATORS = ['creator-only', 'keeper-only', 'confirmed-player'];
 const control = (values: { type: string }[]) =>
   values.some(({ type }) => ['skip', 'fixme', 'fail'].includes(type));
 type ScheduleExpectation = {
@@ -22,11 +35,14 @@ type ScheduleExpectation = {
   caseId: string;
   variant: string;
   binding: string;
-  fixture: 'schedule' | typeof APPLICATION_FIXTURE;
+  fixture:
+    | 'schedule'
+    | typeof APPLICATION_FIXTURE
+    | typeof FEEDBACK_VOTE_FIXTURE;
   operator: string;
   observer: string | undefined;
 };
-/** isolatedの実登録と照合し、日程4条件と申請の両projectを必須にする。 */
+/** isolatedの実登録と照合し、日程4条件と申請・投票の両projectを必須にする。 */
 export const createScheduleExpectations = (
   ledger: Ledger,
   input: unknown,
@@ -59,7 +75,11 @@ export const createScheduleExpectations = (
   const expected: ScheduleExpectation[] = [];
   for (const item of cases.filter(({ status }) => status === 'implemented')) {
     const fixture =
-      item.caseId === APPLICATION_CASE ? APPLICATION_FIXTURE : 'schedule';
+      item.caseId === APPLICATION_CASE
+        ? APPLICATION_FIXTURE
+        : item.caseId === FEEDBACK_VOTE_CASE
+          ? FEEDBACK_VOTE_FIXTURE
+          : 'schedule';
     if (item.fixture !== fixture)
       throw new Error('isolated caseのfixtureが一致しません。');
     if (
@@ -67,7 +87,17 @@ export const createScheduleExpectations = (
       (!isDeepStrictEqual(item.testBindings, ['main']) ||
         !isDeepStrictEqual([...item.roles].sort(), ['observer', 'operator']) ||
         item.executions.length !== PROJECTS.length ||
-        item.checks.length !== APPLICATION_ACTIONS.length ||
+        item.checks.filter(({ aspect }) => aspect === 'persist').length !==
+          APPLICATION_ACTIONS.length ||
+        new Set(item.checks.map(({ target }) => target)).size !==
+          item.checks.length ||
+        item.checks.some(
+          ({ target, aspect, layer }) =>
+            aspect !== 'persist' &&
+            (aspect !== 'render' ||
+              layer !== 'browser' ||
+              !APPLICATION_RENDER_SURFACES.has(target)),
+        ) ||
         APPLICATION_ACTIONS.some(
           (target) =>
             !item.checks.some(
@@ -79,6 +109,35 @@ export const createScheduleExpectations = (
         ))
     )
       throw new Error('参加申請の登録条件または永続化の検証が不足しています。');
+    if (
+      fixture === FEEDBACK_VOTE_FIXTURE &&
+      (!isDeepStrictEqual(item.testBindings, ['main']) ||
+        !isDeepStrictEqual(item.roles, ['operator']) ||
+        item.executions.length !== PROJECTS.length ||
+        PROJECTS.some(
+          (project) =>
+            item.executions.filter(
+              (execution) =>
+                execution.profile === 'isolated' &&
+                execution.project === project,
+            ).length !== 1,
+        ) ||
+        item.checks.length !== FEEDBACK_VOTE_RENDER_TARGETS.length ||
+        FEEDBACK_VOTE_RENDER_TARGETS.some(
+          (target) =>
+            !item.checks.some(
+              (check) =>
+                check.target === target &&
+                check.aspect === 'render' &&
+                check.layer === 'browser',
+            ),
+        ))
+    )
+      throw new Error('投票の両端末の登録または表示の検証が不足しています。');
+    // 表示だけを確かめる case は、日程を変えないので参加者の立場でも開ける
+    const isReadOnly =
+      item.checks.length > 0 &&
+      item.checks.every(({ aspect }) => aspect === 'render');
     for (const execution of item.executions.filter(
       ({ profile }) => profile === 'isolated',
     )) {
@@ -93,9 +152,16 @@ export const createScheduleExpectations = (
           ? operator === 'applicant' &&
             observer === 'creator-only' &&
             execution.variant === 'applicant'
-          : ['creator-only', 'keeper-only'].includes(operator ?? '') &&
-            (isNil(observer) || observer === 'confirmed-player') &&
-            (item.caseId !== 'schedule-confirm-persist' || !isNil(observer));
+          : fixture === FEEDBACK_VOTE_FIXTURE
+            ? operator === 'outsider' &&
+              isNil(observer) &&
+              execution.variant === 'voter'
+            : (isReadOnly
+                ? READ_ONLY_OPERATORS.includes(operator ?? '')
+                : ['creator-only', 'keeper-only'].includes(operator ?? '')) &&
+              (isNil(observer) ||
+                (observer === 'confirmed-player' && operator !== observer)) &&
+              (item.caseId !== 'schedule-confirm-persist' || !isNil(observer));
       if (
         !hasExpectedActors ||
         execution.actorBindings.length !== (isNil(observer) ? 1 : 2) ||
@@ -165,6 +231,18 @@ export const createScheduleExpectations = (
       ).length !== 1
     )
       throw new Error('参加申請の必要2条件が不足しています。');
+    if (
+      expected.filter(
+        (entry) =>
+          entry.caseId === FEEDBACK_VOTE_CASE &&
+          entry.fixture === FEEDBACK_VOTE_FIXTURE &&
+          entry.test.project === project &&
+          entry.binding === 'main' &&
+          entry.variant === 'voter' &&
+          entry.operator === 'outsider',
+      ).length !== 1
+    )
+      throw new Error('投票の必要2条件が不足しています。');
   }
   return expected;
 };

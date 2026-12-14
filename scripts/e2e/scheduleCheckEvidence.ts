@@ -24,6 +24,7 @@ const APPLICATION_ROLES = [
   'confirmed-player',
   'outsider',
 ];
+const FEEDBACK_VOTE_ROLES = ['creator-only', 'outsider'];
 const APPLICATION_RESOURCE_KINDS = new Set([
   'auth-user',
   'users',
@@ -92,10 +93,10 @@ const reportSchema = z.object({
   suites: z.array(z.unknown()),
   errors: z.array(z.unknown()).length(0),
   stats: z.object({
-    expected: z.number().int(),
-    unexpected: z.literal(0),
-    flaky: z.literal(0),
-    skipped: z.literal(0),
+    expected: z.number().int().nonnegative(),
+    unexpected: z.number().int().nonnegative(),
+    flaky: z.number().int().nonnegative(),
+    skipped: z.number().int().nonnegative(),
   }),
 });
 const actorsSchema = z.strictObject({
@@ -164,11 +165,17 @@ const checkFixture = (
     return;
   }
   const identities = actors.data.actors;
+  const isFeedbackVote = expected.fixture === 'feedback-vote';
   const roles =
-    expected.fixture === 'session-application' ? APPLICATION_ROLES : ROLES;
+    expected.fixture === 'session-application'
+      ? APPLICATION_ROLES
+      : isFeedbackVote
+        ? FEEDBACK_VOTE_ROLES
+        : ROLES;
+  const actorKinds = isFeedbackVote ? roles : ['anonymous', ...roles];
   if (
-    identities.length !== 5 ||
-    ['anonymous', ...roles].some(
+    identities.length !== actorKinds.length ||
+    actorKinds.some(
       (kind) =>
         identities.filter((identity) => identity.kind === kind).length !== 1,
     )
@@ -178,8 +185,10 @@ const checkFixture = (
     (identity) => identity.kind !== 'anonymous',
   );
   if (
-    new Set(authenticated.map(({ authUserId }) => authUserId)).size !== 4 ||
-    new Set(authenticated.map(({ appUserId }) => appUserId)).size !== 4
+    new Set(authenticated.map(({ authUserId }) => authUserId)).size !==
+      roles.length ||
+    new Set(authenticated.map(({ appUserId }) => appUserId)).size !==
+      roles.length
   )
     add('ACTOR_IDENTITY_DUPLICATE', subject);
   for (const identity of authenticated)
@@ -195,7 +204,7 @@ const checkFixture = (
   for (const kind of ['auth-user', 'users'])
     if (
       journal.resources.filter(({ resource }) => resource.kind === kind)
-        .length !== 4
+        .length !== roles.length
     )
       add('RESOURCE_COUNTS_MISMATCH', subject);
   const sessions = journal.resources.filter(
@@ -203,14 +212,33 @@ const checkFixture = (
   );
   const creator = authenticated.find(({ kind }) => kind === 'creator-only');
   if (
-    sessions.length !== 1 ||
-    sessions.some(
-      ({ resource }) =>
-        resource.kind !== 'game_sessions' ||
-        resource.createdBy !== creator?.appUserId,
-    )
+    !isFeedbackVote &&
+    (sessions.length !== 1 ||
+      sessions.some(
+        ({ resource }) =>
+          resource.kind !== 'game_sessions' ||
+          resource.createdBy !== creator?.appUserId,
+      ))
   )
     add('SESSION_OWNER_MISMATCH', subject);
+  if (isFeedbackVote) {
+    const posts = journal.resources.flatMap(({ resource }) =>
+      resource.kind === 'feedbacks' ? [resource] : [],
+    );
+    const votes = journal.resources.flatMap(({ resource }) =>
+      resource.kind === 'feedback_votes' ? [resource] : [],
+    );
+    const voter = authenticated.find(({ kind }) => kind === 'outsider');
+    if (
+      journal.resources.length !== 6 ||
+      posts.length !== 1 ||
+      votes.length !== 1 ||
+      posts[0]?.userId !== creator?.appUserId ||
+      votes[0]?.feedbackId !== posts[0]?.id ||
+      votes[0]?.userId !== voter?.appUserId
+    )
+      add('FEEDBACK_VOTE_RESOURCES_MISMATCH', subject);
+  }
   if (expected.fixture === 'session-application') {
     if (
       journal.resources.some(
@@ -322,6 +350,8 @@ export const validateScheduleCheckEvidence = (input: {
     return { issues, counts };
   }
   const report = parsed.data;
+  if (report.stats.unexpected || report.stats.flaky || report.stats.skipped)
+    add('REPORT_TESTS_NOT_CLEAN_PASS', 'report');
   if (
     report.config.projects.length !== 2 ||
     PROJECTS.some(

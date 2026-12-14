@@ -1,0 +1,257 @@
+[
+  {
+    "scenarioId": "recruitment-page-stories",
+    "title": "募集一覧・詳細とセッション管理者のページStory",
+    "cases": [
+      {
+        "caseId": "storybook-recruitment-multiple-dates",
+        "title": "複数の日程は日付の下に時刻を表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dates-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dates-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-guest-login",
+        "title": "募集詳細の申請カードからログインを案内する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-320",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-820",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-detail-toc",
+        "title": "募集詳細の目次が表示幅に応じたスクロール先で動く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-mock-application",
+        "title": "ログイン済みの未参加者が申請するとカードが承認待ちに切り替わる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mock-pending",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-manager-edit",
+        "title": "管理者詳細の編集と秘密セクションを維持する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c30e1be7195f7963cf6219b660de71a67a8f3dcab896f80a87eb6711f022486e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-list-card-filter",
+        "title": "募集一覧のカードを確認し、キーワードを適用・解除する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx#RecruitmentFilters",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/RecruitmentSessionCard/RecruitmentSessionCard.tsx#RecruitmentSessionCard",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-detail-layout-steps",
+        "title": "募集詳細の案内と参加までの流れを画面幅に合わせて表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx#RecruitmentDetailContent",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentJoinSteps.tsx#RecruitmentJoinSteps",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

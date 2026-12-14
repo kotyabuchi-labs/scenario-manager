@@ -9,59 +9,132 @@ import { FeedbackPage } from '../pages/feedback-page';
  */
 test.describe('フィードバック詳細', () => {
   let detailPage: FeedbackDetailPage;
+  let selectedTitle: string;
 
   test.beforeEach(async ({ page }) => {
     // 一覧から最初のカードをクリックして詳細に遷移
     const listPage = new FeedbackPage(page);
     await listPage.goto();
+    await expect(listPage.resultCount).toBeVisible();
 
-    const count = await listPage.feedbackCards.count();
-    if (count === 0) {
-      test.skip();
-      return;
-    }
+    const card = listPage.getCardLink();
+    await expect(card).toBeVisible();
+    selectedTitle = (await card.innerText()).trim();
+    expect(selectedTitle).not.toBe('');
     await listPage.clickCard(0);
 
     detailPage = new FeedbackDetailPage(page);
   });
 
-  test('戻るボタンが表示される', async () => {
-    await expect(detailPage.backButton).toBeVisible();
-  });
+  test(
+    '戻るボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:back-visible',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.backLink).toHaveCount(1);
+      await expect(detailPage.backLink).toBeVisible();
+    },
+  );
 
-  test('タイトルが表示される', async () => {
-    await expect(detailPage.heading).toBeVisible();
-    const text = await detailPage.heading.textContent();
-    expect(text?.length).toBeGreaterThan(0);
-  });
+  test(
+    'タイトルが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:title',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.heading).toBeVisible();
+      await expect(detailPage.heading).toHaveText(selectedTitle);
+    },
+  );
 
-  test('投票ボタンが表示される', async () => {
-    await expect(detailPage.voteButton).toBeVisible();
-  });
+  test(
+    '投票ボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:vote-button',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.voteButton).toBeVisible();
+    },
+  );
 
-  test('投票数が0以上の数値で表示される', async () => {
-    const count = await detailPage.getVoteCountValue();
-    expect(count).toBeGreaterThanOrEqual(0);
-  });
+  test(
+    '投票数が0以上の数値で表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:vote-count',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.voteCount).toBeVisible();
+      await expect(detailPage.voteCount).toHaveText(/^\d+$/);
+      const count = await detailPage.getVoteCountValue();
+      expect(count).toBeGreaterThanOrEqual(0);
+    },
+  );
 
-  test('コメント入力フォームが表示される', async () => {
-    await expect(detailPage.commentInput).toBeVisible();
-  });
+  test(
+    'コメント入力フォームが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-comment',
+        '@variant:comment-input',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.commentInput).toBeVisible();
+    },
+  );
 
-  test('戻るボタンで一覧に戻れる', async ({ page }) => {
-    await detailPage.backButton.click();
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page).toHaveURL(/\/feedback$/);
-  });
+  test(
+    '戻るボタンで一覧に戻れる',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:back-navigation',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await detailPage.backLink.click();
+      await expect(page).toHaveURL(/\/feedback$/);
+    },
+  );
 
-  test('アクセシビリティ違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'アクセシビリティ違反がない',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:accessibility',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(detailPage.heading).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });
 
 test.describe('フィードバック投票', () => {
@@ -179,10 +252,31 @@ test.describe('フィードバック一覧の投票', () => {
     }
   });
 
-  test('一覧カードに投票ボタンが表示される', async () => {
-    const voteButton = listPage.getVoteButton(0);
-    await expect(voteButton).toBeVisible();
-  });
+  test(
+    '一覧カードに投票ボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-list-vote-button',
+        '@variant:list-vote-button-visible',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const listPage = new FeedbackPage(page);
+      await listPage.goto();
+      await expect(listPage.resultCount).toBeVisible();
+
+      const link = listPage.getCardLinkForLegacySeed();
+      await expect(link).toBeVisible();
+      const card = listPage.feedbackCards.filter({
+        has: page.getByRole('link', {
+          name: await link.innerText(),
+          exact: true,
+        }),
+      });
+      await expect(card.getByRole('button', { name: /投票/ })).toBeVisible();
+    },
+  );
 
   test('一覧で投票→取り消ししてもカウントが負にならない', async ({ page }) => {
     const voteButton = listPage.getVoteButton(0);
