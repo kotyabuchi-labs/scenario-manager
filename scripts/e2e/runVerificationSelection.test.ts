@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { verificationFixture } from './fixtures/verification';
 import { runVerificationStages } from './runVerificationStages';
+import * as verificationAppBuild from './verificationAppBuild';
 import { prepareVerificationDirectory } from './verificationContext';
 import { verificationTestKey } from './verificationPlan';
 import { digestVerificationPlan } from './verificationPlanDigest';
@@ -28,6 +29,49 @@ vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
 vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
 
 const roots: string[] = [];
+
+/**
+ * ビルドがすぐ終わったものとしてStorybookを並行に始めさせ、isolatedはStorybookの終わりを待つ。
+ * isolatedは、そのときに中断を受けていれば失敗を返す。
+ */
+const runIsolatedBesideStorybook = () => {
+  const create = verificationAppBuild.createVerificationAppBuild;
+  vi.spyOn(
+    verificationAppBuild,
+    'createVerificationAppBuild',
+  ).mockImplementation((root) => ({
+    ...create(root),
+    settled: () => Promise.resolve(),
+  }));
+  let storybookDone: () => void = () => undefined;
+  const storybookFinished = new Promise<void>((resolve) => {
+    storybookDone = resolve;
+  });
+  const storybook = mocks.storybook.getMockImplementation();
+  mocks.storybook.mockImplementation(async (...args: unknown[]) => {
+    try {
+      return await storybook?.(...args);
+    } finally {
+      storybookDone();
+    }
+  });
+  mocks.isolated.mockImplementation(
+    async (
+      _root: string,
+      { verification }: { verification: VerificationStageHooks },
+    ) => {
+      await storybookFinished;
+      // Storybookの列が結果を処理し終えるまで待つ。
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return {
+        status: verification.signal.aborted ? 'failed' : 'passed',
+        runId: '123456abcdef',
+        environment: null,
+        evidence: null,
+      };
+    },
+  );
+};
 const setup = (profiles: string[]) => {
   const base = verificationFixture();
   const source = base.plan.requirements.find(({ kind }) => kind === 'business');
@@ -98,6 +142,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const root of roots.splice(0))
     rmSync(root, { recursive: true, force: true });
 });
@@ -153,6 +198,7 @@ describe('選択したstageだけを実行する', () => {
         };
       },
     );
+    runIsolatedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure,
@@ -161,9 +207,15 @@ describe('選択したstageだけを実行する', () => {
       'storybook',
       'isolated',
     ]);
-    expect(result.runs[0]?.status).toBe('failed');
-    expect(mocks.isolated).toHaveBeenCalledTimes(continueAfterFailure ? 1 : 0);
-    expect(result.runs).toHaveLength(continueAfterFailure ? 2 : 1);
+    // 並行しているisolatedは、続けない方針なら中断を受けて失敗になる。
+    expect(result.runs).toEqual([
+      { stageId: 'storybook', runId: null, status: 'failed' },
+      {
+        stageId: 'isolated',
+        runId: '123456abcdef',
+        status: continueAfterFailure ? 'passed' : 'failed',
+      },
+    ]);
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.legacy).not.toHaveBeenCalled();
   });
@@ -184,14 +236,15 @@ describe('選択したstageだけを実行する', () => {
         return { status: 'failed', processCleanup: { exited, errorCount } };
       },
     );
+    runIsolatedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure: true,
     });
     expect(result.runs).toMatchObject([
       { stageId: 'storybook', status: 'failed' },
+      { stageId: 'isolated', status: 'failed' },
     ]);
-    expect(mocks.isolated).not.toHaveBeenCalled();
   });
 
   it.each([

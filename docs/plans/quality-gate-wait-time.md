@@ -248,12 +248,14 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 
 ### Review Checkpoint: Batch 4
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
-- [ ] `/review-diff` 実行（並行処理と後始末の経路の変更なので、行数によらず実施）
-- [ ] 指摘修正
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest` 関連テスト通過
+- [x] `/review-diff` 実行（並行処理と後始末の経路の変更なので、行数によらず実施）
+- [x] 指摘修正
 - [ ] Step 4-5 の実測と取り下げ基準の判定
 - [ ] レビュー通過後にコミット作成
+
+クラウドの全体ゲート（2026-12-14）: Storybook はビルドの後に始まり、isolated・legacy と並行に走って通過した。legacy chromium-auth の `session-flow.spec.ts` セッション詳細の a11y（scrollable-region-focusable）1件が失敗したが、並行を使わない `test:e2e:legacy:local --project chromium-auth` でも再現し、PC の Batch 3 ゲートでは通っているため、クラウド環境固有と判断した。合否と実測は PC の3回で判定する。
 
 ## Batch 5: Supabase の共有を判断するための計測（コードは変えない）
 

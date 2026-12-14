@@ -194,6 +194,10 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
   let attempt:
     | { key: string; result: ReturnType<typeof performBuild> }
     | undefined;
+  let notifySettled: () => void = () => undefined;
+  const settled = new Promise<void>((resolve) => {
+    notifySettled = resolve;
+  });
   return {
     buildId,
     distDirectory,
@@ -217,8 +221,11 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
       }
       const result = performBuild(connection, options);
       attempt = { key, result };
+      void result.then(notifySettled, notifySettled);
       return result;
     },
+    /** 最初のビルドが成功・失敗のどちらかで終わると解決する（並行させるstageの開始合図）。 */
+    settled: () => settled,
     dispose() {
       disposal ??= (async () => {
         // ビルド中のファイルを削除しない。ビルドの失敗はbuildの呼び出し側に返している。

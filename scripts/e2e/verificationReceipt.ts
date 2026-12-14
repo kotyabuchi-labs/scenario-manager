@@ -12,6 +12,41 @@ import { verifyResults } from './verifyResults';
 
 import { isDeepStrictEqual } from 'node:util';
 
+/**
+ * checkpointが before-stages から始まり、重複せず、列ごとに順に並ぶことを確かめる。
+ * StorybookはDocker側（integration → isolated → app-*）と並行に流すので、
+ * 列の間の前後は問わず、それぞれの列の中の順だけを求める。
+ */
+export const hasOrderedCheckpoints = (
+  phases: readonly string[],
+  stages: readonly { stageId: string; kind: string }[],
+) => {
+  if (phases[0] !== 'before-stages' || new Set(phases).size !== phases.length)
+    return false;
+  const required = (lane: readonly { stageId: string; kind: string }[]) =>
+    lane.flatMap(({ stageId, kind }) =>
+      [
+        ...(kind === 'storybook' ? [] : ['before-environment']),
+        'before-tests',
+        'after-tests',
+        'after-cleanup',
+      ].map((phase) => `${stageId}:${phase}`),
+    );
+  const lanes = [
+    stages.filter(({ kind }) => kind !== 'storybook'),
+    stages.filter(({ kind }) => kind === 'storybook'),
+  ];
+  return lanes.every((lane) => {
+    let previous = 0;
+    return required(lane).every((phase) => {
+      const index = phases.indexOf(phase);
+      if (index <= previous) return false;
+      previous = index;
+      return true;
+    });
+  });
+};
+
 /** 保存された成功表示を信用せず、計画・入力・全runner結果を独立に再照合する。 */
 export const validateVerificationArtifacts = (input: {
   plan: unknown;
@@ -49,28 +84,14 @@ export const validateVerificationArtifacts = (input: {
     throw new Error('検証artifactの完了状態・計画・入力が一致しません。');
 
   const { stages, runs } = receipt.execution;
-  const phases = receipt.checkpoints.map(({ phase }) => phase);
-  const requiredPhases = [
-    'before-stages',
-    ...stages.flatMap(({ context, evidence }) =>
-      [
-        ...(evidence.kind === 'storybook' ? [] : ['before-environment']),
-        'before-tests',
-        'after-tests',
-        'after-cleanup',
-      ].map((phase) => `${context.stageId}:${phase}`),
-    ),
-  ];
-  let previous = -1;
   if (
-    phases[0] !== 'before-stages' ||
-    new Set(phases).size !== phases.length ||
-    requiredPhases.some((phase) => {
-      const index = phases.indexOf(phase);
-      if (index <= previous) return true;
-      previous = index;
-      return false;
-    })
+    !hasOrderedCheckpoints(
+      receipt.checkpoints.map(({ phase }) => phase),
+      stages.map(({ context, evidence }) => ({
+        stageId: context.stageId,
+        kind: evidence.kind,
+      })),
+    )
   )
     throw new Error('検証artifactの必須checkpointが欠落・重複・順序不正です。');
   const owners = runs.map(({ runId }) => runId).filter((id) => !isNil(id));

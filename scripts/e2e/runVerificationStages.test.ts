@@ -272,6 +272,18 @@ const setup = () => {
   };
 };
 
+/** ビルドがすぐ終わったものとして、Storybookの列をDocker側と並行に始めさせる。 */
+const settleBuildAtOnce = () => {
+  const create = verificationAppBuild.createVerificationAppBuild;
+  return vi
+    .spyOn(verificationAppBuild, 'createVerificationAppBuild')
+    .mockImplementation((root) => ({
+      ...create(root),
+      settled: () => Promise.resolve(),
+    }));
+};
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 type LegacyOptions = Required<NonNullable<Parameters<typeof runLegacy>[2]>>;
 type IsolatedOptions = Pick<
   Required<Parameters<typeof runIsolatedCheck>[1]>,
@@ -344,12 +356,18 @@ describe('verification stage失敗の保持', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE_RUNNER_FAILURE');
   });
 
-  it('Storybook失敗でも未起動isolated/app stageを残し次のDBを作らない', async () => {
+  it('Storybook失敗で並行中のisolatedを中断し、未起動のapp stageを残して次のDBを作らない', async () => {
     const fixture = setup();
+    settleBuildAtOnce();
+    let storybookDone: () => void = () => undefined;
+    const storybookFinished = new Promise<void>((resolve) => {
+      storybookDone = resolve;
+    });
     mocks.storybook.mockImplementation(
       async (_root: string, hooks: VerificationStageHooks) => {
         fixture.save(hooks);
         hooks.onExit({ exitCode: 1, signal: null });
+        storybookDone();
         return {
           status: 'failed',
           exitCode: 1,
@@ -358,13 +376,31 @@ describe('verification stage失敗の保持', () => {
         };
       },
     );
+    const isolatedSignals: AbortSignal[] = [];
+    mocks.isolated.mockImplementation(
+      async (_root: string, { verification }: IsolatedOptions) => {
+        isolatedSignals.push(verification.signal);
+        await storybookFinished;
+        await nextTask();
+        verification.onExit({ exitCode: null, signal: 'SIGTERM' });
+        return {
+          ...fixture.result(),
+          status: verification.signal.aborted ? 'failed' : 'passed',
+        };
+      },
+    );
     const { stages, runs } = await runVerificationStages(fixture.input);
-    expect(runs).toHaveLength(2);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'failed'],
+    ]);
+    expect(isolatedSignals[0]?.aborted).toBe(true);
+    expect(fixture.input.signal.aborted).toBe(false);
     expect(stages[1]?.evidence.result.issues).toEqual([
       { code: 'STORYBOOK_FAILED' },
     ]);
-    expect(stages.slice(2).every(({ report }) => report === null)).toBe(true);
-    expect(mocks.isolated).not.toHaveBeenCalled();
+    expect(stages.slice(3).every(({ report }) => report === null)).toBe(true);
     expect(mocks.legacy).not.toHaveBeenCalled();
     expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
   });
@@ -437,11 +473,13 @@ describe('verification stage失敗の保持', () => {
 
   it('isolated失敗時の境界結果とcleanupを残しlegacyを起動しない', async () => {
     const fixture = setup();
+    settleBuildAtOnce();
     mocks.isolated.mockImplementation(
       async (
         _root: string,
         options: { verification: VerificationStageHooks },
       ) => {
+        await nextTask();
         fixture.closeAndSave(options.verification);
         return {
           ...fixture.result(),
@@ -493,6 +531,230 @@ describe('verification stage失敗の保持', () => {
       ),
     ).toBe(true);
     expect(mocks.integration).not.toHaveBeenCalled();
+  });
+});
+
+const deferred = () => {
+  let resolve: () => void = () => undefined;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+};
+const untilAborted = (signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener('abort', () => resolve(), { once: true });
+  });
+
+describe('Storybookの列とDocker側の列の並行', () => {
+  const buildWith = async (
+    fixture: ReturnType<typeof setup>,
+    appBuild: VerificationAppBuild,
+    hooks: VerificationStageHooks,
+  ) =>
+    appBuild.build(structuredClone(fixture.connection), {
+      signal: hooks.signal,
+      log: join(fixture.workdir, 'build.private.log'),
+    });
+
+  it('Storybookはビルドの終わりを待って始まり、Docker側の終わりは待たない。記録は固定順に並ぶ', async () => {
+    const fixture = setup();
+    const events: string[] = [];
+    const releaseBuild = deferred();
+    const storybookStarted = deferred();
+    const legacyDone = deferred();
+    vi.mocked(runLocalCommand).mockImplementation(async () => {
+      events.push('build-start');
+      await releaseBuild.promise;
+      events.push('build-end');
+      return '';
+    });
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        events.push('storybook-start');
+        storybookStarted.resolve();
+        // Docker側が全部終わってから終える（終わった順と記録の順を食い違わせる）。
+        await legacyDone.promise;
+        fixture.closeAndSave(hooks);
+        events.push('storybook-end');
+        return {
+          status: 'passed',
+          exitCode: 0,
+          signal: null,
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => {
+        const building = buildWith(fixture, appBuild, verification);
+        await nextTask();
+        expect(mocks.storybook).not.toHaveBeenCalled();
+        releaseBuild.resolve();
+        await building;
+        await storybookStarted.promise;
+        fixture.closeAndSave(verification);
+        events.push('isolated-end');
+        return fixture.result();
+      },
+    );
+    const legacy = mocks.legacy.getMockImplementation();
+    mocks.legacy.mockImplementation(async (...args: unknown[]) => {
+      const value: unknown = await legacy?.(...args);
+      events.push('legacy-end');
+      legacyDone.resolve();
+      return value;
+    });
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    expect(events).toEqual([
+      'build-start',
+      'build-end',
+      'storybook-start',
+      'isolated-end',
+      'legacy-end',
+      'storybook-end',
+    ]);
+    expect(runs.map(({ stageId }) => stageId)).toEqual(
+      stages.map(({ context }) => context.stageId),
+    );
+    expect(fixture.check(stages).issues).toEqual([]);
+    const lines = vi
+      .mocked(process.stderr.write)
+      .mock.calls.map(([line]) => String(line))
+      .filter((line) => line.startsWith('[e2e-verify]'));
+    expect(lines).toContainEqual(
+      expect.stringContaining('{"stage":"storybook","status":"done"'),
+    );
+    expect(lines).toContainEqual(
+      expect.stringContaining('{"stage":"app","status":"done"'),
+    );
+  });
+
+  it('ビルドが無い計画ではintegrationの後にStorybookを始める', async () => {
+    const fixture = setup();
+    const plan = fixture.input.prepared.plan;
+    plan.requirements = plan.requirements.filter(
+      ({ profile }) => profile === 'integration' || profile === 'storybook',
+    );
+    fixture.input.context.selectionDigest = digestVerificationPlan(plan);
+    const events: string[] = [];
+    const integration = mocks.integration.getMockImplementation();
+    mocks.integration.mockImplementation(async (...args: unknown[]) => {
+      const value: unknown = await integration?.(...args);
+      events.push('integration-end');
+      return value;
+    });
+    const storybook = mocks.storybook.getMockImplementation();
+    mocks.storybook.mockImplementation(async (...args: unknown[]) => {
+      events.push('storybook-start');
+      return storybook?.(...args);
+    });
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(events).toEqual(['integration-end', 'storybook-start']);
+    expect(runs).toHaveLength(2);
+  });
+
+  it.each([
+    'failed',
+    'timeout',
+  ] as const)('Docker側のisolatedが%sならStorybookを中断し、後始末の記録を残す', async (fault) => {
+    const fixture = setup();
+    const storybookStarted = deferred();
+    const storybookSignals: AbortSignal[] = [];
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        storybookSignals.push(hooks.signal);
+        storybookStarted.resolve();
+        await untilAborted(hooks.signal);
+        // 中断を受けたStorybookは6007の解放まで確かめて終わる。
+        hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
+        return {
+          status: 'failed',
+          exitCode: null,
+          signal: 'SIGTERM',
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => {
+        await buildWith(fixture, appBuild, verification);
+        await storybookStarted.promise;
+        // 時間切れのrunnerはreportと境界結果を残さずに終わる。
+        if (fault === 'timeout')
+          verification.onExit({ exitCode: null, signal: 'SIGTERM' });
+        else fixture.closeAndSave(verification);
+        return {
+          ...fixture.result(),
+          status: 'failed',
+          evidence:
+            fault === 'timeout'
+              ? null
+              : {
+                  issues: [{ code: 'JOURNAL_INCOMPLETE' }],
+                  counts: { expected: 1, tests: 1, passed: 0 },
+                },
+        };
+      },
+    );
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    expect(storybookSignals[0]?.aborted).toBe(true);
+    expect(fixture.input.signal.aborted).toBe(false);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'failed'],
+    ]);
+    expect(stages[1]?.processCleanup).toEqual({ exited: true, errorCount: 0 });
+    expect(stages[1]?.signal).toBe('SIGTERM');
+    expect(stages[2]?.cleanup).toEqual(fixture.environment.cleanup);
+    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
+  });
+
+  it('親のsignalで中断すると、両方の列が後始末まで進みビルドを消す', async () => {
+    const fixture = setup();
+    const storybookStarted = deferred();
+    const finished: string[] = [];
+    const appBuilds: VerificationAppBuild[] = [];
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        storybookStarted.resolve();
+        await untilAborted(hooks.signal);
+        hooks.onExit({ exitCode: null, signal: 'SIGINT' });
+        finished.push('storybook');
+        return {
+          status: 'failed',
+          exitCode: null,
+          signal: 'SIGINT',
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => {
+        appBuilds.push(appBuild);
+        await buildWith(fixture, appBuild, verification);
+        await storybookStarted.promise;
+        fixture.controller.abort();
+        await untilAborted(verification.signal);
+        verification.onExit({ exitCode: null, signal: 'SIGINT' });
+        finished.push('isolated');
+        return { ...fixture.result(), status: 'failed' };
+      },
+    );
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(finished.toSorted()).toEqual(['isolated', 'storybook']);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'failed'],
+    ]);
+    expect(mocks.legacy).not.toHaveBeenCalled();
+    const appBuild = appBuilds[0];
+    if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
+    expect(existsSync(appBuild.distDirectory)).toBe(false);
   });
 });
 
