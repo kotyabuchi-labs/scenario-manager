@@ -109,6 +109,47 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 日程の確定と組み直し。fixture は準備中の卓で、申請中の人の行も作る。
+  'notifications-create-date-confirmed': {
+    operators: {
+      'notify-on-confirm': 'creator-only',
+      'notify-on-change': 'creator-only',
+    },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 中止の Action と、状態の変更の Action での中止。申請中の人にも届く。
+  'notifications-create-session-cancelled': {
+    operators: { 'notify-on-cancel': 'creator-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
+  'notifications-create-session-cancelled-by-phase': {
+    operators: { 'notify-on-phase-cancel': 'keeper-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
   // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
   'notifications-create-no-notice-on-cancel': {
     operators: { 'no-notice-on-cancel': 'applicant' },

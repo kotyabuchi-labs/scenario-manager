@@ -475,28 +475,30 @@
 
 ### Step 14-1. 日程が確定した通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.date-confirmed`
 - 対象ファイル: `supabase/migrations/<タイムスタンプ>_notify_session_state.sql`（新規）、`src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts`（新規）、台帳、`db-test-files.json`、catalog の期待値、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
 - 変更内容: `confirmScheduleTimeBlocksAction` で、確定と再編集の2回を確かめる
+- 実装メモ: トリガーは `supabase/migrations/20261214090000_notify_session_state.sql` の `notify_session_state`（`game_sessions` の AFTER UPDATE OF `schedule_confirmed_at`, `session_phase`）。確定前の fixture は枠を持たないので、テストで1週間後の枠を作る。申請中の人には届かないことも確かめた
 
 ### Step 14-2. 中止の通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.session-cancelled`
 - 変更内容: `cancelSessionAction`。確定した参加者と申請中の人に1件ずつでき、操作した本人にはできない。`updateSessionPhaseAction` で中止にした場合も同じになることを、別の case で確かめる（case の check は target と観点の組なので、入口が違えば case を分ける。`expectedUpdatedAt` には fixture のセッションの `updated_at` を読んで渡す）
 
 ### Review Checkpoint: Batch 14
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+- ゲート: `pnpm quality:changed --base 1777a0bc --no-shadow` が full-required で 535/535 通った（qualityId `1a38e585d0b1`）。状態の変更で中止にする case は日程が確定済みの fixture にし、確定した日時が変わったときだけ日程の通知を作る条件を外すとその case だけが落ちることを確かめた。レビューは必須・推奨0件（`docs/reviews/diff-review-2026-12-14.md`）。中止済みの卓で RPC を直接呼ぶと日程の通知が届く件は、RPC にフェーズの検査が無い既知の課題として最後に Issue にする
 
 ## Batch 15: 状態の変更（フィードバック）の既存の入口の契約（準備）
 

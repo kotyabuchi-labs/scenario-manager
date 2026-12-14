@@ -6,9 +6,11 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "募集中の所有卓で作成者が読み取った更新日時を添えて準備中に変えると、セッションの状態がPREPARATIONになる。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。",
+        "expectation": "募集中の所有卓で作成者が読み取った更新日時を添えて準備中に変えると、セッションの状態がPREPARATIONになる。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。通知のfixtureでは、GMが状態の変更で中止にしたときも、確定した参加者と申請中の人（GM本人を除く）それぞれに中止の通知（SESSION_CANCELLED）が1件ずつでき、ほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.session-cancelled",
           "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
+          "docs/plans/notifications.md#step-14-2-中止の通知",
           "src/app/(main)/sessions/[id]/actions.ts:530",
           "src/app/(main)/sessions/[id]/adapter.ts:287"
         ],
@@ -22,6 +24,18 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-phase-cancel",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
               }
             ]
           }

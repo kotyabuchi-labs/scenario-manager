@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
     },

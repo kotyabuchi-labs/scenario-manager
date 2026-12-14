@@ -648,6 +648,27 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "1777a0bcec0136a4f9e427e41f46127ae31dc1d4",
+      "policy": [
+        {
+          "deltaId": "2bafabea68bc7f29aff58fb380ab36875cb3fa10ee278e7fc172a0dc8e975c59",
+          "reason": "中止のpersistに、通知のfixtureで確定した参加者と申請中の人に中止の通知が1件ずつできることを確かめる変種を足した。既存の中止の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-session-cancelled"
+        },
+        {
+          "deltaId": "3510cbb5fac85d7b49184949b2660bc52ab86714e0092b566f5260356d2d647f",
+          "reason": "状態の変更のpersistに、通知のfixtureでGMが中止にしたときも確定した参加者と申請中の人に中止の通知が1件ずつできることを確かめる変種を足した。既存の状態の変更の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-session-cancelled-by-phase"
+        },
+        {
+          "deltaId": "7a69eca40243fc2263bfc661dfe9014a83f44f43dc52f2f16c899d1bbb5a33c4",
+          "reason": "日程の確定のpersistに、通知のfixtureで確定と組み直しのたびに確定した参加者に日程が確定した通知が1件ずつできることを確かめる2つの変種を足した。既存の確定の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-date-confirmed"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

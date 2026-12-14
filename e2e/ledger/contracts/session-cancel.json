@@ -6,9 +6,11 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "募集中の所有卓で作成者が500文字の中止の理由を付けて中止すると、セッションがCANCELLEDになり中止の理由が保存される。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。",
+        "expectation": "募集中の所有卓で作成者が500文字の中止の理由を付けて中止すると、セッションがCANCELLEDになり中止の理由が保存される。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。通知のfixtureでは、作成者が中止すると、確定した参加者と申請中の人（作成者本人を除く）それぞれに中止の通知（SESSION_CANCELLED）が1件ずつでき、ほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.session-cancelled",
           "docs/plans/notifications.md#step-12-1-cancelsessionaction-の契約とテスト",
+          "docs/plans/notifications.md#step-14-2-中止の通知",
           "src/app/(main)/sessions/[id]/actions.ts:434",
           "src/app/(main)/sessions/participantAdapter.ts:461"
         ],
@@ -18,6 +20,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-cancel",
             "actorBindings": [
               {
                 "role": "operator",
