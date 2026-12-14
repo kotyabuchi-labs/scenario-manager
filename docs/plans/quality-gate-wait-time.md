@@ -133,7 +133,7 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数と全体の時間は今と同じはず）
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: ビルドの所有者を切り出す（動きは今と同じ）
 
@@ -164,7 +164,7 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] `pnpm quality:changed --base <比較元>` 通過（ビルド回数は今と同じはず）
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: 1 回の検証でビルドを 1 回にする
 
@@ -206,7 +206,7 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] `pnpm quality:changed --base <比較元>` 通過と Step 3-3 の実測
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 4: Storybook の stage を Docker の stage と並行に流す
 
@@ -245,6 +245,51 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - PC で `pnpm quality:changed --base origin/main` を 3 回流す。全体の秒数、重なった区間、Docker 側の各区間の延び、失敗・時間切れの有無を記録する。
 - PR の CI で、`E2E required`（integration・storybook・isolated を含む）の時間を、直近の 3 回（約 6〜7 分）と比べる。
 - 取り下げの基準: PC の 3 回の中央値が Batch 3 の後より縮まない、3 回のうち 1 回でも失敗・時間切れが出る、または CI の `E2E required` が直近より長くなる・不安定になる。どれかに当たればこの Batch を取り下げる。
+- **PC の結果（2026-12-14、HEAD `b5c29872`、キュー経由で3回。時刻付きログは `.claude/worktrees/qg-timing-logs/batch4-gate-<n>.log`）**:
+
+| 回 | 開始（キュー待ち） | 結果 | 秒 |
+|---|---|---|---:|
+| 1 | 11:44:07（11 秒） | 失敗: isolated の `schedule-confirmation.spec.ts`「keeper-onlyが複数枠を確定して全置換し、別参加者が再表示する」が fixture の作成（`e2e/fixtures/sessions.ts:243`、スケジュールの INSERT）で失敗。並行の Storybook は打ち切られ、legacy は未実行 | 1398（途中で停止） |
+| 2 | 12:11:46（4 分） | 失敗: 前段の `test:e2e-tools`。テストは全通過（2644 passed）だが、vitest のワーカー通信の時間切れ（Unhandled Error 1 件）で失敗扱い。検証の段には未到達 | 約 670（途中で停止） |
+| 3 | 12:23:06（8 秒） | 通過（full-required、qualityId `bc7a76d52be4`） | 2022 |
+
+- 3 回目の段ごとの時間（秒、括弧は Batch 3 の 2315 秒の回との差）: 前段 475（−67）、選択 300（−29）、integration 151（−11）、isolated 227（**+27**）、storybook 245（Batch 3 では単独で 213）、legacy chromium 193（**+15**）/ mobile-chrome 163（−1）/ chromium-auth 243（±0）/ mobile-chrome-auth 235（+5 前後）、legacy の合計 834、検証の終わりから receipt まで 35。
+- 重なり（3 回目）: Storybook は isolated のビルドの後（12:39:53）に始まり、isolated と 146 秒、legacy chromium と 99 秒重なった。Storybook の 245 秒はすべて Docker 側の段に隠れた。Docker 側の延びは isolated +27 秒と legacy chromium +15 秒。
+- 検証の段（integration の開始から終わりまで）は Batch 3 の 1444 秒に対して 1247 秒（−197 秒）。全体の −293 秒のうち、残りの約 −96 秒は前段と選択のばらつきで、Batch 4 の変更とは関係しない。
+- 1 回目の失敗は、Storybook と isolated のブラウザーテストが重なった区間（12:04:10〜12:06:45）で起きた。重なりによる負荷が原因か、fixture 自体の不安定さかは切り分けていない。2 回目の失敗は前段で、Batch 4 が変えていない部分。
+- **判定: 取り下げの基準に当たる**（3 回のうち 2 回が失敗。通過は 1 回だけで、中央値は出せない）。取り下げるかどうかはオーケストレータが判断する。
+- **1 回目の失敗の切り分け（2026-12-14）**:
+  - `e2e/fixtures/sessions.ts:243` は INSERT の `created.error` を捨てて固定の文言を投げるため、エラーの種類（制約違反・空の戻り・接続断・5xx）は記録に残っていない。Supabase のコンテナは検証の終わりに消えるので DB 側のログも無い。その時刻の CPU と Docker の状態も記録していない。
+  - Playwright の trace では `sessionFixture` 全体が 171 ミリ秒で失敗した。その前のシナリオ・セッション・参加者の作成と SELECT は成功し、スケジュールの INSERT だけがすぐにエラーを返した。待たされた時間切れではない。
+  - 表の制約は主キー・外部キー 2 つ・時刻の順・30 分の区切り 2 つだけで、重なりや一意の制約は無い。開始時刻は「1 週間後を 30 分に切り上げ」、セッションと ID は毎回新しい。service role なので RLS も関係しない。データの順番や時刻で失敗する経路は見当たらない。
+  - この worktree に残る isolated の 7 回のうち、失敗はこの 1 回だけ。
+  - 見立て: すぐに返るエラーなので、負荷で PostgREST・Kong・接続のどこかが一時的にエラーを返した可能性が高い。ただし、エラーが捨てられているので確かめられない。
+- **追加の 2 回（4・5 回目）**:
+
+| 回 | 開始（キュー待ち） | 結果 | 秒 |
+|---|---|---|---:|
+| 4 | 13:40:36（38 分） | 失敗: legacy mobile-chrome-auth の `e2e/auth/feedback.spec.ts`「どの種類でもスクリーンショットを選び、プレビューから外せる」。`/feedback` が「読み込み中」のまま件数が 10 秒で出なかった（14:13〜14:16 ごろ）。Storybook は 14:04:16 に終わっており、重なっていない。integration・storybook（104/104）・isolated（16/16）は通過 | 2193 |
+| 5 | 14:22:25（5 分） | 失敗: 前段の `test:e2e-tools`。テストは全通過（2644 passed）だが、2 回目と同じ vitest のワーカー通信の時間切れ（Unhandled Error）。検証の段には未到達 | 約 657（途中で停止） |
+
+  - 4 回目の段ごと（秒）: 前段 566、選択 329、integration 156、isolated 243、storybook 284（isolated と 158 秒、legacy chromium と 126 秒重なり、全部 Docker 側に隠れた）、legacy 4 構成 880。検証の段は 1298 秒（Batch 3 の 1444 秒から −146 秒）。
+- **5 回のまとめ**: Storybook と重なった区間で起きた失敗は 1 回目の 1 件だけ。isolated が Storybook と重なった 3 回（1・3・4 回目）のうち 1 回で失敗した。ほかの失敗 3 件（2・5 回目の vitest の時間切れ、4 回目の legacy の読み込み遅れ）は、Batch 4 が変えていない前段か、Storybook と重なっていない区間で起きた。検証の段の短縮は、通った区間で −146〜−197 秒。
+- **推奨**: 取り下げの基準は文言どおりでは当たるが、失敗の多くは Batch 4 と関係のない PC の負荷による不安定さで、この基準は Batch 3 のままでも満たせない見込みが高い。Batch 4 は取り下げず、次の形に直してから測り直すのを推奨する。
+  1. Storybook の開始を isolated の終わりの後にする。legacy の 4 構成（約 880 秒）は Storybook（245〜284 秒）より十分長いので、短縮はほぼ同じまま、fixture の失敗が出た isolated との重なりを無くせる。
+  2. `sessions.ts` の fixture の INSERT の失敗で、`created.error` の code と status を `cause` に付けて非公開のログに残す（Batch 4 とは別に、どちらに決めても入れる）。
+  3. 前段の vitest のワーカー通信の時間切れ（5 回中 2 回）は Batch 4 と別の問題として Issue にする。
+- **直したあとの PC 実測（2026-12-14、HEAD `0baef1a3`: `bf9eac2d` で Storybook を isolated の後に始め、fixture の失敗に status と code を cause として残す。main の #70・#71 を含む）**: キュー経由で 3 回。前段・選択は #70・#71 で速くなっているので、Batch 3 と比べるのは検証の段（integration の開始から legacy の終わりまで、Batch 3 では 1444 秒）。
+
+| 回 | 開始（キュー待ち） | 結果 | 全体 | 前段 | 選択 | integration | isolated | storybook | legacy 4 構成 | 検証の段 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 16:28:23（11 分） | 通過 `af3d33e5fad9` | 2108 | 502 | 315 | 164 | 203 | 256 | 889 | **1256**（−188） |
+| 2 | 17:03:38（なし） | 通過 `9e7a41b72cf2` | 2045 | 463 | 293 | 152 | 199 | 267 | 903 | **1254**（−190） |
+| 3 | 17:37:49（なし） | 通過 `9768b034194a` | 2027 | 472 | 289 | 151 | 198 | 245 | 882 | **1231**（−213） |
+
+  - 重なり: 3 回とも Storybook は isolated の終わりと同時に始まり、isolated とは重なっていない。legacy chromium と 202〜240 秒、mobile-chrome と 8〜27 秒重なり、Storybook の全部が legacy の裏に隠れた。
+  - Docker 側の延び（Batch 3 との差）: integration −11〜+2、isolated −2〜+3（並行版の 3 回目の +27 は無くなった）。legacy の合計は 869 → 882〜903（+13〜+34）で、Storybook と重なった chromium が約 180 秒から約 220〜240 秒に延びた分。
+  - 失敗: 0 件（重なった区間・それ以外とも）。fixture の失敗は出ておらず、cause の status と code の記録はまだ使われていない。前段の vitest の時間切れも 3 回とも出なかった。
+  - 中央値: 全体 2045 秒（Batch 3 の 2315 秒から −270 秒。うち前段と選択の約 −80 秒は #70・#71 とばらつき）、検証の段 1254 秒（**−190 秒**）。
+- **判定: 残す**。重なった区間での失敗は 0 件で、検証の段は 3 回とも Batch 3 より縮んだ（−188〜−213 秒）。Batch 4 が変えていない部分の失敗も、この 3 回では 0 件。CI の `E2E required` の時間と安定性は、この実測では見ていない。
 
 ### Review Checkpoint: Batch 4
 
@@ -252,8 +297,8 @@ legacy のブラウザーテスト（4 構成で約 600 秒）が残りの最大
 - [x] `pnpm vitest` 関連テスト通過
 - [x] `/review-diff` 実行（並行処理と後始末の経路の変更なので、行数によらず実施）
 - [x] 指摘修正
-- [ ] Step 4-5 の実測と取り下げ基準の判定
-- [ ] レビュー通過後にコミット作成
+- [x] Step 4-5 の実測と取り下げ基準の判定
+- [x] レビュー通過後にコミット作成
 
 クラウドの全体ゲート（2026-12-14）: Storybook はビルドの後に始まり、isolated・legacy と並行に走って通過した。legacy chromium-auth の `session-flow.spec.ts` セッション詳細の a11y（scrollable-region-focusable）1件が失敗したが、並行を使わない `test:e2e:legacy:local --project chromium-auth` でも再現し、PC の Batch 3 ゲートでは通っているため、クラウド環境固有と判断した。合否と実測は PC の3回で判定する。
 
