@@ -28,6 +28,8 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 
 - 同じ PC の worktree 間で、`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に、それ以外の固定ポートと Docker を使う実行（環境 lock の取得と Storybook の起動）はその直前に、到着順のキューに並ぶ。前段の vitest どうしも CPU を取り合うと時間切れになるため、`quality:changed` は前段から順番に流す。順番は process の終了まで持ち、段の合間に割り込まれない。`test:integration:local` などは並ぶ前にテストを収集するので、待っている間はその worktree を編集しない（INPUT_UNSTABLE になる）。仕組みは `docs/testing/e2e-environment.md` の「順番待ちキュー」。
 - ownerが専用local SupabaseとNext productionを起動する。Next 23100、Supabase 27321/27322（shadow 27320）、Storybook 6007（`e2e/isolatedRuntime.ts`で一元管理）を使い、既存プロセスを流用・killしない。終了後は所有runのprocess/container/network/volume/lockと認証情報を回収する。復旧は `docs/testing/e2e-environment.md` を参照。
+- isolatedまたはlegacyを含む検証ではNextの本番ビルドを1回だけ実行し、isolatedとlegacyの各構成で共有する。ビルドは検証の終わりに削除し、検証をまたいで使い回さない。
+- 検証の中では、Docker を使う列（integration → isolated → legacy）と Storybook の列を並行に流す。Storybook は isolated の後に始まる（isolated が無ければ Next のビルドの後、ビルドも無ければ integration の後）。isolated の fixture 作成が Storybook の起動と重なって失敗したため、重ねるのは legacy だけにしている。片方が失敗したら、shadow 付きの partial で後始末が済んでいる場合を除き、もう片方も中断する。receipt の checkpoint は列ごとに順序を確かめ、stages・runs は固定順で書き出す。
 - `test:e2e` / `test:e2e:dev` / `:ui` / `:headed` は旧設定の個別調査用であり、品質ゲートの成功証拠にしない。共通ゲートに共有cloud key/email/passwordを渡さない。
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
 - skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない。legacyの既存例外は明示目録の一致だけを確認し、requiredの成功件数に混ぜない。deferred-liveと旧integrationは未実行として残す。

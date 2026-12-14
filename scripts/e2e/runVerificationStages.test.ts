@@ -1,21 +1,39 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { runLocalCommand } from './environmentCommands';
+import { acquireEnvironmentLock } from './environmentLock';
+import { captureInputs } from './fingerprint';
+import { appFixture } from './fixtures/isolatedApp';
 import { verificationFixture } from './fixtures/verification';
 import { runVerificationStages } from './runVerificationStages';
+import * as verificationAppBuild from './verificationAppBuild';
 import {
   prepareVerificationDirectory,
   verificationStagePath,
 } from './verificationContext';
 import { verificationTestKey } from './verificationPlan';
 import { digestVerificationPlan } from './verificationPlanDigest';
+import { runVerification } from './verificationRun';
 import { verificationReportSchema } from './verificationSchema';
 import { verifyResults } from './verifyResults';
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { realpath } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
+import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { prepareVerification } from './prepareVerification';
+import type { runIsolatedCheck } from './runIsolatedCheck';
+import type { runLegacy } from './runLegacy';
+import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 import type { VerificationStageResult } from './verificationSchema';
 
@@ -33,14 +51,14 @@ vi.mock('./runStorybookVerification', () => ({
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
 vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
+vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 
 const roots: string[] = [];
 const setup = () => {
   const base = verificationFixture();
   const source = base.plan.requirements[0];
   if (source === undefined) throw new Error('fixture不足');
-  mkdirSync(resolve('test-results'), { recursive: true });
-  const root = mkdtempSync(resolve('test-results/verification-stage-'));
+  const { root, connection, workdir } = appFixture();
   roots.push(root);
   const { stageId: _stageId, ...context } = base.stage.context;
   prepareVerificationDirectory(root, context.verificationId);
@@ -208,23 +226,18 @@ const setup = () => {
       return result();
     },
   );
+  const legacyResult = (project: LegacyProject) => ({
+    project,
+    status: 'passed',
+    runId: '123456abcdef',
+    environment: structuredClone(environment),
+    results: [{}],
+  });
   mocks.legacy.mockImplementation(
-    async (
-      _root: string,
-      _args: string[],
-      hooks: (
-        project: (typeof legacyProjectSchema.options)[number],
-      ) => VerificationStageHooks,
-    ) => {
+    async (_root: string, _args: string[], { verification }: LegacyOptions) => {
       const projects = legacyProjectSchema.options.map((project) => {
-        closeAndSave(hooks(project));
-        return {
-          project,
-          status: 'passed',
-          runId: '123456abcdef',
-          environment: structuredClone(environment),
-          results: [{}],
-        };
+        closeAndSave(verification(project));
+        return legacyResult(project);
       });
       return { status: 'passed', projects, results: [{}] };
     },
@@ -245,11 +258,31 @@ const setup = () => {
       inputDigestAfter: context.inputDigest,
       stages,
     });
-  return { input, check, closeAndSave, save, result, controller, environment };
+  return {
+    input,
+    check,
+    closeAndSave,
+    save,
+    result,
+    controller,
+    connection,
+    workdir,
+    environment,
+    legacyResult,
+  };
 };
+
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+type LegacyOptions = Required<NonNullable<Parameters<typeof runLegacy>[2]>>;
+type IsolatedOptions = Pick<
+  Required<Parameters<typeof runIsolatedCheck>[1]>,
+  'appBuild' | 'verification'
+>;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(runLocalCommand).mockResolvedValue('');
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 });
 afterEach(() => {
@@ -268,7 +301,7 @@ describe('verification stage失敗の保持', () => {
     expect(mocks.legacy).toHaveBeenCalledWith(
       fixture.input.root,
       [],
-      expect.any(Function),
+      expect.objectContaining({ verification: expect.any(Function) }),
     );
   });
 
@@ -313,12 +346,17 @@ describe('verification stage失敗の保持', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE_RUNNER_FAILURE');
   });
 
-  it('Storybook失敗でも未起動isolated/app stageを残し次のDBを作らない', async () => {
+  it('Storybook失敗で並行中のlegacyを中断し、次のDBを作らない', async () => {
     const fixture = setup();
+    let storybookDone: () => void = () => undefined;
+    const storybookFinished = new Promise<void>((resolve) => {
+      storybookDone = resolve;
+    });
     mocks.storybook.mockImplementation(
       async (_root: string, hooks: VerificationStageHooks) => {
         fixture.save(hooks);
         hooks.onExit({ exitCode: 1, signal: null });
+        storybookDone();
         return {
           status: 'failed',
           exitCode: 1,
@@ -327,14 +365,38 @@ describe('verification stage失敗の保持', () => {
         };
       },
     );
+    const legacySignals: AbortSignal[] = [];
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { verification }: LegacyOptions,
+      ) => {
+        const hooks = verification('chromium');
+        legacySignals.push(hooks.signal);
+        await storybookFinished;
+        await nextTask();
+        hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
+        return {
+          status: 'failed',
+          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          results: null,
+        };
+      },
+    );
     const { stages, runs } = await runVerificationStages(fixture.input);
-    expect(runs).toHaveLength(2);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'passed'],
+      ['app-chromium', 'failed'],
+    ]);
+    expect(legacySignals[0]?.aborted).toBe(true);
+    expect(fixture.input.signal.aborted).toBe(false);
     expect(stages[1]?.evidence.result.issues).toEqual([
       { code: 'STORYBOOK_FAILED' },
     ]);
-    expect(stages.slice(2).every(({ report }) => report === null)).toBe(true);
-    expect(mocks.isolated).not.toHaveBeenCalled();
-    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(stages.slice(4).every(({ report }) => report === null)).toBe(true);
     expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
   });
 
@@ -411,6 +473,7 @@ describe('verification stage失敗の保持', () => {
         _root: string,
         options: { verification: VerificationStageHooks },
       ) => {
+        await nextTask();
         fixture.closeAndSave(options.verification);
         return {
           ...fixture.result(),
@@ -423,7 +486,12 @@ describe('verification stage失敗の保持', () => {
       },
     );
     const { stages, runs } = await runVerificationStages(fixture.input);
-    expect(runs).toHaveLength(3);
+    // Storybookはisolatedの後に始めるので、isolatedが失敗したら起動しない。
+    expect(runs.map(({ stageId }) => stageId)).toEqual([
+      'integration',
+      'isolated',
+    ]);
+    expect(mocks.storybook).not.toHaveBeenCalled();
     expect(stages[2]?.evidence.result.issues).toEqual([
       { code: 'JOURNAL_INCOMPLETE' },
     ]);
@@ -462,5 +530,465 @@ describe('verification stage失敗の保持', () => {
       ),
     ).toBe(true);
     expect(mocks.integration).not.toHaveBeenCalled();
+  });
+});
+
+const deferred = () => {
+  let resolve: () => void = () => undefined;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+};
+const untilAborted = (signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener('abort', () => resolve(), { once: true });
+  });
+
+describe('Storybookの列とDocker側の列の並行', () => {
+  const buildWith = async (
+    fixture: ReturnType<typeof setup>,
+    appBuild: VerificationAppBuild,
+    hooks: VerificationStageHooks,
+  ) =>
+    appBuild.build(structuredClone(fixture.connection), {
+      signal: hooks.signal,
+      log: join(fixture.workdir, 'build.private.log'),
+    });
+  const legacyAfter = (
+    fixture: ReturnType<typeof setup>,
+    ready: Promise<void>,
+    events: string[],
+  ) => {
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { appBuild, verification }: LegacyOptions,
+      ) => {
+        const hooks = verification('chromium');
+        await buildWith(fixture, appBuild, hooks);
+        await ready;
+        if (hooks.signal.aborted) {
+          hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
+          events.push('legacy-aborted');
+          return {
+            status: 'failed',
+            projects: [
+              { ...fixture.legacyResult('chromium'), status: 'failed' },
+            ],
+            results: null,
+          };
+        }
+        const projects = legacyProjectSchema.options.map((project) => {
+          fixture.closeAndSave(verification(project));
+          return fixture.legacyResult(project);
+        });
+        events.push('legacy-end');
+        return { status: 'passed', projects, results: [{}] };
+      },
+    );
+  };
+
+  it('Storybookはisolatedの終わりを待って始まり、legacyの終わりは待たない。記録は固定順に並ぶ', async () => {
+    const fixture = setup();
+    const events: string[] = [];
+    const releaseIsolated = deferred();
+    const storybookStarted = deferred();
+    const legacyDone = deferred();
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        events.push('storybook-start');
+        storybookStarted.resolve();
+        // Docker側が全部終わってから終える（終わった順と記録の順を食い違わせる）。
+        await legacyDone.promise;
+        fixture.closeAndSave(hooks);
+        events.push('storybook-end');
+        return {
+          status: 'passed',
+          exitCode: 0,
+          signal: null,
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => {
+        await buildWith(fixture, appBuild, verification);
+        events.push('build-end');
+        await nextTask();
+        // ビルドが終わっても、isolatedの間はStorybookを始めない。
+        expect(mocks.storybook).not.toHaveBeenCalled();
+        await releaseIsolated.promise;
+        fixture.closeAndSave(verification);
+        events.push('isolated-end');
+        return fixture.result();
+      },
+    );
+    legacyAfter(fixture, storybookStarted.promise, events);
+    const legacy = mocks.legacy.getMockImplementation();
+    mocks.legacy.mockImplementation(async (...args: unknown[]) => {
+      const value: unknown = await legacy?.(...args);
+      legacyDone.resolve();
+      return value;
+    });
+    const running = runVerificationStages(fixture.input);
+    await vi.waitFor(() => expect(events).toContain('build-end'));
+    releaseIsolated.resolve();
+    const { stages, runs } = await running;
+    expect(events).toEqual([
+      'build-end',
+      'isolated-end',
+      'storybook-start',
+      'legacy-end',
+      'storybook-end',
+    ]);
+    expect(runs.map(({ stageId }) => stageId)).toEqual(
+      stages.map(({ context }) => context.stageId),
+    );
+    expect(fixture.check(stages).issues).toEqual([]);
+    const lines = vi
+      .mocked(process.stderr.write)
+      .mock.calls.map(([line]) => String(line))
+      .filter((line) => line.startsWith('[e2e-verify]'));
+    expect(lines).toContainEqual(
+      expect.stringContaining('{"stage":"storybook","status":"done"'),
+    );
+    expect(lines).toContainEqual(
+      expect.stringContaining('{"stage":"app","status":"done"'),
+    );
+  });
+
+  it('isolatedが無い計画ではビルドの終わりを待ってStorybookを始める', async () => {
+    const fixture = setup();
+    const plan = fixture.input.prepared.plan;
+    plan.requirements = plan.requirements.filter(
+      ({ profile }) => profile !== 'isolated',
+    );
+    fixture.input.context.selectionDigest = digestVerificationPlan(plan);
+    const events: string[] = [];
+    const releaseBuild = deferred();
+    vi.mocked(runLocalCommand).mockImplementation(async () => {
+      events.push('build-start');
+      await releaseBuild.promise;
+      events.push('build-end');
+      return '';
+    });
+    const storybookStarted = deferred();
+    const storybook = mocks.storybook.getMockImplementation();
+    mocks.storybook.mockImplementation(async (...args: unknown[]) => {
+      events.push('storybook-start');
+      storybookStarted.resolve();
+      return storybook?.(...args);
+    });
+    legacyAfter(fixture, storybookStarted.promise, events);
+    const running = runVerificationStages(fixture.input);
+    await vi.waitFor(() => expect(events).toContain('build-start'));
+    await nextTask();
+    expect(mocks.storybook).not.toHaveBeenCalled();
+    releaseBuild.resolve();
+    const { runs } = await running;
+    expect(events).toEqual([
+      'build-start',
+      'build-end',
+      'storybook-start',
+      'legacy-end',
+    ]);
+    expect(runs).toHaveLength(6);
+  });
+
+  it('ビルドが無い計画ではintegrationの後にStorybookを始める', async () => {
+    const fixture = setup();
+    const plan = fixture.input.prepared.plan;
+    plan.requirements = plan.requirements.filter(
+      ({ profile }) => profile === 'integration' || profile === 'storybook',
+    );
+    fixture.input.context.selectionDigest = digestVerificationPlan(plan);
+    const events: string[] = [];
+    const integration = mocks.integration.getMockImplementation();
+    mocks.integration.mockImplementation(async (...args: unknown[]) => {
+      const value: unknown = await integration?.(...args);
+      events.push('integration-end');
+      return value;
+    });
+    const storybook = mocks.storybook.getMockImplementation();
+    mocks.storybook.mockImplementation(async (...args: unknown[]) => {
+      events.push('storybook-start');
+      return storybook?.(...args);
+    });
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(events).toEqual(['integration-end', 'storybook-start']);
+    expect(runs).toHaveLength(2);
+  });
+
+  it.each([
+    'failed',
+    'timeout',
+  ] as const)('Docker側のlegacyが%sならStorybookを中断し、後始末の記録を残す', async (fault) => {
+    const fixture = setup();
+    const storybookStarted = deferred();
+    const storybookSignals: AbortSignal[] = [];
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        storybookSignals.push(hooks.signal);
+        storybookStarted.resolve();
+        await untilAborted(hooks.signal);
+        // 中断を受けたStorybookは6007の解放まで確かめて終わる。
+        hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
+        return {
+          status: 'failed',
+          exitCode: null,
+          signal: 'SIGTERM',
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { appBuild, verification }: LegacyOptions,
+      ) => {
+        const hooks = verification('chromium');
+        await buildWith(fixture, appBuild, hooks);
+        await storybookStarted.promise;
+        // 時間切れのrunnerはreportを残さずに終わる。
+        if (fault === 'timeout')
+          hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
+        else fixture.closeAndSave(hooks);
+        return {
+          status: 'failed',
+          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          results: null,
+        };
+      },
+    );
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    expect(storybookSignals[0]?.aborted).toBe(true);
+    expect(fixture.input.signal.aborted).toBe(false);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'passed'],
+      ['app-chromium', 'failed'],
+    ]);
+    expect(stages[1]?.processCleanup).toEqual({ exited: true, errorCount: 0 });
+    expect(stages[1]?.signal).toBe('SIGTERM');
+    expect(stages[3]?.cleanup).toEqual(fixture.environment.cleanup);
+    expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
+  });
+
+  it('親のsignalで中断すると、両方の列が後始末まで進みビルドを消す', async () => {
+    const fixture = setup();
+    const storybookStarted = deferred();
+    const finished: string[] = [];
+    const appBuilds: VerificationAppBuild[] = [];
+    mocks.storybook.mockImplementation(
+      async (_root: string, hooks: VerificationStageHooks) => {
+        storybookStarted.resolve();
+        await untilAborted(hooks.signal);
+        hooks.onExit({ exitCode: null, signal: 'SIGINT' });
+        finished.push('storybook');
+        return {
+          status: 'failed',
+          exitCode: null,
+          signal: 'SIGINT',
+          processCleanup: { exited: true, errorCount: 0 },
+        };
+      },
+    );
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { appBuild, verification }: LegacyOptions,
+      ) => {
+        const hooks = verification('chromium');
+        appBuilds.push(appBuild);
+        await buildWith(fixture, appBuild, hooks);
+        await storybookStarted.promise;
+        fixture.controller.abort();
+        await untilAborted(hooks.signal);
+        hooks.onExit({ exitCode: null, signal: 'SIGINT' });
+        finished.push('legacy');
+        return {
+          status: 'failed',
+          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          results: null,
+        };
+      },
+    );
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(finished.toSorted()).toEqual(['legacy', 'storybook']);
+    expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
+      ['integration', 'passed'],
+      ['storybook', 'failed'],
+      ['isolated', 'passed'],
+      ['app-chromium', 'failed'],
+    ]);
+    const appBuild = appBuilds[0];
+    if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
+    expect(existsSync(appBuild.distDirectory)).toBe(false);
+  });
+});
+
+describe('検証内の本番ビルド共有', () => {
+  it.each([
+    ['success', 5],
+    ['isolated-failure', 1],
+    ['legacy-failure', 3],
+    ['legacy-interrupt', 3],
+  ] as const)('%sでも環境lockの解放を待ってビルドを1回破棄する', async (mode, appCount) => {
+    const fixture = setup();
+    const { root } = fixture.input;
+    const registryRoot = join(root, 'stage-locks');
+    const createBuild = vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    );
+    const dispose = vi.fn();
+    const appBuilds: VerificationAppBuild[] = [];
+    const buildAndRun = async (
+      appBuild: VerificationAppBuild,
+      hooks: VerificationStageHooks,
+      status: 'passed' | 'failed',
+    ) => {
+      const { stageId } = hooks.context;
+      appBuilds.push(appBuild);
+      if (appBuilds.length === 1) {
+        const remove = appBuild.dispose;
+        vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+          dispose(readdirSync(registryRoot));
+          await remove();
+        });
+      }
+      const lock = await acquireEnvironmentLock({
+        registryRoot,
+        worktreeRoot: root,
+        repoKey: root,
+        runId: stageId,
+        ownerNonce: stageId,
+        projectId: stageId,
+        ports: [],
+      });
+      try {
+        await appBuild.build(structuredClone(fixture.connection), {
+          signal: hooks.signal,
+          log: join(fixture.workdir, 'build.private.log'),
+        });
+        expect(existsSync(appBuild.distDirectory)).toBe(true);
+        fixture.closeAndSave(hooks);
+        if (mode === 'legacy-interrupt' && stageId === 'app-mobile-chrome')
+          fixture.controller.abort();
+        return hooks.signal.aborted ? 'failed' : status;
+      } finally {
+        await lock.release();
+      }
+    };
+    mocks.isolated.mockImplementation(
+      async (_root: string, { appBuild, verification }: IsolatedOptions) => ({
+        ...fixture.result(),
+        status: await buildAndRun(
+          appBuild,
+          verification,
+          mode === 'isolated-failure' ? 'failed' : 'passed',
+        ),
+      }),
+    );
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { appBuild, verification }: LegacyOptions,
+      ) => {
+        const projects = [];
+        for (const project of legacyProjectSchema.options) {
+          const status = await buildAndRun(
+            appBuild,
+            verification(project),
+            mode === 'legacy-failure' && project === 'mobile-chrome'
+              ? 'failed'
+              : 'passed',
+          );
+          projects.push({ ...fixture.legacyResult(project), status });
+          if (status === 'failed') return { status, projects, results: null };
+        }
+        return { status: 'passed', projects, results: [{}] };
+      },
+    );
+
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    // isolatedが失敗したら、その後に始めるStorybookは起動しない。
+    expect(runs).toHaveLength((mode === 'isolated-failure' ? 1 : 2) + appCount);
+    expect(runs.at(-1)?.status).toBe(mode === 'success' ? 'passed' : 'failed');
+    if (mode === 'success') expect(fixture.check(stages).issues).toEqual([]);
+    const appBuild = appBuilds[0];
+    if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
+    expect(createBuild).toHaveBeenCalledExactlyOnceWith(root);
+    expect(appBuilds).toHaveLength(appCount);
+    expect(appBuilds.every((build) => build === appBuild)).toBe(true);
+    expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
+      'node',
+      [expect.stringMatching(/[\\/]next$/), 'build'],
+      expect.any(Object),
+    );
+    expect(dispose).toHaveBeenCalledExactlyOnceWith([]);
+    expect(readdirSync(registryRoot)).toEqual([]);
+    expect(existsSync(appBuild.distDirectory)).toBe(false);
+    expect(existsSync(dirname(appBuild.tsconfigPath))).toBe(false);
+  });
+
+  it('appを使わない計画ではビルドの所有者を作らない', async () => {
+    const fixture = setup();
+    const plan = fixture.input.prepared.plan;
+    plan.requirements = plan.requirements.filter(
+      ({ profile }) => profile === 'integration' || profile === 'storybook',
+    );
+    fixture.input.context.selectionDigest = digestVerificationPlan(plan);
+    const createBuild = vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    );
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(runs).toHaveLength(2);
+    expect(createBuild).not.toHaveBeenCalled();
+  });
+
+  it('ビルドの削除失敗を検証全体の失敗として保存し、原因は非公開ログに残す', async () => {
+    const fixture = setup();
+    const root = await realpath(fixture.input.root);
+    const inputs = await captureInputs(root);
+    const create = verificationAppBuild.createVerificationAppBuild;
+    const dispose = vi.fn(async () => {
+      throw new Error('private-build-dispose-error');
+    });
+    vi.spyOn(
+      verificationAppBuild,
+      'createVerificationAppBuild',
+    ).mockImplementation((root) => ({ ...create(root), dispose }));
+    const listeners = process.listenerCount('SIGINT');
+    const result = await runVerification(root, {
+      prepared: { ...fixture.input.prepared, inputs },
+    });
+    expect(mocks.legacy).toHaveBeenCalledOnce();
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(result).toMatchObject({
+      status: 'failed',
+      failure: 'VERIFICATION_FAILED',
+    });
+    expect(process.listenerCount('SIGINT')).toBe(listeners);
+    const directory = join(
+      root,
+      'test-results',
+      'verification',
+      result.verificationId,
+    );
+    const receipt = readFileSync(join(directory, 'receipt.json'), 'utf8');
+    expect(JSON.parse(receipt)).toEqual(result);
+    expect(receipt).not.toContain('private-build-dispose-error');
+    expect(readFileSync(join(directory, 'failure.log'), 'utf8')).toContain(
+      'private-build-dispose-error',
+    );
   });
 });

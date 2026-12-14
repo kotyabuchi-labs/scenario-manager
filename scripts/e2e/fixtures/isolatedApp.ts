@@ -1,3 +1,7 @@
+import { isNil } from 'ramda';
+
+import { withIsolatedApp } from '../isolatedApp';
+import { createVerificationAppBuildScope } from '../verificationAppBuild';
 import { fixtureContext } from './fixtureApi';
 
 import { createHash } from 'node:crypto';
@@ -11,6 +15,19 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+
+import type { runLocalCommand } from '../environmentCommands';
+import type { AppContext, AppProgress } from '../isolatedApp';
+
+/** モックの起動応答に、ビルドコマンドが受け取ったIDを使う。 */
+export const readBuildId = (
+  calls: readonly Parameters<typeof runLocalCommand>[],
+): string => {
+  const build = calls.find(([, args]) => args[1] === 'build');
+  const buildId = build?.[2].env.SCENARIO_E2E_BUILD_ID;
+  if (isNil(buildId)) throw new Error('ビルドコマンドにビルドIDがありません。');
+  return buildId;
+};
 
 /** 実serverを起動せず、所有manifestと実ファイルのlock証跡を揃える。 */
 export const appFixture = () => {
@@ -80,4 +97,28 @@ export const appFixture = () => {
     nextPackage,
     readStatus,
   };
+};
+
+/** 専用アプリを実行し、サーバーの終了を待ってから所有ビルドを破棄する。 */
+export const ownedAppFixture = () => {
+  const fixture = appFixture();
+  const { appBuild, dispose } = createVerificationAppBuildScope(fixture.root);
+  const runApp = async (
+    signal: AbortSignal,
+    operation: (context: AppContext) => Promise<void>,
+    onProgress?: (value: AppProgress) => void | Promise<void>,
+  ) => {
+    try {
+      await withIsolatedApp(
+        fixture.connection,
+        appBuild,
+        signal,
+        operation,
+        onProgress,
+      );
+    } finally {
+      await dispose();
+    }
+  };
+  return { ...fixture, appBuild, runApp };
 };

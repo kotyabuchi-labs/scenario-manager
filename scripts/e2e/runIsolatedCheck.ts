@@ -10,10 +10,12 @@ import {
   writeEnvironmentCredentials,
 } from './environmentCredentials';
 import { probeEnvironment } from './environmentProbe';
+import { writeFailureLog } from './failureLog';
 import { APP_PORT, withIsolatedApp } from './isolatedApp';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
 import { preflightPlaywrightSelection } from './preflightPlaywrightSelection';
+import { createVerificationAppBuildScope } from './verificationAppBuild';
 import {
   type VerificationStageHooks,
   verificationEnvironment,
@@ -35,12 +37,14 @@ import type { EnvironmentProbeProgress } from './environmentProbe';
 import type { EnvironmentLease } from './environmentSchema';
 import type { AppProgress } from './isolatedApp';
 import type { PlaywrightRunnerSelection } from './runnerSelection';
+import type { VerificationAppBuild } from './verificationAppBuild';
 
 type IsolatedCheckOptions<Evidence> = {
   stage: string;
   receipt: string;
   label: string;
   config: string;
+  appBuild?: VerificationAppBuild;
   verification?: VerificationStageHooks;
   selection?: PlaywrightRunnerSelection;
   validate: (input: {
@@ -132,11 +136,20 @@ export const runIsolatedCheck = async <Evidence extends { issues: unknown[] }>(
           },
         );
         const file = writeEnvironmentCredentials(manifest, raw);
+        let buildScope:
+          | ReturnType<typeof createVerificationAppBuildScope>
+          | undefined;
+        const failures: unknown[] = [];
         try {
           const connection = readEnvironmentCredentials(worktreeRoot, file);
           begin('app');
+          buildScope = createVerificationAppBuildScope(
+            worktreeRoot,
+            options.appBuild,
+          );
           await withIsolatedApp(
             connection,
+            buildScope.appBuild,
             signal,
             async (context) => {
               const parent = join(worktreeRoot, 'test-results', 'isolated');
@@ -223,9 +236,41 @@ export const runIsolatedCheck = async <Evidence extends { issues: unknown[] }>(
               begin(progress.phase === 'operation' ? 'app' : progress.phase);
             },
           );
+        } catch (error) {
+          failures.push(error);
         } finally {
+          try {
+            await buildScope?.dispose();
+          } catch (error) {
+            // 先に失敗した段の名前を残し、後始末だけが失敗したときに限って段を示す。
+            if (failures.length === 0) phase = 'build-dispose';
+            failures.push(error);
+          }
           // app・workerの終了とfixture cleanupを待ってから、このrunで作成した秘密fileを破棄する。
-          await unlink(file);
+          try {
+            await unlink(file);
+          } catch (error) {
+            failures.push(error);
+          }
+        }
+        if (failures.length > 0) {
+          // 失敗が1件なら元の例外をそのまま伝え、複数のときだけ束ねる。
+          const failure =
+            failures.length === 1
+              ? failures[0]
+              : new AggregateError(
+                  failures,
+                  '専用appの実行または後始末に失敗しました。',
+                );
+          writeFailureLog(
+            worktreeRoot,
+            relative(
+              worktreeRoot,
+              join(manifest.workdir, 'isolated-failure.private.log'),
+            ),
+            failure,
+          );
+          throw failure;
         }
       },
       [APP_PORT],

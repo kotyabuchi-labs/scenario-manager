@@ -169,7 +169,7 @@ describe('captureInputs', () => {
       'src/key.pem',
       'node_modules/library/index.js',
       '.next/types/routes.d.ts',
-      '.next-e2e/run-a/output',
+      '.next-e2e/build-012345abcdef/output',
       'test-results/run/private.json',
       'e2e/.auth/user.json',
       'supabase/.temp/config',
@@ -190,7 +190,7 @@ describe('captureInputs', () => {
   it.each([
     '.next',
     '.next-e2e',
-    '.next-e2e/run-012345abcdef',
+    '.next-e2e/build-012345abcdef',
   ])('既知Next template %sと初回未生成を同値にする', async (dist) => {
     const { root, write } = fixture();
     const before = await captureInputs(root);
@@ -205,7 +205,9 @@ describe('captureInputs', () => {
   it.each([
     `${nextEnv()}import "./src/extra";\n`,
     nextEnv('../external'),
-    nextEnv('.next-e2e/run-not-a-run'),
+    nextEnv('.next-e2e/run-012345abcdef'),
+    nextEnv('.next-e2e/build-012345ABCDEF'),
+    nextEnv('.next-e2e/build-012345abcde'),
     nextEnv().replace('types="next"', 'types="arbitrary"'),
     nextEnv().replace('app/api-reference', 'pages/api-reference'),
     nextEnv().replace('import ', 'export '),
