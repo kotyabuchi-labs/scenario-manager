@@ -39,6 +39,16 @@ const collectedSchema = z.strictObject({
 });
 
 /** 新verified一覧だけをDB・test bodyなしで収集し、runner optionsも保持する。 */
+/**
+ * 登録をファイルのパス順に並べる。ファイルの中の順（宣言の順）は保つ。
+ * Vitest はファイルの収集が終わった順に返すので、並べないと実行ごとに一覧の並びが変わり、
+ * CI の planner と worker の収集結果の照合（collection-digest）が揺れる。
+ */
+export const orderByFile = <T extends { file: string }>(tests: readonly T[]) =>
+  [...tests].sort((left, right) =>
+    left.file < right.file ? -1 : left.file > right.file ? 1 : 0,
+  );
+
 export const discoverIntegration = async ({
   root,
   selection,
@@ -149,9 +159,10 @@ export const discoverIntegration = async ({
     if (contents.trim()) throw new Error('Vitest収集中の副作用を検出しました');
   }
   if (!isNil(failure)) throw new Error(failure);
-  const collected = collectedSchema.parse(
+  const parsed = collectedSchema.parse(
     JSON.parse(await readFile(join(directory, 'collection.json'), 'utf8')),
   );
+  const collected = { ...parsed, tests: orderByFile(parsed.tests) };
   if (
     collected.runner.pool !== 'threads' ||
     collected.runner.fileParallelism !== false ||

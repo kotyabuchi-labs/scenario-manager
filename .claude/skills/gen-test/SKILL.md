@@ -1,0 +1,147 @@
+---
+name: gen-test
+description: 要件定義書の criteria を1件受け取り、kind から層を決めて受け入れテストを1本書く（二重ループの外側の Red）。E2E 台帳の契約・case・tag とテスト分類もあわせて書く。内側の TDD はメインのセッションが続けて回す。「受け入れテストを書いて」「gen-test」で起動。バグの再現テストは /fix-bug。
+argument-hint: "<criteria の ID>"
+---
+
+# 受け入れテストを1本書く（/gen-test）
+
+二重ループの外側の Red。criteria を1件受け取り、それを確かめる受け入れテストを1本書いて、期待した理由で失敗するところまでを行う。流れの全体は `.claude/rules/tdd-workflow.md`。
+
+```
+criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内側の TDD（メインのセッション） → 受け入れテストが通る → 整える → 次の criteria
+```
+
+正本（このスキルには書き写さない。迷ったら必ず読む）:
+
+| 内容 | 場所 |
+|------|------|
+| 台帳の書き方とエラーコード | `docs/testing/e2e-ledger-howto.md` |
+| 品質ゲート・profile・専用 DB | `.claude/rules/testing-patterns.md`、`docs/testing/e2e-quality.md` |
+| fixture と actor | `e2e/ledger/fixtures.json`。isolated は `e2e/fixtures/`（`test.ts` が fixture ごとの test を export）、統合は `src/__tests__/helpers/integration*.ts`。所有と後始末の決まりは `docs/testing/e2e-fixtures.md` |
+| 統合テストの実行時の照合 | `scripts/e2e/evidence/vitest.ts`（`CHECKS_INCOMPLETE`・`ACTOR_ROSTER_INVALID`・`FIXTURE_KIND_MISMATCH` など） |
+| Vitest の分類の判定 | `scripts/e2e/testClassification.ts`、`scripts/e2e/db-test-files.json` |
+| Vitest の project | `vitest.config.ts`（unit・unit-dom・component）、`vitest.integration.verified.config.ts`（台帳に結ぶ統合。project 名は `integration`）、`vitest.integration.config.ts`（旧い実 DB のテスト。新しく足さない） |
+
+## 大原則
+
+1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、このスキルでは書かない（内側の TDD で1本ずつ書く）。テストのコードから criteria の ID を指す書き方は `docs/plans/requirements-test-links.md` で決めている（未実装）。それまでは Step 6 の報告を記録にする。
+2. **実装が壊れたら落ちるテストにする。** 自分で作ったスタブやモックの戻り値を確かめるだけのテストは書かない（実装後も成功し続け、何も保証しない）。対象の関数・部品は本物を import する。まだ無ければ、import できないこと自体が Red になる。
+3. **約束が観測できる一番下の層で確かめる。** 下の層で確かめられるものを E2E に上げない。逆に、DB の制約・RLS・権限は DB を通さないと確かめられないので、単体テストで代わりにしない。
+4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを旧 app の profile（`playwright.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
+
+## 手順
+
+### Step 1. criteria を読み込む
+
+1. 引数の ID（例: `feedback.vote.toggle.add-persists`）から要件定義書を決め（ID の先頭がファイル名の機能・話題）、まず検査する。問題があれば `/requirements` で直してから進む。
+
+   ```bash
+   node .claude/skills/requirements/scripts/check.mjs ".claude/requirements/requirements-{機能}.md"
+   ```
+
+2. その criteria が `status: active` であることを確かめる。`planned`・`retired` は書かない。
+3. ID を渡されず機能名だけのときは、active な criteria のうち受け入れテストが無いものを一覧にし、どれから始めるかを聞く（計画書の Batch に ID が書いてあれば、その順に従う）。
+4. 要件定義書が旧形式（criteria ブロックが無い）なら、テストを書かず、先に `/requirements` で書き直す（ID の無い約束には受け入れテストを結べない）。
+5. 既に受け入れテストがあるかを探す（`/requirements` の Step 6 と同じ基準。`skip`・`fixme`・台帳で pending のもの、結果を見ていない assertion、kind の層の下限より下の層のテストは数えない）。statement 全体を確かめるテストがあれば、書かずにそれを報告して終える。
+
+### Step 2. 層を決める
+
+criteria の kind から層を1つ決める。1つの層で確かめられない statement は、テンプレートの規則（1つの層で1回の観測）に反しているので、テストを書かずに `/requirements` で分ける。
+
+| 確かめたいこと | 層 | 置き場所 | 台帳 | 実行 |
+|---|---|---|---|---|
+| 純粋な関数・Zod スキーマ・整形 | 単体（`unit`。node 環境） | `src/**/__tests__/*.test.ts` | 対象外 | `pnpm vitest` |
+| 部品の表示・操作・状態（jsdom で足りるもの） | コンポーネント（`component`。jsdom） | 部品と同じ階層の `*.test.tsx`（`__tests__/` の中に置くと node 環境の `unit` になり、DOM が無い） | 対象外 | 同上 |
+| 部品・ページの状態の見た目と操作（実ブラウザ、Story ごと） | Storybook | `.storybook/tests/*.spec.ts` | 要る | `pnpm test:storybook <spec> --output <別フォルダー>` |
+| Action・RPC の保存・権限・RLS・入力の拒否・原子性 | 統合（`db-test-files.json` の `verifiedFiles`。台帳の profile と project は `integration`） | `src/**/__tests__/*.integration.test.ts`（名前は慣習で、分類は登録で決まる） | 要る | `pnpm e2e:verify:changed --base <比較元> --no-shadow` |
+| 画面を通した操作の往復、利用者ごとの見え方 | isolated E2E | `e2e/isolated/*.spec.ts` | 要る | 同上 |
+| アプリの操作から呼べない DB の中の処理（外部キーの連鎖、定期処理の関数） | DB（pgTAP） | `supabase/tests/*.test.sql` | 未定（下の注意） | 未定（下の注意） |
+
+criteria の kind からの層（invariant と authorization は下限。それより下の層のテストでは満たした数に入らない）:
+
+| kind | 層 |
+|------|-------|
+| behavior（画面の結果） | 操作の直後の表示は component / Storybook。再読み込み後の永続化と、別の画面への反映は isolated |
+| invariant（どの経路でも成り立つデータの状態） | 統合だけ（DB の制約・トリガー・連鎖で守るので、DB を通さないと確かめられない。画面からの E2E では「どの経路からでも」を示せない）。アプリに入口の無い削除の連鎖と定期処理だけは DB（pgTAP） |
+| authorization（直接呼ばれても拒否する） | 統合だけ（`authorization`・`rls` の観点） |
+| constraint の上限（文字数・件数） | 入力の検証は単体（Zod）。DB の CHECK・RPC で守る上限は統合 |
+| constraint の回数の制限（1日N回など） | 統合（サーバーで数えて拒否するため） |
+| constraint のアクセシビリティ | component / Storybook |
+| constraint の対応環境（スマホなど） | Storybook か isolated の project（`mobile-chrome`） |
+
+**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す（別の計画 `docs/plans/pgtap-quality-gate.md` で足す予定）。仕組みが無いうちは、この層の criteria は不足として残す。
+
+アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
+
+**統合テストは、今は日程（`schedule`）と参加申請（`session-application`）の fixture でしか書けない。** 実行時の照合が actor 5種類のそろった所有 fixture を要求し、その呼び出し口が `withIntegrationFixture` と `withApplicationIntegrationFixture` の2つだけだから（`fixtures.json` に載っている他の fixture、例えば `feedback-vote` は isolated 用で、統合には使えない）。それ以外の機能の invariant・authorization は、受け入れテストを書かずに終え、fixture と照合の基盤を広げる別の計画が要ることをユーザーに伝える（その criteria は不足のまま残る）。
+
+決めた層・テストファイル・台帳の入口（target）を1行で示して、そのまま書く。次のときだけ書く前にユーザーに聞く: 層の選び方が kind の表で1つに決まらない、新しい fixture が要る、統合の fixture が無い。
+### Step 3. テストを書く
+
+各層の書き方は、下の実例に合わせる（新しい流儀を作らない）。
+
+| 層 | 実例 | 要点 |
+|----|------|------|
+| 単体（DB を使わない） | `src/app/(main)/scenarios/new/__tests__/schema.test.ts` | 境界値は「ちょうど」と「1つ超え」の両方。同じ形の入力を並べて確かめるときは `it.each` |
+| コンポーネント | 部品の隣の `*.test.tsx` | `composeStories` で Story を再利用し、Testing Library の role とアクセシブル名で探す。部品や Story がまだ無ければ、stories の import が失敗すること自体が Red になる |
+| Storybook | `.storybook/tests/*.spec.ts` | Story ID を開いて操作する。Server Action は `sb.mock` の既定（待ってから成功）か、Story の `beforeEach` で変えた戻り値を使う。Story ID はタイトルと書き出し名から作られるので、Story がまだ無ければ、`react-rules.md` の Story Title の形式で決めたタイトルと名前から ID を作って書く（Story が無いことが Red の理由になり、内側の TDD で Story を作る）。部品が新しい `actions.ts` を使うなら、`__mocks__/actions.ts` と `.storybook/preview.ts` の `sb.mock` の登録も内側の TDD で足す（無いと実際の Server Action を呼んで、期待と違う理由で落ちる） |
+| 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
+| isolated E2E | `e2e/isolated/feedback-vote.spec.ts` | `e2e/fixtures/test.ts` から、その fixture の test（例: `feedbackVoteTest`）を `test` として import する。`asActor` で利用者を選び、`e2e/pages/` の page object を使う。作る行は操作の前に `fixtureJournal.reserve`、確かめた後に `record`。`tag: ['@case:…', '@variant:…', '@binding:…']` を付け、再読み込みして永続化まで確かめる |
+
+共通の決まり:
+
+- テスト名は日本語で、観測できる結果を書く（「〜すると〜になる」）。
+- セレクタは role とアクセシブル名を第一にする。PandaCSS のクラスは使わない（`testing-patterns.md` の 2 節）。
+- 固定の待ち時間（`waitForTimeout`）を使わず、期待する状態を待つ。
+- 失敗の分岐（Result の `err`、拒否、エラー表示）も、約束にある分は必ず書く。
+- isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の2つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
+
+### Step 4. 台帳を書く（storybook・isolated・統合のとき）
+
+`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。要点:
+
+1. `pnpm e2e:ledger:update` で入口の ID（`action:…#…`、`page:…`、`surface:…`）を最新にし、確かめる入口を決める。
+2. `e2e/ledger/contracts/{機能}.json` に、入口ごとの観点（`render`・`persist`・`authorization`・`validation`・`rls` など）と実行条件を書く。入口の種類ごとに最低限の観点が決まっている。確かめない観点は `notApplicable` に理由と代わりに確かめている場所を書く。
+3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
+4. spec の tag、または統合テストの `meta.ledger` で test を case に結ぶ。
+5. 検査する。
+
+   ```bash
+   pnpm e2e:ledger:update
+   pnpm e2e:ledger:check --base <比較元の SHA>
+   ```
+
+   エラーコードの意味と直し方は howto の「エラーコード早見表」。
+
+### Step 5. 失敗することを確かめる
+
+書いたテストを流し、**期待した理由で**失敗することを確かめる（import できない、期待した値と違う、要素が無い）。セットアップの誤り（fixture が作れない、分類の登録漏れ、台帳のエラー）で落ちているなら、それは Red ではないので直す。
+
+- 単体・コンポーネント: `pnpm vitest <ファイル>`（`vitest run` の別名なので `run` を重ねない。並行作業中は `--maxWorkers=2`）
+- Storybook: `pnpm test:storybook <spec> --output <別フォルダー>`。設定（`.storybook/playwright.config.ts`）が `node_modules/.cache/storybook-browser-tests` に自分でビルドし、6007 番で配信する。手で `storybook build` を流さない（起動中の Storybook のキャッシュを壊す）。
+- isolated・統合: `pnpm e2e:verify:changed --base <比較元> --no-shadow`。Docker とローカルの Supabase CLI が要る。統合テストだけなら `pnpm test:integration:local` でも流せる（手元の確認用）。`pnpm test:integration` は旧い実 DB のテスト用の設定で、台帳に結んだ統合テストは流れない。品質ゲートの実行中は、ポートが重なるのでどれも流さない。
+- `test-results/` を消さないよう、Playwright の `--output` は別のフォルダーにする。
+- 送られたリクエストを確かめる単体テスト（`createDbClient` を `vi.mock` する形。実例は `src/app/(main)/feedback/__tests__/toggleVote.test.ts`。`db-test-files.json` の `mockedFiles` への登録が要る）は、実装の詳細を確かめるもので受け入れテストにはならない。内側の TDD の手段として使う。
+- 既に実装がある約束で、書いたテストが最初から通るときは、実装の一部を壊すと落ちることを確かめてから戻す（テストが結果を見ているかの確認）。
+
+### Step 6. 報告と引き継ぎ
+
+短く報告する。
+
+1. criteria の ID、層、テストファイル、台帳・`db-test-files.json` の変更
+2. 失敗の内容（何が足りなくて落ちているか）
+3. 書かなかった場合はその理由（要件の不足で `/requirements` に回した、統合の fixture が無い、など）
+
+続けて、同じセッションで内側の TDD を回す（`.claude/rules/tdd-workflow.md` の「内側の TDD の決まり」）。受け入れテストが通ったら全体を整え、次の criteria に進む。品質ゲートと `/review-diff` は Batch の締めで行う（`plan-mode.md`）。
+
+## Codex から使わない
+
+このスキルはユーザーとの確認と、専用 DB を起動するテストの実行を含むので、Codex には配らない（`.skillshare/config.yaml` の codex の `exclude`）。criteria から作る実装は Codex ハーネスに任せない（`tdd-workflow.md`）。
+
+## しないこと
+
+- 自分のスタブ・モックの戻り値を確かめるテスト（大原則 2）
+- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（旧設定の調査用で、品質ゲートの証拠にならない）
+- `vitest.config.ts` や Playwright の設定を、テストを通すために書き換えること
+- テストを通すための `skip`・`fixme`・`retry`

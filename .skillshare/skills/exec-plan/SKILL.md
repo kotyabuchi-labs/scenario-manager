@@ -1,17 +1,17 @@
 ---
 name: exec-plan
-description: docs/plans/配下の実装計画を実行に移す。プランのStepをTodoListに変換し、サブエージェントを活用して順次実装する。「プランを実行して」「計画を実装して」「exec-plan」で起動。
+description: docs/plans/配下の実装計画を実行に移す。プランのStepをTodoListに変換し、Batch ごとに criteria を1件ずつ「/gen-test で受け入れテスト → 内側の TDD」で実装し、Batch の締めで品質ゲート・/review-diff・コミットを行う。「プランを実行して」「計画を実装して」「exec-plan」で起動。
 argument-hint: "[plan-file-name]"
 ---
 
 # Exec Plan - 実装計画の実行
 
-`docs/plans/` 配下のプランファイルを読み込み、各Step/Batchを TodoList に変換して順次実装する。
+`docs/plans/` 配下のプランファイルを読み込み、各Step/Batchを TodoList に変換して順次実装する。実装の進め方の正本は `.claude/rules/tdd-workflow.md`（criteria の1件のループと内側の TDD の決まり）。
 
 ## When to Use
 
 - `/review-plan` でレビュー済みの計画を実装に移したい
-- 実装計画の各Stepを順番に、サブエージェントを活用して実行したい
+- 実装計画の各Stepを、criteria ごとの TDD で順番に実装したい
 - 大きな計画を管理しながら段階的に進めたい
 
 ## Instructions
@@ -72,32 +72,21 @@ TodoList の各タスクを上から順番に実行する。
 **各タスクの実行フロー**:
 
 1. **TaskUpdate** でステータスを `in_progress` に変更
-2. **タスク内容を分析**し、最適な実装方法を決定:
+2. Step の「満たす criteria」で進め方を分ける:
 
-| タスクの内容 | 使用するサブエージェント/ツール |
+| Step の種類 | 進め方 |
 |---|---|
-| テストコードの作成 | `tdd-implementer` エージェント |
-| UI コンポーネントの実装 | `ui-implementer` エージェント |
-| 複数ファイルにまたがる実装 | `serena-expert` エージェント |
-| 1-2ファイルの小さな変更 | 直接編集（サブエージェント不要） |
-| E2E テストの作成 | 直接実装 + Playwright テスト実行 |
-| リファクタリング | `tdd-refactorer` エージェント |
+| 満たす criteria がある | criteria を書かれた順に1件ずつ、`/gen-test <ID>` で受け入れテストを書き（Red）、メインのセッションで内側の TDD を回して通す（`tdd-workflow.md` の「criteria の1件のループ」）。サブエージェントや Codex に実装させない |
+| 準備（criteria なし: マイグレーション・トークン・設定・台帳の契約・fixture など） | 直接実装する。ロジックを含むなら内側の TDD で書く。DB のマイグレーションはファイルを書くところまで。一緒に直すファイルと、catalog の期待値・型の取り方は `tdd-workflow.md` の「DB のスキーマを変えるとき」に従う。`/supabase-migrate` はリモートの DB に `db push` するので、フローの中では呼ばない。リモートへの適用は計画の最後に1回まとめ、ユーザーに確認してから行う（`plan-mode.md`） |
+| 計画の前提条件が「要件定義書: なし」 | Batch ごとに Codex ハーネス（`codex-harness.md`）で実装する |
 
-3. **サブエージェントに渡すプロンプト**には以下を含める:
-   - プランの該当セクション全文
-   - 関連するプロジェクトルール（CLAUDE.md の要約）
-   - 前のタスクで変更したファイルの情報（依存がある場合）
-
-4. **実装完了後**:
-   - 編集時の整形は `pnpm check`、限定回帰は `test:unit` / `test:e2e-tools` を使う
-   - Batch判定は `pnpm quality:changed --base <開始時に固定した比較元>` に一本化する。readonly lint・型・pure/unit/tools・全体台帳・関連runner・保存receiptを共通規則で検査する
-   - requiredのskip/xfail/中断/不足やcleanup失敗を成功にしない。NoOp・legacy既存例外・deferred領域をverifiedと混同しない
-   - **TaskUpdate** でステータスを `completed` に変更
-
+3. 受け入れテストが通るたびに、関係するテストだけを流して戻りが無いかを確かめる（置き場所ごとのコマンドは `tdd-workflow.md` の内側の TDD の表。並行作業中は `--maxWorkers=2`）
+4. **TaskUpdate** でステータスを `completed` に変更し、計画書の該当 Step のチェックボックスを `[x]` にする
 5. **実装に失敗した場合**:
    - エラー内容をユーザーに報告
    - タスクは `in_progress` のまま維持
    - ユーザーの指示を待つ（続行 / スキップ / 中断）
+   - 受け入れテストが書けない（要件の不足・統合の fixture が無い）ときも同じ。不足は `/requirements` か別の計画に回す
 
 ### Step 4.5: Batch 間レビューチェックポイント
 
@@ -109,7 +98,7 @@ TodoList の各タスクを上から順番に実行する。
 
 **実行フロー**:
 
-1. `pnpm quality:changed --base <固定比較元>` を実行し、unique品質receiptと各runnerの結果を確認する。既定の全件shadowを省略した場合はその範囲を記録する
+1. `pnpm check` で整形してから、`pnpm quality:changed --base <固定比較元> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（全件 shadow は PR の前に1回だけ流す。`tdd-workflow.md` の⑥）。計画が準備の Batch のゲートを区切りでまとめているなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` に替え、区切りの Batch で、まとめた最初の Batch の開始時の HEAD を比較元にして流す（`plan-mode.md` の「準備の Batch のゲートを区切りでまとめる」）。ゲートの実行中は作業ツリーを書き換えない
 2. 同じ合否は `.claude/rules/testing-patterns.md` を正本にする。操作数・成功件数だけでassertionの十分性を決めず、拒否・失敗・再試行の反例をレビューする
 3. **閾値チェック**: `git diff HEAD --stat -- . ":(exclude)docs/"` でファイル数・変更行数を確認
 4. **閾値超え**（ファイル数 > 5 or 変更行数 > 100）の場合:
@@ -136,7 +125,7 @@ TodoList の各タスクを上から順番に実行する。
 |------|------|
 | プランファイルが見つからない | `docs/plans/` にプランがない旨を報告 |
 | プランに実装Stepが見つからない | プランの構造を確認するよう案内 |
-| サブエージェントが失敗 | エラー内容を報告し、ユーザーに判断を委ねる |
+| 受け入れテストが書けない | 理由（要件の不足・fixture が無い）を報告し、ユーザーに判断を委ねる |
 | lint/テストが失敗 | 修正を試みる。3回失敗したらユーザーに報告 |
 | タスク間の依存で問題発生 | 前のタスクの成果物を確認し、必要なら修正 |
 
@@ -144,5 +133,5 @@ TodoList の各タスクを上から順番に実行する。
 
 - このスキルは `/review-plan` → `/apply-plan-review` の後に使う想定
 - 大きなプランは複数セッションに分けて実行可能（TodoList は永続化される）
-- サブエージェントの選択は目安であり、タスク内容に応じて柔軟に判断する
+- 内側の TDD はメインのセッションで回す。サブエージェントはレビュー（`/review-diff` など）と調査にだけ使う
 - 計画のレビューが未実施の場合、先に `/review-plan` を推奨する
