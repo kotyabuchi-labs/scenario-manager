@@ -22,9 +22,9 @@ const rejected = (catalog: EnvironmentCatalog, subject: string) => {
 describe('固定catalogとのschema再現性', () => {
   it('移行済みの固定metadataとの一致を確認し、認可は未検証とする', () => {
     const catalog = fixture();
-    expect(catalog.tables).toHaveLength(18);
-    expect(catalog.columns).toHaveLength(168);
-    expect(catalog.constraints).toHaveLength(66);
+    expect(catalog.tables).toHaveLength(21);
+    expect(catalog.columns).toHaveLength(191);
+    expect(catalog.constraints).toHaveLength(71);
     expect(catalog.policies).toHaveLength(49);
     expect(catalog.functions).toHaveLength(17);
     expect(catalog.triggers).toHaveLength(6);

@@ -1,0 +1,260 @@
+import { isNil } from 'ramda';
+
+import { createBotDbClient } from '../db';
+import {
+  MAX_DETAIL_ROWS,
+  toCompleteResult,
+  toResult,
+  toVoidResult,
+} from '../dbResult';
+
+import { err, ok, type Result } from '@/types/result';
+
+import type { DiscordBotEnv } from '../env';
+import type {
+  ChannelParticipantRow,
+  ChannelSessionRow,
+  ChannelUserRow,
+  MemberSets,
+  SessionChannelsRow,
+  StoredChannel,
+} from './types';
+
+/** 作成先候補として権限を確認するサーバー数の上限（1サーバーあたり Discord API 1〜2回） */
+export const MAX_CANDIDATE_GUILDS = 20;
+/** 作成中のまま残った記録を再試行で上書きできるまでの時間 */
+const STALE_LOCK_MS = 10 * 60 * 1000;
+/** PostgreSQL の一意制約違反・外部キー違反 */
+const UNIQUE_VIOLATION = '23505';
+const FOREIGN_KEY_VIOLATION = '23503';
+
+/** 1件取得。無ければ null */
+const toSingle = async <T>(
+  rows: Promise<Result<T[]>>,
+): Promise<Result<T | null>> => {
+  const result = await rows;
+  return result.success ? ok(result.data[0] ?? null) : result;
+};
+
+/** アプリのユーザーに紐づく Discord ID（未連携なら null） */
+export const fetchUserDiscordId = async (
+  env: DiscordBotEnv,
+  userId: string,
+): Promise<Result<string | null>> => {
+  const user = await toSingle(
+    toResult<ChannelUserRow>(
+      createBotDbClient(env)
+        .from('users')
+        .select('user_id, discord_account_id')
+        .eq('user_id', userId)
+        .limit(1),
+    ),
+  );
+  return user.success ? ok(user.data?.discord_account_id ?? null) : user;
+};
+
+/** /setup 済みのサーバー（新しく設定した順） */
+export const fetchSetupGuildIds = async (
+  env: DiscordBotEnv,
+): Promise<Result<string[]>> => {
+  const guilds = await toResult<{ guild_id: string }>(
+    createBotDbClient(env)
+      .from('discord_guilds')
+      .select('guild_id')
+      .order('updated_at', { ascending: false })
+      .limit(MAX_CANDIDATE_GUILDS),
+  );
+  return guilds.success ? ok(guilds.data.map((g) => g.guild_id)) : guilds;
+};
+
+/** チャンネル作成に必要なセッション情報 */
+export const fetchChannelSession = (env: DiscordBotEnv, sessionId: string) =>
+  toSingle(
+    toResult<ChannelSessionRow>(
+      createBotDbClient(env)
+        .from('game_sessions')
+        .select(
+          'game_session_id, session_name, session_phase, schedule_phase, keeper_id, created_by_id, recruited_player_count, max_participant_count',
+        )
+        .eq('game_session_id', sessionId)
+        .limit(1),
+    ),
+  );
+
+/** 確定済みの参加者（参加確定順） */
+export const fetchConfirmedMembers = (env: DiscordBotEnv, sessionId: string) =>
+  toCompleteResult<ChannelParticipantRow>(
+    createBotDbClient(env)
+      .from('session_participants')
+      .select('user_id, participant_type, approved_at, created_at')
+      .eq('session_id', sessionId)
+      .eq('participant_status', 'CONFIRMED')
+      .order('approved_at', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: true })
+      .limit(MAX_DETAIL_ROWS),
+  );
+
+/** ユーザーの Discord ID。上限件数に達したら欠落の恐れがあるため失敗にする */
+export const fetchDiscordIds = (env: DiscordBotEnv, userIds: string[]) =>
+  toCompleteResult<ChannelUserRow>(
+    createBotDbClient(env)
+      .from('users')
+      .select('user_id, discord_account_id')
+      .in('user_id', userIds)
+      .limit(MAX_DETAIL_ROWS),
+  );
+
+/** 確定した日程の開始日時 */
+export const fetchScheduleStarts = async (
+  env: DiscordBotEnv,
+  sessionId: string,
+): Promise<Result<Date[]>> => {
+  const blocks = await toResult<{ start_at: string }>(
+    createBotDbClient(env)
+      .from('game_schedule_time_blocks')
+      .select('start_at')
+      .eq('session_id', sessionId)
+      .order('start_at', { ascending: true })
+      .limit(MAX_DETAIL_ROWS),
+  );
+  return blocks.success
+    ? ok(blocks.data.map((b) => new Date(b.start_at)))
+    : blocks;
+};
+
+type LockOutcome = 'ACQUIRED' | 'ALREADY_EXISTS' | 'IN_PROGRESS' | 'NO_GUILD';
+
+/**
+ * 作成中の記録を入れて二重作成を防ぐ。
+ * 作成済みなら ALREADY_EXISTS、作成中なら IN_PROGRESS。古い作成中の記録は取り直す。
+ */
+export const acquireCreationLock = async (
+  env: DiscordBotEnv,
+  lock: { sessionId: string; guildId: string; templateId: string },
+  now: Date,
+): Promise<Result<LockOutcome>> => {
+  try {
+    const client = createBotDbClient(env);
+    const values = {
+      session_id: lock.sessionId,
+      guild_id: lock.guildId,
+      template_id: lock.templateId,
+      is_ready: false,
+      category_id: null,
+      channels: [],
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    };
+    const inserted = await client
+      .from('session_discord_channels')
+      .insert(values);
+    if (isNil(inserted.error)) return ok('ACQUIRED');
+    if (inserted.error.code === FOREIGN_KEY_VIOLATION) return ok('NO_GUILD');
+    if (inserted.error.code !== UNIQUE_VIOLATION) {
+      return err(new Error(inserted.error.message));
+    }
+
+    const existing = await toSingle(
+      toResult<SessionChannelsRow>(
+        client
+          .from('session_discord_channels')
+          .select('session_id, is_ready, created_at, category_id')
+          .eq('session_id', lock.sessionId)
+          .limit(1),
+      ),
+    );
+    if (!existing.success) return existing;
+    if (isNil(existing.data) || existing.data.is_ready) {
+      return ok('ALREADY_EXISTS');
+    }
+    const staleBefore = new Date(now.getTime() - STALE_LOCK_MS);
+    // カテゴリまで作って打ち切られた記録は取り直さない（ID を失って孤立するため）。
+    // 定期処理がカテゴリごと片付けて記録を消した後に作り直せる
+    if (
+      new Date(existing.data.created_at) > staleBefore ||
+      !isNil(existing.data.category_id)
+    ) {
+      return ok('IN_PROGRESS');
+    }
+
+    // 条件付き更新で、同時に取り直そうとした別リクエストと競合しないようにする
+    const retaken = await toResult<{ session_id: string }>(
+      client
+        .from('session_discord_channels')
+        .update(values)
+        .eq('session_id', lock.sessionId)
+        .eq('is_ready', false)
+        .is('category_id', null)
+        .lte('created_at', staleBefore.toISOString())
+        .select('session_id'),
+    );
+    if (!retaken.success) return retaken;
+    return ok(retaken.data.length > 0 ? 'ACQUIRED' : 'IN_PROGRESS');
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('作成記録の保存で例外'));
+  }
+};
+
+/**
+ * 作成したカテゴリを先に記録する。途中で処理が打ち切られても、
+ * 削除 Cron（Batch 5）がカテゴリとその子チャンネルを片付けられるようにするため
+ */
+export const recordCategory = (
+  env: DiscordBotEnv,
+  sessionId: string,
+  categoryId: string,
+  now: Date,
+) =>
+  toVoidResult(
+    createBotDbClient(env)
+      .from('session_discord_channels')
+      .update({ category_id: categoryId, updated_at: now.toISOString() })
+      .eq('session_id', sessionId)
+      .eq('is_ready', false),
+  );
+
+/** 作成完了として記録する。作成中の記録が無くなっていたら失敗にする */
+export const completeCreation = async (
+  env: DiscordBotEnv,
+  sessionId: string,
+  created: {
+    categoryId: string;
+    categoryName: string;
+    channels: StoredChannel[];
+    syncedMembers: MemberSets;
+  },
+  now: Date,
+): Promise<Result<void>> => {
+  const updated = await toResult<{ session_id: string }>(
+    createBotDbClient(env)
+      .from('session_discord_channels')
+      .update({
+        category_id: created.categoryId,
+        category_name: created.categoryName,
+        channels: created.channels,
+        synced_members: created.syncedMembers,
+        last_synced_at: now.toISOString(),
+        is_ready: true,
+        updated_at: now.toISOString(),
+      })
+      .eq('session_id', sessionId)
+      .eq('is_ready', false)
+      .select('session_id'),
+  );
+  if (!updated.success) return updated;
+  return updated.data.length > 0
+    ? ok(undefined)
+    : err(new Error('作成中の記録が見つかりません'));
+};
+
+/** 作成に失敗したとき、作成中の記録を消して再試行できるようにする */
+export const releaseCreationLock = (env: DiscordBotEnv, sessionId: string) =>
+  toVoidResult(
+    createBotDbClient(env)
+      .from('session_discord_channels')
+      .delete()
+      .eq('session_id', sessionId)
+      .eq('is_ready', false),
+  );
+
+export type { LockOutcome };
