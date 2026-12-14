@@ -39,6 +39,51 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_guilds: {
+        Row: {
+          configured_by_discord_id: string;
+          created_at: string;
+          guild_id: string;
+          is_reminder_enabled: boolean;
+          notify_channel_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          configured_by_discord_id: string;
+          created_at?: string;
+          guild_id: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          configured_by_discord_id?: string;
+          created_at?: string;
+          guild_id?: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      discord_notification_log: {
+        Row: {
+          created_at: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Insert: {
+          created_at?: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Update: {
+          created_at?: string;
+          is_delivered?: boolean;
+          notification_key?: string;
+        };
+        Relationships: [];
+      };
       feedback_comments: {
         Row: {
           comment_id: string;
@@ -605,6 +650,66 @@ export type Database = {
           },
         ];
       };
+      session_discord_channels: {
+        Row: {
+          category_id: string | null;
+          category_name: string | null;
+          channels: Json;
+          created_at: string;
+          delete_after: string | null;
+          guild_id: string;
+          is_ready: boolean;
+          last_synced_at: string | null;
+          session_id: string;
+          synced_members: Json;
+          template_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          category_id?: string | null;
+          category_name?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id: string;
+          is_ready?: boolean;
+          last_synced_at?: string | null;
+          session_id: string;
+          synced_members?: Json;
+          template_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          category_name?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id?: string;
+          is_ready?: boolean;
+          last_synced_at?: string | null;
+          session_id?: string;
+          synced_members?: Json;
+          template_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_discord_channels_guild_id_fkey';
+            columns: ['guild_id'];
+            isOneToOne: false;
+            referencedRelation: 'discord_guilds';
+            referencedColumns: ['guild_id'];
+          },
+          {
+            foreignKeyName: 'session_discord_channels_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
+          },
+        ];
+      };
       session_links: {
         Row: {
           created_at: string;
@@ -849,6 +954,8 @@ export type Database = {
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
+          discord_dm_answered_at: string | null;
+          discord_dm_enabled: boolean;
           favorite_scenarios: string | null;
           image: string | null;
           lastlogin_at: string | null;
@@ -863,6 +970,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;
@@ -877,6 +986,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;

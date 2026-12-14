@@ -1,0 +1,201 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  DiscordApiError,
+  sendChannelMessage,
+  sendDirectMessage,
+} from '../../discordApi';
+import {
+  fetchAdjustingSessions,
+  fetchAvailabilities,
+  fetchConfirmedParticipants,
+  fetchNotifyGuilds,
+  fetchRecentScenarios,
+  fetchSentKeys,
+  fetchSessionsByIds,
+  fetchUpcomingScheduleBlocks,
+  fetchUsersByIds,
+  recordNotifications,
+} from '../repository';
+import { MAX_DISCORD_REQUESTS, runNotifications } from '../run';
+
+import { err, ok } from '@/types/result';
+
+import type { DiscordBotEnv } from '../../env';
+
+vi.mock('../repository', () => ({
+  fetchAdjustingSessions: vi.fn(),
+  fetchAvailabilities: vi.fn(),
+  fetchConfirmedParticipants: vi.fn(),
+  fetchNotifyGuilds: vi.fn(),
+  fetchRecentScenarios: vi.fn(),
+  fetchSentKeys: vi.fn(),
+  fetchSessionsByIds: vi.fn(),
+  fetchUpcomingScheduleBlocks: vi.fn(),
+  fetchUsersByIds: vi.fn(),
+  recordNotifications: vi.fn(),
+}));
+vi.mock('../../discordApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../discordApi')>()),
+  sendChannelMessage: vi.fn(),
+  sendDirectMessage: vi.fn(),
+}));
+
+const env = { APP_BASE_URL: 'https://app.example' } as DiscordBotEnv;
+const now = new Date('2026-12-09T03:00:00Z'); // 12:00 JST（リマインド時間外）
+
+/** 新着シナリオを n 件、通知先1サーバーで用意する */
+const givenScenarios = (count: number) => {
+  vi.mocked(fetchNotifyGuilds).mockResolvedValue(
+    ok([
+      {
+        guild_id: 'g1',
+        notify_channel_id: 'c1',
+        created_at: '2026-12-01T00:00:00Z',
+      },
+    ]),
+  );
+  vi.mocked(fetchRecentScenarios).mockResolvedValue(
+    ok(
+      Array.from({ length: count }, (_, i) => ({
+        scenario_id: `s${i}`,
+        name: `シナリオ${i}`,
+        author: null,
+        description: null,
+        created_at: '2026-12-09T00:00:00Z',
+      })),
+    ),
+  );
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  givenScenarios(0);
+  vi.mocked(fetchUpcomingScheduleBlocks).mockResolvedValue(ok([]));
+  vi.mocked(fetchAdjustingSessions).mockResolvedValue(ok([]));
+  vi.mocked(fetchSessionsByIds).mockResolvedValue(ok([]));
+  vi.mocked(fetchConfirmedParticipants).mockResolvedValue(ok([]));
+  vi.mocked(fetchAvailabilities).mockResolvedValue(ok([]));
+  vi.mocked(fetchUsersByIds).mockResolvedValue(ok([]));
+  vi.mocked(fetchSentKeys).mockResolvedValue(ok(new Set()));
+  vi.mocked(recordNotifications).mockResolvedValue(ok(undefined));
+  vi.mocked(sendChannelMessage).mockResolvedValue(ok(undefined));
+  vi.mocked(sendDirectMessage).mockResolvedValue(ok(undefined));
+});
+
+describe('runNotifications', () => {
+  it('未送信の通知だけを送り、結果を記録する', async () => {
+    givenScenarios(2);
+    vi.mocked(fetchSentKeys).mockResolvedValue(
+      ok(new Set(['scenario_new:s0:g1'])),
+    );
+    const summary = await runNotifications(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(1);
+    expect(recordNotifications).toHaveBeenCalledWith(env, [
+      { notification_key: 'scenario_new:s1:g1', is_delivered: true },
+    ]);
+    expect(summary).toEqual({
+      planned: 1,
+      delivered: 1,
+      failed: 0,
+      deferred: 0,
+    });
+  });
+
+  it('Discord API の呼び出し上限を超える分は次回に回す', async () => {
+    givenScenarios(MAX_DISCORD_REQUESTS + 5);
+    const summary = await runNotifications(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(MAX_DISCORD_REQUESTS);
+    expect(summary.deferred).toBe(5);
+  });
+
+  it('送信に失敗した通知も記録し、再送しない', async () => {
+    givenScenarios(1);
+    vi.mocked(sendChannelMessage).mockResolvedValue(
+      err(new DiscordApiError(403, 'Missing Access')),
+    );
+    const summary = await runNotifications(env, now);
+    expect(recordNotifications).toHaveBeenCalledWith(env, [
+      { notification_key: 'scenario_new:s0:g1', is_delivered: false },
+    ]);
+    expect(summary.failed).toBe(1);
+  });
+
+  it('一時的な失敗は記録せず次回に再送する', async () => {
+    givenScenarios(2);
+    vi.mocked(sendChannelMessage)
+      .mockResolvedValueOnce(err(new DiscordApiError(500, 'error')))
+      .mockResolvedValueOnce(ok(undefined));
+    const summary = await runNotifications(env, now);
+    expect(recordNotifications).toHaveBeenCalledWith(env, [
+      { notification_key: 'scenario_new:s1:g1', is_delivered: true },
+    ]);
+    expect(summary).toEqual({
+      planned: 2,
+      delivered: 1,
+      failed: 0,
+      deferred: 1,
+    });
+  });
+
+  it('レート制限を受けたら残りの送信をやめる', async () => {
+    givenScenarios(3);
+    vi.mocked(sendChannelMessage).mockResolvedValue(
+      err(new DiscordApiError(429, 'rate limited')),
+    );
+    const summary = await runNotifications(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(1);
+    expect(recordNotifications).not.toHaveBeenCalled();
+    expect(summary.deferred).toBe(3);
+  });
+
+  it('送信済みキーを取得できなければ何も送らない（二重送信防止）', async () => {
+    givenScenarios(1);
+    vi.mocked(fetchSentKeys).mockResolvedValue(err(new Error('db down')));
+    const summary = await runNotifications(env, now);
+    expect(sendChannelMessage).not.toHaveBeenCalled();
+    expect(recordNotifications).not.toHaveBeenCalled();
+    expect(summary.deferred).toBe(1);
+  });
+
+  it('参加者の取得に失敗したら個人宛ての通知を送らない', async () => {
+    vi.mocked(fetchUpcomingScheduleBlocks).mockResolvedValue(
+      ok([
+        {
+          game_schedule_time_block_id: 'b1',
+          session_id: 'gs1',
+          start_at: '2026-12-09T10:00:00Z',
+        },
+      ]),
+    );
+    vi.mocked(fetchSessionsByIds).mockResolvedValue(
+      ok([
+        {
+          game_session_id: 'gs1',
+          session_name: '卓A',
+          session_phase: 'PREPARATION',
+          schedule_phase: 'CONFIRMED',
+          keeper_id: 'u-gm',
+        },
+      ]),
+    );
+    vi.mocked(fetchConfirmedParticipants).mockResolvedValue(
+      err(new Error('db down')),
+    );
+    const summary = await runNotifications(env, now);
+    expect(sendDirectMessage).not.toHaveBeenCalled();
+    expect(summary.planned).toBe(0);
+  });
+
+  it('対象が無ければ DB の送信済み確認も呼ばない', async () => {
+    const summary = await runNotifications(env, now);
+    expect(fetchSentKeys).not.toHaveBeenCalled();
+    expect(fetchSessionsByIds).not.toHaveBeenCalled();
+    expect(summary).toEqual({
+      planned: 0,
+      delivered: 0,
+      failed: 0,
+      deferred: 0,
+    });
+  });
+});

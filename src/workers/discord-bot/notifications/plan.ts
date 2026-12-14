@@ -1,0 +1,245 @@
+import { isNil } from 'ramda';
+
+import { DAY_MS, EMBED_TITLE_MAX_LENGTH, HOUR_MS } from './constants';
+import { toJstDateKey, toJstDisplay, toJstHour, truncate } from './format';
+
+import type { RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
+import type {
+  AvailabilityRow,
+  GuildRow,
+  NotificationJob,
+  ParticipantRow,
+  ScenarioRow,
+  ScheduleBlockRow,
+  SessionRow,
+  UserRow,
+} from './types';
+
+/** リマインドを送る日本時間の時刻（夜にまとめて1日1回） */
+export const REMINDER_HOUR_JST = 20;
+/** 新着通知の説明文の最大長（Embed description の上限 4096 より十分短く） */
+const DESCRIPTION_MAX_LENGTH = 200;
+/** 終了・中止したセッションには通知しない */
+const INACTIVE_SESSION_PHASES: ReadonlyArray<SessionRow['session_phase']> = [
+  'COMPLETED',
+  'CANCELLED',
+];
+/** スケジュール提出・開催通知の対象（観戦者は除く） */
+const MEMBER_TYPES: ReadonlyArray<ParticipantRow['participant_type']> = [
+  'KEEPER',
+  'PLAYER',
+];
+
+/** メンションで誰かを呼び出さないよう、すべて無効にする */
+const NO_MENTIONS: Pick<RESTPostAPIChannelMessageJSONBody, 'allowed_mentions'> =
+  { allowed_mentions: { parse: [] } };
+
+const textMessage = (content: string): RESTPostAPIChannelMessageJSONBody => ({
+  content,
+  ...NO_MENTIONS,
+});
+
+/** URL を <> で囲み、Discord のリンクプレビュー展開を抑止する */
+const linkLine = (url: string) => `<${url}>`;
+
+const isActiveSession = (session: SessionRow) =>
+  !INACTIVE_SESSION_PHASES.includes(session.session_phase);
+
+/** 確定済みの参加メンバー（GM・PL）を返す */
+const confirmedMembers = (participants: ParticipantRow[], sessionId: string) =>
+  participants.filter(
+    (p) =>
+      p.session_id === sessionId &&
+      p.participant_status === 'CONFIRMED' &&
+      MEMBER_TYPES.includes(p.participant_type),
+  );
+
+/**
+ * DM の宛先。DM 通知に同意している（設定がオンの）人だけを返す。
+ * Discord 連携やサーバーの /setup だけでは同意扱いにしない
+ */
+const dmRecipientOf = (users: UserRow[], userId: string): string | null => {
+  const user = users.find((u) => u.user_id === userId);
+  if (isNil(user) || !user.discord_dm_enabled) return null;
+  return user.discord_account_id;
+};
+
+/**
+ * 新着シナリオを、通知先を設定済みの各サーバーへ投稿する。
+ * サーバーの設定より前に登録されたシナリオは流さない（初回設定時の大量投稿を防ぐ）。
+ */
+export const planNewScenarioNotifications = ({
+  scenarios,
+  guilds,
+  appBaseUrl,
+}: {
+  scenarios: ScenarioRow[];
+  guilds: GuildRow[];
+  appBaseUrl: string;
+}): NotificationJob[] =>
+  guilds.flatMap((guild) => {
+    const channelId = guild.notify_channel_id;
+    if (isNil(channelId)) return [];
+    return scenarios
+      .filter((s) => Date.parse(s.created_at) >= Date.parse(guild.created_at))
+      .map((scenario) => ({
+        key: `scenario_new:${scenario.scenario_id}:${guild.guild_id}`,
+        target: { kind: 'channel', channelId },
+        message: {
+          content: '新しいシナリオが登録されました。',
+          embeds: [
+            {
+              title: truncate(scenario.name, EMBED_TITLE_MAX_LENGTH),
+              url: `${appBaseUrl}/scenarios/${scenario.scenario_id}`,
+              ...(isNil(scenario.author)
+                ? {}
+                : {
+                    author: {
+                      name: truncate(scenario.author, EMBED_TITLE_MAX_LENGTH),
+                    },
+                  }),
+              ...(isNil(scenario.description)
+                ? {}
+                : {
+                    description: truncate(
+                      scenario.description,
+                      DESCRIPTION_MAX_LENGTH,
+                    ),
+                  }),
+            },
+          ],
+          ...NO_MENTIONS,
+        },
+      }));
+  });
+
+/**
+ * 確定した日程の開始が近いことを参加メンバーへ DM で知らせる。
+ * 開始1時間以内なら「まもなく」、24時間以内なら「前日」の通知を1回ずつ送る。
+ */
+export const planUpcomingSessionNotifications = ({
+  now,
+  blocks,
+  sessions,
+  participants,
+  users,
+  appBaseUrl,
+}: {
+  now: Date;
+  blocks: ScheduleBlockRow[];
+  sessions: SessionRow[];
+  participants: ParticipantRow[];
+  users: UserRow[];
+  appBaseUrl: string;
+}): NotificationJob[] =>
+  blocks.flatMap((block) => {
+    const session = sessions.find(
+      (s) => s.game_session_id === block.session_id,
+    );
+    if (
+      isNil(session) ||
+      session.schedule_phase !== 'CONFIRMED' ||
+      !isActiveSession(session)
+    )
+      return [];
+    const startAt = new Date(block.start_at);
+    const remaining = startAt.getTime() - now.getTime();
+    if (remaining <= 0 || remaining > DAY_MS) return [];
+    const kind = remaining <= HOUR_MS ? 'hour' : 'day';
+    const headline =
+      kind === 'hour'
+        ? `まもなくセッション「${session.session_name}」が始まります。`
+        : `セッション「${session.session_name}」の開始が近づいています。`;
+    const content = [
+      headline,
+      `開始: ${toJstDisplay(startAt)}`,
+      linkLine(`${appBaseUrl}/sessions/${session.game_session_id}`),
+    ].join('\n');
+
+    return confirmedMembers(participants, session.game_session_id).flatMap(
+      (member) => {
+        const discordUserId = dmRecipientOf(users, member.user_id);
+        if (isNil(discordUserId)) return [];
+        return [
+          {
+            key: `session_upcoming:${block.game_schedule_time_block_id}:${kind}:${member.user_id}`,
+            target: { kind: 'dm', discordUserId },
+            message: textMessage(content),
+          },
+        ];
+      },
+    );
+  });
+
+/**
+ * 日程調整中のセッションについて、1日1回（20時台）リマインドする。
+ * - スケジュール未提出の参加メンバー → 提出のリマインド
+ * - 全員提出済み → GM に日程確定のリマインド
+ */
+export const planScheduleReminders = ({
+  now,
+  sessions,
+  participants,
+  availabilities,
+  users,
+  appBaseUrl,
+}: {
+  now: Date;
+  sessions: SessionRow[];
+  participants: ParticipantRow[];
+  availabilities: AvailabilityRow[];
+  users: UserRow[];
+  appBaseUrl: string;
+}): NotificationJob[] => {
+  if (toJstHour(now) !== REMINDER_HOUR_JST) return [];
+  const dateKey = toJstDateKey(now);
+
+  return sessions.flatMap((session) => {
+    if (session.schedule_phase !== 'ADJUSTING' || !isActiveSession(session))
+      return [];
+    const sessionId = session.game_session_id;
+    const members = confirmedMembers(participants, sessionId);
+    if (members.length === 0) return [];
+    const submitted = new Set(
+      availabilities
+        .filter((a) => a.session_id === sessionId)
+        .map((a) => a.user_id),
+    );
+    const missing = members.filter((m) => !submitted.has(m.user_id));
+
+    if (missing.length > 0) {
+      const content = [
+        `セッション「${session.session_name}」のスケジュールがまだ提出されていません。`,
+        '参加できる時間を提出してください。',
+        linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
+      ].join('\n');
+      return missing.flatMap((member) => {
+        const discordUserId = dmRecipientOf(users, member.user_id);
+        if (isNil(discordUserId)) return [];
+        return [
+          {
+            key: `availability_reminder:${sessionId}:${member.user_id}:${dateKey}`,
+            target: { kind: 'dm', discordUserId },
+            message: textMessage(content),
+          },
+        ];
+      });
+    }
+
+    if (isNil(session.keeper_id)) return [];
+    const keeperDiscordId = dmRecipientOf(users, session.keeper_id);
+    if (isNil(keeperDiscordId)) return [];
+    const content = [
+      `セッション「${session.session_name}」は全員のスケジュールが揃いました。`,
+      '日程を確定してください。',
+      linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/confirm`),
+    ].join('\n');
+    return [
+      {
+        key: `confirm_reminder:${sessionId}:${session.keeper_id}:${dateKey}`,
+        target: { kind: 'dm', discordUserId: keeperDiscordId },
+        message: textMessage(content),
+      },
+    ];
+  });
+};
