@@ -50,6 +50,37 @@ describe('台帳schemaと参照整合', () => {
     expect(parts(result).testCase.executions).toHaveLength(2);
   });
 
+  it('caseのsatisfiesに形式が合うcriteria IDを保持する', () => {
+    const ledger = createLedgerFixture();
+    const { testCase } = parts(ledger);
+    testCase.satisfies = ['sample.feature.add', 'sample.feature.remove.saved'];
+
+    expect(parts(parseLedger(ledger)).testCase.satisfies).toEqual([
+      'sample.feature.add',
+      'sample.feature.remove.saved',
+    ]);
+  });
+
+  it.each([
+    ['IDの形式違反', ['sample.feature']],
+    ['文字列以外の要素', [1]],
+    ['配列以外の値', 'sample.feature.add'],
+  ])('caseのsatisfiesにある%sをschemaで拒否する', (_name, satisfies) => {
+    const { testCase } = parts(createLedgerFixture());
+    const result = caseSchema.safeParse({ ...testCase, satisfies });
+    expect(result.success).toBe(false);
+  });
+
+  it('同じcaseのsatisfiesにあるcriteria IDの重複を拒否する', () => {
+    const ledger = createLedgerFixture();
+    const { testCase } = parts(ledger);
+    testCase.satisfies = ['sample.feature.add', 'sample.feature.add'];
+
+    expect(() => parseLedger(ledger)).toThrow(
+      `${testCase.caseId} satisfies: 重複があります`,
+    );
+  });
+
   it('Storybookの名前なしprojectを有効な実行条件として扱う', () => {
     const ledger = createLedgerFixture();
     const { testCase, requirement } = parts(ledger);

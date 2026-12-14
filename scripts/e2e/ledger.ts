@@ -158,6 +158,7 @@ export const parseLedger = (input: unknown) => {
     );
     unique(item.roles, `${item.caseId} roles`);
     unique(item.testBindings, `${item.caseId} testBindings`);
+    unique(item.satisfies ?? [], `${item.caseId} satisfies`);
     unique(
       item.checks.map((check) => JSON.stringify(check)),
       `${item.caseId} checks`,

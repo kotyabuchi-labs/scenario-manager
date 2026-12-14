@@ -1,5 +1,5 @@
 import { lstat, readdir, realpath } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 
 // gitignoreには依存しない。Panda生成物・ignored migrationも実行入力である。
 const INPUT_DIRECTORIES = new Set([
@@ -14,12 +14,16 @@ const INPUT_DIRECTORIES = new Set([
   '.github',
 ]);
 // .claude からは要件定義書のディレクトリとテンプレートだけを採取する。
-const SCOPED_DIRECTORY_CHILDREN = new Map([
-  ['.claude', ['requirements', 'templates']],
-  ['.claude/templates', ['requirements-template.md']],
-]);
 const REQUIREMENTS_PATH = '.claude/requirements';
 const TEMPLATE_PATH = '.claude/templates/requirements-template.md';
+const TEMPLATE_DIRECTORY = posix.dirname(TEMPLATE_PATH);
+const SCOPED_DIRECTORY_CHILDREN = new Map([
+  [
+    posix.dirname(REQUIREMENTS_PATH),
+    [posix.basename(REQUIREMENTS_PATH), posix.basename(TEMPLATE_DIRECTORY)],
+  ],
+  [TEMPLATE_DIRECTORY, [posix.basename(TEMPLATE_PATH)]],
+]);
 // nested build/dist等はfixtureや実sourceになり得るので名前だけでは除外しない。
 const EXCLUDED_INPUT_DIRECTORIES = new Set(['e2e/.auth', 'supabase/.temp']);
 const ROOT_SPECIAL_FILES = new Set([
