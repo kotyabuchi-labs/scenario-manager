@@ -566,7 +566,7 @@
 
 ### Step 18-1. 状態が変わった通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.feedback-status-changed`
 - 対象ファイル: `supabase/migrations/<タイムスタンプ>_notify_feedback.sql`（新規）、`src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts`（新規）、台帳、`db-test-files.json`、catalog の期待値、`scripts/e2e/notificationIntegrationPolicy.ts`（case の期待値の行）
@@ -574,27 +574,29 @@
 
 ### Step 18-2. 公式のコメントの通知と、一般のコメントでは作らないこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.feedback-official-comment`, `notifications.create.no-notice-on-unofficial-comment`
 - 実装の注意: 通知の `feedback_id` は、トリガーが受け取った値ではなく、そのコメントの `feedback_id` から引いて入れる（DB は `comment_id` と `feedback_id` の組の整合を縛らないため）
 
 ### Step 18-3. 投票した人には作らないこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.no-voter-notice`
 - 変更内容: 投票した人に、状態とコメントの通知が無いことを確かめる（統合の通知は planned）
+- 実装メモ: 投票した人（outsider）がいる fixture で、状態とコメントの受け入れテストが全利用者の通知を読み直すので、この2本に含めた。一般のコメントのテストはトリガーが無くても通るため、トリガーの `is_official` の条件を外すと落ちることを確かめた。統合テスト 94/94
 
 ### Review Checkpoint: Batch 18
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+- 品質ゲート: `pnpm quality:changed --base bddd13b7 --no-shadow` が full-required で 554/554 通った（qualityId `74671ff9e64e`）
 
 ## Batch 19: 通知の削除
 

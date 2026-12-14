@@ -6,7 +6,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "運営が新規の投稿の状態を対応中に変えると、投稿の状態が変わり、変えた運営を記録した状態の履歴が1行できる。運営の新規リクエストからの再取得、ほかの列の保持、一覧と詳細の再検証を確認する。履歴は後始末で日時の表記のまま消せることを、fixtureの後始末の完了で確認する。Action境界の観測とする。",
+        "expectation": "運営が新規の投稿の状態を対応中に変えると、投稿の状態が変わり、変えた運営を記録した状態の履歴が1行できる。運営の新規リクエストからの再取得、ほかの列の保持、一覧と詳細の再検証を確認する。履歴は後始末で日時の表記のまま消せることを、fixtureの後始末の完了で確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿の状態を運営が変えると、投稿者にだけ変わった後の状態を持つ状態の通知（FEEDBACK_STATUS_CHANGED）が1件でき、投票した人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
           "docs/plans/notifications.md#step-15-1-updatestatusaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:122",
@@ -19,6 +19,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-status",
             "actorBindings": [
               {
                 "role": "operator",

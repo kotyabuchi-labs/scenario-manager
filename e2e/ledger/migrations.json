@@ -669,6 +669,22 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "bddd13b70f6262e69427ea71b6d54b0938158b54",
+      "policy": [
+        {
+          "deltaId": "165c1a74a494123451fc6dee89fabb389b43442c5a91d00f35fa4c1157b41683",
+          "reason": "状態の変更のpersistに、通知のfixtureで投票した人がいる投稿の状態を運営が変えると投稿者にだけ状態の通知が1件できることを確かめる変種を足した。既存の状態の変更の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-feedback-status-changed"
+        },
+        {
+          "deltaId": "c0dc4c65fb7eaf6cde238049bbaa284091a193b54a436ffd1164067af58673eb",
+          "reason": "コメントの作成のpersistに、通知のfixtureで運営の公式のコメントでは投稿者にだけ通知が1件でき、運営でない利用者のコメントでは通知ができないことを確かめる2つの変種を足した。既存のコメントの作成の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-feedback-official-comment"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

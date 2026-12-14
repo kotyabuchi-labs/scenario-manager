@@ -6,7 +6,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "一般の利用者が1000文字のコメントを付けると公式ではないコメント、運営が付けると公式のコメントとして保存され、投稿のコメント数が1増える。投稿者の新規リクエストからの再取得、ほかの列の保持、詳細の再検証を確認する。Action境界の観測とする。",
+        "expectation": "一般の利用者が1000文字のコメントを付けると公式ではないコメント、運営が付けると公式のコメントとして保存され、投稿のコメント数が1増える。投稿者の新規リクエストからの再取得、ほかの列の保持、詳細の再検証を確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿に運営が公式のコメントを書くと、投稿者にだけそのコメントを指す通知（FEEDBACK_COMMENT）が1件でき、投票した人とほかの利用者にはできないこと、運営でない利用者のコメントでは誰にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
           "docs/plans/notifications.md#step-16-1-createcommentaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:72",
@@ -34,6 +34,30 @@
               {
                 "role": "operator",
                 "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-official-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-unofficial-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

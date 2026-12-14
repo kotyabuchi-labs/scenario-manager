@@ -225,6 +225,28 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
   },
+  // フィードバックの通知。投票した人（outsider）がいる投稿で、投稿者にだけ通知ができることを確かめる。
+  'notifications-create-feedback-status-changed': {
+    operators: { 'notify-on-status': 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-create-feedback-official-comment': {
+    operators: { 'notify-on-official-comment': 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'notifications-create-no-notice-on-unofficial-comment': {
+    operators: { 'no-notice-on-unofficial-comment': 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
   // 承認前の申請を取り下げる・辞退する。どちらも通知を作らない（申請者の行は fixture が作る）。
   'notifications-create-no-notice-on-cancel': {
     operators: { 'no-notice-on-cancel': 'applicant' },
