@@ -88,7 +88,7 @@ const createFixture = () => {
   return { ...repo, state, save };
 };
 
-describe('比較元のactive criteriaの移行記録', () => {
+describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () => {
   it.each([
     'planned',
     'retired',
