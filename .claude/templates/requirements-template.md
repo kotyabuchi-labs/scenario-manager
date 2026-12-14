@@ -156,6 +156,10 @@ decisions の項目
   kind: behavior
   status: active
   statement: {例: 保存に失敗すると、入力内容を保ったままエラーを表示し、もう一度送信できる}
+- id: {機能}.{話題}.{項目}
+  kind: behavior
+  status: active
+  statement: {例: 1日の上限に達して投稿が受け付けられなかったとき、画面に上限に達したことを表示する}
 ```
 
 {更新の操作ごとに、失敗したとき（通信・権限・競合・DB エラー）に画面で何を見せるかを必ず決める。決まっていなければ ## 10 に書く}
@@ -169,11 +173,9 @@ decisions の項目
   kind: constraint
   status: active
   statement: {例: 1人の利用者が1日に投稿できるフィードバックは10件まで。11件目の投稿はサーバーが受け付けない}
-- id: {機能}.{話題}.{項目}
-  kind: behavior
-  status: active
-  statement: {例: 上限に達して投稿が受け付けられなかったとき、画面に上限に達したことを表示する}
 ```
+
+{上限や制限に当たったときの画面の表示は behavior として ## 7 に書く}
 
 ## 9. 決定事項
 

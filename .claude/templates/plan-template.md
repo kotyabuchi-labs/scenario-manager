@@ -16,6 +16,8 @@
 
 - 要件定義書: `.claude/requirements/requirements-{機能}.md`（新形式。criteria の ID を下の Step で使う。要件定義書の無い計画は「なし」）
 - 台帳と fixture: 足す入口と、契約を書く Step／使う fixture と actor（足りなければ fixture を足す Batch を先に置く）。`tdd-workflow.md` の「台帳と fixture の準備」
+- リモートの DB への適用: マイグレーションを含むなら「途中では適用せず、最後に1回、確認を取ってから適用する」（`plan-mode.md`）。含まなければ「なし」
+- ゲートの区切り: 準備の Batch が続くなら、品質ゲートをまとめて流す区切りの Batch（例: Batch 1〜3 は Batch 3 でまとめる）。まとめないなら「Batch ごと」
 
 - 環境: ...
 - データ: ...
@@ -47,7 +49,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（準備の Batch を区切りでまとめるなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` に替え、「区切りでまとめる（区切り: Batch N）」と書く。区切りの Batch では `--base <まとめた最初の Batch の開始時の HEAD>` で流す）
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
