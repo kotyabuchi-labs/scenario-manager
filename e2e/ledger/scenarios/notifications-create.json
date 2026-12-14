@@ -476,6 +476,36 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-lifecycle-feedback-deleted",
+        "title": "投稿者が投稿を消すと、その投稿の状態の通知とコメントの通知がすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "delete-with-notices",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

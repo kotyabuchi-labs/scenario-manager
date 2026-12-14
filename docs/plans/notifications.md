@@ -602,7 +602,7 @@
 
 ### Step 19-1. 対象・受け手を消したら通知も消えること
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.lifecycle.feedback-deleted`, `notifications.lifecycle.target-deleted`, `notifications.lifecycle.recipient-deleted`
 - 前提: `target-deleted`・`recipient-deleted` の受け入れテストは pgTAP の計画（`docs/plans/pgtap-quality-gate.md`）が終わってから書く。終わっていなければ、仕組みだけを作り、2件を Issue にする
@@ -610,25 +610,28 @@
 - 変更内容:
   - `feedback-deleted`（統合）: 準備として、状態が NEW の作成者の投稿に、運営の JWT で `createCommentAction`（公式コメント）を呼んで通知を作る（削除は NEW の本人の投稿だけ。`feedback/adapter.ts:509-524`）。そのあと投稿者の JWT で `deleteFeedbackAction` を呼び、コメントの通知が消えることを確かめる
   - `target-deleted`・`recipient-deleted`（pgTAP）: セッション・コメント・利用者の行を消すと、それを指す通知が消えることを確かめる
+- 実装メモ: pgTAP の計画が終わっていないので、`feedback-deleted` だけを統合テストで書いた（準備で状態の通知2件とコメントの通知1件ができたことを確かめてから消す）。外部キーの CASCADE は Batch 1 のマイグレーションのまま。CASCADE を外すと削除そのものが外部キー（`SET NULL` なら通知の CHECK 制約）で失敗し、テストは削除の成功で落ちるので、崩して流す確認はしていない。`target-deleted`・`recipient-deleted` は Issue にする。統合テスト 95/95
 
 ### Step 19-2. 半年たった通知の削除
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.lifecycle.retention`
 - 前提: Step 19-1 と同じ
 - 対象ファイル: 同じマイグレーション、`supabase/tests/notifications_lifecycle.test.sql`（pgTAP の計画のあと）
 - 変更内容: pg_cron の拡張・`purge_expired_notifications`・`cron.schedule`。最初に pg_cron が専用環境で使えるかを確かめる。180日を超えた行だけが消えることと、`cron.job` に毎日1回の job が登録されていることを pgTAP で確かめる（catalog の期待値は今、拡張機能も cron の job も見ていないので使わない）
+- 実装メモ: `supabase/migrations/20261214130000_purge_expired_notifications.sql`。pg_cron は専用環境でエラー無く有効になった（catalog のずれは新しい関数だけ）。job は毎日 18:00 UTC（日本時間 3:00）。受け入れテストは pgTAP の計画のあとなので Issue にする
 
 ### Review Checkpoint: Batch 19
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（`lifecycle.target-deleted`・`lifecycle.recipient-deleted`・`lifecycle.retention` の3件は、pgTAP の計画が終わっていなければ Issue にする）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（`lifecycle.target-deleted`・`lifecycle.recipient-deleted`・`lifecycle.retention` の3件は、pgTAP の計画が終わっていなければ Issue にする）
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+- 品質ゲート: `pnpm quality:changed --base a183401b --no-shadow` が full-required で 555/555 通った（qualityId `a8848e4af342`）
 
 ## Batch 20: 通知の読み出しと既読の権限
 

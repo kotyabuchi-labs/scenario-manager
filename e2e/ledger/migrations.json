@@ -685,6 +685,17 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "a183401b2ea36b8c809f2ef75bb8ddeb6287ac4d",
+      "policy": [
+        {
+          "deltaId": "f504b7072d177993fee6ba8ec1eb99f58fa472f4a2f5bc4d7d2ac46e9997890d",
+          "reason": "削除のpersistに、通知のfixtureで投稿の状態の通知とコメントの通知を作ってから投稿者が投稿を消すと、それらの通知がすべて消えることを確かめる変種を足した。既存の削除の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-lifecycle-feedback-deleted"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

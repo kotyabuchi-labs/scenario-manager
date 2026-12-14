@@ -1,7 +1,11 @@
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
-import { createCommentAction, updateStatusAction } from '../actions';
+import {
+  createCommentAction,
+  deleteFeedbackAction,
+  updateStatusAction,
+} from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -17,6 +21,7 @@ import type {
 
 const STATUS = 'action:src/app/(main)/feedback/actions.ts#updateStatusAction';
 const COMMENT = 'action:src/app/(main)/feedback/actions.ts#createCommentAction';
+const DELETE = 'action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction';
 
 /** 投票した人（fixture の outsider）がいる、受付中の投稿。 */
 const VOTED = { feedback: { status: 'NEW', vote: true } } as const;
@@ -175,6 +180,62 @@ describe.sequential('フィードバックの通知', () => {
           completeIntegrationCheck(evidence, COMMENT, 'persist');
         },
         VOTED,
+      );
+    },
+  );
+
+  test(
+    '投稿者が投稿を消すと、その投稿の状態の通知とコメントの通知がすべて消える',
+    {
+      meta: {
+        ledger: {
+          caseId: 'notifications-lifecycle-feedback-deleted',
+          variant: 'delete-with-notices',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', kind: 'creator-only' }],
+        async (fixture, evidence) => {
+          const feedbackId = feedbackIdOf(fixture);
+          // 削除できるのは受付中の投稿だけなので、状態を変えてから受付中に戻す。
+          for (const status of ['IN_PROGRESS', 'NEW']) {
+            const changed = await withIntegrationRequest(
+              fixture.actors.moderator,
+              fixture.journal.ownerTag,
+              () => updateStatusAction(feedbackId, status),
+            );
+            expect(changed.success).toBe(true);
+          }
+          const commented = await withIntegrationRequest(
+            fixture.actors.moderator,
+            fixture.journal.ownerTag,
+            () => createCommentAction(feedbackId, '対応を始めました'),
+          );
+          expect(commented.success).toBe(true);
+          const notices = await readNotifications(
+            fixture.actors['creator-only'],
+          );
+          expect(notices.map(({ type }) => type).sort()).toEqual([
+            'FEEDBACK_COMMENT',
+            'FEEDBACK_STATUS_CHANGED',
+            'FEEDBACK_STATUS_CHANGED',
+          ]);
+
+          const result = await withIntegrationRequest(
+            fixture.actors['creator-only'],
+            fixture.journal.ownerTag,
+            () => deleteFeedbackAction(feedbackId),
+          );
+          expect(result.success).toBe(true);
+
+          expect(await readAll(fixture)).toEqual(noOne);
+          completeIntegrationCheck(evidence, DELETE, 'persist');
+        },
+        { feedback: { status: 'NEW' } },
       );
     },
   );
