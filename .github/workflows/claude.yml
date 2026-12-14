@@ -36,7 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # 台帳の検査（e2e:ledger:check）が main との共通祖先をたどる
+          fetch-depth: 0
       - name: 依存関係と PandaCSS の生成物を用意する
         uses: ./.github/actions/setup
       - uses: anthropics/claude-code-action@v1
@@ -44,7 +45,10 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           additional_permissions: |
             actions: read
+          # Claude は CI の検証役ではなく変更を書く側なので、手元と同じ動き（台帳の更新・比較元の指定）にする
+          settings: |
+            {"env": {"CI": "", "GITHUB_ACTIONS": ""}}
           claude_args: |
             --model ${{ vars.CLAUDE_ISSUE_MODEL || 'claude-opus-5-5' }}
             --max-turns 100
-            --append-system-prompt "GitHub Actions 上で動いています。Codex ハーネス・サブエージェント・ローカル前提のスキルは使わず、自分で実装してください。E2E と Supabase は使えないので、pnpm check / pnpm typecheck / 関係する pnpm vitest で確認してください。返答は日本語で。"
+            --append-system-prompt "GitHub Actions 上で動いています。Codex ハーネス・サブエージェント・ローカル前提のスキルは使わず、自分で実装してください。E2E と Supabase を使う段は PR の CI に任せ、pnpm check / pnpm typecheck / 関係する pnpm vitest で確認してください。src・e2e・supabase を変えたら pnpm e2e:ledger:update を流して生成物もコミットし、pnpm e2e:ledger:check --base origin/main を通してください。返答は日本語で。"
