@@ -592,156 +592,7 @@
       ]
     },
     {
-      "base": "bc03115b47e22a00abff6540a0bf7cf692f80b15",
-      "policy": [
-        {
-          "deltaId": "b3cdb80936d1d3f3f82215e4b8b72acf5c2a777c0d81ba9737eae07578823fe7",
-          "reason": "新しく足したセッション作成RPCの契約。SECURITY DEFINERのRPCはテーブルのRLSを評価しないため、日程のRPCの契約と同じくrlsを対象外とし、本人一致と匿名のEXECUTE拒否はauthorizationで検証する。",
-          "reference": "e2e/ledger/contracts/session-create.json"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "271d2406a14710597ca611208b1d14c16ec08bec",
-      "policy": [
-        {
-          "deltaId": "9e250ecc39e757f906e20ad2d2aba8bd06f463be190185d00c7d45a4c1c95b2e",
-          "reason": "申請のpersistに、通知のfixtureで作成者への参加申請の通知（新規の申請と辞退後の再申請）を確かめる変種を足した。既存の申請の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-received"
-        },
-        {
-          "deltaId": "b09d0d34d2fee220f403c34538c58bad24a806d8cebbac0dbbadd4fe9c3eb319",
-          "reason": "承認のpersistに、通知のfixtureで日程の状態ごとに申請者への通知の種類を確かめる2つの変種を足した。既存の承認の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-approved"
-        },
-        {
-          "deltaId": "8233e5bb092d6643079d6953e301b34c01ccccd7b9a93d9ab3f3dab64d766716",
-          "reason": "セッション作成RPCのpersistに、招待した参加者への参加者に追加された通知を確かめる変種を足した。既存の作成の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-participant-added"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "f6beb9a0478a49ebfcd256d6e6abc1de50aebce0",
-      "policy": [
-        {
-          "deltaId": "4073226af5cd921f4ecd60aa801c4d57a1f1df23f4d04ec2e8e291727b5eb1bc",
-          "reason": "辞退のpersistに、通知のfixtureで確定した参加者の辞退の通知と、承認前の辞退では通知を作らないことを確かめる2つの変種を足した。既存の辞退の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-participant-withdrawn"
-        },
-        {
-          "deltaId": "5793cdba29be74cba9591d97e3cdc140a6f49122d0cdebaceb88d2cef340f0f3",
-          "reason": "取り下げのpersistに、通知のfixtureで取り下げでは通知を作らないことを確かめる変種を足した。既存の取り下げの観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-notice-on-cancel"
-        },
-        {
-          "deltaId": "6961ff16432b57280b01150db999a917bff9dea520167bfafa5673f618bf646c",
-          "reason": "セッション作成RPCのpersistに、作成者自身の参加者の行から本人あての通知ができないことを確かめる変種を足した。既存の作成の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-self-notice"
-        },
-        {
-          "deltaId": "dffa94be60ab96bf1c86063ca20d44a2890b45e3a198ff74b79cf1995af54f1e",
-          "reason": "申請のpersistに、作られた通知が未読で始まることを確かめる変種を足した。既存の申請の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-unread-on-create"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "1777a0bcec0136a4f9e427e41f46127ae31dc1d4",
-      "policy": [
-        {
-          "deltaId": "2bafabea68bc7f29aff58fb380ab36875cb3fa10ee278e7fc172a0dc8e975c59",
-          "reason": "中止のpersistに、通知のfixtureで確定した参加者と申請中の人に中止の通知が1件ずつできることを確かめる変種を足した。既存の中止の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-session-cancelled"
-        },
-        {
-          "deltaId": "3510cbb5fac85d7b49184949b2660bc52ab86714e0092b566f5260356d2d647f",
-          "reason": "状態の変更のpersistに、通知のfixtureでGMが中止にしたときも確定した参加者と申請中の人に中止の通知が1件ずつできることを確かめる変種を足した。既存の状態の変更の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-session-cancelled-by-phase"
-        },
-        {
-          "deltaId": "7a69eca40243fc2263bfc661dfe9014a83f44f43dc52f2f16c899d1bbb5a33c4",
-          "reason": "日程の確定のpersistに、通知のfixtureで確定と組み直しのたびに確定した参加者に日程が確定した通知が1件ずつできることを確かめる2つの変種を足した。既存の確定の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-date-confirmed"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "bddd13b70f6262e69427ea71b6d54b0938158b54",
-      "policy": [
-        {
-          "deltaId": "165c1a74a494123451fc6dee89fabb389b43442c5a91d00f35fa4c1157b41683",
-          "reason": "状態の変更のpersistに、通知のfixtureで投票した人がいる投稿の状態を運営が変えると投稿者にだけ状態の通知が1件できることを確かめる変種を足した。既存の状態の変更の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-feedback-status-changed"
-        },
-        {
-          "deltaId": "c0dc4c65fb7eaf6cde238049bbaa284091a193b54a436ffd1164067af58673eb",
-          "reason": "コメントの作成のpersistに、通知のfixtureで運営の公式のコメントでは投稿者にだけ通知が1件でき、運営でない利用者のコメントでは通知ができないことを確かめる2つの変種を足した。既存のコメントの作成の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-feedback-official-comment"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "a183401b2ea36b8c809f2ef75bb8ddeb6287ac4d",
-      "policy": [
-        {
-          "deltaId": "f504b7072d177993fee6ba8ec1eb99f58fa472f4a2f5bc4d7d2ac46e9997890d",
-          "reason": "削除のpersistに、通知のfixtureで投稿の状態の通知とコメントの通知を作ってから投稿者が投稿を消すと、それらの通知がすべて消えることを確かめる変種を足した。既存の削除の観測は変えず、確かめる範囲は縮めていない。",
-          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-lifecycle-feedback-deleted"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "64c87ca55dfafb8aa14378b4844794511b33e7cf",
-      "policy": [
-        {
-          "deltaId": "35192e01566e4be2ca6556e16a87c2090f08dc04ba06b2c67427926bb152f5f9",
-          "reason": "通知の一覧を絞り込みの結果が空でないときだけ出す形にし、「もっと見る」のボタンの surface ID が変わった。同じボタンの契約を新しい ID に移した",
-          "reference": "e2e/ledger/scenarios/notifications-page.json#storybook-notifications-page"
-        },
-        {
-          "deltaId": "7513c11af48477d8bd81da238bf912eb07c222245e284caad7b553726550c991",
-          "reason": "「もっと見る」のボタンの surface ID が変わったため、case の確かめる項目を新しい ID に差し替え、空の表示のボタンの項目を足した",
-          "reference": "e2e/ledger/scenarios/notifications-page.json#storybook-notifications-page"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "19a540a2ee7fa01c7d46bef2d7b161d8c679c504",
-      "policy": [
-        {
-          "deltaId": "35105d25dc9c3f1a6c66f7af602cd5deab884be407ffd6ced8e51ff7f9b15029",
-          "reason": "通知の行をヘッダーのベルのパネルでも使うため、共通部品（src/components/blocks/NotificationRow）に移した。同じ行の契約を新しい置き場所の関数に移した",
-          "reference": "e2e/ledger/scenarios/notifications-page.json#notifications-open-marks-read-persists"
-        },
-        {
-          "deltaId": "9c777f8e737e59e1c8658e22f402c5c9b49a18a7482c70318416b5eb67f35216",
-          "reason": "通知の行を共通部品に移したため、case の確かめる項目の対象を新しい置き場所の関数に差し替えた",
-          "reference": "e2e/ledger/scenarios/notifications-page.json#notifications-open-marks-read-persists"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "61456c2b8fe0518e70a213b0cb0acb87ac9d9aaf",
-      "policy": [
-        {
-          "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
-          "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
-          "reference": "e2e/ledger/contracts/notifications-remind.json"
-        }
-      ],
-      "legacy": []
-    },
-    {
-      "base": "19fed46ffc327548eefba06174e9395cfc7da7eb",
+      "base": "673fe8ed71a226e0f9c556c67b2185e5bbcf841b",
       "policy": [
         {
           "deltaId": "2739b884ec1857e3c4c41c777df2428d65c4b8ebfc0e4202d2d82c8afe578b9b",
@@ -752,6 +603,31 @@
           "deltaId": "4bb521cdb28130a3bac7204909580ff89dc2ec4eefacf74c8049ca292d6c3157",
           "reason": "セッション詳細の参加者の欄で、「申請管理」のリンクをキャラシの依頼のボタンと同じ並びに移したため、リンクの surface の ID が変わっただけ。新しい ID（surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd）に同じ契約と同じ確認（申請管理の画面へ移る）を付け替え、条件は減らしていない",
           "reference": "e2e/ledger/contracts/session-application-surfaces.json"
+        },
+        {
+          "deltaId": "5793cdba29be74cba9591d97e3cdc140a6f49122d0cdebaceb88d2cef340f0f3",
+          "reason": "取り下げのpersistに、通知のfixtureで取り下げでは通知を作らないことを確かめる変種を足した。既存の取り下げの観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-notice-on-cancel"
+        },
+        {
+          "deltaId": "7a69eca40243fc2263bfc661dfe9014a83f44f43dc52f2f16c899d1bbb5a33c4",
+          "reason": "日程の確定のpersistに、通知のfixtureで確定と組み直しのたびに確定した参加者に日程が確定した通知が1件ずつできることを確かめる2つの変種を足した。既存の確定の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-date-confirmed"
+        },
+        {
+          "deltaId": "7ea54cc7db9ddfb82b5f156a86dbfbad1b9ee5c37e4d2ecebe814af3d1cd8c10",
+          "reason": "申請のpersistに、通知のfixtureで作成者への参加申請の通知（新規の申請と辞退後の再申請）と、作られた通知が未読で始まることを確かめる変種を足した。既存の申請の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-received"
+        },
+        {
+          "deltaId": "b3cdb80936d1d3f3f82215e4b8b72acf5c2a777c0d81ba9737eae07578823fe7",
+          "reason": "新しく足したセッション作成RPCの契約。SECURITY DEFINERのRPCはテーブルのRLSを評価しないため、日程のRPCの契約と同じくrlsを対象外とし、本人一致と匿名のEXECUTE拒否はauthorizationで検証する。",
+          "reference": "e2e/ledger/contracts/session-create.json"
+        },
+        {
+          "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
+          "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
+          "reference": "e2e/ledger/contracts/notifications-remind.json"
         }
       ],
       "legacy": []
