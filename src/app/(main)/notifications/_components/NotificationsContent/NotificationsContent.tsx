@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { Checks } from '@phosphor-icons/react/ssr';
 import { useQueryStates } from 'nuqs';
 
 import { filterByCategory } from '../../filterByCategory';
@@ -11,8 +12,10 @@ import { NotificationList } from '../NotificationList';
 import { NotificationsEmpty } from '../NotificationsEmpty';
 import { NotificationViewFilter } from '../NotificationViewFilter';
 import * as styles from './styles';
+import { useNotificationRead } from './useNotificationRead';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { Button } from '@/components/elements/button/button';
 
 import type { NotificationItem } from '../../interface';
 
@@ -37,8 +40,13 @@ export const NotificationsContent = ({
   });
 
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const {
+    notifications: current,
+    markOneRead,
+    markAllRead,
+  } = useNotificationRead(notifications);
 
-  const inCategory = filterByCategory(notifications, category);
+  const inCategory = filterByCategory(current, category);
   const unread = inCategory.filter(({ is_read }) => !is_read);
   const shown = view === 'unread' ? unread : inCategory;
 
@@ -52,7 +60,7 @@ export const NotificationsContent = ({
     <div className={notificationsShell}>
       <div className={notificationsGrid}>
         <NotificationCategories
-          notifications={notifications}
+          notifications={current}
           selected={category}
           onSelect={(next) => setParams({ category: next })}
         />
@@ -77,6 +85,19 @@ export const NotificationsContent = ({
                 value={view}
                 onChange={(next) => setParams({ view: next })}
               />
+              <Button
+                type="button"
+                variant="ghost"
+                status="secondary"
+                size="sm"
+                // disabled にすると押した直後にフォーカスが外れるので、aria-disabled で押せない状態を伝える。
+                // 未読が無いときに押されても、既読にするものが無いので何もしない
+                aria-disabled={unread.length === 0}
+                onClick={() => markAllRead(category, unread)}
+              >
+                <Checks size={16} aria-hidden="true" />
+                すべて既読にする
+              </Button>
             </div>
             {shown.length > 0 ? (
               // 絞り込みを変えたら、「もっと見る」で広げた件数を最初に戻す
@@ -84,6 +105,7 @@ export const NotificationsContent = ({
                 key={`${category}-${view}`}
                 notifications={shown}
                 now={now}
+                onOpen={markOneRead}
               />
             ) : (
               <NotificationsEmpty view={view} onShowAll={handleShowAll} />

@@ -69,6 +69,80 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-notifications-read",
+        "title": "通知の画面で通知を既読にする操作を2つの幅で確かめる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:cc21d7336fdda516a2aac7a0cfd688409da0ef4758edefb45635b121614eb106",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-open-marks-read-persists",
+        "title": "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

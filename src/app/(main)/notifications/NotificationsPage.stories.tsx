@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { mocked } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../.storybook/components/PageStoryFrame';
 import {
@@ -9,8 +10,11 @@ import {
 } from './__mocks__/notificationMocks';
 import { NotificationsContent } from './_components/NotificationsContent';
 import { NotificationsLoginRequired } from './_components/NotificationsLoginRequired';
+import { markNotificationReadAction } from './actions';
 import NotificationsError from './error';
 import NotificationsLoading from './loading';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -100,6 +104,20 @@ const ErrorWithResetCount = () => {
       />
     </div>
   );
+};
+
+export const MarkReadFailed: Story = {
+  name: '既読にできない',
+  beforeEach: () => {
+    mocked(markNotificationReadAction).mockResolvedValue(
+      err(new Error('既読にできませんでした')),
+    );
+  },
+};
+export const MarkReadFailedMobile: Story = {
+  ...MarkReadFailed,
+  name: '既読にできない（スマホ）',
+  globals: mobile,
 };
 
 export const Failed: Story = {

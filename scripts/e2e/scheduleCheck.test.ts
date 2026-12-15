@@ -58,7 +58,7 @@ describe('日程browserの実行入口', () => {
     setup();
     expect(await runScheduleCheck('/repository')).toMatchObject({
       status: 'passed',
-      evidence: { issues: [], counts: { expected: 8, passed: 8 } },
+      evidence: { issues: [], counts: { expected: 10, passed: 10 } },
     });
     expect(discover).toHaveBeenCalledWith({
       root: '/repository',

@@ -1,13 +1,17 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   filterNotifications,
   notificationNow,
 } from '../../__mocks__/notificationMocks';
+import { markAllNotificationsReadAction } from '../../actions';
 import { NotificationsContent } from './NotificationsContent';
+
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { err, ok } from '@/types/result';
 
 import type { NotificationItem } from '../../interface';
 
@@ -17,12 +21,18 @@ const FEEDBACK_UNREAD =
   '「スマホで募集を絞り込みたい」に運営がコメントしました';
 const FEEDBACK_READ = '「ダークモードに対応してほしい」が対応中になりました';
 
+vi.mock('../../actions', () => ({
+  markNotificationReadAction: vi.fn(),
+  markAllNotificationsReadAction: vi.fn(),
+}));
+
 const renderAt = (
   searchParams = '',
   notifications: NotificationItem[] = filterNotifications,
 ) => {
   render(
     <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+      <SystemMessage />
       <NotificationsContent
         notifications={notifications}
         now={notificationNow}
@@ -146,5 +156,54 @@ describe('通知の画面の空の表示', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: '通知' }),
     ).toHaveFocus();
+  });
+});
+
+describe('すべて既読にする', () => {
+  const markAll = () =>
+    screen.getByRole('button', { name: 'すべて既読にする' });
+
+  beforeEach(() => {
+    vi.mocked(markAllNotificationsReadAction).mockReset();
+  });
+
+  it('種類で「フィードバック」を選んで押すと、その種類だけを既読にし、セッションの未読は残る', async () => {
+    vi.mocked(markAllNotificationsReadAction).mockResolvedValue(ok(undefined));
+    const user = renderAt('?view=all&category=feedback');
+    await user.click(markAll());
+    expect(markAllNotificationsReadAction).toHaveBeenCalledWith({
+      category: 'feedback',
+    });
+    expect(screen.getByText('未読 0件')).toBeInTheDocument();
+    await user.click(categoryButton(/^セッション/));
+    expect(screen.getByText('未読 1件')).toBeInTheDocument();
+  });
+
+  it('選んでいる種類に未読が無いときは押せない', () => {
+    renderAt(
+      '',
+      filterNotifications.map((item) => ({ ...item, is_read: true })),
+    );
+    expect(markAll()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('押したあとも、押せなくなったボタンにフォーカスが残る', async () => {
+    vi.mocked(markAllNotificationsReadAction).mockResolvedValue(ok(undefined));
+    const user = renderAt('?view=all');
+    await user.click(markAll());
+    expect(markAll()).toHaveAttribute('aria-disabled', 'true');
+    expect(markAll()).toHaveFocus();
+  });
+
+  it('失敗すると未読の表示に戻り、画面の上部に既読にできなかったことを出す', async () => {
+    vi.mocked(markAllNotificationsReadAction).mockResolvedValue(
+      err(new Error('失敗')),
+    );
+    const user = renderAt('?view=all');
+    await user.click(markAll());
+    expect(
+      await screen.findByText('通知を既読にできませんでした'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('未読 2件')).toBeInTheDocument();
   });
 });

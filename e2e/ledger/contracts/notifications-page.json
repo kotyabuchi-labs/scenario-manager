@@ -262,5 +262,80 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:cc21d7336fdda516a2aac7a0cfd688409da0ef4758edefb45635b121614eb106",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで種類に「フィードバック」を選んで「すべて既読にする」を押すと、フィードバックの未読が無くなりボタンが押せなくなる。「セッション」に切り替えると未読の通知が残っていて、ボタンは押せる。未読の通知が無いStoryではボタンが押せない。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+          "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "隔離された受け手が通知の画面を「すべて」で開くと、未読の通知の行に「未読」が出る。その行を押して通知の画面から移ったあと、通知の画面を開き直すと、その通知は「未読」の無い既読の行として出て、未読の件数は0件になる。",
+        "basis": [
+          "e2e/isolated/notifications.spec.ts",
+          "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

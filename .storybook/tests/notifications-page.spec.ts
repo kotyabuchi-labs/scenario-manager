@@ -163,3 +163,82 @@ for (const { variant, viewport } of devices) {
     },
   );
 }
+
+const READ_ERROR = '通知を既読にできませんでした';
+
+for (const { variant, viewport } of devices) {
+  const suffix = variant === 'mobile' ? '-mobile' : '';
+
+  test(
+    `通知の画面で通知を既読にする操作を${viewport.width}pxで確かめる`,
+    {
+      tag: [
+        '@case:storybook-notifications-read',
+        `@variant:${variant}`,
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const main = page.getByRole('main');
+      const categories = main.getByRole('list', { name: '通知の種類' });
+      const markAll = main.getByRole('button', {
+        name: 'すべて既読にする',
+        exact: true,
+      });
+      const unreadRows = main
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link') })
+        .filter({ hasText: /未読$/ });
+
+      await test.step('種類の中ですべて既読にする', async () => {
+        await openStory(page, `${PAGE_STORY}--default${suffix}`);
+        await categories
+          .getByRole('button', { name: /^フィードバック/ })
+          .click();
+        await expect(unreadRows.first()).toBeVisible();
+        await markAll.click();
+        await expect(main.getByText('未読の通知はありません')).toBeVisible();
+        await expect(markAll).toBeDisabled();
+        // ほかの種類の未読は残る
+        await categories.getByRole('button', { name: /^セッション/ }).click();
+        await expect(unreadRows.first()).toBeVisible();
+        await expect(markAll).toBeEnabled();
+      });
+
+      await test.step('未読が無いと押せない', async () => {
+        await openStory(page, `${PAGE_STORY}--all-read`);
+        await expect(markAll).toBeDisabled();
+      });
+
+      await test.step('行を押すと既読になる', async () => {
+        await openStory(page, `${PAGE_STORY}--default${suffix}`);
+        await main
+          .getByRole('group', { name: '表示する通知' })
+          .getByRole('button', { name: 'すべて', exact: true })
+          .click();
+        const before = await unreadRows.count();
+        await unreadRows.first().getByRole('link').click();
+        await expect(unreadRows).toHaveCount(before - 1);
+        await expect(
+          main.getByText(`未読 ${before - 1}件`, { exact: true }),
+        ).toBeVisible();
+      });
+
+      await test.step('既読にできなかったら未読に戻し、上部で知らせる', async () => {
+        await openStory(page, `${PAGE_STORY}--mark-read-failed${suffix}`);
+        await main
+          .getByRole('group', { name: '表示する通知' })
+          .getByRole('button', { name: 'すべて', exact: true })
+          .click();
+        const before = await unreadRows.count();
+        await unreadRows.first().getByRole('link').click();
+        await expect(page.getByText(READ_ERROR)).toBeVisible();
+        await expect(unreadRows).toHaveCount(before);
+        await expect(
+          main.getByText(`未読 ${before}件`, { exact: true }),
+        ).toBeVisible();
+      });
+    },
+  );
+}

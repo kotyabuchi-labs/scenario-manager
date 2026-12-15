@@ -18,6 +18,8 @@ type NotificationListProps = {
   notifications: NotificationItem[];
   /** 時刻とまとまり（今日・昨日・今週）の基準。サーバーで読んだ時点の「今」を渡す。 */
   now: Date;
+  /** 行を押したとき。未読なら既読にする（list.open-marks-read）。 */
+  onOpen: (notification: NotificationItem) => void;
 };
 
 // 一度に出す件数（list-all-show-in-pages）。「もっと見る」を押すたびにこの件数ずつ足す
@@ -27,6 +29,7 @@ const PAGE_SIZE = 30;
 export const NotificationList = ({
   notifications,
   now,
+  onOpen,
 }: NotificationListProps) => {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const visibleGroups = groupNotifications(notifications, now, visibleCount);
@@ -42,6 +45,7 @@ export const NotificationList = ({
                 key={notification.notification_id}
                 notification={notification}
                 now={now}
+                onOpen={onOpen}
               />
             ))}
           </PlayHistoryMonth>

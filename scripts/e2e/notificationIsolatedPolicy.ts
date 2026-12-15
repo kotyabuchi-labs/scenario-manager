@@ -11,7 +11,10 @@ type NotificationInboxCaseDefinition = {
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。isolated の通知の case を足す Step で行を足す。
 export const NOTIFICATION_INBOX_CASES: Readonly<
   Record<string, NotificationInboxCaseDefinition>
-> = {};
+> = {
+  // 行を押して移ったあとに開き直しても既読のまま（notifications.list.open-marks-read-persists）
+  'notifications-open-marks-read-persists': { variant: 'recipient' },
+};
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */
 export const notificationInboxCase = (caseId: string) =>

@@ -19,12 +19,12 @@ const codes = (input: Parameters<typeof validateScheduleCheckEvidence>[0]) =>
   validateScheduleCheckEvidence(input).issues.map(({ code }) => code);
 
 describe('日程・参加申請・投票のbrowser実行証跡', () => {
-  it('official JSONのproject統合specと@なしtagを8条件へ対応させる', () => {
+  it('official JSONのproject統合specと@なしtagを10条件へ対応させる', () => {
     const { input } = fixture();
     const before = structuredClone(input);
     expect(validateScheduleCheckEvidence(input)).toEqual({
       issues: [],
-      counts: { expected: 8, tests: 8, passed: 8, journals: 8 },
+      counts: { expected: 10, tests: 10, passed: 10, journals: 10 },
     });
     expect(input).toEqual(before);
   });
@@ -78,10 +78,10 @@ describe('日程・参加申請・投票のbrowser実行証跡', () => {
     attempt.status = 'failed';
     const result = validateScheduleCheckEvidence(input);
     expect(result.counts).toEqual({
-      expected: 8,
-      tests: 8,
-      passed: 7,
-      journals: 8,
+      expected: 10,
+      tests: 10,
+      passed: 9,
+      journals: 10,
     });
     expect(result.issues).toContainEqual({
       code: 'TEST_NOT_CLEAN_PASS',
@@ -328,7 +328,7 @@ describe('日程の必要登録集合', () => {
       });
     }
     const expected = createScheduleExpectations(ledger, discovery);
-    expect(expected).toHaveLength(10);
+    expect(expected).toHaveLength(12);
     expect(
       expected
         .filter(({ caseId }) => caseId === 'schedule-confirm-invalid-input')
@@ -416,7 +416,7 @@ describe('日程の必要登録集合', () => {
       layer: 'browser' as const,
     };
     item.checks.push(check);
-    expect(createScheduleExpectations(ledger, discovery)).toHaveLength(8);
+    expect(createScheduleExpectations(ledger, discovery)).toHaveLength(10);
 
     item.checks.push(check);
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
@@ -464,11 +464,11 @@ describe('日程の必要登録集合', () => {
 });
 
 describe('フィードバック投票のisolated実行証跡', () => {
-  it('日程・申請に加えて独立したフィードバック2件を受け付ける', () => {
+  it('日程・申請・通知の受け手に加えて独立したフィードバック2件を受け付ける', () => {
     const { input } = fixture();
     expect(validateScheduleCheckEvidence(input)).toEqual({
       issues: [],
-      counts: { expected: 8, tests: 8, passed: 8, journals: 8 },
+      counts: { expected: 10, tests: 10, passed: 10, journals: 10 },
     });
   });
 

@@ -72,6 +72,10 @@ export async function cancelApplicationAction() {}`,
     'src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx',
     'export function VoteButton() { return <button onClick={() => {}}>投票</button> }',
   );
+  fixture.write(
+    'src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx',
+    'export function NotificationRow() { return <li><a href="/">通知</a></li> }',
+  );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
   fixture.write(
     votePage,
@@ -96,7 +100,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   const voteTarget = vote?.checks.find(({ target }) =>
     target.startsWith('surface:'),
   );
-  if (!confirm || !application || !vote || !voteTarget)
+  const inbox = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'notifications-open-marks-read-persists');
+  if (!confirm || !application || !vote || !voteTarget || !inbox)
     throw new Error('隔離検査のfixtureがありません');
 
   // 投票の合成ルートだけ、厳密な本番契約が要求する固定IDへ差し替える。
@@ -141,11 +148,11 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     id,
     actors: ['creator-only', 'keeper-only', 'applicant', 'confirmed-player'],
   }));
-  value.ledger.fixtures.push({
-    id: 'feedback-vote',
-    actors: ['creator-only', 'outsider'],
-  });
-  value.ledger.contracts = [confirm, application, vote].flatMap((item) =>
+  value.ledger.fixtures.push(
+    { id: 'feedback-vote', actors: ['creator-only', 'outsider'] },
+    { id: 'notification-inbox', actors: ['applicant', 'keeper-only'] },
+  );
+  value.ledger.contracts = [confirm, application, vote, inbox].flatMap((item) =>
     item.checks.map(({ target, aspect }) => ({
       target,
       classification: aspect === 'render' ? 'support' : 'write',
@@ -171,7 +178,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(6);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(7);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(
@@ -217,7 +224,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
       ({ code }) => code === 'SURFACE_UNRESOLVED_STORY_RENDER',
     ),
   ).toEqual([]);
-  expect(expected).toHaveLength(8);
+  expect(expected).toHaveLength(10);
   expect(expected.map(({ test }) => test.testId).sort()).toEqual(
     value.discovery.tests.map(({ testId }) => testId).sort(),
   );

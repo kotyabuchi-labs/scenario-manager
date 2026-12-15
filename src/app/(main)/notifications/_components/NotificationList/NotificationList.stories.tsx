@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import {
   groupedNotifications,
   manyNotifications,
@@ -15,6 +17,7 @@ const meta = {
     nextjs: { appDirectory: true },
   },
   args: {
+    onOpen: fn(),
     notifications: groupedNotifications,
     now: notificationNow,
   },

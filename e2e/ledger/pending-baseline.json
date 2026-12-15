@@ -935,8 +935,53 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
         "syntaxHash": "9fbf01c36a409bdbc95fd245f745ac39bc6fcff445af4a26581c19782861bfbe",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx#NotificationsContent",
+        "syntaxHash": "f303e47fabf2d63e7c6842d5e6f01fd1b44b3ce9e248bd1c32c9695ea1bace87",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead",
+        "syntaxHash": "4ed8a12005c12632933d39de5c9441bd906c982d85ff1c925451cb1f400b2666",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead",
+        "syntaxHash": "8676630c957e3e7b2f206b348233859b4197222bbbc9817d5c7e2e6bb2246193",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead",
+        "syntaxHash": "b9ac8d757cf8632f369dc7ef38ab505b2413d59313e34516274e286f91899820",
         "occurrence": 0
       }
     },

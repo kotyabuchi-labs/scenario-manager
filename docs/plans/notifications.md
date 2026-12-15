@@ -777,33 +777,33 @@
 
 ### Step 24-1. 種類の中で「すべて既読にする」
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.list.mark-all-read-in-category`, `notifications.list.mark-all-read-disabled`
 - 対象ファイル: NotificationsContent、`NotificationsPage.stories.tsx`、`.storybook/tests/notifications-page.spec.ts`
 
 ### Step 24-2. 行を押すと既読になること、失敗したら戻すこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.list.open-marks-read`, `notifications.read.rollback-on-failure`, `notifications.read.error-message`
 - 変更内容: `useOptimistic` で先に既読を出す。失敗の Story は `beforeEach` で `mocked(markNotificationReadAction).mockResolvedValue(err(...))`。「未読の件数も元に戻る」は、左の列の種類ごとの件数と、Story で QueryClient に値を入れたベルのバッジで確かめる
 
 ### Step 24-3. 押して移ったあとに戻っても既読のまま
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.list.open-marks-read-persists`
 - 対象ファイル: `e2e/isolated/notifications.spec.ts`（新規）、`e2e/pages/notifications-page.ts`（新規。Step 6-1 から移した）、台帳、`scripts/e2e/notificationIsolatedPolicy.ts`（case の期待値の行）
 
 ### Review Checkpoint: Batch 24
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
 ## Batch 25: ヘッダーのベル（PC）

@@ -24,6 +24,8 @@ type NotificationRowProps = {
   notification: NotificationItem;
   /** 時刻の表示（今日・昨日・それより前）の基準。一覧で1つの「今」をそろえて渡す。 */
   now: Date;
+  /** 押したとき。移る前に呼ぶ（既読にする）。 */
+  onOpen: (notification: NotificationItem) => void;
 };
 
 type Tone = 'info' | 'success' | 'neutral';
@@ -51,6 +53,7 @@ const TYPE_APPEARANCE = {
 export const NotificationRow = ({
   notification,
   now,
+  onOpen,
 }: NotificationRowProps) => {
   const view = buildNotificationView(notification);
   if (isNil(view)) return null;
@@ -60,7 +63,11 @@ export const NotificationRow = ({
 
   return (
     <li>
-      <Link href={view.href} className={styles.notificationRow_link}>
+      <Link
+        href={view.href}
+        className={styles.notificationRow_link}
+        onClick={() => onOpen(notification)}
+      >
         <span
           aria-hidden="true"
           className={styles.notificationRow_icon({ tone })}

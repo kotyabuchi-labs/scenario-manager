@@ -7542,6 +7542,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/notifications.spec.ts",
+      "titlePath": [
+        "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notifications.spec.ts\",[\"通知の行を押して移ったあと、通知の画面を開き直しても既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
+      "serialGroup": null,
+      "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7675,6 +7692,23 @@
       "serialGroup": null,
       "caseId": "feedback-vote-round-trip",
       "variant": "voter",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notifications.spec.ts",
+      "titlePath": [
+        "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/notifications.spec.ts\",[\"通知の行を押して移ったあと、通知の画面を開き直しても既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
+      "serialGroup": null,
+      "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
       "binding": "main"
     },
     {
@@ -8088,6 +8122,40 @@
     {
       "file": ".storybook/tests/notifications-page.spec.ts",
       "titlePath": [
+        "通知の画面で通知を既読にする操作を1920pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を1920pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b1c7cc932dfc6ec5aedd89bf72e3a8c26b20bd4156b242072338a81e441437ad",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-read",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面で通知を既読にする操作を390pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を390pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b1c7cc932dfc6ec5aedd89bf72e3a8c26b20bd4156b242072338a81e441437ad",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-read",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
         "通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する"
       ],
       "project": "",
@@ -8096,7 +8164,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "13cdbc9f7835db20d3a6b71db9246ce98bf28f18a46467ddc55b0371e24f7435",
+      "fingerprint": "7ee4977ae78bb926a7b7644acb13bd2043539e344fd4d1cc2007b1cc7b96d006",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -8113,7 +8181,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "13cdbc9f7835db20d3a6b71db9246ce98bf28f18a46467ddc55b0371e24f7435",
+      "fingerprint": "7ee4977ae78bb926a7b7644acb13bd2043539e344fd4d1cc2007b1cc7b96d006",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",

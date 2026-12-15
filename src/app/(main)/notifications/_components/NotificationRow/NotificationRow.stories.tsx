@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import {
   notificationExamples,
   notificationNow,
@@ -14,6 +16,7 @@ const meta = {
     nextjs: { appDirectory: true },
   },
   args: {
+    onOpen: fn(),
     notification: notificationExamples.applicationReceived,
     now: notificationNow,
   },
