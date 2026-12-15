@@ -25,6 +25,7 @@ const toGateQueueJson = (snapshot: GateQueueSnapshot, now: Date) => {
       ? null
       : {
           ...describeTicket(activeEntry.ticket),
+          sessionId: activeEntry.sessionId,
           stage: activeEntry.status?.stage ?? null,
           startedAt: activeEntry.status?.startedAt ?? null,
           updatedAt: activeEntry.status?.updatedAt ?? null,
@@ -34,12 +35,13 @@ const toGateQueueJson = (snapshot: GateQueueSnapshot, now: Date) => {
         };
   const waiting = [];
   let unreadable = 0;
-  for (const { ticket, isActive, health } of snapshot.entries) {
+  for (const { ticket, isActive, health, sessionId } of snapshot.entries) {
     if (isNil(ticket)) unreadable += 1;
     else if (!isActive) {
       waiting.push({
         position: waiting.length + 1,
         ...describeTicket(ticket),
+        sessionId,
         health,
       });
     }

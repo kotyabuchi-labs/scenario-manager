@@ -6,8 +6,10 @@ import {
   describeNotice,
   enterGateQueue,
   listGateQueue,
+  observeHeartbeat,
   pauseGateQueue,
   resumeGateQueue,
+  SUSPEND_GAP_MS,
 } from './gateQueue';
 
 import { spawn } from 'node:child_process';
@@ -15,6 +17,7 @@ import {
   mkdir,
   mkdtemp,
   readdir,
+  readFile,
   realpath,
   rm,
   writeFile,
@@ -65,6 +68,8 @@ const TEST_HEARTBEAT_MS = 30;
 const TEST_STALLED_AFTER_MS = 100;
 const DEFAULT_STALLED_AFTER_MS = 3 * 60_000;
 const ARRIVED_AT = '2026-12-15T01:00:00.000Z';
+const STALE_HEARTBEAT_AT = '2020-01-01T00:00:00.000Z';
+const SESSION_ID = 'test-session-id';
 
 // 負荷で待ちが延びても、見張りの上限より先に時間切れにしない。
 vi.setConfig({ testTimeout: IN_PROCESS_TEST_TIMEOUT_MS });
@@ -104,11 +109,13 @@ const spawnChild = () => {
 };
 
 beforeEach(async () => {
+  vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', undefined);
   base = await realpath(await mkdtemp(join(tmpdir(), 'sm-gate-queue-')));
   registryRoot = join(base, 'registry');
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   for (const release of releases.splice(0)) release();
   for (const child of children.splice(0)) child.kill('SIGKILL');
   await rm(base, { recursive: true, force: true });
@@ -119,6 +126,8 @@ describe('enterGateQueue', () => {
     const held = await enter();
     expect(held.ticket.seq).toBe(1);
     expect(await tickets()).toEqual(['seq-0000000001.json']);
+    const { entries } = await listGateQueue(registryRoot);
+    expect(entries[0]?.sessionId).toBeNull();
   });
 
   it('前の実行が手放すまで待ち、手放すとすぐに進む', async () => {
@@ -168,9 +177,17 @@ describe('enterGateQueue', () => {
       join(registryRoot, 'active.json'),
       `${JSON.stringify({ schemaVersion: 1, ticketId: 'a'.repeat(16) })}\n`,
     );
+    const sessionPath = join(registryRoot, `session-${ticket.ticketId}.json`);
+    await writeFile(
+      sessionPath,
+      JSON.stringify({ schemaVersion: 1, sessionId: SESSION_ID }),
+    );
     const held = await enter();
     expect(held.ticket.seq).toBe(2);
     expect(await tickets()).toEqual(['seq-0000000002.json']);
+    await expect(readFile(sessionPath, 'utf8')).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
   });
 
   it('読めない札は猶予の間は消さず、同じまま猶予を過ぎたら消す', async () => {
@@ -207,6 +224,118 @@ describe('enterGateQueue', () => {
     held.release();
     held.release();
     expect(await readdir(registryRoot)).toEqual([]);
+  });
+
+  it('セッションIDは札とは別に保存して一覧に出し、手放すと消す', async () => {
+    vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', SESSION_ID);
+    const held = await enter();
+    const { ticket } = held;
+    const sessionPath = join(registryRoot, `session-${ticket.ticketId}.json`);
+
+    expect(JSON.parse(await readFile(sessionPath, 'utf8'))).toEqual({
+      schemaVersion: 1,
+      sessionId: SESSION_ID,
+    });
+    const ticketPath = join(registryRoot, 'seq-0000000001.json');
+    const contents = await readFile(ticketPath, 'utf8');
+    expect(JSON.parse(contents)).toEqual(ticket);
+    expect(JSON.parse(contents)).not.toHaveProperty('sessionId');
+    const { entries } = await listGateQueue(registryRoot);
+    expect(entries[0]?.sessionId).toBe(SESSION_ID);
+    held.release();
+    expect(await readdir(registryRoot)).toEqual([]);
+  });
+
+  it('待ちの理由を段の更新後も保ち、待ちが終わったら消す', async () => {
+    const held = await enter();
+    const blocked = {
+      reason: 'environment-lock',
+      detail: '別の worktree の環境 lock',
+      since: ARRIVED_AT,
+    } as const;
+    await held.reportBlocked(blocked);
+    await held.report('環境 lock の取得待ち');
+    expect((await listGateQueue(registryRoot)).entries[0]).toMatchObject({
+      health: 'blocked',
+      status: { stage: '環境 lock の取得待ち', blocked },
+    });
+
+    await held.reportBlocked(null);
+    const { entries } = await listGateQueue(registryRoot);
+    expect(entries[0]?.health).toBe('running');
+    expect(entries[0]?.status).not.toHaveProperty('blocked');
+  });
+
+  it('心拍が止まった実行の後ろでは自分の札だけを外して失敗する', async () => {
+    const { ticket } = await enter();
+    const statusPath = join(registryRoot, `status-${ticket.ticketId}.json`);
+    const status = JSON.stringify({
+      schemaVersion: 1,
+      stage: '検証中',
+      startedAt: STALE_HEARTBEAT_AT,
+      updatedAt: STALE_HEARTBEAT_AT,
+      heartbeatMs: DEFAULT_HEARTBEAT_MS,
+    });
+    await writeFile(statusPath, status);
+    const ticketPath = join(registryRoot, 'seq-0000000001.json');
+    const ticketContents = await readFile(ticketPath, 'utf8');
+    vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', SESSION_ID);
+
+    const error = await enter(undefined, {
+      stalledAfterMs: TEST_STALLED_AFTER_MS,
+    }).catch((cause: unknown) => cause);
+    expect(error).toMatchObject({
+      code: 'GATE_QUEUE_STALLED',
+      message: expect.stringContaining('docs/testing/e2e-environment.md'),
+    });
+    const message = error instanceof Error ? error.message : '';
+    expect(message).toContain(ticket.worktreeRoot);
+    expect(message).toContain(`pid: ${ticket.pid}`);
+    expect(message).toContain(`最後の心拍: ${STALE_HEARTBEAT_AT}`);
+    expect(message).toContain('段: 検証中');
+    expect(await readFile(statusPath, 'utf8')).toBe(status);
+    expect(await readFile(ticketPath, 'utf8')).toBe(ticketContents);
+    expect(await tickets()).toEqual(['seq-0000000001.json']);
+    const files = await readdir(registryRoot);
+    expect(files.some((name) => name.startsWith('session-'))).toBe(false);
+    expect((await listGateQueue(registryRoot)).entries[0]).toMatchObject({
+      isActive: true,
+      liveness: 'alive',
+    });
+  });
+
+  it('古い版の実行に心拍が無ければ、状態が古くても手放すまで待つ', async () => {
+    const first = await enter();
+    const { ticketId } = first.ticket;
+    const statusPath = join(registryRoot, `status-${ticketId}.json`);
+    await writeFile(
+      statusPath,
+      JSON.stringify({
+        schemaVersion: 1,
+        stage: '検証中',
+        startedAt: STALE_HEARTBEAT_AT,
+        updatedAt: STALE_HEARTBEAT_AT,
+      }),
+    );
+    const notice = vi.fn();
+    const waiting = enter(undefined, {
+      stalledAfterMs: TEST_STALLED_AFTER_MS,
+      onNotice: notice,
+    });
+    void waiting.catch(() => {});
+    try {
+      await vi.waitFor(
+        () =>
+          expect(notice).toHaveBeenCalledWith(
+            expect.objectContaining({ kind: 'waiting' }),
+          ),
+        { timeout: PROCEED_WITHIN_MS },
+      );
+    } finally {
+      first.release();
+      await waiting;
+    }
+    expect(await tickets()).toEqual(['seq-0000000002.json']);
   });
 
   it('段を変えなくても心拍を更新し、手放したら心拍を止める', async () => {
@@ -412,21 +541,24 @@ describe('listGateQueue の health', () => {
   });
 
   it('持ち主が生きていても心拍が指定時間より古ければ stalled になる', async () => {
-    const held = await enter(undefined, {
-      stalledAfterMs: TEST_STALLED_AFTER_MS,
-    });
+    const held = await enter();
     await held.report('検証中');
     const { entries } = await listGateQueue(registryRoot);
     const updatedAt = entries[0]?.status?.updatedAt;
     if (isNil(updatedAt)) throw new Error('心拍を読めませんでした');
     const now = new Date(Date.parse(updatedAt) + TEST_STALLED_AFTER_MS + 1);
 
-    const listed = await listGateQueue(registryRoot, now);
+    const listed = await listGateQueue(
+      registryRoot,
+      now,
+      TEST_STALLED_AFTER_MS,
+    );
     expect(listed.entries[0]).toMatchObject({
       health: 'stalled',
       liveness: 'alive',
       status: { heartbeatMs: DEFAULT_HEARTBEAT_MS },
     });
+    expect(listed.entries[0]?.status).not.toHaveProperty('stalledAfterMs');
   });
 
   it.each([
@@ -464,6 +596,7 @@ describe('listGateQueue の health', () => {
   });
 
   it('持ち主が生きていて順番を持っていない札は waiting になる', async () => {
+    vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', SESSION_ID);
     await pauseGateQueue(registryRoot);
     const now = new Date(ARRIVED_AT);
     const controller = new AbortController();
@@ -476,6 +609,7 @@ describe('listGateQueue の health', () => {
           expect(listed.entries[0]).toMatchObject({
             health: 'waiting',
             liveness: 'alive',
+            sessionId: SESSION_ID,
           });
         },
         { timeout: PROCEED_WITHIN_MS },
@@ -484,5 +618,40 @@ describe('listGateQueue の health', () => {
       controller.abort(stopped);
       await interrupted;
     }
+  });
+});
+
+describe('observeHeartbeat', () => {
+  const HEARTBEAT_AT = '2026-12-15T00:00:00.000Z';
+  const NEXT_HEARTBEAT_AT = '2026-12-15T00:00:30.000Z';
+  const POLL_MS = 15_000;
+
+  it('同じ心拍を見続けた時間を返す', () => {
+    const watch = { updatedAt: null, since: 0, lastCheckedAt: null };
+    expect(observeHeartbeat(watch, HEARTBEAT_AT, 1_000)).toBe(0);
+    expect(observeHeartbeat(watch, HEARTBEAT_AT, 1_000 + POLL_MS)).toBe(
+      POLL_MS,
+    );
+  });
+
+  it('心拍が変わったら見続けた時間を数え直す', () => {
+    const watch = { updatedAt: null, since: 0, lastCheckedAt: null };
+    observeHeartbeat(watch, HEARTBEAT_AT, 1_000);
+    expect(observeHeartbeat(watch, NEXT_HEARTBEAT_AT, 1_000 + POLL_MS)).toBe(0);
+  });
+
+  it('確かめる間隔が空いたら（スリープからの復帰）、同じ心拍でも数え直す', () => {
+    const watch = { updatedAt: null, since: 0, lastCheckedAt: null };
+    observeHeartbeat(watch, HEARTBEAT_AT, 1_000);
+    expect(
+      observeHeartbeat(watch, HEARTBEAT_AT, 1_000 + SUSPEND_GAP_MS + 1),
+    ).toBe(0);
+    expect(
+      observeHeartbeat(
+        watch,
+        HEARTBEAT_AT,
+        1_000 + SUSPEND_GAP_MS + 1 + POLL_MS,
+      ),
+    ).toBe(POLL_MS);
   });
 });

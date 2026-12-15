@@ -10,7 +10,8 @@ const UPDATED_AT = '2026-12-15T01:02:00.000Z';
 const NOW = new Date('2026-12-15T01:02:30.000Z');
 const PAUSED_AT = '2026-12-15T01:01:30.000Z';
 const HEARTBEAT_MS = 30_000;
-const TEST_STALLED_AFTER_MS = 100;
+const ACTIVE_SESSION_ID = 'active-session';
+const WAITING_SESSION_ID = 'waiting-session';
 
 type QueueEntry = Parameters<typeof toGateQueueJson>[0]['entries'][number];
 type Ticket = NonNullable<QueueEntry['ticket']>;
@@ -40,6 +41,7 @@ describe('toGateQueueJson', () => {
           {
             seq: active.seq,
             ticket: active,
+            sessionId: ACTIVE_SESSION_ID,
             isActive: true,
             liveness: 'alive',
             health: 'blocked',
@@ -49,7 +51,6 @@ describe('toGateQueueJson', () => {
               startedAt: STARTED_AT,
               updatedAt: UPDATED_AT,
               heartbeatMs: HEARTBEAT_MS,
-              stalledAfterMs: TEST_STALLED_AFTER_MS,
               blocked,
             },
           },
@@ -68,6 +69,7 @@ describe('toGateQueueJson', () => {
         command: active.command,
         pid: active.pid,
         arrivedAt: ARRIVED_AT,
+        sessionId: ACTIVE_SESSION_ID,
         stage: '環境を準備中',
         startedAt: STARTED_AT,
         updatedAt: UPDATED_AT,
@@ -88,6 +90,7 @@ describe('toGateQueueJson', () => {
           {
             seq: 1,
             ticket: ticket(1, 'active-worktree'),
+            sessionId: null,
             isActive: true,
             liveness: 'alive',
             health: 'running',
@@ -107,6 +110,7 @@ describe('toGateQueueJson', () => {
       stage: '検証中',
       updatedAt: UPDATED_AT,
       heartbeatMs: null,
+      sessionId: null,
       health: 'running',
     });
   });
@@ -119,6 +123,7 @@ describe('toGateQueueJson', () => {
           {
             seq: 1,
             ticket: ticket(1, 'active-worktree'),
+            sessionId: null,
             isActive: true,
             liveness: 'alive',
             health: 'running',
@@ -146,6 +151,7 @@ describe('toGateQueueJson', () => {
     const unreadable: QueueEntry = {
       seq: 1,
       ticket: null,
+      sessionId: null,
       isActive: false,
       liveness: 'unknown',
       health: 'waiting',
@@ -159,6 +165,7 @@ describe('toGateQueueJson', () => {
           {
             seq: first.seq,
             ticket: first,
+            sessionId: WAITING_SESSION_ID,
             isActive: false,
             liveness: 'alive',
             health: 'waiting',
@@ -168,6 +175,7 @@ describe('toGateQueueJson', () => {
           {
             seq: second.seq,
             ticket: second,
+            sessionId: null,
             isActive: false,
             liveness: 'dead',
             health: 'owner-dead',
@@ -191,6 +199,7 @@ describe('toGateQueueJson', () => {
           command: first.command,
           pid: first.pid,
           arrivedAt: ARRIVED_AT,
+          sessionId: WAITING_SESSION_ID,
           health: 'waiting',
         },
         {
@@ -200,6 +209,7 @@ describe('toGateQueueJson', () => {
           command: second.command,
           pid: second.pid,
           arrivedAt: ARRIVED_AT,
+          sessionId: null,
           health: 'owner-dead',
         },
       ],

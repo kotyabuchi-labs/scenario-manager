@@ -17,7 +17,7 @@
 | JSON に含める範囲 | キューの情報だけ（実行中・待ち・一時停止・読めない札の数）。終わったゲートの結果は含めない | `gate:queue` はキューを見るコマンド。ゲートの結果は各 worktree の `test-results/quality/changed.json` にあり、読む側が別に読む |
 | 実行中の健全さ | `health` を出す: `running`・`blocked`（環境 lock などで先に進めない。理由と開始時刻つき）・`stalled`（心拍が止まった）・`owner-dead`（持ち主がいない） | 「長く待っている」と「壊れて止まっている」を、読む側とエージェントが区別できるようにする |
 | 心拍 | 順番を持っている実行は、状態の記録の `updatedAt` を30秒ごとに書き直し、心拍の間隔 `heartbeatMs` も書く。`heartbeatMs` があって3分更新が無ければ `stalled` | 持ち主の process が固まると心拍も止まる。待受の `alive` だけでは固まったことが分からない。main を取り込んでいない古い版は心拍を書かないので、`heartbeatMs` の無い実行は `stalled` と判定しない |
-| 環境 lock の待ち | 待っている間は状態に `blocked`（理由・持ち主・開始時刻）を書く。lock に持ち主の pid を書き、待つ側は持ち主の生死で分ける: 動いていれば待ち続ける（正常に長い実行）、もういなければ5分で、pid の無い古い版の lock なら30分で、lock は消さずに理由を示して失敗で終わる（`ENVIRONMENT_LOCK_STALLED`） | 失敗で終われば、エージェントにバックグラウンドの終了の通知が届く。キューを持たない古いブランチ（`skillshare` など）の実行は、キューを素通りして lock を正当に長く持つことがあるので、生きている持ち主の lock では失敗にしない。lock を自動で消さない既存の方針は保つ |
+| 環境 lock の待ち | 待っている間は状態に `blocked`（理由・持ち主・開始時刻）を書く。lock に持ち主の pid を書き、待つ側は持ち主の生死で分ける: 動いていれば待ち続ける（正常に長い実行）、もういなければ5分で、pid の無い古い版の lock なら90分（古い版の全件の検証は45分前後かかる）で、lock は消さずに理由を示して失敗で終わる（`ENVIRONMENT_LOCK_STALLED`） | 失敗で終われば、エージェントにバックグラウンドの終了の通知が届く。キューを持たない古いブランチ（`skillshare` など）の実行は、キューを素通りして lock を正当に長く持つことがあるので、生きている持ち主の lock では失敗にしない。lock を自動で消さない既存の方針は保つ |
 | 固まった実行の後ろで待つ側 | 待っている実行は、前の実行が `stalled` のまま10分続いたら、順番を手放して理由を示して失敗で終わる（`GATE_QUEUE_STALLED`）。前の実行は止めない | 待っている側のエージェントにも通知が届く。ほかのセッションの process は止めない（`agent-strategy.md`） |
 | セッションの名前 | ゲートは、Claude Code が渡す `CLAUDE_CODE_HOST_SESSION_ID` を、札とは別のファイル（`session-<札のID>.json`）に書く。`--json` に `sessionId` を出し、名前への変換はデスクトップアプリが行う | 人が一目で分かるのはセッションの名前。名前はデスクトップアプリの内部のファイルにしかなく、形が変わってもリポジトリのゲートを壊さないよう、読むのはアプリに閉じ込める。札（`z.strictObject`）に項目を足すと、main を取り込んでいない worktree が札を読めず待たされるので、別のファイルにする |
 | エージェントへの案内 | `testing-patterns.md` に、ゲートが長いと感じたら `pnpm gate:queue --json` の `health` を見ること、上の2つの失敗の意味と直し方を書く | 失敗で終わったときに、何を確かめればよいかを迷わせない |
@@ -95,18 +95,18 @@
 
 ### Step 2-1. 環境 lock の待ちを状態に書き、持ち主がいなければ失敗する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/environmentProbe.ts`、`scripts/e2e/environmentProbe.test.ts`、`scripts/e2e/gateQueue.ts`（`blocked` を書く関数を足す）
 - 変更内容:
   - lock の記録に持ち主の `pid` を足す（`scripts/e2e/environmentLock.ts`。lock を読む側が項目の追加で壊れないかを、ほかの worktree の版も含めて確かめる）。
   - `acquireWhenFree` が lock を取れなかったら、状態の記録に `blocked: { reason: 'environment-lock', detail: <持ち主>, since }` を書く。取れたら消す。
-  - 持ち主の pid が動いていれば待ち続ける。pid の process がもう無ければ5分、pid の無い lock なら30分（どちらも引数で短くできる）で、lock は消さずに `ENVIRONMENT_LOCK_STALLED` の失敗で終わる。メッセージに、持ち主・待った時間・`docs/testing/e2e-environment.md` の確かめ方を書く。
+  - 持ち主の pid が動いていれば待ち続ける。pid の process がもう無ければ5分、pid の無い lock なら90分（どちらも引数で短くできる）で、lock は消さずに `ENVIRONMENT_LOCK_STALLED` の失敗で終わる。メッセージに、持ち主・待った時間・`docs/testing/e2e-environment.md` の確かめ方を書く。
 
 ### Step 2-2. 固まった実行の後ろで待つ側が失敗する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/gateQueue.ts`、`scripts/e2e/gateQueue.test.ts`
@@ -116,7 +116,7 @@
 
 ### Step 2-3. セッションの ID を記録する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/gateQueue.ts`、`scripts/e2e/gateQueueJson.ts`、それぞれのテスト
@@ -127,7 +127,7 @@
 
 ### Step 2-4. エージェントへの案内
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `.claude/rules/testing-patterns.md`、`docs/testing/e2e-environment.md`
@@ -137,11 +137,11 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: デスクトップアプリの Artifact
 
