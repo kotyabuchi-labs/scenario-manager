@@ -10,7 +10,7 @@ const openStory = async (page: Page, id: string) => {
   await expect(page.locator('.sb-errordisplay')).toBeHidden();
 };
 
-// ベルのパネルは PC だけ（スマホはベルから通知の画面へ移る。Batch 26）
+// ベルのパネルは PC だけ。スマホはベルから通知の画面へ移る
 test(
   'ヘッダーの通知のパネルを1920pxで確かめる',
   {
@@ -82,5 +82,25 @@ test(
         page.getByRole('button', { name: '通知（未読 3件）' }),
       ).toBeVisible();
     });
+  },
+);
+
+test(
+  'スマホの幅ではベルから通知の画面へ移る（390px）',
+  {
+    tag: [
+      '@case:storybook-notification-bell-mobile',
+      '@variant:mobile',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, 'blocks-notificationbelllink--unread');
+    const bell = page.getByRole('link', { name: '通知（未読 3件）' });
+    await expect(bell).toHaveAttribute('href', '/notifications');
+    await expect(bell.getByText('3', { exact: true })).toBeVisible();
+    await bell.click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   },
 );

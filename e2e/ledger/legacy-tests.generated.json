@@ -7542,6 +7542,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "パネルの「すべて既読にする」は、再読み込みのあとも既読のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"パネルの「すべて既読にする」は、再読み込みのあとも既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "73d5fce6ad3246590adc17cf6209482e03b8cecf005c209e05cd846a62807d3a",
+      "serialGroup": null,
+      "caseId": "notification-bell-mark-all-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dec6a6bb7ea816fe33216032361086b2a99d1cf8cc1ca8109f77f83a8319dd71",
+      "serialGroup": null,
+      "caseId": "notification-bell-count-on-navigation",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/notifications.spec.ts",
       "titlePath": [
         "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
@@ -7692,6 +7726,23 @@
       "serialGroup": null,
       "caseId": "feedback-vote-round-trip",
       "variant": "voter",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/notification-bell.spec.ts\",[\"画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dec6a6bb7ea816fe33216032361086b2a99d1cf8cc1ca8109f77f83a8319dd71",
+      "serialGroup": null,
+      "caseId": "notification-bell-count-on-navigation",
+      "variant": "recipient",
       "binding": "main"
     },
     {
@@ -8117,6 +8168,23 @@
       "serialGroup": null,
       "caseId": "storybook-input-ring-click",
       "variant": "ring-click",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notification-bell.spec.ts",
+      "titlePath": [
+        "スマホの幅ではベルから通知の画面へ移る（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"スマホの幅ではベルから通知の画面へ移る（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "963732e44dd3ba2ba8103d9293ad9eb8c5027c41c2de4bebc5dda80a177d9c61",
+      "serialGroup": null,
+      "caseId": "storybook-notification-bell-mobile",
+      "variant": "mobile",
       "binding": "main"
     },
     {

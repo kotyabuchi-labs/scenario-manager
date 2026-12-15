@@ -285,9 +285,12 @@ export const createScheduleExpectations = (
       ).length !== 1
     )
       throw new Error('投票の必要2条件が不足しています。');
-    for (const [caseId, { variant }] of Object.entries(
+    // 流す構成では1件、流さない構成（PC だけ・スマホだけ）では0件を必須にする
+    for (const [caseId, definition] of Object.entries(
       NOTIFICATION_INBOX_CASES,
-    ))
+    )) {
+      const { variant } = definition;
+      const projects: readonly string[] = definition.projects ?? PROJECTS;
       if (
         expected.filter(
           (entry) =>
@@ -297,9 +300,10 @@ export const createScheduleExpectations = (
             entry.binding === 'main' &&
             entry.variant === variant &&
             entry.operator === 'applicant',
-        ).length !== 1
+        ).length !== (projects.includes(project) ? 1 : 0)
       )
         throw new Error('通知の受け手のcaseの必要条件が不足しています。');
+    }
   }
   return expected;
 };

@@ -27,6 +27,103 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-notification-bell-mobile",
+        "title": "スマホの幅ではベルから通知の画面へ移る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notification-bell-count-on-navigation",
+        "title": "画面を開いたあとに届いた通知が、画面を移るとベルに出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notification-bell-mark-all-read-persists",
+        "title": "パネルで既読にしたあと、再読み込みしても既読のまま",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

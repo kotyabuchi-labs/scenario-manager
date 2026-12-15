@@ -150,6 +150,16 @@ test(
 - test を走らせる profile・project と `@variant` の組で、case の `executions` がちょうど1行に決まること（`AMBIGUOUS_EXECUTION`）。
 - 宣言した実行条件の test が足りないと `MISSING_REGISTRATION`、宣言の無い test があると `UNEXPECTED_REGISTRATION`。
 
+#### PC だけ・スマホだけの test（isolated）
+
+isolated の test は、既定で PC（`chromium`）とスマホ（`mobile-chrome`）の両方の構成に登録される。PC の幅だけで出る部品（ベルのパネルなど）や、スマホの幅だけで出る部品の test は、片方だけに登録する。
+
+1. spec の tag に `e2e/projectTags.ts` の印を足す。PC だけは `DESKTOP_ONLY_TAG`（`@desktop-only`）、スマホだけは `MOBILE_ONLY_TAG`（`@mobile-only`）。`playwright.isolated.config.ts` が、印の付いていない側の構成に登録しない。
+2. 契約と case の `executions` には、流す構成の行だけを書く。印と食い違うと `MISSING_REGISTRATION` か `UNEXPECTED_REGISTRATION` で止まる。
+3. 通知の受け手の fixture の case なら、`scripts/e2e/notificationIsolatedPolicy.ts` の表の行に `projects` も書く（省くと両方）。
+
+画面の幅を test の中で切り替えて、もう片方の構成でも同じ確認を流す書き方はしない（同じ確認を2回流すだけになる）。Storybook の test は構成が1つで、spec の中で幅ごとに test を作るので、この印は使わない。
+
 ### 5. app の test なら `legacy-execution.json` にも書く
 
 `playwright.config.ts` の test（profile `app`）は、tag の有無にかかわらず、project ごとに `legacy-execution.json` の1行が要る。isolated・Storybook・integration の test は要らない。

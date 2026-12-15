@@ -846,7 +846,7 @@
 
 ### Step 26-1. スマホではベルから通知の画面へ移る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.bell.mobile-to-list`
 - 対象ファイル: `src/components/blocks/GlobalHeader/index.tsx`（アバターの左にベルのリンク）、test・stories、`.storybook/tests/notification-bell.spec.ts`（mobile のビューポート）
@@ -854,20 +854,20 @@
 
 ### Step 26-2. 画面を移ると件数が増え、既読は再読み込み後も残る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.bell.count-on-navigation`, `notifications.bell.mark-all-read-persists`
 - 対象ファイル: `e2e/isolated/notification-bell.spec.ts`（新規）、台帳（ベルの surface の契約）、`scripts/e2e/notificationIsolatedPolicy.ts`（case の期待値の行）
 
 ### Review Checkpoint: Batch 26
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 27: キャラシの登録を促す依頼（RPC と Action）
 

@@ -4,7 +4,10 @@ import { discover } from './discover';
 import { bindDiscovery } from './discoveryBindings';
 import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { createGithubEventGit } from './fixtures/githubEventGit';
-import { scheduleEvidenceFixture } from './fixtures/scheduleCheck';
+import {
+  SCHEDULE_EVIDENCE_TEST_COUNT,
+  scheduleEvidenceFixture,
+} from './fixtures/scheduleCheck';
 import * as inventoryModule from './inventory';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
@@ -73,7 +76,7 @@ export async function cancelApplicationAction() {}`,
     'export function VoteButton() { return <button onClick={() => {}}>投票</button> }',
   );
   fixture.write(
-    'src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx',
+    'src/components/blocks/NotificationRow/NotificationRow.tsx',
     'export function NotificationRow() { return <li><a href="/">通知</a></li> }',
   );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
@@ -100,9 +103,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   const voteTarget = vote?.checks.find(({ target }) =>
     target.startsWith('surface:'),
   );
+  // 通知の受け手の case はどれも同じ行の関数を同じ条件で確かめるので、契約は最初の case から1つ作る
   const inbox = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
-    .find(({ caseId }) => caseId === 'notifications-open-marks-read-persists');
+    .find(({ fixture: id }) => id === 'notification-inbox');
   if (!confirm || !application || !vote || !voteTarget || !inbox)
     throw new Error('隔離検査のfixtureがありません');
 
@@ -224,7 +228,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
       ({ code }) => code === 'SURFACE_UNRESOLVED_STORY_RENDER',
     ),
   ).toEqual([]);
-  expect(expected).toHaveLength(10);
+  expect(expected).toHaveLength(SCHEDULE_EVIDENCE_TEST_COUNT);
   expect(expected.map(({ test }) => test.testId).sort()).toEqual(
     value.discovery.tests.map(({ testId }) => testId).sort(),
   );

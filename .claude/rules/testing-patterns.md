@@ -25,6 +25,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
 台帳（契約・case・spec の tag・旧 test の扱い）の書き換え方とエラーコードごとの直し方は `docs/testing/e2e-ledger-howto.md` を参照する。
+PC だけ・スマホだけの画面の isolated の test は、`e2e/projectTags.ts` の印で片方の構成だけに登録する（同じ手引きの「PC だけ・スマホだけの test」）。
 
 - 同じ PC の worktree 間で、`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に、それ以外の固定ポートと Docker を使う実行（環境 lock の取得と Storybook の起動）はその直前に、到着順のキューに並ぶ。前段の vitest どうしも CPU を取り合うと時間切れになるため、`quality:changed` は前段から順番に流す。順番は process の終了まで持ち、段の合間に割り込まれない。`test:integration:local` などは並ぶ前にテストを収集するので、待っている間はその worktree を編集しない（INPUT_UNSTABLE になる）。仕組みは `docs/testing/e2e-environment.md` の「順番待ちキュー」。
 - ownerが専用local SupabaseとNext productionを起動する。Next 23100、Supabase 27321/27322（shadow 27320）、Storybook 6007（`e2e/isolatedRuntime.ts`で一元管理）を使い、既存プロセスを流用・killしない。終了後は所有runのprocess/container/network/volume/lockと認証情報を回収する。復旧は `docs/testing/e2e-environment.md` を参照。

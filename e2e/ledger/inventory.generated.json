@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "a065546cd4b91297aaeecba6e00b02fb2ddbcf429ecfbd95b6fd745cfe1e9785",
+    "fingerprint": "c893af2b992720701ead84729064f36565782dd5b4e31a0bec167c57a8fb1a5b",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2670,7 +2670,7 @@
       },
       {
         "path": "src/components/blocks/GlobalHeader/index.tsx",
-        "hash": "9698806959e7f81b625130f9fe92b57498a2dbdb6a378628186e5a1f22e8de01"
+        "hash": "c5581b613e5e35550a0293a56ecdeeb734e1692fa501eb43e3b5326cbf25ec1e"
       },
       {
         "path": "src/components/blocks/GlobalHeader/styles.ts",
@@ -2701,8 +2701,16 @@
         "hash": "96fed2e8d4e76132d8897c218604c6757808095ce0856ed907b9aadb368eae22"
       },
       {
+        "path": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "hash": "bf73b17feb470d009171497d7458899856149c4ff6f5893fe67dcc2f8222bd7a"
+      },
+      {
         "path": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "hash": "3ce01f180f02a58501b20420e5a4647c666edf967e7f036e90ec3808c80f5fb5"
+        "hash": "49b56257765eba05c7c47e58e6121ab0b052c9a94bfb7e474fa08e679ec3313e"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "hash": "19fbd3a32f80cecabe885ca1543932e51131f9f9854f1c2690a1b456dd213dae"
       },
       {
         "path": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
@@ -2714,7 +2722,7 @@
       },
       {
         "path": "src/components/blocks/NotificationBell/index.ts",
-        "hash": "e69b4e42914dc2e1e6ca176e6bcad3a9a7998b9f27618eaded47c6e259c82511"
+        "hash": "efe98234a7cd120420e6dfd6ff1215abf8d737c33486d06092f4aa8ab3aa0f8e"
       },
       {
         "path": "src/components/blocks/NotificationBell/styles.ts",
@@ -15771,7 +15779,7 @@
       "kind": "function",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 39,
+        "line": 40,
         "column": 29
       },
       "symbol": "GlobalHeader",
@@ -15782,7 +15790,7 @@
       "kind": "function",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 65,
+        "line": 66,
         "column": 28
       },
       "symbol": "handleClickLogin",
@@ -15793,7 +15801,7 @@
       "kind": "function",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 49,
+        "line": 50,
         "column": 27
       },
       "symbol": "handleHomeClick",
@@ -15804,7 +15812,7 @@
       "kind": "function",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 47,
+        "line": 48,
         "column": 20
       },
       "symbol": "isActive",
@@ -15833,11 +15841,33 @@
       "slots": []
     },
     {
+      "id": "function:src/components/blocks/NotificationBell/BellIcon.tsx#BellIcon",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 15,
+        "column": 25
+      },
+      "symbol": "BellIcon",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/BellIcon.tsx#bellLabel",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 9,
+        "column": 26
+      },
+      "symbol": "bellLabel",
+      "slots": []
+    },
+    {
       "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
       "kind": "function",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 21,
+        "line": 19,
         "column": 33
       },
       "symbol": "NotificationBell",
@@ -15848,10 +15878,21 @@
       "kind": "function",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 27,
+        "line": 24,
         "column": 25
       },
       "symbol": "handleOpenRow",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 10,
+        "column": 37
+      },
+      "symbol": "NotificationBellLink",
       "slots": []
     },
     {
@@ -26812,10 +26853,30 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
       "kind": "module",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
         "line": 1,
         "column": 1
       },
@@ -54414,7 +54475,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 43,
+        "line": 44,
         "column": 26
       }
     },
@@ -54424,7 +54485,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 65,
+        "line": 66,
         "column": 28
       }
     },
@@ -54434,7 +54495,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 49,
+        "line": 50,
         "column": 27
       }
     },
@@ -54444,7 +54505,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 136,
+        "line": 138,
         "column": 31
       }
     },
@@ -54454,7 +54515,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 47,
+        "line": 48,
         "column": 20
       }
     },
@@ -54464,7 +54525,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 61
       }
     },
@@ -54474,7 +54535,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 42,
+        "line": 43,
         "column": 21
       }
     },
@@ -54484,17 +54545,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 66,
-        "column": 5
-      }
-    },
-    {
-      "from": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
-      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 51,
+        "line": 67,
         "column": 5
       }
     },
@@ -54505,6 +54556,16 @@
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
         "line": 52,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
+      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/GlobalHeader/index.tsx",
+        "line": 53,
         "column": 5
       }
     },
@@ -54530,11 +54591,21 @@
     },
     {
       "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "to": "function:src/components/blocks/NotificationBell/BellIcon.tsx#bellLabel",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 41,
+        "column": 21
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
       "to": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 27,
+        "line": 24,
         "column": 25
       }
     },
@@ -54544,7 +54615,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 22,
+        "line": 20,
         "column": 35
       }
     },
@@ -54554,7 +54625,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 23,
+        "line": 21,
         "column": 40
       }
     },
@@ -54564,8 +54635,28 @@
       "kind": "unresolved",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 28,
+        "line": 25,
         "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+      "to": "function:src/components/blocks/NotificationBell/BellIcon.tsx#bellLabel",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 16,
+        "column": 19
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+      "to": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 11,
+        "column": 27
       }
     },
     {
@@ -110754,7 +110845,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 39,
+        "line": 40,
         "column": 29
       }
     },
@@ -110764,7 +110855,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 65,
+        "line": 66,
         "column": 28
       }
     },
@@ -110774,7 +110865,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 49,
+        "line": 50,
         "column": 27
       }
     },
@@ -110784,7 +110875,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 88,
+        "line": 89,
         "column": 26
       }
     },
@@ -110794,7 +110885,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 47,
+        "line": 48,
         "column": 20
       }
     },
@@ -110820,7 +110911,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/components/blocks/ScenarioRegisterDialog/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110830,7 +110921,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/components/blocks/ToneToggle/index.ts",
+      "to": "module:src/components/blocks/ScenarioRegisterDialog/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110840,7 +110931,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/components/elements/avatar/index.ts",
+      "to": "module:src/components/blocks/ToneToggle/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110850,7 +110941,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
+      "to": "module:src/components/elements/avatar/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110860,7 +110951,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/components/elements/link-button/index.ts",
+      "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110870,7 +110961,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/context/index.ts",
+      "to": "module:src/components/elements/link-button/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110880,7 +110971,7 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "to": "module:src/hooks/useDiscordAuth.ts",
+      "to": "module:src/context/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
@@ -110890,11 +110981,21 @@
     },
     {
       "from": "module:src/components/blocks/GlobalHeader/index.tsx",
+      "to": "module:src/hooks/useDiscordAuth.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/GlobalHeader/index.tsx",
+        "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/GlobalHeader/index.tsx",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 100,
+        "line": 101,
         "column": 32
       }
     },
@@ -110904,7 +111005,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 94,
+        "line": 95,
         "column": 26
       }
     },
@@ -110914,7 +111015,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 97,
+        "line": 98,
         "column": 32
       }
     },
@@ -111379,12 +111480,42 @@
       }
     },
     {
+      "from": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "to": "function:src/components/blocks/NotificationBell/BellIcon.tsx#BellIcon",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 15,
+        "column": 25
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "to": "function:src/components/blocks/NotificationBell/BellIcon.tsx#bellLabel",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 9,
+        "column": 26
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "to": "module:src/components/blocks/NotificationBell/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
       "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
       "to": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 21,
+        "line": 19,
         "column": 33
       }
     },
@@ -111394,8 +111525,18 @@
       "kind": "contains",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 27,
+        "line": 24,
         "column": 25
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 7,
+        "column": 1
       }
     },
     {
@@ -111435,6 +111576,46 @@
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
         "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+      "to": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 10,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+      "to": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+      "to": "module:src/components/blocks/NotificationBell/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+      "to": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "line": 7,
         "column": 1
       }
     },
@@ -111510,11 +111691,21 @@
     },
     {
       "from": "module:src/components/blocks/NotificationBell/index.ts",
-      "to": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "to": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
       "kind": "exports",
       "source": {
         "file": "src/components/blocks/NotificationBell/index.ts",
         "line": 2,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/index.ts",
+        "line": 3,
         "column": 1
       }
     },
@@ -131226,7 +131417,7 @@
       "severity": "warning",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 51,
+        "line": 52,
         "column": 5
       },
       "anchor": {
@@ -131241,7 +131432,7 @@
       "severity": "warning",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 52,
+        "line": 53,
         "column": 5
       },
       "anchor": {
@@ -131256,7 +131447,7 @@
       "severity": "warning",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 66,
+        "line": 67,
         "column": 5
       },
       "anchor": {
@@ -131286,7 +131477,7 @@
       "severity": "warning",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-        "line": 28,
+        "line": 25,
         "column": 5
       },
       "anchor": {
@@ -229249,6 +229440,44 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 27,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "syntaxHash": "054b0bebf9d2a253f3e0cfd49d0e3adcc0b2909eca518093fcc48bce4939dc6f",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx#Unread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 30,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "syntaxHash": "45b6d5122af92a10ebde2410089b575d078e19d68790cae51cf0d5fc3aab01ca",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx#NoUnread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
           "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
           "line": 101,
           "column": 14
@@ -246078,7 +246307,7 @@
         "id": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader",
         "source": {
           "file": "src/components/blocks/GlobalHeader/index.tsx",
-          "line": 39,
+          "line": 40,
           "column": 29
         },
         "kind": "symbol"
@@ -246087,7 +246316,7 @@
         "id": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleClickLogin",
         "source": {
           "file": "src/components/blocks/GlobalHeader/index.tsx",
-          "line": 65,
+          "line": 66,
           "column": 28
         },
         "kind": "symbol"
@@ -246096,7 +246325,7 @@
         "id": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
         "source": {
           "file": "src/components/blocks/GlobalHeader/index.tsx",
-          "line": 49,
+          "line": 50,
           "column": 27
         },
         "kind": "symbol"
@@ -246105,7 +246334,7 @@
         "id": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/isActive",
         "source": {
           "file": "src/components/blocks/GlobalHeader/index.tsx",
-          "line": 47,
+          "line": 48,
           "column": 20
         },
         "kind": "symbol"
@@ -246147,6 +246376,24 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/components/blocks/NotificationBell/BellIcon.tsx#BellIcon",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+          "line": 15,
+          "column": 25
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/BellIcon.tsx#bellLabel",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+          "line": 9,
+          "column": 26
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/components/blocks/NotificationBell/NotificationBell.stories.tsx#MarkAllReadFailed/beforeEach",
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
@@ -246177,7 +246424,7 @@
         "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-          "line": 21,
+          "line": 19,
           "column": 33
         },
         "kind": "symbol"
@@ -246186,8 +246433,26 @@
         "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
-          "line": 27,
+          "line": 24,
           "column": 25
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx#summaryData",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 8,
+          "column": 21
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBellLink.tsx#NotificationBellLink",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+          "line": 10,
+          "column": 37
         },
         "kind": "symbol"
       },
@@ -257847,6 +258112,15 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/components/blocks/NotificationBell/BellIcon.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/BellIcon.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
@@ -257859,6 +258133,24 @@
         "id": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/NotificationBellLink.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.tsx",
           "line": 1,
           "column": 1
         },
@@ -269992,6 +270284,24 @@
         "source": {
           "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
           "line": 80,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx#NoUnread",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 30,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx#Unread",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBellLink.stories.tsx",
+          "line": 27,
           "column": 14
         },
         "kind": "entry"

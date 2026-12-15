@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
 import { createSourceFixture } from './fixtures/createSource';
-import { scheduleEvidenceFixture } from './fixtures/scheduleCheck';
+import {
+  SCHEDULE_EVIDENCE_TEST_COUNT,
+  scheduleEvidenceFixture,
+} from './fixtures/scheduleCheck';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
@@ -58,7 +61,13 @@ describe('日程browserの実行入口', () => {
     setup();
     expect(await runScheduleCheck('/repository')).toMatchObject({
       status: 'passed',
-      evidence: { issues: [], counts: { expected: 10, passed: 10 } },
+      evidence: {
+        issues: [],
+        counts: {
+          expected: SCHEDULE_EVIDENCE_TEST_COUNT,
+          passed: SCHEDULE_EVIDENCE_TEST_COUNT,
+        },
+      },
     });
     expect(discover).toHaveBeenCalledWith({
       root: '/repository',

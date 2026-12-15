@@ -204,6 +204,7 @@ describe('すべて既読にする', () => {
     expect(
       await screen.findByText('通知を既読にできませんでした'),
     ).toBeInTheDocument();
-    expect(screen.getByText('未読 2件')).toBeInTheDocument();
+    // 未読の表示が戻るのは保存の処理が終わったあと（エラーの表示より後）なので、出るまで待つ
+    expect(await screen.findByText('未読 2件')).toBeInTheDocument();
   });
 });

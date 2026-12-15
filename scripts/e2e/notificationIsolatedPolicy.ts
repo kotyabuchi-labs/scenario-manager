@@ -6,6 +6,8 @@ export const NOTIFICATION_INBOX_ROLES = ['applicant', 'keeper-only'];
 type NotificationInboxCaseDefinition = {
   /** 台帳の execution の variant。 */
   variant: string;
+  /** 流す構成。省くと両方。PC だけ・スマホだけの case は、spec に e2e/projectTags.ts の印も付ける */
+  projects?: readonly ('chromium' | 'mobile-chrome')[];
 };
 
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。isolated の通知の case を足す Step で行を足す。
@@ -14,6 +16,14 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
 > = {
   // 行を押して移ったあとに開き直しても既読のまま（notifications.list.open-marks-read-persists）
   'notifications-open-marks-read-persists': { variant: 'recipient' },
+  // 画面を開いたあとに届いた通知が、別の画面へ移るとベルに出る（notifications.bell.count-on-navigation）
+  'notification-bell-count-on-navigation': { variant: 'recipient' },
+  // パネルの「すべて既読にする」が再読み込みのあとも残る（notifications.bell.mark-all-read-persists）
+  // パネルは PC の幅だけで出す
+  'notification-bell-mark-all-read-persists': {
+    variant: 'recipient',
+    projects: ['chromium'],
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

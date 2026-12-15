@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { scheduleEvidenceFixture as fixture } from './fixtures/scheduleCheck';
+import {
+  scheduleEvidenceFixture as fixture,
+  SCHEDULE_EVIDENCE_TEST_COUNT as TESTS,
+} from './fixtures/scheduleCheck';
 import { validateScheduleCheckEvidence } from './scheduleCheckEvidence';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
 
@@ -19,12 +22,12 @@ const codes = (input: Parameters<typeof validateScheduleCheckEvidence>[0]) =>
   validateScheduleCheckEvidence(input).issues.map(({ code }) => code);
 
 describe('日程・参加申請・投票のbrowser実行証跡', () => {
-  it('official JSONのproject統合specと@なしtagを10条件へ対応させる', () => {
+  it('official JSONのproject統合specと@なしtagを全条件へ対応させる', () => {
     const { input } = fixture();
     const before = structuredClone(input);
     expect(validateScheduleCheckEvidence(input)).toEqual({
       issues: [],
-      counts: { expected: 10, tests: 10, passed: 10, journals: 10 },
+      counts: { expected: TESTS, tests: TESTS, passed: TESTS, journals: TESTS },
     });
     expect(input).toEqual(before);
   });
@@ -78,10 +81,10 @@ describe('日程・参加申請・投票のbrowser実行証跡', () => {
     attempt.status = 'failed';
     const result = validateScheduleCheckEvidence(input);
     expect(result.counts).toEqual({
-      expected: 10,
-      tests: 10,
-      passed: 9,
-      journals: 10,
+      expected: TESTS,
+      tests: TESTS,
+      passed: TESTS - 1,
+      journals: TESTS,
     });
     expect(result.issues).toContainEqual({
       code: 'TEST_NOT_CLEAN_PASS',
@@ -328,7 +331,7 @@ describe('日程の必要登録集合', () => {
       });
     }
     const expected = createScheduleExpectations(ledger, discovery);
-    expect(expected).toHaveLength(12);
+    expect(expected).toHaveLength(TESTS + 2);
     expect(
       expected
         .filter(({ caseId }) => caseId === 'schedule-confirm-invalid-input')
@@ -416,7 +419,7 @@ describe('日程の必要登録集合', () => {
       layer: 'browser' as const,
     };
     item.checks.push(check);
-    expect(createScheduleExpectations(ledger, discovery)).toHaveLength(10);
+    expect(createScheduleExpectations(ledger, discovery)).toHaveLength(TESTS);
 
     item.checks.push(check);
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
@@ -468,7 +471,7 @@ describe('フィードバック投票のisolated実行証跡', () => {
     const { input } = fixture();
     expect(validateScheduleCheckEvidence(input)).toEqual({
       issues: [],
-      counts: { expected: 10, tests: 10, passed: 10, journals: 10 },
+      counts: { expected: TESTS, tests: TESTS, passed: TESTS, journals: TESTS },
     });
   });
 
@@ -515,6 +518,51 @@ describe('フィードバック投票のisolated実行証跡', () => {
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
       'fixture',
     );
+  });
+
+  describe('PC だけの通知の受け手の case', () => {
+    const DESKTOP_ONLY = 'notification-bell-mark-all-read-persists';
+    const casesOf = (ledger: ReturnType<typeof fixture>['ledger']) =>
+      ledger.scenarios.flatMap(({ cases }) => cases);
+
+    it('chromium の登録だけで照合を通す', () => {
+      const { ledger, discovery } = fixture();
+      const projects = createScheduleExpectations(ledger, discovery)
+        .filter(({ caseId }) => caseId === DESKTOP_ONLY)
+        .map(({ test }) => test.project);
+      expect(projects).toEqual(['chromium']);
+    });
+
+    it('mobile-chrome の登録があると拒否する', () => {
+      const { ledger, discovery } = fixture();
+      const item = casesOf(ledger).find(
+        ({ caseId }) => caseId === DESKTOP_ONLY,
+      );
+      const test = discovery.tests.find(({ tags }) =>
+        tags.includes(`@case:${DESKTOP_ONLY}`),
+      );
+      if (item === undefined || test === undefined)
+        throw new Error('fixture不足');
+      const [execution] = item.executions;
+      if (execution === undefined) throw new Error('fixture不足');
+      item.executions.push({ ...execution, project: 'mobile-chrome' });
+      discovery.tests.push({
+        ...structuredClone(test),
+        testId: 'desktop-only-on-mobile',
+        project: 'mobile-chrome',
+      });
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        '通知の受け手',
+      );
+    });
+
+    it('chromium の登録が無いと拒否する', () => {
+      const { ledger, discovery } = fixture();
+      discovery.tests = discovery.tests.filter(
+        ({ tags }) => !tags.includes(`@case:${DESKTOP_ONLY}`),
+      );
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+    });
   });
 
   it('片方の端末を除いた新しい登録を拒否する', () => {
