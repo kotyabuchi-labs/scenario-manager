@@ -14,6 +14,21 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 処理順は `check:ci` → `typecheck` → `test:unit` → `test:e2e-tools` → M1全体静的検査 → 変更選択とrunner実行 → unique成果物の独立照合。`check:ci` は書き換えず、整形は事前に `pnpm check` で行う。品質前段の各段階と実行終了時に入力・Git snapshotの不変性を確認する。
 
+`test:e2e-tools` は、固定した Git snapshot から全件か `vitest related` に絞るかを決める（`scripts/e2e/e2eToolsScope.ts`）。差分のすべての path が `src/`・`docs/` の下なら、`src/` の変更（sources）、PandaCSS の生成物 `styled-system/` の版管理外の実入力（runtimeInputs）、`src/` や `docs/` を読むと宣言したテスト（`scripts/e2e/e2eToolsSourceReaders.ts` の `SOURCE_READING_TESTS`）を related に渡し、import でたどれるテストと宣言したテストを流す。宣言の一覧は、リポジトリのルートを参照するテストを静的に拾う検査（`e2eToolsSourceReaders.test.ts`）で漏れを止める。related のあとは JSON レポートで、1件以上を実行したこと、宣言したテストをすべて実行したこと、`scripts/e2e` のテストだけを実行したことを確かめ、外れたら `test:e2e-tools` の段を失敗にする。全件にする理由のコードは次のとおり。
+
+| コード | 条件 |
+|---|---|
+| `FORCED` | `--all` |
+| `CI` | CI の snapshot |
+| `SNAPSHOT_REASON` | 依存の入力（`package.json`・lockfile など）の変更 |
+| `UNVERSIONED_OUTSIDE_SCOPE` | `styled-system/` 以外の版管理外の実入力がある |
+| `EMPTY_DIFF` | 差分が無い |
+| `OUTSIDE_SCOPE` | `src/`・`docs/` 以外の path の変更 |
+| `SOURCE_REMOVED` | `src/` のファイルの削除・リネーム |
+| `TOO_MANY_INPUTS` | related に渡すパスの合計が24,000文字を超える（Windows のコマンドラインの長さの制限） |
+
+全件になったときは、receipt の `e2eTools.paths` に原因の path が並ぶ（先頭20件まで）。宣言の一覧の検査は、テスト本体がリポジトリのルートを参照する書き方（`process.cwd()`・`new URL(..., import.meta.url)`・相対パスの `import()` や `vi.mock`）だけを拾う。テストが import するモジュールの中でルートを基準に `src/` を読む場合は拾えないので、そうしたテストを足すときは自分で一覧に載せる。載せ忘れは CI の全件実行で拾う。
+
 既定では部分実行に加えて全件shadowを行う。`--no-shadow` は関連実行の限定的な結果である。`--all` や全件fallbackでも、未移行領域まで検証した意味にはならない。実行範囲、未検証領域、NoOpの条件は [変更選択の仕様](e2e-selection.md) を参照。
 
 前提はNode 24.12.0、pnpm 10.33.0、Supabase CLI 2.75.0、local Docker、Playwright Chromium。共有cloud資格情報は不要。専用環境の詳細は [環境と復旧手順](e2e-environment.md) にまとめている。
@@ -48,7 +63,7 @@ scheduleは日曜18:30 UTC（月曜03:30 JST）。欠落・不正なイベント
 5. `e2e-legacy-local`: app必須登録とlegacy extrasを専用local DBで実行。PRで変更選択がlegacyを要さないときは、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
-lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、Blacksmithで動くE2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` は従来どおり4検査をすべて流す。
+lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、Blacksmithで動くE2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
 
 各workerも全登録を再収集し、head・workflow run/attempt・入力・全plan・全collectionがplannerと一致したときだけ起動する。集約は台帳から作り直した計画で空のshardを判定し、空のshardはjobのskipとartifactの不在だけを、空でないshardは成功とartifactを求める。workerも空のshardを起動されたら実行せずに失敗する。集約は片方の欠落、計画と合わないskip、別attempt、別verification IDの混在、requiredの失敗、資源の未回収を拒否する。
 
@@ -61,6 +76,8 @@ PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択
 ## 成果物と合否の限界
 
 `test-results/quality/changed.json` は最新サマリー。根拠は `test-results/verification/<qualityId>/quality-receipt.json` と、そこから参照する独立verification IDの `plan.json` / `receipt.json` / `inputs-start.json` / `inputs-end.json` である。
+
+quality-receipt（`schemaVersion: 2`）の `e2eTools` は、`test:e2e-tools` をどの範囲で流したかを示す。判定前に止まったときは `null`。全件は `{ scope: 'full', reason, paths }`（paths は原因の path を最大20件）。絞ったときは `{ scope: 'related', sources, runtimeInputs, declaredTests, executedTests }` で、`executedTests` は確かめが通るまで `null`、通ったら実行したテストのリポジトリ相対のパス。`checks['test:e2e-tools']` が `passed` でも、`scope: 'related'` なら全件の成功ではない。
 
 CI公開artifactは `test-results/ci/plan`、`required`、`legacy-local`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
 
