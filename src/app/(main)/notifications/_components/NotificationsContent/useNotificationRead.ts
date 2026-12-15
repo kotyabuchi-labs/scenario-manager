@@ -5,14 +5,12 @@ import {
   markNotificationReadAction,
 } from '../../actions';
 
+import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { Result } from '@/types/result';
 import type { NotificationItem } from '../../interface';
 import type { NotificationCategoryFilter } from '../../searchParams';
-
-/** 既読にできなかったときに画面の上部に出す文言（read.error-message）。 */
-export const READ_ERROR_MESSAGE = '通知を既読にできませんでした';
 
 const withRead = (
   notifications: NotificationItem[],

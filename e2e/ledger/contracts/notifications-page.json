@@ -297,7 +297,7 @@
     "notApplicable": []
   },
   {
-    "target": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+    "target": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
     "classification": "support",
     "requirements": [
       {
@@ -306,7 +306,7 @@
         "expectation": "隔離された受け手が通知の画面を「すべて」で開くと、未読の通知の行に「未読」が出る。その行を押して通知の画面から移ったあと、通知の画面を開き直すと、その通知は「未読」の無い既読の行として出て、未読の件数は0件になる。",
         "basis": [
           "e2e/isolated/notifications.spec.ts",
-          "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx"
+          "src/components/blocks/NotificationRow/NotificationRow.tsx"
         ],
         "executions": [
           {

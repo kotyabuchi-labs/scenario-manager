@@ -935,15 +935,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
         "syntaxHash": "9fbf01c36a409bdbc95fd245f745ac39bc6fcff445af4a26581c19782861bfbe",
         "occurrence": 0
@@ -3664,6 +3655,51 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
         "syntaxHash": "69b3b40673be1c988a9117f7e6e5c20ae07178b536f0aa815a9001cf91ec82a5",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+        "syntaxHash": "602ac87850f67b545dd36ea03f7aebdb4d770e682db56db2cd920a4cb4693367",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "8676630c957e3e7b2f206b348233859b4197222bbbc9817d5c7e2e6bb2246193",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "9b0686e5497841577a54a6dbc170375d497733bd7435606717680b999d338d7b",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "b9ac8d757cf8632f369dc7ef38ab505b2413d59313e34516274e286f91899820",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
         "occurrence": 0
       }
     },

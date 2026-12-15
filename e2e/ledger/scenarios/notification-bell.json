@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "notification-bell",
+    "title": "ヘッダーの通知のベルとパネル",
+    "cases": [
+      {
+        "caseId": "storybook-notification-bell-panel",
+        "title": "PCのヘッダーで通知のパネルを開き、閉じ、既読にする",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

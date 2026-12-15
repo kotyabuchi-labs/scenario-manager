@@ -1,15 +1,16 @@
 import { fn } from 'storybook/test';
 
+import { NotificationRow } from './NotificationRow';
+
 import {
   notificationExamples,
   notificationNow,
-} from '../../__mocks__/notificationMocks';
-import { NotificationRow } from './NotificationRow';
+} from '@/app/(main)/notifications/__mocks__/notificationMocks';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Notifications/一覧/Components/NotificationRow',
+  title: 'Blocks/NotificationRow',
   component: NotificationRow,
   parameters: {
     layout: 'padded',
@@ -94,4 +95,17 @@ export const Read: Story = {
       is_read: true,
     },
   },
+};
+
+/** ヘッダーのベルのパネルで使う詰めた形。本文は2行で切る。 */
+export const Compact: Story = {
+  name: 'パネル用の詰めた形',
+  args: { density: 'compact' },
+  decorators: [
+    (Story) => (
+      <div style={{ width: '400px' }}>
+        <Story />
+      </div>
+    ),
+  ],
 };

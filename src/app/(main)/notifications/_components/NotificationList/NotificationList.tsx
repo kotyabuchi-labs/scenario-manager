@@ -4,9 +4,9 @@ import { useState } from 'react';
 
 import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/SessionLoadMore';
 import { groupNotifications } from '../../groupNotifications';
-import { NotificationRow } from '../NotificationRow';
 import * as styles from './styles';
 
+import { NotificationRow } from '@/components/blocks/NotificationRow';
 import {
   PlayHistoryMonth,
   PlayHistoryMonths,

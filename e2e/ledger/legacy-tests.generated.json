@@ -8120,6 +8120,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/notification-bell.spec.ts",
+      "titlePath": [
+        "ヘッダーの通知のパネルを1920pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"ヘッダーの通知のパネルを1920pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4eaf4c875045ceb0b0be088b16fdf930391591ad7716b836fa39b384d3009e79",
+      "serialGroup": null,
+      "caseId": "storybook-notification-bell-panel",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/notifications-page.spec.ts",
       "titlePath": [
         "通知の画面で通知を既読にする操作を1920pxで確かめる"

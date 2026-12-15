@@ -1,0 +1,116 @@
+import { css, cva } from '@/styled-system/css';
+
+// regular: 通知の画面の一覧。compact: ベルのパネル（モックの .nrow）
+export const notificationRow_link = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    color: 'text.title',
+    textDecoration: 'none',
+    rounded: '2xl',
+    _hover: { bg: 'bg.hover' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  },
+  variants: {
+    density: {
+      regular: { gap: '3.5', px: '4', py: '3.5' },
+      compact: { gap: '3', px: '3', py: '2.5' },
+    },
+  },
+});
+
+// 種類ごとの地の色（モックの types の bg）。青=手続きを求める、緑=うまく進んだ、中立=そのほか
+export const notificationRow_icon = cva({
+  base: {
+    flexShrink: '0',
+    rounded: 'full',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: 'text.body',
+  },
+  variants: {
+    density: {
+      regular: { w: '9', h: '9' },
+      compact: { w: '8', h: '8' },
+    },
+    tone: {
+      info: { bg: 'info.subtle' },
+      success: { bg: 'success.subtle' },
+      neutral: { bg: 'bg.muted' },
+    },
+  },
+});
+
+export const notificationRow_body = css({
+  flex: '1',
+  minW: '0',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+});
+
+export const notificationRow_kind = cva({
+  base: { fontWeight: 'semibold', color: 'text.secondary' },
+  variants: {
+    density: { regular: { fontSize: 'xs' }, compact: { fontSize: 'xs-minus' } },
+  },
+});
+
+// 未読は太く、既読は普通の太さにする。パネルでは2行で切る
+export const notificationRow_title = cva({
+  base: { lineHeight: 'normal' },
+  variants: {
+    density: {
+      regular: { fontSize: 'sm-plus' },
+      compact: { fontSize: 'xs-plus', lineClamp: '2' },
+    },
+    unread: {
+      true: { fontWeight: 'bold' },
+      false: { fontWeight: 'medium' },
+    },
+  },
+});
+
+// コメントの本文は先頭だけを1行で出す（notifications.display.feedback-comment）
+export const notificationRow_detail = css({
+  fontSize: 'xs-plus',
+  lineHeight: 'relaxed',
+  color: 'text.body',
+  truncate: true,
+});
+
+export const notificationRow_meta = css({
+  flexShrink: '0',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: '1.5',
+});
+
+export const notificationRow_time = cva({
+  base: { color: 'text.secondary' },
+  variants: {
+    density: { regular: { fontSize: 'xs' }, compact: { fontSize: 'xs-minus' } },
+  },
+});
+
+export const notificationRow_unread = cva({
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '1.5',
+    fontWeight: 'semibold',
+    color: 'text.title',
+  },
+  variants: {
+    density: { regular: { fontSize: 'xs' }, compact: { fontSize: 'xs-minus' } },
+  },
+});
+
+export const notificationRow_unreadDot = css({
+  w: '2',
+  h: '2',
+  rounded: 'full',
+  bg: 'primary.default',
+});

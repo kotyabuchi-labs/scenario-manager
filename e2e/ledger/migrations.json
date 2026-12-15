@@ -712,6 +712,22 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "19a540a2ee7fa01c7d46bef2d7b161d8c679c504",
+      "policy": [
+        {
+          "deltaId": "35105d25dc9c3f1a6c66f7af602cd5deab884be407ffd6ced8e51ff7f9b15029",
+          "reason": "通知の行をヘッダーのベルのパネルでも使うため、共通部品（src/components/blocks/NotificationRow）に移した。同じ行の契約を新しい置き場所の関数に移した",
+          "reference": "e2e/ledger/scenarios/notifications-page.json#notifications-open-marks-read-persists"
+        },
+        {
+          "deltaId": "9c777f8e737e59e1c8658e22f402c5c9b49a18a7482c70318416b5eb67f35216",
+          "reason": "通知の行を共通部品に移したため、case の確かめる項目の対象を新しい置き場所の関数に差し替えた",
+          "reference": "e2e/ledger/scenarios/notifications-page.json#notifications-open-marks-read-persists"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

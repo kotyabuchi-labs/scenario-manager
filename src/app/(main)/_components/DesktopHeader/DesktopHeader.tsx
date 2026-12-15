@@ -7,6 +7,7 @@ import { FeedbackPostAction } from './FeedbackPostAction';
 import * as styles from './styles';
 import { UserMenu } from './UserMenu';
 
+import { NotificationBell } from '@/components/blocks/NotificationBell';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { Button } from '@/components/elements/button/button';
@@ -76,6 +77,7 @@ export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
         {isLoggedIn && showFeedbackButton ? (
           <FeedbackPostAction key={pathname} />
         ) : null}
+        {isLoggedIn ? <NotificationBell /> : null}
         {isLoggedIn ? (
           <UserMenu
             displayName={user?.nickname ?? discordMeta?.displayName ?? 'ゲスト'}

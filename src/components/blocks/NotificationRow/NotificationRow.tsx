@@ -13,12 +13,13 @@ import {
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
-import { buildNotificationView } from '../../buildNotificationView';
-import { formatNotificationTime } from '../../formatNotificationTime';
 import * as styles from './styles';
 
+import { buildNotificationView } from '@/app/(main)/notifications/buildNotificationView';
+import { formatNotificationTime } from '@/app/(main)/notifications/formatNotificationTime';
+
+import type { NotificationItem } from '@/app/(main)/notifications/interface';
 import type { Enums } from '@/db/types';
-import type { NotificationItem } from '../../interface';
 
 type NotificationRowProps = {
   notification: NotificationItem;
@@ -26,6 +27,8 @@ type NotificationRowProps = {
   now: Date;
   /** 押したとき。移る前に呼ぶ（既読にする）。 */
   onOpen: (notification: NotificationItem) => void;
+  /** regular: 通知の画面。compact: ヘッダーのベルのパネル */
+  density?: 'regular' | 'compact';
 };
 
 type Tone = 'info' | 'success' | 'neutral';
@@ -49,11 +52,15 @@ const TYPE_APPEARANCE = {
   { icon: TypeIcon; tone: Tone }
 >;
 
+// 種類のアイコンの大きさ（モック: 画面は16、パネルは15）
+const ICON_SIZE = { regular: 16, compact: 15 } as const;
+
 /** 通知の一覧の1行。押すとその通知の画面に移る。 */
 export const NotificationRow = ({
   notification,
   now,
   onOpen,
+  density = 'regular',
 }: NotificationRowProps) => {
   const view = buildNotificationView(notification);
   if (isNil(view)) return null;
@@ -65,20 +72,25 @@ export const NotificationRow = ({
     <li>
       <Link
         href={view.href}
-        className={styles.notificationRow_link}
+        className={styles.notificationRow_link({ density })}
         onClick={() => onOpen(notification)}
       >
         <span
           aria-hidden="true"
-          className={styles.notificationRow_icon({ tone })}
+          className={styles.notificationRow_icon({ density, tone })}
         >
-          <TypeIcon size={16} />
+          <TypeIcon size={ICON_SIZE[density]} />
         </span>
         <span className={styles.notificationRow_body}>
-          <span className={styles.notificationRow_kind}>{view.kind}</span>
+          <span className={styles.notificationRow_kind({ density })}>
+            {view.kind}
+          </span>
           <strong
             data-part="title"
-            className={styles.notificationRow_title({ unread: isUnread })}
+            className={styles.notificationRow_title({
+              density,
+              unread: isUnread,
+            })}
           >
             {view.title}
           </strong>
@@ -91,12 +103,12 @@ export const NotificationRow = ({
         <span className={styles.notificationRow_meta}>
           <time
             dateTime={notification.created_at}
-            className={styles.notificationRow_time}
+            className={styles.notificationRow_time({ density })}
           >
             {formatNotificationTime(notification.created_at, now)}
           </time>
           {isUnread && (
-            <span className={styles.notificationRow_unread}>
+            <span className={styles.notificationRow_unread({ density })}>
               <span
                 aria-hidden="true"
                 className={styles.notificationRow_unreadDot}

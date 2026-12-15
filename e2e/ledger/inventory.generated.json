@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "d611e98f00dff9c02e43b87ab35ff54f1b7913428ffd0e622e8a94ee22560a1b",
+    "fingerprint": "a065546cd4b91297aaeecba6e00b02fb2ddbcf429ecfbd95b6fd745cfe1e9785",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -30,7 +30,7 @@
       },
       {
         "path": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "hash": "d86bce15d1edb3195d03b8bdfa0f8f448ef6ebafb916ae9f8112ef56bd03e0e3"
+        "hash": "fa311fe70c15bf072353c6da0b9c56bd180269e18c3fa0f067a11d4c61d379a6"
       },
       {
         "path": "src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx",
@@ -50,7 +50,7 @@
       },
       {
         "path": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-        "hash": "75db6f9413edc3d95471c28c38380753e6cc2085bc72bb700fcf102a775a8fa6"
+        "hash": "29ad8c25a5a0dad325be43de9dbce05f2242a3462ee6f360c5020c7c3c932f48"
       },
       {
         "path": "src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx",
@@ -422,7 +422,7 @@
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
-        "hash": "662c5d5e7cb4e394d4ef159e3c0cd03d3da34b1673daf9286f69c411fd1859fc"
+        "hash": "b40177517b58897ebbc077c4005869bac733f937ae14209a3e3bddad0d805c8b"
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationList/index.ts",
@@ -431,18 +431,6 @@
       {
         "path": "src/app/(main)/notifications/_components/NotificationList/styles.ts",
         "hash": "13e7a2801b17073c401e3a1e3af05af8fee5a310f5dac5041b22bcc4b9ed97f8"
-      },
-      {
-        "path": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "hash": "9429dbc20a4f7d8ab0581442d83250f7b29d10e7f6c56ac76a43bd867bbf81cb"
-      },
-      {
-        "path": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
-        "hash": "609466ed7e8fdeca22288689b0a2b2570c34c8780c7b3713e6398af4007a1b2d"
-      },
-      {
-        "path": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "hash": "471492b41fd2c330e433070bb5638a1686b5a3bb5ab9c5a9131f1e6d9e15e023"
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx",
@@ -466,7 +454,7 @@
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "hash": "53ba38866b21eb8bdf639e849519990a0f0e7b35ebc47332b3dfa4f9319317d5"
+        "hash": "f9f0a3a77d32814d72f9e32c729b8a0088bb125c2a59912c7a7ea5db9faa2f77"
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx",
@@ -517,8 +505,16 @@
         "hash": "e56253f6d65ab8e10c5d8a46b830318b47b25c8d3778c578172e9026b8fb49fe"
       },
       {
+        "path": "src/app/(main)/notifications/messages.ts",
+        "hash": "bd689bce0cb84614dde0e0abcfd8e6912f6206f02e4848e4f2ace6b5bb03ba62"
+      },
+      {
         "path": "src/app/(main)/notifications/notificationHref.ts",
         "hash": "ca11c354fc1d8b91729ec163960758b17dc9a10fa7b0cc5eef416c29dee7ba83"
+      },
+      {
+        "path": "src/app/(main)/notifications/notificationQueries.ts",
+        "hash": "f198a1e21b3c70bd7170198ef7dc11673be808d6a1d2b22539ab7cb503847782"
       },
       {
         "path": "src/app/(main)/notifications/page.tsx",
@@ -2703,6 +2699,46 @@
       {
         "path": "src/components/blocks/MiniCalendar/styles.ts",
         "hash": "96fed2e8d4e76132d8897c218604c6757808095ce0856ed907b9aadb368eae22"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "hash": "3ce01f180f02a58501b20420e5a4647c666edf967e7f036e90ec3808c80f5fb5"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "hash": "82fe3e87ee85a15b3e858b071248689427df99dd931868b7fcdbe0b3f3050453"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "hash": "b02e06eea7d1904e78efadd655ce8b56d2ab5d526d9922868e249e579bfe9619"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/index.ts",
+        "hash": "e69b4e42914dc2e1e6ca176e6bcad3a9a7998b9f27618eaded47c6e259c82511"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/styles.ts",
+        "hash": "43e1185ef16f4022c5261b4142ab3f1054a0981eaf89d25e3647d46a390dd7bc"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "hash": "46ef0b15affd66c5070b38e24f6f80b966af529724189d4367ddf6668bb182e6"
+      },
+      {
+        "path": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "hash": "a4ab0f41a6aed5cce07963bd65b4e2d7d6a549f1fc9617630670d0c533b8b5d5"
+      },
+      {
+        "path": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "hash": "5576c09760f9c22e07eaebbfb1d4fe5438de92ad82c31e47de7a60550a0f1679"
+      },
+      {
+        "path": "src/components/blocks/NotificationRow/index.ts",
+        "hash": "609466ed7e8fdeca22288689b0a2b2570c34c8780c7b3713e6398af4007a1b2d"
+      },
+      {
+        "path": "src/components/blocks/NotificationRow/styles.ts",
+        "hash": "34e25a07d633e88b8ee0bf922ba77c5cd4271068e0d7c52b32c69ef6df602519"
       },
       {
         "path": "src/components/blocks/ParticipantCard/ParticipantCard.tsx",
@@ -4933,7 +4969,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 36,
+        "line": 37,
         "column": 30
       },
       "symbol": "DesktopHeader",
@@ -4988,7 +5024,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-        "line": 27,
+        "line": 28,
         "column": 34
       },
       "symbol": "MainLayoutContent",
@@ -6238,17 +6274,6 @@
       "slots": []
     },
     {
-      "id": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "kind": "function",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 53,
-        "column": 32
-      },
-      "symbol": "NotificationRow",
-      "slots": []
-    },
-    {
       "id": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
       "kind": "function",
       "source": {
@@ -6286,7 +6311,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 32,
+        "line": 30,
         "column": 36
       },
       "symbol": "useNotificationRead",
@@ -6297,7 +6322,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 62,
+        "line": 60,
         "column": 18
       },
       "symbol": "markAllRead",
@@ -6308,7 +6333,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 56,
+        "line": 54,
         "column": 18
       },
       "symbol": "markOneRead",
@@ -6319,7 +6344,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 41,
+        "line": 39,
         "column": 20
       },
       "symbol": "markRead",
@@ -6330,7 +6355,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 17,
+        "line": 15,
         "column": 18
       },
       "symbol": "withRead",
@@ -6576,6 +6601,39 @@
         "column": 33
       },
       "symbol": "notificationHref",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/notificationQueries.ts#fetchNotificationSummary",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 10,
+        "column": 34
+      },
+      "symbol": "fetchNotificationSummary",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 23,
+        "column": 48
+      },
+      "symbol": "notificationSummaryQueryOptions",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions/queryFn",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 27,
+        "column": 14
+      },
+      "symbol": "queryFn",
       "slots": []
     },
     {
@@ -15775,6 +15833,116 @@
       "slots": []
     },
     {
+      "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 21,
+        "column": 33
+      },
+      "symbol": "NotificationBell",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 27,
+        "column": 25
+      },
+      "symbol": "handleOpenRow",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/NotificationPanel.tsx#NotificationPanel",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 25,
+        "column": 34
+      },
+      "symbol": "NotificationPanel",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "line": 14,
+        "column": 49
+      },
+      "symbol": "RefetchNotificationsOnNavigation",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "line": 6,
+        "column": 39
+      },
+      "symbol": "useNotificationSummary",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 25,
+        "column": 31
+      },
+      "symbol": "useSummaryRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markAllRead",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 59,
+        "column": 18
+      },
+      "symbol": "markAllRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markOneRead",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 67,
+        "column": 18
+      },
+      "symbol": "markOneRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 30,
+        "column": 20
+      },
+      "symbol": "markRead",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 59,
+        "column": 32
+      },
+      "symbol": "NotificationRow",
+      "slots": []
+    },
+    {
       "id": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
       "kind": "function",
       "source": {
@@ -20974,36 +21142,6 @@
       "slots": []
     },
     {
-      "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "kind": "module",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 1,
-        "column": 1
-      },
-      "slots": []
-    },
-    {
-      "id": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
-      "kind": "module",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
-        "line": 1,
-        "column": 1
-      },
-      "slots": []
-    },
-    {
-      "id": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "kind": "module",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 1,
-        "column": 1
-      },
-      "slots": []
-    },
-    {
       "id": "module:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx",
       "kind": "module",
       "source": {
@@ -21184,10 +21322,30 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/notifications/messages.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/messages.ts",
+        "line": 2,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/notifications/notificationHref.ts",
       "kind": "module",
       "source": {
         "file": "src/app/(main)/notifications/notificationHref.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
         "line": 1,
         "column": 1
       },
@@ -26654,6 +26812,106 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/index.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/styles.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationRow/index.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/NotificationRow/styles.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/ParticipantCard/ParticipantCard.tsx",
       "kind": "module",
       "source": {
@@ -31166,7 +31424,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 38,
+        "line": 39,
         "column": 61
       }
     },
@@ -31176,7 +31434,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 39,
+        "line": 40,
         "column": 21
       }
     },
@@ -34091,46 +34349,6 @@
       }
     },
     {
-      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 58,
-        "column": 16
-      }
-    },
-    {
-      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "to": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 96,
-        "column": 14
-      }
-    },
-    {
-      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 73,
-        "column": 22
-      }
-    },
-    {
-      "from": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 81,
-        "column": 24
-      }
-    },
-    {
       "from": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
       "to": "module:styled-system/recipes/toggle-group.d.ts",
       "kind": "uses",
@@ -34176,7 +34394,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 62,
+        "line": 60,
         "column": 18
       }
     },
@@ -34186,7 +34404,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 56,
+        "line": 54,
         "column": 18
       }
     },
@@ -34196,7 +34414,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 41,
+        "line": 39,
         "column": 20
       }
     },
@@ -34206,7 +34424,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 36,
+        "line": 34,
         "column": 5
       }
     },
@@ -34216,7 +34434,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 39,
+        "line": 37,
         "column": 26
       }
     },
@@ -34226,7 +34444,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 66,
+        "line": 64,
         "column": 7
       }
     },
@@ -34236,7 +34454,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 58,
+        "line": 56,
         "column": 7
       }
     },
@@ -34678,6 +34896,26 @@
         "file": "src/app/(main)/notifications/groupNotifications.ts",
         "line": 25,
         "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions/queryFn",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 27,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions/queryFn",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#fetchNotificationSummary",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 27,
+        "column": 30
       }
     },
     {
@@ -54291,6 +54529,206 @@
       }
     },
     {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "to": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 27,
+        "column": 25
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "to": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 22,
+        "column": 35
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 23,
+        "column": 40
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+      "to": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 28,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "line": 7,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markAllRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 59,
+        "column": 18
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markOneRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 67,
+        "column": 18
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 30,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 28,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markAllRead",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 60,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markOneRead",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 69,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "to": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 38,
+        "column": 18
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 65,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "function:src/app/(main)/notifications/formatNotificationTime.ts#formatNotificationTime",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 108,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 106,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 111,
+        "column": 30
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 75,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 80,
+        "column": 22
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 85,
+        "column": 28
+      }
+    },
+    {
+      "from": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 90,
+        "column": 24
+      }
+    },
+    {
       "from": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
@@ -59346,7 +59784,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 36,
+        "line": 37,
         "column": 30
       }
     },
@@ -59356,7 +59794,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 90,
+        "line": 92,
         "column": 28
       }
     },
@@ -59392,7 +59830,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/components/blocks/ScenarioRegisterDialog/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
@@ -59402,7 +59840,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/components/blocks/ToneToggle/index.ts",
+      "to": "module:src/components/blocks/ScenarioRegisterDialog/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
@@ -59412,7 +59850,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
+      "to": "module:src/components/blocks/ToneToggle/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
@@ -59422,7 +59860,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/components/elements/link-button/index.ts",
+      "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
@@ -59432,7 +59870,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/context/index.ts",
+      "to": "module:src/components/elements/link-button/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
@@ -59442,11 +59880,21 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/hooks/useDiscordAuth.ts",
+      "to": "module:src/context/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
         "line": 15,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
+      "to": "module:src/hooks/useDiscordAuth.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
+        "line": 16,
         "column": 1
       }
     },
@@ -59666,7 +60114,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-        "line": 27,
+        "line": 28,
         "column": 34
       }
     },
@@ -59752,7 +60200,7 @@
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/SideMenu/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
@@ -59762,11 +60210,21 @@
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/SpeedDialFAB/index.ts",
+      "to": "module:src/components/blocks/SideMenu/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
         "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+      "to": "module:src/components/blocks/SpeedDialFAB/index.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+        "line": 12,
         "column": 1
       }
     },
@@ -66446,16 +66904,6 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
-        "line": 8,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
-      "to": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
         "line": 7,
         "column": 1
       }
@@ -66477,6 +66925,16 @@
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
         "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
+      "to": "module:src/components/blocks/NotificationRow/index.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx",
+        "line": 9,
         "column": 1
       }
     },
@@ -66518,196 +66976,6 @@
         "file": "src/app/(main)/notifications/_components/NotificationList/styles.ts",
         "line": 1,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "to": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-      "kind": "contains",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 53,
-        "column": 32
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "to": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 69,
-        "column": 24
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "to": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 18,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "to": "module:src/app/(main)/notifications/buildNotificationView.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 16,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "to": "module:src/app/(main)/notifications/formatNotificationTime.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 17,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
-      "to": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-      "kind": "exports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
-        "line": 1,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 3,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 37,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 45,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 63,
-        "column": 39
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 70,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 78,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 83,
-        "column": 39
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 92,
-        "column": 42
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 17,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 52,
-        "column": 38
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/css/index.d.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 1,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 17,
-        "column": 37
-      }
-    },
-    {
-      "from": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "line": 52,
-        "column": 38
       }
     },
     {
@@ -66976,7 +67244,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 32,
+        "line": 30,
         "column": 36
       }
     },
@@ -66986,7 +67254,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 62,
+        "line": 60,
         "column": 18
       }
     },
@@ -66996,7 +67264,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 56,
+        "line": 54,
         "column": 18
       }
     },
@@ -67006,7 +67274,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 41,
+        "line": 39,
         "column": 20
       }
     },
@@ -67016,7 +67284,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 37,
+        "line": 35,
         "column": 42
       }
     },
@@ -67026,7 +67294,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 17,
+        "line": 15,
         "column": 18
       }
     },
@@ -67036,7 +67304,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 68,
+        "line": 66,
         "column": 15
       }
     },
@@ -67046,7 +67314,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 59,
+        "line": 57,
         "column": 9
       }
     },
@@ -67056,7 +67324,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 44,
+        "line": 42,
         "column": 7
       }
     },
@@ -67066,7 +67334,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 45,
+        "line": 43,
         "column": 28
       }
     },
@@ -67076,7 +67344,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 47,
+        "line": 45,
         "column": 9
       }
     },
@@ -67092,11 +67360,31 @@
     },
     {
       "from": "module:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-      "to": "module:src/hooks/useSystemMessage.ts",
+      "to": "module:src/app/(main)/notifications/messages.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
         "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+      "to": "module:src/app/(main)/notifications/messages.ts",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+        "line": 45,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+      "to": "module:src/hooks/useSystemMessage.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+        "line": 9,
         "column": 1
       }
     },
@@ -67598,6 +67886,36 @@
         "file": "src/app/(main)/notifications/notificationHref.ts",
         "line": 14,
         "column": 33
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#fetchNotificationSummary",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 10,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 23,
+        "column": 48
+      }
+    },
+    {
+      "from": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "to": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions/queryFn",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/notifications/notificationQueries.ts",
+        "line": 27,
+        "column": 14
       }
     },
     {
@@ -111061,6 +111379,626 @@
       }
     },
     {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 21,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 27,
+        "column": 25
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "module:src/components/blocks/NotificationBell/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "to": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "to": "function:src/components/blocks/NotificationBell/NotificationPanel.tsx#NotificationPanel",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 25,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "to": "module:src/components/blocks/NotificationBell/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "to": "module:src/components/blocks/NotificationRow/index.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "to": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "line": 14,
+        "column": 49
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "to": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/index.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/index.ts",
+      "to": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/index.ts",
+        "line": 2,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 21,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 3,
+        "column": 21
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 40,
+        "column": 22
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 59,
+        "column": 29
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 69,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 76,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 82,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 88,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 96,
+        "column": 30
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/styles.ts",
+      "to": "module:styled-system/css/index.d.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/styles.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+      "to": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "line": 6,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+      "to": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 65,
+        "column": 15
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 78,
+        "column": 15
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 25,
+        "column": 31
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markAllRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 59,
+        "column": 18
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markOneRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 67,
+        "column": 18
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 30,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/app/(main)/notifications/actions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/app/(main)/notifications/messages.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/app/(main)/notifications/messages.ts",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 54,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/app/(main)/notifications/notificationQueries.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 45,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 54,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+      "to": "module:src/hooks/useSystemMessage.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "to": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 59,
+        "column": 32
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/app/(main)/notifications/buildNotificationView.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/app/(main)/notifications/formatNotificationTime.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 19,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 76,
+        "column": 24
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "to": "module:src/components/blocks/NotificationRow/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/index.ts",
+      "to": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/index.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 111,
+        "column": 42
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 45,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 76,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 83,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 23,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 4,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 53,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 61,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 91,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 98,
+        "column": 39
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/css/index.d.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 23,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 4,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 53,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 61,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 91,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationRow/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/styles.ts",
+        "line": 98,
+        "column": 39
+      }
+    },
+    {
       "from": "module:src/components/blocks/ParticipantCard/ParticipantCard.tsx",
       "to": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
       "kind": "contains",
@@ -125218,7 +126156,7 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 90,
+        "line": 92,
         "column": 28
       },
       "anchor": {
@@ -125712,21 +126650,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "line": 69,
-        "column": 24
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx",
         "line": 39,
         "column": 26
@@ -125758,7 +126681,7 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 44,
+        "line": 42,
         "column": 7
       },
       "anchor": {
@@ -125773,7 +126696,7 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 45,
+        "line": 43,
         "column": 28
       },
       "anchor": {
@@ -125788,7 +126711,7 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-        "line": 47,
+        "line": 45,
         "column": 9
       },
       "anchor": {
@@ -130354,6 +131277,81 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
         "syntaxHash": "69b3b40673be1c988a9117f7e6e5c20ae07178b536f0aa815a9001cf91ec82a5",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "line": 28,
+        "column": 5
+      },
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+        "syntaxHash": "602ac87850f67b545dd36ea03f7aebdb4d770e682db56db2cd920a4cb4693367",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 38,
+        "column": 18
+      },
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "9b0686e5497841577a54a6dbc170375d497733bd7435606717680b999d338d7b",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 45,
+        "column": 28
+      },
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "8676630c957e3e7b2f206b348233859b4197222bbbc9817d5c7e2e6bb2246193",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "line": 54,
+        "column": 7
+      },
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "syntaxHash": "b9ac8d757cf8632f369dc7ef38ab505b2413d59313e34516274e286f91899820",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "line": 76,
+        "column": 24
+      },
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
         "occurrence": 0
       }
     },
@@ -135834,6 +136832,21 @@
           "intrinsic:section",
           "when:true",
           "intrinsic:form"
+        ],
+        "kind": "mount"
+      },
+      {
+        "id": "surface-site:3a140efe783b935eff124c1fddf2f3e4ba7f0f6bf4ef4aaafb377127782631b5",
+        "ownerId": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
+        "tag": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
+        "source": {
+          "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+          "line": 35,
+          "column": 5
+        },
+        "locator": [
+          "render",
+          "intrinsic:div"
         ],
         "kind": "mount"
       },
@@ -142982,7 +143995,7 @@
         "tag": "function:src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx#ResetListReturnPosition",
         "source": {
           "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-          "line": 33,
+          "line": 34,
           "column": 5
         },
         "locator": [
@@ -145637,7 +146650,7 @@
         "tag": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider",
         "source": {
           "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-          "line": 35,
+          "line": 37,
           "column": 5
         },
         "locator": [
@@ -147790,7 +148803,7 @@
         "tag": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
         "source": {
           "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-          "line": 34,
+          "line": 36,
           "column": 5
         },
         "locator": [
@@ -212409,234 +213422,6 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 37,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "78130f320265814c75cb1c4a1dc4dc1259015bb3a29b2d1ab2ddbce8f580e270",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 39,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "7e326544b1953180868ee9ab43a982f3328348d53672abc9002458ccd475a6d3",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 44,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "bb0425c6735e5fd53e44cf20d3c7baa769e54852849bdfb06625b39f8669d831",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 49,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "e5ab868270d043284ded82ba49e78b3dd2a50c92627016849dadd1c3b4e179f7",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 54,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "dc28c527eb62f345087ffbd288a828d9a4af38ba3011017feb77fa04dfc735fc",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 59,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "2ec8117abe369888ab07a9892de7b20713efbb0b899379777d0710385894c045",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#DateConfirmed"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 64,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "2db54b30231e0cd0e550a852d46678ef52a4f23eb7d4bec60d235e3a5aa56d77",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#SessionCancelled"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 69,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "3ea179c3c34aea4a1b465ac0617113e11d5ae69ad2f1c50bf9d89057bc6f0a3e",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 74,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "be0e5347b952a64e3a249b933b2bfc552985d43d0dc9de0f568c083959512e2c",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ActorDeleted"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 79,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "1c1d2f2ed3ccf361e3a357970e5908fa56153d1097b3917e8354004f933aeb26",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 84,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "d835e73f40222ae2f6cd681edb793ed7d355f1189c3cc9b32ce186c133481aa2",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackComment"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 89,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "syntaxHash": "688362cb42f8d0cfec68108a39745360140cc80476992ecbcf5125756cf1d097",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#Read"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
           "file": "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.stories.tsx",
           "line": 16,
           "column": 14
@@ -228388,6 +229173,329 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 100,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "syntaxHash": "144a3f539f9e9a6b0dd1de0130439505f7c2557b8923e56f5087b50a04a7bb7e",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#MarkAllReadFailed"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 80,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "syntaxHash": "054b0bebf9d2a253f3e0cfd49d0e3adcc0b2909eca518093fcc48bce4939dc6f",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#Unread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 83,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "syntaxHash": "541e6a770f0ecb8110ea535784418c35aa5ade359c0f995ebcd4379f9515e6d9",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#NoUnread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 94,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "syntaxHash": "3440966c0dd3c2db768ec226393b112e32dc064dc61d43234f9f96f4d35af8d5",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#ManyUnread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 101,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "aeb0f60f978f20d1d8f265dcf85e382e802464189a7941642f0647a9077449e1",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#Compact"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 38,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "78130f320265814c75cb1c4a1dc4dc1259015bb3a29b2d1ab2ddbce8f580e270",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 40,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "7e326544b1953180868ee9ab43a982f3328348d53672abc9002458ccd475a6d3",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 45,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "bb0425c6735e5fd53e44cf20d3c7baa769e54852849bdfb06625b39f8669d831",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 50,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "e5ab868270d043284ded82ba49e78b3dd2a50c92627016849dadd1c3b4e179f7",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 55,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "dc28c527eb62f345087ffbd288a828d9a4af38ba3011017feb77fa04dfc735fc",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 60,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "2ec8117abe369888ab07a9892de7b20713efbb0b899379777d0710385894c045",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#DateConfirmed"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 65,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "2db54b30231e0cd0e550a852d46678ef52a4f23eb7d4bec60d235e3a5aa56d77",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#SessionCancelled"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 70,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "3ea179c3c34aea4a1b465ac0617113e11d5ae69ad2f1c50bf9d89057bc6f0a3e",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 75,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "be0e5347b952a64e3a249b933b2bfc552985d43d0dc9de0f568c083959512e2c",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ActorDeleted"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 80,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "1c1d2f2ed3ccf361e3a357970e5908fa56153d1097b3917e8354004f933aeb26",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 85,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "d835e73f40222ae2f6cd681edb793ed7d355f1189c3cc9b32ce186c133481aa2",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#FeedbackComment"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 90,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "syntaxHash": "688362cb42f8d0cfec68108a39745360140cc80476992ecbcf5125756cf1d097",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#Read"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
           "file": "src/components/blocks/ParticipantCard/ParticipantCard.stories.tsx",
           "line": 22,
           "column": 14
@@ -234179,7 +235287,7 @@
         "id": "function:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx#DesktopHeader",
         "source": {
           "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-          "line": 36,
+          "line": 37,
           "column": 30
         },
         "kind": "symbol"
@@ -234260,7 +235368,7 @@
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
         "source": {
           "file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-          "line": 27,
+          "line": 28,
           "column": 34
         },
         "kind": "symbol"
@@ -235463,15 +236571,6 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-          "line": 53,
-          "column": 32
-        },
-        "kind": "symbol"
-      },
-      {
         "id": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx",
@@ -235502,7 +236601,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-          "line": 32,
+          "line": 30,
           "column": 36
         },
         "kind": "symbol"
@@ -235511,7 +236610,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markAllRead",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-          "line": 62,
+          "line": 60,
           "column": 18
         },
         "kind": "symbol"
@@ -235520,7 +236619,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markOneRead",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-          "line": 56,
+          "line": 54,
           "column": 18
         },
         "kind": "symbol"
@@ -235529,7 +236628,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-          "line": 41,
+          "line": 39,
           "column": 20
         },
         "kind": "symbol"
@@ -235538,7 +236637,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#withRead",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-          "line": 17,
+          "line": 15,
           "column": 18
         },
         "kind": "symbol"
@@ -235738,6 +236837,33 @@
           "file": "src/app/(main)/notifications/notificationHref.ts",
           "line": 14,
           "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/notificationQueries.ts#fetchNotificationSummary",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationQueries.ts",
+          "line": 10,
+          "column": 34
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationQueries.ts",
+          "line": 23,
+          "column": 48
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/notifications/notificationQueries.ts#notificationSummaryQueryOptions/queryFn",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationQueries.ts",
+          "line": 27,
+          "column": 14
         },
         "kind": "symbol"
       },
@@ -245021,6 +246147,123 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBell.stories.tsx#MarkAllReadFailed/beforeEach",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 102,
+          "column": 15
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBell.stories.tsx#at",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 18,
+          "column": 12
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBell.stories.tsx#summaryData",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 53,
+          "column": 21
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+          "line": 21,
+          "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell/handleOpenRow",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+          "line": 27,
+          "column": 25
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/NotificationPanel.tsx#NotificationPanel",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+          "line": 25,
+          "column": 34
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+          "line": 14,
+          "column": 49
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/useNotificationSummary.ts#useNotificationSummary",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+          "line": 6,
+          "column": 39
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+          "line": 25,
+          "column": 31
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markAllRead",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+          "line": 59,
+          "column": 18
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markOneRead",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+          "line": 67,
+          "column": 18
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationBell/useSummaryRead.ts#useSummaryRead/markRead",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+          "line": 30,
+          "column": 20
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+          "line": 59,
+          "column": 32
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/components/blocks/ParticipantCard/ParticipantCard.tsx#ParticipantCard",
         "source": {
           "file": "src/components/blocks/ParticipantCard/ParticipantCard.tsx",
@@ -250439,42 +251682,6 @@
         "kind": "symbol"
       },
       {
-        "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/app/(main)/notifications/_components/NotificationRow/index.ts",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/index.ts",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/styles.ts",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
         "id": "module:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.stories.tsx",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.stories.tsx",
@@ -250664,9 +251871,27 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/app/(main)/notifications/messages.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/messages.ts",
+          "line": 2,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/app/(main)/notifications/notificationHref.ts",
         "source": {
           "file": "src/app/(main)/notifications/notificationHref.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/notifications/notificationQueries.ts",
+        "source": {
+          "file": "src/app/(main)/notifications/notificationQueries.ts",
           "line": 1,
           "column": 1
         },
@@ -256622,6 +257847,114 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/NotificationBell.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/index.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/index.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/styles.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/styles.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/useNotificationSummary.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationBell/useSummaryRead.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationRow/NotificationRow.tsx",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationRow/index.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/index.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/NotificationRow/styles.ts",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/styles.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/components/blocks/ParticipantCard/ParticipantCard.stories.tsx",
         "source": {
           "file": "src/components/blocks/ParticipantCard/ParticipantCard.stories.tsx",
@@ -260964,114 +262297,6 @@
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationList/NotificationList.stories.tsx",
           "line": 32,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ActorDeleted",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 74,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 39,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 37,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 69,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#DateConfirmed",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 59,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackComment",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 84,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 79,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 44,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 49,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#Read",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 89,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 54,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx#SessionCancelled",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationRow/NotificationRow.stories.tsx",
-          "line": 64,
           "column": 14
         },
         "kind": "entry"
@@ -268731,6 +269956,159 @@
         "source": {
           "file": "src/components/blocks/MiniCalendar/MiniCalendar.stories.tsx",
           "line": 45,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#ManyUnread",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 94,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#MarkAllReadFailed",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 100,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#NoUnread",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 83,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx#Unread",
+        "source": {
+          "file": "src/components/blocks/NotificationBell/NotificationBell.stories.tsx",
+          "line": 80,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ActorDeleted",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 75,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ApplicationApproved",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 40,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ApplicationReceived",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 38,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#CharacterSheetRequested",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 70,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#Compact",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 101,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#DateConfirmed",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 60,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#FeedbackComment",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 85,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#FeedbackStatusChanged",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 80,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ParticipantAdded",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 45,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ParticipantWithdrawn",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 50,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#Read",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 90,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#ScheduleRequestedOnApproval",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 55,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx#SessionCancelled",
+        "source": {
+          "file": "src/components/blocks/NotificationRow/NotificationRow.stories.tsx",
+          "line": 65,
           "column": 14
         },
         "kind": "entry"

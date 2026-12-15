@@ -812,7 +812,7 @@
 
 ### Step 25-1. ベルとバッジ、未ログインでは出さないこと
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.bell.badge-count`, `notifications.bell.no-badge-when-zero`, `notifications.bell.badge-cap`, `notifications.a11y.bell-name`, `notifications.access.guest-no-bell`
 - 対象ファイル:
@@ -826,7 +826,7 @@
 
 ### Step 25-2. PC のパネル
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.bell.panel-latest-five`, `notifications.bell.panel-to-list`, `notifications.a11y.panel-escape`, `notifications.bell.mark-all-read`
 - 対象ファイル: `src/components/blocks/NotificationBell/NotificationPanel.tsx`（新規）、stories、`.storybook/tests/notification-bell.spec.ts`
@@ -834,13 +834,13 @@
 
 ### Review Checkpoint: Batch 25
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 26: ヘッダーのベル（スマホと画面の往復）
 

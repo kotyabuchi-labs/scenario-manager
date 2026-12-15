@@ -111,7 +111,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "function:src/app/(main)/notifications/_components/NotificationRow/NotificationRow.tsx#NotificationRow",
+            "target": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
             "aspect": "render",
             "layer": "browser"
           }

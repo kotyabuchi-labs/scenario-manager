@@ -46,7 +46,11 @@ const preview: Preview = {
         // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない
         createElement(
           StoryQueryProvider,
-          { key: context.id },
+          {
+            key: context.id,
+            // Story の parameters.queryData（StoryQueryData の形）
+            initialData: context.parameters.queryData,
+          },
           createElement(Story),
         ),
         process.env.NODE_ENV === 'development' &&
