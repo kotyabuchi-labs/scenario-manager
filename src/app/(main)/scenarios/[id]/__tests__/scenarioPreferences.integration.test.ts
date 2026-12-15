@@ -80,7 +80,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'confirmed-player' }],
+        [{ role: 'operator', actor: 'confirmed-player' }],
         async ({ actors, session, journal }, evidence) => {
           const { scenarioId, playerId } = session;
           const operator = actors['confirmed-player'];
@@ -131,7 +131,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'confirmed-player' }],
+        [{ role: 'operator', actor: 'confirmed-player' }],
         async ({ actors, session, journal }, evidence) => {
           const { scenarioId, playerId } = session;
           const operator = actors['confirmed-player'];
@@ -179,7 +179,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'anonymous' }],
+        [{ role: 'operator', actor: 'anonymous' }],
         async ({ actors, session, journal }, evidence) => {
           const { scenarioId } = session;
           await expect(
@@ -215,7 +215,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'confirmed-player' }],
+        [{ role: 'operator', actor: 'confirmed-player' }],
         async ({ actors, session, journal }, evidence) => {
           const operator = actors['confirmed-player'];
           const unknownScenarioId = ulid();

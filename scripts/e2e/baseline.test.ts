@@ -85,7 +85,7 @@ describe('不足baselineの純粋比較', () => {
     { layer: 'integration' as const },
     { caseId: 'schedule-other' },
     { variant: 'keeper-only' },
-    { actorBindings: [{ role: 'operator', actor: 'keeper' }] },
+    { actorBindings: [{ role: 'operator' as const, actor: 'keeper' }] },
     { profile: 'other-app' },
     { project: 'mobile-chrome' },
     { runtime: 'cloudflare-workers' as const },

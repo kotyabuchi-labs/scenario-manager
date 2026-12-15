@@ -12,7 +12,7 @@ import {
 import {
   NOTIFICATION_CASES,
   notificationCaseDefinition,
-  notificationIntegrationActor,
+  notificationIntegrationBindings,
 } from './notificationIntegrationPolicy';
 import { readTestTags } from './testTags';
 
@@ -119,14 +119,16 @@ export const createIntegrationExpectations = (
         throw new Error('integrationの実行条件が不正です。');
       if (isApplication || isNotification) {
         const claim = { caseId: item.caseId, variant: execution.variant };
-        const actor = isApplication
+        // 申請の表は操作する actor を1人だけ持つ。通知の表は役割の組も持てる
+        const applicationActor = isApplication
           ? applicationIntegrationActor(claim)
-          : notificationIntegrationActor(claim);
+          : undefined;
+        const bindings = isApplication
+          ? applicationActor && [{ role: 'operator', actor: applicationActor }]
+          : notificationIntegrationBindings(claim);
         if (
-          isNil(actor) ||
-          !isDeepStrictEqual(execution.actorBindings, [
-            { role: 'operator', actor },
-          ])
+          isNil(bindings) ||
+          !isDeepStrictEqual(execution.actorBindings, bindings)
         )
           throw new Error(
             '申請・通知のintegrationのvariantと実行主体が一致しません。',

@@ -76,7 +76,7 @@ describe.sequential('フィードバックの通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'moderator' }],
+        [{ role: 'operator', actor: 'moderator' }],
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const result = await withIntegrationRequest(
@@ -121,7 +121,7 @@ describe.sequential('フィードバックの通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'moderator' }],
+        [{ role: 'operator', actor: 'moderator' }],
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const result = await withIntegrationRequest(
@@ -167,7 +167,7 @@ describe.sequential('フィードバックの通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'outsider' }],
+        [{ role: 'operator', actor: 'outsider' }],
         async (fixture, evidence) => {
           const result = await withIntegrationRequest(
             fixture.actors.outsider,
@@ -198,7 +198,7 @@ describe.sequential('フィードバックの通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           // 削除できるのは受付中の投稿だけなので、状態を変えてから受付中に戻す。

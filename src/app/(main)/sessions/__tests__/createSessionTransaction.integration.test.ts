@@ -86,7 +86,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const creator = fixture.actors['creator-only'].identity.appUserId;
           const player = fixture.actors['confirmed-player'].identity.appUserId;
@@ -156,7 +156,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
         const operator = variant === 'anonymous' ? 'anonymous' : 'keeper-only';
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: operator }],
+          [{ role: 'operator', actor: operator }],
           async (fixture, evidence) => {
             // actor-mismatch は、キーパーのJWTで作成者の利用者IDを名乗る。
             const result = await callRpc(
@@ -194,7 +194,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const player = fixture.actors['confirmed-player'].identity.appUserId;
           // 招待メンバーの存在確認は通り、2件目の参加者の INSERT が主キーで失敗する。
@@ -229,7 +229,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { actors, session } = fixture;
           const result = await callRpc(
@@ -277,7 +277,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { actors, session } = fixture;
           const creator = actors['creator-only'].identity.appUserId;

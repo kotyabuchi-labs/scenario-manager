@@ -74,7 +74,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           expect(await snapshot(fixture)).toHaveLength(1);
           const result = await withIntegrationRequest(
@@ -105,7 +105,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', kind }],
+          [{ role: 'operator', actor: kind }],
           async (fixture, evidence) => {
             const initial = await snapshot(fixture);
             expect(initial).toHaveLength(1);
@@ -142,7 +142,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const initial = await snapshot(fixture);
           const result = await withIntegrationRequest(

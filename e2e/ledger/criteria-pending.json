@@ -33,7 +33,6 @@
     "notifications.access.no-direct-create",
     "notifications.access.read-own-only",
     "notifications.access.remind-button-gm-only",
-    "notifications.access.remind-gm-only",
     "notifications.bell.badge-cap",
     "notifications.bell.badge-count",
     "notifications.bell.count-on-navigation",
@@ -45,7 +44,6 @@
     "notifications.bell.panel-to-list",
     "notifications.create.application-approved",
     "notifications.create.application-received",
-    "notifications.create.character-sheet-requested",
     "notifications.create.date-confirmed",
     "notifications.create.feedback-official-comment",
     "notifications.create.feedback-status-changed",
@@ -97,7 +95,7 @@
     "notifications.read.error-message",
     "notifications.read.rollback-on-failure",
     "notifications.remind.error-message",
-    "notifications.remind.once-per-day",
+    "notifications.remind.no-targets-disabled",
     "notifications.remind.once-per-day-message",
     "notifications.remind.sent"
   ]

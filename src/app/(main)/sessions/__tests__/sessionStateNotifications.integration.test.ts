@@ -110,7 +110,7 @@ describe.sequential('セッションの状態の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await confirmAsCreator(fixture, [0, 1]);
 
@@ -141,7 +141,7 @@ describe.sequential('セッションの状態の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await confirmAsCreator(fixture, [2, 3]);
 
@@ -178,7 +178,7 @@ describe.sequential('セッションの状態の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { actors, session, journal } = fixture;
           const result = await withIntegrationRequest(
@@ -218,7 +218,7 @@ describe.sequential('セッションの状態の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'keeper-only' }],
+        [{ role: 'operator', actor: 'keeper-only' }],
         async (fixture, evidence) => {
           const { actors, session, journal } = fixture;
           const current = await actors['keeper-only'].client

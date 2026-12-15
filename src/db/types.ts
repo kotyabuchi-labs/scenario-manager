@@ -1189,6 +1189,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      request_character_sheets: {
+        Args: { p_session_id: string };
+        Returns: string;
+      };
       search_scenarios: {
         Args: {
           p_author?: string;

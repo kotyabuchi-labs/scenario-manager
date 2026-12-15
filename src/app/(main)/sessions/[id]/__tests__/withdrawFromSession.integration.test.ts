@@ -43,7 +43,7 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
     async (context) => {
       await withApplicationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'confirmed-player' }],
+        [{ role: 'operator', actor: 'confirmed-player' }],
         async ({ actors, session, journal, initial, snapshot }, evidence) => {
           const { sessionId, playerId } = session;
           const result = await withIntegrationRequest(
@@ -101,7 +101,7 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const result = await withIntegrationRequest(
               actors[variant],
@@ -139,7 +139,7 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: 'confirmed-player' }],
+          [{ role: 'operator', actor: 'confirmed-player' }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const result = await withIntegrationRequest(
               actors['confirmed-player'],

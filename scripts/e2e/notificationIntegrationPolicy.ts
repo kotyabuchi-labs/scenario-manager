@@ -1,11 +1,23 @@
 import { isNil } from 'ramda';
 
 import type { FixtureActor } from '../../e2e/fixtures/fixtureSchema';
+import type { ActorRole } from '../../e2e/ledger/schema';
+
+/** 台帳の execution の actorBindings と同じ形の、役割と actor の組。 */
+type NotificationActorBinding = {
+  readonly role: ActorRole;
+  readonly actor: FixtureActor['kind'];
+};
 
 /** 通知fixtureのcaseごとの期待値。テストの申告ではなく、この表で照合する。 */
 type NotificationCaseDefinition = {
-  /** variant ごとに操作する actor。 */
-  operators: Readonly<Record<string, FixtureActor['kind']>>;
+  /**
+   * variant ごとに操作する actor。1人なら actor の種類だけを書く（役割は operator）。
+   * テストの中でほかの利用者も操作する variant は、operator を含む役割と actor の組を書く。
+   */
+  operators: Readonly<
+    Record<string, FixtureActor['kind'] | readonly NotificationActorBinding[]>
+  >;
   /** created: fixture がシナリオとセッションを作る。rpc: セッションの ID だけを reserve し、RPC が作る。 */
   session: 'created' | 'rpc';
   /** セッションの参加者になる actor の組。 */
@@ -25,6 +37,19 @@ export const NOTIFICATION_USER_KINDS = [
   'outsider',
   'moderator',
 ] as const satisfies readonly FixtureActor['kind'][];
+
+/** キャラシの登録を促す case のセッション。作成者・GM・確定したプレイヤー・申請中の人が参加する。 */
+const REMIND_SESSION = {
+  session: 'created',
+  participants: [
+    'creator-only',
+    'keeper-only',
+    'confirmed-player',
+    'applicant',
+  ],
+  feedback: null,
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
@@ -372,6 +397,67 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // キャラシの登録を促す（RPC request_character_sheets と requestCharacterSheetsAction）。
+  // 確定したプレイヤーにだけ依頼の通知ができ、申請中の人には作らないことも確かめるので、申請者も参加者に入れる
+  'notifications-create-character-sheet-requested': {
+    operators: { 'creator-only': 'creator-only', 'keeper-only': 'keeper-only' },
+    ...REMIND_SESSION,
+  },
+  'notifications-remind-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      'confirmed-player': 'confirmed-player',
+    },
+    ...REMIND_SESSION,
+  },
+  'notifications-remind-rpc-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      'confirmed-player': 'confirmed-player',
+    },
+    ...REMIND_SESSION,
+  },
+  'notifications-remind-invalid': {
+    operators: { 'invalid-session-id': 'creator-only' },
+    ...REMIND_SESSION,
+  },
+  // 作成者が促したあと、GM が同じ日に促す
+  'notifications-remind-once-per-day': {
+    operators: {
+      'creator-then-keeper': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'keeper-only' },
+      ],
+    },
+    ...REMIND_SESSION,
+  },
+  // 作成者が促したあと、1回目の通知の作成日時を日本時間の今日と昨日に動かして促し直す
+  'notifications-remind-day-boundary': {
+    operators: { 'creator-only': 'creator-only' },
+    ...REMIND_SESSION,
+  },
+  // 作成者と GM が同時に RPC を呼ぶ
+  'notifications-remind-concurrent': {
+    operators: {
+      'creator-and-keeper': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'keeper-only' },
+      ],
+    },
+    ...REMIND_SESSION,
+  },
+  // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
+  'notifications-remind-no-targets': {
+    operators: {
+      'registered-sheet': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'confirmed-player' },
+      ],
+    },
+    ...REMIND_SESSION,
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */
@@ -380,22 +466,29 @@ export const notificationCaseDefinition = (caseId: string) =>
     ? NOTIFICATION_CASES[caseId]
     : undefined;
 
-/** case の定義から、variant を操作する actor を返す。 */
-export const notificationOperator = (
+/** case の定義から、variant の役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */
+export const notificationBindings = (
   definition: NotificationCaseDefinition,
   variant: string,
-) =>
-  Object.entries(definition.operators).find(([name]) => name === variant)?.[1];
+): readonly NotificationActorBinding[] | undefined => {
+  const value = Object.entries(definition.operators).find(
+    ([name]) => name === variant,
+  )?.[1];
+  if (isNil(value)) return undefined;
+  return typeof value === 'string'
+    ? [{ role: 'operator', actor: value }]
+    : value;
+};
 
-/** 通知fixtureのcase・variantに対応する実行主体を返す。 */
-export const notificationIntegrationActor = (claim: {
+/** 通知fixtureのcase・variantに対応する、役割と actor の組を返す。 */
+export const notificationIntegrationBindings = (claim: {
   caseId: string;
   variant: string;
 }) => {
   const definition = notificationCaseDefinition(claim.caseId);
   return isNil(definition)
     ? undefined
-    : notificationOperator(definition, claim.variant);
+    : notificationBindings(definition, claim.variant);
 };
 
-export type { NotificationCaseDefinition };
+export type { NotificationActorBinding, NotificationCaseDefinition };

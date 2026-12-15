@@ -66,7 +66,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'moderator' }],
+        [{ role: 'operator', actor: 'moderator' }],
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const initial = await snapshot(fixture);
@@ -119,7 +119,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             const initial = await snapshot(fixture);
             const result = await withIntegrationRequest(
@@ -155,7 +155,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'moderator' }],
+        [{ role: 'operator', actor: 'moderator' }],
         async (fixture, evidence) => {
           const initial = await snapshot(fixture);
           const result = await withIntegrationRequest(

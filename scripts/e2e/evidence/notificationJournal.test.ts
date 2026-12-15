@@ -110,11 +110,12 @@ const input = (
     resources?: FixtureResource[];
     actors?: FixtureActor[];
     operator?: FixtureActor['kind'];
+    actorBindings?: { role: string; actor: string }[];
   } = {},
 ) => ({
   definition: override.definition ?? definition(),
   claim: { caseId: 'notification-case', variant: 'main' },
-  actorBindings: [
+  actorBindings: override.actorBindings ?? [
     { role: 'operator', actor: override.operator ?? 'keeper-only' },
   ],
   actors: override.actors ?? [
@@ -194,6 +195,31 @@ describe('通知fixtureのjournalの照合', () => {
         }),
       ),
     ).toEqual(['FIXTURE_RESOURCES_MISMATCH']);
+  });
+
+  describe('表が役割の組を持つ variant', () => {
+    const PAIR = [
+      { role: 'operator', actor: 'keeper-only' },
+      { role: 'co-operator', actor: 'creator-only' },
+    ] as const;
+    const paired = definition({ operators: { main: PAIR } });
+
+    it('台帳の組が表と一致すれば通す', () => {
+      expect(
+        codes(input({ definition: paired, actorBindings: [...PAIR] })),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ['足りない', [PAIR[0]]],
+      ['余る', [...PAIR, { role: 'player', actor: 'confirmed-player' }]],
+      ['違う利用者', [PAIR[0], { role: 'co-operator', actor: 'outsider' }]],
+      ['違う役割', [PAIR[0], { role: 'player', actor: 'creator-only' }]],
+    ])('台帳の組が表より%sと止める', (_, actorBindings) => {
+      expect(
+        codes(input({ definition: paired, actorBindings: [...actorBindings] })),
+      ).toEqual(['ACTOR_BINDINGS_MISMATCH']);
+    });
   });
 
   it('表と違うactorが操作したことにしない', () => {

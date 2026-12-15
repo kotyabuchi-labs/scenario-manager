@@ -50,7 +50,7 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
     async (context) => {
       await withApplicationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async ({ actors, session, journal, initial, snapshot }, evidence) => {
           const { sessionId, applicantId } = session;
           const result = await withIntegrationRequest(
@@ -110,7 +110,7 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const { sessionId, applicantId } = session;
             const result = await withIntegrationRequest(
@@ -149,7 +149,7 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
     async (context) => {
       await withApplicationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async ({ actors, session, journal, initial, snapshot }, evidence) => {
           const input = null;
           const parsed = cancelApplicationSchema.safeParse(input);

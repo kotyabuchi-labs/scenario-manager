@@ -83,7 +83,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             const feedbackId = feedbackIdOf(fixture);
             const initial = await snapshot(fixture);
@@ -139,7 +139,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'anonymous' }],
+        [{ role: 'operator', actor: 'anonymous' }],
         async (fixture, evidence) => {
           const initial = await snapshot(fixture);
           const result = await withIntegrationRequest(
@@ -175,7 +175,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: 'outsider' }],
+          [{ role: 'operator', actor: 'outsider' }],
           async (fixture, evidence) => {
             const initial = await snapshot(fixture);
             const result = await withIntegrationRequest(

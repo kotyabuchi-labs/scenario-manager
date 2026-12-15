@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { expect } from 'vitest';
@@ -27,6 +28,7 @@ import type {
   NotificationActors,
 } from '../../../e2e/fixtures/actors';
 import type { FixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
+import type { ActorRole } from '../../../e2e/ledger/schema';
 import type { FixtureConnection } from '../../../scripts/e2e/environmentCredentials';
 import type { IntegrationAttemptMeta } from '../../../scripts/e2e/integrationSchema';
 
@@ -36,6 +38,38 @@ export const readIntegrationConnection = () => {
   if (isNil(file))
     throw new Error('専用integration runnerから実行してください');
   return readEnvironmentCredentials(process.cwd(), file);
+};
+
+/**
+ * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
+ * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
+ */
+export const setSessionNotificationsCreatedAt = async (
+  sessionId: string,
+  type: Database['public']['Enums']['notification_type'],
+  createdAt: Date,
+) => {
+  const connection = readIntegrationConnection();
+  const admin = createClient<Database>(
+    connection.manifest.apiUrl,
+    connection.serviceRoleKey,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    },
+  );
+  const { data, error } = await admin
+    .from('notifications')
+    .update({ created_at: createdAt.toISOString() })
+    .eq('session_id', sessionId)
+    .eq('type', type)
+    .select('notification_id');
+  if (!isNil(error)) throw error;
+  if (isNil(data) || data.length === 0)
+    throw new Error('作成日時を書き換える通知がありません');
 };
 
 /** 利用者JWTで親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
@@ -306,9 +340,13 @@ export const readOtherUsersNotifications = async (
 };
 
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
-type IntegrationBindings<Kind extends string> = readonly {
-  role: string;
-  kind: Kind;
+/**
+ * 台帳の execution の actorBindings と同じ組。役割（role）を、どの利用者（actor）が受け持つか。
+ * role は e2e/ledger/schema.ts の ACTOR_ROLES のどれか、actor は fixture の利用者の種類。
+ */
+type IntegrationBindings<Actor extends string> = readonly {
+  role: ActorRole;
+  actor: Actor;
 }[];
 type IntegrationOperation<Fixture> = (
   fixture: Fixture,
@@ -350,11 +388,11 @@ export const seedIntegrationSchedule = async (fixture: IntegrationFixture) => {
 
 /** taskごとの独立fixtureを作り、失敗時も全cleanupを待って証跡へ反映する。 */
 const withOwnedIntegrationFixture = async <
-  Kind extends string,
-  Fixture extends { actors: Record<Kind, IntegrationOperator> },
+  Actor extends string,
+  Fixture extends { actors: Record<Actor, IntegrationOperator> },
 >(
   context: TestContext,
-  bindings: IntegrationBindings<Kind>,
+  bindings: IntegrationBindings<Actor>,
   operation: IntegrationOperation<Fixture>,
   createFixture: (
     connection: FixtureConnection,
@@ -375,17 +413,17 @@ const withOwnedIntegrationFixture = async <
   const failures: unknown[] = [];
   try {
     const fixture = await createFixture(connection, journal, evidence);
-    evidence.actorBindings = bindings.map(({ role, kind }) => ({
+    evidence.actorBindings = bindings.map(({ role, actor }) => ({
       role,
-      actor: fixture.actors[kind].identity,
+      actor: fixture.actors[actor].identity,
     }));
     evidence.clientKind =
-      bindings.find(({ role }) => role === 'operator')?.kind === 'anonymous'
+      bindings.find(({ role }) => role === 'operator')?.actor === 'anonymous'
         ? 'anonymous'
         : 'user-jwt';
     const operatorBinding = bindings.find(({ role }) => role === 'operator');
     if (isNil(operatorBinding)) throw new Error('実行operatorがありません');
-    const operator = fixture.actors[operatorBinding.kind];
+    const operator = fixture.actors[operatorBinding.actor];
     if (operator.identity.kind === 'anonymous') {
       const { data, error } = await operator.client.auth.getUser();
       if (data.user !== null || error?.name !== 'AuthSessionMissingError')

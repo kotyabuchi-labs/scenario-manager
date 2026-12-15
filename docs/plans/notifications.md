@@ -871,11 +871,11 @@
 
 ## Batch 27: キャラシの登録を促す依頼（RPC と Action）
 
-前提: ## 10「キャラシが未登録のプレイヤーがいないときのボタン」と「失敗したときのエラーの出し方」が決まっていること。
+前提: 「キャラシが未登録のプレイヤーがいないときのボタン」と「失敗したときのエラーの出し方」は決まった（`notifications.decision.remind-no-targets`・`remind-day-boundary`・`error-at-top`）。
 
 ### Step 27-1. 依頼の RPC と Action
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.create.character-sheet-requested`, `notifications.access.remind-gm-only`
 - 対象ファイル:
@@ -885,20 +885,20 @@
 
 ### Step 27-2. 同じセッションでは1日1回まで
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: `notifications.remind.once-per-day`
-- 変更内容: 同じ日の2回目は `ALREADY_REQUESTED_TODAY` で拒否され、通知が増えない。台帳の atomicity は、書き込みの前の拒否では確かめられないので、同じセッションで2回を同時に呼んでも、通知が1組（受け手ごとに1件）しかできないこと（advisory lock とトランザクション）で確かめる
+- 満たす criteria: `notifications.remind.once-per-day`, `notifications.remind.no-targets-rejected`
+- 変更内容: 日付は日本時間で区切る。促す相手が0人なら `NO_PENDING_PLAYERS` で拒否し、その日の回数を使わない（同じ日にあとで未登録の人が出れば促せる）。同じ日の2回目は `ALREADY_REQUESTED_TODAY` で拒否され、通知が増えない。台帳の atomicity は、書き込みの前の拒否では確かめられないので、同じセッションで2回を同時に呼んでも、通知が1組（受け手ごとに1件）しかできないこと（advisory lock とトランザクション）で確かめる
 
 ### Review Checkpoint: Batch 27
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 28: キャラシの登録を促すボタン
 
@@ -906,7 +906,7 @@
 
 - [ ] 完了
 
-- 満たす criteria: `notifications.access.remind-button-gm-only`, `notifications.remind.sent`, `notifications.remind.once-per-day-message`, `notifications.remind.error-message`
+- 満たす criteria: `notifications.access.remind-button-gm-only`, `notifications.remind.sent`, `notifications.remind.no-targets-disabled`, `notifications.remind.once-per-day-message`, `notifications.remind.error-message`
 - 対象ファイル: `src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx`（新規）と stories・test、`ParticipantsSection` 本体、`viewModel.ts`、`.storybook/tests/` の spec、台帳（surface）
 - 変更内容: 見た目はモックの SessionsDetail ボードに従う（手元の部品にはボタンが見当たらない。キャンバスで確かめる）
 
@@ -922,7 +922,7 @@
 
 ---
 
-## criteria と Step の対応（active 73件。planned 4件は末尾）
+## criteria と Step の対応（active 75件。planned 4件は末尾）
 
 層: 統合 = DB を通す統合テスト、comp = コンポーネント（jsdom）、SB = Storybook、iso = isolated E2E。ID の先頭の `notifications.` は省く。
 
@@ -979,6 +979,7 @@
 | link.other-session | behavior | comp | 21-4 |
 | link.feedback | behavior | comp | 21-4 |
 | remind.sent | behavior | SB | 28-1 |
+| remind.no-targets-disabled | behavior | comp | 28-1 |
 | create.application-received | invariant | 統合 | 10-1 |
 | create.application-approved | invariant | 統合 | 10-2 |
 | create.schedule-requested-on-approval | invariant | 統合 | 10-2 |
@@ -1006,6 +1007,7 @@
 | a11y.filter-pressed | constraint | comp | 23-1 |
 | a11y.panel-escape | constraint | SB | 25-2 |
 | remind.once-per-day | constraint | 統合 | 27-2 |
+| remind.no-targets-rejected | constraint | 統合 | 27-2 |
 
 planned（この計画では作らない。`no-trigger-operation-yet`）: `create.feedback-merged`、`display.feedback-merged`、`create.schedule-requested-on-reschedule`、`display.schedule-requested-on-reschedule`
 
@@ -1018,7 +1020,6 @@ planned（この計画では作らない。`no-trigger-operation-yet`）: `creat
 | 既読にする操作・促す操作が失敗したときのエラーの出し方 | Batch 24 の前 | 戻したあとの表示の作り方（Step 25-2・28-1 でも使う） |
 | バッジの件数の上限表示 | Batch 25 の前 | consistency.md は「9+」と決めている（要件への指摘 10） |
 | 取り下げと再申請を繰り返したときの申請の通知 | 運用で問題が出たとき | 今は1回ごとに作る。同じ申請者・同じセッションで短い間隔の重複を作らない決まりにするか |
-| キャラシが未登録のプレイヤーがいないときのボタン | Batch 27 の前 | 0人のときに RPC が何を返すか、1日の回数を消費するかもあわせて決める |
 
 ## ファイル一覧
 

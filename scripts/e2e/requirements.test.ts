@@ -360,7 +360,7 @@ describe('必要観点と実登録の照合', () => {
 
   it('actorの記述順だけではidentityを変えず、端末やprofileは区別する', () => {
     const { execution } = fixture();
-    execution.actorBindings.push({ role: 'viewer', actor: 'keeper' });
+    execution.actorBindings.push({ role: 'observer', actor: 'keeper' });
     const reversed = {
       ...execution,
       actorBindings: [...execution.actorBindings].reverse(),

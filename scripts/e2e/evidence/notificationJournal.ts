@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 
 import {
   NOTIFICATION_USER_KINDS,
-  notificationOperator,
+  notificationBindings,
 } from '../notificationIntegrationPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -47,13 +47,8 @@ export const checkNotificationJournal = (
   add: Add,
 ) => {
   const { definition } = input;
-  const operator = notificationOperator(definition, input.claim.variant);
-  if (
-    isNil(operator) ||
-    !isDeepStrictEqual(input.actorBindings, [
-      { role: 'operator', actor: operator },
-    ])
-  )
+  const bindings = notificationBindings(definition, input.claim.variant);
+  if (isNil(bindings) || !isDeepStrictEqual(input.actorBindings, bindings))
     add('ACTOR_BINDINGS_MISMATCH');
 
   const rosterKinds = ['anonymous', ...NOTIFICATION_USER_KINDS];

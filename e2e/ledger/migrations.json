@@ -728,6 +728,17 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "61456c2b8fe0518e70a213b0cb0acb87ac9d9aaf",
+      "policy": [
+        {
+          "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
+          "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
+          "reference": "e2e/ledger/contracts/notifications-remind.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

@@ -131,7 +131,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { notice, feedbackId } = await noticeForCreator(fixture);
           const response = await withIntegrationRequest(
@@ -181,7 +181,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'anonymous' }],
+        [{ role: 'operator', actor: 'anonymous' }],
         async (fixture, evidence) => {
           await noticeForCreator(fixture);
           const response = await withIntegrationRequest(
@@ -218,7 +218,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'outsider' }],
+        [{ role: 'operator', actor: 'outsider' }],
         async (fixture, evidence) => {
           const { notice } = await noticeForCreator(fixture);
           const response = await withIntegrationRequest(
@@ -257,7 +257,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await changeStatus(fixture, 'IN_PROGRESS');
           await changeStatus(fixture, 'NEW');
@@ -290,7 +290,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
   ) =>
     withNotificationIntegrationFixture(
       context,
-      [{ role: 'operator', kind: operator }],
+      [{ role: 'operator', actor: operator }],
       async (fixture, evidence) => {
         const { notice } = await noticeForCreator(fixture);
 
@@ -351,7 +351,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { notice } = await noticeForCreator(fixture);
 
@@ -389,7 +389,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await prepareMixedNotices(fixture);
           const before = await readStates(fixture, 'creator-only');
@@ -437,7 +437,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'anonymous' }],
+        [{ role: 'operator', actor: 'anonymous' }],
         async (fixture, evidence) => {
           const { notice } = await noticeForCreator(fixture);
 
@@ -479,7 +479,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { notice } = await noticeForCreator(fixture);
 
@@ -521,7 +521,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const { notice } = await noticeForCreator(fixture);
           const creator = fixture.actors['creator-only'];

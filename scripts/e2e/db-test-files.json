@@ -104,6 +104,10 @@
       "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/requestCharacterSheets.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、キャラシの登録を促すActionとRPCが未登録の確定したプレイヤーにだけ依頼の通知を作り、GM・作成者以外と不正なIDを拒否し、同じ日の2回目と同時の呼び出しと促す相手のいない呼び出しで通知を増やさないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },

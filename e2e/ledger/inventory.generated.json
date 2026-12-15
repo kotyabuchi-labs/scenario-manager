@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "e03c8ff7c7874f067c7b2a42fd3ce071ed91e3344ca394c6ef6d16db9b9b9eb6",
+    "fingerprint": "36893767927ce6b2d0a61dc0a1122153923eec9755c7125139aa255f91732f44",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1378,11 +1378,11 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/actions.ts",
-        "hash": "140eb1ae302de7e0312a3f7416deddb65c0f952d946fe44167212a4c0805fa1c"
+        "hash": "348b9ae1b44877f228a66b727495ee70cc2f0b7099a837fba96ccb8810b1d1d9"
       },
       {
         "path": "src/app/(main)/sessions/[id]/adapter.ts",
-        "hash": "539f912a79d2f6279b5ada88d7d53510a80c1f56378ea2ef67a80dc3643c89f9"
+        "hash": "a09d5429aedfa44089e4a4a7bdc43087e430bd6bf541ed1c462dba4ca8097e29"
       },
       {
         "path": "src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx",
@@ -1706,7 +1706,7 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/schema.ts",
-        "hash": "1e17436576dc453de63cab0f8741e99ea61b3c729dfa11a13b7bd6efe836cf93"
+        "hash": "11d9178e9624c3e6537cdaefcdac5c9f491f2ba6049a43347330f3799838b31e"
       },
       {
         "path": "src/app/(main)/sessions/[id]/styles.ts",
@@ -3570,7 +3570,7 @@
       },
       {
         "path": "src/db/types.ts",
-        "hash": "ef7782790b48f2e1d13a5b4bfebf5a4633b2e07da31e0f76d2762c1a24a0cec7"
+        "hash": "8019ab486ac17fc1f86fbfc73c4ffff651232222e474bc7e8b400667c169eec6"
       },
       {
         "path": "src/env.d.ts",
@@ -4550,7 +4550,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 325,
+        "line": 361,
         "column": 14
       },
       "symbol": "applyToSessionAction",
@@ -4561,7 +4561,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 401,
+        "line": 437,
         "column": 14
       },
       "symbol": "cancelApplicationAction",
@@ -4572,7 +4572,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 434,
+        "line": 470,
         "column": 14
       },
       "symbol": "cancelSessionAction",
@@ -4583,7 +4583,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 472,
+        "line": 508,
         "column": 14
       },
       "symbol": "completeSessionAction",
@@ -4594,10 +4594,21 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 238,
+        "line": 241,
         "column": 14
       },
       "symbol": "deleteLinkAction",
+      "slots": []
+    },
+    {
+      "id": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "kind": "action",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 329,
+        "column": 14
+      },
+      "symbol": "requestCharacterSheetsAction",
       "slots": []
     },
     {
@@ -4605,7 +4616,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 82,
+        "line": 85,
         "column": 14
       },
       "symbol": "updateBasicInfoAction",
@@ -4616,7 +4627,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 271,
+        "line": 274,
         "column": 14
       },
       "symbol": "updateCharacterSheetAction",
@@ -4627,7 +4638,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 156,
+        "line": 159,
         "column": 14
       },
       "symbol": "updateMemoAction",
@@ -4638,7 +4649,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 530,
+        "line": 566,
         "column": 14
       },
       "symbol": "updateSessionPhaseAction",
@@ -4649,7 +4660,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 197,
+        "line": 200,
         "column": 14
       },
       "symbol": "upsertLinkAction",
@@ -4660,7 +4671,7 @@
       "kind": "action",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 364,
+        "line": 400,
         "column": 14
       },
       "symbol": "withdrawFromSessionAction",
@@ -10698,7 +10709,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 325,
+        "line": 361,
         "column": 37
       },
       "symbol": "applyToSessionAction",
@@ -10709,7 +10720,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 401,
+        "line": 437,
         "column": 40
       },
       "symbol": "cancelApplicationAction",
@@ -10720,7 +10731,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 434,
+        "line": 470,
         "column": 36
       },
       "symbol": "cancelSessionAction",
@@ -10731,7 +10742,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 472,
+        "line": 508,
         "column": 38
       },
       "symbol": "completeSessionAction",
@@ -10742,10 +10753,21 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 238,
+        "line": 241,
         "column": 33
       },
       "symbol": "deleteLinkAction",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 329,
+        "column": 45
+      },
+      "symbol": "requestCharacterSheetsAction",
       "slots": []
     },
     {
@@ -10753,7 +10775,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 82,
+        "line": 85,
         "column": 38
       },
       "symbol": "updateBasicInfoAction",
@@ -10764,7 +10786,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 271,
+        "line": 274,
         "column": 43
       },
       "symbol": "updateCharacterSheetAction",
@@ -10775,7 +10797,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 156,
+        "line": 159,
         "column": 33
       },
       "symbol": "updateMemoAction",
@@ -10786,7 +10808,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 530,
+        "line": 566,
         "column": 41
       },
       "symbol": "updateSessionPhaseAction",
@@ -10797,7 +10819,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 197,
+        "line": 200,
         "column": 33
       },
       "symbol": "upsertLinkAction",
@@ -10808,7 +10830,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 73,
+        "line": 76,
         "column": 33
       },
       "symbol": "validatePhaseTransition",
@@ -10819,7 +10841,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 364,
+        "line": 400,
         "column": 42
       },
       "symbol": "withdrawFromSessionAction",
@@ -10830,7 +10852,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 76,
+        "line": 81,
         "column": 3
       },
       "symbol": "constructor",
@@ -10841,7 +10863,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 169,
+        "line": 174,
         "column": 37
       },
       "symbol": "buildSessionTimeline",
@@ -10852,7 +10874,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 321,
+        "line": 326,
         "column": 32
       },
       "symbol": "completeSession",
@@ -10863,7 +10885,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 586,
+        "line": 591,
         "column": 34
       },
       "symbol": "deleteSessionLink",
@@ -10874,7 +10896,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 81,
+        "line": 86,
         "column": 33
       },
       "symbol": "getSessionDetail",
@@ -10885,7 +10907,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 494,
+        "line": 499,
         "column": 32
       },
       "symbol": "getSessionLinks",
@@ -10896,10 +10918,21 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 256,
+        "line": 261,
         "column": 32
       },
       "symbol": "getSessionPhase",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 650,
+        "column": 39
+      },
+      "symbol": "requestCharacterSheets",
       "slots": []
     },
     {
@@ -10907,7 +10940,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 65,
+        "line": 70,
         "column": 24
       },
       "symbol": "transformLinks",
@@ -10918,7 +10951,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 46,
+        "line": 51,
         "column": 31
       },
       "symbol": "transformParticipants",
@@ -10929,7 +10962,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 55,
+        "line": 60,
         "column": 27
       },
       "symbol": "transformScenario",
@@ -10940,7 +10973,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 37,
+        "line": 42,
         "column": 26
       },
       "symbol": "transformUserRef",
@@ -10951,7 +10984,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 615,
+        "line": 620,
         "column": 40
       },
       "symbol": "updateCharacterSheetUrl",
@@ -10962,7 +10995,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 396,
+        "line": 401,
         "column": 39
       },
       "symbol": "updateSessionBasicInfo",
@@ -10973,7 +11006,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 368,
+        "line": 373,
         "column": 34
       },
       "symbol": "updateSessionMemo",
@@ -10984,7 +11017,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 287,
+        "line": 292,
         "column": 35
       },
       "symbol": "updateSessionPhase",
@@ -10995,7 +11028,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 524,
+        "line": 529,
         "column": 34
       },
       "symbol": "upsertSessionLink",
@@ -32690,6 +32723,17 @@
       "slots": []
     },
     {
+      "id": "rpc:request_character_sheets",
+      "kind": "rpc",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 655,
+        "column": 35
+      },
+      "symbol": "request_character_sheets",
+      "slots": []
+    },
+    {
       "id": "rpc:search_scenarios",
       "kind": "rpc",
       "source": {
@@ -32760,7 +32804,7 @@
       "kind": "table",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 92,
+        "line": 97,
         "column": 9
       },
       "symbol": "game_schedule_time_blocks",
@@ -32848,7 +32892,7 @@
       "kind": "table",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 500,
+        "line": 505,
         "column": 35
       },
       "symbol": "session_links",
@@ -33068,7 +33112,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 325,
+        "line": 361,
         "column": 14
       }
     },
@@ -33078,7 +33122,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 401,
+        "line": 437,
         "column": 14
       }
     },
@@ -33088,7 +33132,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 434,
+        "line": 470,
         "column": 14
       }
     },
@@ -33098,7 +33142,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 472,
+        "line": 508,
         "column": 14
       }
     },
@@ -33108,7 +33152,17 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 238,
+        "line": 241,
+        "column": 14
+      }
+    },
+    {
+      "from": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "kind": "exports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 329,
         "column": 14
       }
     },
@@ -33118,7 +33172,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 82,
+        "line": 85,
         "column": 14
       }
     },
@@ -33128,7 +33182,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 271,
+        "line": 274,
         "column": 14
       }
     },
@@ -33138,7 +33192,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 156,
+        "line": 159,
         "column": 14
       }
     },
@@ -33148,7 +33202,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 530,
+        "line": 566,
         "column": 14
       }
     },
@@ -33158,7 +33212,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 197,
+        "line": 200,
         "column": 14
       }
     },
@@ -33168,7 +33222,7 @@
       "kind": "exports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 364,
+        "line": 400,
         "column": 14
       }
     },
@@ -44388,7 +44442,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 331,
+        "line": 367,
         "column": 26
       }
     },
@@ -44398,7 +44452,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 345,
+        "line": 381,
         "column": 26
       }
     },
@@ -44408,7 +44462,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 354,
+        "line": 390,
         "column": 5
       }
     },
@@ -44418,7 +44472,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 333,
+        "line": 369,
         "column": 14
       }
     },
@@ -44428,7 +44482,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 339,
+        "line": 375,
         "column": 14
       }
     },
@@ -44438,7 +44492,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 351,
+        "line": 387,
         "column": 14
       }
     },
@@ -44448,7 +44502,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 357,
+        "line": 393,
         "column": 12
       }
     },
@@ -44458,7 +44512,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 355,
+        "line": 391,
         "column": 12
       }
     },
@@ -44468,7 +44522,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 406,
+        "line": 442,
         "column": 26
       }
     },
@@ -44478,7 +44532,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 418,
+        "line": 454,
         "column": 26
       }
     },
@@ -44488,7 +44542,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 424,
+        "line": 460,
         "column": 5
       }
     },
@@ -44498,7 +44552,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 408,
+        "line": 444,
         "column": 14
       }
     },
@@ -44508,7 +44562,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 413,
+        "line": 449,
         "column": 14
       }
     },
@@ -44518,7 +44572,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 421,
+        "line": 457,
         "column": 14
       }
     },
@@ -44528,7 +44582,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 427,
+        "line": 463,
         "column": 12
       }
     },
@@ -44538,7 +44592,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 425,
+        "line": 461,
         "column": 12
       }
     },
@@ -44548,7 +44602,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 439,
+        "line": 475,
         "column": 26
       }
     },
@@ -44558,7 +44612,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 456,
+        "line": 492,
         "column": 26
       }
     },
@@ -44568,7 +44622,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 444,
+        "line": 480,
         "column": 33
       }
     },
@@ -44578,7 +44632,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 462,
+        "line": 498,
         "column": 5
       }
     },
@@ -44588,7 +44642,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 441,
+        "line": 477,
         "column": 14
       }
     },
@@ -44598,7 +44652,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 446,
+        "line": 482,
         "column": 14
       }
     },
@@ -44608,7 +44662,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 451,
+        "line": 487,
         "column": 14
       }
     },
@@ -44618,7 +44672,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 459,
+        "line": 495,
         "column": 14
       }
     },
@@ -44628,7 +44682,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 465,
+        "line": 501,
         "column": 12
       }
     },
@@ -44638,7 +44692,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 463,
+        "line": 499,
         "column": 12
       }
     },
@@ -44648,7 +44702,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 501,
+        "line": 537,
         "column": 10
       }
     },
@@ -44658,7 +44712,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 510,
+        "line": 546,
         "column": 26
       }
     },
@@ -44668,7 +44722,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 496,
+        "line": 532,
         "column": 31
       }
     },
@@ -44678,7 +44732,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 478,
+        "line": 514,
         "column": 26
       }
     },
@@ -44688,7 +44742,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 483,
+        "line": 519,
         "column": 33
       }
     },
@@ -44698,7 +44752,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 520,
+        "line": 556,
         "column": 5
       }
     },
@@ -44708,7 +44762,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 480,
+        "line": 516,
         "column": 14
       }
     },
@@ -44718,7 +44772,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 485,
+        "line": 521,
         "column": 14
       }
     },
@@ -44728,7 +44782,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 490,
+        "line": 526,
         "column": 14
       }
     },
@@ -44738,7 +44792,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 498,
+        "line": 534,
         "column": 14
       }
     },
@@ -44748,7 +44802,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 502,
+        "line": 538,
         "column": 14
       }
     },
@@ -44758,7 +44812,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 517,
+        "line": 553,
         "column": 14
       }
     },
@@ -44768,7 +44822,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 523,
+        "line": 559,
         "column": 12
       }
     },
@@ -44778,7 +44832,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 521,
+        "line": 557,
         "column": 12
       }
     },
@@ -44788,7 +44842,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 255,
+        "line": 258,
         "column": 26
       }
     },
@@ -44798,7 +44852,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 244,
+        "line": 247,
         "column": 26
       }
     },
@@ -44808,7 +44862,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 249,
+        "line": 252,
         "column": 33
       }
     },
@@ -44818,7 +44872,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 261,
+        "line": 264,
         "column": 5
       }
     },
@@ -44828,7 +44882,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 246,
+        "line": 249,
         "column": 14
       }
     },
@@ -44838,7 +44892,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 251,
+        "line": 254,
         "column": 14
       }
     },
@@ -44848,7 +44902,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 258,
+        "line": 261,
         "column": 14
       }
     },
@@ -44858,7 +44912,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 264,
+        "line": 267,
         "column": 12
       }
     },
@@ -44868,7 +44922,107 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 262,
+        "line": 265,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 347,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 336,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/app/(main)/sessions/participantAdapter.ts#isSessionManager",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 342,
+        "column": 33
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/lib/validateUlid.ts#isValidUlid",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 332,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 333,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 338,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 344,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 350,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 354,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 352,
         "column": 12
       }
     },
@@ -44878,7 +45032,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 125,
+        "line": 128,
         "column": 33
       }
     },
@@ -44888,7 +45042,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 136,
+        "line": 139,
         "column": 26
       }
     },
@@ -44898,7 +45052,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 88,
+        "line": 91,
         "column": 26
       }
     },
@@ -44908,7 +45062,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 93,
+        "line": 96,
         "column": 33
       }
     },
@@ -44918,7 +45072,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 146,
+        "line": 149,
         "column": 5
       }
     },
@@ -44928,7 +45082,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 106,
+        "line": 109,
         "column": 28
       }
     },
@@ -44938,7 +45092,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 100,
+        "line": 103,
         "column": 14
       }
     },
@@ -44948,7 +45102,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 115,
+        "line": 118,
         "column": 14
       }
     },
@@ -44958,7 +45112,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 119,
+        "line": 122,
         "column": 14
       }
     },
@@ -44968,7 +45122,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 127,
+        "line": 130,
         "column": 16
       }
     },
@@ -44978,7 +45132,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 132,
+        "line": 135,
         "column": 16
       }
     },
@@ -44988,7 +45142,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 143,
+        "line": 146,
         "column": 14
       }
     },
@@ -44998,7 +45152,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 149,
+        "line": 152,
         "column": 12
       }
     },
@@ -45008,7 +45162,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 90,
+        "line": 93,
         "column": 14
       }
     },
@@ -45018,7 +45172,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 95,
+        "line": 98,
         "column": 14
       }
     },
@@ -45028,7 +45182,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 147,
+        "line": 150,
         "column": 12
       }
     },
@@ -45038,7 +45192,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 107,
+        "line": 110,
         "column": 63
       }
     },
@@ -45048,7 +45202,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 305,
+        "line": 308,
         "column": 26
       }
     },
@@ -45058,7 +45212,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 277,
+        "line": 280,
         "column": 26
       }
     },
@@ -45068,7 +45222,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 315,
+        "line": 318,
         "column": 5
       }
     },
@@ -45078,7 +45232,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 283,
+        "line": 286,
         "column": 28
       }
     },
@@ -45088,7 +45242,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 279,
+        "line": 282,
         "column": 14
       }
     },
@@ -45098,7 +45252,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 293,
+        "line": 296,
         "column": 14
       }
     },
@@ -45108,7 +45262,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 299,
+        "line": 302,
         "column": 14
       }
     },
@@ -45118,7 +45272,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 312,
+        "line": 315,
         "column": 14
       }
     },
@@ -45128,7 +45282,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 318,
+        "line": 321,
         "column": 12
       }
     },
@@ -45138,7 +45292,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 316,
+        "line": 319,
         "column": 12
       }
     },
@@ -45148,7 +45302,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 284,
+        "line": 287,
         "column": 41
       }
     },
@@ -45158,7 +45312,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 181,
+        "line": 184,
         "column": 26
       }
     },
@@ -45168,7 +45322,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 162,
+        "line": 165,
         "column": 26
       }
     },
@@ -45178,7 +45332,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 167,
+        "line": 170,
         "column": 33
       }
     },
@@ -45188,7 +45342,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 187,
+        "line": 190,
         "column": 5
       }
     },
@@ -45198,7 +45352,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 164,
+        "line": 167,
         "column": 14
       }
     },
@@ -45208,7 +45362,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 169,
+        "line": 172,
         "column": 14
       }
     },
@@ -45218,7 +45372,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 175,
+        "line": 178,
         "column": 14
       }
     },
@@ -45228,7 +45382,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 184,
+        "line": 187,
         "column": 14
       }
     },
@@ -45238,7 +45392,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 190,
+        "line": 193,
         "column": 12
       }
     },
@@ -45248,7 +45402,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 188,
+        "line": 191,
         "column": 12
       }
     },
@@ -45258,7 +45412,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 566,
+        "line": 602,
         "column": 10
       }
     },
@@ -45268,7 +45422,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 561,
+        "line": 597,
         "column": 31
       }
     },
@@ -45278,7 +45432,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 575,
+        "line": 611,
         "column": 26
       }
     },
@@ -45288,7 +45442,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 537,
+        "line": 573,
         "column": 26
       }
     },
@@ -45298,7 +45452,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 543,
+        "line": 579,
         "column": 33
       }
     },
@@ -45308,7 +45462,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 585,
+        "line": 621,
         "column": 5
       }
     },
@@ -45318,7 +45472,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 539,
+        "line": 575,
         "column": 14
       }
     },
@@ -45328,7 +45482,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 545,
+        "line": 581,
         "column": 14
       }
     },
@@ -45338,7 +45492,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 557,
+        "line": 593,
         "column": 14
       }
     },
@@ -45348,7 +45502,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 563,
+        "line": 599,
         "column": 14
       }
     },
@@ -45358,7 +45512,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 567,
+        "line": 603,
         "column": 14
       }
     },
@@ -45368,7 +45522,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 582,
+        "line": 618,
         "column": 14
       }
     },
@@ -45378,7 +45532,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 588,
+        "line": 624,
         "column": 12
       }
     },
@@ -45388,7 +45542,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 586,
+        "line": 622,
         "column": 12
       }
     },
@@ -45398,7 +45552,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 222,
+        "line": 225,
         "column": 26
       }
     },
@@ -45408,7 +45562,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 203,
+        "line": 206,
         "column": 26
       }
     },
@@ -45418,7 +45572,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 208,
+        "line": 211,
         "column": 33
       }
     },
@@ -45428,7 +45582,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 228,
+        "line": 231,
         "column": 5
       }
     },
@@ -45438,7 +45592,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 205,
+        "line": 208,
         "column": 14
       }
     },
@@ -45448,7 +45602,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 210,
+        "line": 213,
         "column": 14
       }
     },
@@ -45458,7 +45612,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 216,
+        "line": 219,
         "column": 14
       }
     },
@@ -45468,7 +45622,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 225,
+        "line": 228,
         "column": 14
       }
     },
@@ -45478,7 +45632,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 231,
+        "line": 234,
         "column": 12
       }
     },
@@ -45488,7 +45642,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 229,
+        "line": 232,
         "column": 12
       }
     },
@@ -45498,7 +45652,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 369,
+        "line": 405,
         "column": 26
       }
     },
@@ -45508,7 +45662,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 381,
+        "line": 417,
         "column": 26
       }
     },
@@ -45518,7 +45672,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 391,
+        "line": 427,
         "column": 5
       }
     },
@@ -45528,7 +45682,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 371,
+        "line": 407,
         "column": 14
       }
     },
@@ -45538,7 +45692,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 376,
+        "line": 412,
         "column": 14
       }
     },
@@ -45548,7 +45702,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 388,
+        "line": 424,
         "column": 14
       }
     },
@@ -45558,7 +45712,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 394,
+        "line": 430,
         "column": 12
       }
     },
@@ -45568,7 +45722,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 392,
+        "line": 428,
         "column": 12
       }
     },
@@ -45578,7 +45732,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 219,
+        "line": 224,
         "column": 25
       }
     },
@@ -45588,7 +45742,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 214,
+        "line": 219,
         "column": 22
       }
     },
@@ -45598,7 +45752,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 327,
+        "line": 332,
         "column": 28
       }
     },
@@ -45608,7 +45762,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 350,
+        "line": 355,
         "column": 14
       }
     },
@@ -45618,7 +45772,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 354,
+        "line": 359,
         "column": 14
       }
     },
@@ -45628,7 +45782,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 360,
+        "line": 365,
         "column": 12
       }
     },
@@ -45638,7 +45792,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 357,
+        "line": 362,
         "column": 12
       }
     },
@@ -45648,7 +45802,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 341,
+        "line": 346,
         "column": 52
       }
     },
@@ -45658,7 +45812,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 591,
+        "line": 596,
         "column": 28
       }
     },
@@ -45668,7 +45822,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 601,
+        "line": 606,
         "column": 14
       }
     },
@@ -45678,7 +45832,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 607,
+        "line": 612,
         "column": 12
       }
     },
@@ -45688,7 +45842,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 604,
+        "line": 609,
         "column": 12
       }
     },
@@ -45698,7 +45852,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 593,
+        "line": 598,
         "column": 29
       }
     },
@@ -45708,7 +45862,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 128,
+        "line": 133,
         "column": 18
       }
     },
@@ -45718,7 +45872,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 153,
+        "line": 158,
         "column": 14
       }
     },
@@ -45728,7 +45882,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 152,
+        "line": 157,
         "column": 21
       }
     },
@@ -45738,7 +45892,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 147,
+        "line": 152,
         "column": 17
       }
     },
@@ -45748,7 +45902,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 131,
+        "line": 136,
         "column": 21
       }
     },
@@ -45758,7 +45912,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 154,
+        "line": 159,
         "column": 15
       }
     },
@@ -45768,7 +45922,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 86,
+        "line": 91,
         "column": 28
       }
     },
@@ -45778,7 +45932,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 140,
+        "line": 145,
         "column": 25
       }
     },
@@ -45788,7 +45942,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 140,
+        "line": 145,
         "column": 39
       }
     },
@@ -45798,7 +45952,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 136,
+        "line": 141,
         "column": 29
       }
     },
@@ -45808,7 +45962,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 148,
+        "line": 153,
         "column": 27
       }
     },
@@ -45818,7 +45972,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 120,
+        "line": 125,
         "column": 14
       }
     },
@@ -45828,17 +45982,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 124,
-        "column": 14
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionDetail",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 128,
+        "line": 129,
         "column": 14
       }
     },
@@ -45858,7 +46002,17 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 161,
+        "line": 138,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionDetail",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 166,
         "column": 12
       }
     },
@@ -45868,7 +46022,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 158,
+        "line": 163,
         "column": 12
       }
     },
@@ -45878,7 +46032,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 92,
+        "line": 97,
         "column": 9
       }
     },
@@ -45888,7 +46042,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 103,
+        "line": 108,
         "column": 7
       }
     },
@@ -45898,7 +46052,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 498,
+        "line": 503,
         "column": 28
       }
     },
@@ -45908,7 +46062,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 507,
+        "line": 512,
         "column": 14
       }
     },
@@ -45918,7 +46072,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 517,
+        "line": 522,
         "column": 12
       }
     },
@@ -45928,7 +46082,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 514,
+        "line": 519,
         "column": 12
       }
     },
@@ -45938,7 +46092,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 500,
+        "line": 505,
         "column": 35
       }
     },
@@ -45948,7 +46102,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 260,
+        "line": 265,
         "column": 28
       }
     },
@@ -45958,7 +46112,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 269,
+        "line": 274,
         "column": 14
       }
     },
@@ -45968,7 +46122,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 273,
+        "line": 278,
         "column": 14
       }
     },
@@ -45978,7 +46132,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 279,
+        "line": 284,
         "column": 12
       }
     },
@@ -45988,7 +46142,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 276,
+        "line": 281,
         "column": 12
       }
     },
@@ -45998,7 +46152,67 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 261,
+        "line": 266,
+        "column": 35
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 654,
+        "column": 28
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 661,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 666,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 671,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 668,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "to": "rpc:request_character_sheets",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 655,
         "column": 35
       }
     },
@@ -46008,7 +46222,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 66,
+        "line": 71,
         "column": 3
       }
     },
@@ -46018,7 +46232,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 59,
+        "line": 64,
         "column": 8
       }
     },
@@ -46028,7 +46242,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 60,
+        "line": 65,
         "column": 13
       }
     },
@@ -46038,7 +46252,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 57,
+        "line": 62,
         "column": 15
       }
     },
@@ -46048,7 +46262,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 60,
+        "line": 65,
         "column": 27
       }
     },
@@ -46058,7 +46272,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 41,
+        "line": 46,
         "column": 15
       }
     },
@@ -46068,7 +46282,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 621,
+        "line": 626,
         "column": 28
       }
     },
@@ -46078,7 +46292,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 631,
+        "line": 636,
         "column": 14
       }
     },
@@ -46088,7 +46302,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 637,
+        "line": 642,
         "column": 12
       }
     },
@@ -46098,7 +46312,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 634,
+        "line": 639,
         "column": 12
       }
     },
@@ -46108,7 +46322,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 623,
+        "line": 628,
         "column": 29
       }
     },
@@ -46118,7 +46332,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 402,
+        "line": 407,
         "column": 28
       }
     },
@@ -46128,7 +46342,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 413,
+        "line": 418,
         "column": 14
       }
     },
@@ -46138,7 +46352,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 417,
+        "line": 422,
         "column": 14
       }
     },
@@ -46148,7 +46362,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 437,
+        "line": 442,
         "column": 16
       }
     },
@@ -46158,7 +46372,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 444,
+        "line": 449,
         "column": 16
       }
     },
@@ -46168,7 +46382,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 452,
+        "line": 457,
         "column": 16
       }
     },
@@ -46178,7 +46392,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 474,
+        "line": 479,
         "column": 16
       }
     },
@@ -46188,7 +46402,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 477,
+        "line": 482,
         "column": 14
       }
     },
@@ -46198,7 +46412,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 481,
+        "line": 486,
         "column": 14
       }
     },
@@ -46208,7 +46422,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 487,
+        "line": 492,
         "column": 12
       }
     },
@@ -46218,7 +46432,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 484,
+        "line": 489,
         "column": 12
       }
     },
@@ -46228,7 +46442,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 405,
+        "line": 410,
         "column": 56
       }
     },
@@ -46238,7 +46452,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 456,
+        "line": 461,
         "column": 52
       }
     },
@@ -46248,7 +46462,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 428,
+        "line": 433,
         "column": 50
       }
     },
@@ -46258,7 +46472,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 373,
+        "line": 378,
         "column": 28
       }
     },
@@ -46268,7 +46482,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 382,
+        "line": 387,
         "column": 14
       }
     },
@@ -46278,7 +46492,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 388,
+        "line": 393,
         "column": 12
       }
     },
@@ -46288,7 +46502,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 385,
+        "line": 390,
         "column": 12
       }
     },
@@ -46298,7 +46512,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 375,
+        "line": 380,
         "column": 29
       }
     },
@@ -46308,7 +46522,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 293,
+        "line": 298,
         "column": 28
       }
     },
@@ -46318,7 +46532,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 303,
+        "line": 308,
         "column": 14
       }
     },
@@ -46328,7 +46542,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 307,
+        "line": 312,
         "column": 14
       }
     },
@@ -46338,7 +46552,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 313,
+        "line": 318,
         "column": 12
       }
     },
@@ -46348,7 +46562,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 310,
+        "line": 315,
         "column": 12
       }
     },
@@ -46358,7 +46572,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 294,
+        "line": 299,
         "column": 52
       }
     },
@@ -46368,7 +46582,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 534,
+        "line": 539,
         "column": 28
       }
     },
@@ -46378,7 +46592,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 555,
+        "line": 560,
         "column": 17
       }
     },
@@ -46388,7 +46602,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 576,
+        "line": 581,
         "column": 15
       }
     },
@@ -46398,7 +46612,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 555,
+        "line": 560,
         "column": 31
       }
     },
@@ -46408,7 +46622,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 576,
+        "line": 581,
         "column": 29
       }
     },
@@ -46418,7 +46632,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 552,
+        "line": 557,
         "column": 16
       }
     },
@@ -46428,7 +46642,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 573,
+        "line": 578,
         "column": 14
       }
     },
@@ -46438,7 +46652,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 579,
+        "line": 584,
         "column": 12
       }
     },
@@ -46448,7 +46662,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 555,
+        "line": 560,
         "column": 14
       }
     },
@@ -46458,7 +46672,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 576,
+        "line": 581,
         "column": 12
       }
     },
@@ -46468,7 +46682,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 538,
+        "line": 543,
         "column": 37
       }
     },
@@ -46478,7 +46692,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 559,
+        "line": 564,
         "column": 35
       }
     },
@@ -92408,7 +92622,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 325,
+        "line": 361,
         "column": 37
       }
     },
@@ -92418,7 +92632,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 401,
+        "line": 437,
         "column": 40
       }
     },
@@ -92428,7 +92642,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 434,
+        "line": 470,
         "column": 36
       }
     },
@@ -92438,7 +92652,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 472,
+        "line": 508,
         "column": 38
       }
     },
@@ -92448,8 +92662,18 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 238,
+        "line": 241,
         "column": 33
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/actions.ts",
+      "to": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 329,
+        "column": 45
       }
     },
     {
@@ -92458,7 +92682,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 82,
+        "line": 85,
         "column": 38
       }
     },
@@ -92468,7 +92692,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 271,
+        "line": 274,
         "column": 43
       }
     },
@@ -92478,7 +92702,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 156,
+        "line": 159,
         "column": 33
       }
     },
@@ -92488,7 +92712,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 530,
+        "line": 566,
         "column": 41
       }
     },
@@ -92498,7 +92722,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 197,
+        "line": 200,
         "column": 33
       }
     },
@@ -92508,7 +92732,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 73,
+        "line": 76,
         "column": 33
       }
     },
@@ -92518,7 +92742,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 364,
+        "line": 400,
         "column": 42
       }
     },
@@ -92528,7 +92752,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 53,
+        "line": 56,
         "column": 16
       }
     },
@@ -92548,7 +92772,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 23,
+        "line": 24,
         "column": 1
       }
     },
@@ -92578,7 +92802,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 35,
+        "line": 36,
         "column": 1
       }
     },
@@ -92588,23 +92812,13 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
-        "line": 36,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/actions.ts",
-      "to": "module:src/lib/logger.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/actions.ts",
         "line": 37,
         "column": 1
       }
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/actions.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
@@ -92614,11 +92828,31 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/actions.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/actions.ts",
         "line": 39,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/actions.ts",
+      "to": "module:src/lib/validateUlid.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 40,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/actions.ts",
+        "line": 41,
         "column": 1
       }
     },
@@ -92628,7 +92862,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 76,
+        "line": 81,
         "column": 3
       }
     },
@@ -92638,7 +92872,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 169,
+        "line": 174,
         "column": 37
       }
     },
@@ -92648,7 +92882,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 321,
+        "line": 326,
         "column": 32
       }
     },
@@ -92658,7 +92892,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 586,
+        "line": 591,
         "column": 34
       }
     },
@@ -92668,7 +92902,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 81,
+        "line": 86,
         "column": 33
       }
     },
@@ -92678,7 +92912,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 494,
+        "line": 499,
         "column": 32
       }
     },
@@ -92688,8 +92922,18 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 256,
+        "line": 261,
         "column": 32
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
+      "to": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 650,
+        "column": 39
       }
     },
     {
@@ -92698,7 +92942,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 65,
+        "line": 70,
         "column": 24
       }
     },
@@ -92708,7 +92952,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 46,
+        "line": 51,
         "column": 31
       }
     },
@@ -92718,7 +92962,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 55,
+        "line": 60,
         "column": 27
       }
     },
@@ -92728,7 +92972,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 37,
+        "line": 42,
         "column": 26
       }
     },
@@ -92738,7 +92982,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 615,
+        "line": 620,
         "column": 40
       }
     },
@@ -92748,7 +92992,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 396,
+        "line": 401,
         "column": 39
       }
     },
@@ -92758,7 +93002,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 368,
+        "line": 373,
         "column": 34
       }
     },
@@ -92768,7 +93012,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 287,
+        "line": 292,
         "column": 35
       }
     },
@@ -92778,7 +93022,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 524,
+        "line": 529,
         "column": 34
       }
     },
@@ -92788,7 +93032,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 30,
+        "line": 35,
         "column": 16
       }
     },
@@ -92798,7 +93042,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 243,
+        "line": 248,
         "column": 40
       }
     },
@@ -92808,7 +93052,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 150,
+        "line": 155,
         "column": 11
       }
     },
@@ -92818,27 +93062,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 50,
-        "column": 8
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
-      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 51,
-        "column": 11
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
-      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 511,
+        "line": 516,
         "column": 14
       }
     },
@@ -92848,7 +93072,27 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 66,
+        "line": 55,
+        "column": 8
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
+      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 56,
+        "column": 11
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
+      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 71,
         "column": 38
       }
     },
@@ -92858,8 +93102,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 51,
-        "column": 25
+        "line": 516,
+        "column": 28
       }
     },
     {
@@ -92868,13 +93112,13 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 511,
-        "column": 28
+        "line": 56,
+        "column": 25
       }
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
-      "to": "module:src/db/enum.ts",
+      "to": "module:src/app/(main)/sessions/[id]/schema.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
@@ -92884,17 +93128,7 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
-      "to": "module:src/lib/logger.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 5,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
-      "to": "module:src/lib/sessionSchedule.ts",
+      "to": "module:src/db/enum.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
@@ -92904,11 +93138,31 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
+      "to": "module:src/lib/sessionSchedule.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/adapter.ts",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 11,
+        "line": 13,
         "column": 1
       }
     },
@@ -92918,7 +93172,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 12,
+        "line": 14,
         "column": 1
       }
     },
@@ -92928,7 +93182,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/adapter.ts",
-        "line": 17,
+        "line": 19,
         "column": 1
       }
     },
@@ -250462,7 +250716,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 325,
+          "line": 361,
           "column": 37
         },
         "kind": "symbol"
@@ -250471,7 +250725,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 401,
+          "line": 437,
           "column": 40
         },
         "kind": "symbol"
@@ -250480,7 +250734,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 434,
+          "line": 470,
           "column": 36
         },
         "kind": "symbol"
@@ -250489,7 +250743,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 472,
+          "line": 508,
           "column": 38
         },
         "kind": "symbol"
@@ -250498,8 +250752,17 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#deleteLinkAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 238,
+          "line": 241,
           "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/actions.ts",
+          "line": 329,
+          "column": 45
         },
         "kind": "symbol"
       },
@@ -250507,7 +250770,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 82,
+          "line": 85,
           "column": 38
         },
         "kind": "symbol"
@@ -250516,7 +250779,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#updateCharacterSheetAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 271,
+          "line": 274,
           "column": 43
         },
         "kind": "symbol"
@@ -250525,7 +250788,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#updateMemoAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 156,
+          "line": 159,
           "column": 33
         },
         "kind": "symbol"
@@ -250534,7 +250797,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 530,
+          "line": 566,
           "column": 41
         },
         "kind": "symbol"
@@ -250543,7 +250806,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 197,
+          "line": 200,
           "column": 33
         },
         "kind": "symbol"
@@ -250552,7 +250815,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#validatePhaseTransition",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 73,
+          "line": 76,
           "column": 33
         },
         "kind": "symbol"
@@ -250561,7 +250824,7 @@
         "id": "function:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
         "source": {
           "file": "src/app/(main)/sessions/[id]/actions.ts",
-          "line": 364,
+          "line": 400,
           "column": 42
         },
         "kind": "symbol"
@@ -250570,7 +250833,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#SessionNotFoundError/constructor",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 76,
+          "line": 81,
           "column": 3
         },
         "kind": "symbol"
@@ -250579,7 +250842,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#buildSessionTimeline",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 169,
+          "line": 174,
           "column": 37
         },
         "kind": "symbol"
@@ -250588,7 +250851,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#completeSession",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 321,
+          "line": 326,
           "column": 32
         },
         "kind": "symbol"
@@ -250597,7 +250860,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 586,
+          "line": 591,
           "column": 34
         },
         "kind": "symbol"
@@ -250606,7 +250869,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionDetail",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 81,
+          "line": 86,
           "column": 33
         },
         "kind": "symbol"
@@ -250615,7 +250878,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 494,
+          "line": 499,
           "column": 32
         },
         "kind": "symbol"
@@ -250624,8 +250887,17 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionPhase",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 256,
+          "line": 261,
           "column": 32
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/adapter.ts",
+          "line": 650,
+          "column": 39
         },
         "kind": "symbol"
       },
@@ -250633,7 +250905,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#transformLinks",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 65,
+          "line": 70,
           "column": 24
         },
         "kind": "symbol"
@@ -250642,7 +250914,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#transformParticipants",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 46,
+          "line": 51,
           "column": 31
         },
         "kind": "symbol"
@@ -250651,7 +250923,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#transformScenario",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 55,
+          "line": 60,
           "column": 27
         },
         "kind": "symbol"
@@ -250660,7 +250932,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#transformUserRef",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 37,
+          "line": 42,
           "column": 26
         },
         "kind": "symbol"
@@ -250669,7 +250941,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 615,
+          "line": 620,
           "column": 40
         },
         "kind": "symbol"
@@ -250678,7 +250950,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 396,
+          "line": 401,
           "column": 39
         },
         "kind": "symbol"
@@ -250687,7 +250959,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionMemo",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 368,
+          "line": 373,
           "column": 34
         },
         "kind": "symbol"
@@ -250696,7 +250968,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionPhase",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 287,
+          "line": 292,
           "column": 35
         },
         "kind": "symbol"
@@ -250705,7 +250977,7 @@
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 524,
+          "line": 529,
           "column": 34
         },
         "kind": "symbol"
@@ -270223,6 +270495,15 @@
         "kind": "symbol"
       },
       {
+        "id": "rpc:request_character_sheets",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/adapter.ts",
+          "line": 655,
+          "column": 35
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "rpc:search_scenarios",
         "source": {
           "file": "src/app/(main)/scenarios/adapter.ts",
@@ -282340,7 +282621,7 @@
         "id": "table:game_schedule_time_blocks",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 92,
+          "line": 97,
           "column": 9
         },
         "kind": "symbol"
@@ -282403,7 +282684,7 @@
         "id": "table:session_links",
         "source": {
           "file": "src/app/(main)/sessions/[id]/adapter.ts",
-          "line": 500,
+          "line": 505,
           "column": 35
         },
         "kind": "symbol"

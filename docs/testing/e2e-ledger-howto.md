@@ -53,6 +53,20 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 - `schedule`、`session-application` など: isolated の所有データ。actor は `anonymous` `creator-only` `keeper-only` `outsider` `confirmed-player` `applicant` など
 - `*-stories`: Storybook。actor なし
 
+### role（`actorBindings` の `role` と case の `roles`）
+
+`actorBindings` は「どの利用者（`actor`）が、このテストで何をするか（`role`）」の組。`actor` は上の fixture の利用者の種類、`role` は次の一覧のどれか（正本は `e2e/ledger/schema.ts` の `ACTOR_ROLES`。一覧に無い role は読み込みで止まる）。
+
+| role | 意味 |
+| --- | --- |
+| `operator` | 確かめる操作を行う利用者。integration と isolated の case には必ず1人いる |
+| `co-operator` | operator のほかに、同じテストの中で操作する利用者（同じ日の2回目、同時の呼び出し、前提を変える操作） |
+| `observer` | 操作せず、operator の操作の結果が自分の画面にも出ることを確かめる利用者 |
+| `visitor` | 操作も確認もせず、公開ページを開くだけの利用者（旧 app の表示の確認） |
+| `claimed-actor` | RPC の引数で「この利用者として操作する」と名乗られる利用者。operator と違えば拒否されることを確かめる |
+
+テストの helper（`withNotificationIntegrationFixture` などの bindings）も同じ組を `{ role, actor }` と書く。通知の統合テストで2人以上が操作するときは、`scripts/e2e/notificationIntegrationPolicy.ts` の表にも同じ組を書く。
+
 ## 手順1: 新しい入口に契約とテストを足す
 
 ### 1. 対象の ID を探す

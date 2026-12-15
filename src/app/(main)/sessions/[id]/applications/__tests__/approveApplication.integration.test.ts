@@ -34,7 +34,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
     async (context) => {
       await withApplicationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async ({ actors, session, journal, initial, snapshot }, evidence) => {
           const { sessionId, applicantId } = session;
           const result = await withIntegrationRequest(
@@ -94,7 +94,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const result = await withIntegrationRequest(
               actors[variant],
@@ -145,7 +145,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: 'creator-only' }],
+          [{ role: 'operator', actor: 'creator-only' }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const result = await withIntegrationRequest(
               actors['creator-only'],

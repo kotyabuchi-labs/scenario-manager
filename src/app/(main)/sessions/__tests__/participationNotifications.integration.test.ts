@@ -136,7 +136,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           const { actors } = fixture;
           await applyAsApplicant(fixture);
@@ -165,7 +165,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           const { actors } = fixture;
           await applyAsApplicant(fixture);
@@ -199,7 +199,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await approveAsCreator(fixture);
 
@@ -233,7 +233,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           await approveAsCreator(fixture);
 
@@ -268,7 +268,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'confirmed-player' }],
+        [{ role: 'operator', actor: 'confirmed-player' }],
         async (fixture, evidence) => {
           await withdrawAs(fixture, 'confirmed-player');
 
@@ -303,7 +303,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           const { actors, session, journal } = fixture;
           const result = await withIntegrationRequest(
@@ -337,7 +337,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           await withdrawAs(fixture, 'applicant');
           // 申請の行は残り、辞退した状態になる
@@ -365,7 +365,7 @@ describe.sequential('参加の出来事の通知', () => {
     async (context) => {
       await withNotificationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           await applyAsApplicant(fixture);
 
