@@ -31,6 +31,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 - isolatedまたはlegacyを含む検証ではNextの本番ビルドを1回だけ実行し、isolatedとlegacyの各構成で共有する。ビルドは検証の終わりに削除し、検証をまたいで使い回さない。
 - 検証の中では、Docker を使う列（integration → isolated → legacy）と Storybook の列を並行に流す。Storybook は isolated の後に始まる（isolated が無ければ Next のビルドの後、ビルドも無ければ integration の後）。isolated の fixture 作成が Storybook の起動と重なって失敗したため、重ねるのは legacy だけにしている。片方が失敗したら、shadow 付きの partial で後始末が済んでいる場合を除き、もう片方も中断する。receipt の checkpoint は列ごとに順序を確かめ、stages・runs は固定順で書き出す。
 - `test:e2e` / `test:e2e:dev` / `:ui` / `:headed` は旧設定の個別調査用であり、品質ゲートの成功証拠にしない。共通ゲートに共有cloud key/email/passwordを渡さない。
+- `quality:changed` の `test:e2e-tools` は、差分が `src/`・`docs/` だけ（src の削除・リネーム、依存の入力の変更、`styled-system/` 以外の版管理外の入力を除く）なら、`src/` を読むと宣言したテスト（`scripts/e2e/e2eToolsSourceReaders.ts` の `SOURCE_READING_TESTS`）と、変えたファイルを import でたどるテストに絞る（`vitest related`）。ほかの差分・`--all`・空の差分は全件。receipt の `e2eTools.scope` で区別し、絞った成功を全件の成功と扱わない。CI は常に全件。リポジトリのルートを参照する e2e-tools のテストを足したら、同じファイルの2つの一覧のどちらかに理由を添えて載せる（載せないとテストが落ちる）。
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
 - skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない。legacyの既存例外は明示目録の一致だけを確認し、requiredの成功件数に混ぜない。deferred-liveと旧integrationは未実行として残す。
 - docs-onlyは独立NoOp証明が成立した場合だけ許す。unknownな変更や未解決の依存は全requiredへ戻し、未検証領域の存在を表示する。

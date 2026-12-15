@@ -1,5 +1,7 @@
+import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { e2eToolsArguments, verifyRelatedResults } from './e2eToolsScope';
 import {
   localCommandEnvironment,
   runLocalCommand,
@@ -8,6 +10,8 @@ import {
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+
+import type { E2eToolsScope } from './e2eToolsScope';
 
 const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
@@ -52,8 +56,9 @@ const resolveEntry = (require: NodeJS.Require, entry: string) => {
 export const QUALITY_CHECK_NAMES = CHECKS.map(([name]) => name);
 
 /**
- * package scriptsと同じreadonly lint・型・純粋testをshellなしで順に実行する。
+ * readonly lint・型・純粋testをshellなしで順に実行する。
  * `checks` で一部だけ流す場合も、全検査のpackage scriptが固定コマンドであることは照合する。
+ * e2e-tools を related に絞った場合は、レポートで照合した実行ファイルを返す。
  */
 export const runQualityChecks = async (input: {
   root: string;
@@ -61,9 +66,10 @@ export const runQualityChecks = async (input: {
   signal: AbortSignal;
   env?: NodeJS.ProcessEnv;
   checks?: readonly QualityCheck[];
+  e2eTools?: E2eToolsScope;
   checkpoint?: (name: QualityCheck) => Promise<void>;
   onStage?: (name: QualityCheck, status: QualityCheckStatus) => void;
-}) => {
+}): Promise<{ e2eToolsExecutedTests: string[] | null }> => {
   const { root, directory, signal, checkpoint, onStage } = input;
   signal.throwIfAborted();
   const manifest = join(root, 'package.json');
@@ -75,6 +81,7 @@ export const runQualityChecks = async (input: {
   const require = createRequire(manifest);
   const env = localCommandEnvironment(input.env ?? process.env);
   const selected = new Set(input.checks ?? QUALITY_CHECK_NAMES);
+  let e2eToolsExecutedTests: string[] | null = null;
   for (const [name, entry, args] of CHECKS) {
     if (!selected.has(name)) continue;
     signal.throwIfAborted();
@@ -94,12 +101,30 @@ export const runQualityChecks = async (input: {
             },
           );
         }
-        await runLocalCommand('node', [resolveEntry(require, entry), ...args], {
-          cwd: root,
-          env,
-          signal,
-          log: join(directory, `${name.replace(':', '-')}.log`),
-        });
+        const run = (commandArgs: readonly string[]) =>
+          runLocalCommand(
+            'node',
+            [resolveEntry(require, entry), ...commandArgs],
+            {
+              cwd: root,
+              env,
+              signal,
+              log: join(directory, `${name.replace(':', '-')}.log`),
+            },
+          );
+        const scope = name === 'test:e2e-tools' ? input.e2eTools : undefined;
+        if (isNil(scope)) {
+          await run(args);
+        } else {
+          const resultFile = join(directory, 'e2e-tools-results.json');
+          await run(e2eToolsArguments(scope, resultFile, args));
+          if (scope.scope === 'related')
+            e2eToolsExecutedTests = await verifyRelatedResults(
+              root,
+              resultFile,
+              scope,
+            );
+        }
       } finally {
         signal.throwIfAborted();
         await checkpoint?.(name);
@@ -110,6 +135,7 @@ export const runQualityChecks = async (input: {
       throw error;
     }
   }
+  return { e2eToolsExecutedTests };
 };
 
 export type { QualityCheck, QualityCheckStatus };
