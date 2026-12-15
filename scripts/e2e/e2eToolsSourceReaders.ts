@@ -16,7 +16,7 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
     {
       file: 'scripts/e2e/ciCli.test.ts',
       reason:
-        'CI CLI の依存モジュールを読み込み、fs の計測で src/ の読み取りが記録された。',
+        'ci.ts を子プロセスで起動する。子プロセスにはテストのモックが効かず、ci.ts の依存として src/ のモジュールを読み込む。',
     },
     {
       file: 'scripts/e2e/criteriaLinks.test.ts',

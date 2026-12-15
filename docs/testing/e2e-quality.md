@@ -25,7 +25,9 @@ pnpm quality:changed --base <base-ref> --no-shadow
 | `EMPTY_DIFF` | 差分が無い |
 | `OUTSIDE_SCOPE` | `src/`・`docs/` 以外の path の変更 |
 | `SOURCE_REMOVED` | `src/` のファイルの削除・リネーム |
-| `TOO_MANY_SOURCES` | sources が200件、または runtimeInputs が400件を超える（Windows のコマンドラインの長さの制限） |
+| `TOO_MANY_INPUTS` | related に渡すパスの合計が24,000文字を超える（Windows のコマンドラインの長さの制限） |
+
+全件になったときは、receipt の `e2eTools.paths` に原因の path が並ぶ（先頭20件まで）。宣言の一覧の検査は、テスト本体がリポジトリのルートを参照する書き方（`process.cwd()`・`new URL(..., import.meta.url)`・相対パスの `import()` や `vi.mock`）だけを拾う。テストが import するモジュールの中でルートを基準に `src/` を読む場合は拾えないので、そうしたテストを足すときは自分で一覧に載せる。載せ忘れは CI の全件実行で拾う。
 
 既定では部分実行に加えて全件shadowを行う。`--no-shadow` は関連実行の限定的な結果である。`--all` や全件fallbackでも、未移行領域まで検証した意味にはならない。実行範囲、未検証領域、NoOpの条件は [変更選択の仕様](e2e-selection.md) を参照。
 

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 
 import type { E2eToolsScope } from './e2eToolsScope';
 
-export const CHECKS = [
+const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
   [
     'typecheck',

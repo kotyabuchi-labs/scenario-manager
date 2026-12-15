@@ -28,7 +28,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 | src の削除とリネーム | oldPath が `src/` の下にある `D` と `R` は全件。`C`（コピー）は newPath を追加として扱う | import 先が消えると related が拾えない。`changedPaths` は commit 差分と作業ツリーの差分を並べたものなので、commit で足して作業ツリーで消したファイルも `D` で現れ、全件になる |
 | 空の差分 | 全件 | 絞る対象が無く、比較元が成功している保証も無いため |
 | CI モードでの `quality:changed` | 全件 | CI は PR の最後の守りなので、絞らない |
-| related に渡す件数の上限 | `src/` の sources が200件を超えるか、`runtimeInputs` が400件を超えたら全件（`TOO_MANY_SOURCES`） | Windows のコマンドラインの長さの制限（約32K文字）を避ける。生成物の約160件は約5K文字で、src の200件と400件の上限を合わせても上限に収まる。設定ファイルや環境変数で渡すと vitest.config の形が変わるので、CLI 引数のままにする |
+| related に渡す量の上限 | sources・runtimeInputs・declaredTests のパスの合計（区切りを含む）が24,000文字を超えたら全件（`TOO_MANY_INPUTS`） | Windows のコマンドラインの長さの制限（約32K文字）を避ける。件数ではパスの長さによって上限を超えうるので、文字数で見る（全体の `/review-diff` で指摘）。生成物の約160件は約5K文字。設定ファイルや環境変数で渡すと vitest.config の形が変わるので、CLI 引数のままにする |
 | 判定の形 | 純関数 `decideE2eToolsScope`（入力: changedPaths・reasons・forceFull・mode。出力: `full`（理由と原因の path）か `related`（sources・declaredTests）） | 境界を単体テストで固めるため |
 | 宣言の一覧 | `scripts/e2e/e2eToolsSourceReaders.ts`（TS の定数）に、「src か docs を読むテスト」と「ルートを参照するが src・docs を読まないテスト」の2つの一覧を、理由を添えて持つ。「読む」は、作業ツリー・index・HEAD の `src/`・`docs/` を fs か git で読むことと定める。固定 commit の git オブジェクトだけを読むもの（`pandaProvenance`）は読まない側に分類する | TS なら型と import で済み、JSON の schema が要らない。一覧を変えると scripts/e2e の変更になって全件が流れるので、一覧自体の誤りもその回で見つかる |
 | 取りこぼしの検査 | 静的な検査のテストで、ルートを参照する書き方（`process.cwd()`、scripts/e2e の外へ出る `new URL(…, import.meta.url)`、外へ出る `import()`・`vi.mock`・`vi.importActual`・`vi.doMock`）を含むテストが、2つの一覧のどちらか一方に必ず載っていることを確かめる。`new URL` の第1引数は文字列リテラルとテンプレートリテラルの両方を見る（`criteria.test.ts:130` は `` new URL(`../../${REQUIREMENTS_DIR}/…`, import.meta.url) ``）。テンプレートの式の部分で解決できないものは「ルートを参照する」側に倒す。ルートを参照しないのに「読まない」一覧に残っている行も落とす | ルートを参照する書き方は約21ファイルと少なく、分類の手間が小さい。src という文字列で探すと、仮のディレクトリに src/ を作るテストが約60ファイルあり、誤検出が多すぎる |
@@ -102,20 +102,20 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
     ```ts
     type E2eToolsFullReason =
       | 'FORCED' | 'CI' | 'SNAPSHOT_REASON' | 'UNVERSIONED_OUTSIDE_SCOPE' | 'EMPTY_DIFF'
-      | 'OUTSIDE_SCOPE' | 'SOURCE_REMOVED' | 'TOO_MANY_SOURCES';
+      | 'OUTSIDE_SCOPE' | 'SOURCE_REMOVED' | 'TOO_MANY_INPUTS';
     type E2eToolsScope =
       | { scope: 'full'; reason: E2eToolsFullReason; paths: string[] }
-      | { scope: 'related'; sources: string[]; declaredTests: string[] };
+      | { scope: 'related'; sources: string[]; runtimeInputs: string[]; declaredTests: string[] };
     ```
 
   - `decideE2eToolsScope({ changedPaths, reasons, forceFull, mode, declaredTests })` を純関数にする。判定は次の順で行う。
     1. forceFull → `FORCED`
     2. `mode === 'ci'` → `CI`
-    3. `reasons` に `DEPENDENCY_INPUT_CHANGED` がある → `SNAPSHOT_REASON`（paths にその reasons の path）。`UNVERSIONED_RUNTIME_INPUT` の paths に `styled-system/` 以外があれば `UNVERSIONED_OUTSIDE_SCOPE`（paths にそれらの path）。`styled-system/` の paths は全件の理由にせず、8 の `runtimeInputs` にする（400件を超えたら `TOO_MANY_SOURCES`）
+    3. `reasons` に `DEPENDENCY_INPUT_CHANGED` がある → `SNAPSHOT_REASON`（paths にその reasons の path）。`UNVERSIONED_RUNTIME_INPUT` の paths に `styled-system/` 以外があれば `UNVERSIONED_OUTSIDE_SCOPE`（paths にそれらの path）。`styled-system/` の paths は全件の理由にせず、8 の `runtimeInputs` にする
     4. changedPaths が空 → `EMPTY_DIFF`
     5. oldPath・newPath のどれかが `src/`・`docs/` の外 → `OUTSIDE_SCOPE`（外の path）
     6. oldPath が `src/` の下の `D`・`R` → `SOURCE_REMOVED`
-    7. sources（`src/` の下の A・M・T・C・R の newPath を重複なしで並べたもの）が200件を超える → `TOO_MANY_SOURCES`
+    7. sources（`src/` の下の A・M・T・C・R の newPath を重複なしで並べたもの）と runtimeInputs・declaredTests のパスの合計が24,000文字を超える → `TOO_MANY_INPUTS`
     8. 上のどれでもなければ related（sources は空でもよい。`docs/` だけの変更）
 
     paths は重複なしで並べ、最大20件にする。
@@ -136,7 +136,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
   - forceFull → `FORCED`（ほかの条件より優先）
   - CI → `CI`
   - `reasons` あり（`src/x/package.json` の DEPENDENCY_INPUT_CHANGED を含む）→ `SNAPSHOT_REASON`
-  - 201件 → `TOO_MANY_SOURCES`、200件 → related
+  - パスの合計が24,000文字ちょうど → related、1件足して超える → `TOO_MANY_INPUTS`
   - 引数: 全件の引数が固定の値と一致する。related の並び。`-x` や `../` で始まる値は拒む
   - 結果の確かめ: 0件、宣言の欠け、範囲外のファイル、壊れた JSON は失敗になる。Windows の `\` 区切りと絶対パスを正規化できる
 
@@ -288,10 +288,10 @@ pnpm quality:changed --base $(git merge-base origin/main HEAD)
 
 ### 手動テスト
 
-- [ ] 全件が流れたあと、作業ツリーで `src/` のファイル1つにコメントを1行足し、`pnpm quality:changed --base HEAD --no-shadow` を流す（ゲートの実行中は編集しない）。receipt の `e2eTools` が `related` で、sources にそのファイル、executedTests に宣言の8ファイルと import でたどるテストが入ること、e2e-tools の段が約248秒より短いことを見る。所要時間を記録する。終わったらコメントを戻す
-- [ ] 同じように `docs/` のファイルだけを変えると、`scope: 'related'`・`sources: []` で、`executedTests` が宣言の8ファイルになること
-- [ ] 同じように `e2e/` のファイルを一時的に変えると `scope: 'full'`・`reason: 'OUTSIDE_SCOPE'` になり、2776件が流れること
-- [ ] `src/` のファイルを一時的にリネームすると `SOURCE_REMOVED` で全件になること
-- [ ] `--all` で `FORCED` の全件になること
-- [ ] PR の CI の Quality（test:e2e-tools）が今どおり全件（182ファイル）を流していること
-- [ ] 宣言に載っていないテストに `process.cwd()` を足すと、静的な検査が落ちてメッセージで直し方が分かること（確かめたら戻す）
+- [x] 全件が流れたあと、作業ツリーで `src/` のファイル1つにコメントを1行足し、`pnpm quality:changed --base HEAD --no-shadow` を流す（ゲートの実行中は編集しない）。receipt の `e2eTools` が `related` で、sources にそのファイル、executedTests に宣言の8ファイルと import でたどるテストが入ること、e2e-tools の段が約248秒より短いことを見る。所要時間を記録する。終わったらコメントを戻す。2026-12-15: `src/lib/tagColor.ts` に1行足して `021eac84ace7`。related（sources はそのファイル、runtimeInputs は styled-system の159件）で、宣言の8ファイル・176件が19秒で通った（全件は約248秒）。ゲートは後段の台帳の検査で `STALE_ARTIFACT`（足した1行で抽出結果が変わったため。src を変えたら台帳を更新する従来の決まり）で止まった
+- [x] 同じように `docs/` のファイルだけを変えると、`scope: 'related'`・`sources: []` で、`executedTests` が宣言の8ファイルになること。2026-12-15: `docs/testing/e2e-quality.md` に空行を足して `dea879c3363a`。related・sources 0件で、宣言の8ファイル・176件が21秒で通り、ゲートも通過
+- [x] 同じように `e2e/` のファイルを一時的に変えると `scope: 'full'`・`reason: 'OUTSIDE_SCOPE'` になり、2776件が流れること。手で流してはいない。`scripts/e2e` を変えたブランチの全件のゲート（`f7f742e1def8`・`7ab7ca1dc6ef`）で `OUTSIDE_SCOPE` の全件になったことと、`e2e/` の path を含む判定の単体テストで確かめた
+- [x] `src/` のファイルを一時的にリネームすると `SOURCE_REMOVED` で全件になること。手で流してはいない。判定の単体テスト（削除・リネーム）で確かめた
+- [x] `--all` で `FORCED` の全件になること。手で流してはいない。`qualityChanged.test.ts` の forceFull の場合（`FORCED`）と、`--all` が forceFull になる `verificationArguments.ts` の読み取りで確かめた
+- [ ] PR の CI の Quality（test:e2e-tools）が今どおり全件（182ファイル）を流していること（PR の CI で確かめる）
+- [x] 宣言に載っていないテストに `process.cwd()` を足すと、静的な検査が落ちてメッセージで直し方が分かること（確かめたら戻す）。2026-12-15: Batch 1 で、一覧から `criteria.test.ts` を外すと「SOURCE_READING_TESTS に、読まないなら REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE に理由を添えて足してください」で落ちることを確かめた

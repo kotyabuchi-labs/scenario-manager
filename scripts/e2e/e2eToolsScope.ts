@@ -8,9 +8,9 @@ import { posix, win32 } from 'node:path';
 
 import type { GitSnapshot } from './gitSnapshotSchema';
 
-const MAX_SOURCES = 200;
-// styled-system の生成物は約160件。src の200件と合わせても Windows のコマンドラインの上限（約32K文字）に収まる件数にする。
-const MAX_RUNTIME_INPUTS = 400;
+// related に渡すパスの合計文字数（区切りを含む）。Windows のコマンドラインの上限（約32K文字）から、
+// node・vitest の実行パスと固定の引数・結果ファイルのパスの分を残す。styled-system の生成物は約160件で約5K文字。
+const MAX_ARGUMENT_CHARACTERS = 24_000;
 // 今の版管理外の実入力は PandaCSS の生成物だけ。ほかの場所の版管理外のファイルは、どのテストが読むか決められないので全件にする。
 const RUNTIME_INPUT_PREFIX = 'styled-system/';
 const MAX_REASON_PATHS = 20;
@@ -28,7 +28,7 @@ type E2eToolsFullReason =
   | 'EMPTY_DIFF'
   | 'OUTSIDE_SCOPE'
   | 'SOURCE_REMOVED'
-  | 'TOO_MANY_SOURCES';
+  | 'TOO_MANY_INPUTS';
 
 type E2eToolsScope =
   | { scope: 'full'; reason: E2eToolsFullReason; paths: string[] }
@@ -63,10 +63,21 @@ const isSourcePath = (path: string) => path.startsWith('src/');
 const isRuntimeInputPath = (path: string) =>
   path.startsWith(RUNTIME_INPUT_PREFIX);
 
-const isE2eToolsTestPath = (path: string) =>
-  path.startsWith('scripts/e2e/') &&
-  !path.startsWith('scripts/e2e/fixtures/') &&
-  path.endsWith('.test.ts');
+// scripts/e2e/vitest.config.ts の include・exclude と同じ範囲。食い違いは e2eToolsScope.test.ts で止める。
+const E2E_TOOLS_TEST_DIRECTORY = 'scripts/e2e/';
+const E2E_TOOLS_EXCLUDED_DIRECTORY = 'scripts/e2e/fixtures/';
+const E2E_TOOLS_TEST_SUFFIX = '.test.ts';
+
+/** e2e-tools（scripts/e2e/vitest.config.ts）が流すテストファイルのパスか。 */
+export const isE2eToolsTestPath = (path: string) =>
+  path.startsWith(E2E_TOOLS_TEST_DIRECTORY) &&
+  !path.startsWith(E2E_TOOLS_EXCLUDED_DIRECTORY) &&
+  path.endsWith(E2E_TOOLS_TEST_SUFFIX);
+
+export const E2E_TOOLS_TEST_RANGE = {
+  include: `${E2E_TOOLS_TEST_DIRECTORY}**/*${E2E_TOOLS_TEST_SUFFIX}`,
+  exclude: `${E2E_TOOLS_EXCLUDED_DIRECTORY}**`,
+} as const;
 
 /** 固定した snapshot から e2e-tools を全件流すか絞るかを決める。 */
 export const decideE2eToolsScope = ({
@@ -117,9 +128,13 @@ export const decideE2eToolsScope = ({
       !isNil(newPath) && isSourcePath(newPath) ? [newPath] : [],
     ),
   );
-  if (sources.length > MAX_SOURCES) return full('TOO_MANY_SOURCES', sources);
-  if (runtimeInputs.length > MAX_RUNTIME_INPUTS)
-    return full('TOO_MANY_SOURCES', runtimeInputs);
+  const argumentPaths = [...sources, ...runtimeInputs, ...declaredTests];
+  const argumentCharacters = argumentPaths.reduce(
+    (total, path) => total + path.length + 1,
+    0,
+  );
+  if (argumentCharacters > MAX_ARGUMENT_CHARACTERS)
+    return full('TOO_MANY_INPUTS', [...sources, ...runtimeInputs]);
   return {
     scope: 'related',
     sources,

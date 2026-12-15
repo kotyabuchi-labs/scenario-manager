@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   decideE2eToolsScope,
+  E2E_TOOLS_TEST_RANGE,
   e2eToolsArguments,
   verifyRelatedResults,
 } from './e2eToolsScope';
+import vitestConfig from './vitest.config';
 
 import { mkdtemp, rm, rmdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -53,6 +55,13 @@ const decide = (
     declaredTests: DECLARED_TESTS,
     ...options,
   });
+
+describe('E2E_TOOLS_TEST_RANGE', () => {
+  it('scripts/e2e/vitest.config.ts の include・exclude と同じ範囲を表す', () => {
+    expect(vitestConfig.test?.include).toEqual([E2E_TOOLS_TEST_RANGE.include]);
+    expect(vitestConfig.test?.exclude).toEqual([E2E_TOOLS_TEST_RANGE.exclude]);
+  });
+});
 
 describe('decideE2eToolsScope', () => {
   it.each<{ title: string; changes: GitChangedPath[]; sources: string[] }>([
@@ -258,22 +267,32 @@ describe('decideE2eToolsScope', () => {
     });
   });
 
-  it('版管理外の実入力が400件までは related、401件では全件にする', () => {
+  it('related に渡すパスの合計が24,000文字までは related、超えたら全件にする', () => {
+    // 1件あたり 'styled-system/file-NNNN.mjs'（27文字）と区切りの1文字。宣言テストの分を引いて上限ちょうどにする。
+    const declaredLength = DECLARED_TESTS.reduce(
+      (total, path) => total + path.length + 1,
+      0,
+    );
+    const source = 'src/a.ts';
+    const perInput = 'styled-system/file-0000.mjs'.length + 1;
+    const fitting = Math.floor(
+      (24_000 - declaredLength - (source.length + 1)) / perInput,
+    );
     const inputs = Array.from(
-      { length: 401 },
-      (_, index) => `styled-system/file-${String(index).padStart(3, '0')}.mjs`,
+      { length: fitting + 1 },
+      (_, index) => `styled-system/file-${String(index).padStart(4, '0')}.mjs`,
     );
     const at = (count: number) =>
-      decide([modified('src/a.ts')], {
+      decide([modified(source)], {
         reasons: [
           { code: 'UNVERSIONED_RUNTIME_INPUT', paths: inputs.slice(0, count) },
         ],
       });
-    expect(at(400)).toMatchObject({ scope: 'related' });
-    expect(at(401)).toEqual({
+    expect(at(fitting)).toMatchObject({ scope: 'related' });
+    expect(at(fitting + 1)).toEqual({
       scope: 'full',
-      reason: 'TOO_MANY_SOURCES',
-      paths: inputs.slice(0, 20),
+      reason: 'TOO_MANY_INPUTS',
+      paths: [source, ...inputs.slice(0, 19)],
     });
   });
 
@@ -287,36 +306,15 @@ describe('decideE2eToolsScope', () => {
     ).toEqual({ scope: 'full', reason: 'EMPTY_DIFF', paths: [] });
   });
 
-  it('版管理外の実入力160件があっても sources 200件までは related、201件では全件にする', () => {
+  it('src のパスが多く合計が上限を超えたら全件にする', () => {
     const paths = Array.from(
-      { length: 201 },
-      (_, index) => `src/file-${String(index).padStart(3, '0')}.ts`,
+      { length: 400 },
+      (_, index) =>
+        `src/app/(main)/sessions/[id]/_components/long-component-name-${String(index).padStart(3, '0')}.tsx`,
     );
-    const runtimeInputs = Array.from(
-      { length: 160 },
-      (_, index) => `styled-system/file-${String(index).padStart(3, '0')}.mjs`,
-    );
-    const reasons = [
-      { code: 'UNVERSIONED_RUNTIME_INPUT' as const, paths: runtimeInputs },
-    ];
-    const first200 = paths.slice(0, 200);
-    const changes = first200.map((path) => modified(path)).reverse();
-    expect(
-      decide([...changes, modified('src/file-000.ts')], { reasons }),
-    ).toEqual({
-      scope: 'related',
-      sources: first200,
-      runtimeInputs,
-      declaredTests: DECLARED_TESTS,
-    });
-    expect(
-      decide(
-        paths.map((path) => modified(path)),
-        { reasons },
-      ),
-    ).toEqual({
+    expect(decide(paths.map((path) => modified(path)))).toEqual({
       scope: 'full',
-      reason: 'TOO_MANY_SOURCES',
+      reason: 'TOO_MANY_INPUTS',
       paths: paths.slice(0, 20),
     });
   });

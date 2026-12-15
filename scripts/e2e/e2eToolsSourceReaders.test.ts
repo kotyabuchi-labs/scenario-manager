@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { isE2eToolsTestPath } from './e2eToolsScope';
 import {
   findRepositoryRootAccess,
   REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE,
@@ -18,9 +19,8 @@ const listTestFiles = (directory: string): string[] =>
   readdirSync(join(ROOT, directory), { withFileTypes: true }).flatMap(
     (entry) => {
       const path = `${directory}/${entry.name}`;
-      if (entry.isDirectory())
-        return path === 'scripts/e2e/fixtures' ? [] : listTestFiles(path);
-      return entry.isFile() && path.endsWith('.test.ts') ? [path] : [];
+      if (entry.isDirectory()) return listTestFiles(path);
+      return entry.isFile() && isE2eToolsTestPath(path) ? [path] : [];
     },
   );
 
