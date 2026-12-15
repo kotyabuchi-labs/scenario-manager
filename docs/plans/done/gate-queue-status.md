@@ -147,10 +147,10 @@
 
 ### Step 3-1. キューの見える化
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（リポジトリの外）
-- 対象: Artifact（`desktop` の機能。`full-access` でコマンドを実行し、`notifications` と `menu-bar` を使う）
+- 対象: Artifact「ゲート状況ボード」 https://claude.ai/artifact/Lp9TmhTUV4YjVd6B2AJLQU （`desktop` の機能。`full-access` でコマンドを実行し、`notifications` と `menu-bar` を使う）
 - 変更内容:
   - 5秒ごとに、本体の作業フォルダーで `pnpm gate:queue --json` を実行して表示する（実行中・段・経過時間・待ちの列・一時停止）。
   - `health` が `blocked`・`stalled`・`owner-dead` になったら目立たせ、通知を出す。
