@@ -14,7 +14,7 @@ TDD の最初のフェーズ。ユーザーとの対話とコードの調査か�
 
 - 書式の正本: `.claude/templates/requirements-template.md`（冒頭のコメントに規則がある。このスキルには書き写さない）
 - 調査の情報源と観点: [references/sources.md](references/sources.md)
-- 検査: `scripts/check.mjs`（このスキルのフォルダーにある。リポジトリのルートで実行する）
+- 検査: `pnpm requirements:check`（リポジトリのルートで実行する）
 
 ## 大原則
 
@@ -79,7 +79,7 @@ TDD の最初のフェーズ。ユーザーとの対話とコードの調査か�
 ### Step 5. 検査する
 
 ```bash
-node .claude/skills/requirements/scripts/check.mjs ".claude/requirements/requirements-{機能}.md"
+pnpm requirements:check ".claude/requirements/requirements-{機能}.md"
 ```
 
 確かめること: ID の形式・重複・ファイル名との一致、kind・status の値、節と kind の対応、知らない項目（綴りの誤り）、コメントによる文の切れ、綴りを誤った囲み・HTML コメントの中のブロック、曖昧な語、見出しの題名と順、冒頭の3行、supersededBy の参照先。いつも全ファイルを読み（ID の重複と参照はファイルをまたいで確かめる）、引数のファイルの問題だけを報告する。問題が0件になるまで直す。
@@ -88,16 +88,13 @@ YAML の `yaml` パッケージは開発用の依存に入っている。値は�
 
 ### Step 6. テストとの対応を調べる
 
-active な criteria ごとに、確かめているテストがあるかを調べ、表にする。
+`pnpm e2e:ledger:check --base <比較元>` の成果物 `test-results/quality/static-gate.json` から、active な criteria の対応表を作る。満たした数に入る結び付きを「あり」、不足の基準にある ID を「不足」とする（成果物のどこを読むかは [不足の基準を更新する](../../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pendingjson)）。
 
 | criteria | 状態 | テスト |
 |----------|------|-------|
-| `{id}` | あり / 一部だけ / なし | ファイルとテスト名（一部だけなら、何が足りないか） |
+| `{id}` | あり / 不足 | ファイルと case ID またはテスト名。不足なら、分かっている不足の内容 |
 
-- `skip`・`fixme`・台帳で pending のものは「なし」に数える。
-- テストが成功でも失敗でも通ってしまう書き方（assertion が結果を見ていない）は「なし」に数える。
-- kind ごとの層の下限を満たさないテストは「一部だけ」に数える（invariant と authorization は DB を通す統合テストでしか満たせない。画面からの E2E では「どの経路から呼ばれても」を示せないため。`/gen-test` の Step 2）。
-- テストから criteria の ID を指す書き方は `docs/plans/requirements-test-links.md` で決めている（未実装）。実装されるまでは、この表が対応の記録になる。
+- テストの assertion が statement 全体を確かめているかを確認する。一部だけを確かめるテストは結ばず、全体を確かめる結び付きがない criteria は不足として扱う。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
 
 ### Step 7. 報告と Issue
 
@@ -105,7 +102,7 @@ active な criteria ごとに、確かめているテストがあるかを調べ
 
 1. 書いた・直したファイルと、criteria・decisions の件数（kind・status ごと）
 2. 観点 B1〜B19 で見つかったずれと空白（未決定事項に書いたもの）。`refine` なら、調べた情報源と観点
-3. Step 6 の対応表の集計（あり・一部・なし）
+3. Step 6 の対応表の集計（あり・不足）
 4. 書き直しの場合は、旧形式の節の移し先と、旧ファイルの該当箇所をリンクに置き換えたこと
 5. 起票する Issue の案（タイトルと本文）
 

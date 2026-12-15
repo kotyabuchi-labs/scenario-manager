@@ -31,7 +31,9 @@ ID の付け方
   機能のファイルに置く、機能全体の約束は、{話題} に `access` などの区分名を使う。
 - decisions: `{機能}.decision.{話題}-{項目}`（例: `feedback.decision.vote-toggle-button`）。criteria の ID に `decision` の段は使わない。
 - 一度使った ID は別の意味に使い回さない。やめた約束は消さずに `status: retired` にする
-  （テストは ID を指して結ぶので、消すと結んだテストが宙に浮き、同じ ID を別の意味で使い回す事故も防げないため。コードの「使わなくなったものは消す」原則の対象外）。
+  （使った ID を残して使い回しを防ぐため。コードの「使わなくなったものは消す」原則の対象外）。
+- criteria の ID は台帳の case の `satisfies`、または unit・unit-dom・component の受け入れテストの options の `meta.criteria` に書く。
+  詳細は [criteria とテストを結ぶ](../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ) を参照する。
 
 criteria の項目
 - id: 上の形式

@@ -16,7 +16,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm quality:changed --base HEAD` | 作業中の変更を検査。既定は部分実行と全件shadowの比較も行う |
 | `pnpm quality:changed --base <ref> --all` | 共通品質前段と全required・全legacy-local |
 | `pnpm quality:changed --base <ref> --no-shadow` | 関連実行のみ。全件比較なしと記録し、全体保証と扱わない |
-| `pnpm e2e:ledger:check --base <ref>` | 抽出・台帳・全登録・不足baselineの静的整合 |
+| `pnpm e2e:ledger:check --base <ref>` | 抽出・台帳・全登録・不足baseline・criteria とテストの結び付きの静的整合 |
 | `pnpm e2e:verify:all` | runtime単独の全件検証。lint/型/静的M1の代替ではない |
 | `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit / 抽出・台帳・runner基盤の回帰 |
 | `pnpm test:integration:local` | 専用のローカル Supabase を起動し、統合テストだけを全件流す（数分）。失敗の原因は `test-results/quality/integration-failure.log`、実行ログと fixture の記録は終了時に表示する場所にある。手元の確認用で、品質ゲートの成功証拠にしない。品質ゲートなど別の実行が動いていれば、順番待ちのキューに並んで終わるのを待つ |
@@ -24,7 +24,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm gate:queue [status\|pause\|resume]` | 固定ポートと Docker を使う実行の順番待ちを表示する（既定）。`pause` で新しい実行を始めないようにし（実行中は最後まで続ける）、`resume` で再開する |
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
-台帳（契約・case・spec の tag・旧 test の扱い）の書き換え方とエラーコードごとの直し方は `docs/testing/e2e-ledger-howto.md` を参照する。
+台帳の書き換え方、criteria とテストの結び方、エラーコードごとの直し方は [台帳の作業手順](../../docs/testing/e2e-ledger-howto.md) を参照する。
 
 - 同じ PC の worktree 間で、`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に、それ以外の固定ポートと Docker を使う実行（環境 lock の取得と Storybook の起動）はその直前に、到着順のキューに並ぶ。前段の vitest どうしも CPU を取り合うと時間切れになるため、`quality:changed` は前段から順番に流す。順番は process の終了まで持ち、段の合間に割り込まれない。`test:integration:local` などは並ぶ前にテストを収集するので、待っている間はその worktree を編集しない（INPUT_UNSTABLE になる）。仕組みは `docs/testing/e2e-environment.md` の「順番待ちキュー」。
 - ownerが専用local SupabaseとNext productionを起動する。Next 23100、Supabase 27321/27322（shadow 27320）、Storybook 6007（`e2e/isolatedRuntime.ts`で一元管理）を使い、既存プロセスを流用・killしない。終了後は所有runのprocess/container/network/volume/lockと認証情報を回収する。復旧は `docs/testing/e2e-environment.md` を参照。

@@ -7,6 +7,13 @@ pre-commit:
     # lint・型・全体テストはquality:changedとCI plannerの共通ゲートで実行する。
     # hookはindex上の台帳だけを検査し、working treeをcommit内容の保証にしない。
 
+    # 要件定義書の書式。台帳と同じく、作業ツリーではなく index の内容を検査する。
+    - name: requirements-check
+      glob:
+        - ".claude/requirements/**"
+      run: pnpm requirements:check --staged
+      fail_text: "要件定義書の書式検査に失敗しました"
+
     - name: agents-md-sync
       glob:
         - ".claude/rules/*.md"

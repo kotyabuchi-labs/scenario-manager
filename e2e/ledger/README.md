@@ -19,7 +19,15 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較ref>
 ```
 
-updateは再抽出と保存を行い、新しい不足をbaselineへ追加する更新は拒否します。解消済み項目は取り除きます。既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
+updateは再抽出と保存を行い、解消済みの不足を取り除きます。契約と UI 操作の不足（`pending-baseline.json`・`surface-pending.json`）が増える更新は拒否します。criteria の比較条件は[不足の基準を更新する手順](../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pendingjson)を参照してください。
+
+updateで更新するファイル
+
+- `inventory.generated.json`・`legacy-tests.generated.json` は、入口の抽出結果と旧 test の目録です。
+- `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
+- `criteria-pending.json` は、満たすテストがない active の criteria の不足基準です。
+
+既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
 
 ## 初回bootstrapのレビュー
 

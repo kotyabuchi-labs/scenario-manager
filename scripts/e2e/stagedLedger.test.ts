@@ -224,6 +224,7 @@ describe('ステージ済み台帳の軽量検査', () => {
     const { root, git, write } = createRepository();
     const paths = [
       `${LEDGER}/pending-baseline.json`,
+      `${LEDGER}/criteria-pending.json`,
       `${LEDGER}/inventory.generated.json`,
     ];
     for (const path of paths) write(path, '{');
