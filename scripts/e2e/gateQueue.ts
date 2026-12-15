@@ -16,6 +16,7 @@ import {
 import { createConnection, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import * as timers from 'node:timers';
 
 import type { Server, Socket } from 'node:net';
 
@@ -32,6 +33,8 @@ const statusName = (ticketId: string) => `status-${ticketId}.json`;
 const DEFAULT_POLL_MS = 30_000;
 /** 待ち状況を表示する間隔。 */
 const DEFAULT_NOTICE_MS = 15_000;
+const DEFAULT_HEARTBEAT_MS = 30_000;
+const DEFAULT_STALLED_AFTER_MS = 3 * 60_000;
 /** 生死の確認でつなぐときの上限。超えたら生きているとみなす。 */
 const PROBE_TIMEOUT_MS = 5_000;
 /** 中身の読めない札・印が同じまま続いたら、書き込み途中で持ち主が落ちたとみなす時間。 */
@@ -64,6 +67,16 @@ const statusSchema = z.strictObject({
   stage: z.string(),
   startedAt: z.string().min(1),
   updatedAt: z.string().min(1),
+  heartbeatMs: z.number().int().positive().optional(),
+  // 別の process から一覧を読んでも、指定された判定時間を使えるようにする。
+  stalledAfterMs: z.number().int().positive().optional(),
+  blocked: z
+    .strictObject({
+      reason: z.literal('environment-lock'),
+      detail: z.string(),
+      since: z.string().min(1),
+    })
+    .optional(),
 });
 
 type Ticket = z.infer<typeof ticketSchema>;
@@ -88,6 +101,8 @@ type GateQueueOptions = {
   signal?: AbortSignal;
   pollMs?: number;
   noticeMs?: number;
+  heartbeatMs?: number;
+  stalledAfterMs?: number;
   unreadableGraceMs?: number;
   onNotice?: (notice: GateQueueNotice) => void;
 };
@@ -339,6 +354,7 @@ const enterGateQueue = async (options: GateQueueOptions) => {
   const worktreeRoot = await realpath(options.worktreeRoot);
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   const noticeMs = options.noticeMs ?? DEFAULT_NOTICE_MS;
+  const heartbeatMs = options.heartbeatMs ?? DEFAULT_HEARTBEAT_MS;
   const ticketId = randomBytes(8).toString('hex');
   const endpoint = endpointFor(registryRoot, ticketId);
   const activeEndpoint = endpointFor(registryRoot, 'active');
@@ -350,11 +366,13 @@ const enterGateQueue = async (options: GateQueueOptions) => {
   let activeListener: Awaited<ReturnType<typeof listen>> | null = null;
   let own: { path: string; contents: string; ticket: Ticket } | null = null;
   let released = false;
+  let heartbeatTimer: ReturnType<typeof timers.setTimeout> | undefined;
 
   /** 自分の札・印・待受だけを同期で手放す。exit handlerからも呼ぶ。 */
   const releaseSync = () => {
     if (released) return;
     released = true;
+    timers.clearTimeout(heartbeatTimer);
     process.removeListener('exit', releaseSync);
     const removeOwn = (path: string, contents?: string) => {
       try {
@@ -461,6 +479,7 @@ const enterGateQueue = async (options: GateQueueOptions) => {
 
       activeListener = await tryAcquireActive(activeEndpoint);
       if (!isNil(activeListener)) {
+        const acquiredAt = new Date().toISOString();
         // 表示用の記録。排他は待受が守るので、上書きしてよい。
         await writeFile(activePath, activeContents, { mode: 0o600 }).catch(
           () => {},
@@ -469,22 +488,40 @@ const enterGateQueue = async (options: GateQueueOptions) => {
           kind: 'acquired',
           waitedMs: performance.now() - startedAt,
         });
-        const acquiredAt = new Date().toISOString();
-        /** 表示用に今の段を書く。失敗しても実行は止めない。 */
-        const report = async (stage: string) => {
-          if (released) return;
-          const status = statusSchema.parse({
-            schemaVersion: 1,
-            stage,
-            startedAt: acquiredAt,
-            updatedAt: new Date().toISOString(),
+        let stage = options.command;
+        let statusWrite = Promise.resolve();
+        /** 段の更新と心拍の書き込みを直列にし、書き込みの失敗で実行を止めない。 */
+        const writeStatus = () => {
+          statusWrite = statusWrite.then(async () => {
+            if (released) return;
+            const status: z.infer<typeof statusSchema> = {
+              schemaVersion: 1,
+              stage,
+              startedAt: acquiredAt,
+              updatedAt: new Date().toISOString(),
+              heartbeatMs,
+              stalledAfterMs: options.stalledAfterMs,
+            };
+            await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
+              mode: 0o600,
+            }).catch(() => {});
+            // 書いている間に手放していたら、残さない。
+            if (released) await unlink(statusPath).catch(() => {});
           });
-          await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
-            mode: 0o600,
-          }).catch(() => {});
-          // 書いている間に手放していたら、残さない。
-          if (released) await unlink(statusPath).catch(() => {});
+          return statusWrite;
         };
+        const scheduleHeartbeat = () => {
+          if (released) return;
+          heartbeatTimer = timers.setTimeout(() => {
+            void writeStatus().then(scheduleHeartbeat);
+          }, heartbeatMs);
+          heartbeatTimer.unref();
+        };
+        const report = (nextStage: string) => {
+          stage = nextStage;
+          return writeStatus();
+        };
+        scheduleHeartbeat();
         return { ticket: own.ticket, release: releaseSync, report };
       }
 
@@ -506,8 +543,27 @@ const enterGateQueue = async (options: GateQueueOptions) => {
   }
 };
 
+/** 実行中の持ち主の生死、一時的な待ち、心拍の順に確かめる。 */
+const activeHealth = (
+  liveness: Liveness,
+  status: z.infer<typeof statusSchema> | null,
+  now: Date,
+) => {
+  if (liveness === 'dead') return 'owner-dead';
+  if (!isNil(status?.blocked)) return 'blocked';
+  // 古い版の実行は段が変わったときだけ updatedAt を書く。
+  if (
+    !isNil(status) &&
+    !isNil(status.heartbeatMs) &&
+    now.getTime() - Date.parse(status.updatedAt) >
+      (status.stalledAfterMs ?? DEFAULT_STALLED_AFTER_MS)
+  )
+    return 'stalled';
+  return 'running';
+};
+
 /** 並びと状態を読むだけの一覧。`pnpm gate:queue` が使う。札や印は消さない。 */
-const listGateQueue = async (registryRoot?: string) => {
+const listGateQueue = async (registryRoot?: string, now = new Date()) => {
   const root = registryRoot ?? (await defaultRegistryRoot());
   const entries = await readEntries(root).catch((error: unknown) => {
     if (hasCode(error, 'ENOENT')) return [];
@@ -518,21 +574,35 @@ const listGateQueue = async (registryRoot?: string) => {
   return {
     pausedAt: paused?.pausedAt ?? null,
     entries: await Promise.all(
-      entries.map(async (entry) => ({
-        seq: entry.seq,
-        ticket: entry.ticket ?? null,
-        liveness: isNil(entry.ticket)
-          ? ('unknown' as const)
-          : await probe(endpointFor(root, entry.ticket.ticketId)),
-        isActive:
-          !isNil(entry.ticket) && entry.ticket.ticketId === active?.ticketId,
-        status: isNil(entry.ticket)
+      entries.map(async ({ seq, ticket = null }) => {
+        const liveness = isNil(ticket)
+          ? 'unknown'
+          : await probe(endpointFor(root, ticket.ticketId));
+        const status = isNil(ticket)
           ? null
           : await parseFile(
-              join(root, statusName(entry.ticket.ticketId)),
+              join(root, statusName(ticket.ticketId)),
               statusSchema,
-            ),
-      })),
+            );
+        if (!isNil(ticket) && ticket.ticketId === active?.ticketId) {
+          return {
+            seq,
+            ticket,
+            liveness,
+            status,
+            isActive: true,
+            health: activeHealth(liveness, status, now),
+          } as const;
+        }
+        return {
+          seq,
+          ticket,
+          liveness,
+          status,
+          isActive: false,
+          health: liveness === 'dead' ? 'owner-dead' : 'waiting',
+        } as const;
+      }),
     ),
   };
 };
