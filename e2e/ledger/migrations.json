@@ -739,6 +739,22 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "19fed46ffc327548eefba06174e9395cfc7da7eb",
+      "policy": [
+        {
+          "deltaId": "2739b884ec1857e3c4c41c777df2428d65c4b8ebfc0e4202d2d82c8afe578b9b",
+          "reason": "セッション詳細の参加者の欄で、「申請管理」のリンクをキャラシの依頼のボタンと同じ並びに移したため、リンクの surface の ID が変わっただけ。新しい ID（surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd）に同じ契約と同じ確認（申請管理の画面へ移る）を付け替え、条件は減らしていない",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-round-trip"
+        },
+        {
+          "deltaId": "4bb521cdb28130a3bac7204909580ff89dc2ec4eefacf74c8049ca292d6c3157",
+          "reason": "セッション詳細の参加者の欄で、「申請管理」のリンクをキャラシの依頼のボタンと同じ並びに移したため、リンクの surface の ID が変わっただけ。新しい ID（surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd）に同じ契約と同じ確認（申請管理の画面へ移る）を付け替え、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/session-application-surfaces.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

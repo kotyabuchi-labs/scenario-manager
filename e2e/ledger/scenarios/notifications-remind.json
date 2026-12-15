@@ -333,5 +333,141 @@
         "testBindings": ["main"]
       }
     ]
+  },
+  {
+    "scenarioId": "notifications-remind-stories",
+    "title": "セッション詳細のキャラシの登録を促すボタン",
+    "cases": [
+      {
+        "caseId": "storybook-request-character-sheets-visibility",
+        "title": "キャラシの登録を促すボタンは GM と作成者にだけ出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.access.remind-button-gm-only"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "roles-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-sent",
+        "title": "キャラシの登録を促すと、送ったことを画面の上部に出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.sent"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-no-targets",
+        "title": "未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.no-targets-disabled"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-once-per-day",
+        "title": "同じ日の2回目に押すと、今日はもう送ったことを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.once-per-day-message"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-error",
+        "title": "促す操作が失敗すると、画面の上部に送れなかったことを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.error-message"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
   }
 ]

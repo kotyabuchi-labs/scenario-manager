@@ -2024,6 +2024,24 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+        "syntaxHash": "0b3bc72b8a125cbda3be463b0a0a038a67e64f5f7c78cb30824cb1b4c036cef8",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+        "syntaxHash": "5d6e71baafdc1fd0a0774beaa4acefc9a427dd49819366fa7721258f1a8eca3c",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog/handleOpenChange",
         "syntaxHash": "179c5b6d8083865f817c22e9165b866fa6eb737bf33e033b695a2386c5b1f38c",
         "occurrence": 0

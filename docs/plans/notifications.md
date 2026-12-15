@@ -904,7 +904,7 @@
 
 ### Step 28-1. セッション詳細の「登録を促す」ボタン
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.access.remind-button-gm-only`, `notifications.remind.sent`, `notifications.remind.no-targets-disabled`, `notifications.remind.once-per-day-message`, `notifications.remind.error-message`
 - 対象ファイル: `src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx`（新規）と stories・test、`ParticipantsSection` 本体、`viewModel.ts`、`.storybook/tests/` の spec、台帳（surface）
@@ -912,13 +912,13 @@
 
 ### Review Checkpoint: Batch 28
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行（最終 Batch なので必須）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行（最終 Batch なので必須）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ---
 

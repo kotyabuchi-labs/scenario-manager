@@ -288,5 +288,38 @@
         "reference": "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction"
       }
     ]
+  },
+  {
+    "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッション詳細の参加者の欄の Story で、GM・作成者にだけ「キャラシの登録を促す」ボタンが出る。押すと結果（送った・今日はもう送った・失敗）が画面の上部に出て、促す相手がいなければ押せない状態で理由が添えられる。",
+        "basis": [
+          ".storybook/tests/request-character-sheets.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "roles-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

@@ -29,7 +29,7 @@ const APPLICATION_ACTIONS = [
 const APPLICATION_RENDER_SURFACES = new Set([
   'surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82',
   'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
-  'surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3',
+  'surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd',
 ]);
 /** 日程の fixture で、表示だけを確かめる case の操作に使える立場。 */
 const READ_ONLY_OPERATORS = ['creator-only', 'keeper-only', 'confirmed-player'];

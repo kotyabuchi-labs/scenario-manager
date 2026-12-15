@@ -1,7 +1,12 @@
+import { mocked } from 'storybook/test';
+
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
+import { requestCharacterSheetsAction } from '../../actions';
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -12,6 +17,7 @@ const meta = {
   decorators: [
     (Story) => (
       <BrowsePanel layout="detail">
+        <SystemMessage />
         <Story />
       </BrowsePanel>
     ),
@@ -110,4 +116,48 @@ export const Empty: Story = {
 export const Guest: Story = {
   name: '未ログイン',
   args: { ...Default.args, userRole: 'guest', currentUserId: null },
+};
+
+/**
+ * 確定したプレイヤー全員がキャラシを登録済み（登録を促すボタンは押せない）
+ */
+export const AllSheetsRegistered: Story = {
+  name: 'キャラシ登録済み',
+  args: {
+    ...Default.args,
+    participants: mockParticipants.map((participant) =>
+      participant.participantType === 'PLAYER'
+        ? {
+            ...participant,
+            characterSheetUrl: 'https://example.com/sheet',
+          }
+        : participant,
+    ),
+  },
+};
+
+/**
+ * 今日すでにキャラシの登録を促した（押すと「今日はもう送りました」）
+ */
+export const RemindAlreadySent: Story = {
+  name: 'キャラシの依頼済み',
+  args: Default.args,
+  beforeEach: () => {
+    mocked(requestCharacterSheetsAction).mockResolvedValue(
+      ok({ status: 'ALREADY_REQUESTED_TODAY' }),
+    );
+  },
+};
+
+/**
+ * キャラシの登録を促す操作が失敗する
+ */
+export const RemindFailed: Story = {
+  name: 'キャラシの依頼の失敗',
+  args: Default.args,
+  beforeEach: () => {
+    mocked(requestCharacterSheetsAction).mockResolvedValue(
+      err(new Error('キャラシの登録を促せませんでした')),
+    );
+  },
 };

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "36893767927ce6b2d0a61dc0a1122153923eec9755c7125139aa255f91732f44",
+    "fingerprint": "ab6cb9d44014a8ffdcbe06f2a692eeca37365e64f5376259b628e000bb5ead9b",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1250,7 +1250,11 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "hash": "412c22a08e10655b2c530ca2c70ea03dba5f6e2c28f465f5d7d65622ead9219c"
+        "hash": "6c8a2bbb4c2b62748675e73508bb652a693756ebb44d9d1b010c1362b57af136"
+      },
+      {
+        "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "hash": "886609ee0de00c8a319693cc58258a6f832bb083d3c762c9426f0fc11e718be9"
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.tsx",
@@ -1259,6 +1263,10 @@
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/index.ts",
         "hash": "d76a4a573187bd434766e045717c8c0c960eac83ab12947fcac678c287533d0a"
+      },
+      {
+        "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "hash": "442c847909aaad832350a2727f461c1ecc5c7e311bc95db5d994332af5642a2e"
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
@@ -1710,7 +1718,7 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/styles.ts",
-        "hash": "accc42e34c1edb5b6f5f6ca6acfb89de5eb5e64bd883011fbfcf50dce97e1b63"
+        "hash": "21067d319c03ece2db6140073a9f381f617f937f8867553096c0c9af248b358c"
       },
       {
         "path": "src/app/(main)/sessions/[id]/viewModel.ts",
@@ -10148,10 +10156,32 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 31,
+        "line": 33,
         "column": 36
       },
       "symbol": "ParticipantsSection",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 40,
+        "column": 45
+      },
+      "symbol": "RequestCharacterSheetsButton",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 49,
+        "column": 23
+      },
+      "symbol": "handleClick",
       "slots": []
     },
     {
@@ -10163,6 +10193,28 @@
         "column": 39
       },
       "symbol": "SessionParticipantCard",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#countPendingCharacterSheets",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 18,
+        "column": 44
+      },
+      "symbol": "countPendingCharacterSheets",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#hasSheet",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 7,
+        "column": 18
+      },
+      "symbol": "hasSheet",
       "slots": []
     },
     {
@@ -12216,7 +12268,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 490,
+        "line": 511,
         "column": 36
       },
       "symbol": "sessionActions_link",
@@ -25016,6 +25068,16 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.tsx",
       "kind": "module",
       "source": {
@@ -25030,6 +25092,16 @@
       "kind": "module",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
         "line": 1,
         "column": 1
       },
@@ -43738,11 +43810,21 @@
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#countPendingCharacterSheets",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+        "line": 81,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
       "to": "function:src/app/(main)/sessions/participantCount.ts#countConfirmedParticipants",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 43,
+        "line": 45,
         "column": 26
       }
     },
@@ -43752,8 +43834,28 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 75,
+        "line": 87,
         "column": 21
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 49,
+        "column": 23
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 46,
+        "column": 26
       }
     },
     {
@@ -49412,7 +49514,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 494,
+        "line": 515,
         "column": 3
       }
     },
@@ -89582,13 +89684,33 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 31,
+        "line": 33,
         "column": 36
       }
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
       "to": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
@@ -89632,7 +89754,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 12,
+        "line": 14,
         "column": 1
       }
     },
@@ -89642,7 +89764,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 13,
+        "line": 15,
         "column": 1
       }
     },
@@ -89652,7 +89774,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 14,
+        "line": 16,
         "column": 1
       }
     },
@@ -89662,7 +89784,107 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-        "line": 15,
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 40,
+        "column": 45
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 49,
+        "column": 23
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "function:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 52,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 54,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "kind": "unresolved",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 58,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/actions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/hooks/useSystemMessage.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+      "to": "module:src/styles/interaction.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 11,
         "column": 1
       }
     },
@@ -89723,6 +89945,46 @@
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/index.ts",
         "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#countPendingCharacterSheets",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 18,
+        "column": 44
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#hasSheet",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 27,
+        "column": 8
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+      "to": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#hasSheet",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 7,
+        "column": 18
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+      "to": "module:src/db/enum.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "line": 3,
         "column": 1
       }
     },
@@ -98712,7 +98974,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 490,
+        "line": 511,
         "column": 36
       }
     },
@@ -98933,6 +99195,36 @@
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
         "line": 260,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 269,
+        "column": 36
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 276,
+        "column": 40
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 281,
         "column": 26
       }
     },
@@ -98942,7 +99234,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 266,
+        "line": 287,
         "column": 30
       }
     },
@@ -98952,38 +99244,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 272,
+        "line": 293,
         "column": 32
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 279,
-        "column": 35
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 287,
-        "column": 31
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 292,
-        "column": 33
       }
     },
     {
@@ -99003,16 +99265,6 @@
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
         "line": 300,
-        "column": 38
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 309,
         "column": 35
       }
     },
@@ -99022,8 +99274,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 315,
-        "column": 40
+        "line": 308,
+        "column": 31
       }
     },
     {
@@ -99032,127 +99284,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 322,
-        "column": 36
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 327,
-        "column": 38
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 334,
-        "column": 40
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 342,
-        "column": 44
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 350,
-        "column": 44
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 356,
-        "column": 44
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 363,
-        "column": 46
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 368,
-        "column": 43
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 375,
-        "column": 27
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 384,
-        "column": 30
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 389,
-        "column": 30
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 398,
-        "column": 32
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 418,
+        "line": 313,
         "column": 33
       }
     },
@@ -99162,8 +99294,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 422,
-        "column": 30
+        "line": 321,
+        "column": 38
       }
     },
     {
@@ -99172,8 +99304,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 427,
-        "column": 37
+        "line": 330,
+        "column": 35
       }
     },
     {
@@ -99182,8 +99314,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 433,
-        "column": 43
+        "line": 336,
+        "column": 40
       }
     },
     {
@@ -99192,7 +99324,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 485,
+        "line": 343,
         "column": 36
       }
     },
@@ -99202,8 +99334,148 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 495,
+        "line": 348,
         "column": 38
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 355,
+        "column": 40
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 363,
+        "column": 44
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 371,
+        "column": 44
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 377,
+        "column": 44
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 384,
+        "column": 46
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 389,
+        "column": 43
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 396,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 405,
+        "column": 30
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 410,
+        "column": 30
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 419,
+        "column": 32
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 439,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 443,
+        "column": 30
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 448,
+        "column": 37
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 454,
+        "column": 43
       }
     },
     {
@@ -99222,7 +99494,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 505,
+        "line": 506,
         "column": 36
       }
     },
@@ -99232,7 +99504,27 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 510,
+        "line": 516,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 526,
+        "column": 36
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 531,
         "column": 43
       }
     },
@@ -99242,7 +99534,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 538,
+        "line": 559,
         "column": 31
       }
     },
@@ -99252,7 +99544,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 548,
+        "line": 569,
         "column": 29
       }
     },
@@ -99262,7 +99554,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 556,
+        "line": 577,
         "column": 30
       }
     },
@@ -99272,7 +99564,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 567,
+        "line": 588,
         "column": 35
       }
     },
@@ -99282,7 +99574,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 599,
+        "line": 620,
         "column": 36
       }
     },
@@ -99292,7 +99584,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 607,
+        "line": 628,
         "column": 31
       }
     },
@@ -99302,7 +99594,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 615,
+        "line": 636,
         "column": 28
       }
     },
@@ -99312,7 +99604,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 620,
+        "line": 641,
         "column": 29
       }
     },
@@ -99322,7 +99614,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 625,
+        "line": 646,
         "column": 28
       }
     },
@@ -99332,7 +99624,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 626,
+        "line": 647,
         "column": 27
       }
     },
@@ -99342,7 +99634,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 634,
+        "line": 655,
         "column": 31
       }
     },
@@ -99352,7 +99644,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 639,
+        "line": 660,
         "column": 35
       }
     },
@@ -99402,7 +99694,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 444,
+        "line": 465,
         "column": 40
       }
     },
@@ -99412,7 +99704,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 516,
+        "line": 537,
         "column": 26
       }
     },
@@ -99432,7 +99724,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 575,
+        "line": 596,
         "column": 28
       }
     },
@@ -99492,7 +99784,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 444,
+        "line": 465,
         "column": 40
       }
     },
@@ -99502,7 +99794,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 516,
+        "line": 537,
         "column": 26
       }
     },
@@ -99522,7 +99814,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 575,
+        "line": 596,
         "column": 28
       }
     },
@@ -137868,6 +138160,36 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 54,
+        "column": 9
+      },
+      "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+        "syntaxHash": "0b3bc72b8a125cbda3be463b0a0a038a67e64f5f7c78cb30824cb1b4c036cef8",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "line": 58,
+        "column": 7
+      },
+      "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+        "syntaxHash": "5d6e71baafdc1fd0a0774beaa4acefc9a427dd49819366fa7721258f1a8eca3c",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
         "line": 38,
         "column": 3
@@ -144420,6 +144742,24 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295",
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+        "tag": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+          "line": 79,
+          "column": 13
+        },
+        "locator": [
+          "render",
+          "intrinsic:section",
+          "intrinsic:div",
+          "logical:right",
+          "intrinsic:div"
+        ],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:1a6ec2992d6aa66b4f7ecd5976ae6ddc9a78d7864c12b00a13ed5c0410f1c4d0",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
         "tag": "function:src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx#SessionVisibilitySwitch",
@@ -148172,6 +148512,22 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839",
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+        "tag": "export:src/components/elements/button/button.tsx#Button",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 74,
+          "column": 9
+        },
+        "locator": [
+          "render",
+          "intrinsic:div"
+        ],
+        "kind": "interaction",
+        "event": "click"
+      },
+      {
         "id": "surface-site:54f8cc8faff3696d1573bae0c6589494a206a4ebeb2223e80be9c4583e64ece2",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx#SessionDetailFrame",
         "tag": "value:asidePanel",
@@ -151064,24 +151420,6 @@
           "intrinsic:div"
         ],
         "kind": "mount"
-      },
-      {
-        "id": "surface-site:8f26dfa91c17b5943f87fabe7fbc7fddbed405b07cd1d73825360da22b0cedb0",
-        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-        "tag": "export:src/components/elements/link-button/LinkButton.tsx#LinkButton",
-        "source": {
-          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-          "line": 75,
-          "column": 15
-        },
-        "locator": [
-          "render",
-          "intrinsic:section",
-          "intrinsic:div",
-          "logical:right"
-        ],
-        "kind": "interaction",
-        "event": "navigate"
       },
       {
         "id": "surface-site:8f4d9516913fbe22c9dc4d01a0b05516c9a8ead96d9068104ec079357ee26e70",
@@ -155414,6 +155752,25 @@
           "when:false"
         ],
         "kind": "mount"
+      },
+      {
+        "id": "surface-site:d2fd633f76a6bc9d3569f008eaf2edaa0ef582f30993f5c2c3265711eeabcb32",
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+        "tag": "export:src/components/elements/link-button/LinkButton.tsx#LinkButton",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+          "line": 87,
+          "column": 15
+        },
+        "locator": [
+          "render",
+          "intrinsic:section",
+          "intrinsic:div",
+          "logical:right",
+          "intrinsic:div"
+        ],
+        "kind": "interaction",
+        "event": "navigate"
       },
       {
         "id": "surface-site:d342680c21768a31268ebfc0ed931b7be8f05a222813aad2cbf4c13122014c3e",
@@ -160417,6 +160774,173 @@
           }
         ],
         "bindingDigest": "32d5d843c0a404ac9597a1a12e3e69a3fd88f38a9c34cef10aad2d77502a3b22"
+      },
+      {
+        "id": "surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd",
+        "siteId": "surface-site:d2fd633f76a6bc9d3569f008eaf2edaa0ef582f30993f5c2c3265711eeabcb32",
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/(browse)/[id]/page.tsx",
+                  "line": 17,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailRoute.tsx",
+                  "line": 15,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
+                  "line": 98,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
+                  "line": 35,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
+                  "line": 52,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
+                  "line": 41,
+                  "column": 55
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
+                  "line": 181,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+                  "line": 87,
+                  "column": 15
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:d2fd633f76a6bc9d3569f008eaf2edaa0ef582f30993f5c2c3265711eeabcb32"
+                }
+              }
+            ],
+            "resolution": {
+              "kind": "unresolved",
+              "targetIds": [],
+              "diagnostics": [
+                {
+                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+                    "syntaxHash": "3b7752918868bfae40e1997eb9bf3f661dd12827dbe24fa72742eff4e18a6443",
+                    "occurrence": 0
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "bindingDigest": "372b6eab26a24f4f7d1c17857cbecefb6405da1b5351cbdb784ff9a0ad017255"
       },
       {
         "id": "surface:0dcf9753b0b62018ace3aa93bdeb83881ee7d8ff33101150438676d6157b7377",
@@ -176021,6 +176545,248 @@
           }
         ],
         "bindingDigest": "2844e4a07c4b33f51aeb912cfaf60abc72eb1be0726927b1b77f9288ebb74213"
+      },
+      {
+        "id": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+        "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839",
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+          "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/(browse)/[id]/page.tsx",
+                  "line": 17,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailRoute.tsx",
+                  "line": 15,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
+                  "line": 98,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
+                  "line": 35,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
+                  "line": 52,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
+                  "line": 41,
+                  "column": 55
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
+                  "line": 181,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
+                  "line": 79,
+                  "column": 13
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+                  "line": 74,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+                  "line": 49,
+                  "column": 23
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+                  "line": 51,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+                  "line": 52,
+                  "column": 28
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction"
+                }
+              }
+            ],
+            "resolution": {
+              "kind": "unresolved",
+              "targetIds": [
+                "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction"
+              ],
+              "diagnostics": [
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+                    "syntaxHash": "0b3bc72b8a125cbda3be463b0a0a038a67e64f5f7c78cb30824cb1b4c036cef8",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+                    "syntaxHash": "5d6e71baafdc1fd0a0774beaa4acefc9a427dd49819366fa7721258f1a8eca3c",
+                    "occurrence": 0
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "bindingDigest": "8ec6daca5c5f15fe3839b3617651fac2a28263eab41bf33db4b8d2f133ca7843"
       },
       {
         "id": "surface:7062604cfb199218634c9158af204f89b1185cce62eb0406d4d28d62a210f5fd",
@@ -199195,173 +199961,6 @@
         "bindingDigest": "bcc140d2f10f209b89459b6d7e7394d0e2d031e8c197e3fd70fae5b04060b683"
       },
       {
-        "id": "surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3",
-        "siteId": "surface-site:8f26dfa91c17b5943f87fabe7fbc7fddbed405b07cd1d73825360da22b0cedb0",
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
-          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
-          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
-          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
-          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
-          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
-          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
-        ],
-        "branches": [
-          {
-            "role": "handler",
-            "flow": [
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/(browse)/[id]/page.tsx",
-                  "line": 17,
-                  "column": 10
-                },
-                "from": {
-                  "kind": "node",
-                  "nodeId": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailRoute.tsx",
-                  "line": 15,
-                  "column": 10
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
-                  "line": 98,
-                  "column": 5
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
-                  "line": 35,
-                  "column": 5
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
-                }
-              },
-              {
-                "kind": "pass-prop",
-                "source": {
-                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
-                  "line": 52,
-                  "column": 10
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
-                }
-              },
-              {
-                "kind": "pass-prop",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailFrame.tsx",
-                  "line": 41,
-                  "column": 55
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx",
-                  "line": 181,
-                  "column": 9
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-                  "line": 75,
-                  "column": 15
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:8f26dfa91c17b5943f87fabe7fbc7fddbed405b07cd1d73825360da22b0cedb0"
-                }
-              }
-            ],
-            "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-                    "syntaxHash": "3b7752918868bfae40e1997eb9bf3f661dd12827dbe24fa72742eff4e18a6443",
-                    "occurrence": 0
-                  }
-                }
-              ]
-            }
-          }
-        ],
-        "bindingDigest": "0773f11648839602ec60be58d8d77a26a3156b4760ee8d741263ddff2393f3f9"
-      },
-      {
         "id": "surface:e24346a0c5fcf3ab200cb5a46f39d9dd3b420cfd4c7305174b2ef3890f4732aa",
         "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b",
         "entry": {
@@ -205475,7 +206074,7 @@
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-          "line": 75,
+          "line": 87,
           "column": 21
         },
         "anchor": {
@@ -205496,7 +206095,7 @@
           "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
           "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236"
         ],
-        "siteId": "surface-site:8f26dfa91c17b5943f87fabe7fbc7fddbed405b07cd1d73825360da22b0cedb0"
+        "siteId": "surface-site:d2fd633f76a6bc9d3569f008eaf2edaa0ef582f30993f5c2c3265711eeabcb32"
       },
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
@@ -206459,6 +207058,64 @@
           "surface-site:b1c50964a0c06ef504fd8e45cfcd75a6c5fd55d7ba91708d5fa1f4b49bf469ec"
         ],
         "siteId": "surface-site:2934b571648dbefe416dd5ec7ea5913856ac13e124b31f41b38f69445d6d6051"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 54,
+          "column": 9
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+          "syntaxHash": "0b3bc72b8a125cbda3be463b0a0a038a67e64f5f7c78cb30824cb1b4c036cef8",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+          "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
+        ],
+        "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 58,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+          "syntaxHash": "5d6e71baafdc1fd0a0774beaa4acefc9a427dd49819366fa7721258f1a8eca3c",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+          "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
+        ],
+        "siteId": "surface-site:54eb43ae133e1b7eff7438ce7368319783c14849a9e1a74e2c929bdba2d65839"
       },
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
@@ -210295,6 +210952,34 @@
           "surface-site:28de92ac08a9ef1f89211dd0045567edfca402a269643a4befc24155c4c9a353",
           "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
           "surface-site:a88fc795c30260f744b61593a4470ced0739c5465d92a2f82196dad45c61857c"
+        ]
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_CHILDREN",
+        "message": "子要素の描画を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 64,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+          "syntaxHash": "9b04dc832467781a2817966eb5910e4c4701e355f6977f1dc06d041f5572c3f4",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+          "surface-site:1a3339dc37e71db14781af08bef4deaa91f7e9662fb66d9980d2f277b71b2295"
         ]
       },
       {
@@ -216625,12 +217310,12 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-          "line": 104,
+          "line": 107,
           "column": 12
         },
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-          "syntaxHash": "6c91776141ccfa0d856cc3d89bf477f3f1fcec2d57b2da8c513ec55193e8ce6a",
+          "syntaxHash": "a13b88011150ed15888df66ff3e9e54fb77716328d14b01825ed62f3593d039d",
           "occurrence": 0
         },
         "entry": {
@@ -216652,12 +217337,12 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-          "line": 94,
+          "line": 117,
           "column": 12
         },
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-          "syntaxHash": "a13b88011150ed15888df66ff3e9e54fb77716328d14b01825ed62f3593d039d",
+          "syntaxHash": "6c91776141ccfa0d856cc3d89bf477f3f1fcec2d57b2da8c513ec55193e8ce6a",
           "occurrence": 0
         },
         "entry": {
@@ -230715,7 +231400,26 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 110,
+          "line": 103,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "syntaxHash": "67995847505f89395b35c8425de16ffff61bc5747b08c7c1e3019e5531e1fac7",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#Empty"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 116,
           "column": 14
         },
         "anchor": {
@@ -230734,7 +231438,64 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 65,
+          "line": 124,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "syntaxHash": "37cbbf9681491ddb68a09b3294daa9cc8659625d426505564cfd3da9b24455b6",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#AllSheetsRegistered"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 142,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "syntaxHash": "2d8cdbdd3f18e6be6e53d623b7ef4cde6ee9cf701033322c920be65a00663eb4",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindAlreadySent"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 155,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "syntaxHash": "43b473289bc9ea7db3f99a619e87f0698beede9fb7a237763667629ba8c105c7",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindFailed"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 71,
           "column": 14
         },
         "anchor": {
@@ -230753,7 +231514,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 81,
+          "line": 87,
           "column": 14
         },
         "anchor": {
@@ -230764,25 +231525,6 @@
         "entry": {
           "kind": "storybook",
           "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#AsParticipant"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 97,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "syntaxHash": "67995847505f89395b35c8425de16ffff61bc5747b08c7c1e3019e5531e1fac7",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#Empty"
         },
         "mountSiteIds": []
       },
@@ -250110,11 +250852,47 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindAlreadySent/beforeEach",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 145,
+          "column": 15
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindFailed/beforeEach",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 158,
+          "column": 15
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
-          "line": 31,
+          "line": 33,
           "column": 36
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 40,
+          "column": 45
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx#RequestCharacterSheetsButton/handleClick",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 49,
+          "column": 23
         },
         "kind": "symbol"
       },
@@ -250151,6 +250929,24 @@
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.tsx",
           "line": 17,
           "column": 39
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#countPendingCharacterSheets",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+          "line": 18,
+          "column": 44
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts#hasSheet",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+          "line": 7,
+          "column": 18
         },
         "kind": "symbol"
       },
@@ -252084,7 +252880,7 @@
         "id": "function:src/app/(main)/sessions/[id]/styles.ts#sessionActions_link",
         "source": {
           "file": "src/app/(main)/sessions/[id]/styles.ts",
-          "line": 490,
+          "line": 511,
           "column": 36
         },
         "kind": "symbol"
@@ -263439,6 +264235,15 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.stories.tsx",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/SessionParticipantCard.stories.tsx",
@@ -263460,6 +264265,15 @@
         "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/index.ts",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/index.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/pendingCharacterSheets.ts",
           "line": 1,
           "column": 1
         },
@@ -275643,10 +276457,19 @@
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#AllSheetsRegistered",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 124,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#AsParticipant",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 81,
+          "line": 87,
           "column": 14
         },
         "kind": "entry"
@@ -275655,7 +276478,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#Default",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 65,
+          "line": 71,
           "column": 14
         },
         "kind": "entry"
@@ -275664,7 +276487,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#Empty",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 97,
+          "line": 103,
           "column": 14
         },
         "kind": "entry"
@@ -275673,7 +276496,25 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#Guest",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
-          "line": 110,
+          "line": 116,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindAlreadySent",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 142,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx#RemindFailed",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          "line": 155,
           "column": 14
         },
         "kind": "entry"
