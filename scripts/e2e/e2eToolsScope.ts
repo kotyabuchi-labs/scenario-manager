@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { assertInputPath } from './fingerprintPaths';
-import { CHECKS } from './qualityChecks';
 
 import { readFile } from 'node:fs/promises';
 import { posix, win32 } from 'node:path';
@@ -10,6 +9,10 @@ import { posix, win32 } from 'node:path';
 import type { GitSnapshot } from './gitSnapshotSchema';
 
 const MAX_SOURCES = 200;
+// styled-system の生成物は約160件。src の200件と合わせても Windows のコマンドラインの上限（約32K文字）に収まる件数にする。
+const MAX_RUNTIME_INPUTS = 400;
+// 今の版管理外の実入力は PandaCSS の生成物だけ。ほかの場所の版管理外のファイルは、どのテストが読むか決められないので全件にする。
+const RUNTIME_INPUT_PREFIX = 'styled-system/';
 const MAX_REASON_PATHS = 20;
 const WINDOWS_ABSOLUTE_ROOT = /^(?:[a-z]:\/|\/\/)/iu;
 const RELATED_RESULTS_SCHEMA = z.object({
@@ -21,6 +24,7 @@ type E2eToolsFullReason =
   | 'FORCED'
   | 'CI'
   | 'SNAPSHOT_REASON'
+  | 'UNVERSIONED_OUTSIDE_SCOPE'
   | 'EMPTY_DIFF'
   | 'OUTSIDE_SCOPE'
   | 'SOURCE_REMOVED'
@@ -28,7 +32,12 @@ type E2eToolsFullReason =
 
 type E2eToolsScope =
   | { scope: 'full'; reason: E2eToolsFullReason; paths: string[] }
-  | { scope: 'related'; sources: string[]; declaredTests: string[] };
+  | {
+      scope: 'related';
+      sources: string[];
+      runtimeInputs: string[];
+      declaredTests: string[];
+    };
 
 type E2eToolsScopeInput = {
   changedPaths: Readonly<GitSnapshot['changedPaths']>;
@@ -51,6 +60,9 @@ const full = (
 
 const isSourcePath = (path: string) => path.startsWith('src/');
 
+const isRuntimeInputPath = (path: string) =>
+  path.startsWith(RUNTIME_INPUT_PREFIX);
+
 const isE2eToolsTestPath = (path: string) =>
   path.startsWith('scripts/e2e/') &&
   !path.startsWith('scripts/e2e/fixtures/') &&
@@ -66,11 +78,24 @@ export const decideE2eToolsScope = ({
 }: E2eToolsScopeInput): E2eToolsScope => {
   if (forceFull) return full('FORCED');
   if (mode === 'ci') return full('CI');
-  if (reasons.length > 0)
+  const dependencyReasons = reasons.filter(
+    ({ code }) => code === 'DEPENDENCY_INPUT_CHANGED',
+  );
+  if (dependencyReasons.length > 0)
     return full(
       'SNAPSHOT_REASON',
-      reasons.flatMap(({ paths }) => paths),
+      dependencyReasons.flatMap(({ paths }) => paths),
     );
+  const runtimeInputs = sortedUnique(
+    reasons
+      .filter(({ code }) => code === 'UNVERSIONED_RUNTIME_INPUT')
+      .flatMap(({ paths }) => paths),
+  );
+  const unversionedOutside = runtimeInputs.filter(
+    (path) => !isRuntimeInputPath(path),
+  );
+  if (unversionedOutside.length > 0)
+    return full('UNVERSIONED_OUTSIDE_SCOPE', unversionedOutside);
   if (changedPaths.length === 0) return full('EMPTY_DIFF');
 
   const outside = changedPaths
@@ -93,21 +118,39 @@ export const decideE2eToolsScope = ({
     ),
   );
   if (sources.length > MAX_SOURCES) return full('TOO_MANY_SOURCES', sources);
-  return { scope: 'related', sources, declaredTests: [...declaredTests] };
+  if (runtimeInputs.length > MAX_RUNTIME_INPUTS)
+    return full('TOO_MANY_SOURCES', runtimeInputs);
+  return {
+    scope: 'related',
+    sources,
+    runtimeInputs,
+    declaredTests: [...declaredTests],
+  };
 };
 
-/** 固定の Vitest 設定を使い、related に渡すパスを検証する。 */
-export const e2eToolsArguments = (scope: E2eToolsScope, resultFile: string) => {
-  const check = CHECKS.find(([name]) => name === 'test:e2e-tools');
-  if (isNil(check))
-    throw new Error('test:e2e-tools の固定コマンドがありません。');
-  const [, , args] = check;
-  if (scope.scope === 'full') return [...args];
+/**
+ * 全件の固定の引数（`run --config ...`）を受け取り、related に渡すパスを検証して引数を組み立てる。
+ * 固定の引数は qualityChecks.ts の CHECKS が正本で、呼び出し側が渡す。
+ */
+export const e2eToolsArguments = (
+  scope: E2eToolsScope,
+  resultFile: string,
+  fullArgs: readonly string[],
+) => {
+  const [command, ...configArgs] = fullArgs;
+  if (command !== 'run')
+    throw new Error('test:e2e-tools の固定コマンドが run ではありません。');
+  if (scope.scope === 'full') return [...fullArgs];
 
   for (const path of scope.sources) {
     assertInputPath(path);
     if (!isSourcePath(path))
       throw new Error(`related のソースパスが不正です: ${path}`);
+  }
+  for (const path of scope.runtimeInputs) {
+    assertInputPath(path);
+    if (!isRuntimeInputPath(path))
+      throw new Error(`related の版管理外の実入力パスが不正です: ${path}`);
   }
   for (const path of scope.declaredTests) {
     assertInputPath(path);
@@ -115,7 +158,6 @@ export const e2eToolsArguments = (scope: E2eToolsScope, resultFile: string) => {
       throw new Error(`related の宣言テストのパスが不正です: ${path}`);
   }
 
-  const [, ...configArgs] = args;
   return [
     'related',
     '--run',
@@ -124,6 +166,7 @@ export const e2eToolsArguments = (scope: E2eToolsScope, resultFile: string) => {
     '--reporter=json',
     `--outputFile.json=${resultFile}`,
     ...scope.sources,
+    ...scope.runtimeInputs,
     ...scope.declaredTests,
   ];
 };

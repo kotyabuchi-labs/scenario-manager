@@ -1,4 +1,5 @@
 // 実行時に作業ツリー・index・HEAD の src/・docs/ を fs や git で読むテストを宣言する。
+// 版管理外の実入力（styled-system/ など）も related に渡す。fs で読むテストを足すときはこの一覧に載せる。
 // 静的な検査では、相対パスの定数や非テストモジュール内の process.cwd() を追跡しない。
 // 宣言の取りこぼしは CI の全件実行で拾う。
 import { isNil } from 'ramda';
@@ -6,7 +7,10 @@ import ts from 'typescript';
 
 import { posix } from 'node:path';
 
-/** 作業ツリー・index・HEAD の src/ または docs/ を読むテスト。 */
+/**
+ * 作業ツリー・index・HEAD の src/ または docs/ を読むテスト。
+ * 版管理外の実入力は related に渡すため、styled-system/ などを fs で読むテストもここに載せる。
+ */
 export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
   [
     {

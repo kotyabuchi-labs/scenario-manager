@@ -21,13 +21,14 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 | 項目 | 方針 | 理由 |
 |------|------|------|
-| 絞る条件 | `changedPaths` のすべての path（oldPath・newPath）が `src/` か `docs/` の下にあり、snapshot の `reasons` が空で、forceFull でも CI でもないときだけ related にする。ほかは全件 | e2e-tools が読むほかの入力（e2e・設定・依存・supabase・.github・scripts/e2e）は、どのテストが使うかを静的に決められないため |
+| 絞る条件 | `changedPaths` のすべての path（oldPath・newPath）が `src/` か `docs/` の下にあり、snapshot の `reasons` に `DEPENDENCY_INPUT_CHANGED` が無く、forceFull でも CI でもないときだけ related にする。ほかは全件 | e2e-tools が読むほかの入力（e2e・設定・依存・supabase・.github・scripts/e2e）は、どのテストが使うかを静的に決められないため |
+| 版管理外の実入力（`UNVERSIONED_RUNTIME_INPUT`） | paths がすべて `styled-system/` の下なら全件の理由にせず、related の `runtimeInputs`（sources とは別に持つ）として引数に加える。`styled-system/` 以外の版管理外の実入力（`e2e/`・`scripts/`・`src/` などの git 管理外のファイル）が1件でもあれば `UNVERSIONED_OUTSIDE_SCOPE` で全件 | snapshot は生成物を毎回この理由で reasons に入れるので、全件の理由にすると絞り込みが一度も効かない（Batch 2 の区切りのゲート `008afa8072de` で判明）。2026-12-15 の時点で、`styled-system/` の全ファイルを related に渡しても選ばれるテストは0件（9秒）、fs の記録でも読むテストは無い。引数に加えておけば、将来テストが import したときに import のつながりで選ばれる。版管理外の実入力は入力の範囲（`fingerprintPaths.ts` の `INPUT_DIRECTORIES`）の git 管理外のファイルすべてから作られるので、`styled-system/` に限らないと、`e2e/` や `scripts/e2e/` の git 管理外のファイルが変わっても絞ってしまう（Batch 2 の `/review-diff` で判明）。sources と分けるのは、`src/` だけを許すパスの検証と200件の上限を sources に限るため |
 | `docs/**` | 絞る側に含める。`docs/` だけの変更は「宣言したテストだけ」を流す。宣言の一覧の意味を「実行時にリポジトリの `src/` か `docs/` を読むテスト」と定める | fs の記録で docs を読むテストは無く、scripts/e2e のコードも docs を import しない（メッセージ中の文字列だけ）。docs はモジュールではないので related には渡さない。将来 docs を読むテストができたら、一覧に足せば済む |
 | `.claude/**` | 全件のまま | `requirements:check` などが `.claude/requirements` を読む道具で、将来テストが読むおそれが docs より高い |
 | src の削除とリネーム | oldPath が `src/` の下にある `D` と `R` は全件。`C`（コピー）は newPath を追加として扱う | import 先が消えると related が拾えない。`changedPaths` は commit 差分と作業ツリーの差分を並べたものなので、commit で足して作業ツリーで消したファイルも `D` で現れ、全件になる |
 | 空の差分 | 全件 | 絞る対象が無く、比較元が成功している保証も無いため |
 | CI モードでの `quality:changed` | 全件 | CI は PR の最後の守りなので、絞らない |
-| related に渡す件数の上限 | 200件を超えたら全件 | Windows のコマンドラインの長さの制限（約32K文字）を避ける。設定ファイルや環境変数で渡すと vitest.config の形が変わるので、CLI 引数のままにする |
+| related に渡す件数の上限 | `src/` の sources が200件を超えるか、`runtimeInputs` が400件を超えたら全件（`TOO_MANY_SOURCES`） | Windows のコマンドラインの長さの制限（約32K文字）を避ける。生成物の約160件は約5K文字で、src の200件と400件の上限を合わせても上限に収まる。設定ファイルや環境変数で渡すと vitest.config の形が変わるので、CLI 引数のままにする |
 | 判定の形 | 純関数 `decideE2eToolsScope`（入力: changedPaths・reasons・forceFull・mode。出力: `full`（理由と原因の path）か `related`（sources・declaredTests）） | 境界を単体テストで固めるため |
 | 宣言の一覧 | `scripts/e2e/e2eToolsSourceReaders.ts`（TS の定数）に、「src か docs を読むテスト」と「ルートを参照するが src・docs を読まないテスト」の2つの一覧を、理由を添えて持つ。「読む」は、作業ツリー・index・HEAD の `src/`・`docs/` を fs か git で読むことと定める。固定 commit の git オブジェクトだけを読むもの（`pandaProvenance`）は読まない側に分類する | TS なら型と import で済み、JSON の schema が要らない。一覧を変えると scripts/e2e の変更になって全件が流れるので、一覧自体の誤りもその回で見つかる |
 | 取りこぼしの検査 | 静的な検査のテストで、ルートを参照する書き方（`process.cwd()`、scripts/e2e の外へ出る `new URL(…, import.meta.url)`、外へ出る `import()`・`vi.mock`・`vi.importActual`・`vi.doMock`）を含むテストが、2つの一覧のどちらか一方に必ず載っていることを確かめる。`new URL` の第1引数は文字列リテラルとテンプレートリテラルの両方を見る（`criteria.test.ts:130` は `` new URL(`../../${REQUIREMENTS_DIR}/…`, import.meta.url) ``）。テンプレートの式の部分で解決できないものは「ルートを参照する」側に倒す。ルートを参照しないのに「読まない」一覧に残っている行も落とす | ルートを参照する書き方は約21ファイルと少なく、分類の手間が小さい。src という文字列で探すと、仮のディレクトリに src/ を作るテストが約60ファイルあり、誤検出が多すぎる |
@@ -37,7 +38,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 | 実行の確かめ | related のあと JSON を zod で読み、実行したテストファイルが1件以上あること、宣言したテストがすべて含まれること、すべて `scripts/e2e/**/*.test.ts` であることを確かめる。外れたら e2e-tools の段を失敗にする | `passWithNoTests` が CLI で true になるので、0件の成功を防ぐ。実行した集合を receipt に残せる |
 | 引数の安全 | sources は `src/` で始まるもの、declaredTests は `scripts/e2e/` で始まり `.test.ts` で終わるものだけを受け付け、`-` で始まる値は拒む | 引数がオプションと解釈されないようにする |
 | 固定コマンドの照合 | 変えない。`test:e2e-tools` の package script は、今の全件のコマンドと一致することを照合し続ける | related は package script を通さず、同じ入口から組み立てる |
-| receipt | quality-receipt と `changed.json` の `schemaVersion` を 2 に上げ、`e2eTools` を足す。判定前は `null`。全件は `{ scope: 'full', reason, paths }`（paths は原因の path を最大20件）。絞ったときは `{ scope: 'related', sources, declaredTests, executedTests }`（executedTests は成功するまで `null`）。`checks['test:e2e-tools']` の値はそのまま | 絞った成功を全件の成功と取り違えないようにする。quality-receipt を読むコードは無く、子の receipt の照合（`verificationReceipt.ts`・`reconcileSelection`）は変わらない |
+| receipt | quality-receipt と `changed.json` の `schemaVersion` を 2 に上げ、`e2eTools` を足す。判定前は `null`。全件は `{ scope: 'full', reason, paths }`（paths は原因の path を最大20件）。絞ったときは `{ scope: 'related', sources, runtimeInputs, declaredTests, executedTests }`（executedTests は成功するまで `null`）。`checks['test:e2e-tools']` の値はそのまま | 絞った成功を全件の成功と取り違えないようにする。quality-receipt を読むコードは無く、子の receipt の照合（`verificationReceipt.ts`・`reconcileSelection`）は変わらない |
 | 全件を手元で流したいとき | 新しいオプションは足さない。`--all` か、`pnpm test:e2e-tools` を直接流す | 範囲を小さく保つ（後方互換の層や新しい依存も足さない） |
 | CI | 変えない。`qualityCheckCli` は範囲を渡さず、常に全件 | 最後の守り |
 
@@ -100,7 +101,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
     ```ts
     type E2eToolsFullReason =
-      | 'FORCED' | 'CI' | 'SNAPSHOT_REASON' | 'EMPTY_DIFF'
+      | 'FORCED' | 'CI' | 'SNAPSHOT_REASON' | 'UNVERSIONED_OUTSIDE_SCOPE' | 'EMPTY_DIFF'
       | 'OUTSIDE_SCOPE' | 'SOURCE_REMOVED' | 'TOO_MANY_SOURCES';
     type E2eToolsScope =
       | { scope: 'full'; reason: E2eToolsFullReason; paths: string[] }
@@ -110,7 +111,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
   - `decideE2eToolsScope({ changedPaths, reasons, forceFull, mode, declaredTests })` を純関数にする。判定は次の順で行う。
     1. forceFull → `FORCED`
     2. `mode === 'ci'` → `CI`
-    3. `reasons` が空でない → `SNAPSHOT_REASON`（paths に reasons の path）
+    3. `reasons` に `DEPENDENCY_INPUT_CHANGED` がある → `SNAPSHOT_REASON`（paths にその reasons の path）。`UNVERSIONED_RUNTIME_INPUT` の paths に `styled-system/` 以外があれば `UNVERSIONED_OUTSIDE_SCOPE`（paths にそれらの path）。`styled-system/` の paths は全件の理由にせず、8 の `runtimeInputs` にする（400件を超えたら `TOO_MANY_SOURCES`）
     4. changedPaths が空 → `EMPTY_DIFF`
     5. oldPath・newPath のどれかが `src/`・`docs/` の外 → `OUTSIDE_SCOPE`（外の path）
     6. oldPath が `src/` の下の `D`・`R` → `SOURCE_REMOVED`
@@ -118,7 +119,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
     8. 上のどれでもなければ related（sources は空でもよい。`docs/` だけの変更）
 
     paths は重複なしで並べ、最大20件にする。
-  - `e2eToolsArguments(scope, resultFile)`: 全件は `['run', '--config', 'scripts/e2e/vitest.config.ts']`（`qualityChecks.ts` の `CHECKS` の値を使い、二重に書かない）。related は決定事項の固定の前置きに sources と declaredTests を続ける。sources は `src/`、declaredTests は `scripts/e2e/…/*.test.ts` だけを受け付け、`-` で始まる値などは例外にする。
+  - `e2eToolsArguments(scope, resultFile, fullArgs)`: 全件は `fullArgs`（`qualityChecks.ts` の `CHECKS` の値を呼び出し側が渡す。`e2eToolsScope.ts` から `qualityChecks.ts` を import すると循環するため）。related は決定事項の固定の前置きに sources・runtimeInputs・declaredTests を続ける。sources は `src/`、runtimeInputs は `styled-system/`、declaredTests は `scripts/e2e/…/*.test.ts` だけを受け付け、`-` で始まる値などは例外にする。
   - `verifyRelatedResults(root, resultFile, scope)`: JSON を zod（`testResults: { name: string }[]`、`numTotalTests: number`）で読む。name をルートからの posix の相対パスにして、(a) 1件以上、(b) declaredTests をすべて含む、(c) すべて include の範囲、(d) `numTotalTests > 0` を確かめ、実行したファイルの一覧を並べて返す。外れたら例外にする。
 - テスト（境界）:
   - src だけ（M）→ related、sources はその path、declaredTests は宣言のとおり
@@ -146,7 +147,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 - [x] `pnpm typecheck`・`pnpm test:e2e-tools`（全件）通過（区切りでまとめる（区切り: Batch 2））
 - [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [x] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: 品質ゲートにつなぐ
 
@@ -154,7 +155,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 2-1. runQualityChecks に範囲を渡す口
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（受け入れ基準は下のテスト）
 - 対象ファイル: `scripts/e2e/qualityChecks.ts`
@@ -167,7 +168,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 2-2. runQualityChanged で判定し receipt に残す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（受け入れ基準は下のテスト）
 - 対象ファイル: `scripts/e2e/qualityChanged.ts`
@@ -179,7 +180,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 2-3. 既存テストの更新と追加
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（受け入れ基準は下のテスト）
 - 対象ファイル: `scripts/e2e/qualityChanged.test.ts`、`scripts/e2e/qualityCheckCli.test.ts`
@@ -196,12 +197,12 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm test:e2e-tools scripts/e2e/qualityChanged.test.ts scripts/e2e/qualityCheckCli.test.ts scripts/e2e/e2eToolsScope.test.ts scripts/e2e/e2eToolsSourceReaders.test.ts` 通過
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 1 開始時の HEAD> --no-shadow` 通過（区切り。scripts/e2e を変えたので e2e-tools は全件になり、receipt の `e2eTools` が `{ scope: 'full', reason: 'OUTSIDE_SCOPE', ... }` であることも見る）
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm test:e2e-tools scripts/e2e/qualityChanged.test.ts scripts/e2e/qualityCheckCli.test.ts scripts/e2e/e2eToolsScope.test.ts scripts/e2e/e2eToolsSourceReaders.test.ts` 通過
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 1 開始時の HEAD> --no-shadow` 通過（区切り。scripts/e2e を変えたので e2e-tools は全件になり、receipt の `e2eTools` が `{ scope: 'full', reason: 'OUTSIDE_SCOPE', ... }` であることも見る）。`f7f742e1def8` で通過（`OUTSIDE_SCOPE`）。その後のレビューの反映（版管理外の入力の範囲と件数、循環 import）は型とテストで確かめ、PR の前の全件の品質ゲートで流す
+- [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: 規約と文書の更新
 
@@ -227,7 +228,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 - 変更内容:
   - 「ローカルでの実行」の処理順の段落に、e2e-tools の絞り方を足す（条件、宣言の一覧、全件になる理由のコード一覧）。
   - 「CIの判定」の「ローカルの `pnpm quality:changed` は従来どおり4検査をすべて流す」を、「4検査を流し、e2e-tools は差分で絞ることがある。CI は常に全件で、手元で絞った分の取りこぼしを拾う」に直す。
-  - 「成果物と合否の限界」に、quality-receipt の `schemaVersion: 2` と `e2eTools`（`full` の reason・paths、`related` の sources・declaredTests・executedTests）の意味を足す。
+  - 「成果物と合否の限界」に、quality-receipt の `schemaVersion: 2` と `e2eTools`（`full` の reason・paths、`related` の sources・runtimeInputs・declaredTests・executedTests）の意味を足す。
 
 ### Step 3-3. 生成物の確かめ
 

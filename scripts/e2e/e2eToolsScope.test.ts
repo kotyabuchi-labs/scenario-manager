@@ -17,11 +17,14 @@ const DECLARED_TESTS = [
   'scripts/e2e/criteriaLinks.test.ts',
   'scripts/e2e/extractors/surfaces.test.ts',
 ];
+const RUNTIME_INPUT = 'styled-system/css/index.mjs';
 const RELATED_SCOPE = {
   scope: 'related',
   sources: ['src/a.ts'],
+  runtimeInputs: [RUNTIME_INPUT],
   declaredTests: DECLARED_TESTS,
 } satisfies E2eToolsScope;
+const FULL_ARGS = ['run', '--config', 'scripts/e2e/vitest.config.ts'];
 const FULL_SCOPE: E2eToolsScope = {
   scope: 'full',
   reason: 'EMPTY_DIFF',
@@ -109,6 +112,7 @@ describe('decideE2eToolsScope', () => {
     expect(decide(changes)).toEqual({
       scope: 'related',
       sources,
+      runtimeInputs: [],
       declaredTests: DECLARED_TESTS,
     });
   });
@@ -204,37 +208,113 @@ describe('decideE2eToolsScope', () => {
     });
   });
 
-  it('src 配下の依存入力が変わったときは snapshot の理由で全件にする', () => {
+  it('src の更新と版管理外の実入力を related に渡す', () => {
+    const tokens = 'styled-system/tokens/index.mjs';
+    expect(
+      decide([modified('src/a.ts')], {
+        reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: [tokens, RUNTIME_INPUT] },
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: [RUNTIME_INPUT] },
+        ],
+      }),
+    ).toEqual({
+      scope: 'related',
+      sources: ['src/a.ts'],
+      runtimeInputs: [RUNTIME_INPUT, tokens],
+      declaredTests: DECLARED_TESTS,
+    });
+  });
+
+  it('版管理外の実入力があっても、依存入力の変更だけを全件の理由にする', () => {
     expect(
       decide([modified('src/x/package.json')], {
         reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: [RUNTIME_INPUT] },
           { code: 'DEPENDENCY_INPUT_CHANGED', paths: ['src/x/package.json'] },
-          {
-            code: 'UNVERSIONED_RUNTIME_INPUT',
-            paths: ['src/x/package.json', 'src/a.ts'],
-          },
         ],
       }),
     ).toEqual({
       scope: 'full',
       reason: 'SNAPSHOT_REASON',
-      paths: ['src/a.ts', 'src/x/package.json'],
+      paths: ['src/x/package.json'],
     });
   });
 
-  it('重複を除いた sources が200件までは related、201件では全件にする', () => {
+  it.each([
+    'e2e/.local/override.ts',
+    'scripts/e2e/local.test.ts',
+    'src/generated/local.ts',
+  ])('styled-system 以外の版管理外の実入力 %s があれば全件にする', (path) => {
+    expect(
+      decide([modified('src/a.ts')], {
+        reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: [RUNTIME_INPUT, path] },
+        ],
+      }),
+    ).toEqual({
+      scope: 'full',
+      reason: 'UNVERSIONED_OUTSIDE_SCOPE',
+      paths: [path],
+    });
+  });
+
+  it('版管理外の実入力が400件までは related、401件では全件にする', () => {
+    const inputs = Array.from(
+      { length: 401 },
+      (_, index) => `styled-system/file-${String(index).padStart(3, '0')}.mjs`,
+    );
+    const at = (count: number) =>
+      decide([modified('src/a.ts')], {
+        reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: inputs.slice(0, count) },
+        ],
+      });
+    expect(at(400)).toMatchObject({ scope: 'related' });
+    expect(at(401)).toEqual({
+      scope: 'full',
+      reason: 'TOO_MANY_SOURCES',
+      paths: inputs.slice(0, 20),
+    });
+  });
+
+  it('空の差分では版管理外の実入力があっても全件にする', () => {
+    expect(
+      decide([], {
+        reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT', paths: [RUNTIME_INPUT] },
+        ],
+      }),
+    ).toEqual({ scope: 'full', reason: 'EMPTY_DIFF', paths: [] });
+  });
+
+  it('版管理外の実入力160件があっても sources 200件までは related、201件では全件にする', () => {
     const paths = Array.from(
       { length: 201 },
       (_, index) => `src/file-${String(index).padStart(3, '0')}.ts`,
     );
+    const runtimeInputs = Array.from(
+      { length: 160 },
+      (_, index) => `styled-system/file-${String(index).padStart(3, '0')}.mjs`,
+    );
+    const reasons = [
+      { code: 'UNVERSIONED_RUNTIME_INPUT' as const, paths: runtimeInputs },
+    ];
     const first200 = paths.slice(0, 200);
     const changes = first200.map((path) => modified(path)).reverse();
-    expect(decide([...changes, modified('src/file-000.ts')])).toEqual({
+    expect(
+      decide([...changes, modified('src/file-000.ts')], { reasons }),
+    ).toEqual({
       scope: 'related',
       sources: first200,
+      runtimeInputs,
       declaredTests: DECLARED_TESTS,
     });
-    expect(decide(paths.map((path) => modified(path)))).toEqual({
+    expect(
+      decide(
+        paths.map((path) => modified(path)),
+        { reasons },
+      ),
+    ).toEqual({
       scope: 'full',
       reason: 'TOO_MANY_SOURCES',
       paths: paths.slice(0, 20),
@@ -244,16 +324,20 @@ describe('decideE2eToolsScope', () => {
 
 describe('e2eToolsArguments', () => {
   it('全件では固定コマンドの引数を返す', () => {
-    expect(e2eToolsArguments(FULL_SCOPE, 'result.json')).toEqual([
+    expect(e2eToolsArguments(FULL_SCOPE, 'result.json', FULL_ARGS)).toEqual([
       'run',
       '--config',
       'scripts/e2e/vitest.config.ts',
     ]);
   });
 
-  it('related では固定の前置きにソースと宣言テストを順に足す', () => {
+  it('related では固定の前置きにソース、版管理外の実入力、宣言テストを順に足す', () => {
     expect(
-      e2eToolsArguments(RELATED_SCOPE, 'C:/test results/results.json'),
+      e2eToolsArguments(
+        RELATED_SCOPE,
+        'C:/test results/results.json',
+        FULL_ARGS,
+      ),
     ).toEqual([
       'related',
       '--run',
@@ -263,6 +347,7 @@ describe('e2eToolsArguments', () => {
       '--reporter=json',
       '--outputFile.json=C:/test results/results.json',
       'src/a.ts',
+      RUNTIME_INPUT,
       ...DECLARED_TESTS,
     ]);
   });
@@ -274,7 +359,28 @@ describe('e2eToolsArguments', () => {
     'docs/a.md',
   ])('範囲外のソースパス %s を拒む', (path) => {
     expect(() =>
-      e2eToolsArguments({ ...RELATED_SCOPE, sources: [path] }, 'result.json'),
+      e2eToolsArguments(
+        { ...RELATED_SCOPE, sources: [path] },
+        'result.json',
+        FULL_ARGS,
+      ),
+    ).toThrow();
+  });
+
+  it.each([
+    '-x',
+    'src/a.ts',
+    'scripts/e2e/a.test.ts',
+    'styled-system/../a.ts',
+    'e2e/a.ts',
+    'docs/a.md',
+  ])('不正な版管理外の実入力パス %s を拒む', (path) => {
+    expect(() =>
+      e2eToolsArguments(
+        { ...RELATED_SCOPE, runtimeInputs: [path] },
+        'result.json',
+        FULL_ARGS,
+      ),
     ).toThrow();
   });
 
@@ -288,6 +394,7 @@ describe('e2eToolsArguments', () => {
       e2eToolsArguments(
         { ...RELATED_SCOPE, declaredTests: [path] },
         'result.json',
+        FULL_ARGS,
       ),
     ).toThrow();
   });
