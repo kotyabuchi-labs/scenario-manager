@@ -75,8 +75,9 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 
 - 置き場所は OS temp の `scenario-manager-gate-queue-v1/`。札は `seq-<連番>.json` を `wx` で作り、先頭の札の持ち主が決まった名前の「実行中」待受（Windows は名前付きパイプ、Linux は abstract socket）を取れたときだけ進む。OS が同じ名前の待受を1つしか許さず、持ち主が死ぬと解放するので、2つが同時に進まない。`active.json` は表示用の記録。
 - 札の持ち主は process の間、名前付きパイプ（Windows）か abstract socket（Linux）で待ち受ける。待っている側はすぐ前の持ち主へつないだまま待ち、接続が切れたら並びを読み直す。持ち主が強制終了されても OS が接続を切るため、PID や時刻では判断しない。つなげず ENOENT・ECONNREFUSED になった札だけを、中身を再照合してから消す。
-- 順番が来ても環境 lock が残っていれば、lock を消さずに15秒ごとに取り直し、持ち主の runId を表示する。2分たっても取れなければ、上の手順で残った資源と lock を確かめる案内を出す。lock の自動回収はしない方針のまま。
-- `pnpm gate:queue` で一時停止の有無・実行中の段と経過・待機中の順番を表示する。実行中の段は持ち主が `status-<札ID>.json` に書く。待つのをやめるときは Ctrl+C。
+- 順番が来ても環境 lock が残っていれば、15秒ごとに取り直す。待っている間は `blocked` に持ち主と待ち始めた時刻を記録し、lock が取れたら消す。持ち主の pid が動いていれば待ち続ける。持ち主がいない状態が5分、pid のない古い lock などで生死が分からない状態が90分続けば、`ENVIRONMENT_LOCK_STALLED` で終わる。表示された worktree・pid・runId を手がかりに、上の手順で manifest、owner、実資源と lock の所有を照合する。lock は確かめてから手動で回収する。
+- `pnpm gate:queue` で一時停止の有無・実行中の段と経過・待機中の順番を表示する。`pnpm gate:queue --json` では `health` と最後の心拍の時刻も読める。順番を持つ実行は `status-<札ID>.json` の `updatedAt` を30秒ごとに更新する。心拍が3分を超えて途絶えると、一覧に `stalled` と出る（環境 lock 待ちなら `blocked` を表示する）。心拍を書かない古い版は時刻の古さで判定しない。
+- 前の実行の心拍が10分以上途絶えると、待っている実行は自分の札を外し、`GATE_QUEUE_STALLED` で終わる。表示された worktree・pid・最後の心拍・段を `pnpm gate:queue --json` と持ち主の実行ログで確かめる。ほかのセッションの process は止めず、持ち主に状況を伝える。待つのを自分でやめるときは Ctrl+C。
 - `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
 
 ## クラウドのコンテナで回す
