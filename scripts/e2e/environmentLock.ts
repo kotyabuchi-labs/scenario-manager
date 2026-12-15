@@ -141,7 +141,13 @@ export const acquireEnvironmentLock = async (
   );
   const registryIdentity = await lstat(registryRoot, { bigint: true });
   const ports = [...options.ports].sort((left, right) => left - right);
-  const metadata = { ...options, registryRoot, worktreeRoot, ports };
+  const metadata = {
+    ...options,
+    registryRoot,
+    worktreeRoot,
+    ports,
+    pid: process.pid,
+  };
   const reservations = [
     `worktree-${hash(worktreeRoot)}`,
     `project-${hash(options.projectId)}`,

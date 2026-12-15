@@ -107,6 +107,7 @@ describe('acquireEnvironmentLock', () => {
       expect(JSON.parse(contents)).toMatchObject({
         ownerNonce: options.ownerNonce,
         runId: options.runId,
+        pid: process.pid,
       });
     }
     // probeは閉じるが、協調runner向けのport file予約はreleaseまで残る。
@@ -141,9 +142,12 @@ describe('acquireEnvironmentLock', () => {
     const before = await Promise.all(
       first.lockFiles.map((file) => readFile(file.path, 'utf8')),
     );
-    await expect(acquireEnvironmentLock(options)).rejects.toThrow(
-      '既存lockは削除しません',
-    );
+    await expect(acquireEnvironmentLock(options)).rejects.toMatchObject({
+      message: expect.stringContaining('既存lockは削除しません'),
+      cause: {
+        cause: { code: 'EEXIST', path: getFile(first.lockFiles, 'worktree') },
+      },
+    });
     expect(
       await Promise.all(
         first.lockFiles.map((file) => readFile(file.path, 'utf8')),
