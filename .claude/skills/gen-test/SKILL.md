@@ -99,7 +99,9 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 ### Step 4. 台帳を書く・結び付きを確かめる
 
-unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。
+unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。書いたら、その場で `pnpm typecheck` を流す。
+
+結ぶ前に、statement を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を表にする。欠けた句があるテストは結ばず、足りない句のテストを足す（例: 「日本時間の同じ日付で1回」は、UTC の実装なら必ず落ちる時刻の組が要る）。
 
 storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。
 
@@ -107,6 +109,8 @@ storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「�
 2. `e2e/ledger/contracts/{機能}.json` に、入口ごとの観点（`render`・`persist`・`authorization`・`validation`・`rls` など）と実行条件を書く。入口の種類ごとに最低限の観点が決まっている。確かめない観点は `notApplicable` に理由と代わりに確かめている場所を書く。
 3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。`satisfies` に criteria の ID を書く。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
 4. spec の tag、または統合テストの `meta.ledger` で test を case に結ぶ。
+
+契約の `basis` には要件定義書・テスト・実装のファイルを書き、計画書は書かない（完了で `docs/plans/done/` に移ると、書き換えに移行の理由が要る）。既存の契約の `expectation` を書き換えたときの理由の記録（`migrations.json`）は、その Batch で文章を書き終えてから締めの前に1回だけ書く（文章を変えるたびに `deltaId` が変わる）。
 
 結び付きは、台帳の対象外の受け入れテストも含めて検査する。
 
@@ -126,7 +130,7 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 - isolated・統合: `pnpm e2e:verify:changed --base <比較元> --no-shadow`。Docker とローカルの Supabase CLI が要る。統合テストだけなら `pnpm test:integration:local` でも流せる（手元の確認用）。`pnpm test:integration` は旧い実 DB のテスト用の設定で、台帳に結んだ統合テストは流れない。品質ゲートの実行中は、ポートが重なるのでどれも流さない。
 - `test-results/` を消さないよう、Playwright の `--output` は別のフォルダーにする。
 - 送られたリクエストを確かめる単体テスト（`createDbClient` を `vi.mock` する形。実例は `src/app/(main)/feedback/__tests__/toggleVote.test.ts`。`db-test-files.json` の `mockedFiles` への登録が要る）は、実装の詳細を確かめるもので受け入れテストにはならない。内側の TDD の手段として使う。
-- 既に実装がある約束で、書いたテストが最初から通るときは、実装の一部を壊すと落ちることを確かめてから戻す（テストが結果を見ているかの確認）。
+- 既に実装がある約束で、書いたテストが最初から通るときは、実装の一部を壊すと落ちることを確かめてから戻す（テストが結果を見ているかの確認）。戻したら `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流し直す（壊した間に作った生成物が残る）。DB の関数を壊すときは、`scripts/e2e/environmentCatalogExpected.ts` の関数の `body` も同じ書き換えで合わせ、終わったら両方を戻す（合わせないと、テストの前の環境の段で catalog の照合に止められる）。
 
 ### Step 6. 報告と引き継ぎ
 

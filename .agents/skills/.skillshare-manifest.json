@@ -6,7 +6,7 @@
     "audit-test-overlap": "76c6c85f7734e99766210efac84a488b418fb68ccc66cd21d7309bee06d4c1b4",
     "find-duplicates": "3967f10311503866959f0568f506ec46d618f7fe3bbbf5cdc167c25ee00e9b77",
     "pr-writing": "e601463391c7b82e8e53045c5b812616db5521e61e2bf3b9c507fbaabc5e7f85",
-    "requirements": "6592c422ee06157f3c0a3ecac60e19154a93eacffa8c82bd5c7c2f86dd2c5546",
+    "requirements": "df4821100026219477df331c64afe1f0aa0612e6e47c2ff7d016f53c0d81108d",
     "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
     "review-impl": "b9979f8952e39feaedf44af6265aa0b6d1cf6599822208379e6ca3a06d7e7755",
     "review-plan": "8234a004a2408cceb90af3b9c555436d146223b22af26f4275aad9742c0a39ec",
@@ -21,7 +21,7 @@
     "audit-test-overlap": 1797078434708828200,
     "find-duplicates": 1797078434711827800,
     "pr-writing": 1797078434718361000,
-    "requirements": 1797345239699158000,
+    "requirements": 1797373628555823700,
     "review-diff": 1797078434720879500,
     "review-impl": 1797078434722881500,
     "review-plan": 1797078434722881500,
@@ -59,5 +59,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-15T23:43:55.2967333+09:00"
+  "updated_at": "2026-12-16T07:27:36.0848356+09:00"
 }

@@ -122,6 +122,7 @@ for (const b of s.bindings) {
 - `layers` は `executions` の profile の layer（`browser` / `storybook` / `integration`）を含める（`INVALID_REQUIREMENT_LAYER`）。
 - PC とスマホの両方で確かめるなら、project ごとに `executions` を1行ずつ書く。
 - `notApplicable` は `{ "aspect", "reason", "reference" }`。`reference` には、その観点を代わりに確かめている契約の target や仕様の場所を書く。
+- `basis` には要件定義書・テスト・実装のファイルを書き、計画書（`docs/plans/`）は書かない。計画書は完了すると `docs/plans/done/` に移るが、`basis` を書き換えると契約の変更として移行の理由（手順3）が要る。
 
 ### 3. シナリオに case を書く（`scenarios/<機能>.json`）
 
@@ -314,12 +315,14 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 - 対応する delta が無い理由は `UNUSED_POLICY_MIGRATION`、同じ delta の重複は `DUPLICATE_POLICY_MIGRATION` で止まる。
 - 理由を書いても、新しい不足を足すことは許されない。
+- `expectation` の文章から `deltaId` が計算されるので、同じ Batch の中で文章を書き足すたびに ID が変わる。理由の記録は、その Batch で文章を書き終えてから、締めの前に1回だけ書く。
+- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を main と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
 
 ## 手順4: 画面を作り直したとき
 
 画面の構造が変わると `surface` の ID と診断が入れ替わり、`UI_SURFACE_PENDING_ADDED` で止まる。次の順に進める。
 
-1. **契約の不足を先に解消する。** 新しい `surface` と移った page・Action に、手順1で契約とテストを足す。不足の追加は、管理者の承認があっても通らない。
+1. **契約の不足を先に解消する。** 新しい `surface` と移った page・Action に、手順1で契約とテストを足す。不足の追加は、管理者の承認があっても通らない。`surface` の ID が変わったときは、`git grep <古いID>` で台帳の外（`scripts/e2e/scheduleCheckExpectations.ts` など、照合の道具に直書きした ID）も探して付け替える。残ると、ゲートの選択の段が `SELECTION_VERIFICATION_FAILED` で止まり、原因は `failure.log` にだけ出る。
 2. **解析で追える書き方に寄せる。** 未解決の診断（`SURFACE_CALLBACK_UNKNOWN` など）は、値の供給元や分岐を静的に確定できる書き方に直すか、抽出器を広げる。
 3. **保留一覧を作り直す。** 残った診断の入れ替わりだけを、管理者の承認で受け入れる。
 
@@ -331,7 +334,7 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 
 ## criteria とテストを結ぶ
 
-要件定義書の `status: active` の criteria を、`statement` 全体を確かめる受け入れテストから指す。一部だけを確かめるテストには ID を書かない。`contract.requirements` は入口ごとの観点で、ここで指す ID は `.claude/requirements/` の `criteria` ブロックにある。
+要件定義書の `status: active` の criteria を、`statement` 全体を確かめる受け入れテストから指す。一部だけを確かめるテストには ID を書かない。結ぶ前に、`statement` を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとにどのテストのどの assertion が確かめているかを表にする。欠けた句があれば、テストを足すまで結ばない。`contract.requirements` は入口ごとの観点で、ここで指す ID は `.claude/requirements/` の `criteria` ブロックにある。
 
 ### 台帳の case に書く（`satisfies`）
 
@@ -359,6 +362,7 @@ it(
 );
 ```
 
+- `meta` を足したら、その場で `pnpm typecheck` を流す（`meta` の型は `scripts/e2e/integrationSchema.ts` の宣言にある）。
 - options と `meta` はオブジェクトリテラルで、`criteria` は重複のない文字列リテラルの配列で書く。`criteria` に変数、スプレッド、テンプレートリテラルを使うとエラーになる。options や `meta` から結び付きを静的に読めない書き方もエラーになる。
 - テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。`each`・`fails`・`only`・`runIf`・`skip`・`skipIf`・`todo` で修飾した suite の中のテストにも付けられない。
 
