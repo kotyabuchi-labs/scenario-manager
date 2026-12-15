@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
 import { captureInputs, type InputFingerprint } from './fingerprint';
+import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import {
   impactFixture,
   scenariosFile,
@@ -199,11 +200,13 @@ beforeEach(() => {
     legacy: selection.legacy,
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,
+    criteriaState: emptyCriteriaState(),
   });
   vi.mocked(checkStaticState).mockResolvedValue({
     ...surfaceLedgerFixture().receipt,
     issues: [],
     policyDeltas: [],
+    criteriaCoverage: emptyCriteriaCoverage(),
     isBootstrap: false,
   });
   vi.mocked(baselineDigest).mockReturnValue(digest('baseline'));
@@ -345,6 +348,7 @@ describe('変更選択の準備境界', () => {
         ...surfaceLedgerFixture().receipt,
         issues,
         policyDeltas: [],
+        criteriaCoverage: emptyCriteriaCoverage(),
         isBootstrap: false,
       };
     });

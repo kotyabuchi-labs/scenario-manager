@@ -239,7 +239,7 @@ const summary=()=>{
   const act=d.criteria.filter(c=>c.status==='active');const linked=act.filter(c=>(D.testsByCriteria[c.id]??[]).length||(ix.casesByCrit[c.id]??[]).length).length;
   const kinds={};for(const c of d.criteria)kinds[c.kind]=(kinds[c.kind]??0)+1;
   return `<h3>この文書のまとめ</h3><h4>テストと結び付いた active な criteria</h4><div class="bars">${bar('結び付きあり',linked,act.length,true)}</div>
-   ${linked<act.length?`<p class="note">残り ${act.length-linked} 件は、テストや case から ID で指されていません（結び付けの仕組みは docs/plans/requirements-test-links.md で計画中）。</p>`:''}
+   ${linked<act.length?`<p class="note">残り ${act.length-linked} 件は、テストや case から ID で指されていません（結び方は docs/testing/e2e-ledger-howto.md の「criteria とテストを結ぶ」）。</p>`:''}
    <h4>種類ごとの件数</h4><div class="bars">${Object.entries(kinds).map(([k,n])=>bar(k,n,d.criteria.length)).join('')}${d.decisions.length?bar('decisions',d.decisions.length,d.criteria.length):''}</div>
    <p class="note">条件の「同じ機能の台帳」か、左の「台帳」から case をたどれます。</p>`;
 };

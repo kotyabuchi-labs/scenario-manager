@@ -25,7 +25,7 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 
 ## 大原則
 
-1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、このスキルでは書かない（内側の TDD で1本ずつ書く）。テストのコードから criteria の ID を指す書き方は `docs/plans/requirements-test-links.md` で決めている（未実装）。それまでは Step 6 の報告を記録にする。
+1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、内側の TDD で1本ずつ書く。受け入れテストは case の `satisfies` または test の options の `meta.criteria` に ID を書いて結ぶ。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
 2. **実装が壊れたら落ちるテストにする。** 自分で作ったスタブやモックの戻り値を確かめるだけのテストは書かない（実装後も成功し続け、何も保証しない）。対象の関数・部品は本物を import する。まだ無ければ、import できないこと自体が Red になる。
 3. **約束が観測できる一番下の層で確かめる。** 下の層で確かめられるものを E2E に上げない。逆に、DB の制約・RLS・権限は DB を通さないと確かめられないので、単体テストで代わりにしない。
 4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを旧 app の profile（`playwright.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
@@ -37,13 +37,13 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 1. 引数の ID（例: `feedback.vote.toggle.add-persists`）から要件定義書を決め（ID の先頭がファイル名の機能・話題）、まず検査する。問題があれば `/requirements` で直してから進む。
 
    ```bash
-   node .claude/skills/requirements/scripts/check.mjs ".claude/requirements/requirements-{機能}.md"
+   pnpm requirements:check ".claude/requirements/requirements-{機能}.md"
    ```
 
 2. その criteria が `status: active` であることを確かめる。`planned`・`retired` は書かない。
 3. ID を渡されず機能名だけのときは、active な criteria のうち受け入れテストが無いものを一覧にし、どれから始めるかを聞く（計画書の Batch に ID が書いてあれば、その順に従う）。
 4. 要件定義書が旧形式（criteria ブロックが無い）なら、テストを書かず、先に `/requirements` で書き直す（ID の無い約束には受け入れテストを結べない）。
-5. 既に受け入れテストがあるかを探す（`/requirements` の Step 6 と同じ基準。`skip`・`fixme`・台帳で pending のもの、結果を見ていない assertion、kind の層の下限より下の層のテストは数えない）。statement 全体を確かめるテストがあれば、書かずにそれを報告して終える。
+5. 既に受け入れテストにできるものがあるかを探す。statement 全体を確かめ、層の下限を満たす実行対象のテストがあれば再利用する。既に criteria に結ばれていれば報告し、結ばれていなければ Step 3・4 で結ぶ。
 
 ### Step 2. 層を決める
 
@@ -83,7 +83,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 | 層 | 実例 | 要点 |
 |----|------|------|
-| 単体（DB を使わない） | `src/app/(main)/scenarios/new/__tests__/schema.test.ts` | 境界値は「ちょうど」と「1つ超え」の両方。同じ形の入力を並べて確かめるときは `it.each` |
+| 単体（DB を使わない） | `src/app/(main)/scenarios/new/__tests__/schema.test.ts` | 境界値は「ちょうど」と「1つ超え」の両方。criteria を結ぶテストは修飾なしの `it` / `test` で書く |
 | コンポーネント | 部品の隣の `*.test.tsx` | `composeStories` で Story を再利用し、Testing Library の role とアクセシブル名で探す。部品や Story がまだ無ければ、stories の import が失敗すること自体が Red になる |
 | Storybook | `.storybook/tests/*.spec.ts` | Story ID を開いて操作する。Server Action は `sb.mock` の既定（待ってから成功）か、Story の `beforeEach` で変えた戻り値を使う。Story ID はタイトルと書き出し名から作られるので、Story がまだ無ければ、`react-rules.md` の Story Title の形式で決めたタイトルと名前から ID を作って書く（Story が無いことが Red の理由になり、内側の TDD で Story を作る）。部品が新しい `actions.ts` を使うなら、`__mocks__/actions.ts` と `.storybook/preview.ts` の `sb.mock` の登録も内側の TDD で足す（無いと実際の Server Action を呼んで、期待と違う理由で落ちる） |
 | 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
@@ -97,22 +97,25 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 - 失敗の分岐（Result の `err`、拒否、エラー表示）も、約束にある分は必ず書く。
 - isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の2つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
 
-### Step 4. 台帳を書く（storybook・isolated・統合のとき）
+### Step 4. 台帳を書く・結び付きを確かめる
 
-`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。要点:
+unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。
+
+storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。
 
 1. `pnpm e2e:ledger:update` で入口の ID（`action:…#…`、`page:…`、`surface:…`）を最新にし、確かめる入口を決める。
 2. `e2e/ledger/contracts/{機能}.json` に、入口ごとの観点（`render`・`persist`・`authorization`・`validation`・`rls` など）と実行条件を書く。入口の種類ごとに最低限の観点が決まっている。確かめない観点は `notApplicable` に理由と代わりに確かめている場所を書く。
-3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
+3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。`satisfies` に criteria の ID を書く。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
 4. spec の tag、または統合テストの `meta.ledger` で test を case に結ぶ。
-5. 検査する。
 
-   ```bash
-   pnpm e2e:ledger:update
-   pnpm e2e:ledger:check --base <比較元の SHA>
-   ```
+結び付きは、台帳の対象外の受け入れテストも含めて検査する。
 
-   エラーコードの意味と直し方は howto の「エラーコード早見表」。
+```bash
+pnpm e2e:ledger:update
+pnpm e2e:ledger:check --base <比較元の SHA>
+```
+
+結んだ ID が `e2e/ledger/criteria-pending.json` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
 
 ### Step 5. 失敗することを確かめる
 

@@ -71,9 +71,9 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check`・`pnpm typecheck` 通過
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] `pnpm requirements:check` が全要件定義書で通る。`.claude/requirements/` にわざと違反を入れたファイルをステージすると、コミットが止まる（確かめたら戻す）
+- [x] `pnpm check`・`pnpm typecheck` 通過
+- [x] `pnpm test:e2e-tools` 通過
+- [x] `pnpm requirements:check` が全要件定義書で通る。`.claude/requirements/` にわざと違反を入れたファイルをステージすると、コミットが止まる（確かめたら戻す）
 
 ---
 
@@ -96,10 +96,10 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check`・`pnpm typecheck` 通過
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] `criteriaLinks` が `src` 配下の全テストで通り、所要時間を記録した（静的ゲートの重さの課題 `docs/plans/e2e-tools-performance-todo.md` と比べる）
-- [ ] `pnpm e2e:ledger:update` で自動生成物（`inventory.generated.json` など）が変わらない
+- [x] `pnpm check`・`pnpm typecheck` 通過
+- [x] `pnpm test:e2e-tools` 通過
+- [x] `criteriaLinks` が `src` 配下の全テストで通り、所要時間を記録した（静的ゲートの重さの課題 `docs/plans/e2e-tools-performance-todo.md` と比べる）
+- [x] `pnpm e2e:ledger:update` で自動生成物（`inventory.generated.json` など）が変わらない
 
 ---
 
@@ -127,16 +127,17 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 
 ### Review Checkpoint: Batch 3a
 
-- [ ] `pnpm check`・`pnpm typecheck` 通過
-- [ ] `pnpm test:e2e-tools` 通過（`githubEventStatic.test.ts` は CI で Windows と Linux の両方で流れる）
-- [ ] `pnpm e2e:ledger:check --base HEAD` と `pnpm quality:changed --base <Batch 開始時の HEAD>` の両方で、判定が出る
-- [ ] 反例。それぞれでゲートが止まり、エラーに criteria の ID と場所が出る（確かめたら戻す）
+- [x] `pnpm check`・`pnpm typecheck` 通過
+- [x] `pnpm test:e2e-tools` 通過（`githubEventStatic.test.ts` は CI で Windows と Linux の両方で流れる）
+- [x] `pnpm e2e:ledger:check --base HEAD` と `pnpm quality:changed --base <Batch 開始時の HEAD>` の両方で、判定が出る
+- [x] 反例。それぞれでゲートが止まり、エラーに criteria の ID と場所が出る（確かめたら戻す）
   - `satisfies` に存在しない ID・retired の ID を書く
   - skip のテストに `meta.criteria` を付ける
   - invariant・authorization を、単体テストの `meta.criteria` か browser の case の `satisfies` だけで満たそうとする
   - 比較元にあった criteria から、結び付きを外す
   - active の criteria を planned に下げ、`migrations.json` に書かない
-- [ ] 通る例: 新しい active の criteria を足し、同じ変更で基準ファイルに入れる。比較元に基準ファイルが無い状態で導入する
+- [x] 通る例: 新しい active の criteria を足し、同じ変更で基準ファイルに入れる。比較元に基準ファイルが無い状態で導入する
+- 反例と通る例は `criteriaCoverage.test.ts`・`criteriaLinks.test.ts` で再現した。ゲートの入口では、存在しない ID を `satisfies` に書いて `e2e:ledger:check` が `INVALID_CRITERIA_REFERENCE`（ID とファイル・case・欄つき）で止まることを確かめた
 
 ---
 
@@ -159,9 +160,9 @@ E2E 台帳（`e2e/ledger/`）は「どの入口を、どの観点で、どの実
 
 ### Review Checkpoint: Batch 3b
 
-- [ ] `pnpm check`・`pnpm typecheck` 通過
-- [ ] `pnpm e2e:ledger:check --base HEAD` 通過
-- [ ] `pnpm quality:changed --base <計画の開始時の HEAD>` 通過
+- [x] `pnpm check`・`pnpm typecheck` 通過
+- [x] `pnpm e2e:ledger:check --base HEAD` 通過
+- [x] `pnpm quality:changed --base <計画の開始時の HEAD>` 通過
 
 ---
 

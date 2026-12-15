@@ -48,7 +48,13 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.vote.toggle.add",
+          "feedback.vote.toggle.add-persists",
+          "feedback.vote.toggle.remove",
+          "feedback.vote.toggle.remove-persists"
+        ]
       }
     ]
   }
