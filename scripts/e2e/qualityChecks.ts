@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
-const CHECKS = [
+export const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
   [
     'typecheck',
