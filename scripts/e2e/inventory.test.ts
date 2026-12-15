@@ -94,6 +94,8 @@ describe('inventoryの保存', () => {
     expect(readdirSync(outside)).toEqual([]);
   });
 
+  // 子のNodeがTypeScript本体を含む約500ファイルを読み込む。Windowsでは起動と読込みが重く、
+  // 既定の5秒を超えるため、子プロセスを起動するテストと同じ上限にする。
   it('staleなcheckでも構文エラーの位置を出力し、生成物を変更しない', () => {
     const root = temporaryRoot();
     execFileSync('git', ['init', '--quiet'], { cwd: root, windowsHide: true });
@@ -118,14 +120,15 @@ describe('inventoryの保存', () => {
         '--output',
         'inventory.json',
       ],
-      { cwd: root, encoding: 'utf8', windowsHide: true },
+      { cwd: root, encoding: 'utf8', timeout: 20_000, windowsHide: true },
     );
+    expect(result.error).toBeUndefined();
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('src/app/page.tsx');
     expect(result.stdout).toContain('"severity":"error"');
     expect(result.stderr).toContain('最新ではありません');
     expect(readFileSync(join(root, 'inventory.json'), 'utf8')).toBe('stale');
-  });
+  }, 30_000);
 
   it('生成物の欠落とルート外の出力を拒否する', () => {
     const root = temporaryRoot();
