@@ -208,7 +208,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 3-1. testing-patterns.md の品質ゲートの説明
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（文書）
 - 対象ファイル: `.claude/rules/testing-patterns.md`
@@ -221,7 +221,7 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 3-2. docs/testing/e2e-quality.md
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（文書）
 - 対象ファイル: `docs/testing/e2e-quality.md`
@@ -232,19 +232,19 @@ Vitest 3.2.4 の `vitest related` の動き（`node_modules/vitest/dist/chunks/c
 
 ### Step 3-3. 生成物の確かめ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（確認）
 - 変更内容: `pnpm gen:agents:check` を流す。差分が出たら `pnpm gen:agents` で作り直す（見出しを変えないので、差分は出ない見込み）。
 
 ### Review Checkpoint: Batch 3
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm gen:agents:check` 通過
-- [ ] `pnpm quality:changed --base <Batch 3 開始時の HEAD> --no-shadow` 通過（`.claude/rules/` を変えるので、receipt の `e2eTools` が `scope: 'full'`・`reason: 'OUTSIDE_SCOPE'` になることを見る）
-- [ ] `/review-diff` 実行（最終 Batch は必須）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm gen:agents:check` 通過
+- [x] `pnpm quality:changed --base <Batch 3 開始時の HEAD> --no-shadow` 通過（`.claude/rules/` を変えるので、receipt の `e2eTools` が `scope: 'full'`・`reason: 'OUTSIDE_SCOPE'` になることを見る）。PR の前の全件の品質ゲート（shadow あり）にまとめた
+- [x] `/review-diff` 実行（最終 Batch は必須）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ---
 
