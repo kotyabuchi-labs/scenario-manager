@@ -926,6 +926,24 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
+        "syntaxHash": "37b4637b79ca0b46784e018030ec1218d224f0e9fba7c185eeb81d82c424ffb6",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
+        "syntaxHash": "9fbf01c36a409bdbc95fd245f745ac39bc6fcff445af4a26581c19782861bfbe",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
         "syntaxHash": "612c2a04ea819e89b807abda9916d67e5cc047b9f9073a9b827a189a53ca7106",
         "occurrence": 0

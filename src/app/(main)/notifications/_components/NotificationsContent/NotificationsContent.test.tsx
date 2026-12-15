@@ -1,0 +1,150 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { describe, expect, it } from 'vitest';
+
+import {
+  filterNotifications,
+  notificationNow,
+} from '../../__mocks__/notificationMocks';
+import { NotificationsContent } from './NotificationsContent';
+
+import type { NotificationItem } from '../../interface';
+
+const SESSION_UNREAD = 'ゆずさんが「夜明けのない図書館」に参加を申請しました';
+const SESSION_READ = '「夜明けのない図書館」への参加が承認されました';
+const FEEDBACK_UNREAD =
+  '「スマホで募集を絞り込みたい」に運営がコメントしました';
+const FEEDBACK_READ = '「ダークモードに対応してほしい」が対応中になりました';
+
+const renderAt = (
+  searchParams = '',
+  notifications: NotificationItem[] = filterNotifications,
+) => {
+  render(
+    <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+      <NotificationsContent
+        notifications={notifications}
+        now={notificationNow}
+      />
+    </NuqsTestingAdapter>,
+  );
+  return userEvent.setup();
+};
+
+/** 一覧に出ている通知の1行目を、上から順に読む。 */
+const shownTitles = () =>
+  Array.from(document.querySelectorAll('[data-part="title"]')).map(
+    (title) => title.textContent,
+  );
+
+const viewToggle = () => screen.getByRole('group', { name: '表示する通知' });
+const viewButton = (name: '未読だけ' | 'すべて') =>
+  within(viewToggle()).getByRole('button', { name });
+const categoryButton = (name: RegExp) =>
+  within(screen.getByRole('list', { name: '通知の種類' })).getByRole('button', {
+    name,
+  });
+
+describe('通知の画面の絞り込み', () => {
+  it('絞り込みを指定せずに開くと、未読の通知だけが出て「未読だけ」が選ばれている', () => {
+    renderAt();
+    expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
+    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('種類で「セッション」を選ぶと、セッションの通知だけが出る', async () => {
+    const user = renderAt('?view=all');
+    await user.click(categoryButton(/^セッション/));
+    expect(shownTitles()).toEqual([SESSION_UNREAD, SESSION_READ]);
+  });
+
+  it('「すべて」を選ぶと、既読の通知も出る', async () => {
+    const user = renderAt();
+    await user.click(viewButton('すべて'));
+    expect(shownTitles()).toEqual([
+      SESSION_UNREAD,
+      SESSION_READ,
+      FEEDBACK_UNREAD,
+      FEEDBACK_READ,
+    ]);
+  });
+
+  it('「すべて」を選んだあとで「未読だけ」を選ぶと、未読の通知だけが出る', async () => {
+    const user = renderAt('?view=all');
+    await user.click(viewButton('未読だけ'));
+    expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
+  });
+
+  it('種類と「未読だけ」を選んだ状態の URL を開くと、同じ絞り込みで出る', () => {
+    renderAt('?category=feedback&view=unread');
+    expect(shownTitles()).toEqual([FEEDBACK_UNREAD]);
+    expect(categoryButton(/^フィードバック/)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('切り替えのボタンは、選ばれているものだけ aria-pressed="true" を持つ', () => {
+    renderAt('?category=session&view=all');
+    expect(categoryButton(/^すべて/)).toHaveAttribute('aria-pressed', 'false');
+    expect(categoryButton(/^セッション/)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(categoryButton(/^フィードバック/)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'false');
+    expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('通知の画面の空の表示', () => {
+  it('通知が1件も無いときに「すべて」を選ぶと、「通知はまだありません」と出る', async () => {
+    const user = renderAt('', []);
+    await user.click(viewButton('すべて'));
+    expect(screen.getByText('通知はまだありません')).toBeVisible();
+  });
+
+  it('未読の通知が無いときに開くと、「未読の通知はありません」と出る', () => {
+    renderAt(
+      '',
+      filterNotifications.map((item) => ({ ...item, is_read: true })),
+    );
+    expect(screen.getByText('未読の通知はありません')).toBeVisible();
+    expect(shownTitles()).toEqual([]);
+  });
+
+  it('「すべての通知を見る」を押すと、「すべて」が選ばれて既読の通知が出る', async () => {
+    const user = renderAt(
+      '',
+      filterNotifications.map((item) => ({ ...item, is_read: true })),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'すべての通知を見る' }),
+    );
+    expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
+    expect(shownTitles()).toEqual([
+      SESSION_UNREAD,
+      SESSION_READ,
+      FEEDBACK_UNREAD,
+      FEEDBACK_READ,
+    ]);
+  });
+
+  it('「すべての通知を見る」を押すと、押したボタンが消えるのでフォーカスが見出しへ移る', async () => {
+    const user = renderAt(
+      '',
+      filterNotifications.map((item) => ({ ...item, is_read: true })),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'すべての通知を見る' }),
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: '通知' }),
+    ).toHaveFocus();
+  });
+});

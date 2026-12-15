@@ -198,17 +198,50 @@
     "notApplicable": []
   },
   {
-    "target": "surface:491898e3133c65a2691038c5254f5990a57e5f88db13616b6cd8f08940eb5232",
+    "target": "surface:ff83d5e7631855ae7b9ce906c0169d721953fe49751a423c545d296d53be613c",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxの、通知が31件ある通知の画面のStoryでは最初に30件が出る。「もっと見る」を押すと31件目が出て、ボタンが消える。",
+        "expectation": "1920pxと390pxの、通知が31件ある通知の画面のStoryを「すべて」で開くと最初に30件が出る。「もっと見る」を押すと31件目が出て、ボタンが消える。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",
           "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの、未読の通知が無い通知の画面のStoryでは「未読の通知はありません」が出る。「すべての通知を見る」を押すと、その表示が消えて既読の通知が日ごとのまとまりで出る。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
         ],
         "executions": [
           {

@@ -24,10 +24,19 @@ export const categories_item = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '3',
+  w: 'full',
   px: '4',
   py: '3.5',
+  rounded: '2xl',
   color: 'text.title',
   fontSize: 'md',
+  textAlign: 'left',
+  cursor: 'pointer',
+  transitionProperty: 'common',
+  transitionDuration: 'fast',
+  _hover: { bg: 'bg.sunken' },
+  _pressed: { bg: 'bg.card', boxShadow: 'sm', _hover: { bg: 'bg.card' } },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const categories_count = css({

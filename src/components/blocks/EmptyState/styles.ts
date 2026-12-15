@@ -13,8 +13,8 @@ export const emptyState = css({
 });
 
 export const emptyState_icon = css({
-  w: '12',
-  h: '12',
+  display: 'flex',
+  fontSize: '5xl',
   color: 'icon.muted',
 });
 

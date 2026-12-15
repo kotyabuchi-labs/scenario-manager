@@ -749,7 +749,7 @@
 
 ### Step 23-1. 種類と「未読だけ / すべて」の絞り込み
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.list.default-unread`, `notifications.list.filter-category`, `notifications.list.filter-all`, `notifications.list.filter-unread`, `notifications.list.filter-in-url`, `notifications.a11y.filter-pressed`
 - 対象ファイル: `src/app/(main)/notifications/searchParams.ts`（新規）、`_components/NotificationFilters.tsx`、そのテスト（`withNuqsTestingAdapter` で URL を与える）
@@ -757,19 +757,19 @@
 
 ### Step 23-2. 空の表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.list.empty`, `notifications.list.empty-unread`, `notifications.list.empty-unread-show-all`
 
 ### Review Checkpoint: Batch 23
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] 入口・契約を変えたら `pnpm e2e:ledger:update` を流し、`e2e/ledger/pending-baseline.json`・`inventory.generated.json` の更新をコミットに含める（古いままだと `STALE_BASELINE_ITEM`・`STALE_ARTIFACT`）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 24: 通知の画面（既読にする）
 

@@ -44,6 +44,21 @@ for (const { variant, viewport } of devices) {
         await expect(
           main.getByRole('heading', { level: 2, name: '通知の種類' }),
         ).toBeVisible();
+        // 最初は未読だけを出す（未読はどれも今日の通知）
+        const views = main.getByRole('group', { name: '表示する通知' });
+        await expect(
+          views.getByRole('button', { name: '未読だけ', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
+        await expect(
+          main.getByRole('region', { name: '今日', exact: true }),
+        ).toBeVisible();
+        await expect(
+          main.getByRole('region', { name: '昨日', exact: true }),
+        ).toHaveCount(0);
+
+        await views
+          .getByRole('button', { name: 'すべて', exact: true })
+          .click();
         for (const label of ['今日', '昨日', '今週', 'それより前']) {
           const group = main.getByRole('region', { name: label, exact: true });
           await expect(
@@ -70,6 +85,19 @@ for (const { variant, viewport } of devices) {
         await expect(
           list.getByRole('button', { name: 'もっと見る', exact: true }),
         ).toHaveCount(0);
+      });
+
+      await test.step('未読の通知が無いとき', async () => {
+        await openStory(page, `${PAGE_STORY}--all-read`);
+        const main = page.getByRole('main');
+        await expect(main.getByText('未読の通知はありません')).toBeVisible();
+        await main
+          .getByRole('button', { name: 'すべての通知を見る', exact: true })
+          .click();
+        await expect(main.getByText('未読の通知はありません')).toHaveCount(0);
+        await expect(
+          main.getByRole('region', { name: '今日', exact: true }),
+        ).toBeVisible();
       });
 
       await test.step('未ログイン', async () => {

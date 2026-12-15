@@ -14,9 +14,13 @@ import NotificationsLoading from './loading';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-// 種類ごとの例（すべて未読）と、日ごとのまとまりの例（1件だけ未読）
+// 種類ごとの例（すべて未読）と、日ごとのまとまりの例（1件だけ未読）。
+// 種類ごとの例は同じ ID を共有しているので、一覧の key が重ならないように振り直す
 const notifications = [
-  ...Object.values(notificationExamples),
+  ...Object.values(notificationExamples).map((item, index) => ({
+    ...item,
+    notification_id: `00000000-0000-4000-8000-2${String(index).padStart(11, '0')}`,
+  })),
   ...groupedNotifications,
 ];
 
@@ -31,7 +35,12 @@ const meta = {
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
   decorators: [
     (Story, { parameters }) => (
-      <PageStoryFrame {...(parameters.isGuest === true ? { user: null } : {})}>
+      <PageStoryFrame
+        {...(parameters.isGuest === true ? { user: null } : {})}
+        {...(typeof parameters.searchParams === 'string'
+          ? { searchParams: parameters.searchParams }
+          : {})}
+      >
         <Story />
       </PageStoryFrame>
     ),
@@ -61,6 +70,8 @@ export const NoNotifications: Story = {
 export const Many: Story = {
   name: '31件（もっと見る）',
   args: { notifications: manyNotifications },
+  // 31件はすべて既読なので、「すべて」を選んだ状態で開く
+  parameters: { searchParams: '?view=all' },
 };
 export const ManyMobile: Story = {
   ...Many,

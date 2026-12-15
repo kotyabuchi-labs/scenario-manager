@@ -696,6 +696,22 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "64c87ca55dfafb8aa14378b4844794511b33e7cf",
+      "policy": [
+        {
+          "deltaId": "35192e01566e4be2ca6556e16a87c2090f08dc04ba06b2c67427926bb152f5f9",
+          "reason": "通知の一覧を絞り込みの結果が空でないときだけ出す形にし、「もっと見る」のボタンの surface ID が変わった。同じボタンの契約を新しい ID に移した",
+          "reference": "e2e/ledger/scenarios/notifications-page.json#storybook-notifications-page"
+        },
+        {
+          "deltaId": "7513c11af48477d8bd81da238bf912eb07c222245e284caad7b553726550c991",
+          "reason": "「もっと見る」のボタンの surface ID が変わったため、case の確かめる項目を新しい ID に差し替え、空の表示のボタンの項目を足した",
+          "reference": "e2e/ledger/scenarios/notifications-page.json#storybook-notifications-page"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

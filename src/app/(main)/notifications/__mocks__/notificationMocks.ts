@@ -156,3 +156,28 @@ export const manyNotifications = Array.from({ length: 31 }, (_, offset) =>
     new Date(notificationNow.getTime() - (offset + 1) * 60_000).toISOString(),
   ),
 );
+
+/** 絞り込みを確かめるための通知。セッションとフィードバックに、未読と既読を1件ずつ持つ。新しい順に並べてある。 */
+const filterNotification = (
+  example: NotificationItem,
+  index: number,
+  isRead: boolean,
+): NotificationItem => ({
+  ...example,
+  notification_id: `00000000-0000-4000-8000-1${String(index).padStart(11, '0')}`,
+  is_read: isRead,
+  created_at: new Date(
+    notificationNow.getTime() - index * 60_000,
+  ).toISOString(),
+});
+
+export const filterNotifications = [
+  // セッションの未読: ゆずさんが「夜明けのない図書館」に参加を申請しました
+  filterNotification(notificationExamples.applicationReceived, 1, false),
+  // セッションの既読: 「夜明けのない図書館」への参加が承認されました
+  filterNotification(notificationExamples.applicationApproved, 2, true),
+  // フィードバックの未読: 「スマホで募集を絞り込みたい」に運営がコメントしました
+  filterNotification(notificationExamples.feedbackComment, 3, false),
+  // フィードバックの既読: 「ダークモードに対応してほしい」が対応中になりました
+  filterNotification(notificationExamples.feedbackStatusChanged, 4, true),
+];

@@ -8,6 +8,14 @@ export const main_body = css({
 
 export const main_header = css({
   display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '3.5',
+});
+
+export const main_heading = css({
+  display: 'flex',
+  flexGrow: '1',
   alignItems: 'baseline',
   gap: '2',
 });
@@ -17,6 +25,7 @@ export const main_title = css({
   fontSize: '2xl-plus',
   fontWeight: 'semibold',
   letterSpacing: 'slightlyTight',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const main_unread = css({
