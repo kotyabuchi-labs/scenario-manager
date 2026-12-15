@@ -8,7 +8,7 @@ import { EnvironmentLockError } from './environmentDiagnostic';
 import { createDockerDriver } from './environmentDocker';
 import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
-import { probeEnvironment } from './environmentProbe';
+import { acquireWhenFree, probeEnvironment } from './environmentProbe';
 import {
   empty,
   interrupt,
@@ -19,10 +19,10 @@ import {
   startCalls,
   workdir,
 } from './fixtures/environment/probe';
-import { delay, ensureGateQueue } from './gateQueue';
+import { delay, ensureGateQueue, reportGateBlocked } from './gateQueue';
 
 import { getEventListeners } from 'node:events';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 vi.mock('./environmentCommands', async (original) => ({
@@ -35,8 +35,112 @@ vi.mock('./environmentLock', () => ({ acquireEnvironmentLock: vi.fn() }));
 vi.mock('./gateQueue', () => ({
   delay: vi.fn(async () => {}),
   ensureGateQueue: vi.fn(async () => {}),
+  reportGateBlocked: vi.fn(),
   reportGatePhase: vi.fn(),
 }));
+
+const LOCK_OWNER_PID = 123;
+const TEST_RETRY_MS = 10;
+const TEST_DEAD_AFTER_MS = 20;
+const TEST_UNKNOWN_AFTER_MS = 40;
+const lockConflict = (path: string) =>
+  new EnvironmentLockError(
+    'lock-file',
+    new Error('環境lockを取得できません', {
+      cause: Object.assign(new Error('EEXIST'), { code: 'EEXIST', path }),
+    }),
+  );
+
+describe('acquireWhenFree', () => {
+  it.each([
+    { pid: LOCK_OWNER_PID, isAlive: true, waits: 5 },
+    { pid: LOCK_OWNER_PID, isAlive: false, waits: 2 },
+    { pid: undefined, isAlive: null, waits: 4 },
+  ])('環境lockの持ち主の生死で待ち方を分ける（pid: $pid、動作中: $isAlive）', async ({
+    pid,
+    isAlive,
+    waits,
+  }) => {
+    const registryRoot = join(root, 'registry');
+    await mkdir(registryRoot);
+    const path = join(registryRoot, 'port-27321.lock');
+    const owner = {
+      runId: 'previous-run',
+      worktreeRoot: join(root, 'previous-worktree'),
+      ownerNonce: 'previous-owner',
+      pid,
+    };
+    const contents = JSON.stringify(owner);
+    await writeFile(path, contents);
+    const error = lockConflict(path);
+    const acquire = vi.mocked(acquireEnvironmentLock);
+    for (let i = 0; i < waits; i += 1) acquire.mockRejectedValueOnce(error);
+    if (isAlive !== true) acquire.mockRejectedValueOnce(error);
+
+    let now = 0;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const stderr = vi
+      .spyOn(process.stderr, 'write')
+      .mockImplementation(() => true);
+    const checkProcess = vi.fn(() => isAlive);
+    vi.mocked(delay).mockImplementation(async (milliseconds) => {
+      expect(reportGateBlocked).toHaveBeenLastCalledWith({
+        reason: 'environment-lock',
+        detail: expect.stringContaining(owner.worktreeRoot),
+        since: expect.any(String),
+      });
+      now += milliseconds;
+    });
+    try {
+      const acquisition = acquireWhenFree(
+        {
+          registryRoot,
+          worktreeRoot: root,
+          repoKey: root,
+          runId: 'waiting-run',
+          ownerNonce: 'waiting-owner',
+          projectId: 'waiting-project',
+          ports: [],
+        },
+        new AbortController().signal,
+        {
+          retryMs: TEST_RETRY_MS,
+          deadAfterMs: TEST_DEAD_AFTER_MS,
+          unknownAfterMs: TEST_UNKNOWN_AFTER_MS,
+          isProcessAlive: checkProcess,
+        },
+      );
+      if (isAlive === true) {
+        await expect(acquisition).resolves.toMatchObject({ release });
+        expect(now).toBeGreaterThan(TEST_UNKNOWN_AFTER_MS);
+      } else {
+        await expect(acquisition).rejects.toMatchObject({
+          code: 'ENVIRONMENT_LOCK_STALLED',
+          message: expect.stringContaining('docs/testing/e2e-environment.md'),
+        });
+        const message = stderr.mock.calls.flat().join('');
+        expect(message).toContain(`worktree: ${owner.worktreeRoot}`);
+        expect(message).toContain(`pid: ${pid ?? '不明'}`);
+        expect(now).toBe(
+          isNil(pid) ? TEST_UNKNOWN_AFTER_MS : TEST_DEAD_AFTER_MS,
+        );
+      }
+      expect(await readFile(path, 'utf8')).toBe(contents);
+      expect(delay).toHaveBeenCalledTimes(waits);
+      expect(reportGateBlocked).toHaveBeenLastCalledWith(null);
+      if (isNil(pid)) expect(checkProcess).not.toHaveBeenCalled();
+      else expect(checkProcess).toHaveBeenCalledWith(pid);
+      const sinceValues = vi
+        .mocked(reportGateBlocked)
+        .mock.calls.flatMap(([value]) => (isNil(value) ? [] : [value.since]));
+      expect(new Set(sinceValues).size).toBe(1);
+    } finally {
+      vi.mocked(delay).mockImplementation(async () => {});
+      clock.mockRestore();
+      stderr.mockRestore();
+    }
+  });
+});
 
 describe('probeEnvironmentの診断と中断境界', () => {
   it('replay成功・catalog一致・認可未検証を区別して記録する', async () => {
@@ -150,11 +254,12 @@ describe('probeEnvironmentの診断と中断境界', () => {
       .mockImplementation(() => true);
     try {
       vi.mocked(acquireEnvironmentLock).mockRejectedValueOnce(
-        new EnvironmentLockError('lock-file', new Error('EEXIST')),
+        lockConflict(join(root, 'port-27321.lock')),
       );
       await probeEnvironment(root);
       expect(acquireEnvironmentLock).toHaveBeenCalledTimes(2);
       expect(delay).toHaveBeenCalledTimes(1);
+      expect(reportGateBlocked).toHaveBeenLastCalledWith(null);
       expect(stderr.mock.calls.flat().join('')).toContain('取り直しを待ちます');
     } finally {
       stderr.mockRestore();
