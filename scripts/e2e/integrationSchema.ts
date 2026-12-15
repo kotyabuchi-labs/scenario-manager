@@ -147,7 +147,8 @@ type IntegrationExpectation = z.infer<typeof integrationExpectationSchema>;
 // Vitest 3.2.4はruntimeでoptions.metaを転送するが、TestOptionsには宣言がない。
 declare module '@vitest/runner' {
   interface TestOptions {
-    meta?: { ledger: IntegrationClaim };
+    // 統合テストは case への結び付き、unit・component の受け入れテストは criteria の ID を書く
+    meta?: { ledger: IntegrationClaim } | { criteria: string[] };
   }
   interface TaskMeta {
     ledger?: IntegrationClaim;
