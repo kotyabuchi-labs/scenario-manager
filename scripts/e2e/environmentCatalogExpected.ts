@@ -7,11 +7,18 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // フィードバック履歴の権限には追補20261207071936による書き込み等の権限取り消しを反映する。
 // 通知は20261212090000で作り直した定義を反映する。
 // projectRef・owner/ACL表記・OID・物理列順・FK以外の制約名・利用者データは含めない。
+// 2026-12-09: 20261209080000_add_discord_guilds.sql の discord_guilds（RLS有効・ポリシーなし）をmigration定義から追加。
+// 2026-12-09: 20261209130000_add_discord_notification_log.sql の discord_notification_log（RLS有効・ポリシーなし）を追加。local実行結果から期待値を生成しない。
+// 2026-12-09: 20261209150000_add_session_discord_channels.sql の session_discord_channels（RLS有効・ポリシーなし、FK2件）を追加。
+// 2026-12-10: 20261210090000_add_users_discord_dm_preference.sql の users.discord_dm_enabled / discord_dm_answered_at（列2件）を追加。
 // ローカル実行結果から自動bootstrap/更新は行わず、migrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
 "schema": {"name":"public","privileges":{"anon":{"usage":true,"create":false},"authenticated":{"usage":true,"create":false},"service_role":{"usage":true,"create":false}}},
 "tables": [
+{"name":"discord_notification_log","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
+{"name":"session_discord_channels","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
+{"name":"discord_guilds","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedback_comments","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":true,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
 {"name":"feedback_status_history","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true},"authenticated":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false}}},
 {"name":"feedback_votes","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":true,"insert":true,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
@@ -47,6 +54,27 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"name":"session_visibility","labels":["PUBLIC","FOLLOWERS_ONLY"]}
 ],
 "columns": [
+{"table":"discord_notification_log","name":"notification_key","type":"character varying(200)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_notification_log","name":"is_delivered","type":"boolean","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_notification_log","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"session_discord_channels","name":"session_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"guild_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"category_id","type":"character varying(32)","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"template_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"is_ready","type":"boolean","notNull":true,"default":"false","identity":"","generated":""},
+{"table":"session_discord_channels","name":"category_name","type":"character varying(100)","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"channels","type":"jsonb","notNull":true,"default":"'[]'::jsonb","identity":"","generated":""},
+{"table":"session_discord_channels","name":"synced_members","type":"jsonb","notNull":true,"default":"'{}'::jsonb","identity":"","generated":""},
+{"table":"session_discord_channels","name":"last_synced_at","type":"timestamp with time zone","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"delete_after","type":"timestamp with time zone","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"session_discord_channels","name":"updated_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"discord_guilds","name":"guild_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"notify_channel_id","type":"character varying(32)","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"is_reminder_enabled","type":"boolean","notNull":true,"default":"true","identity":"","generated":""},
+{"table":"discord_guilds","name":"configured_by_discord_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"discord_guilds","name":"updated_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
 {"table":"feedback_comments","name":"comment_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"feedback_comments","name":"feedback_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"feedback_comments","name":"user_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
@@ -208,6 +236,8 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"users","name":"favorite_scenarios","type":"text","notNull":false,"default":null,"identity":"","generated":""},
 {"table":"users","name":"auth_user_id","type":"uuid","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"users","name":"discord_account_id","type":"text","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"users","name":"discord_dm_enabled","type":"boolean","notNull":true,"default":"false","identity":"","generated":""},
+{"table":"users","name":"discord_dm_answered_at","type":"timestamp with time zone","notNull":false,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"video_link_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"scenario_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"session_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
@@ -218,6 +248,11 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"video_links","name":"spoiler","type":"boolean","notNull":true,"default":"false","identity":"","generated":""}
 ],
 "constraints": [
+{"table":"discord_notification_log","type":"p","definition":"PRIMARY KEY (notification_key)","validated":true},
+{"table":"session_discord_channels","type":"p","definition":"PRIMARY KEY (session_id)","validated":true},
+{"table":"session_discord_channels","type":"f","definition":"FOREIGN KEY (guild_id) REFERENCES discord_guilds(guild_id) ON DELETE CASCADE","validated":true,"name":"session_discord_channels_guild_id_fkey"},
+{"table":"session_discord_channels","type":"f","definition":"FOREIGN KEY (session_id) REFERENCES game_sessions(game_session_id) ON DELETE CASCADE","validated":true,"name":"session_discord_channels_session_id_fkey"},
+{"table":"discord_guilds","type":"p","definition":"PRIMARY KEY (guild_id)","validated":true},
 {"table":"feedback_comments","type":"f","name":"feedback_comments_feedback_id_fkey","definition":"FOREIGN KEY (feedback_id) REFERENCES feedbacks(feedback_id) ON DELETE CASCADE","validated":true},
 {"table":"feedback_comments","type":"p","definition":"PRIMARY KEY (comment_id)","validated":true},
 {"table":"feedback_comments","type":"f","name":"feedback_comments_user_id_fkey","definition":"FOREIGN KEY (user_id) REFERENCES users(user_id)","validated":true},

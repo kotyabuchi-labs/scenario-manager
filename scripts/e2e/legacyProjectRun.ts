@@ -51,6 +51,7 @@ import type {
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacySelectionInput } from './legacySelection';
+import type { VerificationAppBuild } from './verificationAppBuild';
 
 const runtimeSchema = z.object({ dockerHost: z.string() });
 const SCENARIO_FILTER_TAG_CASES = new Set([
@@ -63,10 +64,11 @@ const SCENARIO_FILTER_TAG_CASES = new Set([
 
 type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };
 
-/** projectごとに空DB・actor・state・本番appを作り、全所有物の後始末まで待つ。 */
+/** projectごとに空DB・actor・stateを作り、借りたビルドで起動したappの終了と環境の後始末を待つ。 */
 export const runLegacyProject = async (
   root: string,
   input: LegacySelectionInput & { project: LegacyProject },
+  appBuild: VerificationAppBuild,
   signal: AbortSignal,
   onProgress?: (value: LegacyProgress) => void,
   verification?: VerificationStageHooks,
@@ -167,6 +169,7 @@ export const runLegacyProject = async (
               try {
                 await withIsolatedApp(
                   connection,
+                  appBuild,
                   environmentSignal,
                   async (app) => {
                     const parent = join(root, 'test-results', 'legacy');

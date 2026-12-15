@@ -19,6 +19,8 @@ const createUser = (overrides?: Partial<User>): User => ({
   nickname: 'テストユーザー',
   authUserId: '00000000-0000-4000-8000-000000000001',
   discordAccountId: '100000000',
+  discordDmEnabled: false,
+  discordDmAnsweredAt: null,
   image: null,
   bio: null,
   favoriteScenarios: null,

@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 
 import { ciSnapshotOptions } from './ciSnapshotOptions';
+import { decideE2eToolsScope } from './e2eToolsScope';
+import { SOURCE_READING_TESTS } from './e2eToolsSourceReaders';
 import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
 import { ensureGateQueue, reportGateStage } from './gateQueue';
@@ -21,11 +23,17 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
+import type { E2eToolsScope } from './e2eToolsScope';
 import type { QualityCheck, QualityCheckStatus } from './qualityChecks';
 import type { SelectionProgress } from './selectionProgress';
 
 const LATEST_RECEIPT = 'test-results/quality/changed.json';
 type Selection = Awaited<ReturnType<typeof runChangedVerification>>;
+type ReceiptE2eTools =
+  | Extract<E2eToolsScope, { scope: 'full' }>
+  | (Extract<E2eToolsScope, { scope: 'related' }> & {
+      executedTests: string[] | null;
+    });
 type Failure =
   | 'PREPARATION_FAILED'
   | 'QUALITY_CHECK_FAILED'
@@ -148,7 +156,7 @@ export const runQualityChanged = async (
   const forceFull = options.forceFull === true;
   const shadow = options.shadow !== false;
   const state: {
-    schemaVersion: 1;
+    schemaVersion: 2;
     qualityId: string;
     receiptPath: string;
     status: 'running' | 'passed' | 'failed';
@@ -158,12 +166,13 @@ export const runQualityChanged = async (
     inputDigest: string | null;
     snapshotDigest: string | null;
     checks: Partial<Record<QualityCheck, QualityCheckStatus>>;
+    e2eTools: ReceiptE2eTools | null;
     selection: ReturnType<typeof selectionConsoleSummary> | null;
     selectionReceiptPath: string | null;
     verifiedRunIds: string[];
     failure: Failure | null;
   } = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     qualityId,
     receiptPath,
     status: 'running',
@@ -173,6 +182,7 @@ export const runQualityChanged = async (
     inputDigest: null,
     snapshotDigest: null,
     checks: {},
+    e2eTools: null,
     selection: null,
     selectionReceiptPath: null,
     verifiedRunIds: [],
@@ -229,17 +239,34 @@ export const runQualityChanged = async (
         ...gitOptions,
         runtimeInputPaths: inputs.files.map(({ path }) => path),
       });
-      return { inputDigest: inputs.digest, snapshotDigest: snapshot.digest };
+      return {
+        digests: {
+          inputDigest: inputs.digest,
+          snapshotDigest: snapshot.digest,
+        },
+        snapshot,
+      };
     };
-    const initial = await capture();
-    state.inputDigest = initial.inputDigest;
-    state.snapshotDigest = initial.snapshotDigest;
+    const { digests, snapshot } = await capture();
+    state.inputDigest = digests.inputDigest;
+    state.snapshotDigest = digests.snapshotDigest;
+    const e2eTools = decideE2eToolsScope({
+      changedPaths: snapshot.changedPaths,
+      reasons: snapshot.reasons,
+      forceFull,
+      mode: revisions.mode,
+      declaredTests: SOURCE_READING_TESTS.map(({ file }) => file),
+    });
+    state.e2eTools =
+      e2eTools.scope === 'related'
+        ? { ...e2eTools, executedTests: null }
+        : e2eTools;
     const checkpoint = async () => {
       signal.throwIfAborted();
       try {
         const current = await capture();
         if (
-          !isDeepStrictEqual(initial, current) ||
+          !isDeepStrictEqual(digests, current.digests) ||
           (revisions.mode === 'ci' &&
             !isDeepStrictEqual(
               revisions,
@@ -254,11 +281,13 @@ export const runQualityChanged = async (
     };
     state.phase = 'quality-checks';
     failure = 'QUALITY_CHECK_FAILED';
-    await runQualityChecks({
+    save();
+    const { e2eToolsExecutedTests } = await runQualityChecks({
       root: physicalRoot,
       directory,
       env,
       signal,
+      e2eTools,
       checkpoint,
       onStage: (name, status) => {
         reportGateStage(name);
@@ -267,6 +296,8 @@ export const runQualityChanged = async (
         save();
       },
     });
+    if (state.e2eTools.scope === 'related')
+      state.e2eTools.executedTests = e2eToolsExecutedTests;
     state.phase = 'selection';
     failure = 'SELECTION_FAILED';
     save();
@@ -303,7 +334,7 @@ export const runQualityChanged = async (
     failure = 'RECEIPT_MISMATCH';
     try {
       state.verifiedRunIds = reconcileSelection(physicalRoot, selection, {
-        ...initial,
+        ...digests,
         base: gitOptions.base,
         head: revisions.head,
         forceFull:

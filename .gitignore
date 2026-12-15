@@ -99,3 +99,6 @@ nul
 .agents/fleet/dashboard.md
 
 supabase/.temp/
+
+# Cloudflare Workers のローカル secrets
+.dev.vars*

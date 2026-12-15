@@ -130,6 +130,44 @@ describe('captureInputs', () => {
     );
   });
 
+  it('要件定義書の配下と指定テンプレートだけを .claude から採取する', async () => {
+    const { root, write } = fixture();
+    const requirement = '.claude/requirements/requirements-feedback.md';
+    const nested = '.claude/requirements/archive/old.md';
+    const template = '.claude/templates/requirements-template.md';
+    const otherTemplate = '.claude/templates/other.md';
+    write(requirement);
+    write(nested);
+    write(template);
+    write(otherTemplate);
+    write('.claude/rules/testing-patterns.md');
+    write('.claude/skills/requirements/SKILL.md');
+
+    const before = await captureInputs(root);
+    expect(before.files.map(({ path }) => path)).toEqual([
+      nested,
+      requirement,
+      template,
+      'next-env.d.ts',
+    ]);
+    write(otherTemplate, 'changed');
+    expect((await captureInputs(root)).digest).toBe(before.digest);
+
+    write(requirement, 'changed');
+    const afterRequirement = await captureInputs(root);
+    expect(compareInputs(before, afterRequirement).changed).toEqual([
+      requirement,
+    ]);
+    expect(afterRequirement.digest).not.toBe(before.digest);
+
+    write(template, 'changed');
+    const afterTemplate = await captureInputs(root);
+    expect(compareInputs(afterRequirement, afterTemplate).changed).toEqual([
+      template,
+    ]);
+    expect(afterTemplate.digest).not.toBe(afterRequirement.digest);
+  });
+
   it('追加・削除・rename・dirty変更を区別し、内容を差分に出さない', async () => {
     const { root, write } = fixture();
     write('src/old.ts');
@@ -169,7 +207,7 @@ describe('captureInputs', () => {
       'src/key.pem',
       'node_modules/library/index.js',
       '.next/types/routes.d.ts',
-      '.next-e2e/run-a/output',
+      '.next-e2e/build-012345abcdef/output',
       'test-results/run/private.json',
       'e2e/.auth/user.json',
       'supabase/.temp/config',
@@ -190,7 +228,7 @@ describe('captureInputs', () => {
   it.each([
     '.next',
     '.next-e2e',
-    '.next-e2e/run-012345abcdef',
+    '.next-e2e/build-012345abcdef',
   ])('既知Next template %sと初回未生成を同値にする', async (dist) => {
     const { root, write } = fixture();
     const before = await captureInputs(root);
@@ -205,7 +243,9 @@ describe('captureInputs', () => {
   it.each([
     `${nextEnv()}import "./src/extra";\n`,
     nextEnv('../external'),
-    nextEnv('.next-e2e/run-not-a-run'),
+    nextEnv('.next-e2e/run-012345abcdef'),
+    nextEnv('.next-e2e/build-012345ABCDEF'),
+    nextEnv('.next-e2e/build-012345abcde'),
     nextEnv().replace('types="next"', 'types="arbitrary"'),
     nextEnv().replace('app/api-reference', 'pages/api-reference'),
     nextEnv().replace('import ', 'export '),

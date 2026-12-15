@@ -78,6 +78,12 @@ export const LEGACY_SESSION_CHILDREN = {
     owner: null,
     schema: z.object({ ...common, notification_id: z.uuid() }),
   },
+  session_discord_channels: {
+    // session_id が主キー。guild_id も照合して exact 削除の条件を厳しくする
+    primary: ['session_id', 'guild_id'],
+    owner: null,
+    schema: z.object({ ...common, guild_id: z.string() }),
+  },
 } as const satisfies Definition;
 
 type LegacySessionChildTable = keyof typeof LEGACY_SESSION_CHILDREN;
