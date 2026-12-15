@@ -68,7 +68,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.access.guest-page-login-required"]
       },
       {
         "caseId": "storybook-notifications-read",
@@ -100,7 +101,13 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.list.mark-all-read-disabled",
+          "notifications.read.error-message",
+          "notifications.read.rollback-on-failure",
+          "notifications.list.open-marks-read"
+        ]
       },
       {
         "caseId": "notifications-open-marks-read-persists",
@@ -142,7 +149,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.list.open-marks-read-persists"]
       }
     ]
   }

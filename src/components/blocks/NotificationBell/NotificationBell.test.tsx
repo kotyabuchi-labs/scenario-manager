@@ -24,23 +24,49 @@ const renderWithUnread = (unreadCount: number) => {
 };
 
 describe('ヘッダーの通知のボタン', () => {
-  it('未読が3件あると「3」のバッジを出し、アクセシブル名は「通知（未読 3件）」になる', () => {
-    renderWithUnread(3);
-    const bell = screen.getByRole('button', { name: '通知（未読 3件）' });
-    expect(within(bell).getByText('3')).toBeInTheDocument();
-  });
+  it(
+    '未読が3件あると「3」のバッジを出し、アクセシブル名は「通知（未読 3件）」になる',
+    {
+      meta: {
+        criteria: [
+          'notifications.a11y.bell-name',
+          'notifications.bell.badge-count',
+        ],
+      },
+    },
+    () => {
+      renderWithUnread(3);
+      const bell = screen.getByRole('button', { name: '通知（未読 3件）' });
+      expect(within(bell).getByText('3')).toBeInTheDocument();
+    },
+  );
 
-  it('未読が0件だとバッジを出さず、アクセシブル名は「通知」になる', () => {
-    renderWithUnread(0);
-    const bell = screen.getByRole('button', { name: '通知' });
-    expect(bell.querySelector('[data-part="badge"]')).toBeNull();
-  });
+  it(
+    '未読が0件だとバッジを出さず、アクセシブル名は「通知」になる',
+    {
+      meta: {
+        criteria: [
+          'notifications.a11y.bell-name',
+          'notifications.bell.no-badge-when-zero',
+        ],
+      },
+    },
+    () => {
+      renderWithUnread(0);
+      const bell = screen.getByRole('button', { name: '通知' });
+      expect(bell.querySelector('[data-part="badge"]')).toBeNull();
+    },
+  );
 
-  it('未読が120件だと「99+」のバッジを出す', () => {
-    renderWithUnread(120);
-    const bell = screen.getByRole('button', { name: '通知（未読 120件）' });
-    expect(within(bell).getByText('99+')).toBeInTheDocument();
-  });
+  it(
+    '未読が120件だと「99+」のバッジを出す',
+    { meta: { criteria: ['notifications.bell.badge-cap'] } },
+    () => {
+      renderWithUnread(120);
+      const bell = screen.getByRole('button', { name: '通知（未読 120件）' });
+      expect(within(bell).getByText('99+')).toBeInTheDocument();
+    },
+  );
 
   it('通知が1件も無いとき、パネルに「新しい通知はありません」を出し、一覧を出さない', async () => {
     const user = userEvent.setup();

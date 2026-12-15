@@ -218,8 +218,14 @@ for (const { variant, viewport } of devices) {
           .getByRole('button', { name: 'すべて', exact: true })
           .click();
         const before = await unreadRows.count();
-        await unreadRows.first().getByRole('link').click();
+        const opened = unreadRows.first();
+        const title = await opened.locator('[data-part="title"]').innerText();
+        await opened.getByRole('link').click();
         await expect(unreadRows).toHaveCount(before - 1);
+        // 押したその行が、既読の表示（「未読」が付かない）になる
+        const openedRow = main.getByRole('listitem').filter({ hasText: title });
+        await expect(openedRow).toHaveCount(1);
+        await expect(openedRow).not.toHaveText(/未読$/);
         await expect(
           main.getByText(`未読 ${before - 1}件`, { exact: true }),
         ).toBeVisible();

@@ -110,10 +110,14 @@ describe('GlobalHeader', () => {
       expect(bell.querySelector('[data-part="badge"]')).toBeNull();
     });
 
-    it('未ログインでは通知のリンクを出さない', () => {
-      renderHeader();
-      expect(screen.queryByRole('link', { name: /^通知/ })).toBeNull();
-    });
+    it(
+      '未ログインでは通知のリンクを出さない',
+      { meta: { criteria: ['notifications.access.guest-no-bell'] } },
+      () => {
+        renderHeader();
+        expect(screen.queryByRole('link', { name: /^通知/ })).toBeNull();
+      },
+    );
   });
 
   describe('レンダリング', () => {

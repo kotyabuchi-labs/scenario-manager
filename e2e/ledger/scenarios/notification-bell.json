@@ -26,7 +26,12 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.a11y.panel-escape",
+          "notifications.bell.mark-all-read",
+          "notifications.bell.panel-to-list"
+        ]
       },
       {
         "caseId": "storybook-notification-bell-mobile",
@@ -51,7 +56,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.bell.mobile-to-list"]
       },
       {
         "caseId": "notification-bell-count-on-navigation",
@@ -93,7 +99,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.bell.count-on-navigation"]
       },
       {
         "caseId": "notification-bell-mark-all-read-persists",
@@ -123,7 +130,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.bell.mark-all-read-persists"]
       }
     ]
   }

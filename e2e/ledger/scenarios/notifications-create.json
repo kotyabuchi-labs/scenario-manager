@@ -43,7 +43,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.application-received"]
       },
       {
         "caseId": "notifications-create-application-approved",
@@ -73,7 +74,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.application-approved"]
       },
       {
         "caseId": "notifications-create-schedule-requested-on-approval",
@@ -103,7 +105,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.schedule-requested-on-approval"]
       },
       {
         "caseId": "notifications-create-participant-added",
@@ -133,7 +136,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.participant-added"]
       },
       {
         "caseId": "notifications-create-participant-withdrawn",
@@ -163,7 +167,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.participant-withdrawn"]
       },
       {
         "caseId": "notifications-create-no-notice-on-cancel",
@@ -193,7 +198,10 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.create.no-notice-on-application-withdrawal"
+        ]
       },
       {
         "caseId": "notifications-create-no-notice-on-pending-withdrawal",
@@ -283,7 +291,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.unread-on-create"]
       },
       {
         "caseId": "notifications-create-date-confirmed",
@@ -325,7 +334,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.date-confirmed"]
       },
       {
         "caseId": "notifications-create-session-cancelled",
@@ -355,7 +365,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.session-cancelled"]
       },
       {
         "caseId": "notifications-create-session-cancelled-by-phase",
@@ -415,7 +426,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.feedback-status-changed"]
       },
       {
         "caseId": "notifications-create-feedback-official-comment",
@@ -445,7 +457,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.feedback-official-comment"]
       },
       {
         "caseId": "notifications-create-no-notice-on-unofficial-comment",
@@ -475,7 +488,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.no-notice-on-unofficial-comment"]
       },
       {
         "caseId": "notifications-lifecycle-feedback-deleted",
@@ -505,7 +519,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.lifecycle.feedback-deleted"]
       }
     ]
   }

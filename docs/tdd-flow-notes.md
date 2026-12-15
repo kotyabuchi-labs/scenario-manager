@@ -1,6 +1,6 @@
 # 新しい開発フローの試行メモ
 
-`tdd-workflow.md` の流れ（要件定義 → 画面モック → 計画 → criteria ごとの二重ループ → PR）を、通知の機能（`docs/plans/notifications.md`）で初めて通しで回しながら、見つけた改善点を書く。直したものは「反映」に、どこを直したかを書く。
+`tdd-workflow.md` の流れ（要件定義 → 画面モック → 計画 → criteria ごとの二重ループ → PR）を、通知の機能（`docs/plans/done/notifications.md`）で初めて通しで回しながら、見つけた改善点を書く。直したものは「反映」に、どこを直したかを書く。
 
 | 日付 | 段 | 見つけたこと | 扱い |
 |------|----|-------------|------|
@@ -37,3 +37,4 @@
 | 2026-12-16 | ④ 台帳 | 部品を足したとき、`e2e:ledger:update` は core の不足（`NEW_PENDING_ITEM`）で先に止まり、UI の保留一覧（`surface-pending.json`）の増加は出なかった。core の +2 だけで承認をもらったあと、`rebaseline` で書き出して初めて UI の +3（同じ `addMessage` の `SURFACE_CALLBACK_UNKNOWN` 2件と `SURFACE_UNRESOLVED_CHILDREN` 1件）が分かり、承認を取り直した | 承認を求める前に `pnpm e2e:ledger:rebaseline --base <開始時の HEAD>` で書き出し、2つの一覧の増減（ID の付け替えを除いた実質の件数）を数えてからまとめて聞く。`update` の止まり方で UI 側の増加も出すよう直すのが望ましい（計画の最後の Issue の候補） |
 | 2026-12-16 | ④ 台帳 | 保留一覧を作り直した Batch の締めで3つ詰まった。(1) 承認値を `pnpm exec tsx -e '…'` で作ると、Windows では標準出力が空のまま書き出され、空の承認値で検査が `UI_SURFACE_PENDING_ADDED` になった（ファイルの中身を見るまで気づかなかった）。(2) `update` が不足の増加で止まると `criteria-pending.json` も書き換わらず、満たした criteria が残って `CRITERIA_PENDING_MISMATCH` になった（`rebaseline` は書き換えない）。(3) 部品の配置換えで共通部品の surface ID が変わり、`MISSING_POLICY_MIGRATION` になった（Batch 23・24 と同じ） | (1) 承認値は `.mts` のスクリプトのファイルで作り、空でないことを確かめてから使う。手順書（`docs/testing/e2e-surface.md`）の例を、ファイルにする形に直すのが望ましい。(2) `rebaseline` でも `criteria-pending.json` を作り直すか、手順書に手で外す手順を書く。(3) 配置換えの ID の付け替えは、`migrations.json` の理由の書き方の例を手順書に足す |
 | 2026-12-16 | ④ ゲート | surface の ID が変わったとき、台帳のほかに `scripts/e2e/scheduleCheckExpectations.ts` の `APPLICATION_RENDER_SURFACES` にも古い ID が直書きされていて、ゲートの選択の段（`SELECTION_VERIFICATION_FAILED`、原因は `failure.log` だけに出る）で止まった | ID を付け替えるときは、`git grep <古いID>` で台帳の外も探す。ゲートの出力に `failure.log` の1行目を出すのが望ましい |
+| 2026-12-16 | ⑤ 最終確認 | 計画書を `docs/plans/done/` に移すと、台帳の契約の `basis` が計画書のパスを指しているため、パスを直すと契約の変更として `MISSING_POLICY_MIGRATION` が多数出る。`basis` は元のパスのままにした（検査はファイルの存在を見ない） | 契約の `basis` に計画書のパスを書かない（要件定義書・テスト・実装のファイルを指す）決まりを手順書に足すか、`basis` の書き換えだけは移行の理由を要らないようにする |

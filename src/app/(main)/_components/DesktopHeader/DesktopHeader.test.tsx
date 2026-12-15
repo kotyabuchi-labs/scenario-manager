@@ -206,12 +206,16 @@ describe('DesktopHeader', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('通知のボタンを出さない', () => {
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
-      expect(
-        screen.queryByRole('button', { name: /^通知/ }),
-      ).not.toBeInTheDocument();
-    });
+    it(
+      '通知のボタンを出さない',
+      { meta: { criteria: ['notifications.access.guest-no-bell'] } },
+      () => {
+        renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+        expect(
+          screen.queryByRole('button', { name: /^通知/ }),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 
   describe('ログイン時', () => {

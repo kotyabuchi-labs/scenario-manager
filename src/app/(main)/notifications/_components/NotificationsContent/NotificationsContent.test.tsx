@@ -57,93 +57,147 @@ const categoryButton = (name: RegExp) =>
   });
 
 describe('通知の画面の絞り込み', () => {
-  it('絞り込みを指定せずに開くと、未読の通知だけが出て「未読だけ」が選ばれている', () => {
-    renderAt();
-    expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
-    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
-  });
+  it(
+    '絞り込みを指定せずに開くと、未読の通知だけが出て「未読だけ」が選ばれている',
+    {
+      meta: {
+        criteria: [
+          'notifications.display.application-received',
+          'notifications.list.default-unread',
+        ],
+      },
+    },
+    () => {
+      renderAt();
+      expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
+      expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
-  it('種類で「セッション」を選ぶと、セッションの通知だけが出る', async () => {
-    const user = renderAt('?view=all');
-    await user.click(categoryButton(/^セッション/));
-    expect(shownTitles()).toEqual([SESSION_UNREAD, SESSION_READ]);
-  });
+  it(
+    '種類で「セッション」を選ぶと、セッションの通知だけが出る',
+    { meta: { criteria: ['notifications.list.filter-category'] } },
+    async () => {
+      const user = renderAt('?view=all');
+      await user.click(categoryButton(/^セッション/));
+      expect(shownTitles()).toEqual([SESSION_UNREAD, SESSION_READ]);
+    },
+  );
 
-  it('「すべて」を選ぶと、既読の通知も出る', async () => {
-    const user = renderAt();
-    await user.click(viewButton('すべて'));
-    expect(shownTitles()).toEqual([
-      SESSION_UNREAD,
-      SESSION_READ,
-      FEEDBACK_UNREAD,
-      FEEDBACK_READ,
-    ]);
-  });
+  it(
+    '「すべて」を選ぶと、既読の通知も出る',
+    {
+      meta: {
+        criteria: [
+          'notifications.display.application-approved',
+          'notifications.display.feedback-status-changed',
+          'notifications.list.filter-all',
+        ],
+      },
+    },
+    async () => {
+      const user = renderAt();
+      await user.click(viewButton('すべて'));
+      expect(shownTitles()).toEqual([
+        SESSION_UNREAD,
+        SESSION_READ,
+        FEEDBACK_UNREAD,
+        FEEDBACK_READ,
+      ]);
+    },
+  );
 
-  it('「すべて」を選んだあとで「未読だけ」を選ぶと、未読の通知だけが出る', async () => {
-    const user = renderAt('?view=all');
-    await user.click(viewButton('未読だけ'));
-    expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
-  });
+  it(
+    '「すべて」を選んだあとで「未読だけ」を選ぶと、未読の通知だけが出る',
+    { meta: { criteria: ['notifications.list.filter-unread'] } },
+    async () => {
+      const user = renderAt('?view=all');
+      await user.click(viewButton('未読だけ'));
+      expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
+    },
+  );
 
-  it('種類と「未読だけ」を選んだ状態の URL を開くと、同じ絞り込みで出る', () => {
-    renderAt('?category=feedback&view=unread');
-    expect(shownTitles()).toEqual([FEEDBACK_UNREAD]);
-    expect(categoryButton(/^フィードバック/)).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
-  });
+  it(
+    '種類と「未読だけ」を選んだ状態の URL を開くと、同じ絞り込みで出る',
+    { meta: { criteria: ['notifications.list.filter-in-url'] } },
+    () => {
+      renderAt('?category=feedback&view=unread');
+      expect(shownTitles()).toEqual([FEEDBACK_UNREAD]);
+      expect(categoryButton(/^フィードバック/)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
-  it('切り替えのボタンは、選ばれているものだけ aria-pressed="true" を持つ', () => {
-    renderAt('?category=session&view=all');
-    expect(categoryButton(/^すべて/)).toHaveAttribute('aria-pressed', 'false');
-    expect(categoryButton(/^セッション/)).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(categoryButton(/^フィードバック/)).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'false');
-    expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
-  });
+  it(
+    '切り替えのボタンは、選ばれているものだけ aria-pressed="true" を持つ',
+    { meta: { criteria: ['notifications.a11y.filter-pressed'] } },
+    () => {
+      renderAt('?category=session&view=all');
+      expect(categoryButton(/^すべて/)).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      expect(categoryButton(/^セッション/)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(categoryButton(/^フィードバック/)).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      expect(viewButton('未読だけ')).toHaveAttribute('aria-pressed', 'false');
+      expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 });
 
 describe('通知の画面の空の表示', () => {
-  it('通知が1件も無いときに「すべて」を選ぶと、「通知はまだありません」と出る', async () => {
-    const user = renderAt('', []);
-    await user.click(viewButton('すべて'));
-    expect(screen.getByText('通知はまだありません')).toBeVisible();
-  });
+  it(
+    '通知が1件も無いときに「すべて」を選ぶと、「通知はまだありません」と出る',
+    { meta: { criteria: ['notifications.list.empty'] } },
+    async () => {
+      const user = renderAt('', []);
+      await user.click(viewButton('すべて'));
+      expect(screen.getByText('通知はまだありません')).toBeVisible();
+    },
+  );
 
-  it('未読の通知が無いときに開くと、「未読の通知はありません」と出る', () => {
-    renderAt(
-      '',
-      filterNotifications.map((item) => ({ ...item, is_read: true })),
-    );
-    expect(screen.getByText('未読の通知はありません')).toBeVisible();
-    expect(shownTitles()).toEqual([]);
-  });
+  it(
+    '未読の通知が無いときに開くと、「未読の通知はありません」と出る',
+    { meta: { criteria: ['notifications.list.empty-unread'] } },
+    () => {
+      renderAt(
+        '',
+        filterNotifications.map((item) => ({ ...item, is_read: true })),
+      );
+      expect(screen.getByText('未読の通知はありません')).toBeVisible();
+      expect(shownTitles()).toEqual([]);
+    },
+  );
 
-  it('「すべての通知を見る」を押すと、「すべて」が選ばれて既読の通知が出る', async () => {
-    const user = renderAt(
-      '',
-      filterNotifications.map((item) => ({ ...item, is_read: true })),
-    );
-    await user.click(
-      screen.getByRole('button', { name: 'すべての通知を見る' }),
-    );
-    expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
-    expect(shownTitles()).toEqual([
-      SESSION_UNREAD,
-      SESSION_READ,
-      FEEDBACK_UNREAD,
-      FEEDBACK_READ,
-    ]);
-  });
+  it(
+    '「すべての通知を見る」を押すと、「すべて」が選ばれて既読の通知が出る',
+    { meta: { criteria: ['notifications.list.empty-unread-show-all'] } },
+    async () => {
+      const user = renderAt(
+        '',
+        filterNotifications.map((item) => ({ ...item, is_read: true })),
+      );
+      await user.click(
+        screen.getByRole('button', { name: 'すべての通知を見る' }),
+      );
+      expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
+      expect(shownTitles()).toEqual([
+        SESSION_UNREAD,
+        SESSION_READ,
+        FEEDBACK_UNREAD,
+        FEEDBACK_READ,
+      ]);
+    },
+  );
 
   it('「すべての通知を見る」を押すと、押したボタンが消えるのでフォーカスが見出しへ移る', async () => {
     const user = renderAt(
@@ -167,17 +221,23 @@ describe('すべて既読にする', () => {
     vi.mocked(markAllNotificationsReadAction).mockReset();
   });
 
-  it('種類で「フィードバック」を選んで押すと、その種類だけを既読にし、セッションの未読は残る', async () => {
-    vi.mocked(markAllNotificationsReadAction).mockResolvedValue(ok(undefined));
-    const user = renderAt('?view=all&category=feedback');
-    await user.click(markAll());
-    expect(markAllNotificationsReadAction).toHaveBeenCalledWith({
-      category: 'feedback',
-    });
-    expect(screen.getByText('未読 0件')).toBeInTheDocument();
-    await user.click(categoryButton(/^セッション/));
-    expect(screen.getByText('未読 1件')).toBeInTheDocument();
-  });
+  it(
+    '種類で「フィードバック」を選んで押すと、その種類だけを既読にし、セッションの未読は残る',
+    { meta: { criteria: ['notifications.list.mark-all-read-in-category'] } },
+    async () => {
+      vi.mocked(markAllNotificationsReadAction).mockResolvedValue(
+        ok(undefined),
+      );
+      const user = renderAt('?view=all&category=feedback');
+      await user.click(markAll());
+      expect(markAllNotificationsReadAction).toHaveBeenCalledWith({
+        category: 'feedback',
+      });
+      expect(screen.getByText('未読 0件')).toBeInTheDocument();
+      await user.click(categoryButton(/^セッション/));
+      expect(screen.getByText('未読 1件')).toBeInTheDocument();
+    },
+  );
 
   it('選んでいる種類に未読が無いときは押せない', () => {
     renderAt(

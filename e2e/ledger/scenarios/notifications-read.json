@@ -73,7 +73,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.access.mark-read-own-only"]
       },
       {
         "caseId": "notifications-mark-read-invalid",
@@ -223,7 +224,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.access.no-direct-create"]
       }
     ]
   }

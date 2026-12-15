@@ -83,7 +83,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.access.anon-cannot-read",
+          "notifications.access.read-own-only"
+        ]
       }
     ]
   }
