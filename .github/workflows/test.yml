@@ -3,6 +3,9 @@ name: Test
 on:
   pull_request:
     branches: [main, develop, feat/ui-local-test-prerequisite]
+  # マージキュー（docs/plans/merge-queue.md）。組の親と PR をマージしたコミットを全件で検査する。
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main, develop]
   schedule:
