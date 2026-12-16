@@ -7,6 +7,7 @@ import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
 import { ensureGateQueue, reportGateStage } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
+import { hostSessionId } from './hostSession';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChecks } from './qualityChecks';
 import { runChangedVerification } from './runChangedVerification';
@@ -158,6 +159,13 @@ export const runQualityChanged = async (
   const state: {
     schemaVersion: 2;
     qualityId: string;
+    sessionId: string | null;
+    /** コマンドを始めた時刻。ここから順番待ちに並ぶ */
+    arrivedAt: string;
+    /** 順番が来て検査を始めた時刻。順番が来る前に終わったら null */
+    startedAt: string | null;
+    /** 結果が決まった時刻。実行中は null */
+    finishedAt: string | null;
     receiptPath: string;
     status: 'running' | 'passed' | 'failed';
     phase: string;
@@ -174,6 +182,10 @@ export const runQualityChanged = async (
   } = {
     schemaVersion: 2,
     qualityId,
+    sessionId: hostSessionId(options.env ?? process.env),
+    arrivedAt: new Date().toISOString(),
+    startedAt: null,
+    finishedAt: null,
     receiptPath,
     status: 'running',
     phase: 'preparation',
@@ -232,6 +244,7 @@ export const runQualityChanged = async (
     state.phase = 'queue';
     save();
     await ensureGateQueue({ worktreeRoot: physicalRoot, signal });
+    state.startedAt = new Date().toISOString();
     const capture = async () => {
       const inputs = await captureInputs(physicalRoot);
       const { snapshot } = captureGitSnapshot({
@@ -366,6 +379,7 @@ export const runQualityChanged = async (
     process.removeListener('SIGINT', interrupt);
     process.removeListener('SIGTERM', interrupt);
   }
+  state.finishedAt = new Date().toISOString();
   try {
     save();
   } catch {
