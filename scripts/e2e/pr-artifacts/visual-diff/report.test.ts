@@ -54,14 +54,63 @@ describe('buildReport', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
 
-  it('変化した Story ごとに、比較元・head・並べる・重ねるをラジオボタンで切り替えられる', () => {
+  it('変化した Story ごとに、カーテン・左右に並べる・重ねるをラジオボタンで切り替えられる', () => {
     const html = buildReport(input());
 
-    for (const label of ['並べる', '比較元', 'head', '重ねる'])
+    for (const label of ['カーテン', '左右に並べる', '重ねる'])
       expect(html).toMatch(
-        new RegExp(`<label[^>]*>\\s*<input type="radio"[^>]*>\\s*${label}`),
+        new RegExp(`<label><input [^>]*type="radio"[^>]*>${label}</label>`),
       );
-    expect(html).toContain('<legend');
+  });
+
+  it('境目は 2% 刻みのラジオボタンで固定でき、画像の上の帯に乗せると追従する', () => {
+    const html = buildReport(input());
+
+    expect(html.match(/name="pos-0"/g)).toHaveLength(51);
+    expect(html).toMatch(/id="p0-25" aria-label="比較元 50%" checked/);
+    expect(html).toContain('<label class="strip-10" for="p0-10"></label>');
+    expect(html).toContain(
+      '.cmp:has(.strip-10:hover) .stage{--pos:20%;--mix:0.200}',
+    );
+    expect(html).toContain(
+      '<label class="preset" for="p0-50">比較元だけ</label>',
+    );
+    expect(html).toContain(
+      '<label class="preset" for="p0-0">head だけ</label>',
+    );
+  });
+
+  it('両方の画像を同じ縦横比の枠に入れて大きさをそろえる', () => {
+    const html = buildReport(
+      input({ items: [{ ...changed('a'), width: 1920, height: 1200 }] }),
+    );
+
+    expect(html.match(/style="aspect-ratio:1920\/1200"/g)).toHaveLength(2);
+  });
+
+  it('変わった箇所に番号付きの枠を、画像に対する割合の位置で置く', () => {
+    const html = buildReport(
+      input({
+        items: [
+          {
+            ...changed('a'),
+            width: 200,
+            height: 100,
+            regions: [
+              { x: 20, y: 10, width: 50, height: 25 },
+              { x: 100, y: 50, width: 10, height: 10 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain(
+      '<span class="pin" style="left:10.000%;top:10.000%;width:25.000%;height:25.000%"><b>1</b></span>',
+    );
+    expect(html).toContain('<b>2</b>');
+    expect(html).toContain('変わった箇所 2 か所');
+    expect(html).toContain('id="pins" checked');
   });
 
   it('画像は1組だけ埋め込む（重ねる表示も同じ画像を CSS で重ねる）', () => {
@@ -83,7 +132,10 @@ describe('buildReport', () => {
   it('切り替えのグループに、どの Story のものかが分かる名前を付ける', () => {
     const html = buildReport(input());
 
-    expect(html).toContain('aria-labelledby="legend-0 title-0"');
+    expect(html).toContain('aria-label="見比べ方（Pages/Sessions/一覧 / a）"');
+    expect(html).toContain(
+      'aria-label="境目の位置（Pages/Sessions/一覧 / a）"',
+    );
     expect(html).toContain('<h2 id="title-0">');
   });
 
@@ -101,7 +153,7 @@ describe('buildReport', () => {
 
     expect(html).toContain('data-device="desktop"');
     expect(html).toContain('data-device="mobile"');
-    expect(html).toMatch(/<input type="radio" name="device"[^>]*>\s*スマホ/);
+    expect(html).toMatch(/<input [^>]*type="radio" name="device"[^>]*>スマホ/);
   });
 
   it('本文の上限を超える分は画像を載せず、名前だけを一覧に回す', () => {
@@ -112,9 +164,11 @@ describe('buildReport', () => {
       headImage: big,
     }));
 
-    const html = buildReport(input({ items, maxBytes: 7_000 }));
+    const skeleton = Buffer.byteLength(buildReport(input({ items: [] })));
+    const maxBytes = skeleton + 12_000;
+    const html = buildReport(input({ items, maxBytes }));
 
-    expect(html.length).toBeLessThanOrEqual(7_000);
+    expect(Buffer.byteLength(html)).toBeLessThanOrEqual(maxBytes);
     expect(html).toContain('載せなかった Story（本文の上限）');
   });
 
@@ -135,7 +189,7 @@ describe('buildReport', () => {
       }),
     );
 
-    expect(html).toContain('差なし: 3 件');
+    expect(html).toContain('差なし: <b>3</b> 件');
     expect(html).toContain('src/styles/tokens/colors.ts');
     expect(html).toContain('Pages/Home/トップ / スマホ');
     expect(html).toContain('削除');

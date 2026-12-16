@@ -25,6 +25,9 @@ describe('compareScreenshots', () => {
     expect(compareScreenshots(png(100, 100), png(100, 100))).toEqual({
       status: 'unchanged',
       diffRatio: 0,
+      width: 100,
+      height: 100,
+      regions: [],
     });
   });
 
@@ -62,5 +65,17 @@ describe('compareScreenshots', () => {
 
     expect(result.status).toBe('changed');
     expect(result.diffRatio).toBeCloseTo(2000 / 12000);
+    expect(result).toMatchObject({ width: 100, height: 120 });
+  });
+
+  it('変わった箇所を矩形で返す', () => {
+    const marks = Array.from({ length: 20 }, (_, i): [number, number] => [
+      40 + (i % 5),
+      40 + Math.floor(i / 5),
+    ]);
+
+    expect(
+      compareScreenshots(png(100, 100), png(100, 100, marks)).regions,
+    ).toEqual([{ x: 32, y: 32, width: 16, height: 16 }]);
   });
 });

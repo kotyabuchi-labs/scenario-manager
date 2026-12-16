@@ -10,6 +10,14 @@ import type { ReportItem } from './report';
 const toDataUri = (jpeg: Buffer) =>
   `data:image/jpeg;base64,${jpeg.toString('base64')}`;
 
+/** PNG の IHDR から幅と高さを読む（全体を展開しない）。 */
+const PNG_WIDTH_OFFSET = 16;
+const PNG_HEIGHT_OFFSET = 20;
+const pngSize = (png: Buffer) => ({
+  width: png.readUInt32BE(PNG_WIDTH_OFFSET),
+  height: png.readUInt32BE(PNG_HEIGHT_OFFSET),
+});
+
 /**
  * 比較元と head の撮影結果から、報告に載せる項目を作る。差なしは null（件数だけ数える）。
  * Story が片方にしか無いときは null を渡す。
@@ -44,6 +52,7 @@ export const classifyCaptures = (
           story,
           viewport: headShot.viewport,
           status: 'added',
+          ...pngSize(headShot.png),
           headImage: toDataUri(headShot.jpeg),
         };
   if (isNil(headShot))
@@ -51,6 +60,7 @@ export const classifyCaptures = (
       story,
       viewport: baseShot.viewport,
       status: 'removed',
+      ...pngSize(baseShot.png),
       baseImage: toDataUri(baseShot.jpeg),
     };
   const comparison = compareScreenshots(baseShot.png, headShot.png);
@@ -60,6 +70,9 @@ export const classifyCaptures = (
     viewport: headShot.viewport,
     status: 'changed',
     diffRatio: comparison.diffRatio,
+    width: comparison.width,
+    height: comparison.height,
+    regions: comparison.regions,
     baseImage: toDataUri(baseShot.jpeg),
     headImage: toDataUri(headShot.jpeg),
   };

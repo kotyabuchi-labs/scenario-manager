@@ -48,6 +48,9 @@ describe('classifyCaptures', () => {
   it('画像が違えば、両方の画像を付けて変化にする', () => {
     expect(classifyCaptures(story, captured(), captured(many))).toMatchObject({
       status: 'changed',
+      width: 100,
+      height: 100,
+      regions: [{ x: 0, y: 0, width: 32, height: 16 }],
       baseImage: 'data:image/jpeg;base64,anBlZw==',
       headImage: 'data:image/jpeg;base64,anBlZw==',
     });
@@ -55,7 +58,7 @@ describe('classifyCaptures', () => {
 
   it('比較元に無ければ追加、head に無ければ削除', () => {
     const added = classifyCaptures(story, null, captured());
-    expect(added).toMatchObject({ status: 'added' });
+    expect(added).toMatchObject({ status: 'added', width: 100, height: 100 });
     expect(added).not.toHaveProperty('baseImage');
     const removed = classifyCaptures(story, captured(), null);
     expect(removed).toMatchObject({ status: 'removed' });
