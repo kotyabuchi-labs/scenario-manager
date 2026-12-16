@@ -143,10 +143,9 @@ export const getFirstSessionSchedule = (
   return schedule ?? null;
 };
 
-/** JSTの今日以降で最初の確定日程を選び、確定枠のない旧データは日程の要約から補う。 */
+/** JSTの今日以降で最初の確定日程を選ぶ。RLSで確定枠を読めない閲覧者には日程の要約を使う。 */
 export const getUpcomingSessionSchedule = (
   scheduleDate: SummaryDate,
-  scheduledAt: GameSession['scheduled_at'],
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
   today: string,
 ) => {
@@ -159,10 +158,7 @@ export const getUpcomingSessionSchedule = (
   }
   const [schedule] = toSessionSchedule([], scheduleDate);
   if (isNil(schedule) || schedule.date < today) return null;
-  if (!isNil(schedule.startTime) || isNil(scheduledAt)) return schedule;
-
-  const [candidate] = toSessionSchedule([], withUtcOffsetFallback(scheduledAt));
-  return candidate?.date === schedule.date ? candidate : schedule;
+  return schedule;
 };
 
 const weekdays = ['日', '月', '火', '水', '木', '金', '土'];

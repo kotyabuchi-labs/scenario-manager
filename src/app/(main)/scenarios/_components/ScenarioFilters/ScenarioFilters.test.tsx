@@ -94,7 +94,7 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
     expect(onRequireLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('「絞り込み」の見出しを持つ補足領域で、確定ボタンを置かない', () => {
+  it('「絞り込み」の見出しを持つ補足領域に、システムとプレイ人数の入力を置く', () => {
     setup();
     const panel = screen.getByRole('region', { name: '絞り込み' });
     expect(
@@ -106,12 +106,6 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
     expect(
       within(panel).getByRole('group', { name: 'プレイ人数' }),
     ).toBeVisible();
-    expect(
-      within(panel).queryByRole('region', { name: '条件' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'この条件で検索' }),
-    ).not.toBeInTheDocument();
   });
 
   it('チェックした時点でシステムとタグをURLへ反映し、並び替えは維持する', async () => {

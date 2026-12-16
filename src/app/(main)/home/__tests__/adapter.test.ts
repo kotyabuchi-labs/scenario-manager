@@ -267,7 +267,6 @@ const sessionRow = (id: string) => ({
   created_by_id: 'other',
   keeper_id: 'other',
   schedule_date: '2026-11-30',
-  scheduled_at: null,
   scenario: null,
   schedule_blocks: [],
 });
@@ -361,11 +360,7 @@ describe('getUpcomingSessions', () => {
       end_at: '2026-11-29T14:30:00Z',
     };
     const rows = [
-      {
-        ...sessionRow('undated'),
-        schedule_date: null,
-        scheduled_at: tomorrow.start_at,
-      },
+      { ...sessionRow('undated'), schedule_date: null },
       { ...sessionRow('old-summary'), schedule_date: '2026-11-29' },
       {
         ...sessionRow('old-confirmed'),
@@ -375,7 +370,7 @@ describe('getUpcomingSessions', () => {
       { ...sessionRow('tomorrow'), schedule_blocks: [tomorrow] },
       sessionRow('time-undecided'),
       { ...sessionRow('evening'), schedule_date: '2026-11-30T18:00:00' },
-      { ...sessionRow('morning'), scheduled_at: '2026-11-30T01:00:00Z' },
+      { ...sessionRow('morning'), schedule_date: '2026-11-30T10:00:00' },
       {
         ...sessionRow('midnight'),
         scenario: {

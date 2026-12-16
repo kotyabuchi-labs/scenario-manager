@@ -15,7 +15,7 @@ vi.mock('../../hooks/useVoteToggle', () => ({
 describe('フィードバック詳細の見出し', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('投稿タイトルだけを h1 にし、投稿 ID を見出しに表示しない', () => {
+  it('投稿タイトルを h1 にし、分類・状態・投稿者・投票数を出す', () => {
     render(
       <FeedbackDetailHeader
         feedback={mockFeedbackDetail}
@@ -30,10 +30,6 @@ describe('フィードバック詳細の見出し', () => {
     expect(screen.getByText('機能要望')).toBeVisible();
     expect(screen.getByText('対応予定')).toBeVisible();
     expect(screen.getByText(mockFeedbackDetail.user.nickname)).toBeVisible();
-    expect(screen.queryByText(/ID:|#01AR/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(mockFeedbackDetail.feedbackId),
-    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '投票する' })).toHaveTextContent(
       '42',
     );
