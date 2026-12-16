@@ -238,3 +238,4 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - 結合: 検証用の PR で `Visual Diff` が、この PR で `Architecture` が Artifacts タブに出ること（Feature preview を有効にして確認）
 - 繰り返し: 2回目以降の push で、段1〜3がそれぞれ効くこと（Batch 5 の Review Checkpoint）
 - 失敗時: 撮影のジョブが落ちても他の必須チェックに影響しないこと。head が進んだ後の古い実行が公開しないこと
+
