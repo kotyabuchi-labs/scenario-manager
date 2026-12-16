@@ -12,8 +12,9 @@
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
 | `legacy-execution.json` | 手書き | app の test（`playwright.config.ts` の test）すべての扱い |
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
-| `migrations.json` | 手書き | 契約を縮めた理由、旧 test を移した理由 |
+| `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
+| `criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 満たすテストがない active の criteria の ID |
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
@@ -304,6 +305,55 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 
 コミットしたあと、承認値（`base`・`head`・`pendingDigest`・`baselineDigest`）を `E2E_LEDGER_REBASELINE_APPROVAL` に入れて検査する。手順と承認値の作り方は [UI操作の抽出](e2e-surface.md) の「保留一覧の作り直し」。
 
+## criteria とテストを結ぶ
+
+要件定義書の `status: active` の criteria を、`statement` 全体を確かめる受け入れテストから指す。一部だけを確かめるテストには ID を書かない。`contract.requirements` は入口ごとの観点で、ここで指す ID は `.claude/requirements/` の `criteria` ブロックにある。
+
+### 台帳の case に書く（`satisfies`）
+
+`browser`・`storybook`・`integration` では、`e2e/ledger/scenarios/<機能>.json` の case に `satisfies` を足す。投票の case の抜粋は次のとおり。
+
+```json
+{
+  "caseId": "feedback-vote-round-trip",
+  "status": "implemented",
+  "satisfies": ["feedback.vote.toggle.add", "feedback.vote.toggle.add-persists"]
+}
+```
+
+満たした数に入るのは `implemented` の case。`invariant`・`authorization` を満たせるのは `integration` の case だけで、他の層の結び付きは報告に出るが満たした数には入らない。旧い実 DB の統合テスト（`scripts/e2e/db-test-files.json` の `files`）と旧 E2E（profile `app` のうち case に未登録の test）を結ぶには、case に移す。
+
+### unit・unit-dom・component の受け入れテストに書く（`meta.criteria`）
+
+`it` または `test` の options に `meta: { criteria: ['…'] }` を直接書く。内側の TDD で書く単体テストには付けない。
+
+```ts
+it(
+  '追加した項目が一覧に表示される',
+  { meta: { criteria: ['sample.feature.add'] } },
+  () => { /* 操作して一覧の表示を確かめる */ },
+);
+```
+
+- options と `meta` はオブジェクトリテラルで、`criteria` は重複のない文字列リテラルの配列で書く。`criteria` に変数、スプレッド、テンプレートリテラルを使うとエラーになる。options や `meta` から結び付きを静的に読めない書き方もエラーになる。
+- テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。`each`・`fails`・`only`・`runIf`・`skip`・`skipIf`・`todo` で修飾した suite の中のテストにも付けられない。
+
+### 不足の基準を更新する（`criteria-pending.json`）
+
+`pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending.json` から取り除く。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
+
+比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準ファイルがないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
+
+更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending.ids` に出る。
+
+### active の criteria を下げる・消す（`migrations.json`）
+
+比較元で active だった criteria を `planned`・`retired` に変える、または削除する場合は移行記録が要る。`criteria` ブロックごと削除して旧形式に戻す場合も、外れる ID ごとに記録する。約束をやめる理由は要件定義書の `decisions` に書き、`migrations.json` にはテストの対象から外す理由と参照先を残す。
+
+1. `pnpm e2e:ledger:check --base <比較元>` を実行する。`MISSING_POLICY_MIGRATION` のメッセージにある `deltaId` を控える。結果の `policyDeltas[]` では `kind: "CRITERION_DOWNGRADED"` の `id` が同じ値になる。
+2. 手順3と同じ形で、`e2e/ledger/migrations.json` の `entries` から同じ `base`（比較元の完全な SHA）の記録を選び、`policy` に `{ "deltaId": "<報告されたID>", "reason": "<テストの対象から外す理由>", "reference": "<要件定義書の decisions などの参照先>" }` を足す。記録が無ければ `base`・`policy`・`legacy: []` を持つ行を作る。
+3. 下げた・消した ID を指す `satisfies` や `meta.criteria` を外し、`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base <比較元>` を実行する。
+
 ## エラーコード早見表
 
 ゲートの結果は `test-results/quality/static-gate.json` の `issues[]` に出る。
@@ -313,6 +363,13 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 | `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の不足が比較元より増えた | 増えた入口に契約とテストを足す |
+| `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
+| `INVALID_BASE_REQUIREMENTS` | 比較元の要件定義書を読めないか、書式・ID・参照などに問題がある | 比較元が意図したコミットか確かめる。そのコミットに問題があれば、要件定義書の検査が通るよう比較元側で直す |
+| `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta.criteria` の書き方を直す |
+| `INVALID_CRITERIA_REFERENCE` | 結び付きが存在しない ID や `planned`・`retired` の ID を指している | テストが確かめる active の ID に直す。対象外になった ID は外す |
+| `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
+| `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
+| `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
 | `UI_SURFACE_PENDING_ADDED` | UI の不足・診断が比較元より増えた | 手順4 |
 | `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 承認値が対象と一致しない | 承認値を作り直す |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
@@ -331,7 +388,7 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 | `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
-| `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION` | 縮めた理由が無い・余っている | 手順3 |
+| `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
 
 ## コミット前の検査

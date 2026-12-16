@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { captureInputs } from './fingerprint';
+import { emptyCriteriaState } from './fixtures/criteria';
 import { captureGitSnapshot } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
@@ -149,6 +150,7 @@ beforeEach(() => {
     legacy: LEGACY,
     registrations: 0,
     surfacePending: pending,
+    criteriaState: emptyCriteriaState(),
   } satisfies StaticState);
   vi.mocked(prepareSurfaceMigration).mockResolvedValue({
     pending,

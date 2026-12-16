@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "ids": [
+    "feedback.vote.a11y.count-announced",
+    "feedback.vote.a11y.pending-keeps-focus",
+    "feedback.vote.a11y.pressed-state",
+    "feedback.vote.a11y.target-size",
+    "feedback.vote.access.action-requires-login",
+    "feedback.vote.access.count-not-writable",
+    "feedback.vote.access.guest-hidden",
+    "feedback.vote.access.others-vote-not-removable",
+    "feedback.vote.access.own-vote-only",
+    "feedback.vote.cascade.feedback-deleted",
+    "feedback.vote.cascade.user-deleted",
+    "feedback.vote.count-matches-votes",
+    "feedback.vote.display.both-places",
+    "feedback.vote.display.button-outside-link",
+    "feedback.vote.display.list-follows-detail",
+    "feedback.vote.one-per-user",
+    "feedback.vote.sort.by-count",
+    "feedback.vote.sort.default",
+    "feedback.vote.toggle.immediate",
+    "feedback.vote.toggle.no-double-submit",
+    "feedback.vote.validation.invalid-id"
+  ]
+}

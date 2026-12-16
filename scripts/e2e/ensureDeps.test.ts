@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decideEnsureDeps,
   findGateRunsFor,
+  gateEntriesFromJson,
   lockState,
   resolveTargetDir,
 } from './ensureDeps.mjs';
@@ -64,30 +65,71 @@ describe('resolveTargetDir', () => {
   });
 });
 
-describe('findGateRunsFor', () => {
-  const entry = (
-    worktreeRoot: string,
-    liveness: 'alive' | 'dead' | 'unknown',
-  ) => ({ worktreeRoot, command: 'quality:changed', pid: 1, liveness });
-
-  it('同じ worktree の生きている札・生死不明の札を拾う', () => {
-    const entries = [
-      entry('C:/repo/wt', 'alive'),
-      entry('C:/repo/wt', 'unknown'),
-    ];
-    expect(findGateRunsFor(entries, 'C:/repo/wt', 'linux')).toHaveLength(2);
+describe('gateEntriesFromJson', () => {
+  const ticket = (worktreeRoot: string, health: string) => ({
+    worktree: 'wt',
+    worktreeRoot,
+    command: 'quality:changed',
+    pid: 1,
+    arrivedAt: '2026-12-16T00:00:00.000Z',
+    health,
   });
 
-  it('終了済みの札と別の worktree の札は拾わない', () => {
+  it('実行中と待機中の札をまとめて返す', () => {
+    const json = {
+      schemaVersion: 1,
+      active: ticket('C:/repo/a', 'running'),
+      waiting: [ticket('C:/repo/b', 'waiting')],
+      unreadable: 0,
+    };
+    expect(
+      gateEntriesFromJson(json)?.map((entry) => entry.worktreeRoot),
+    ).toEqual(['C:/repo/a', 'C:/repo/b']);
+  });
+
+  it('実行中が無ければ待機中だけを返す', () => {
+    const json = { schemaVersion: 1, active: null, waiting: [], unreadable: 0 };
+    expect(gateEntriesFromJson(json)).toEqual([]);
+  });
+
+  it('読めない札があれば持ち主を確かめられないので null', () => {
+    const json = { schemaVersion: 1, active: null, waiting: [], unreadable: 1 };
+    expect(gateEntriesFromJson(json)).toBeNull();
+  });
+
+  it('形式が違えば null', () => {
+    expect(gateEntriesFromJson({ schemaVersion: 2 })).toBeNull();
+    expect(gateEntriesFromJson(null)).toBeNull();
+  });
+});
+
+describe('findGateRunsFor', () => {
+  const entry = (worktreeRoot: string, health: string) => ({
+    worktreeRoot,
+    command: 'quality:changed',
+    pid: 1,
+    health,
+  });
+
+  it('同じ worktree の実行中・止まった・待機中の札を拾う', () => {
     const entries = [
-      entry('C:/repo/wt', 'dead'),
-      entry('C:/repo/other', 'alive'),
+      entry('C:/repo/wt', 'running'),
+      entry('C:/repo/wt', 'stalled'),
+      entry('C:/repo/wt', 'waiting'),
+    ];
+    expect(findGateRunsFor(entries, 'C:/repo/wt', 'linux')).toHaveLength(3);
+  });
+
+  it('持ち主が終わった札と別の worktree の札は拾わない', () => {
+    const entries = [
+      entry('C:/repo/wt', 'owner-dead'),
+      entry('C:/repo/other', 'running'),
     ];
     expect(findGateRunsFor(entries, 'C:/repo/wt', 'linux')).toEqual([]);
   });
 
   it('Windows ではパスの大文字小文字と区切り文字の違いを無視する', () => {
-    const entries = [entry('C:\\Repo\\WT', 'alive')];
+    const entries = [entry('C:\\Repo\\WT', 'running')];
     expect(findGateRunsFor(entries, 'c:/repo/wt', 'win32')).toHaveLength(1);
     expect(findGateRunsFor(entries, 'c:/repo/wt', 'linux')).toEqual([]);
   });
@@ -126,7 +168,7 @@ describe('decideEnsureDeps', () => {
           worktreeRoot: 'C:/repo/wt',
           command: 'quality:changed',
           pid: 42,
-          liveness: 'alive',
+          health: 'running',
         },
       ],
     });

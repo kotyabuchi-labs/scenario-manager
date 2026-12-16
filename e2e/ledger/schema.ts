@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CRITERIA_ID } from '../../scripts/e2e/criteria';
+
 const text = z.string().trim().min(1);
 const id = text.regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/);
 export const layerSchema = z.enum(['browser', 'storybook', 'integration']);
@@ -75,6 +77,7 @@ export const caseSchema = z.strictObject({
   executions: z.array(executionSchema).min(1),
   testBindings: z.array(id).min(1),
   executionGroup: id.optional(),
+  satisfies: z.array(z.string().regex(CRITERIA_ID)).optional(),
 });
 export const scenarioSchema = z.strictObject({
   scenarioId: id,

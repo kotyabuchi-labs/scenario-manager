@@ -1,13 +1,14 @@
 import { isNil } from 'ramda';
 
 import { listGateQueue, pauseGateQueue, resumeGateQueue } from './gateQueue';
+import { toGateQueueJson } from './gateQueueJson';
 
 import { basename } from 'node:path';
 
 /**
- * `pnpm gate:queue [status|pause|resume] [--json]`: 品質ゲートの順番待ちを見る・止める・再開する。
+ * `pnpm gate:queue [status] [--json]` で品質ゲートの順番待ちを見る。
+ * `pause` で一時停止し、`resume` で再開する。
  * 札は読むだけで消さない。一時停止しても実行中のものは最後まで続ける。
- * `--json` は status を機械向けに出す（`scripts/e2e/ensureDeps.mjs` が、その worktree の実行中を見分けるのに使う）。
  */
 const LIVENESS_LABEL = {
   alive: '動作中',
@@ -59,31 +60,18 @@ const showStatus = async () => {
   }
 };
 
-/** 読めない札（書き込み中）は持ち主が分からないので省く。 */
-const showStatusJson = async () => {
-  const { pausedAt, entries } = await listGateQueue();
-  const readable = entries.flatMap(({ ticket, liveness, isActive }) =>
-    isNil(ticket)
-      ? []
-      : [
-          {
-            worktreeRoot: ticket.worktreeRoot,
-            command: ticket.command,
-            pid: ticket.pid,
-            arrivedAt: ticket.arrivedAt,
-            liveness,
-            isActive,
-          },
-        ],
-  );
-  process.stdout.write(`${JSON.stringify({ pausedAt, entries: readable })}\n`);
-};
-
 const args = process.argv.slice(2);
-const isJson = args.includes('--json');
-const command = args.find((arg) => !arg.startsWith('--')) ?? 'status';
-if (command === 'status') await (isJson ? showStatusJson() : showStatus());
-else if (command === 'pause') {
+const [command = 'status', option] = args;
+const hasJsonFlag = args.includes('--json');
+if (
+  (command === '--json' && args.length === 1) ||
+  (command === 'status' && option === '--json' && args.length === 2)
+) {
+  const now = new Date();
+  const snapshot = await listGateQueue(undefined, now);
+  process.stdout.write(`${JSON.stringify(toGateQueueJson(snapshot, now))}\n`);
+} else if (command === 'status' && !hasJsonFlag) await showStatus();
+else if (command === 'pause' && !hasJsonFlag) {
   const result = await pauseGateQueue();
   process.stdout.write(
     result === 'paused'
@@ -91,7 +79,7 @@ else if (command === 'pause') {
       : 'すでに一時停止中です。\n',
   );
   await showStatus();
-} else if (command === 'resume') {
+} else if (command === 'resume' && !hasJsonFlag) {
   const result = await resumeGateQueue();
   process.stdout.write(
     result === 'resumed'
@@ -100,7 +88,7 @@ else if (command === 'pause') {
   );
 } else {
   process.stderr.write(
-    '使い方: pnpm gate:queue [status|pause|resume] [--json]\n',
+    '使い方: pnpm gate:queue [status] [--json] | pnpm gate:queue pause | pnpm gate:queue resume\n',
   );
   process.exitCode = 1;
 }

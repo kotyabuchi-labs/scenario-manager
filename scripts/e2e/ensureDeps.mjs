@@ -58,14 +58,21 @@ const pathKey = (path, platform) => {
 };
 
 /**
- * キューの札のうち、対象の worktree のもので、終了済みと分かっていないものを返す。
- * 生死を確かめられない札（unknown）は、動いているものとして扱う。
+ * `pnpm gate:queue --json` の出力から、実行中と待機中の札を並べて返す。
+ * 形式が違う・読めない札（書き込み中で持ち主が分からない）があるときは、確かめられないので null。
  */
+const gateEntriesFromJson = (json) => {
+  if (json?.schemaVersion !== 1 || !Array.isArray(json.waiting)) return null;
+  if (json.unreadable !== 0) return null;
+  return isNil(json.active) ? json.waiting : [json.active, ...json.waiting];
+};
+
+/** キューの札のうち、対象の worktree のもので、持ち主が終わっていないものを返す。 */
 const findGateRunsFor = (entries, worktreeRoot, platform) => {
   const target = pathKey(worktreeRoot, platform);
   return entries.filter(
     (entry) =>
-      entry.liveness !== 'dead' &&
+      entry.health !== 'owner-dead' &&
       pathKey(entry.worktreeRoot, platform) === target,
   );
 };
@@ -110,8 +117,7 @@ const readGateQueue = (scriptRoot) => {
       { cwd: scriptRoot, encoding: 'utf8', timeout: 60_000 },
     );
     if (result.status !== 0) return null;
-    const parsed = JSON.parse(result.stdout);
-    return Array.isArray(parsed?.entries) ? parsed.entries : null;
+    return gateEntriesFromJson(JSON.parse(result.stdout));
   } catch {
     return null;
   }
@@ -188,4 +194,10 @@ if (
 )
   main();
 
-export { decideEnsureDeps, findGateRunsFor, lockState, resolveTargetDir };
+export {
+  decideEnsureDeps,
+  findGateRunsFor,
+  gateEntriesFromJson,
+  lockState,
+  resolveTargetDir,
+};

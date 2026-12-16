@@ -10,6 +10,14 @@ import {
 } from 'vitest';
 
 import { baselineDigest, serializeBaseline } from './baseline';
+import { serializeCriteriaPending } from './criteriaCoverage';
+import {
+  behaviorRequirementsFixture,
+  CRITERIA_ID_FIXTURE,
+  emptyCriteriaCoverage,
+  emptyCriteriaState,
+  REQUIREMENTS_FILE_FIXTURE,
+} from './fixtures/criteria';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
@@ -183,6 +191,11 @@ const save = (root: string, state: StaticState) => {
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
+  writeArtifact(
+    root,
+    ARTIFACTS.criteriaPending,
+    serializeCriteriaPending(emptyCriteriaCoverage().pending),
+  );
 };
 
 const removeFixture = async (root: string) => {
@@ -278,6 +291,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
             checks: [{ target, aspect: 'render', layer: 'integration' }],
             executions: [execution],
             testBindings: ['main'],
+            satisfies: [CRITERIA_ID_FIXTURE],
           },
         ],
       },
@@ -295,10 +309,39 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       'src/main.integration.test.ts',
       "import {test} from 'vitest'; test('read', {meta:{ledger:{caseId:'integration-read',variant:'anonymous',binding:'main'}}}, ()=>{throw Error('must not execute')});",
     );
+    await write(root, REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture());
+    await write(
+      root,
+      'src/sample.test.ts',
+      `import { it } from 'vitest'; it('項目を追加する', { meta: { criteria: ['${CRITERIA_ID_FIXTURE}'] } }, () => {});`,
+    );
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toEqual([]);
     expect(state.legacy.registered).toEqual([]);
+    expect(state.criteriaState).toMatchObject({
+      requirements: {
+        entries: [{ id: CRITERIA_ID_FIXTURE, status: 'active' }],
+      },
+      caseLinks: [
+        {
+          id: CRITERIA_ID_FIXTURE,
+          caseId: 'integration-read',
+          file: 'e2e/ledger/scenarios/home.json',
+          layer: 'integration',
+        },
+      ],
+      testLinks: {
+        links: [
+          {
+            id: CRITERIA_ID_FIXTURE,
+            file: 'src/sample.test.ts',
+            layer: 'unit',
+          },
+        ],
+        problems: [],
+      },
+    });
     await write(
       root,
       'src/main.integration.test.ts',
@@ -399,7 +442,10 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       state.legacy.tests.some((entry) => entry.profile === 'isolated'),
     ).toBe(true);
     expect(state.baseline.items).toHaveLength(1);
-    expect((await check()).issues).toEqual([]);
+    const result = await check();
+    expect(result.issues).toEqual([]);
+    expect(result.criteriaCoverage).toEqual(emptyCriteriaCoverage());
+    expect(state.criteriaState).toEqual(emptyCriteriaState());
     vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     expect(
       await runLedgerCheck(['--base', base], root, {
@@ -415,6 +461,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       head: base,
       baselineDigest: baselineDigest(state.baseline),
       registrations: state.registrations,
+      criteriaCoverage: emptyCriteriaCoverage(),
     });
     expect(
       Object.values(ARTIFACTS).map((file) => readArtifact(root, file)),

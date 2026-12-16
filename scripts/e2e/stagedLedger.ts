@@ -26,6 +26,7 @@ const EXCLUDED_FILES = new Set([
   'legacy-tests.generated.json',
   'migrations.json',
   'pending-baseline.json',
+  'criteria-pending.json',
 ]);
 const SCOPE = {
   schemaVersion: 1,

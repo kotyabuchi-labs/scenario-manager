@@ -18,7 +18,7 @@ argument-hint: "[機能名 | Issue番号]"
 
 次の順に確かめ、最初に欠けている段から始める（済んでいる段は飛ばす）。
 
-1. 新形式の要件定義書（```criteria ブロックがあり、`node .claude/skills/requirements/scripts/check.mjs` が通る）があるか → 無ければ ①
+1. 新形式の要件定義書（```criteria ブロックがあり、`pnpm requirements:check` が通る）があるか → 無ければ ①
 2. 要件定義書の「画面モック」に URL があるか（UI のある機能だけ） → 無ければ ②
 3. 規模が3ファイル以上か100行以上で、承認済みの計画書（Step ごとに満たす criteria の ID）があるか → 無ければ ③
 4. 計画の未完了の Batch → ④

@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, serializeBaseline } from './baseline';
 import { captureInputs } from './fingerprint';
+import {
+  behaviorRequirementsFixture,
+  criterionFixture,
+  emptyCriteriaState,
+  REQUIREMENTS_FILE_FIXTURE,
+} from './fixtures/criteria';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import {
@@ -30,7 +36,11 @@ import {
   surfaceObservationDigest,
 } from './surfacePending';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
-import { readRevisionFile, readRevisionLedger } from './trustedRevision';
+import {
+  readRevisionDirectoryNames,
+  readRevisionFile,
+  readRevisionLedger,
+} from './trustedRevision';
 import { prepareVerificationDirectory } from './verificationContext';
 
 import { createHash } from 'node:crypto';
@@ -66,6 +76,7 @@ vi.mock('./staticGate', async (original) => ({
 }));
 vi.mock('./trustedRevision', async (original) => ({
   ...(await original<typeof import('./trustedRevision')>()),
+  readRevisionDirectoryNames: vi.fn(),
   readRevisionFile: vi.fn(),
   readRevisionLedger: vi.fn(),
 }));
@@ -144,6 +155,7 @@ const makeState = (): StaticState => {
     legacy: LEGACY,
     registrations: 0,
     surfacePending: buildSurfacePending(inventory, []),
+    criteriaState: emptyCriteriaState(),
   };
 };
 
@@ -210,6 +222,7 @@ beforeEach(() => {
   vi.mocked(writeArtifact).mockImplementation((_root, path, value) => {
     SAVED.set(path, value);
   });
+  vi.mocked(readRevisionDirectoryNames).mockReturnValue([]);
   vi.mocked(readRevisionFile).mockImplementation((_root, ref, path) =>
     (ref === BASE ? BASE_FILES : ref === HEAD ? HEAD_FILES : undefined)?.get(
       path,
@@ -450,7 +463,72 @@ describe('通常更新の保存境界', () => {
     expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
       serializeSurfacePending(pending),
     );
+    expect(
+      parseArtifact(
+        SAVED.get(ARTIFACTS.criteriaPending),
+        ARTIFACTS.criteriaPending,
+      ),
+    ).toEqual({ schemaVersion: 1, ids: [] });
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存する', async () => {
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const old = criterionFixture();
+    const added = criterionFixture({ id: 'sample.feature.remove' });
+    vi.mocked(readRevisionDirectoryNames).mockReturnValue([
+      'requirements-sample.md',
+    ]);
+    HEAD_FILES.set(
+      REQUIREMENTS_FILE_FIXTURE,
+      behaviorRequirementsFixture([old]),
+    );
+    HEAD_FILES.set(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
+    );
+    state.criteriaState.requirements.entries.push(old, added);
+    state.criteriaState.testLinks.links.push({
+      id: old.id,
+      file: 'src/sample.test.ts',
+      line: 1,
+      name: '項目を追加する',
+      layer: 'unit',
+    });
+
+    await expect(refreshLedger(ROOT, 'update')).resolves.toMatchObject({
+      mode: 'update',
+    });
+    expect(
+      parseArtifact(
+        SAVED.get(ARTIFACTS.criteriaPending),
+        ARTIFACTS.criteriaPending,
+      ),
+    ).toEqual({ schemaVersion: 1, ids: [added.id] });
+  });
+
+  it('固定HEADで解消済みのcriteriaの不足を書き戻さない', async () => {
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const old = criterionFixture();
+    vi.mocked(readRevisionDirectoryNames).mockReturnValue([
+      'requirements-sample.md',
+    ]);
+    HEAD_FILES.set(
+      REQUIREMENTS_FILE_FIXTURE,
+      behaviorRequirementsFixture([old]),
+    );
+    HEAD_FILES.set(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [] }),
+    );
+    state.criteriaState.requirements.entries.push(old);
+
+    await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
+      'NEW_CRITERIA_PENDING',
+    );
+    expectNoWrites();
   });
 
   it('固定HEADで解消済みの不足をworkingの古い候補で再追加できない', async () => {

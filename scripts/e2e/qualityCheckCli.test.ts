@@ -21,7 +21,8 @@ beforeEach(() => {
   directories = [];
   vi.mocked(runQualityChecks).mockImplementation(async ({ directory }) => {
     directories.push(directory);
-    writeFileSync(join(directory, 'test-unit.log'), 'Tests 3 passed\n');
+    writeFileSync(join(directory, 'check.log'), 'Tests 3 passed\n');
+    return { e2eToolsExecutedTests: null };
   });
 });
 
@@ -30,12 +31,16 @@ afterEach(() => {
     expect(existsSync(directory)).toBe(false);
 });
 
-it('指定した1検査だけを固定コマンドで実行し、logを出力する', async () => {
-  await expect(
-    runQualityCheckCli(['test:unit'], root, env, write),
-  ).resolves.toBe(0);
+it.each([
+  'test:unit',
+  'test:e2e-tools',
+])('指定した1検査 %s だけを固定コマンドで実行し、logを出力する', async (check) => {
+  await expect(runQualityCheckCli([check], root, env, write)).resolves.toBe(0);
   expect(runQualityChecks).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ root, env, checks: ['test:unit'] }),
+    expect.objectContaining({ root, env, checks: [check] }),
+  );
+  expect(vi.mocked(runQualityChecks).mock.calls[0]?.[0]).not.toHaveProperty(
+    'e2eTools',
   );
   expect(write).toHaveBeenCalledWith('Tests 3 passed\n');
 });

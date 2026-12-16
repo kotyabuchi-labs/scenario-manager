@@ -112,7 +112,9 @@ const fixture = (bucket = 'tests') => {
   };
 };
 
-describe('replacement originのGit object証明', () => {
+// 1件ごとに一時リポジトリへ複数のcommitを作り、gitを何度も起動する。Windowsでは
+// 起動が重く、負荷が重なると既定の5秒を超えるため、gitを起動するテストと同じ上限にする。
+describe('replacement originのGit object証明', { timeout: 30_000 }, () => {
   it('同じrevisionは一度だけ取得し、working treeの偽造を参照しない', async () => {
     const input = fixture();
     input.write('e2e/ledger/legacy-tests.generated.json', '{}');

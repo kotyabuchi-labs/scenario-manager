@@ -6,6 +6,11 @@ import {
   checkBaseline,
   serializeBaseline,
 } from './baseline';
+import {
+  evaluateCriteriaCoverage,
+  readCriteriaComparison,
+  serializeCriteriaPending,
+} from './criteriaCoverage';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { serializeInventory } from './inventory';
@@ -132,6 +137,17 @@ export const refreshLedger = async (
   );
   if (issues.length)
     throw new Error(`不足を増やす更新はできません: ${JSON.stringify(issues)}`);
+  const criteria =
+    mode === 'update'
+      ? evaluateCriteriaCoverage(
+          state.criteriaState,
+          readCriteriaComparison(root, revisions.head),
+        )
+      : undefined;
+  if (criteria?.issues.length)
+    throw new Error(
+      `criteria の不足基準を更新できません: ${JSON.stringify(criteria.issues)}`,
+    );
   const history = readSurfaceStateAtRevision(root, revisions.head);
   const working = readWorkingSurfaceState(root);
   if (isNil(history) || isNil(working))
@@ -173,6 +189,12 @@ export const refreshLedger = async (
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
+  if (!isNil(criteria))
+    writeArtifact(
+      root,
+      ARTIFACTS.criteriaPending,
+      serializeCriteriaPending(criteria.pending),
+    );
   writeArtifact(root, SURFACE_ARTIFACTS.pending, pending);
   if (shouldCreateCoreMigrations)
     writeArtifact(

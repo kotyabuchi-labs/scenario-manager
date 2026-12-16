@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
+import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import { impactFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { writeArtifact } from './ledgerArtifacts';
@@ -56,11 +57,13 @@ beforeEach(() => {
     legacy: fixture.legacy,
     registrations: 1,
     surfacePending: surface.pending,
+    criteriaState: emptyCriteriaState(),
   });
   vi.mocked(checkStaticState).mockResolvedValue({
     ...surface.receipt,
     issues: [],
     policyDeltas: [],
+    criteriaCoverage: emptyCriteriaCoverage(),
     isBootstrap: false,
   });
 });
@@ -83,6 +86,7 @@ describe('単独の静的台帳CLI', () => {
       ...surface.receipt,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: false,
     };
 
