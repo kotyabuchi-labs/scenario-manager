@@ -139,12 +139,13 @@ describe('computeBaseKey', () => {
 });
 
 describe('buildRunState', () => {
-  it('次の判定に使う正規表現は、全件扱いの入力と Story のファイルを拾う', () => {
+  it('次の判定に使う正規表現は、全件扱いの入力・Story のファイル・撮影の道具を拾う', () => {
     const state = buildRunState({
       headSha: 'h',
       baseSha: 'b',
       stats: STATS,
       index: INDEX,
+      complete: true,
     });
     const patterns = state.triggerPatterns.map((source) => new RegExp(source));
 
@@ -153,6 +154,16 @@ describe('buildRunState', () => {
     );
     expect(
       patterns.some((pattern) => pattern.test('src/New.stories.tsx')),
+    ).toBe(true);
+    expect(
+      patterns.some((pattern) =>
+        pattern.test('scripts/e2e/pr-artifacts/visual-diff/capture.ts'),
+      ),
+    ).toBe(true);
+    expect(
+      patterns.some((pattern) =>
+        pattern.test('.github/workflows/pr-visual-diff.yml'),
+      ),
     ).toBe(true);
     expect(patterns.some((pattern) => pattern.test('README.md'))).toBe(false);
   });

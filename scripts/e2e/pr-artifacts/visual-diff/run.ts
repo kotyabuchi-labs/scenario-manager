@@ -260,10 +260,19 @@ const main = async () => {
     maxStories: MAX_STORIES,
   });
   await mkdir(options.outDir, { recursive: true });
-  await writeFile(
-    join(options.outDir, STATE_FILE),
-    `${JSON.stringify(buildRunState({ headSha: options.headSha, baseSha: options.baseSha, stats, index: headIndex }))}\n`,
-  );
+  const writeState = (complete: boolean) =>
+    writeFile(
+      join(options.outDir, STATE_FILE),
+      `${JSON.stringify(
+        buildRunState({
+          headSha: options.headSha,
+          baseSha: options.baseSha,
+          stats,
+          index: headIndex,
+          complete,
+        }),
+      )}\n`,
+    );
 
   const targets = [...selection.selected, ...selection.removed];
   if (targets.length === 0) {
@@ -279,6 +288,7 @@ const main = async () => {
       unchanged: 0,
       shots: { captured: 0, reused: 0 },
     });
+    await writeState(true);
     process.stdout.write('画面に関わる変更が無いため、撮らずに終える\n');
     return;
   }
@@ -326,6 +336,7 @@ const main = async () => {
     },
   };
   await writeSummary(options.outDir, summary);
+  await writeState(summary.failed === 0);
   process.stdout.write(
     `撮った: ${targets.length} 件（変化 ${summary.changed}・追加 ${summary.added}・削除 ${summary.removed}・撮れなかった ${summary.failed}・差なし ${summary.unchanged}）。撮影 ${summary.shots.captured} 枚・前回から使い回し ${summary.shots.reused} 枚\n`,
   );
