@@ -168,7 +168,7 @@ describe('比較元revisionの信頼境界', () => {
   });
 
   it.each([
-    'merge_group',
+    'workflow_run',
     'pull_request_target',
     '',
   ])('未対応event %sを拒否する', async (name) => {

@@ -172,6 +172,143 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
   });
 });
 
+/** マージキューの組のイベントを、組の親と head から組み立てる。 */
+const resolveMergeGroup = (root: string, base: string, head: string) => {
+  const ref = `refs/heads/gh-readonly-queue/main/pr-42-${head}`;
+  return resolveGithubEventPolicy({
+    root,
+    event: parseGithubEvent({
+      name: 'merge_group',
+      context: { ...events.merge_group.context, sha: head, ref },
+      payload: {
+        ...events.merge_group.payload,
+        merge_group: {
+          ...events.merge_group.payload.merge_group,
+          head_sha: head,
+          head_ref: ref,
+          base_sha: base,
+        },
+      },
+    }),
+  });
+};
+
+describe('マージキューの移行記録', { timeout: 30_000 }, () => {
+  it('比較元にbaselineが無い組は、PR用の初回承認に落とさず止める', async () => {
+    const { root, state, save, commit } = createFixture();
+    save(state, false);
+    const base = commit('baseline未導入');
+    save(state);
+    const head = commit('baselineを導入');
+    const eventPolicy = resolveMergeGroup(root, base, head);
+    await expect(
+      checkStaticState({
+        root,
+        state,
+        revisions: { base, head, eventPolicy },
+        bootstrapApproval: JSON.stringify({
+          base,
+          head,
+          digest: baselineDigest(state.baseline),
+        }),
+      }),
+    ).rejects.toThrow('マージキューの比較元にbaselineがありません');
+  });
+
+  // main が先に進んだあと、古い分岐点の PR が要件を下げ、その分岐点で移行記録を書く。
+  const createQueuedDowngrade = () => {
+    const { root, state, save, write, git } = createFixture();
+    const commitAll = (name: string) => {
+      git('add', '--all');
+      git('-c', 'core.hooksPath=', 'commit', '--quiet', '-m', name);
+      return git('rev-parse', 'HEAD');
+    };
+    const old = criterionFixture();
+    save(state);
+    write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old]));
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
+    );
+    const fork = commitAll('activeの要件定義書');
+    write('docs/other.md', 'ほかのPR');
+    const queueBase = commitAll('ほかのPRがmainに入る');
+    git('checkout', '--quiet', '-b', 'feature', fork);
+    write(
+      REQUIREMENTS_FILE_FIXTURE,
+      behaviorRequirementsFixture([{ ...old, status: 'planned' }]),
+    );
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [] }),
+    );
+    state.criteriaState.requirements = readRequirements(root);
+    const downgraded = commitAll('要件を下げる');
+    return {
+      root,
+      state,
+      git,
+      write,
+      commitAll,
+      fork,
+      queueBase,
+      downgraded,
+    };
+  };
+
+  it.each([
+    ['fork', []],
+    ['queue-base', ['UNRELATED_MIGRATION', 'MISSING_POLICY_MIGRATION']],
+  ] as const)('PRの分岐点で書いた記録だけをキューで使う（記録の位置: %s）', async (recordAt, codes) => {
+    const fixture = createQueuedDowngrade();
+    const { root, state, git, write, commitAll, fork, queueBase } = fixture;
+    const first = await checkStaticState({
+      root,
+      state,
+      revisions: { base: fork, head: fixture.downgraded },
+    });
+    write(
+      ARTIFACTS.migrations,
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            base: recordAt === 'fork' ? fork : queueBase,
+            policy: first.criteriaCoverage.downgraded.map(({ delta }) => ({
+              deltaId: delta.id,
+              reason: '受け入れ条件の対象変更',
+              reference: REQUIREMENTS_FILE_FIXTURE,
+            })),
+            legacy: [],
+          },
+        ],
+      }),
+    );
+    const prHead = commitAll('移行記録');
+    git('checkout', '--quiet', '--detach', queueBase);
+    git(
+      '-c',
+      'core.hooksPath=',
+      'merge',
+      '--quiet',
+      '--no-ff',
+      '-m',
+      'queue',
+      prHead,
+    );
+    const head = git('rev-parse', 'HEAD');
+    const eventPolicy = resolveMergeGroup(root, queueBase, head);
+    const result = await checkStaticState({
+      root,
+      state,
+      revisions: { base: queueBase, head, eventPolicy },
+    });
+    expect(result.issues.map(({ code }) => code).sort()).toEqual(
+      [...codes].sort(),
+    );
+  });
+});
+
 const resolvePush = (
   root: string,
   before: string,
