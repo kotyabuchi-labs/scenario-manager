@@ -21,7 +21,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 画面の大きさ | 各 Story の `globals.viewport` に従う（PC・スマホの Story が既に分かれている） | Story の表示名の決まり（`（スマホ）`）と揃い、倍に撮らずに済む |
 | 差の判定 | `pixelmatch` + `pngjs` で画素を比べ、差があった Story だけを載せる | Playwright の `toHaveScreenshot` の比較器は公開 API ではない。どちらも広く使われ保守されているライブラリ |
 | 出力 | 画像を埋め込んだ1枚の HTML（比較元/head の切り替えとスライダー、PC/スマホの絞り込み） | 公式の Visual Diff と同じ形。プレビュー用のサーバーが要らない |
-| 公開 | `gh api --method PUT repos/{repo}/pulls/{n}/artifacts/{name}`（`type`・`commit_oid`・`body`）。公開の直前に PR の head と base が変わっていないかを確かめ、変わっていれば公開しない | 公式手本の `saveArtifact` と同じ。古い結果で上書きしない |
+| 公開 | `gh api --method PUT repos/{repo}/pulls/{n}/artifacts/{name}`（`type`・`commit_oid`・`body`）。`type` は Markdown が `generic`、HTML が `embedded_html`（`markdown` は 422 になる。2026-12-16 に PR #89 で確認）。公開の直前に PR の head と base が変わっていないかを確かめ、変わっていれば公開しない | 公式手本の `saveArtifact` と同じ。古い結果で上書きしない |
 | CI での位置づけ | 情報用。必須チェックにしない。失敗しても PR のマージを止めない | 見た目の差は不具合とは限らず、合否はレビューで判断する |
 | 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ、`src/**`・`.storybook/**` などが変わったとき。下書き PR でも動かす | fork の PR はトークンが読み取り専用で公開できない |
 | 権限 | ジョブに `contents: read`・`pull-requests: write` だけを与える | 公式の例と同じ最小権限 |
@@ -33,7 +33,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 - 台帳と fixture: なし（`scripts/visual-diff/` は台帳の入口を足さない。`scripts/e2e/` には置かない）
 - リモートの DB への適用: なし
 - ゲートの区切り: Batch ごと
-- 環境: リポジトリで PR artifacts が使えること（2026-12-16 に `GET /repos/kotyabuchi-labs/scenario-manager/pulls/88/artifacts` が `[]` を返すことを確認済み）。Artifacts タブを見るには、各自が GitHub の Feature preview で「Pull Request Artifacts」を有効にする
+- 環境: リポジトリで PR artifacts が使えること（2026-12-16 に、クラウドのセッションの `gh api` から PR #89 へ `Architecture` を公開できることを確認済み）。Artifacts タブを見るには、各自が GitHub の Feature preview で「Pull Request Artifacts」を有効にする
 
 ---
 
