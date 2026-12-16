@@ -36,7 +36,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | CI の時間 | 初回（キャッシュなし）は2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後。2回目以降の push は下の「同じ PR で繰り返し動くときのコスト」で減らす。`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする | |
 | コードとテストの置き場所 | `scripts/e2e/pr-artifacts/` に置き、e2e-tools（`pnpm test:e2e-tools`）で流す | 既存の `vitest.config.ts` は `src/` のテストを分類して拾うだけで、e2e-tools は `scripts/e2e/` の下を1つの範囲として扱う（`E2E_TOOLS_TEST_RANGE`。related の絞り込みと照合がこの範囲を前提にしている）。別の置き場所にすると、品質ゲートの検査一覧（`qualityChecks.ts`）か e2e-tools の範囲の扱いを変えることになる。`scripts/e2e/` には Storybook のビルドの使い回し（`cachedBuild.ts`）など Storybook の検証の道具も既にあり、性質が近い。CI の Quality と `quality:changed` でそのまま流れる |
 | 構成図 | スクリプトでは作らない。Claude が、構成が変わる PR にだけ変更前後の Mermaid を含む Markdown を `Architecture` として公開する。手順はスキル（`.skillshare/skills/pr-artifact/`）にまとめる | 構成の意味はコードから機械的に作れない。図が要るかどうかも判断が要る |
-| 構成図の公開の経路 | 手元・クラウドのセッション: スキルに従い `pnpm pr-artifact:publish`（`scripts/e2e/pr-artifacts/publish.ts`）で公開する。issue の自動対応: Claude は `gh api` を禁じられているので、構成図を `$RUNNER_TEMP/architecture.md` に書くだけにし、PR を作ったあとのワークフローのステップ（`GITHUB_TOKEN` に `pull-requests: write`）が公開する | 許可リストを広げず、公開の権限を Claude の手から離す |
+| 構成図の公開の経路 | 手元・クラウドのセッション: スキルに従い `pnpm pr-artifact:publish`（`scripts/e2e/pr-artifacts/publish.ts`）で公開する。issue の自動対応: Claude は `gh api` を禁じられているので、構成図を `test-results/pr-artifacts/architecture.md`（git の管理外）に書くだけにし、PR を作ったあとのワークフローのステップ（`GITHUB_TOKEN` に `pull-requests: write`）が公開する | 許可リストを広げず、公開の権限を Claude の手から離す |
 
 ## 同じ PR で繰り返し動くときのコスト
 
@@ -103,17 +103,17 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Step 2-1. 構成図のスキル
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.skillshare/skills/pr-artifact/SKILL.md`（`pnpm skills:sync` で `.claude/skills/`・`.agents/skills/` に配る）、`CLAUDE.md` のスキルの表、`.claude/rules/tdd-workflow.md` の⑥（PR を作るときに構成図を付けるか判断する）
 - 変更内容: 構成図を付ける条件（データの流れ・層・部品の分け方が変わる、3ファイル以上にまたがる）、図の書き方（変更前/変更後の Mermaid、変わった所の表）、`pnpm pr-artifact:publish` のコマンド。Codex は PR を作らないので `.skillshare/config.yaml` で Codex には配らない
 
 ### Step 2-2. issue の自動対応から付ける
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.github/workflows/issue-pipeline.yml`
-- 変更内容: 実装の段のプロンプトに「構成が変わる場合は `$RUNNER_TEMP/architecture.md` に構成図を書く」を足す。PR を作ったあと、そのファイルがあればワークフローのステップがブランチ名から PR を引いて `scripts/e2e/pr-artifacts/publish.ts` で公開する（そのステップだけに `pull-requests: write` の `GH_TOKEN`）
+- 変更内容: 実装の段のプロンプトに「構成が変わる場合は `test-results/pr-artifacts/architecture.md` に構成図を書く」を足す。PR を作ったあと、そのファイルがあればワークフローのステップが構造化出力の PR 番号を引き、PR のブランチが作業ブランチと一致することを確かめて `gh api` で公開する。作業ブランチのコード（公開スクリプトを含む）は Claude が書き換えうるので実行しない。失敗しても issue の処理は止めない（`continue-on-error`）
 
 ### Review Checkpoint: Batch 2
 
