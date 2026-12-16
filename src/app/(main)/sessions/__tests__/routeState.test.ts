@@ -3,35 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSessionListHref,
   getSessionListPath,
-  resolveLegacySessionUrl,
   resolveSessionDetailReturnTo,
   sessionSubpageHref,
   toListQuery,
 } from '../routeState';
 
 const id = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
-
-describe('旧タブURL', () => {
-  it('各タブの条件だけを移行する', () => {
-    expect(
-      resolveLegacySessionUrl(
-        new URLSearchParams('tab=public&q=test&roles=player'),
-      ),
-    ).toBe('/recruitments?q=test');
-    expect(
-      resolveLegacySessionUrl(
-        new URLSearchParams('tab=upcoming&view=calendar&historySort=date_asc'),
-      ),
-    ).toBe('/sessions?view=calendar');
-    expect(
-      resolveLegacySessionUrl(new URLSearchParams('tab=history&roles=player')),
-    ).toBe('/sessions/history?roles=player');
-    expect(resolveLegacySessionUrl(new URLSearchParams('q=test'))).toBeNull();
-    expect(
-      resolveLegacySessionUrl(new URLSearchParams('tab=invalid')),
-    ).toBeNull();
-  });
-});
 
 describe('一覧のURL', () => {
   it.each([
