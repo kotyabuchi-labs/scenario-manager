@@ -197,9 +197,6 @@ type PublicSession = RecruitmentCardSession & {
   createdAt: string;
 };
 
-// タブの種類
-type TabType = 'upcoming' | 'history' | 'public';
-
 // 表示形式
 type ViewType = 'list' | 'calendar';
 
@@ -297,7 +294,6 @@ export type {
   SessionCompactRowSession,
   UpcomingSessionPage,
   PublicSession,
-  TabType,
   ViewType,
   PublicSortOption,
   UpcomingSortOption,

@@ -2473,78 +2473,6 @@
       "binding": "main"
     },
     {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧history URLから/sessions/historyへ移行し未認証案内を表示する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "265ba841198440d70c565a43dd3bfbd3ac77f5c527a89aa3ccd9d91303bf49ec",
-      "serialGroup": null,
-      "caseId": "legacy-guest-session-history-login",
-      "variant": "login-required",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧upcoming URLから/sessionsへ移行し未認証案内を表示する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "265ba841198440d70c565a43dd3bfbd3ac77f5c527a89aa3ccd9d91303bf49ec",
-      "serialGroup": null,
-      "caseId": "legacy-guest-session-upcoming-login",
-      "variant": "login-required",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧公開URLは検索条件を保持して募集へ移行する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-      "profile": "app",
-      "fingerprint": "671a3d8dfbb6d221380045f26c93db058693604bf26074dc21f06420ace8b2e3",
-      "serialGroup": null,
-      "caseId": "redesign-guest-legacy-public-tab-url",
-      "variant": "with-query",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧公開タブのURLは募集一覧に移る"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-      "profile": "app",
-      "fingerprint": "10baff1b9b4f9a317d1e69cc5bc471b0cf7524ec2a4692908b72db1779255daa",
-      "serialGroup": null,
-      "caseId": "redesign-guest-legacy-public-tab-url",
-      "variant": "tab-only",
-      "binding": "main"
-    },
-    {
       "file": "e2e/smoke.spec.ts",
       "titlePath": [
         "アクセシビリティ",
@@ -4597,24 +4525,6 @@
       "binding": "main"
     },
     {
-      "file": "e2e/auth/sessions.spec.ts",
-      "titlePath": [
-        "セッション認証済み機能",
-        "旧履歴URLからフィルターを保持して履歴へ移行する"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-      "profile": "app",
-      "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-      "serialGroup": null,
-      "caseId": "redesign-auth-personal-sessions",
-      "variant": "legacy-history-url",
-      "binding": "main"
-    },
-    {
       "file": "e2e/auth/storage-routes.spec.ts",
       "titlePath": [
         "スクリーンショットの配信はログイン済みでも参照の無いキーと形式違いを 404 で断る"
@@ -5489,78 +5399,6 @@
       "serialGroup": null,
       "caseId": "redesign-guest-recruitment-page",
       "variant": "result-count",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧history URLから/sessions/historyへ移行し未認証案内を表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "265ba841198440d70c565a43dd3bfbd3ac77f5c527a89aa3ccd9d91303bf49ec",
-      "serialGroup": null,
-      "caseId": "legacy-guest-session-history-login",
-      "variant": "login-required",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧upcoming URLから/sessionsへ移行し未認証案内を表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "265ba841198440d70c565a43dd3bfbd3ac77f5c527a89aa3ccd9d91303bf49ec",
-      "serialGroup": null,
-      "caseId": "legacy-guest-session-upcoming-login",
-      "variant": "login-required",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧公開URLは検索条件を保持して募集へ移行する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-      "profile": "app",
-      "fingerprint": "671a3d8dfbb6d221380045f26c93db058693604bf26074dc21f06420ace8b2e3",
-      "serialGroup": null,
-      "caseId": "redesign-guest-legacy-public-tab-url",
-      "variant": "with-query",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/sessions/tabs.spec.ts",
-      "titlePath": [
-        "セッション一覧のURL互換",
-        "旧公開タブのURLは募集一覧に移る"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-      "profile": "app",
-      "fingerprint": "10baff1b9b4f9a317d1e69cc5bc471b0cf7524ec2a4692908b72db1779255daa",
-      "serialGroup": null,
-      "caseId": "redesign-guest-legacy-public-tab-url",
-      "variant": "tab-only",
       "binding": "main"
     },
     {
@@ -7487,24 +7325,6 @@
       "serialGroup": null,
       "caseId": "redesign-auth-personal-sessions",
       "variant": "history-round-trip",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/sessions.spec.ts",
-      "titlePath": [
-        "セッション認証済み機能",
-        "旧履歴URLからフィルターを保持して履歴へ移行する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-      "profile": "app",
-      "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-      "serialGroup": null,
-      "caseId": "redesign-auth-personal-sessions",
-      "variant": "legacy-history-url",
       "binding": "main"
     },
     {

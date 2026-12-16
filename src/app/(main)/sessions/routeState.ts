@@ -63,28 +63,6 @@ export const buildSessionListHref = (
   search: URLSearchParams | string,
 ): Route => `${listPath}${toListQuery(listPath, search)}`;
 
-/** 旧タブURLを用途別URLへ変換する。tabがない場合は変換しない。 */
-export const resolveLegacySessionUrl = (
-  params: URLSearchParams,
-): Route | null => {
-  const tab = params.get('tab');
-  const path: SessionListPath | null =
-    tab === 'public'
-      ? '/recruitments'
-      : tab === 'upcoming'
-        ? '/sessions'
-        : tab === 'history'
-          ? '/sessions/history'
-          : null;
-  if (path === null) return null;
-  const selected = new URLSearchParams();
-  for (const key of PARAMS[path]) {
-    for (const value of params.getAll(key)) selected.append(key, value);
-  }
-  const query = selected.toString();
-  return (query ? `${path}?${query}` : path) as Route;
-};
-
 /** 操作サブページの復帰先を、同じセッションの詳細と対応する一覧の条件に絞る。 */
 export const resolveSessionDetailReturnTo = (
   value: string | string[] | undefined,

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "f55ba1937a60f687fae5dd23b3f01e4c9f525e9b6de0906248272586fcb1e0e3",
+    "fingerprint": "cdd7de695dc0701404d168f7148ea770447b4e3e33ed1a257e9ebfe0956f3cef",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1086,7 +1086,7 @@
       },
       {
         "path": "src/app/(main)/sessions/(browse)/page.tsx",
-        "hash": "e3169a445f6f9b991fe29c00e01740c69b381156c63c573440bf1cdc72fd6a39"
+        "hash": "5249a6ffdf3e68e24652b5d3f6bdf4ea1a034426995496c481dea341f53c2665"
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx",
@@ -1725,10 +1725,6 @@
         "hash": "51980160006bb4b140f48f922c284b203b9667fc0e2bd74574de831a8388b17c"
       },
       {
-        "path": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "hash": "acd40bf8e7948195b2ddb1af4be7c46986a051f90aaa0d415d6b0734fd6bbf30"
-      },
-      {
         "path": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
         "hash": "b494cdd28ace6809bec88c92c9eb6068295055f9487c6bf5ed6505a32846ad12"
       },
@@ -1783,10 +1779,6 @@
       {
         "path": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts",
         "hash": "55e74d18d8d3cdb650ee498f42329db2a42a05d15d9629b1bc5c32cf8f0e9b80"
-      },
-      {
-        "path": "src/app/(main)/sessions/_components/styles.ts",
-        "hash": "bce39cc1c0989eeb53a3ffc59ce1be229db7ae5851b7c1fc3d0b67dc2362f2c9"
       },
       {
         "path": "src/app/(main)/sessions/_components/useUpcomingFilters.ts",
@@ -1970,7 +1962,7 @@
       },
       {
         "path": "src/app/(main)/sessions/interface.ts",
-        "hash": "7ce701a8e55aba350460dc447e57589f38b0698cc765778d66818840685dd045"
+        "hash": "c8e8d65c2ae70c68ec13c9a9fe28a19caf3b8f1bd1f96db94046d72addd5934b"
       },
       {
         "path": "src/app/(main)/sessions/listQueries.ts",
@@ -2114,11 +2106,11 @@
       },
       {
         "path": "src/app/(main)/sessions/routeState.ts",
-        "hash": "dc373bdd2ce4fe72db36087abfd68500b60f01046cf8233687c3e39315b7852f"
+        "hash": "74501f6aee2756707e99210e67010ffa0e654cc7925ad9871f9446adaa97ba2f"
       },
       {
         "path": "src/app/(main)/sessions/searchParams.ts",
-        "hash": "8542cad9a57779eaf2bcf40ce036613a941c1b13f2fe411d40824e256f14efc7"
+        "hash": "92d8d0af39435fa5dcc713d296e4ef580aee0b3a6d1a7a220c8dbcbbe5ce2cd0"
       },
       {
         "path": "src/app/(main)/sessions/sessionCardAction.ts",
@@ -9241,7 +9233,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 15,
+        "line": 13,
         "column": 1
       },
       "symbol": "SessionsPage",
@@ -11899,28 +11891,6 @@
       "slots": []
     },
     {
-      "id": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "kind": "function",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 16,
-        "column": 28
-      },
-      "symbol": "SessionTabs",
-      "slots": []
-    },
-    {
-      "id": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "kind": "function",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 19,
-        "column": 30
-      },
-      "symbol": "handleProtectedTab",
-      "slots": []
-    },
-    {
       "id": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
       "kind": "function",
       "source": {
@@ -13813,22 +13783,11 @@
       "slots": []
     },
     {
-      "id": "function:src/app/(main)/sessions/routeState.ts#resolveLegacySessionUrl",
-      "kind": "function",
-      "source": {
-        "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 67,
-        "column": 40
-      },
-      "symbol": "resolveLegacySessionUrl",
-      "slots": []
-    },
-    {
       "id": "function:src/app/(main)/sessions/routeState.ts#resolveSessionDetailReturnTo",
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 89,
+        "line": 67,
         "column": 45
       },
       "symbol": "resolveSessionDetailReturnTo",
@@ -13839,7 +13798,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 123,
+        "line": 101,
         "column": 35
       },
       "symbol": "sessionSubpageHref",
@@ -13861,7 +13820,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 47,
+        "line": 43,
         "column": 10
       },
       "symbol": "parse",
@@ -13872,7 +13831,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 107,
+        "line": 102,
         "column": 37
       },
       "symbol": "toPublicSearchParams",
@@ -13883,7 +13842,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 116,
+        "line": 111,
         "column": 21
       },
       "symbol": "parseDate",
@@ -25332,16 +25291,6 @@
       "slots": []
     },
     {
-      "id": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "kind": "module",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 1,
-        "column": 1
-      },
-      "slots": []
-    },
-    {
       "id": "module:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
       "kind": "module",
       "source": {
@@ -25476,16 +25425,6 @@
       "kind": "module",
       "source": {
         "file": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts",
-        "line": 1,
-        "column": 1
-      },
-      "slots": []
-    },
-    {
-      "id": "module:src/app/(main)/sessions/_components/styles.ts",
-      "kind": "module",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
         "line": 1,
         "column": 1
       },
@@ -41452,7 +41391,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 30,
+        "line": 18,
         "column": 24
       }
     },
@@ -41462,18 +41401,8 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 37,
+        "line": 25,
         "column": 13
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/(browse)/page.tsx#SessionsPage",
-      "to": "function:src/app/(main)/sessions/routeState.ts#resolveLegacySessionUrl",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 28,
-        "column": 18
       }
     },
     {
@@ -47667,86 +47596,6 @@
       }
     },
     {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "kind": "contains",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 19,
-        "column": 30
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#useAuthPrompt",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 17,
-        "column": 26
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 38,
-        "column": 24
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 46,
-        "column": 24
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 55,
-        "column": 24
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 63,
-        "column": 24
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 71,
-        "column": 22
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "to": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 20,
-        "column": 5
-      }
-    },
-    {
       "from": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
       "to": "function:src/app/(main)/sessions/_components/SessionsBrowse/useSessionsSidePanel.ts#useSessionsSidePanel",
       "kind": "calls",
@@ -52082,7 +51931,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 105,
+        "line": 83,
         "column": 22
       }
     },
@@ -52092,7 +51941,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 129,
+        "line": 107,
         "column": 18
       }
     },
@@ -52102,7 +51951,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 124,
+        "line": 119,
         "column": 20
       }
     },
@@ -52112,7 +51961,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 125,
+        "line": 120,
         "column": 18
       }
     },
@@ -52122,7 +51971,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 116,
+        "line": 111,
         "column": 21
       }
     },
@@ -84622,7 +84471,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 15,
+        "line": 13,
         "column": 1
       }
     },
@@ -84632,7 +84481,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 5,
+        "line": 4,
         "column": 1
       }
     },
@@ -84642,17 +84491,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 6,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/(browse)/page.tsx",
-      "to": "module:src/app/(main)/sessions/routeState.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 7,
+        "line": 5,
         "column": 1
       }
     },
@@ -84662,7 +84501,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/sessions/(browse)/page.tsx",
-        "line": 8,
+        "line": 6,
         "column": 1
       }
     },
@@ -97717,66 +97556,6 @@
       }
     },
     {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-      "kind": "contains",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 16,
-        "column": 28
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 47,
-        "column": 28
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 64,
-        "column": 28
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-      "kind": "contains",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 19,
-        "column": 30
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "module:src/app/(main)/sessions/_components/styles.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 5,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-      "to": "module:src/components/blocks/AuthPrompt/index.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 7,
-        "column": 1
-      }
-    },
-    {
       "from": "module:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
       "to": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
       "kind": "contains",
@@ -98854,56 +98633,6 @@
         "file": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts",
         "line": 1,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
-        "line": 10,
-        "column": 29
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
-        "line": 3,
-        "column": 23
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
-        "line": 22,
-        "column": 26
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/styles.ts",
-      "to": "module:styled-system/css/index.d.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
-        "line": 1,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/_components/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/styles.ts",
-        "line": 22,
-        "column": 26
       }
     },
     {
@@ -105368,21 +105097,11 @@
     },
     {
       "from": "module:src/app/(main)/sessions/routeState.ts",
-      "to": "function:src/app/(main)/sessions/routeState.ts#resolveLegacySessionUrl",
-      "kind": "contains",
-      "source": {
-        "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 67,
-        "column": 40
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/routeState.ts",
       "to": "function:src/app/(main)/sessions/routeState.ts#resolveSessionDetailReturnTo",
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 89,
+        "line": 67,
         "column": 45
       }
     },
@@ -105392,7 +105111,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/routeState.ts",
-        "line": 123,
+        "line": 101,
         "column": 35
       }
     },
@@ -105412,7 +105131,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 47,
+        "line": 43,
         "column": 10
       }
     },
@@ -105422,7 +105141,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 107,
+        "line": 102,
         "column": 37
       }
     },
@@ -105432,7 +105151,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/searchParams.ts",
-        "line": 116,
+        "line": 111,
         "column": 21
       }
     },
@@ -133730,21 +133449,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/SessionList/SessionList.tsx#SessionList",
         "syntaxHash": "0433f897439b239b321b6fb64c93581da1d79042c8f5d27b46150c37d11e66db",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "line": 20,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-        "syntaxHash": "9f4e3f60827ddd847527b58ca07d2b39cc0e703240fb85e2bd54985909abed63",
         "occurrence": 0
       }
     },
@@ -227134,44 +226838,6 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 41,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "syntaxHash": "28aff1ff65e3fb9b978d9cc3eadeae87414f74415488a459f310f990e83d4246",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx#Guest"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 42,
-          "column": 14
-        },
-        "anchor": {
-          "ownerId": "module:src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "syntaxHash": "4e7d178ca9fc50a930219c0b9ad514a15da6a8c855e3520b2f5c8179d0733749",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "storybook",
-          "id": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx#LoggedIn"
-        },
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {
           "file": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionGroupFilter.stories.tsx",
           "line": 37,
           "column": 14
@@ -244074,42 +243740,6 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/app/(main)/sessions/_components/SessionTabs.stories.tsx#SessionTabsPreview",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 11,
-          "column": 28
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/app/(main)/sessions/_components/SessionTabs.stories.tsx#meta/render",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 33,
-          "column": 11
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-          "line": 16,
-          "column": 28
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-          "line": 19,
-          "column": 30
-        },
-        "kind": "symbol"
-      },
-      {
         "id": "function:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx#SessionsBrowse",
         "source": {
           "file": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
@@ -245946,19 +245576,10 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/app/(main)/sessions/routeState.ts#resolveLegacySessionUrl",
-        "source": {
-          "file": "src/app/(main)/sessions/routeState.ts",
-          "line": 67,
-          "column": 40
-        },
-        "kind": "symbol"
-      },
-      {
         "id": "function:src/app/(main)/sessions/routeState.ts#resolveSessionDetailReturnTo",
         "source": {
           "file": "src/app/(main)/sessions/routeState.ts",
-          "line": 89,
+          "line": 67,
           "column": 45
         },
         "kind": "symbol"
@@ -245967,7 +245588,7 @@
         "id": "function:src/app/(main)/sessions/routeState.ts#sessionSubpageHref",
         "source": {
           "file": "src/app/(main)/sessions/routeState.ts",
-          "line": 123,
+          "line": 101,
           "column": 35
         },
         "kind": "symbol"
@@ -245985,7 +245606,7 @@
         "id": "function:src/app/(main)/sessions/searchParams.ts#parse",
         "source": {
           "file": "src/app/(main)/sessions/searchParams.ts",
-          "line": 47,
+          "line": 43,
           "column": 10
         },
         "kind": "symbol"
@@ -245994,7 +245615,7 @@
         "id": "function:src/app/(main)/sessions/searchParams.ts#toPublicSearchParams",
         "source": {
           "file": "src/app/(main)/sessions/searchParams.ts",
-          "line": 107,
+          "line": 102,
           "column": 37
         },
         "kind": "symbol"
@@ -246003,7 +245624,7 @@
         "id": "function:src/app/(main)/sessions/searchParams.ts#toPublicSearchParams/parseDate",
         "source": {
           "file": "src/app/(main)/sessions/searchParams.ts",
-          "line": 116,
+          "line": 111,
           "column": 21
         },
         "kind": "symbol"
@@ -256332,24 +255953,6 @@
         "kind": "symbol"
       },
       {
-        "id": "module:src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/app/(main)/sessions/_components/SessionTabs.tsx",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.tsx",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
         "id": "module:src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
         "source": {
           "file": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
@@ -256515,15 +256118,6 @@
         "id": "module:src/app/(main)/sessions/_components/UpcomingTab/styles.ts",
         "source": {
           "file": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts",
-          "line": 1,
-          "column": 1
-        },
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/app/(main)/sessions/_components/styles.ts",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/styles.ts",
           "line": 1,
           "column": 1
         },
@@ -268324,24 +267918,6 @@
         "source": {
           "file": "src/app/(main)/sessions/_components/SessionShell.stories.tsx",
           "line": 26,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx#Guest",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 41,
-          "column": 14
-        },
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx#LoggedIn",
-        "source": {
-          "file": "src/app/(main)/sessions/_components/SessionTabs.stories.tsx",
-          "line": 42,
           "column": 14
         },
         "kind": "entry"
