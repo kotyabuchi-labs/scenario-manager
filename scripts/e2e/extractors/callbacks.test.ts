@@ -195,6 +195,118 @@ describe('フックが返すonClickハンドラー', () => {
   });
 });
 
+describe('非公開の補助関数に渡すコールバック', () => {
+  const inspect = (source: string) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'src/app/settings/page.tsx': source,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, diagnostics, readProp } = extractSurfaces({
+      context,
+      index,
+      roots,
+    });
+    expect(diagnostics).toEqual([]);
+    return resolve(candidates, readProp);
+  };
+
+  it('各操作で渡したコールバックのActionだけに解決する', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function run(callback: () => Promise<void>) { return callback(); }
+      const handleSave = () => run(() => save());
+      const handleInvalid = () => run(function () { return invalid(); });
+      export default function Page() {
+        return (
+          <>
+            <button id="save" onClick={handleSave} />
+            <button id="invalid" onClick={handleInvalid} />
+          </>
+        );
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+      { kind: 'resolved', targetIds: [INVALID] },
+    ]);
+  });
+
+  it('識別子で渡した呼び出しが混ざると、その分だけ未解決として残る', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      function run(callback: () => Promise<void>) { return callback(); }
+      export default function Page() {
+        return <button onClick={() => { run(() => save()); run(save); }} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [SAVE], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('コールバックの引数と本文で呼ぶActionの両方に到達する', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function run(callback: (pending: Promise<void>) => Promise<void>) {
+        return callback(save());
+      }
+      export default function Page() {
+        return <button onClick={() => run(() => invalid())} />;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [INVALID, SAVE] },
+    ]);
+  });
+
+  it('公開された補助関数には呼び出し元のコールバックを結ばない', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      export function run(callback: () => Promise<void>) { return callback(); }
+      export default function Page() {
+        return <button onClick={() => run(() => save())} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('補助関数の引数を結んでいる間も、コンポーネントのprops経由のActionを解決できる', () => {
+    const { bindings } = inspect(`
+      import { save } from '../../actions';
+      function run(callback: () => void) { callback(); }
+      function Other({ onSave }: { onSave: () => void }) {
+        return <button onClick={() => run(() => onSave())} />;
+      }
+      export default function Page() {
+        return <><button onClick={() => run(() => {})} /><Other onSave={save} /></>;
+      }
+    `);
+    const page = bindings.filter(
+      ({ mountSiteIds }) => mountSiteIds.length === 0,
+    );
+    expect(page.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'local' },
+    ]);
+    const other = bindings.filter(
+      ({ mountSiteIds }) => mountSiteIds.length > 0,
+    );
+    expect(other.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+});
+
 describe('操作callbackの静的追跡', () => {
   it('正規のAction export、import alias、const alias、組み込みbindを同じ実体へ解決する', () => {
     const { candidate, resolve } = setup(`

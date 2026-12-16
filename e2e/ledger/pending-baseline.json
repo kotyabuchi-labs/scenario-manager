@@ -1591,15 +1591,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/searchQuery.ts#splitUnquotedRanges",
-        "syntaxHash": "1c3e7ef6961749419a9f9333caf961dac6c4ac23466e988900dad12f467d931f",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
         "syntaxHash": "5648dd47b64e62d0be5ec51312c46099334e1619a4d9b0aaa2b11c0c8dffa966",
         "occurrence": 0
@@ -2194,15 +2185,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/history/_components/HistoryFilters/HistoryFilters.tsx#getFilterChoices",
-        "syntaxHash": "7289664df762e7667d0c860b3abf43ffc5c3f970d736ea9ae7120c6784a6af75",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx#HistoryList",
         "syntaxHash": "45c8343d18cac1439f2fdc3de08f22a83e596ace5e9465f6a8f5806614e2c60a",
         "occurrence": 0
@@ -2286,15 +2268,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/listQueries.ts#publicListQueryOptions",
         "syntaxHash": "7f46ee888816589a47e30039928a4f242abe92953062292780af92f7cfeb0d41",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#sessionListQueryOptions/queryFn",
-        "syntaxHash": "910d29472e834c05c4e933e50d80c6bb67119e1a3628cc9de2eb586a1548b560",
         "occurrence": 0
       }
     },

@@ -271,6 +271,104 @@ describe('extractDependencies', () => {
     ).toEqual([]);
   });
 
+  it('非公開の補助関数に直接渡した関数の依存を記録する', () => {
+    const { result } = extract({
+      'src/actions.ts': `
+        'use server';
+        export async function save() {}
+        export async function discard() {}
+      `,
+      'src/entry.ts': `
+        import { save, discard } from './actions';
+        function run(callback: () => Promise<void>) { return callback(); }
+        export function first() { return run(() => save()); }
+        export function second() { return run(function () { return discard(); }); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const calls = result.edges.filter(({ kind }) => kind === 'calls');
+    expect(
+      calls.filter(({ from }) => from === 'function:src/entry.ts#run'),
+    ).toEqual([]);
+    expect(calls.map(({ to }) => to)).toEqual(
+      expect.arrayContaining([
+        'function:src/actions.ts#save',
+        'function:src/actions.ts#discard',
+      ]),
+    );
+  });
+
+  it.each([
+    ['識別子', "import { save } from './actions';", 'save'],
+    ['プロパティ参照', "import * as actions from './actions';", 'actions.save'],
+  ])('コールバックに%sで渡すActionの依存を記録する', (_name, imports, action) => {
+    const { result } = extract({
+      'src/actions.ts': `'use server'; export async function save() {}`,
+      'src/entry.ts': `
+        ${imports}
+        function run(callback: (action: typeof ${action}) => void) {
+          callback(${action});
+        }
+        export function first() { run(() => {}); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#run',
+        'module:src/actions.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+  });
+
+  it('公開された補助関数の引数呼び出しは未解決の依存として記録する', () => {
+    const { result } = extract({
+      'src/entry.ts': `
+        export function run(callback: () => void) { callback(); }
+        export function first() { run(() => {}); }
+      `,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#run',
+        'module:src/entry.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#first',
+        'function:src/entry.ts#run',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('オプショナル呼び出しの依存は渡した関数の本文から1回記録する', () => {
+    const { result } = extract({
+      'src/entry.ts': `
+        function save() {}
+        function run(callback?: () => void) { callback?.(); }
+        export function first() { run(() => save()); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const calls = result.edges.filter(({ kind }) => kind === 'calls');
+    expect(
+      calls.filter(({ to }) => to === 'function:src/entry.ts#save'),
+    ).toHaveLength(1);
+    expect(
+      calls.filter(({ from }) => from === 'function:src/entry.ts#run'),
+    ).toEqual([]);
+  });
+
   it('フックの戻り値を分割代入した呼び出しをフック内のcallbackへ結ぶ', () => {
     const { result } = extract({
       'node_modules/@types/react/index.d.ts':

@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createDatabaseResolver } from './database';
 import { createDependencyProvenance } from './dependencyProvenance';
+import { createLocalParameterCallers } from './localParameterCallers';
 import { createReactEffectLocals } from './reactEffectLocals';
 import { createReactMemoCallbacks } from './reactMemoCallbacks';
 import { createTrustedCalls } from './trustedCalls';
@@ -61,6 +62,7 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const localParameterCallers = createLocalParameterCallers(context);
   const database = createDatabaseResolver(context, index, provenance);
   const isZodConstruction = createZodConstructionReader(
     context,
@@ -135,11 +137,11 @@ export const extractDependencies = (
     );
   };
 
-  /** 動的呼出を黙って捨てず、所属moduleと解決可能な参照moduleへ接続する。 */
-  const unresolved = (node: ts.Node, code: string, message: string) => {
-    warn(node, code, message);
-    const from = owner(node);
-    addEdge(from, moduleId(node), 'unresolved', node);
+  const addReferenceEdges = (
+    from: string,
+    node: ts.Node,
+    references: readonly ts.Node[],
+  ) => {
     const visitReference = (child: ts.Node) => {
       if (ts.isIdentifier(child)) {
         for (const declaration of provenance.declarations(child)) {
@@ -152,7 +154,15 @@ export const extractDependencies = (
       }
       ts.forEachChild(child, visitReference);
     };
-    visitReference(node);
+    for (const reference of references) visitReference(reference);
+  };
+
+  /** 動的呼出を黙って捨てず、所属moduleと解決可能な参照moduleへ接続する。 */
+  const unresolved = (node: ts.Node, code: string, message: string) => {
+    warn(node, code, message);
+    const from = owner(node);
+    addEdge(from, moduleId(node), 'unresolved', node);
+    addReferenceEdges(from, node, [node]);
   };
 
   const importModule = (
@@ -193,13 +203,24 @@ export const extractDependencies = (
       return;
     }
     const declarationAtCall =
-      ts.isCallExpression(call) &&
-      isNil(call.questionDotToken) &&
-      ts.isIdentifier(call.expression)
+      ts.isCallExpression(call) && ts.isIdentifier(call.expression)
         ? trustedCalls.rawDeclaration(call.expression)
         : undefined;
+    // コールバックの本文は呼び出し元で調べ、コールバックに渡す値の参照はここで記録する。
+    if (
+      !isNil(declarationAtCall) &&
+      ts.isParameter(declarationAtCall) &&
+      !isNil(localParameterCallers.allForParameter(declarationAtCall))
+    ) {
+      if (call.arguments?.length)
+        addReferenceEdges(owner(call), call, call.arguments);
+      return;
+    }
     const hookValue =
-      !isNil(declarationAtCall) && ts.isBindingElement(declarationAtCall)
+      ts.isCallExpression(call) &&
+      isNil(call.questionDotToken) &&
+      !isNil(declarationAtCall) &&
+      ts.isBindingElement(declarationAtCall)
         ? index.hookReturnValue(declarationAtCall)
         : undefined;
     const memo = ts.isCallExpression(call)

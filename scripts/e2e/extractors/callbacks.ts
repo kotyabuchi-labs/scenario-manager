@@ -15,6 +15,7 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
+import { createLocalParameterCallers } from './localParameterCallers';
 import { inlineReactCallback } from './reactMemoCallbacks';
 
 import type { FunctionNode } from '../sourceIndex';
@@ -43,6 +44,7 @@ export const resolveSurfaceCallbacks = ({
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const localParameterCallers = createLocalParameterCallers(context);
   const core = new Map(nodes.map((node) => [node.id, node]));
   const actions = new Map<string, string[]>();
   for (const edge of edges) {
@@ -343,6 +345,13 @@ export const resolveSurfaceCallbacks = ({
       const symbol = ts.isIdentifier(expression)
         ? index.valueSymbol(expression)
         : undefined;
+      const callback = isNil(symbol)
+        ? undefined
+        : frame.parameterCallbacks?.get(symbol);
+      if (!isNil(callback)) {
+        interpret(trace, { expression: callback, frame, from }, occurrence);
+        return;
+      }
       const record = adapters.isTypeOnlyReference(expression)
         ? undefined
         : isNil(symbol)
@@ -376,11 +385,22 @@ export const resolveSurfaceCallbacks = ({
       const target = endpoint(fn);
       flow(trace, 'invoke-handler', from, target, occurrence);
       syntax(trace, fn);
+      const previous = frame.parameterCallbacks;
+      const bindings = ts.isCallExpression(occurrence)
+        ? localParameterCallers.forCall(fn, occurrence)
+        : undefined;
+      // props の供給は frame の同一性で管理するため、本文の間だけ引数を結ぶ。
+      if (!isNil(bindings))
+        frame.parameterCallbacks = new Map([...(previous ?? []), ...bindings]);
       active.add(fn);
       try {
         walk(trace, fn.body, frame, target);
       } finally {
         active.delete(fn);
+        if (!isNil(bindings)) {
+          if (isNil(previous)) delete frame.parameterCallbacks;
+          else frame.parameterCallbacks = previous;
+        }
       }
     };
 

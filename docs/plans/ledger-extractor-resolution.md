@@ -59,7 +59,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Button の loading | `loading` が動的（リテラルでない）なら子を読む。リテラルの true は今のまま読まない | 動的な loading は、子が描画される状態を含む |
 | フックの戻り値 | `const { a, b: c } = useX()` で、`useX` が同じプロジェクトの関数に解決でき、return が1つで object literal、spread も計算キーも無いときだけ、プロパティの値（shorthand、または `key: 識別子`・その場の関数）をたどる。`let` やネストした分割代入、既定値付き、引数（ParameterDeclaration）の分割代入は扱わない。解決は `sourceIndex.resolveNode` 本体には足さず、専用の補助 `hookReturnValue` にとどめ、core の `inspectCall`・`reactMemoCallbacks` と UI の `chase` から明示的に呼ぶ | ユーザーの決定。1つでも条件を外れたら未解決のまま。`resolveNode` は `resolveFunction` を通じて約48か所（actions・routes・database・apis・props の解決）に効くので、本体を変えると影響が読めない |
 | UI の useCallback | 第2段で UI にも `react` の `useCallback(その場の関数, deps)` と `useEffectEvent(その場の関数)` を、その関数への別名として扱う処理を足す | 今の UI は useCallback を追わない。フックの戻り値の多く（`useSystemMessageActions` の `addMessage` など）は useCallback で包まれているので、これが無いと第2段の効果が UI に出ない。「useEffectEvent を useCallback と同じに扱う」の前提として必要（2026-12-16 に依頼元のセッションが「足す」と判断。その場で書いた関数を渡したときだけその関数の別名として追い、変数や import した関数を渡したときは保留のまま。判定は core と同じ部品（`trustedCalls.ts`）を使い、UI 用に別の実装を作らない。反例のテスト（別名にならない形、別のパッケージの同じ名前の関数）を付ける） |
-| 同じファイルの呼び出し元 | 引数の関数を呼んでいる関数が export されておらず、そのファイルの中で直接の呼び出し（callee の位置）にしか現れず、すべての呼び出し元がその位置にその場の関数を渡し、引数が再代入されないときだけ、引数の呼び出しを解決済みとする。core は辺を足さない（その場の関数の中は呼び出し元の関数として既に見ている）。UI は渡された各関数の本文をたどる | 1つでも不明なら未解決のまま（安全側） |
+| 同じファイルの呼び出し元 | 引数の関数を呼んでいる関数が export されておらず、そのファイルの中で直接の呼び出し（callee の位置）にしか現れず、すべての呼び出し元がその位置にその場の関数を渡し、引数が再代入されないときだけ、引数の呼び出しを解決済みとする。core は辺を足さない（その場の関数の中は呼び出し元の関数として既に見ている）。UI は、補助関数の本文に呼び出しから入るときに、引数をその呼び出しが渡したその場の関数に frame で結び、その関数の本文だけをたどる（呼び出し元ごとに区別する。全呼び出し元の和集合にはしない） | 1つでも不明なら未解決のまま（安全側）。和集合にすると、届かない Action まで解決済みの到達先になり、通らない契約の不足を生む（2026-12-16 のレビューの指摘を受けてユーザーが決定） |
 | jotai の書き込み atom | `jotai` の `useSetAtom(A)` の戻り値、または `useAtom(A)` の配列分割代入の2番目を、`A` が同じプロジェクトの const で `jotai` の `atom(null, その場の関数)` のときだけ `local-state` とする。write 関数の本文の呼び出しは、write の引数の `get`・`set` か、共通の許可リストで確かめなくてよいと判定される呼び出しに限る | 名前（addMessage など）では許さない |
 | jotai の get・set の相手 | write の本文の `get(X)`・`set(X, v)` は、X が同じプロジェクトの const で、`jotai` の `atom(関数でない初期値)`（primitive atom）として宣言されたものに限る | 派生 atom を `set` するとその write 関数が走り、Action や `fetch` が隠れうる。`systemMessageActionsAtom` は primitive の `systemMessagesAtom` だけを触るので効果は落ちない |
 | jotai の write の中の `ulid()` | `systemMessageActionsAtom` の write は `get`・`set` のほかに `ulid()`・`Date.now()`・`Array.prototype.filter` を呼ぶ。`Date` と `Array` は既存の `PURE_LIBRARY_TYPES` で許される。`ulid` パッケージの `ulid` を共通の許可リストに足す（import 元と node_modules の宣言で判定する） | 「write の本文が set だけ」を文字どおりに取ると、主な対象の `useSystemMessageActions` が解決しない（2026-12-16 に依頼元のセッションが「足す」と判断。足すのは `ulid` の書き出し `ulid` だけで、`monotonicFactory` など同じパッケージのほかの書き出しには広げない。`Date.now` の今の扱い（`PURE_LIBRARY_TYPES`）も確かめ、判定がばらつかないようにする。反例のテスト（別のパッケージの同じ名前の `ulid`、`monotonicFactory`）を付ける） |
@@ -138,7 +138,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 1-1. 承認の形と digest
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/ledgerRebaseline.ts`、`scripts/e2e/ledgerRebaseline.test.ts`
@@ -150,7 +150,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 1-2. UI の比較から照合を外し、明示した経路だけ増えた項目を返す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/surfaceMigration.ts`、`scripts/e2e/surfaceGate.ts`、`scripts/e2e/surfaceReceipt.ts`、`scripts/e2e/ledgerRefresh.ts`
@@ -167,7 +167,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 1-3. 静的ゲートで core と UI をまとめて照合する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/staticGate.ts`
@@ -179,7 +179,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 1-4. テスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/ledgerRebaseline.test.ts`（書き直し）、`scripts/e2e/githubEventStatic.test.ts`（540〜565行の承認のテスト）、`scripts/e2e/surfaceReceipt.test.ts`（必要なら）、`scripts/e2e/staticGate.test.ts`（必要なら）
@@ -215,7 +215,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 2-1. 失敗の証跡に承認の依頼を出す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/staticLedgerFailure.ts`、`scripts/e2e/ledgerCheck.test.ts`、`scripts/e2e/ci.ts`、`scripts/e2e/ciDiagnostics.ts`、`scripts/e2e/ciDiagnostics.test.ts`、`scripts/e2e/ciCli.test.ts`
@@ -230,7 +230,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 2-2. 書き出しコマンドと pre-push
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/ledgerRefresh.ts`、`scripts/e2e/ledgerSurfaceRefresh.test.ts`、`scripts/pre-push-check.mjs`
@@ -243,7 +243,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 2-3. CI の定義と文書
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `.github/workflows/test.yml`、`docs/testing/e2e-surface.md`、`docs/testing/e2e-ledger-howto.md`
@@ -278,7 +278,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 3-1. 共通の許可リストを切り出す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/trustedCalls.ts`（新設）、`scripts/e2e/extractors/callbackAdapters.ts`
@@ -304,7 +304,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 4-1. 新しい判定
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/trustedCalls.ts`
@@ -318,7 +318,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 4-2. core と UI から使う
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/dependencies.ts`、`scripts/e2e/extractors/callbacks.ts`、`scripts/e2e/extractors/dependencies.test.ts`、`scripts/e2e/extractors/callbackPureCalls.test.ts`
@@ -350,7 +350,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 4-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 「台帳の書き直しと記録の手順」の1〜6を実行する。
 - 見込み: core の UNRESOLVED_CALL のうち、useState・useOptimistic・useReducer 以外の配列分割代入（約16件）、`preventDefault`（34件）、`stopPropagation`（4件）、`ref.current`（1件）が減る。UI は nuqs と focus の分が減る。
@@ -543,7 +543,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 8-1. 呼び出し元の引数を集める
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/localParameterCallers.ts`（新設）、`scripts/e2e/extractors/localParameterCallers.test.ts`（新設）
@@ -558,16 +558,20 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
     - 値として渡されている（`items.forEach(run)` など）
     - 別ファイルから import されている
     - 引数が再代入される
+  - 補助は次の2つに分けて export する（続きの #95 で、program 全体の参照や JSX の属性の供給へ広げるときに、(a) を差し替えるだけで済むようにするため。2026-12-16 ユーザー決定）。
+    - (a) 参照の検査: 関数の参照がすべて同じファイルの直接の呼び出しで、export も値としての受け渡しも無いとき、呼び出しの一覧を返す。外れたら `undefined`。
+    - (b) 引数の取り出し: 呼び出しの一覧と引数の位置を受け取り、各呼び出しがその位置に渡した式がすべてその場の関数のとき、その一覧を返す。外れたら `undefined`。
+    - それぞれに、上の反例のうち該当するものを1件ずつテストする。
 
 ### Step 8-2. core と UI から使う
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/dependencies.ts`、`scripts/e2e/extractors/callbacks.ts`、`scripts/e2e/extractors/dependencies.test.ts`、`scripts/e2e/extractors/callbacks.test.ts`
 - 変更内容:
   - core: `inspectCall` で、callee が引数の識別子で、Step 8-1 が一覧を返すときは、辺も診断も作らずに返す。
-  - UI: `interpret` の332行の手前で、引数の識別子に Step 8-1 が一覧を返すときは、各関数の本文を今の frame で `walk` する（targets は和集合）。
+  - UI: 補助関数の呼び出し（`run(() => save())`）から本文に入るとき、frame に「引数の symbol → その呼び出しが渡したその場の関数」を結ぶ（`arrayItem` と同じ形）。本文の中の引数の呼び出しは、frame に結んだ関数の本文だけを今の frame で `walk` する。frame に無いときは未解決のまま。
 - Codex に渡す受け入れ基準:
   - その場の関数から Action を呼ぶ2つの呼び出し元を持つローカルの補助関数で、UI の resolution が両方の Action の targetIds を持つ `resolved` になる。
   - core に UNRESOLVED_CALL が出ない。
@@ -577,7 +581,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 8-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 「台帳の書き直しと記録の手順」の1〜6を実行する。増えた項目があればユーザーの承認を取る。
 
@@ -593,14 +597,14 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Review Checkpoint: Batch 8
 
-- [ ] 足したテストと守る否定のテストが通る
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] 保留の件数を記録し、surface の ID の変化を確かめた
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行（最終 Batch は必須）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストと守る否定のテストが通る
+- [x] `pnpm test:e2e-tools` 通過
+- [x] 保留の件数を記録し、surface の ID の変化を確かめた
+- [x] `pnpm check` 通過
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（ba6c374801f5 は旧 E2E の a11y の揺れ1件で落ちた。main の #93 で対処済みのため、main を取り込んだあとの全件のゲートで確かめる。ユーザー承認）
+- [x] `/review-diff` 実行（最終 Batch は必須。diff-review-2026-12-16-8・9）
+- [x] 指摘修正（和集合を呼び出し元ごとに直した。引数に渡した関数参照への辺を残した）
+- [x] レビュー通過後にコミット作成
 
 ---
 
@@ -618,14 +622,14 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Batch 5 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0 | 不要 |
 | Batch 6 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0（useSystemMessage がセッターをフックの戻り値で返すので、効くのは Batch 7 から） | 不要 |
 | Batch 7 | 49 | 394 | 1 | 259 | 59 | 13 | 0 / 25（フックの中が読めるようになり、useDiscordAuth の Discord の OAuth・window.open・sessionStorage と createClient が見えた。ほかは同じ呼び出しが場所を変えたもの。計算だけの Math・URL は許可リストに足した） | 承認済み（digest 46a02ee6…、HEAD との比較） |
-| Batch 8 | | | | | | | | |
+| Batch 8 | 49 | 391 | 1 | 259 | 59 | 13 | 0 / 0（UI は同じファイルの補助関数に当たる保留が無く、件数は変わらなかった。surface の ID も変わらない） | 不要 |
 | main と比べた最終 | | | | | | | | digest: |
 
 render-diagnostic はコード別（RENDER_VALUE・COMPONENT・UNSUPPORTED_EVENT・SITE_AMBIGUOUS・BUTTON_SLOT・RENDER_LIMIT・COMPONENT_RECURSION・CHILDREN）の内訳も、表の下に書く。
 
 ## Issue 候補（範囲の外）
 
-範囲の外とした項目。Issue 化はユーザーの確認後に行う。
+範囲の外とした項目。2026-12-16 にユーザーが続きの PR で解消すると決め、[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95) にまとめた（追加の塊と、推論で解けない保留の増え方の判断を含む）。
 
 1. props の `onSelect`・`onChange`・`onOpen` を core で追う（core の `prop` 118件、`member .onChange on [param]` 18件。RHF の `field.onChange` を含む）
 2. import した配列（`as const` など）の `.map`（解決すると新しい surface が出て契約不足になる）

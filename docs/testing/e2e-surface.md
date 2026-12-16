@@ -17,6 +17,16 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 
 直接のalias、props、単純wrapper、標準のbind、確認済みのReact/RHF等の書き方を扱う。receiverの書換え、動的callback、未知のcomponentやspreadなど、確定できない経路は未解決として残す。任意のJavaScriptの実行結果を静的解析だけで再現する仕組みではない。
 
+扱う書き方（core と UI で同じ許可リスト `scripts/e2e/extractors/trustedCalls.ts` を使う）:
+
+- 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`useRef` の DOM 要素の `focus`・`blur`、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。
+- nuqs の `useQueryState`・`useQueryStates` のセッターはローカルの状態として扱う。`shallow: false` でも同じで、URL の検索パラメーターを変えて同じページの Server Component を描き直すだけで、pathname も Action も変わらない。
+- `error.tsx`・`global-error.tsx` の `reset`、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
+- 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
+- 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。
+
+まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品、Supabase のクエリビルダー、zod などのパッケージ、外部の認証の SDK。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
+
 ## 抽出とテストの証拠は別
 
 Actionへつながった事実は、保存・認可・エラー表示が正しいことの証拠ではない。台帳の契約に期待する結果と実行条件を書き、登録されたcaseのassertionで確かめる。操作件数やfingerprintだけを見て検証済みにはしない。

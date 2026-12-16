@@ -1,6 +1,7 @@
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { collectDirectCalls, directCallOf } from './localDirectCalls';
 
 import type { SourceContext } from '../source';
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
@@ -104,22 +105,17 @@ export const createDatabaseParameters = (
     }
     const symbol = checker.getSymbolAtLocation(declaration.name);
     if (!symbol) return undefined;
-    const collected: ts.CallExpression[] = [];
-    const escapes = (node: ts.Node): true | undefined => {
-      if (
-        ts.isIdentifier(node) &&
-        node !== declaration.name &&
-        referenceSymbol(node) === symbol
-      ) {
-        if (!directCall(node.parent) || node.parent.expression !== node)
-          return true;
-        collected.push(node.parent);
-      }
-      return ts.forEachChild(node, escapes);
-    };
-    const safe = !escapes(fn.getSourceFile()) && collected.length > 0;
-    closedCalls.set(fn, safe ? collected : null);
-    return safe ? collected : undefined;
+    const collected = collectDirectCalls(
+      fn.getSourceFile(),
+      [declaration.name.text],
+      (node) => node !== declaration.name && referenceSymbol(node) === symbol,
+      (node) => {
+        const call = directCallOf(node);
+        return call && directCall(call) ? call : undefined;
+      },
+    );
+    closedCalls.set(fn, collected ?? null);
+    return collected;
   };
   return (
     input: ts.Expression,
