@@ -363,6 +363,49 @@ it.each([
   expect(result.sessionId).toBe(expected);
 });
 
+it('並んだ時刻・順番が来た時刻・終わった時刻を changed.json に書く', async () => {
+  const ARRIVED = '2026-12-16T01:00:00.000Z';
+  const STARTED = '2026-12-16T01:04:00.000Z';
+  const FINISHED = '2026-12-16T01:42:00.000Z';
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(ARRIVED));
+    vi.mocked(ensureGateQueue).mockImplementation(async () => {
+      vi.setSystemTime(new Date(STARTED));
+    });
+    const capture = vi.mocked(captureInputs).getMockImplementation();
+    vi.mocked(captureInputs).mockImplementation(async (...args) => {
+      vi.setSystemTime(new Date(FINISHED));
+      if (isNil(capture))
+        throw new Error('captureInputs の既定のモックがありません');
+      return capture(...args);
+    });
+    const result = await runQualityChanged(ROOT, {
+      base: 'HEAD',
+      shadow: false,
+    });
+
+    const first = vi
+      .mocked(writeArtifact)
+      .mock.calls.find(
+        ([, path]) => path === 'test-results/quality/changed.json',
+      );
+    expect(JSON.parse(String(first?.[2]))).toMatchObject({
+      status: 'running',
+      arrivedAt: ARRIVED,
+      startedAt: null,
+      finishedAt: null,
+    });
+    expect(result).toMatchObject({
+      arrivedAt: ARRIVED,
+      startedAt: STARTED,
+      finishedAt: FINISHED,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('checkpoint の前に related のレポートを照合し、宣言テストが欠けていれば差分選択を起動しない', async () => {
   const resultFile = mockRelatedRun(DECLARED_TESTS.slice(1));
   vi.mocked(captureInputs).mockImplementation(async () => {
