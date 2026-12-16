@@ -116,6 +116,10 @@ export class ScenariosPage extends BasePage {
     });
     if (await closeButton.isVisible()) {
       await closeButton.click();
+      // 閉じるアニメーションの間はシートが残るため、閉じ終わるまで待つ。
+      await this.page
+        .getByRole('dialog', { name: '絞り込み' })
+        .waitFor({ state: 'hidden' });
     }
   }
 
