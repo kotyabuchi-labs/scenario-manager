@@ -158,6 +158,7 @@ export const resolveSurfaceCallbacks = ({
       let previous = initialFrom;
       const seen = new Map<Frame, Set<ts.Node>>();
       for (let depth = 0; depth < MAX_DEPTH; depth++) {
+        if (current.kind === 'runtime-local') return undefined;
         if (current.kind === 'absent') {
           if (absenceIsSafe || isNil(occurrence)) trace.omitted = true;
           else issue(trace, occurrence, 'SURFACE_CALLBACK_CALL_UNKNOWN');
@@ -179,6 +180,7 @@ export const resolveSurfaceCallbacks = ({
         frameNodes.add(expression);
         seen.set(frame, frameNodes);
         const prop = readProp(frame, expression);
+        if (prop?.kind === 'runtime-local') return undefined;
         if (!isNil(prop)) {
           const name = adapters.propName(expression);
           if (isNil(name)) {

@@ -371,7 +371,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 5-1. その場の配列リテラルの `.map`
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/surfaceArrayMap.ts`、`scripts/e2e/extractors/surfaces.ts`、`scripts/e2e/extractors/surfaceArrayMap.test.ts`
@@ -388,7 +388,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 5-2. loading が動的な Button の子を読む
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/surfaces.ts`、`scripts/e2e/extractors/surfaces.test.ts`
@@ -400,7 +400,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 5-3. error.tsx の reset を local と扱う
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/surfaces.ts`（1040〜1050行のルートの supply）、`scripts/e2e/extractors/surfaceProps.ts`、`scripts/e2e/extractors/callbacks.ts`、`scripts/e2e/extractors/callbacks.test.ts`
@@ -415,7 +415,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 5-4. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 「台帳の書き直しと記録の手順」の1〜6を実行する。
 - 特に、手順4の `added`（新しい surface）を必ず確かめる。その場の配列と Button の子の下に操作があると、新しい surface と契約不足ができる。その場合は止めてユーザーに相談する。
@@ -423,14 +423,14 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 足したテストと既存のテストが通る（`surfaceArrayMap.test.ts`・`surfaces.test.ts`・`callbacks.test.ts`・`surfaceLocalProps.test.ts`）
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] 保留の件数を記録し、surface の ID の変化を確かめた（追加があれば相談済み）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストと既存のテストが通る（`surfaceArrayMap.test.ts`・`surfaces.test.ts`・`callbacks.test.ts`・`surfaceLocalProps.test.ts`）
+- [x] `pnpm test:e2e-tools` 通過
+- [x] 保留の件数を記録し、surface の ID の変化を確かめた（追加があれば相談済み）
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 6: 第2段 — jotai の書き込み atom
 
@@ -443,7 +443,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 - 変更内容:
   - `packages` に `jotai`（`/node_modules/jotai/`）と、確認の結果しだいで `ulid`（`/node_modules/ulid/`）を足す。
   - 決定事項の「jotai の書き込み atom」と「jotai の get・set の相手」の条件で、`local-state` を返す。
-  - core は `useSetAtom(...)` の戻り値をすでに外部の実装として扱っているので、振る舞いは変えない（念のため、テストで確かめる）。
+  - core は `useSetAtom(...)` の戻り値をすでに外部の実装として扱っているので、振る舞いは変えない。
 - Codex に渡す受け入れ基準:
   - `const a = atom<string[]>([]); const w = atom(null, (get, set, v: string) => { set(a, [...get(a), v]); });` を `useSetAtom(w)` で取り、onClick から呼ぶと `local` になる。`useAtom(w)` の2番目でも同じ。
   - 次の場合は `unresolved` のまま。
@@ -614,7 +614,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Batch 2 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0 | 不要 |
 | Batch 3 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0（生成物の差分なし） | 不要 |
 | Batch 4 | 49 | 439 | 1 | 278 | 51 | 13 | 0 / 3（2つの surface で一部が解決し、残りの `bindingDigest` が変わった） | 2026-12-16 ユーザー承認（Batch 4 開始時と比べた digest `9c86457c…`） |
-| Batch 5 | | | | | | | | |
+| Batch 5 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0 | 不要 |
 | Batch 6 | | | | | | | | |
 | Batch 7 | | | | | | | | |
 | Batch 8 | | | | | | | | |

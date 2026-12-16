@@ -31,7 +31,8 @@ type BoundValue =
       sourceNode?: ts.Node;
     }
   | { kind: 'absent' }
-  | { kind: 'unknown'; node: ts.Node };
+  | { kind: 'unknown'; node: ts.Node }
+  | { kind: 'runtime-local'; name: 'reset' };
 type Candidate = {
   entry: SurfaceEntry;
   site: SurfaceSite;

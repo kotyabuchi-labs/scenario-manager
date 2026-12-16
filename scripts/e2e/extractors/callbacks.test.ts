@@ -7,8 +7,102 @@ import {
   SETTINGS,
   createSurfaceCallbackFixture as setup,
 } from '../fixtures/surfaceCallbacks';
+import { extractRoutes } from './routes';
+import { productSurfaceRoots } from './surfaceRoots';
+import { extractSurfaces } from './surfaces';
 
 import type { Frame } from './surfaceTypes';
+
+describe('エラー境界のreset', () => {
+  const inspect = (files: Record<string, string>) => {
+    const { context, index, resolve } = setup('const observed = [];', files);
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, readProp } = extractSurfaces({ context, index, roots });
+    return resolve(candidates, readProp);
+  };
+
+  it.each([
+    ['error', '{ reset }', 'reset'],
+    ['global-error', '{ reset: retry }', 'retry'],
+  ])('%sのresetを直接指定しても子に渡してもlocalになる', (route, param, retry) => {
+    const { bindings, diagnostics } = inspect({
+      [`src/app/${route}.tsx`]: `
+        'use client';
+        const RouteError = ({ onRetry }: { onRetry: () => void }) =>
+          <button onClick={onRetry} />;
+        export default (${param}: { reset: () => void }) =>
+          <><button onClick={${retry}} /><RouteError onRetry={${retry}} /></>;
+      `,
+    });
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'local' },
+      { kind: 'local' },
+    ]);
+    expect(bindings[0]?.branches[0]?.flow.map(({ kind }) => kind)).toEqual([
+      'render',
+    ]);
+    expect(
+      bindings[1]?.branches[0]?.flow
+        .filter(({ kind }) => kind === 'invoke-prop')
+        .map(({ to }) => to),
+    ).toEqual([expect.objectContaining({ kind: 'prop', name: 'onRetry' })]);
+  });
+
+  it.each([
+    [
+      'pageルートのreset',
+      'page',
+      `export default ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;`,
+    ],
+    [
+      'エラー境界のresetを供給されていない子のreset',
+      'error',
+      `const RouteError = ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;
+      export default ({ reset: routeReset, onRetry }: { reset: () => void; onRetry: () => void }) =>
+        <RouteError reset={onRetry} />;`,
+    ],
+    [
+      'エラー境界のerrorの呼び出し',
+      'error',
+      `export default ({ error }: { error: () => void }) =>
+        <button onClick={() => error()} />;`,
+    ],
+  ])('%sを未解決として報告する', (_name, route, source) => {
+    const { bindings, diagnostics } = inspect({
+      [`src/app/${route}.tsx`]: source,
+    });
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('エラー境界の構成にかかわらず通常ページの操作のdigestは安定する', () => {
+    const page = {
+      'src/app/page.tsx': `import { save } from '../actions';
+        export default () => <button onClick={save} />;`,
+    };
+    const { bindings } = inspect(page);
+    expect(bindings).toHaveLength(1);
+    const [original] = bindings;
+    expect(original?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+    const withBoundary = inspect({
+      ...page,
+      'src/app/error.tsx': `export default ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;`,
+    }).bindings.find(({ entry }) => entry.id === 'page:src/app/page.tsx');
+    expect(withBoundary?.bindingDigest).toBe(original?.bindingDigest);
+  });
+});
 
 describe('操作callbackの静的追跡', () => {
   it('正規のAction export、import alias、const alias、組み込みbindを同じ実体へ解決する', () => {
