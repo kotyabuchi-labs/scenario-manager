@@ -20,8 +20,9 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 見比べの対象 | Storybook の Story | 認証・DB なしで決まった状態を出せる（`react-rules.md` で全部品・全ページに Story が必須）。アプリ本体のスクリーンショットは fixture と DB が要り、CI の E2E と同じ重さになる |
 | 対象の絞り込み | `storybook build --stats-json` が出す `preview-stats.json`（`{modules:[{id,name,reasons:[{moduleName}]}]}`。`@storybook/builder-vite@11.0.5` で確認）を逆にたどり、変更したファイルに依存する Story ファイルだけを撮る | 全 1,283 Story を2回撮ると重い。Chromatic の TurboSnap と同じ仕組み（原則6）。Storybook 11 の headless の change detection（`--changed <ref>`）は `@storybook/addon-vitest` が要り、テストの基盤ごと足すことになるため使わない |
 | 比較の方法 | 撮影は Playwright、比較は `pixelmatch` + `pngjs` | `toHaveScreenshot` を比較元で `--update-snapshots`、head で比較、と2回に分ける形も考えたが、差の割合と画像を取り出して HTML に組むには結果の JSON と添付を読み直すことになり、間接になる。`pixelmatch` は Playwright の内部の比較器と同じもので、広く使われ保守されている |
+| 撮る Story の範囲 | 変更に依存する Story のうち、**ページの Story（タイトルが `Pages/<機能名>/<画面名>` で `/Components/` を含まないもの）を撮る**。部品の Story は、その部品の変更がどのページの Story にも届かないときだけ補って撮る（部品ごとに、依存するページの Story が1つも無ければ、その部品に依存する部品の Story を撮る） | 見たいのは画面の変化（2026-12-16、こちゃぶちの選択）。部品を1つ直すと部品とそれを使う全ページが重なって出るのを避けつつ、ページに出ない部品の変化を見落とさない |
 | 全件扱いにする変更 | 次のどれかに当たったら、全 Story を対象にする。(a) グラフで `.storybook/preview.ts`（とそこから import されるもの）に行き着いたファイル。`src/app/globals.css`・`sb.mock` の対象・`__mocks__/` を含む。(b) グラフに出ない入力: `.storybook/**`・`panda.config.ts`・`src/styles/**`・`postcss.config.cjs`・`public/**`・`next.config.ts`・`package.json`・`pnpm-lock.yaml` | トークン・レシピは CSS 生成を通り、preview 経由の変更は Story ファイルに届かないため、グラフだけでは「変化なし」と誤る |
-| 件数の上限 | 1回に撮るのは最大 80 Story。全件扱いや上限超えのときは `Pages/` を優先し、残りはタイトル順。撮らなかった Story は件数と理由を冒頭に書く | CI の時間と本文の大きさを抑える |
+| 件数の上限 | 1回に撮るのは最大 80 Story。全件扱いや上限超えのときはページの Story を優先し、残りはタイトル順。撮らなかった Story は件数と理由を冒頭に書く | CI の時間と本文の大きさを抑える |
 | 画面の大きさ | Story ごとに `globals.viewport`（`value`・`isRotated`）と `parameters.viewport.options`（Story ごとの追加の大きさを含む）、旧形式の `defaultViewport` から幅・高さを解決し、`page.setViewportSize` で合わせる。指定の無い Story は 1280×800 | `iframe.html` の URL に `globals` を付けても preview は大きさを変えない（縮めるのは manager）。既存の `.storybook/tests` も `setViewportSize` を使っている |
 | 撮る範囲 | ページ全体（`fullPage`）。高さは 3,000px で切る | ページの Story は縦に長く、ビューポートだけでは変化を見落とす |
 | 撮影の安定 | `page.clock.setFixedTime` で時刻を固定、外部へのリクエストは `route` で止める、`reducedMotion: 'reduce'`・`animations: 'disabled'`、フォントの読み込みと `play` の終わり（`.storybook/tests` の待ち方に合わせる）を待つ。差の閾値は `pixelmatch` の `threshold: 0.1` と、変化した画素が 0.1% 未満なら「差なし」 | 現在時刻を使う部品（8つ）、`Math.random` の Story、モックの待ち時間（800ms）で、同じ内容でも差が出る |
@@ -128,7 +129,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] 完了
 
 - 対象ファイル: `scripts/pr-artifacts/visual-diff/affectedStories.ts`（+ test）
-- 変更内容: `git diff --name-status <merge-base>...HEAD` と head の `preview-stats.json` から、変わったファイルに（間接に）依存する Story ファイルを集める。全件扱いの判定（決定事項のとおり）。比較元と head の `index.json`（`type === 'story'` だけ）で Story ID に引き、追加・削除を分ける。上限と優先順
+- 変更内容: `git diff --name-status <merge-base>...HEAD` と head の `preview-stats.json` から、変わったファイルに（間接に）依存する Story ファイルを集める。全件扱いの判定（決定事項のとおり）。比較元と head の `index.json`（`type === 'story'` だけ）で Story ID に引き、追加・削除を分ける。ページ優先・部品は補う範囲の絞り込み（決定事項のとおり）。上限と優先順
 
 ### Step 3-2. 画面の大きさの解決
 
