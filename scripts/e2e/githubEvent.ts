@@ -12,7 +12,6 @@ import {
 } from './githubEventSchema';
 import {
   assertGitCommit,
-  gitObjectFormat,
   gitOid,
   gitRead,
   resolveGitCommit,
@@ -131,14 +130,13 @@ export const resolveGithubEventPolicy = ({
   root: string;
   event: GithubEvent;
 }) => {
-  assertWorkingRoot(resolve(root));
+  const format = assertWorkingRoot(resolve(root));
   if (
     gitRead(root, ['rev-parse', '--is-shallow-repository'])
       .toString('utf8')
       .trim() !== 'false'
   )
     throw new Error('GitHubイベントの比較にはshallowでないGit履歴が必要です');
-  const format = gitObjectFormat(root);
   const head = assertGitCommit(root, gitOid(format, event.head));
   if (resolveGitCommit(root, 'HEAD') !== head)
     throw new Error('checkout HEADがGitHubイベントのhead SHAと一致しません');
