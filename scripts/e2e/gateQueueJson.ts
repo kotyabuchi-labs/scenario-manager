@@ -32,6 +32,7 @@ const toGateQueueJson = (snapshot: GateQueueSnapshot, now: Date) => {
           heartbeatMs: activeEntry.status?.heartbeatMs ?? null,
           health: activeEntry.health,
           blocked: activeEntry.status?.blocked ?? null,
+          steps: activeEntry.status?.steps ?? [],
         };
   const waiting = [];
   let unreadable = 0;
