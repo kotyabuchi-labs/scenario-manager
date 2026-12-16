@@ -5,8 +5,9 @@ import { listGateQueue, pauseGateQueue, resumeGateQueue } from './gateQueue';
 import { basename } from 'node:path';
 
 /**
- * `pnpm gate:queue [status|pause|resume]`: 品質ゲートの順番待ちを見る・止める・再開する。
+ * `pnpm gate:queue [status|pause|resume] [--json]`: 品質ゲートの順番待ちを見る・止める・再開する。
  * 札は読むだけで消さない。一時停止しても実行中のものは最後まで続ける。
+ * `--json` は status を機械向けに出す（`scripts/e2e/ensureDeps.mjs` が、その worktree の実行中を見分けるのに使う）。
  */
 const LIVENESS_LABEL = {
   alive: '動作中',
@@ -58,8 +59,30 @@ const showStatus = async () => {
   }
 };
 
-const command = process.argv[2] ?? 'status';
-if (command === 'status') await showStatus();
+/** 読めない札（書き込み中）は持ち主が分からないので省く。 */
+const showStatusJson = async () => {
+  const { pausedAt, entries } = await listGateQueue();
+  const readable = entries.flatMap(({ ticket, liveness, isActive }) =>
+    isNil(ticket)
+      ? []
+      : [
+          {
+            worktreeRoot: ticket.worktreeRoot,
+            command: ticket.command,
+            pid: ticket.pid,
+            arrivedAt: ticket.arrivedAt,
+            liveness,
+            isActive,
+          },
+        ],
+  );
+  process.stdout.write(`${JSON.stringify({ pausedAt, entries: readable })}\n`);
+};
+
+const args = process.argv.slice(2);
+const isJson = args.includes('--json');
+const command = args.find((arg) => !arg.startsWith('--')) ?? 'status';
+if (command === 'status') await (isJson ? showStatusJson() : showStatus());
 else if (command === 'pause') {
   const result = await pauseGateQueue();
   process.stdout.write(
@@ -76,6 +99,8 @@ else if (command === 'pause') {
       : '一時停止していません。\n',
   );
 } else {
-  process.stderr.write('使い方: pnpm gate:queue [status|pause|resume]\n');
+  process.stderr.write(
+    '使い方: pnpm gate:queue [status|pause|resume] [--json]\n',
+  );
   process.exitCode = 1;
 }
