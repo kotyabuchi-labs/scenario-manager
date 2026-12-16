@@ -188,6 +188,8 @@ jobs:
             6. `gh pr create --base main --head ${{ env.BRANCH }}` で PR を作る。
                - タイトルは Conventional Commits 形式の日本語
                - 本文には「概要」「変更点」「確認したこと」「レビューで見てほしい点」を書き、最後の行に `Closes #${{ env.ISSUE_NUMBER }}` を入れる
+            7. データの流れ・層の分け方・部品のつながりが変わる PR なら、`.claude/skills/pr-artifact/SKILL.md` の「書き方」に従って
+               変更前後の構成図を `test-results/pr-artifacts/architecture.md` に書く（公開はワークフローが行う。構成が変わらなければ書かない）。
 
             ## この環境での注意
             - GitHub Actions 上で1人で動いています。人に質問して待つことはできません。
@@ -209,6 +211,28 @@ jobs:
             --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/main)" "Bash(pnpm e2e:ledger:staged)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push -u origin ${{ env.BRANCH }})" "Bash(gh pr create:*)"
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["pr_created","needs_info","failed"]},"pr_number":{"type":"integer"},"summary":{"type":"string"}},"required":["status","summary"]}'
+
+      # Claude には gh api を許さず、書かれた構成図だけをここで公開する。作業ブランチのコードは実行しない。
+      - name: 構成図を PR の Artifacts に公開する
+        if: env.STAGE == 'implement' && steps.implement.outcome == 'success' && hashFiles('test-results/pr-artifacts/architecture.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAW_OUTPUT: ${{ steps.implement.outputs.structured_output }}
+        run: |
+          pr=$(jq -r 'select(.status == "pr_created") | .pr_number // empty' <<<"$RAW_OUTPUT")
+          if [[ ! "$pr" =~ ^[1-9][0-9]*$ ]]; then
+            echo "PR が作られていないため、構成図は公開しない"
+            exit 0
+          fi
+          read -r ref sha repo < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '"\(.head.ref) \(.head.sha) \(.head.repo.full_name)"')
+          if [[ "$ref" != "$BRANCH" || "$repo" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::warning::PR #$pr がこのリポジトリの $BRANCH ブランチではないため、構成図は公開しない"
+            exit 0
+          fi
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/artifacts/Architecture" \
+            -f type=generic -f commit_oid="$sha" -F body=@test-results/pr-artifacts/architecture.md >/dev/null
+          echo "PR #$pr に構成図を公開した"
 
       - name: 結果を issue に反映する
         if: always()

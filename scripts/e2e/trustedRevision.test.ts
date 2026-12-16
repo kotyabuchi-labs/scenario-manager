@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
+import {
+  commitGitFixture,
+  registerGitFixtureTemplates,
+  removeFixtureRoot,
+} from './fixtures/gitFixtureTemplates';
 import { createLedgerFixture } from './fixtures/ledger';
 import { MAX_GIT_FILE_BYTES } from './gitObjects';
 import * as gitRecords from './gitRecords';
@@ -12,60 +17,54 @@ import {
 } from './trustedRevision';
 
 import { execFileSync } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const temp = realpathSync.native(tmpdir());
 const roots: string[] = [];
 afterEach(() => {
   vi.restoreAllMocks();
-  for (const root of roots.splice(0)) {
-    if (dirname(realpathSync.native(root)) !== temp)
-      throw new Error('trusted revision fixtureの削除先が不正です');
-    rmSync(root, { recursive: true, force: true });
-  }
+  for (const root of roots.splice(0)) removeFixtureRoot(root);
 });
 
-const fixture = (format = 'sha1') => {
-  const root = mkdtempSync(join(temp, 'e2e-trusted-revision-'));
+const runGit = (root: string, args: string[], input?: string) =>
+  execFileSync('git', ['-C', root, ...args], {
+    encoding: 'utf8',
+    input,
+    windowsHide: true,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }).trim();
+
+const writeFixtureFile = (root: string, file: string, contents: string) => {
+  const target = join(root, file);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, contents);
+};
+
+type ObjectFormat = 'sha1' | 'sha256';
+
+// base/head の2コミットを持つ雛形を形式ごとに作る。
+const copyTemplate = registerGitFixtureTemplates(
+  'e2e-trusted-revision-',
+  ['sha1', 'sha256'] as const,
+  (root, format: ObjectFormat) => {
+    runGit(root, ['init', '--template=', `--object-format=${format}`]);
+    appendGitFixtureConfig(root, 'Revision fixture');
+    writeFixtureFile(root, 'original.txt', 'base');
+    const base = commitGitFixture(root);
+    writeFixtureFile(root, 'original.txt', 'head');
+    const head = commitGitFixture(root);
+    return { root, base, head };
+  },
+);
+
+const fixture = (format: ObjectFormat = 'sha1') => {
+  const { root, template } = copyTemplate(format);
   roots.push(root);
-  const git = (args: string[], input?: string) =>
-    execFileSync('git', ['-C', root, ...args], {
-      encoding: 'utf8',
-      input,
-      windowsHide: true,
-      stdio: ['pipe', 'pipe', 'pipe'],
-    }).trim();
-  git(['init', '--template=', `--object-format=${format}`]);
-  appendGitFixtureConfig(root, 'Revision fixture');
-  const write = (file: string, contents: string) => {
-    const target = join(root, file);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, contents);
-  };
-  const commit = () => {
-    git(['add', '--all']);
-    git([
-      '-c',
-      'core.hooksPath=/dev/null',
-      'commit',
-      '--allow-empty',
-      '-m',
-      'fixture',
-    ]);
-    return git(['rev-parse', 'HEAD']);
-  };
-  write('original.txt', 'base');
-  const base = commit();
-  write('original.txt', 'head');
-  const head = commit();
+  const git = (args: string[], input?: string) => runGit(root, args, input);
+  const write = (file: string, contents: string) =>
+    writeFixtureFile(root, file, contents);
+  const commit = () => commitGitFixture(root);
+  const { base, head } = template;
   const env = {
     ...process.env,
     CI: '1',
@@ -98,7 +97,7 @@ describe('比較元revisionの信頼境界', () => {
   it.each([
     'sha1',
     'sha256',
-  ])('%sのeventからbase/headを固定する', async (format) => {
+  ] as const)('%sのeventからbase/headを固定する', async (format) => {
     const { root, base, head, env } = fixture(format);
     expect(await resolveRevisions({ root, env })).toMatchObject({
       base,
