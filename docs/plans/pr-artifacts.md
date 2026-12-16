@@ -34,9 +34,9 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | ジョブの分け方 | **撮影のジョブ**（`contents: read` だけ。`persist-credentials: false`。PR のコードの install・ビルド・Story の実行はここだけ）と、**公開のジョブ**（`pull-requests: write`。main の公開スクリプトだけを動かし、撮影のジョブの成果物を Actions のアーティファクトで受け取って PUT する。PR のコードは実行しない）に分ける。`GH_TOKEN` は公開のステップにだけ渡す | 同じリポジトリのブランチでも、issue から LLM が書いたコードが来るので、書き込みのトークンを PR のコードに近づけない |
 | 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。画面に関わるかどうかはジョブの中で判定し（下の段1）、関わらない push では何も公開しない | タブは同じ名前の最後に公開した版を「N commit behind」と添えて表示し続ける（2026-12-16 確認）。画面に関わらない push では PR 全体の画面の変化は変わらないので、前の版がそのまま正しい。fork の PR はトークンが読み取り専用で公開できない |
 | CI の時間 | 初回（キャッシュなし）は2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後。2回目以降の push は下の「同じ PR で繰り返し動くときのコスト」で減らす。`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする | |
-| テストの置き場所 | `scripts/pr-artifacts/` に置き、専用の `scripts/pr-artifacts/vitest.config.ts` と `pnpm test:pr-artifacts` を足し、`test.yml` の Quality の行列に加える | 既存の `vitest.config.ts` は `src/` だけ、e2e-tools は `scripts/e2e/**` だけを拾い、どこにも置き場所が無い。E2E の台帳とは関係が無いので `scripts/e2e/` には入れない |
+| コードとテストの置き場所 | `scripts/e2e/pr-artifacts/` に置き、e2e-tools（`pnpm test:e2e-tools`）で流す | 既存の `vitest.config.ts` は `src/` のテストを分類して拾うだけで、e2e-tools は `scripts/e2e/` の下を1つの範囲として扱う（`E2E_TOOLS_TEST_RANGE`。related の絞り込みと照合がこの範囲を前提にしている）。別の置き場所にすると、品質ゲートの検査一覧（`qualityChecks.ts`）か e2e-tools の範囲の扱いを変えることになる。`scripts/e2e/` には Storybook のビルドの使い回し（`cachedBuild.ts`）など Storybook の検証の道具も既にあり、性質が近い。CI の Quality と `quality:changed` でそのまま流れる |
 | 構成図 | スクリプトでは作らない。Claude が、構成が変わる PR にだけ変更前後の Mermaid を含む Markdown を `Architecture` として公開する。手順はスキル（`.skillshare/skills/pr-artifact/`）にまとめる | 構成の意味はコードから機械的に作れない。図が要るかどうかも判断が要る |
-| 構成図の公開の経路 | 手元・クラウドのセッション: スキルに従い `pnpm pr-artifact:publish`（`scripts/pr-artifacts/publish.ts`）で公開する。issue の自動対応: Claude は `gh api` を禁じられているので、構成図を `$RUNNER_TEMP/architecture.md` に書くだけにし、PR を作ったあとのワークフローのステップ（`GITHUB_TOKEN` に `pull-requests: write`）が公開する | 許可リストを広げず、公開の権限を Claude の手から離す |
+| 構成図の公開の経路 | 手元・クラウドのセッション: スキルに従い `pnpm pr-artifact:publish`（`scripts/e2e/pr-artifacts/publish.ts`）で公開する。issue の自動対応: Claude は `gh api` を禁じられているので、構成図を `$RUNNER_TEMP/architecture.md` に書くだけにし、PR を作ったあとのワークフローのステップ（`GITHUB_TOKEN` に `pull-requests: write`）が公開する | 許可リストを広げず、公開の権限を Claude の手から離す |
 
 ## 同じ PR で繰り返し動くときのコスト
 
@@ -58,9 +58,9 @@ push のたびに比較元と head を両方フルビルドして撮り直すと
 ## 前提条件
 
 - 要件定義書: なし（開発用の道具。criteria は無い）
-- 台帳と fixture: なし（`scripts/pr-artifacts/` は台帳の入口を足さない）
+- 台帳と fixture: なし（`scripts/e2e/pr-artifacts/` は台帳の入口を足さない。`scripts/e2e/` を変えるので、push の前に pre-push が台帳の静的検査を流す）
 - リモートの DB への適用: なし
-- ゲートの区切り: Batch 1〜4 はどれも criteria の無い準備の Batch で、`package.json`・`.github/` を触るため品質ゲートは全件（約45分）になる。Batch 1〜3 は `pnpm check`・`pnpm typecheck`・`pnpm test:pr-artifacts`・`/review-diff` で締めてコミットし、区切りの Batch 4 で `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` を流す（区切り: Batch 4）
+- ゲートの区切り: Batch 1〜4 はどれも criteria の無い準備の Batch で、`package.json`・`.github/` を触るため品質ゲートは全件（約45分）になる。Batch 1〜3 は `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`/review-diff` で締めてコミットし、区切りの Batch 4 で `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` を流す（区切り: Batch 4）
 - 下書きの PR: 先に作る（PR #89。作成済み）。Step 1-1 の公開の確かめはこの PR に対して行う
 - 閲覧: Artifacts タブを見るには、各自が GitHub の Feature preview で「Pull Request Artifacts」を有効にする
 
@@ -70,7 +70,7 @@ push のたびに比較元と head を両方フルビルドして撮り直すと
 
 ### Step 1-1. 公開の手順を確かめる
 
-- [ ] 完了
+- [x] 完了
 
 PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026-12-16 にクラウドのセッションの `gh api` で確かめた分:
 
@@ -86,15 +86,15 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Step 1-2. テストの置き場所と公開スクリプト
 
-- [ ] 完了
+- [x] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/vitest.config.ts`、`scripts/pr-artifacts/publish.ts`、`scripts/pr-artifacts/publish.test.ts`、`package.json`（`test:pr-artifacts`・`pr-artifact:publish`）、`.github/workflows/test.yml`（Quality の行列に `test:pr-artifacts`）
+- 対象ファイル: `scripts/e2e/pr-artifacts/publish.ts`、`scripts/e2e/pr-artifacts/publish.test.ts`、`scripts/e2e/pr-artifacts/publishCli.ts`、`package.json`（`pr-artifact:publish`）
 - 変更内容: PR を読み、`state` が open で head が生成時と同じことを確かめてから PUT する。違えば公開しないで正常終了。`gh` の呼び出しは引数配列で渡す（シェルを通さない）。名前は `encodeURIComponent`。`type` は拡張子から決める
 
 ### Review Checkpoint: Batch 1
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:pr-artifacts` 通過
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
@@ -113,7 +113,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] 完了
 
 - 対象ファイル: `.github/workflows/issue-pipeline.yml`
-- 変更内容: 実装の段のプロンプトに「構成が変わる場合は `$RUNNER_TEMP/architecture.md` に構成図を書く」を足す。PR を作ったあと、そのファイルがあればワークフローのステップがブランチ名から PR を引いて `scripts/pr-artifacts/publish.ts` で公開する（そのステップだけに `pull-requests: write` の `GH_TOKEN`）
+- 変更内容: 実装の段のプロンプトに「構成が変わる場合は `$RUNNER_TEMP/architecture.md` に構成図を書く」を足す。PR を作ったあと、そのファイルがあればワークフローのステップがブランチ名から PR を引いて `scripts/e2e/pr-artifacts/publish.ts` で公開する（そのステップだけに `pull-requests: write` の `GH_TOKEN`）
 
 ### Review Checkpoint: Batch 2
 
@@ -128,27 +128,27 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/visual-diff/affectedStories.ts`（+ test）
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/affectedStories.ts`（+ test）
 - 変更内容: `git diff --name-status <merge-base>...HEAD` と head の `preview-stats.json` から、変わったファイルに（間接に）依存する Story ファイルを集める。全件扱いの判定（決定事項のとおり）。比較元と head の `index.json`（`type === 'story'` だけ）で Story ID に引き、追加・削除を分ける。ページ優先・部品は補う範囲の絞り込み（決定事項のとおり）。上限と優先順
 
 ### Step 3-2. 画面の大きさの解決
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/visual-diff/resolveViewport.ts`（+ test）
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/resolveViewport.ts`（+ test）
 - 変更内容: Story の globals・parameters と preview の viewport の定義から幅・高さを出す。`isRotated`、Story ごとの options、旧 `defaultViewport`、指定なしの既定
 
 ### Step 3-3. 比較と HTML
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/visual-diff/compare.ts`、`scripts/pr-artifacts/visual-diff/report.ts`（+ test）、`package.json`（`pixelmatch`・`pngjs` を devDependencies に）、`pnpm-lock.yaml`
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/compare.ts`、`scripts/e2e/pr-artifacts/visual-diff/report.ts`（+ test）、`package.json`（`pixelmatch`・`pngjs` を devDependencies に）、`pnpm-lock.yaml`
 - 変更内容: 差の割合と分類。HTML は変化した Story をタイトル順にスライダーで並べ、追加・削除・撮れなかった・載せなかった・撮らなかった Story の一覧を載せる。エスケープのテスト（`<script>` を含む Story 名など）、`<script>` を含まないこと、切り替えのキーボード操作と `alt`、比較元/head を色以外（ラベル）でも区別する。本文の上限を超えたら残りを一覧へ回す
 
 ### Review Checkpoint: Batch 3
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:pr-artifacts` 通過
+- [ ] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
@@ -159,7 +159,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/visual-diff/capture.ts`、`scripts/pr-artifacts/visual-diff/run.ts`
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/capture.ts`、`scripts/e2e/pr-artifacts/visual-diff/run.ts`
 - 変更内容: 比較元と head の静的ビルドを別のポートで配信し、`iframe.html?id=<id>&viewMode=story` を決定事項の安定の手当てをして撮る。JPEG で保存し、分類・HTML の組み立てまでを `run.ts` でつなぐ
 
 ### Step 4-2. ワークフロー
@@ -167,7 +167,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`
-- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（main の `scripts/pr-artifacts/publish.ts` だけを取り出し、HTML を受け取って `Visual Diff` に公開）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
+- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（main の `scripts/e2e/pr-artifacts/publish.ts` だけを取り出し、HTML を受け取って `Visual Diff` に公開）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
 
 ### Review Checkpoint: Batch 4（区切り）
 
@@ -185,14 +185,14 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pr-artifacts/visual-diff/incremental.ts`（+ test）
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`（+ test）
 - 変更内容: 前回の状態（head の SHA・merge-base・依存グラフ・Story ごとの鍵と結果）の読み書き。段1の「画面に関わる変更なし」の判定と、段3の Story ごとの鍵の計算
 
 ### Step 5-2. ワークフローにキャッシュをつなぐ
 
 - [ ] 完了
 
-- 対象ファイル: `.github/workflows/pr-visual-diff.yml`、`scripts/pr-artifacts/visual-diff/run.ts`
+- 対象ファイル: `.github/workflows/pr-visual-diff.yml`、`scripts/e2e/pr-artifacts/visual-diff/run.ts`
 - 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは何もせずに終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し
 
 ### Review Checkpoint: Batch 5
@@ -210,28 +210,27 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 | ファイル | 新規/変更 | 内容 |
 |---------|----------|------|
-| `scripts/pr-artifacts/vitest.config.ts` | 新規 | このフォルダーのテストの設定 |
-| `scripts/pr-artifacts/publish.ts`（+ test） | 新規 | 公開（PUT）と head の確認 |
-| `scripts/pr-artifacts/visual-diff/affectedStories.ts`（+ test） | 新規 | 撮る Story の選択 |
-| `scripts/pr-artifacts/visual-diff/resolveViewport.ts`（+ test） | 新規 | Story ごとの画面の大きさ |
-| `scripts/pr-artifacts/visual-diff/compare.ts`（+ test） | 新規 | 画素の比較と分類 |
-| `scripts/pr-artifacts/visual-diff/report.ts`（+ test） | 新規 | HTML の組み立て |
-| `scripts/pr-artifacts/visual-diff/capture.ts` | 新規 | Playwright での撮影 |
-| `scripts/pr-artifacts/visual-diff/run.ts` | 新規 | 選択から HTML までの入口 |
-| `scripts/pr-artifacts/visual-diff/incremental.ts`（+ test） | 新規 | 前回の状態と、省く判定・Story ごとの鍵 |
+| `scripts/e2e/pr-artifacts/publishCli.ts` | 新規 | 公開の CLI（`pnpm pr-artifact:publish`） |
+| `scripts/e2e/pr-artifacts/publish.ts`（+ test） | 新規 | 公開（PUT）と head の確認 |
+| `scripts/e2e/pr-artifacts/visual-diff/affectedStories.ts`（+ test） | 新規 | 撮る Story の選択 |
+| `scripts/e2e/pr-artifacts/visual-diff/resolveViewport.ts`（+ test） | 新規 | Story ごとの画面の大きさ |
+| `scripts/e2e/pr-artifacts/visual-diff/compare.ts`（+ test） | 新規 | 画素の比較と分類 |
+| `scripts/e2e/pr-artifacts/visual-diff/report.ts`（+ test） | 新規 | HTML の組み立て |
+| `scripts/e2e/pr-artifacts/visual-diff/capture.ts` | 新規 | Playwright での撮影 |
+| `scripts/e2e/pr-artifacts/visual-diff/run.ts` | 新規 | 選択から HTML までの入口 |
+| `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`（+ test） | 新規 | 前回の状態と、省く判定・Story ごとの鍵 |
 | `.github/workflows/pr-visual-diff.yml` | 新規 | 撮影と公開の2つのジョブ |
-| `.github/workflows/test.yml` | 変更 | Quality の行列に `test:pr-artifacts` |
 | `.github/workflows/issue-pipeline.yml` | 変更 | 構成図を書かせ、ステップで公開する |
 | `.skillshare/skills/pr-artifact/SKILL.md` | 新規 | 構成図の作り方と公開 |
 | `.claude/skills/pr-artifact/SKILL.md` | 新規（生成） | `pnpm skills:sync` の生成物 |
 | `.skillshare/config.yaml` | 変更 | Codex に配らない |
 | `CLAUDE.md` | 変更 | スキルの表に `/pr-artifact` |
 | `.claude/rules/tdd-workflow.md` | 変更 | ⑥で構成図を付けるか判断する |
-| `package.json` / `pnpm-lock.yaml` | 変更 | `pixelmatch`・`pngjs`、スクリプト2つ |
+| `package.json` / `pnpm-lock.yaml` | 変更 | `pixelmatch`・`pngjs`、`pr-artifact:publish` |
 
 ## 検証方法
 
-- 単体: 選択・大きさの解決・比較・HTML（エスケープとキーボード操作を含む）・公開の各テスト（`pnpm test:pr-artifacts`。CI の Quality でも流れる）
+- 単体: 選択・大きさの解決・比較・HTML（エスケープとキーボード操作を含む）・公開の各テスト（`pnpm test:e2e-tools`。CI の Quality でも流れる）
 - 安定性: 比較元どうしの比較で差が 0 になること
 - 結合: 検証用の PR で `Visual Diff` が、この PR で `Architecture` が Artifacts タブに出ること（Feature preview を有効にして確認）
 - 繰り返し: 2回目以降の push で、段1〜3がそれぞれ効くこと（Batch 5 の Review Checkpoint）
