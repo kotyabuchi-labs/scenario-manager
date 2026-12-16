@@ -38,11 +38,11 @@ const input = (overrides: Partial<ReportInput> = {}): ReportInput => ({
 });
 
 describe('buildReport', () => {
-  it('JavaScript を使わない（タブのプレビューでは動かないため）', () => {
+  it('script タグを使わない（タブのプレビューで止められるため。属性のハンドラーは動く）', () => {
     const html = buildReport(input());
 
     expect(html).not.toMatch(/<script/i);
-    expect(html).not.toMatch(/\son[a-z]+=/i);
+    expect(html).toMatch(/<input class="slider" type="range"[^>]* oninput="/);
   });
 
   it('Story の名前やタイトルをエスケープして埋め込む', () => {
@@ -63,21 +63,21 @@ describe('buildReport', () => {
       );
   });
 
-  it('境目は 2% 刻みのラジオボタンで固定でき、画像の上の帯に乗せると追従する', () => {
+  it('境目はスライダー・画像のドラッグ・3つのボタンで動かせ、初めは半々', () => {
     const html = buildReport(input());
 
-    expect(html.match(/name="pos-0"/g)).toHaveLength(51);
-    expect(html).toMatch(/id="p0-25" aria-label="比較元 50%" checked/);
-    expect(html).toContain('<label class="strip-10" for="p0-10"></label>');
-    expect(html).toContain(
-      '.cmp:has(.strip-10:hover) .stage{--pos:20%;--mix:0.200}',
+    expect(html).toMatch(
+      /class="slider" type="range" min="0" max="100" value="50"/,
     );
-    expect(html).toContain(
-      '<label class="preset" for="p0-50">比較元だけ</label>',
+    expect(html).toMatch(
+      /<div class="stage" onpointerdown="[^"]+" onpointermove="[^"]+">/,
     );
-    expect(html).toContain(
-      '<label class="preset" for="p0-0">head だけ</label>',
-    );
+    for (const label of ['比較元だけ', '半々', 'head だけ'])
+      expect(html).toMatch(
+        new RegExp(
+          `<button type="button" class="preset" onclick="[^"]+">${label}</button>`,
+        ),
+      );
   });
 
   it('両方の画像を同じ縦横比の枠に入れて大きさをそろえる', () => {
@@ -134,7 +134,7 @@ describe('buildReport', () => {
 
     expect(html).toContain('aria-label="見比べ方（Pages/Sessions/一覧 / a）"');
     expect(html).toContain(
-      'aria-label="境目の位置（Pages/Sessions/一覧 / a）"',
+      'aria-label="比較元を見せる割合（Pages/Sessions/一覧 / a）"',
     );
     expect(html).toContain('<h2 id="title-0">');
   });

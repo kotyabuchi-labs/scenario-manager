@@ -43,11 +43,8 @@ const RATIO_DIGITS = 2;
 const POSITION_DIGITS = 3;
 /** これより狭い画面の Story をスマホとして絞り込む。 */
 const MOBILE_MAX_WIDTH = 767;
-/** 境目の位置の段階。0〜100% を 2% 刻みで持つ（51 段）。 */
-const STEPS = 50;
-const STEP_PERCENT = PERCENT / STEPS;
-/** 最初に見せる境目の位置（段）。半々。 */
-const INITIAL_STEP = STEPS / 2;
+/** 最初に見せる境目の位置（比較元を見せる割合、%）。半々。 */
+const INITIAL_POSITION = 50;
 
 const STATUS_LABELS = {
   changed: '変化',
@@ -63,8 +60,8 @@ const MODES = [
 ] as const;
 
 const PRESETS = [
-  [STEPS, '比較元だけ'],
-  [INITIAL_STEP, '半々'],
+  [PERCENT, '比較元だけ'],
+  [INITIAL_POSITION, '半々'],
   [0, 'head だけ'],
 ] as const;
 
@@ -82,23 +79,22 @@ const escapeHtml = (value: string) =>
 
 const storyLabel = (story: StoryEntry) => `${story.title} / ${story.name}`;
 
-const steps = Array.from({ length: STEPS + 1 }, (_, step) => step);
+// タブのプレビューは <script> を止めるが、属性に書いたハンドラー（oninput・onclick・onpointer*）は動く
+// （2026-12-16 に実際のタブで確かめた。GitHub の見本 github/pr-artifacts-getting-started も同じ書き方）。
+// 境目の位置は --pos（比較元を見せる割合）と --mix（0〜1）を .stage に書き込んで動かす。
+/** 境目を v（0〜100 の整数）にして、スライダーと割合の表示をそろえる。前に `c`（.cmp）と `v` を用意する。 */
+const SET_POSITION =
+  "var s=c.querySelector('.stage');s.style.setProperty('--pos',v+'%');s.style.setProperty('--mix',v/100);" +
+  "c.querySelector('.slider').value=v;c.querySelector('.share-base').textContent=v+'%';c.querySelector('.share-head').textContent=(100-v)+'%';";
+const SLIDER_HANDLER = `var c=this.closest('.cmp'),v=+this.value;${SET_POSITION}`;
+const presetHandler = (value: number) =>
+  `var c=this.closest('.cmp'),v=${value};${SET_POSITION}`;
+/** 画像の上をドラッグした位置に境目を動かす。 */
+const DRAG_MOVE = `var c=this.closest('.cmp'),r=this.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(100,(event.clientX-r.left)/r.width*100)));${SET_POSITION}`;
+const DRAG_START_HANDLER = `this.setPointerCapture(event.pointerId);${DRAG_MOVE}`;
+const DRAG_MOVE_HANDLER = `if(this.hasPointerCapture(event.pointerId)){${DRAG_MOVE}}`;
 
-// 境目の位置: 段ごとのラジオボタン（クリックとキーボードで固定）と、画像の上に敷いた
-// 段ごとの細い帯（マウスを乗せている間だけ追従）で、--pos（比較元を見せる割合）と --mix（0〜1）を決める。
-// 後に書いた帯の規則が、固定した位置より優先される。
-const POSITION_RULES = [
-  ...steps.map(
-    (step) =>
-      `.cmp:has(.pos-${step}:checked) .stage{--pos:${step * STEP_PERCENT}%;--mix:${(step / STEPS).toFixed(POSITION_DIGITS)}}`,
-  ),
-  ...steps.map(
-    (step) =>
-      `.cmp:has(.strip-${step}:hover) .stage{--pos:${step * STEP_PERCENT}%;--mix:${(step / STEPS).toFixed(POSITION_DIGITS)}}`,
-  ),
-].join('\n');
-
-// タブのプレビューでは JavaScript が動かないため、切り替えはすべてラジオボタン・:has()・:hover で行う。
+// 見比べ方・画面の大きさ・ピンの切り替えはラジオボタンと :has() で行う。
 // 画像は1組だけ埋め込み、表示の切り替えは同じ figure の並べ方を CSS で変える。
 // 外部の資源を読まない単独の HTML なので、PandaCSS のトークンは使えない。色は :root の変数に集める。
 const STYLE = `
@@ -135,13 +131,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .meta { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .cmp .bar { padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .presets { display: inline-flex; gap: 4px; }
-.preset { border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; font-size: 12px; cursor: pointer; background: var(--bg); }
+.preset { color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; font-size: 12px; cursor: pointer; background: var(--bg); }
 .preset:hover { border-color: var(--accent); }
 .hint { color: var(--muted); font-size: 12px; }
 .hint-split, .hint-onion { display: none; }
 .cmp:has(.mode-split:checked) .hint-curtain, .cmp:has(.mode-onion:checked) .hint-curtain { display: none; }
 .cmp:has(.mode-split:checked) .hint-split, .cmp:has(.mode-onion:checked) .hint-onion { display: inline; }
-.cmp:has(.mode-split:checked) .presets { display: none; }
+.cmp:has(.mode-split:checked) .slider-bar { display: none; }
 .caption { display: flex; justify-content: space-between; gap: 8px; padding: 4px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
 .caption .b { color: var(--accent); } .caption .h { color: var(--head); } .caption .size { color: var(--muted); font-weight: 400; font-family: ui-monospace, Menlo, monospace; }
 .cmp:has(.mode-split:checked) .caption { display: none; }
@@ -149,8 +145,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .item[data-device="mobile"] .frame { max-width: 460px; }
 .item[data-device="mobile"]:has(.mode-split:checked) .frame { max-width: 900px; }
 .stage { --pos: 50%; --mix: 0.5; position: relative; display: grid; }
-.stage:focus-within { outline: none; }
-.cmp:has(.pos:focus-visible) .stage { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp:not(:has(.mode-split:checked)) .stage { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.layer img { -webkit-user-drag: none; }
 .layer { grid-area: 1 / 1; margin: 0; position: relative; overflow: hidden; background: repeating-conic-gradient(var(--card) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line); }
 .layer img { display: block; width: 100%; height: auto; }
 .layer figcaption { display: none; }
@@ -159,8 +155,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .divider { grid-area: 1 / 1; position: relative; z-index: 3; pointer-events: none; }
 .divider::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 0 1px light-dark(#fff, #0d1117); }
 .knob { position: absolute; top: min(50%, 240px); left: var(--pos); transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 999px; background: var(--bg); border: 2px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px #0005; }
-.strips { grid-area: 1 / 1; z-index: 4; display: grid; grid-template-columns: repeat(${STEPS + 1}, 1fr); }
-.strips label { cursor: ew-resize; }
+.slider-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.slider-bar strong { color: var(--fg); font-variant-numeric: tabular-nums; }
+.slider { flex: 1 1 200px; min-width: 120px; accent-color: var(--accent); cursor: ew-resize; }
 .cmp:has(.mode-onion:checked) .layer-base { clip-path: none; z-index: 1; }
 .cmp:has(.mode-onion:checked) .layer-head { z-index: 2; opacity: calc(1 - var(--mix)); }
 .cmp:has(.mode-onion:checked) .divider { display: none; }
@@ -169,7 +166,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .cmp:has(.mode-split:checked) .layer figcaption { display: block; position: absolute; top: 6px; left: 6px; z-index: 2; font-size: 12px; font-weight: 600; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
 .cmp:has(.mode-split:checked) .layer-base figcaption { color: var(--accent); }
 .cmp:has(.mode-split:checked) .layer-head figcaption { color: var(--head); }
-.cmp:has(.mode-split:checked) .divider, .cmp:has(.mode-split:checked) .strips { display: none; }
+.cmp:has(.mode-split:checked) .divider { display: none; }
 .pins { position: absolute; inset: 0; pointer-events: none; }
 .pin { position: absolute; border: 2px dashed var(--pin); border-radius: 4px; background: color-mix(in srgb, var(--pin) 10%, transparent); }
 .pin b { position: absolute; top: -11px; left: -11px; width: 20px; height: 20px; border-radius: 999px; background: var(--pin); color: #fff; font-size: 11px; display: grid; place-items: center; box-shadow: 0 1px 4px #0006; }
@@ -181,7 +178,6 @@ body:has(#pins:not(:checked)) .pins { display: none; }
 .lists h2 { font-size: 1rem; margin: 24px 0 4px; }
 body:has(#device-desktop:checked) .item[data-device="mobile"],
 body:has(#device-mobile:checked) .item[data-device="desktop"] { display: none; }
-${POSITION_RULES}
 `;
 
 /** 埋め込む画像は撮影で作った JPEG・PNG の data URI だけを受け付ける。 */
@@ -227,24 +223,14 @@ const comparison = (
   baseImage: string,
   headImage: string,
 ) => {
-  const id = (step: number) => `p${index}-${step}`;
   const modes = MODES.map(
     ([value, label], position) =>
       `<label><input class="sr mode-${value}" type="radio" name="mode-${index}" value="${value}"${position === 0 ? ' checked' : ''}>${label}</label>`,
   ).join('');
-  const positions = steps
-    .map(
-      (step) =>
-        `<input class="sr pos pos-${step}" type="radio" name="pos-${index}" id="${id(step)}" aria-label="比較元 ${step * STEP_PERCENT}%"${step === INITIAL_STEP ? ' checked' : ''}>`,
-    )
-    .join('');
   const presets = PRESETS.map(
-    ([step, label]) =>
-      `<label class="preset" for="${id(step)}">${label}</label>`,
+    ([value, label]) =>
+      `<button type="button" class="preset" onclick="${escapeHtml(presetHandler(value))}">${label}</button>`,
   ).join('');
-  const strips = steps
-    .map((step) => `<label class="strip-${step}" for="${id(step)}"></label>`)
-    .join('');
   const pins =
     isNil(item.width) || isNil(item.height)
       ? ''
@@ -254,10 +240,10 @@ const comparison = (
       ? ''
       : `${item.width}×${item.height}`;
   return `<div class="cmp">
-<div class="bar"><span class="seg" role="radiogroup" aria-label="見比べ方（${escapeHtml(storyLabel(item.story))}）">${modes}</span><span class="presets">${presets}</span><span class="hint hint-curtain">画像の上でマウスを左右に動かすと境目が付いてくる。クリックで固定、矢印キーでも動かせる</span><span class="hint hint-onion">マウスの左右の位置で head の濃さが変わる。クリックで固定</span><span class="hint hint-split">左が比較元、右が head</span></div>
-<div role="radiogroup" aria-label="境目の位置（${escapeHtml(storyLabel(item.story))}）">${positions}</div>
+<div class="bar"><span class="seg" role="radiogroup" aria-label="見比べ方（${escapeHtml(storyLabel(item.story))}）">${modes}</span><span class="hint hint-curtain">画像の上をドラッグするか、下のスライダーで境目を動かす。左が比較元、右が head</span><span class="hint hint-onion">下のスライダーで比較元と head の濃さを変える</span><span class="hint hint-split">左が比較元、右が head</span></div>
 <div class="caption"><span class="b">● 比較元</span><span class="size">${size}</span><span class="h">head ●</span></div>
-<div class="frame"><div class="stage">${layer('base', item, baseImage, pins)}${layer('head', item, headImage, pins)}<div class="divider" aria-hidden="true"><span class="knob">&lt;&gt;</span></div><div class="strips" aria-hidden="true">${strips}</div></div></div>
+<div class="frame"><div class="stage" onpointerdown="${escapeHtml(DRAG_START_HANDLER)}" onpointermove="${escapeHtml(DRAG_MOVE_HANDLER)}">${layer('base', item, baseImage, pins)}${layer('head', item, headImage, pins)}<div class="divider" aria-hidden="true"><span class="knob">&lt;&gt;</span></div></div></div>
+<div class="slider-bar"><span>比較元 <strong class="share-base">${INITIAL_POSITION}%</strong></span><input class="slider" type="range" min="0" max="${PERCENT}" value="${INITIAL_POSITION}" aria-label="比較元を見せる割合（${escapeHtml(storyLabel(item.story))}）" oninput="${escapeHtml(SLIDER_HANDLER)}"><span>head <strong class="share-head">${PERCENT - INITIAL_POSITION}%</strong></span><span class="presets">${presets}</span></div>
 </div>`;
 };
 
