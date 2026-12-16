@@ -57,7 +57,7 @@ export const resolveSurfaceCallbacks = ({
     if (kind !== 'page' || navigation === 'intercepted' || isNil(url)) continue;
     routes.set(url, [...(routes.get(url) ?? []), id]);
   }
-  const hashSyntax = createHashSyntax();
+  const hashSyntax = createHashSyntax(index);
   const isSegmentReference = (value: ts.Expression): boolean =>
     ts.isIdentifier(value) ||
     (ts.isPropertyAccessExpression(value) &&

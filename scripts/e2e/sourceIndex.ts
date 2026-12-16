@@ -419,6 +419,7 @@ export const createSourceIndex = (context: SourceContext) => {
       : hookPropertyValue(object, staticName(key));
   };
   return {
+    checker: context.checker,
     functions,
     location,
     filePath,

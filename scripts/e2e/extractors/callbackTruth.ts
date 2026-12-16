@@ -1,7 +1,10 @@
 import { isNil } from 'ramda';
 import ts from 'typescript';
 
-import { diagnosticSyntaxHash } from '../diagnosticAnchors';
+import {
+  createOmitIdentifier,
+  diagnosticSyntaxHash,
+} from '../diagnosticAnchors';
 import { unwrapExpression } from './dependencyProvenance';
 
 import type { SourceIndex } from '../sourceIndex';
@@ -40,12 +43,14 @@ export const branch = (role: SurfaceBranch['role'], trace: Trace) => ({
   trace,
 });
 
-export const createHashSyntax = () => {
+/** コールバックの構文を診断アンカーと同じ規則でハッシュ化する。 */
+export const createHashSyntax = (index: SourceIndex) => {
+  const omitIdentifier = createOmitIdentifier(index);
   const syntaxHashes = new WeakMap<ts.Node, string>();
   return (node: ts.Node) => {
     const known = syntaxHashes.get(node);
     if (!isNil(known)) return known;
-    const hash = diagnosticSyntaxHash(node);
+    const hash = diagnosticSyntaxHash(node, omitIdentifier);
     syntaxHashes.set(node, hash);
     return hash;
   };

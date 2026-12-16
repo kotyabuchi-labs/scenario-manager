@@ -31,7 +31,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx#FeedbackBrowse",
-        "syntaxHash": "2aff9e6c4bf7a02bb6fddb597044e5629fa0f7535e1d45998651db14acf8ece5",
+        "syntaxHash": "e46245ac35118fff912fde37448ed11779eff68c1363c365e0ee48f30e6c9a1d",
         "occurrence": 0
       }
     },
@@ -66,7 +66,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -104,7 +104,7 @@
       "code": "SURFACE_RENDER_LIMIT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx#FeedbackFilters",
-        "syntaxHash": "3c6e06f8c3b60cfab84a18a1739e258eb8e4f3f1dd47202e0d4aad30f1b3a112",
+        "syntaxHash": "893e491746ba5dbef2e1efc442e6571ebc369ca43a4bcd41dd5aef865f0b2ccd",
         "occurrence": 0
       }
     },
@@ -123,7 +123,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx#TwoPaneShell",
-        "syntaxHash": "336279c20804c667820828f9730b26b079087f5b5e7ef31d52fc1f622064e65e",
+        "syntaxHash": "16d5c05c6bbe330d421677a2d3a2aeb4e5652012149d051d8df2e70baf4d9e10",
         "occurrence": 0
       }
     },
@@ -142,7 +142,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider",
-        "syntaxHash": "743b17b77bcf49abdc5b73e1b5e884bb9046dc1fbc86973a553a58b60425341d",
+        "syntaxHash": "46f5f61a919cc29a398feef562b063f1e960f1f28a9e1e959a75a13d06ad3a34",
         "occurrence": 0
       }
     },
@@ -173,7 +173,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelHeader.tsx#BrowsePanelHeader",
-        "syntaxHash": "fa3c7138a5c80cffc17b3ba567b246a7e7ef2b138ba9a8c1a1f1d7e7886a8d2f",
+        "syntaxHash": "c8a732388c2591e039e4e904c02127847148cd97f98d42979680cfa017a61b4a",
         "occurrence": 0
       }
     },
@@ -204,7 +204,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
-        "syntaxHash": "d366082c724d0a538654b1356eb0937b4cb08aa097d672b9c2a8550ed0a5270c",
+        "syntaxHash": "4dff8f3db7f16ab4415fdb37a3737571a40d9fcf66d060863e174b99625ce884",
         "occurrence": 0
       }
     },
@@ -235,7 +235,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelHeader.tsx#BrowsePanelHeader",
-        "syntaxHash": "fa3c7138a5c80cffc17b3ba567b246a7e7ef2b138ba9a8c1a1f1d7e7886a8d2f",
+        "syntaxHash": "c8a732388c2591e039e4e904c02127847148cd97f98d42979680cfa017a61b4a",
         "occurrence": 0
       }
     },
@@ -265,7 +265,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
-        "syntaxHash": "d366082c724d0a538654b1356eb0937b4cb08aa097d672b9c2a8550ed0a5270c",
+        "syntaxHash": "4dff8f3db7f16ab4415fdb37a3737571a40d9fcf66d060863e174b99625ce884",
         "occurrence": 0
       }
     },
@@ -296,7 +296,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelHeader.tsx#BrowsePanelHeader",
-        "syntaxHash": "fa3c7138a5c80cffc17b3ba567b246a7e7ef2b138ba9a8c1a1f1d7e7886a8d2f",
+        "syntaxHash": "c8a732388c2591e039e4e904c02127847148cd97f98d42979680cfa017a61b4a",
         "occurrence": 0
       }
     },
@@ -327,7 +327,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
-        "syntaxHash": "d366082c724d0a538654b1356eb0937b4cb08aa097d672b9c2a8550ed0a5270c",
+        "syntaxHash": "4dff8f3db7f16ab4415fdb37a3737571a40d9fcf66d060863e174b99625ce884",
         "occurrence": 0
       }
     },
@@ -358,7 +358,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelHeader.tsx#BrowsePanelHeader",
-        "syntaxHash": "fa3c7138a5c80cffc17b3ba567b246a7e7ef2b138ba9a8c1a1f1d7e7886a8d2f",
+        "syntaxHash": "c8a732388c2591e039e4e904c02127847148cd97f98d42979680cfa017a61b4a",
         "occurrence": 0
       }
     },
@@ -387,7 +387,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/SessionPagePanel.tsx#SessionPagePanel",
-        "syntaxHash": "699f59f9307a502985b1e72447c2cc3ee5b167cdceb15c49b853d47bbff9002d",
+        "syntaxHash": "69056d99ca8a6e1a249c4b84853d103a822605a0bcbecbcd8717e71c043208af",
         "occurrence": 0
       }
     },
@@ -421,7 +421,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
-        "syntaxHash": "8d3db28bbcd48bba5de105fe87213a78f07be3de205449dea9a75bab21a1ea02",
+        "syntaxHash": "810b39fb279d72596a5e88eeb32758425140cffecae4e17a256648d6343307ae",
         "occurrence": 0
       }
     },
@@ -457,7 +457,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -495,7 +495,7 @@
       "code": "SURFACE_RENDER_LIMIT",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx#RecruitmentCompactList",
-        "syntaxHash": "6ed6062c46d7006bdcae3fcd652bd5e3e655ea2557c6e0558c479726f86c6966",
+        "syntaxHash": "0a37229479d21b3e048998b69e20a6b0354b4cb2eec5ba1ffc45a528b0a5c35c",
         "occurrence": 0
       }
     },
@@ -514,7 +514,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx#TwoPaneShell",
-        "syntaxHash": "336279c20804c667820828f9730b26b079087f5b5e7ef31d52fc1f622064e65e",
+        "syntaxHash": "16d5c05c6bbe330d421677a2d3a2aeb4e5652012149d051d8df2e70baf4d9e10",
         "occurrence": 0
       }
     },
@@ -548,7 +548,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel",
-        "syntaxHash": "cc751dda6387e3a10dd01464f7c42bccd4054289f6fd07c591cc6019e05d7a87",
+        "syntaxHash": "1534071dfc4348f8b60e7f8f1a75cb9f7483dd596874d8be0799d1cf8246385e",
         "occurrence": 0
       }
     },
@@ -578,7 +578,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel",
-        "syntaxHash": "cc751dda6387e3a10dd01464f7c42bccd4054289f6fd07c591cc6019e05d7a87",
+        "syntaxHash": "1534071dfc4348f8b60e7f8f1a75cb9f7483dd596874d8be0799d1cf8246385e",
         "occurrence": 0
       }
     },
@@ -607,7 +607,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx#ScenarioCompactPane",
-        "syntaxHash": "4a0b0727e2e4a9ac7ed713b5002a486be045d9ca69db89d50ddc7d3d7a552479",
+        "syntaxHash": "73da3ca942ed22cab644a00ca676bec7ab399a7f795379c0cbd23dae22fcac74",
         "occurrence": 0
       }
     },
@@ -636,7 +636,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx#ScenarioCompactPane",
-        "syntaxHash": "4a0b0727e2e4a9ac7ed713b5002a486be045d9ca69db89d50ddc7d3d7a552479",
+        "syntaxHash": "73da3ca942ed22cab644a00ca676bec7ab399a7f795379c0cbd23dae22fcac74",
         "occurrence": 0
       }
     },
@@ -668,7 +668,7 @@
       "code": "SURFACE_RENDER_LIMIT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx#SearchSyntaxHelp",
-        "syntaxHash": "2ae8718f3662c924a3fe98df054a1e6a0209750cfb221a20eeef88ae289d5965",
+        "syntaxHash": "0a37229479d21b3e048998b69e20a6b0354b4cb2eec5ba1ffc45a528b0a5c35c",
         "occurrence": 0
       }
     },
@@ -700,7 +700,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx#SearchSyntaxHelp",
-        "syntaxHash": "788df5c4d6cd8def3fb65db8488670cce0e1402fb1f01a1e8c82c100fe878e4c",
+        "syntaxHash": "f2c4ca5779d1c7702b5b2fa9bef3b50fca58d45d0fa2b70e9eb990fdd90eaf12",
         "occurrence": 0
       }
     },
@@ -732,7 +732,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -761,7 +761,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "a5345ff8ccfe313b4473b3430d53214d4dbfdda32693e512cb8a622bf544203c",
+        "syntaxHash": "6980812c93f514eda2a3994cfc38859d03c359a8b074e7c91ee224b52ea83b36",
         "occurrence": 0
       }
     },
@@ -790,7 +790,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "f0c6707b0a3ac1fef2123d2717104d19419899b311017ffabfaf3ffbf37f1103",
+        "syntaxHash": "b7b049480995e7b9370a09a7f141086721342582c7656ba13ed858e81d37a304",
         "occurrence": 0
       }
     },
@@ -819,7 +819,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "bec8a686bd39f253e16c77e2a8a16497a84e85520286f73a6c3298ba5d80e3ca",
+        "syntaxHash": "8e72568e46f8df0f124a50a0e74e559f2741817b2ca141b158626e5fa735fc06",
         "occurrence": 0
       }
     },
@@ -848,7 +848,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "fbbb6d5aa50ad9bed16699f58bd6443907fa31e4c4824145e54688ef932b2c31",
+        "syntaxHash": "b1b6c34be1e1a80737ba8eb93052a59928a1a18108a596adbe316ac82bd11efc",
         "occurrence": 0
       }
     },
@@ -877,7 +877,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "0df59d2a9c0f2095033c8459b5259be9c59919d6fb94702ca881f3152ce16e38",
+        "syntaxHash": "0ea2f73992c23db548d7148d9816fa46661bcfc453b7833500707d9ab79b76b5",
         "occurrence": 0
       }
     },
@@ -906,7 +906,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "4c99fa8c34596d3768d1b10863c86709cdbd3354f40ba34261e4c87dc88af3c1",
+        "syntaxHash": "1c8ddc56bf0c930fde6dab6cf0abf7df9704a4f5b642410e06ed3d3972ead6a2",
         "occurrence": 0
       }
     },
@@ -935,7 +935,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "75e9d12ee32e7209a6bf684c8fa753a6c5576d57c8b49523cac9d552cfb6165e",
+        "syntaxHash": "2226c1a5a61fe2aac0da76053cb550f1a0328e037da646e7bbfc03bdbda66fb8",
         "occurrence": 0
       }
     },
@@ -964,7 +964,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "a91eb1ca4e4a9fdc8f01ecd8ff39d67ed3f8d7ba1e7938afa3550c2ea53cca0c",
+        "syntaxHash": "d38c890bfcd72aff4cc1eaed70724f81f4f8723da10e3c7293ceeee34cbed14b",
         "occurrence": 0
       }
     },
@@ -993,7 +993,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "a99e01c15c4efc6c69b37ec481371e4f63b57315a770d80db19c32a7e33c8a91",
+        "syntaxHash": "e133cecf19d20784572257c2f8fcb9b273e338a1d7c664122f785b5ff8583ea8",
         "occurrence": 0
       }
     },
@@ -1022,7 +1022,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "d10d52e9e00a7e6336104533b8f9b0209e3f1bcfdb3e2c97aad4f5e8ca835eb8",
+        "syntaxHash": "e5efe4417a1bf22f975aeaf75acea6bd905f8299e664dcd907d9db8f015c5c23",
         "occurrence": 0
       }
     },
@@ -1051,7 +1051,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "e0e37e792fbda31e6e9911a501e249c368848162995ca2ae97ee78956081124b",
+        "syntaxHash": "f818d21b25000132b703c9589dcfb47f9d77486fa21626133c2bbe43b7ec07dc",
         "occurrence": 0
       }
     },
@@ -1070,7 +1070,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx#TwoPaneShell",
-        "syntaxHash": "336279c20804c667820828f9730b26b079087f5b5e7ef31d52fc1f622064e65e",
+        "syntaxHash": "16d5c05c6bbe330d421677a2d3a2aeb4e5652012149d051d8df2e70baf4d9e10",
         "occurrence": 0
       }
     },
@@ -1106,7 +1106,7 @@
       "code": "SURFACE_RENDER_LIMIT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx#SessionCompactGroup",
-        "syntaxHash": "091cf0fa173110b4c180e08682a9cc246384c564c180c65882d7642340af39a7",
+        "syntaxHash": "dd2f15c3ecc27c6810ab1162d25ba9d01cb8c1cdaeb5382d89af7d927658b0f9",
         "occurrence": 0
       }
     },
@@ -1136,7 +1136,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/select/select.tsx#Select",
-        "syntaxHash": "17f5c616cc44cf66ab6c12a16d92583eb04342c5ab58398a99f7e4f0bf15a706",
+        "syntaxHash": "b16d91649f4245c685715cda2786baf8c628239d3a388193fbb0ae248937ab49",
         "occurrence": 0
       }
     },
@@ -1155,7 +1155,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx#TwoPaneShell",
-        "syntaxHash": "336279c20804c667820828f9730b26b079087f5b5e7ef31d52fc1f622064e65e",
+        "syntaxHash": "16d5c05c6bbe330d421677a2d3a2aeb4e5652012149d051d8df2e70baf4d9e10",
         "occurrence": 0
       }
     },
@@ -1190,7 +1190,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -1228,7 +1228,7 @@
       "code": "SURFACE_RENDER_LIMIT",
       "anchor": {
         "ownerId": "function:src/components/blocks/SearchQueryLengthAlert/SearchQueryLengthAlert.tsx#SearchQueryLengthAlert",
-        "syntaxHash": "1889a4bc10c52a872a545c84fbfbe80076574ed4d1e4054f90777e36f9f4f650",
+        "syntaxHash": "0a37229479d21b3e048998b69e20a6b0354b4cb2eec5ba1ffc45a528b0a5c35c",
         "occurrence": 0
       }
     },
@@ -1247,7 +1247,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx#TwoPaneShell",
-        "syntaxHash": "336279c20804c667820828f9730b26b079087f5b5e7ef31d52fc1f622064e65e",
+        "syntaxHash": "16d5c05c6bbe330d421677a2d3a2aeb4e5652012149d051d8df2e70baf4d9e10",
         "occurrence": 0
       }
     },
@@ -1263,7 +1263,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/providers/JotaiProvider.tsx#JotaiProvider",
-        "syntaxHash": "b51e970aee514e805c5741c7c3f5eb690ddec180746d08403b5e2a7baa284190",
+        "syntaxHash": "0f2b60f996d5c7c74aad00b90d63bda7bf416abf7c2000c38b7756029a79d9df",
         "occurrence": 0
       }
     },
@@ -1280,7 +1280,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/_components/DevTools.tsx#DevTools",
-        "syntaxHash": "3de8dfc81a473845714f5154f87ef51560071484663fb488a6c7e572eb5242b3",
+        "syntaxHash": "b2a62cf9d5afb5c58a059a7daf0bb833f04353fa12fe479eca18a6357e2d3f07",
         "occurrence": 0
       }
     },
@@ -1294,7 +1294,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/layout.tsx#RootLayout",
-        "syntaxHash": "09684d11698800b8781f89be4320d965f4957fe06f6b675806291e5d74f0c5fb",
+        "syntaxHash": "265109031571acdbe3ce9decfb6b8debdafc67d9e19269a2f0cbcfaa6c161594",
         "occurrence": 0
       }
     },
@@ -1313,7 +1313,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetailSkeleton.tsx#FeedbackDetailSkeleton",
-        "syntaxHash": "058e9cfef0a6e7e41a4c67a628c437681ea6690a5006f96aa1c12d000cfe2fac",
+        "syntaxHash": "faf466a8601b6dab531f98830b3b517ccd02c6d142c708f632602ef6697caab5",
         "occurrence": 0
       }
     },
@@ -1331,7 +1331,7 @@
       "code": "SURFACE_COMPONENT_RECURSION",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/loading.tsx#HomeLoading",
-        "syntaxHash": "c0bf465c91c0277a6c87200fce92b7cd6bc4ca1e1b2b3440cf9cec8d5b4c1ad1",
+        "syntaxHash": "059962c7ecff548c0d9036a82ca1eeeb0b6b9439c286788908dcc46f32221f71",
         "occurrence": 0
       }
     },
@@ -1349,7 +1349,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/HomePanels.tsx#HomePanels",
-        "syntaxHash": "4a4ac709ddb43c28ea7c6808a289f9f2f9b73b8f600a3eeb6ad661088211d892",
+        "syntaxHash": "753a7b4db350a0fbd409ed28ceeebce27ee02e225ab14e9e31f04603984614f1",
         "occurrence": 0
       }
     },
@@ -1367,7 +1367,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/HomePanels.tsx#HomePanels",
-        "syntaxHash": "e58dd840fa9323b9551e6827c207cd2aa940e9806e6659bd2c5ee7a0dd3aedfe",
+        "syntaxHash": "caab066092e0d93c85d1c39f5a5a9a5351435df5ca3615dabbb8393a7d6bfc93",
         "occurrence": 0
       }
     },
@@ -1386,7 +1386,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailSkeleton.tsx#RecruitmentDetailSkeleton",
-        "syntaxHash": "adc81efc927d906f910346c42c3fd30232abd4cbd4a8cc8d7f4f6a6e44823ac6",
+        "syntaxHash": "1161909774a3601f13579f24322b04958cad881d74a3f3cb7aeb8f5409fc8279",
         "occurrence": 0
       }
     },
@@ -1405,7 +1405,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailSkeleton.tsx#ScenarioDetailSkeleton",
-        "syntaxHash": "17b03ca20058e78b2e21e447f753a0b215af44390ebc32a79d0e87c447479b75",
+        "syntaxHash": "8846d1118b63820c01c4bfac6e6329ca9a5207ad3d930374e226d109604745a0",
         "occurrence": 0
       }
     },
@@ -1424,7 +1424,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailSkeleton.tsx#ScenarioDetailSkeleton",
-        "syntaxHash": "8f4af678badeae5661e959a621db7ee8b668edf30d3c3e0e87ca978ec8a5fb54",
+        "syntaxHash": "8d1c287c505011b5ca32191c4324b5fe17488d44dd8e2e643fd1ca56616139f3",
         "occurrence": 0
       }
     },
@@ -1441,7 +1441,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/loading.tsx#ScenarioImportLoading",
-        "syntaxHash": "521141b9f24e81c361f1819f52c8cb6a213a6236f423992aac03b7354096abbc",
+        "syntaxHash": "fab9f9fa01b341e8ef2f03162f89b8cba855837e5fee336c6433c79a3345a765",
         "occurrence": 0
       }
     },
@@ -1458,7 +1458,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/new/loading.tsx#ScenarioNewLoading",
-        "syntaxHash": "ac657e624cc78173af5542a9126bd2a9b2ebe81653305f18cb0259777459c032",
+        "syntaxHash": "3ad2d3f6df4aea42066a9b2c9e46000babd074e29e8f8cd30d195c6f0be41a2f",
         "occurrence": 0
       }
     },
@@ -1479,7 +1479,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailSkeleton.tsx#SessionDetailSkeleton",
-        "syntaxHash": "9a5a03c274323fd1bbefd316e778481df8cffa100fb45611b39d54e2df7d57b4",
+        "syntaxHash": "a2d3bb69b2fd5f78f6498163650d15ba35bfc2edf3d82056a35823eacaca10e7",
         "occurrence": 0
       }
     },
@@ -1501,7 +1501,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailSkeleton.tsx#SessionDetailSkeleton",
-        "syntaxHash": "1a0cd291ffdd7a14101b5eba8784eee6836cd68ccaafb0c13b8d7143f43b2e34",
+        "syntaxHash": "46c20c9ee327fb788719831fa035b0460826a861ef98c97b97cd0156e00aa6a5",
         "occurrence": 0
       }
     },
@@ -1523,7 +1523,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/history/[id]/_components/EndedSessionDetailSkeleton.tsx#EndedSessionDetailSkeleton",
-        "syntaxHash": "b58c85716711359d3fdfae085f5bfe5cd5d656d1d81c7fb406f371b259cec640",
+        "syntaxHash": "9f7ac267abc9560289ff38393ffe1276b567ddcdb90949e4b4b0c459e16801e6",
         "occurrence": 0
       }
     },
@@ -1540,7 +1540,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/loading.tsx#NewSessionLoading",
-        "syntaxHash": "ac657e624cc78173af5542a9126bd2a9b2ebe81653305f18cb0259777459c032",
+        "syntaxHash": "3ad2d3f6df4aea42066a9b2c9e46000babd074e29e8f8cd30d195c6f0be41a2f",
         "occurrence": 0
       }
     },
@@ -1557,7 +1557,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -1573,7 +1573,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/about/_components/AboutContent.tsx#AboutContent",
-        "syntaxHash": "868451b9522e65c90ad58a33b911d7c45af3706b1d7a4491e232bf0c1f3a989a",
+        "syntaxHash": "94e54a7753b4ea33b8d133e80cfd22de68259f6787257b31cb03fe4d9bfba149",
         "occurrence": 0
       }
     },
@@ -1592,7 +1592,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx#MergedFeedbacks",
-        "syntaxHash": "d64d3cb7bef63dc264b1249257f37232871c917e95708c2ed67534cabe25e9c1",
+        "syntaxHash": "268a54b8f74638c6be24ae844070fdcf588c2a5f52ed0e84bc92858863ceade2",
         "occurrence": 0
       }
     },
@@ -1615,7 +1615,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog",
-        "syntaxHash": "b11872c461695bb4064efa549726b449923a7a2035fe454fec9787fbf7bfb6c4",
+        "syntaxHash": "e3f063ad1945e4bfbc519234ec964d5674e8ec8bc03d19d8256b9874f10261da",
         "occurrence": 0
       }
     },
@@ -1661,7 +1661,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -1686,7 +1686,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "8eeca455e70fe75e305cd22058019fa633f8cd127f8fa94716cd8bac78bf33cf",
+        "syntaxHash": "6bfbaed9d2bc8f0cb706cd33c06a4fa65da3c951d43695e44480b7651403a67e",
         "occurrence": 0
       }
     },
@@ -1711,7 +1711,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "af5f73a4cbbafdd86921e7bf98087c8804acac2a09514af603bf383fa853016a",
+        "syntaxHash": "c890b80cd9d6705a3f369c96e45323cafe135a80d8e365ade051f2204474acc6",
         "occurrence": 0
       }
     },
@@ -1736,7 +1736,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "01588626a88de96f6260b55749345eb5a0211ee45941393498c2223b1034c546",
+        "syntaxHash": "164216c2291d6302116226de8132a8591b4722b6852c87b02fda0815de90f58b",
         "occurrence": 0
       }
     },
@@ -1761,7 +1761,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "20a25a66a11a26a91fd454bfd7ba4153eccfc82408af02edb8bb3955aa51fa27",
+        "syntaxHash": "18e74e6fd6a9708b49aea4aba79e34c13212fd736fdcc150c680db285549fc60",
         "occurrence": 0
       }
     },
@@ -1786,7 +1786,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "9c2b85dbb2fa55de9bf2a13d6151bd27cd21dd8628cd9a92efba72bece3d1257",
+        "syntaxHash": "a12291219743c7603059b5d533eeb6af49bf6c662669137c3891c43adaa40d6d",
         "occurrence": 0
       }
     },
@@ -1827,7 +1827,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection",
-        "syntaxHash": "0b131abef8813be6ae3691e1c82651d8626b14fcc6698310669deb0097a4bb35",
+        "syntaxHash": "3c8cb685b399a8cc7e0f476f72cbb5390c9c722b95ef0348093687a50647a6fa",
         "occurrence": 0
       }
     },
@@ -1846,7 +1846,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection",
-        "syntaxHash": "63b5de245083b405c38c888f4d4c7f1b0cd211af351b7e6a41c69b91ff017c64",
+        "syntaxHash": "40e08f1636496e0952354e254a8847f815a5543f31f15344bbe539894d11f5be",
         "occurrence": 0
       }
     },
@@ -1865,7 +1865,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "107d33eaea731366f269b51089316833b019b0185ab3428f0ef981c215ddb9ef",
+        "syntaxHash": "165a0b29cc2544b4ccaf661268ef77f2ca6543363a0905ef72c683dba50e196c",
         "occurrence": 0
       }
     },
@@ -1884,7 +1884,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "41ca542fa377b7b56a335f283e61448bd7d64cf0cbf06b1ddbeba29257d3817a",
+        "syntaxHash": "6abe0b676443ce7b2562d2fb07b7a979d4e6c47056a082ccde74d16ac074e45c",
         "occurrence": 0
       }
     },
@@ -1903,7 +1903,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "767ba299b680deefcdf0fc546e1e29f3b621516dca24ec92c636f0908f9c1519",
+        "syntaxHash": "8dc2c5a53f3893dcca10e49ea9733b16b41b11860e9eeda850fb81b17b48ea02",
         "occurrence": 0
       }
     },
@@ -1922,7 +1922,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "a1654c9c1b348cf8ee6d662a5c82a855e38dd4136bbfb701edd1a10bb0cc64e3",
+        "syntaxHash": "8ddf7ed66a99deb3112402c59666d04aaefb2a11e68a6811b9888937e1dcd2d2",
         "occurrence": 0
       }
     },
@@ -1941,7 +1941,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "af13333f46fb73e9db72253af35bb86f298b3b2d2b6abd5d3280f689400d3589",
+        "syntaxHash": "efcf24573814b04b8c02f7e741d5f208a0f1293aa2666593fc698d0628a86cee",
         "occurrence": 0
       }
     },
@@ -1960,7 +1960,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "7d49d5a3f296151cfbd36b693a45cc6d317f16045b4beb74cd13fbf7e6312504",
+        "syntaxHash": "16616fcc2be8226ad181fad2816a763d2d97b7a5a15a7493af073808c131b9b2",
         "occurrence": 0
       }
     },
@@ -1979,7 +1979,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup",
-        "syntaxHash": "84541a499947c1724977244080b79b4f0ad1daf4f13007e216c79aba26f5059e",
+        "syntaxHash": "896eab635050ef5586d6541feb7ab3cb54c5971979dc78f58f3505ade518bc5d",
         "occurrence": 0
       }
     },
@@ -1998,7 +1998,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/StatusProgress/StatusProgress.tsx#StatusProgress",
-        "syntaxHash": "9f9620a6067c4bb81cd2aa590a15a5da32cbe951f83350f1fd61bbe422256db2",
+        "syntaxHash": "84797b9c96f0ef7329d382010cc6cef2b62f40a1a8e0074526b1a1504bf4f9ff",
         "occurrence": 0
       }
     },
@@ -2018,7 +2018,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton",
-        "syntaxHash": "69d0535b9d416c2a4c3c8df1b43df96a1ecc8a2adbb1f487b2f637a28b49ddbe",
+        "syntaxHash": "03e71dbd760023b3576bfd05860b5f662c1f9ee664e5d078fe6e1c2f0ba30a98",
         "occurrence": 0
       }
     },
@@ -2037,7 +2037,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx#FeedbackScreenshot",
-        "syntaxHash": "9058af67bdf7b663dd9371c3d7e1a3c96f7dfd8de73737b56e3b6c5e5bde7b37",
+        "syntaxHash": "dc7da2cd33ac0507ee2a249873fca2cc946c7153b2b8dfb3a60cd4f767de26e3",
         "occurrence": 0
       }
     },
@@ -2056,7 +2056,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/CommentSection.tsx#CommentSection",
-        "syntaxHash": "7547b9eff1fd6e95002a6f32e5019744ff5b34b147eb3d7dbfdaca877f4b2bd3",
+        "syntaxHash": "706e1b69f43f7f1afe88403bf1e05f9f7e675780b6c807e9f4b24ff39a43abd8",
         "occurrence": 0
       }
     },
@@ -2075,7 +2075,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/CommentSection.tsx#CommentSection",
-        "syntaxHash": "e3a80b740450042bda90336ca96a75e919878f09f33a69df9daaa234028c8430",
+        "syntaxHash": "19e8952e70cddf7a74047ee3ff481889e588c3c49ebddc1b6b7f3aad4853bdec",
         "occurrence": 0
       }
     },
@@ -2093,7 +2093,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
-        "syntaxHash": "15e9dc7ab949879e380e6b61a2e1a0b848b99332ab64f266ddc22606f703dbfa",
+        "syntaxHash": "45e3cd1b5c70c58bdcff723c81b2d318b1a626ce6fd05b1500c58837e3a197f9",
         "occurrence": 0
       }
     },
@@ -2111,7 +2111,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
-        "syntaxHash": "0bbdc3b585f707aea2474b25b4992009bcd7025331a58e8c2a538a7a1584f14a",
+        "syntaxHash": "27fd6b1955933740a7b1741a8ae79e1c8e217c11957f546e034de83ec34434fc",
         "occurrence": 0
       }
     },
@@ -2128,7 +2128,7 @@
       "code": "SURFACE_COMPONENT_RECURSION",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/ActivityTimeline.tsx#ActivityTimeline",
-        "syntaxHash": "539a9d6792c516f3b0c6d5d37a8087ccac692ce6fa8abedb188b45e0abde65a5",
+        "syntaxHash": "6bfe17a2ef9b4012cf96d4220a9f6eb804534d877be7a6a2abd0009263b25511",
         "occurrence": 0
       }
     },
@@ -2145,7 +2145,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/HomePanels.tsx#HomePanels",
-        "syntaxHash": "4a4ac709ddb43c28ea7c6808a289f9f2f9b73b8f600a3eeb6ad661088211d892",
+        "syntaxHash": "753a7b4db350a0fbd409ed28ceeebce27ee02e225ab14e9e31f04603984614f1",
         "occurrence": 0
       }
     },
@@ -2162,7 +2162,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/HomePanels.tsx#HomePanels",
-        "syntaxHash": "e58dd840fa9323b9551e6827c207cd2aa940e9806e6659bd2c5ee7a0dd3aedfe",
+        "syntaxHash": "caab066092e0d93c85d1c39f5a5a9a5351435df5ca3615dabbb8393a7d6bfc93",
         "occurrence": 0
       }
     },
@@ -2179,7 +2179,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/UpcomingSessions.tsx#UpcomingSessions",
-        "syntaxHash": "1cd5a125348a9da591dcf9c723e52ac28bfd2fc600008b652d4184f2e0fc13d1",
+        "syntaxHash": "4f45e31a674700c6663315c89b626daeb813e0c4d3c465672ab26621bc631c4f",
         "occurrence": 0
       }
     },
@@ -2196,7 +2196,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/UpcomingSessions.tsx#UpcomingSessions",
-        "syntaxHash": "c873a630c72d52a1246de54b023d7907a2999df936570da8fec5fe547e5c1a7f",
+        "syntaxHash": "5b804d4414dc1d70310d43a66594e7d351fb07a2d93a824d326545856d44c9d4",
         "occurrence": 0
       }
     },
@@ -2213,7 +2213,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
-        "syntaxHash": "29aa383f3c45d22d2ed738054734f900645c5578e601623ed41845102fe09401",
+        "syntaxHash": "bcf3a9a9b6a4a946ec092cb566b16bf4836c9530aaf6ebcba49ffbfb30fd54a3",
         "occurrence": 0
       }
     },
@@ -2230,7 +2230,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
-        "syntaxHash": "b7fd6de8104333d3be9a457498d50f6e651a9a2b5d6a4ebb910be982ad608ee1",
+        "syntaxHash": "f619af0c23692d917fd03cfe1065ae1867db21b521ad3b1279d42d202f90e362",
         "occurrence": 0
       }
     },
@@ -2247,7 +2247,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/NewScenarios.tsx#NewScenarios",
-        "syntaxHash": "32057963d9a21f53d73374e0d9e4bbe4d98b0ffde44c768f6510f942270dfd27",
+        "syntaxHash": "44bbdecf8903f1269613fcdf63c94acae4136164b37c9fc3e270f3167a22291f",
         "occurrence": 0
       }
     },
@@ -2264,7 +2264,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/SystemNotice.tsx#SystemNotice",
-        "syntaxHash": "46f591eb27893867de95ea1663300050a1e89ce37201cb786b3f254d67f2e169",
+        "syntaxHash": "6a684d7198915cfc4cc4dbd802a19c20f4e11094cb1de8edac2dcb6a7a96fb47",
         "occurrence": 0
       }
     },
@@ -2281,7 +2281,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/TodoSection/TodoSection.tsx#TodoSection",
-        "syntaxHash": "012afca2d3f9c9e1d5430eaae39170d0da679edd6055252cb6b2e527d06e6d73",
+        "syntaxHash": "ae0702515a296d1559accf7ec7bd6f0fe55c17dac9a9dc149cc369b9b9e133bb",
         "occurrence": 0
       }
     },
@@ -2298,7 +2298,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/UpcomingSessions.tsx#UpcomingSessions",
-        "syntaxHash": "261a8cca3b67cee0e6fca4bd8824f906df841717309a00cea954b7ad3ee1fa09",
+        "syntaxHash": "4785066006ff5e9313a4e8f7e64b57fd84d728ae9bff93dbc4134b7e7e4927ff",
         "occurrence": 0
       }
     },
@@ -2315,7 +2315,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/page.tsx#HomePage",
-        "syntaxHash": "90aefb1ba5b598702d6311d7adf02da1706af92b5f6cdd14fede557199b573e6",
+        "syntaxHash": "ae34defc90a8ca0c847b00c9e2bf77c3592ccf7d85bad70966aba57aca9be488",
         "occurrence": 0
       }
     },
@@ -2332,7 +2332,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
-        "syntaxHash": "1df53319bb43bfa9de7677e184f6f48ac81a33c397ef964ed01586ece1d442e0",
+        "syntaxHash": "40ff6a3d90734244f57b782b54b0c18abf24f11e5df000c97a3aba1d2442d915",
         "occurrence": 0
       }
     },
@@ -2349,7 +2349,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
-        "syntaxHash": "3501c8e04427566e90a23039352264048a49c07e898953be94eea5df12d6f990",
+        "syntaxHash": "714ab36d27404d4f3350e04f79197347051580b680b77604f9c06847a1719d4e",
         "occurrence": 0
       }
     },
@@ -2371,7 +2371,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "977ff77c755d04243e867be378312a59ba9efed098a1d58d833c7357b351fbd9",
+        "syntaxHash": "440b855f891c5c78170bcf09f8b6bc7f84ea3924fdf6f622e9f8247131a63c70",
         "occurrence": 0
       }
     },
@@ -2393,7 +2393,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "c4b34aca8ab6e1ba31d497cbbe2b8b97ff03b2d45574facf505e51876089f0f1",
+        "syntaxHash": "e082e0a529f02baff9f6eb8bbfbe1c85eddce36ea5f2acbb15d007b128e517b7",
         "occurrence": 0
       }
     },
@@ -2415,7 +2415,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm",
-        "syntaxHash": "873ba51778873374d9110f6e5d33a50cc430868c1bfc521d9d25c61729d9169d",
+        "syntaxHash": "4dff8f3db7f16ab4415fdb37a3737571a40d9fcf66d060863e174b99625ce884",
         "occurrence": 0
       }
     },
@@ -2437,7 +2437,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "1764e2776c9d77387dadff43d02f237d2af7383969bcd78f60030e77fd9dbc2c",
+        "syntaxHash": "1eb904736e95e202ea85bf25020264d7ac09f70f4f719fef77b60adc855e4bb3",
         "occurrence": 0
       }
     },
@@ -2459,7 +2459,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "653a48820ed28875dc3dc1418e60fc9686fcda3879bef012320c8ad97b0f5080",
+        "syntaxHash": "3d3a4d9410e27d3b636e2be83cbfdcd95589254a1e16ba81bd53a638fbd82478",
         "occurrence": 0
       }
     },
@@ -2481,7 +2481,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "f86e75ddc043eaae1383b028f14b45187d31927bd93027988e3de006457ac9eb",
+        "syntaxHash": "cf62f03463d8186dec7aa1d37cd56b30aef146b516e8dce3e9052ee82f8031f4",
         "occurrence": 0
       }
     },
@@ -2499,7 +2499,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "a88a26f82596502b1f3008f1c27ea8da6cf6c536233a212465e461343240473c",
+        "syntaxHash": "397a8f800489e39ef3a786d25e2196eb194769ac702ab6937afeb1587dcc1b56",
         "occurrence": 0
       }
     },
@@ -2517,7 +2517,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "b164d6f0b55ca83f89db02f82a7f10805d902cf236c78c6fffcab21b89cda105",
+        "syntaxHash": "3ace76fede588a889087f98e2fb2ae87edfda4760f354ea2dd7907e1f50ab20e",
         "occurrence": 0
       }
     },
@@ -2535,7 +2535,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "ebc7ed63e625005ccd2a27d13d3ab44ea3cbb3a8b66e5fdfd8db98cbbe705622",
+        "syntaxHash": "bd715d1db4a3f43d7214c642093399df97b470f3ad0f33c05ce5030afd80d190",
         "occurrence": 0
       }
     },
@@ -2555,7 +2555,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioStats.tsx#ScenarioStats",
-        "syntaxHash": "860e718725febfa7698c1e71eb37a6270c4e96bd30d2528b55a148429316d0b1",
+        "syntaxHash": "9449f1da8707b631802b6aabdf611aecade2021175a7764d4eebb2da03fcf6e7",
         "occurrence": 0
       }
     },
@@ -2576,7 +2576,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -2596,7 +2596,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
-        "syntaxHash": "76ac5db9a30e2efcc6a4e05730eb52b6f0cfb34e098726cf0613f9daaaf391b9",
+        "syntaxHash": "0a342244ac0c8afb33ba58b37d3833c40be65652960c0f1cdbddb623ba14fca4",
         "occurrence": 0
       }
     },
@@ -2617,7 +2617,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -2637,7 +2637,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "7f862f372ff9f1f47f0725aa88d5dab4b16c213b787f709a5aa00da06678c376",
+        "syntaxHash": "f6e622455ad9ab185eb32f7c9ddae6c4da034a42803fdf3595cc1397f01edb1c",
         "occurrence": 0
       }
     },
@@ -2657,7 +2657,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "909df42eb4b44bad10ea32a3d66fafc6ff7ee68ab031d350ae7b540f1880fc45",
+        "syntaxHash": "5fddd71d545e2499f8024f6c05d85a2ea1c451fbea600be0b08af971be5949a3",
         "occurrence": 0
       }
     },
@@ -2680,7 +2680,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/alert/alert.tsx#Alert",
-        "syntaxHash": "266fdf8f5616776507791116e5e7ff86a38b84934d3036718f89923953e663c0",
+        "syntaxHash": "b2d410e98e637510865fd406c201d05af0fd2d34e7b379eded0224554f5dd327",
         "occurrence": 0
       }
     },
@@ -2702,7 +2702,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "19e40631da7b49d4129ce8419e806c9b20299f6729e71fe3a8d2e78612cf3f08",
+        "syntaxHash": "d784023b2018ed201948e47472ba56c1afaa16af20f15fa2232603842296718c",
         "occurrence": 0
       }
     },
@@ -2724,8 +2724,8 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "3bd55eefc207caae59afc4563dd719b7adbb43038c1d6bac32be60935b0a9779",
-        "occurrence": 0
+        "syntaxHash": "d784023b2018ed201948e47472ba56c1afaa16af20f15fa2232603842296718c",
+        "occurrence": 1
       }
     },
     {
@@ -2746,7 +2746,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "3a86869df95c820539acd1392cd7dd205a19e84e78241bdc2606aaaada7bd5e6",
+        "syntaxHash": "a3fdd8118f20d3197de615944493450ae1a159a31b3c8d0ee84eab4196cac762",
         "occurrence": 0
       }
     },
@@ -2768,7 +2768,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "3176e16f4ffc27cfeca3b880dd35786cf71bf68eca52a266a71be862310ff3b8",
+        "syntaxHash": "425990399083b985bac81cf1063c3291f60941d13b7662f762840880f224bf10",
         "occurrence": 0
       }
     },
@@ -2790,7 +2790,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "b0b22c295503904eba00df8e3c107d018d374810b577703cb72b742eaada6713",
+        "syntaxHash": "5a9613b83e1175c7923d856003f560c4ae37629dc6137b128a4fe48f7a8b3bd6",
         "occurrence": 0
       }
     },
@@ -2812,7 +2812,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions",
-        "syntaxHash": "cd8e0335ce9f6007502cb742d2be4f58fb607e9edfa039e7812204d3bf31c681",
+        "syntaxHash": "e8644942bf994829c6f0cc6847df1140d1c037e6ef3d76c7cba2dd5295b7bb23",
         "occurrence": 0
       }
     },
@@ -2832,7 +2832,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailHero.tsx#ScenarioDetailHero",
-        "syntaxHash": "f704a212b7bcb7cef61eb6da47596ebf4b7180e193d0e654b3e4b1f188de66f2",
+        "syntaxHash": "16bd088e9bad5b608ef9376df584e97e6796256fcead328a41f78aae36dde8f1",
         "occurrence": 0
       }
     },
@@ -2857,7 +2857,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailView.tsx#ScenarioDetailView",
-        "syntaxHash": "d505074d382790aeaf1e6f0016b889d5dc7748f5e672290d0d9780a9a91f7b91",
+        "syntaxHash": "4dff8f3db7f16ab4415fdb37a3737571a40d9fcf66d060863e174b99625ce884",
         "occurrence": 0
       }
     },
@@ -2878,7 +2878,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/select/select.tsx#Select",
-        "syntaxHash": "17f5c616cc44cf66ab6c12a16d92583eb04342c5ab58398a99f7e4f0bf15a706",
+        "syntaxHash": "b16d91649f4245c685715cda2786baf8c628239d3a388193fbb0ae248937ab49",
         "occurrence": 0
       }
     },
@@ -2898,7 +2898,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx#ReviewSection",
-        "syntaxHash": "eaaa69945b637d5d444a845d8ee4e5914bbf60203974b9a034c02993eed8b7ee",
+        "syntaxHash": "89f6fcdf02cbdcf7b17298d9f4a3ef53955bacaa37ae4f9c88292166a0f6dbbd",
         "occurrence": 0
       }
     },
@@ -2918,7 +2918,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx#SessionSection",
-        "syntaxHash": "6464b594f18a90f9f7a8766dfa076dbf75f6c7040533f0fccfa667d1e9a4ed3e",
+        "syntaxHash": "234a759ce25a392e42742614d2951ab61162582f054bd9dda461bafb8fbff79a",
         "occurrence": 0
       }
     },
@@ -2938,7 +2938,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx#SessionSection",
-        "syntaxHash": "7d1cac3204c781ceec9aef9ba171db53fc65970338f2b5725d980b4680af1dd9",
+        "syntaxHash": "6233f5d814a1a936db72576975ddf3fbbe59f69a97e2fac4bbbb9cacedde5fdb",
         "occurrence": 0
       }
     },
@@ -2957,7 +2957,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
-        "syntaxHash": "0d03f66d2b58a8d2b351655f2c94d6865adfc3684063b959987a043f9c2fcd21",
+        "syntaxHash": "f4a810cfef16985a6c0cad07009f7bf3a1a961c1a177c7660b07f9f7c3530283",
         "occurrence": 0
       }
     },
@@ -2978,7 +2978,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/UrlInputStep.tsx#UrlInputStep",
-        "syntaxHash": "33ae523d8fd671e151d877d0cdcca4f770acc26fab20408d47abd8d8d623a209",
+        "syntaxHash": "040a6225d0748eb552bd94fae3c8edceba9898b2ff7a71b47315fcfe3c8e5fef",
         "occurrence": 0
       }
     },
@@ -2999,7 +2999,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/UrlInputStep.tsx#UrlInputStep",
-        "syntaxHash": "33ae523d8fd671e151d877d0cdcca4f770acc26fab20408d47abd8d8d623a209",
+        "syntaxHash": "040a6225d0748eb552bd94fae3c8edceba9898b2ff7a71b47315fcfe3c8e5fef",
         "occurrence": 0
       }
     },
@@ -3018,7 +3018,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/UrlInputStep.tsx#UrlInputStep",
-        "syntaxHash": "65fc4e2b647a4c37b9c8e03dd8767fe6cd10e5ce725c0a26f548eb0ec4a2a3b2",
+        "syntaxHash": "37b3b5e39188b534721488372c62cec5fce475b570802878c8f99d15a5f61497",
         "occurrence": 0
       }
     },
@@ -3036,7 +3036,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportSteps.tsx#ImportSteps",
-        "syntaxHash": "d067f03386e9d2d528c14c554e85818ca2d7a15c549f4b5c4c2c75d94bb2dedc",
+        "syntaxHash": "70c1c694a0a3b5d538acb9a47763ec911a290cc6e0a25761810a4ea10ca43197",
         "occurrence": 0
       }
     },
@@ -3053,7 +3053,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportSidebar.tsx#ImportSidebar",
-        "syntaxHash": "7d6895d841d5b2446c17a103e745cc86da263b7b071a56ff65a1b84b696218e2",
+        "syntaxHash": "6f9500533beeddcb4cf51e0cf8c6489c7853fe750108aaf1b5cafebec07ce870",
         "occurrence": 0
       }
     },
@@ -3070,7 +3070,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm",
-        "syntaxHash": "cec5d2568752be1832adae3424553301f7f10a30f5a3e172923613cc24a52de2",
+        "syntaxHash": "e3938bb431f1e72a02eeaf2fc8f8c51872a51f682ea7406de3226581f55d6873",
         "occurrence": 0
       }
     },
@@ -3086,7 +3086,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm",
-        "syntaxHash": "a69a247665fec5aa14323ca3417e92e4e35dce2651bcde22a549973509eecd77",
+        "syntaxHash": "04a79675cfc937eb4a2724b9e3ab304001ea9875eea574166d6db1b3e96917f7",
         "occurrence": 0
       }
     },
@@ -3109,7 +3109,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -3131,7 +3131,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "7f862f372ff9f1f47f0725aa88d5dab4b16c213b787f709a5aa00da06678c376",
+        "syntaxHash": "f6e622455ad9ab185eb32f7c9ddae6c4da034a42803fdf3595cc1397f01edb1c",
         "occurrence": 0
       }
     },
@@ -3153,7 +3153,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "909df42eb4b44bad10ea32a3d66fafc6ff7ee68ab031d350ae7b540f1880fc45",
+        "syntaxHash": "5fddd71d545e2499f8024f6c05d85a2ea1c451fbea600be0b08af971be5949a3",
         "occurrence": 0
       }
     },
@@ -3175,7 +3175,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/TimelineSection.tsx#TimelineSection",
-        "syntaxHash": "3bf2d50240d71f3bdc8d1145de21f47153ae5359174cd0785fbc7ef47c0dd368",
+        "syntaxHash": "597f11678ff13e9ad88926594f6245c283c8c863295ee88d69696e6a8fa23e9e",
         "occurrence": 0
       }
     },
@@ -3197,7 +3197,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-        "syntaxHash": "6c91776141ccfa0d856cc3d89bf477f3f1fcec2d57b2da8c513ec55193e8ce6a",
+        "syntaxHash": "6e78eb13ae119f3fbbcdba79c34e0895c043040e29970803f5b0375de528712a",
         "occurrence": 0
       }
     },
@@ -3219,7 +3219,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-        "syntaxHash": "a13b88011150ed15888df66ff3e9e54fb77716328d14b01825ed62f3593d039d",
+        "syntaxHash": "817da7910282520e7ccf87987d8b1a00731e62fbddb30d3e892336d8e9d57f99",
         "occurrence": 0
       }
     },
@@ -3247,7 +3247,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/select/select.tsx#Select",
-        "syntaxHash": "17f5c616cc44cf66ab6c12a16d92583eb04342c5ab58398a99f7e4f0bf15a706",
+        "syntaxHash": "b16d91649f4245c685715cda2786baf8c628239d3a388193fbb0ae248937ab49",
         "occurrence": 0
       }
     },
@@ -3273,7 +3273,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx#LinkFormDialog",
-        "syntaxHash": "bcbe3d09aedf3bc9b014cbfff2b08e39d3d4c2ce75508dfed4490b5cdc5763f8",
+        "syntaxHash": "956c08664c8c3273ec25849a1ecf07cf5816fa66bb82285ef7c8ae0df15a2f33",
         "occurrence": 0
       }
     },
@@ -3299,7 +3299,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx#LinkFormDialog",
-        "syntaxHash": "d3ffc855c31a33696f5f2a57d969192ed03af952786d304e7d8c1dda60213d66",
+        "syntaxHash": "9c121b5f2b155daa0999de8d320e5dc553258d81a367442e11e26eedf47a1722",
         "occurrence": 0
       }
     },
@@ -3325,7 +3325,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -3371,7 +3371,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ToolsSection/ToolsSection.tsx#ToolsSection",
-        "syntaxHash": "272a2e1a720d542e8901d461b2662a92ed1f3c8946216cc6755de4a19405a866",
+        "syntaxHash": "2c572b1119a5d93cc9fda8133e6859ac55332bfdc24e5e7c0e47cfa81733953a",
         "occurrence": 0
       }
     },
@@ -3393,7 +3393,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
-        "syntaxHash": "9599e0b91d0c2c706829c083b19a6a27f502d083fe14e2fd11eaafd1ff36b5b4",
+        "syntaxHash": "fe08385bb829b390a5959054e2ab8d16948843d3d48c448a921b7f2f0d125351",
         "occurrence": 0
       }
     },
@@ -3421,7 +3421,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/select/select.tsx#Select",
-        "syntaxHash": "17f5c616cc44cf66ab6c12a16d92583eb04342c5ab58398a99f7e4f0bf15a706",
+        "syntaxHash": "b16d91649f4245c685715cda2786baf8c628239d3a388193fbb0ae248937ab49",
         "occurrence": 0
       }
     },
@@ -3448,7 +3448,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "3d935bda01e048631abf2d3e85e0052e19af0bbbe583a7beeba92521c1378a00",
+        "syntaxHash": "d6053fff811de68fa17c08a5312dc1ea2004e25c9480ebc829079803a9e3d558",
         "occurrence": 0
       }
     },
@@ -3475,7 +3475,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "7dd26ecd072a17a1052e0659a5d97034638d648fe3abea9bac2b583f1f72ffab",
+        "syntaxHash": "edb3b73d31da9423e07c99a6b337b7a38b9cf0cb70b0636ecbfcc105d192bd1b",
         "occurrence": 0
       }
     },
@@ -3502,7 +3502,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "4801a956339f3d8584ede671829a8c6e4e8cb61f2fb9e4d900d70e149dfa8cbd",
+        "syntaxHash": "92390a0e55ab86614c47178199d166d1337d5a71937ff83c2781b1174a937c50",
         "occurrence": 0
       }
     },
@@ -3529,7 +3529,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -3579,7 +3579,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
-        "syntaxHash": "af0d88b3326d7547bd0e397ea4918682a627f442e9426b288e769616083e8cd0",
+        "syntaxHash": "114a2b63d9d3b6e1fe4e4e0373b90deac7b21142d26019706224ddfb0c3122e3",
         "occurrence": 0
       }
     },
@@ -3604,7 +3604,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
-        "syntaxHash": "af0d88b3326d7547bd0e397ea4918682a627f442e9426b288e769616083e8cd0",
+        "syntaxHash": "114a2b63d9d3b6e1fe4e4e0373b90deac7b21142d26019706224ddfb0c3122e3",
         "occurrence": 0
       }
     },
@@ -3631,7 +3631,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/number-input/number-input.tsx#NumberInput",
-        "syntaxHash": "b818dfdbfeefc372660db135bb68a8083f13bd30e2a5b338f3dbcfa1d33c5933",
+        "syntaxHash": "06d8dd528b92c736996233027669e161fc863cd9ecb9381865b6678cc944e112",
         "occurrence": 0
       }
     },
@@ -3656,7 +3656,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
-        "syntaxHash": "8d89d2d956fb57966c2352b68dc01c57a35c886b05f464f2b525f177611dabc6",
+        "syntaxHash": "cd8a490b554ea1f8a8ad789da49dec0d13b4066c7bb7355508155887621c951d",
         "occurrence": 0
       }
     },
@@ -3681,7 +3681,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
-        "syntaxHash": "8d89d2d956fb57966c2352b68dc01c57a35c886b05f464f2b525f177611dabc6",
+        "syntaxHash": "cd8a490b554ea1f8a8ad789da49dec0d13b4066c7bb7355508155887621c951d",
         "occurrence": 0
       }
     },
@@ -3703,7 +3703,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.tsx#BasicInfoSection",
-        "syntaxHash": "1c7887ad1044bcbddd12d0671ad7c217c2b2e6d4060b3bad7f7ee00f71563588",
+        "syntaxHash": "f60e1049e43a36ea4f17b0d149a407aec26d01d37e071d1f96a4aa2f6e642b95",
         "occurrence": 0
       }
     },
@@ -3726,7 +3726,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -3784,7 +3784,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx#CancelSessionDialog",
-        "syntaxHash": "29520185cf269c87ddf754112d9d6501de90827b3c83c899e6b4821bee5b2121",
+        "syntaxHash": "0eff7184b0ec2a1a1aa3eafa83f9375014132e2992b84062cf5f53a8faf6e309",
         "occurrence": 0
       }
     },
@@ -3815,7 +3815,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog",
-        "syntaxHash": "b11872c461695bb4064efa549726b449923a7a2035fe454fec9787fbf7bfb6c4",
+        "syntaxHash": "e3f063ad1945e4bfbc519234ec964d5674e8ec8bc03d19d8256b9874f10261da",
         "occurrence": 0
       }
     },
@@ -3868,7 +3868,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "495657d6dd405d5456e91567782bb74ec5d9bf3bdd4d07292757129fbcb3f9a3",
+        "syntaxHash": "18588a39402356d52e041120b1cd5a981e9970672457c45a2fe45b034f19ac0b",
         "occurrence": 0
       }
     },
@@ -3893,7 +3893,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "8bfe37282b582ca7be911236ed7a24f5d162dcfb0dc9effa7985fa166287d9eb",
+        "syntaxHash": "595b555a9bf23879dab2188d3d57538620d32d9f082d4fd68e09da31769604e7",
         "occurrence": 0
       }
     },
@@ -3918,7 +3918,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "f2af98b9ad4040153fac2dd3afc0040c1c1397de393e8703fba2f6d14cca2d74",
+        "syntaxHash": "6f74cd886d9ce09d91cc112672feca1d64250c7f5fb8403be6f5809eba4f3df4",
         "occurrence": 0
       }
     },
@@ -3943,7 +3943,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -3996,7 +3996,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog",
-        "syntaxHash": "187113e4eda6bb981f92ee15835a19e27a48d2fb636aaa1d130b5d70a19d9236",
+        "syntaxHash": "cce9dd359bf1aedc20d7fbd6eb3912a17d8006d7e31d2293dc59c11ded2de0e6",
         "occurrence": 0
       }
     },
@@ -4024,7 +4024,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog",
-        "syntaxHash": "ad073d515253923d8e25f712e74e3c6323de7ea43545347e29555dfd81af49ef",
+        "syntaxHash": "bb942dbde5dc0d82b2c162433004f17f5edb3cfab6052e88991f0cad053794a9",
         "occurrence": 0
       }
     },
@@ -4052,7 +4052,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -4133,7 +4133,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx#WithdrawDialog",
-        "syntaxHash": "a90045d29014666169a9368b7bcf981d6ac7bd5938897017b8d25bbd75374201",
+        "syntaxHash": "43df8864011c49cc9a298c1e978feac535e4aeb789759d7821e54f9d75c887c1",
         "occurrence": 0
       }
     },
@@ -4161,7 +4161,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -4211,7 +4211,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions",
-        "syntaxHash": "ebfbdb569d2d7a532676fbe3a9584746b220d291dfa386189df4d2c9f46734f7",
+        "syntaxHash": "6ea81214380f08e4b2e6e876ffcff4f06bb7697a8558f41ffaead5cb1f86f1ce",
         "occurrence": 0
       }
     },
@@ -4234,7 +4234,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionStats/StatTiles.tsx#StatTiles",
-        "syntaxHash": "101f97ff4d0dc0be5ab16488ce98f346e287ab19605db868f150265ac8b7662e",
+        "syntaxHash": "d6e6c03127b8a0a4bc2d6e47fc46afeacb86dd51af6ebb42065ab7942a41eee4",
         "occurrence": 0
       }
     },
@@ -4257,7 +4257,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SessionSchedule/SessionSchedule.tsx#SessionSchedule",
-        "syntaxHash": "65d99c49b608eaa1f2f1a4f89fb301940079c23e590201025704fae2de14b67c",
+        "syntaxHash": "d2ff339d3cccf6b918a79976826638b313e422eed9b69c3322b6dcb4f1940d18",
         "occurrence": 0
       }
     },
@@ -4315,7 +4315,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx#CancelSessionDialog",
-        "syntaxHash": "29520185cf269c87ddf754112d9d6501de90827b3c83c899e6b4821bee5b2121",
+        "syntaxHash": "0eff7184b0ec2a1a1aa3eafa83f9375014132e2992b84062cf5f53a8faf6e309",
         "occurrence": 0
       }
     },
@@ -4346,7 +4346,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog",
-        "syntaxHash": "b11872c461695bb4064efa549726b449923a7a2035fe454fec9787fbf7bfb6c4",
+        "syntaxHash": "e3f063ad1945e4bfbc519234ec964d5674e8ec8bc03d19d8256b9874f10261da",
         "occurrence": 0
       }
     },
@@ -4399,7 +4399,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "495657d6dd405d5456e91567782bb74ec5d9bf3bdd4d07292757129fbcb3f9a3",
+        "syntaxHash": "18588a39402356d52e041120b1cd5a981e9970672457c45a2fe45b034f19ac0b",
         "occurrence": 0
       }
     },
@@ -4424,7 +4424,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "8bfe37282b582ca7be911236ed7a24f5d162dcfb0dc9effa7985fa166287d9eb",
+        "syntaxHash": "595b555a9bf23879dab2188d3d57538620d32d9f082d4fd68e09da31769604e7",
         "occurrence": 0
       }
     },
@@ -4449,7 +4449,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
-        "syntaxHash": "f2af98b9ad4040153fac2dd3afc0040c1c1397de393e8703fba2f6d14cca2d74",
+        "syntaxHash": "6f74cd886d9ce09d91cc112672feca1d64250c7f5fb8403be6f5809eba4f3df4",
         "occurrence": 0
       }
     },
@@ -4474,7 +4474,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -4527,7 +4527,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog",
-        "syntaxHash": "187113e4eda6bb981f92ee15835a19e27a48d2fb636aaa1d130b5d70a19d9236",
+        "syntaxHash": "cce9dd359bf1aedc20d7fbd6eb3912a17d8006d7e31d2293dc59c11ded2de0e6",
         "occurrence": 0
       }
     },
@@ -4555,7 +4555,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog",
-        "syntaxHash": "ad073d515253923d8e25f712e74e3c6323de7ea43545347e29555dfd81af49ef",
+        "syntaxHash": "bb942dbde5dc0d82b2c162433004f17f5edb3cfab6052e88991f0cad053794a9",
         "occurrence": 0
       }
     },
@@ -4583,7 +4583,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -4664,7 +4664,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx#WithdrawDialog",
-        "syntaxHash": "a90045d29014666169a9368b7bcf981d6ac7bd5938897017b8d25bbd75374201",
+        "syntaxHash": "43df8864011c49cc9a298c1e978feac535e4aeb789759d7821e54f9d75c887c1",
         "occurrence": 0
       }
     },
@@ -4692,7 +4692,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/modal/modal.tsx#Modal",
-        "syntaxHash": "226d9ffc3dd2f5102b2c24c5c3bab1165bfbe58e74e8a99ba4470250fddb916f",
+        "syntaxHash": "96a6882d85cb573270f24d04a6221a1eada9d6656cc444e200fbe5c39a9b0d26",
         "occurrence": 0
       }
     },
@@ -4742,7 +4742,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions",
-        "syntaxHash": "a7e34a2a55f46e26293329b7032e917f8aceb2ec95964bc0be6d839c81f05a57",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       }
     },
@@ -4766,7 +4766,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions",
-        "syntaxHash": "a8989669aa45adcdb462efdf21f2a6e5754c01048ff4bd01d93e90a99c773985",
+        "syntaxHash": "de8653fb0cf34a0c32215cc9efa7b17d3dfca7b41d926742f97df19a23c26fcc",
         "occurrence": 0
       }
     },
@@ -4788,7 +4788,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionPhaseStepper.tsx#SessionPhaseStepper",
-        "syntaxHash": "fea247e7eee7c74faae094f112b037d9714329f9ed14ca9d8a8c0b7daa778ffd",
+        "syntaxHash": "b42aa73195b7ac5d61323e118c41395d56ce05c63825d0295d9b35932d969e40",
         "occurrence": 0
       }
     },
@@ -4811,7 +4811,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup",
-        "syntaxHash": "84541a499947c1724977244080b79b4f0ad1daf4f13007e216c79aba26f5059e",
+        "syntaxHash": "896eab635050ef5586d6541feb7ab3cb54c5971979dc78f58f3505ade518bc5d",
         "occurrence": 0
       }
     },
@@ -4831,7 +4831,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx#ApplicationApprovalContent",
-        "syntaxHash": "8d73d186981688e197016a8a55718c262101f1b600f229ff8cced4814b37e638",
+        "syntaxHash": "5aaac23c0e69e896fd326042fc3e88defbe1cb37c3496c55f739f1c05257179b",
         "occurrence": 0
       }
     },
@@ -4854,7 +4854,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/SeatMeter.tsx#SeatMeter",
-        "syntaxHash": "7c47385b94690f8ca0dac747db4040eacb85f4a2ba73189b974d41635ce5fbda",
+        "syntaxHash": "25c2ce450bee1a2297c782ac24a4d5035edf001c0ce97ad061bfd19d3f0225f8",
         "occurrence": 0
       }
     },
@@ -4876,7 +4876,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/radio-group/radio-group.tsx#RadioGroup",
-        "syntaxHash": "5d9b911e7473d7279c88a03eb905b742578d3eff7a69e1cf4d2be3d8066746ad",
+        "syntaxHash": "4f88c3d6f6b234d37ee2db5e97fb68a1132a1911a1b38b53292053b84b8303e3",
         "occurrence": 0
       }
     },
@@ -4897,7 +4897,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationsSidePanel.tsx#ApplicationsSidePanel",
-        "syntaxHash": "6009998018f64181f169437c0f9c2469bc2f8f739704cd3c369eaab73bfe1960",
+        "syntaxHash": "194369adfcf5cce6cde7cba529072934f531a2e3bf95d86be303c46c640a6a0c",
         "occurrence": 0
       }
     },
@@ -4923,7 +4923,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/SubmitSidebarContent/SubmitSidebarContent.tsx#SubmitSidebarContent",
-        "syntaxHash": "6303167a94346c6f3eb71af8875c11420d207c08eabe4d744c2cd2828957b587",
+        "syntaxHash": "ef1738d1580fe84cd417450349cfcf89e63568192d7cae47f32f18382a5fa982",
         "occurrence": 0
       }
     },
@@ -4949,7 +4949,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/SubmitTimeBlocksPanel/SubmitTimeBlocksPanel.tsx#SubmitTimeBlocksPanel",
-        "syntaxHash": "0dbeddecd11748dce411c08cc73ab556ac7905047700651e69f7ce26961239dd",
+        "syntaxHash": "a173c3c2a69f4112dd40602bc2dfbb36a5ad11a612c16c79010646194796c317",
         "occurrence": 0
       }
     },
@@ -4975,7 +4975,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor",
-        "syntaxHash": "661c40a7afb6354a751bcb075627d1f25d4d6a3a491ab5feb6825c840f0fa721",
+        "syntaxHash": "07cd4e8e552d746b85cd0d31ee50e4d4c25b4ac45b976f04cc6592b03e323d4c",
         "occurrence": 0
       }
     },
@@ -5002,7 +5002,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/ScheduleCalendar/ScheduleCalendar.tsx#ScheduleCalendar",
-        "syntaxHash": "2aa5e209bb052df43685d1d6cc19c49ea2d3f12c2fa40b996cbd3f86dd4279f5",
+        "syntaxHash": "78e16b976c25db16ac9b0d3b00c890c779b8ee96550313067c7d35ac2853e5de",
         "occurrence": 0
       }
     },
@@ -5028,7 +5028,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/BaseAvailabilityCalendar/BaseAvailabilityCalendar.tsx#BaseAvailabilityCalendar",
-        "syntaxHash": "ae379e60e1645da5cb4c454fa509f80eccb2570ae46f97a0b4c7dad5c0f20246",
+        "syntaxHash": "2709fdd48938c1ec241a3e637688eb3b72c696b6c9276247b01e481633164668",
         "occurrence": 0
       }
     },
@@ -5051,7 +5051,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx#WorkspaceStickyBar",
-        "syntaxHash": "e448287dd6d7bb07a4e3dc453ace4bf75992111831978202831fa38d79b10dde",
+        "syntaxHash": "dae8cfaad9635ddacefbe261469e4f057c5ec10374040f2528c6cea773491a6f",
         "occurrence": 0
       }
     },
@@ -5077,7 +5077,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/SubmitSidebarContent/SubmitSidebarContent.tsx#SubmitSidebarContent",
-        "syntaxHash": "6303167a94346c6f3eb71af8875c11420d207c08eabe4d744c2cd2828957b587",
+        "syntaxHash": "ef1738d1580fe84cd417450349cfcf89e63568192d7cae47f32f18382a5fa982",
         "occurrence": 0
       }
     },
@@ -5096,7 +5096,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "d2f070b9b1342918cbecd2fc1cbead1a600bd2d072ace1fcd5cdbf7b55c1f3a7",
+        "syntaxHash": "b2a62cf9d5afb5c58a059a7daf0bb833f04353fa12fe479eca18a6357e2d3f07",
         "occurrence": 0
       }
     },
@@ -5122,7 +5122,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx#ConfirmSidebarContent",
-        "syntaxHash": "145e637ef125f98739e4544e9aa85766a2e5325691a921ad87c90b003a033d2a",
+        "syntaxHash": "4e5aae01cf7f10415a11b60d4e17b541ae183c7fcac15b9ec0f1657af31efe92",
         "occurrence": 0
       }
     },
@@ -5149,7 +5149,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmTimeBlocksPanel/ConfirmTimeBlocksPanel.tsx#ConfirmTimeBlocksPanel",
-        "syntaxHash": "63fcb07c9b347e96efb66a57600d851bf4cf7ec179083edf1694622767676e78",
+        "syntaxHash": "2a624ecac25aace0d7035718c0ccf849e4b2b5f121007b9eccd75ea45a04ea22",
         "occurrence": 0
       }
     },
@@ -5175,7 +5175,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor",
-        "syntaxHash": "661c40a7afb6354a751bcb075627d1f25d4d6a3a491ab5feb6825c840f0fa721",
+        "syntaxHash": "07cd4e8e552d746b85cd0d31ee50e4d4c25b4ac45b976f04cc6592b03e323d4c",
         "occurrence": 0
       }
     },
@@ -5202,7 +5202,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/DayTimeline/DayTimeline.tsx#DayTimeline",
-        "syntaxHash": "b35645adcb1789543468be505fda7b26ec1230bd9a68f32a2ff166a4f98f81a1",
+        "syntaxHash": "c14a601f23cb1bd8c2326bc8e9683023d6bdd5497a24903280091974e8bc8f57",
         "occurrence": 0
       }
     },
@@ -5228,7 +5228,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/DayTimeline/DayTimeline.tsx#DayTimeline",
-        "syntaxHash": "42fab5502a5f2adeb30c5c426b2b94a31fd3324e14b7abbb8a6cda729a5aaae7",
+        "syntaxHash": "c1f9ddbe1fa52ec85c7695091f40b9ea2a23d53756e1f734f69194ef8cc42645",
         "occurrence": 0
       }
     },
@@ -5254,7 +5254,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/DayTimeline/DayTimeline.tsx#DayTimeline",
-        "syntaxHash": "d8cd6b69f769f0bd715a9cd5b9190a08fc1e3fd8b8a8a26cae1cdc3f1c392c14",
+        "syntaxHash": "deb7f905c93dc772c1a13a3d3b11d0efc27c1ce69abeaf183108b9957afec3db",
         "occurrence": 0
       }
     },
@@ -5280,7 +5280,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/DayTimeline/DayTimeline.tsx#DayTimeline",
-        "syntaxHash": "e35a3956936eb18b1ab6e884a63f71ec428968e9b50e3e7a373c4b994d998494",
+        "syntaxHash": "e02462559a09fee513abe726552ec747e2768721e622f1e1ae68087ce72e8037",
         "occurrence": 0
       }
     },
@@ -5303,7 +5303,7 @@
       "code": "SURFACE_UNRESOLVED_BUTTON_SLOT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx#WorkspaceStickyBar",
-        "syntaxHash": "e448287dd6d7bb07a4e3dc453ace4bf75992111831978202831fa38d79b10dde",
+        "syntaxHash": "dae8cfaad9635ddacefbe261469e4f057c5ec10374040f2528c6cea773491a6f",
         "occurrence": 0
       }
     },
@@ -5330,7 +5330,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/ScheduleCalendar/ScheduleCalendar.tsx#ScheduleCalendar",
-        "syntaxHash": "2aa5e209bb052df43685d1d6cc19c49ea2d3f12c2fa40b996cbd3f86dd4279f5",
+        "syntaxHash": "78e16b976c25db16ac9b0d3b00c890c779b8ee96550313067c7d35ac2853e5de",
         "occurrence": 0
       }
     },
@@ -5356,7 +5356,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/BaseAvailabilityCalendar/BaseAvailabilityCalendar.tsx#BaseAvailabilityCalendar",
-        "syntaxHash": "ae379e60e1645da5cb4c454fa509f80eccb2570ae46f97a0b4c7dad5c0f20246",
+        "syntaxHash": "2709fdd48938c1ec241a3e637688eb3b72c696b6c9276247b01e481633164668",
         "occurrence": 0
       }
     },
@@ -5382,7 +5382,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx#ConfirmSidebarContent",
-        "syntaxHash": "145e637ef125f98739e4544e9aa85766a2e5325691a921ad87c90b003a033d2a",
+        "syntaxHash": "4e5aae01cf7f10415a11b60d4e17b541ae183c7fcac15b9ec0f1657af31efe92",
         "occurrence": 0
       }
     },
@@ -5409,7 +5409,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmTimeBlocksPanel/ConfirmTimeBlocksPanel.tsx#ConfirmTimeBlocksPanel",
-        "syntaxHash": "63fcb07c9b347e96efb66a57600d851bf4cf7ec179083edf1694622767676e78",
+        "syntaxHash": "2a624ecac25aace0d7035718c0ccf849e4b2b5f121007b9eccd75ea45a04ea22",
         "occurrence": 0
       }
     },
@@ -5428,7 +5428,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "d2f070b9b1342918cbecd2fc1cbead1a600bd2d072ace1fcd5cdbf7b55c1f3a7",
+        "syntaxHash": "b2a62cf9d5afb5c58a059a7daf0bb833f04353fa12fe479eca18a6357e2d3f07",
         "occurrence": 0
       }
     },
@@ -5450,7 +5450,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/history/[id]/_components/PlayedScenarioCard.tsx#PlayedScenarioCard",
-        "syntaxHash": "64852ffa566fece9b0a7817defc14cf781d40fa40ebc9309bdd812fa7d8fa353",
+        "syntaxHash": "fd2461990afb98425b85c337538b96ff7b6dd1a331c153a99437b44e08cbd879",
         "occurrence": 0
       }
     },
@@ -5471,7 +5471,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionStats/StatTiles.tsx#StatTiles",
-        "syntaxHash": "101f97ff4d0dc0be5ab16488ce98f346e287ab19605db868f150265ac8b7662e",
+        "syntaxHash": "d6e6c03127b8a0a4bc2d6e47fc46afeacb86dd51af6ebb42065ab7942a41eee4",
         "occurrence": 0
       }
     },
@@ -5492,7 +5492,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/history/[id]/_components/CompanionsSection.tsx#CompanionsSection",
-        "syntaxHash": "4d0e2ad9429db38a521196f6a1707db4eab97e9f1a008ef53daa166222e5d133",
+        "syntaxHash": "a2903144370f234f38b3d57fc3e4e79bba32cac3e0458966a17d8a574103695b",
         "occurrence": 0
       }
     },
@@ -5514,7 +5514,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "977ff77c755d04243e867be378312a59ba9efed098a1d58d833c7357b351fbd9",
+        "syntaxHash": "440b855f891c5c78170bcf09f8b6bc7f84ea3924fdf6f622e9f8247131a63c70",
         "occurrence": 0
       }
     },
@@ -5536,7 +5536,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "c4b34aca8ab6e1ba31d497cbbe2b8b97ff03b2d45574facf505e51876089f0f1",
+        "syntaxHash": "e082e0a529f02baff9f6eb8bbfbe1c85eddce36ea5f2acbb15d007b128e517b7",
         "occurrence": 0
       }
     },
@@ -5553,7 +5553,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/SessionForm.tsx#SessionForm",
-        "syntaxHash": "8355a3a62ec0dc654805cc70fb32360688e096c396026c6efd1f9f68c7e46133",
+        "syntaxHash": "0ac9a757757cea7b485205192ef30908753cd1b0aa235d24b825237ce28d93dc",
         "occurrence": 0
       }
     },
@@ -5575,7 +5575,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "977ff77c755d04243e867be378312a59ba9efed098a1d58d833c7357b351fbd9",
+        "syntaxHash": "440b855f891c5c78170bcf09f8b6bc7f84ea3924fdf6f622e9f8247131a63c70",
         "occurrence": 0
       }
     },
@@ -5597,7 +5597,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "syntaxHash": "c4b34aca8ab6e1ba31d497cbbe2b8b97ff03b2d45574facf505e51876089f0f1",
+        "syntaxHash": "e082e0a529f02baff9f6eb8bbfbe1c85eddce36ea5f2acbb15d007b128e517b7",
         "occurrence": 0
       }
     },
@@ -5618,7 +5618,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/users/[id]/_components/UserProfilePanel.tsx#UserProfilePanel",
-        "syntaxHash": "08ba44429f727a284437e28bf27b2ea9f30857a3b6ff32ca244f329d92cd259e",
+        "syntaxHash": "27f97ec52528db15ba895009a308ac04e3b9acc14442791c567e6dc5292bd7ad",
         "occurrence": 0
       }
     },
@@ -5639,7 +5639,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/users/[id]/_components/UserProfilePanel.tsx#UserProfilePanel",
-        "syntaxHash": "5665208c114ae0023186d1578e76a8d20926bae02e70dd9b27921eeca3d2b386",
+        "syntaxHash": "ffe8c21abf74b50706eb3fe151659e3ed92dd1d17a013df93b3601818c9a4a75",
         "occurrence": 0
       }
     },
@@ -5659,7 +5659,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -5678,7 +5678,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "7f862f372ff9f1f47f0725aa88d5dab4b16c213b787f709a5aa00da06678c376",
+        "syntaxHash": "f6e622455ad9ab185eb32f7c9ddae6c4da034a42803fdf3595cc1397f01edb1c",
         "occurrence": 0
       }
     },
@@ -5697,7 +5697,7 @@
       "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
         "ownerId": "function:src/components/blocks/BrowsePanel/BrowsePanelToc.tsx#BrowsePanelToc",
-        "syntaxHash": "909df42eb4b44bad10ea32a3d66fafc6ff7ee68ab031d350ae7b540f1880fc45",
+        "syntaxHash": "5fddd71d545e2499f8024f6c05d85a2ea1c451fbea600be0b08af971be5949a3",
         "occurrence": 0
       }
     },
@@ -5716,7 +5716,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/users/[id]/_components/HostedRecruitmentsSection.tsx#HostedRecruitmentsSection",
-        "syntaxHash": "b837849d5d69155cc6fb2a1878ac49f6a56b484864512ed4c1bd1f05142e2976",
+        "syntaxHash": "7a88d3ab0a6351e770a2771cea4577d26e430402f7bbff416cd236a39cdefc3d",
         "occurrence": 0
       }
     },
@@ -5735,7 +5735,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "d673a7c2d6afceea66d32f770043efc519803b0dbaf880c0870589bb794ed117",
+        "syntaxHash": "ada4d9124cc8157e6eb6a15c1e139b4cdc32e9cf97efee6d0a0451c1da4be362",
         "occurrence": 0
       }
     },
@@ -5754,7 +5754,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/users/[id]/_components/UserReviewsSection.tsx#UserReviewsSection",
-        "syntaxHash": "29f86ad6bea4cfbae4a81006eb63b6424c466d087030f31d72946ed870b93890",
+        "syntaxHash": "8a88c22cc41b045b080c10f0c0aa3f24cd340901ae185fa44719948d1522289b",
         "occurrence": 0
       }
     },
@@ -5776,7 +5776,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
-        "syntaxHash": "72ea9e9ddaade20ceaab4b3326e5edce301e7a5a1ed746a46270474fef0d3071",
+        "syntaxHash": "1dd0e387edade72203beb218767988bddb18bfeff19722182c4c70761becf986",
         "occurrence": 0
       }
     },
@@ -5796,7 +5796,7 @@
       "code": "SURFACE_UNRESOLVED_COMPONENT",
       "anchor": {
         "ownerId": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup",
-        "syntaxHash": "84541a499947c1724977244080b79b4f0ad1daf4f13007e216c79aba26f5059e",
+        "syntaxHash": "896eab635050ef5586d6541feb7ab3cb54c5971979dc78f58f3505ade518bc5d",
         "occurrence": 0
       }
     },
@@ -5813,7 +5813,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingHeader.tsx#LandingHeader",
-        "syntaxHash": "3ae7521656c47e432481b2df2037a48b5d038c25a030f8d65c80d59e9dbb6887",
+        "syntaxHash": "398bb6e06296a7f311c213c92e98d1e2db2622fab51485e3d77bbf095a2fd4d0",
         "occurrence": 0
       }
     },
@@ -5830,7 +5830,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingHeader.tsx#LandingHeader",
-        "syntaxHash": "4a7c5ad1fcf638f2f3611d97ce8a0540e2542af103d64c95ee66afa829c03e29",
+        "syntaxHash": "48a6825c8eee707190fd750aecde6b5ef16a3fbc6e06a525de03749a276a8db9",
         "occurrence": 0
       }
     },
@@ -5847,7 +5847,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingHeader.tsx#LandingHeader",
-        "syntaxHash": "6820117924bdd5e391c45e3800df76caa33a6078fdad4b1a20a412caca641eab",
+        "syntaxHash": "fced3ff2e99bfe9e555c636d10becd91324300615725e5c68c996055bb4e0b15",
         "occurrence": 0
       }
     },
@@ -5864,7 +5864,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingHeader.tsx#LandingHeader",
-        "syntaxHash": "fd08dec09cb707c189e219751be9afc27c53a12dedc38c7228bc9ee7224e907b",
+        "syntaxHash": "fd4698df4ab24086df947e7e85f2981208221f09b33ed8640b53e7f478e1c5a9",
         "occurrence": 0
       }
     },
@@ -5881,7 +5881,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingFooter.tsx#LandingFooter",
-        "syntaxHash": "468831f793eaf89426527208a1eecad1b681293c771614a405cdc049368ab87c",
+        "syntaxHash": "47ff660f7d79afe66e6e3d571b338b0a235c516ece0932f24df6106d5c67c5b4",
         "occurrence": 0
       }
     },
@@ -5898,7 +5898,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingFooter.tsx#LandingFooter",
-        "syntaxHash": "6807e230c2d5ee88da5d8a427cbbe6c9bcadadeb70464faedfffdb44b64bba4b",
+        "syntaxHash": "af1a82b9f4787c57b4f18f853df20a40688a254000ae1d55d76b2056dca95d19",
         "occurrence": 0
       }
     },
@@ -5915,7 +5915,7 @@
       "code": "SURFACE_SITE_AMBIGUOUS",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/LandingFooter.tsx#LandingFooter",
-        "syntaxHash": "c8f28f7bd1203ceaec26ec5254ada9083c2a62f7edd873c5ef2ef125cb16e670",
+        "syntaxHash": "c3e825dcc225d8f4b86c5d75d10360b89eeebe94656699e8e54a1cd12aae2a64",
         "occurrence": 0
       }
     },
@@ -5932,7 +5932,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/HowToSteps.tsx#HowToSteps",
-        "syntaxHash": "5ed9b00bb9ea0880e71f2f7339c5e40861da38b4e6dfde10fedc1a5500930dc2",
+        "syntaxHash": "58b615369260df713c5ef13dc91443ed271565a3b249bb5a3496af0c16ef08f4",
         "occurrence": 0
       }
     },
@@ -5949,7 +5949,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/FeatureShowcase.tsx#FeatureShowcase",
-        "syntaxHash": "3ee27e094f5d7c4b1865c6dd6ad7d2e75447d7f4ba825117059470c058e621b3",
+        "syntaxHash": "13153eb7e8abdb9a17dbdd49e4f9aca1a79552a6c1bdc5d504aae79689efbbf1",
         "occurrence": 0
       }
     },
@@ -5966,7 +5966,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/FeatureShowcase.tsx#FeatureShowcase",
-        "syntaxHash": "62a5f9c19d873ef5afd4cc3d53d297de09d5ff9360316c78a85e2e42cc052be9",
+        "syntaxHash": "b0934f523f4324ed01bfb8a6b9a8b7a54de7e474ab1597e08f987d1cf87f5056",
         "occurrence": 0
       }
     },
@@ -5983,7 +5983,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/SupportedSystems.tsx#SupportedSystems",
-        "syntaxHash": "0560801d2a2238ac4d439937bba2d1178e36f637d3e134813a92048af5e3de05",
+        "syntaxHash": "2e75193dde1ee36edf4e9aa55bbc1faa63dd0b988dea926712a0ffa6d74c640d",
         "occurrence": 0
       }
     },
@@ -6001,7 +6001,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/HeroIllustration.tsx#HeroIllustration",
-        "syntaxHash": "0bd9e984b3eb3aa8aece45cdd545abeaab0ed8487a3307590b1db849f9aa450d",
+        "syntaxHash": "570ab850e269529a9b764aac12935c94881a4915bc3bcb922f7ba6f2bdc526fa",
         "occurrence": 0
       }
     },
@@ -6019,7 +6019,7 @@
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
         "ownerId": "function:src/app/_components/landing/HeroIllustration.tsx#HeroIllustration",
-        "syntaxHash": "8008ac9c8e84b0a786fc91389d401be097f7c36d8bf554da33bcd372b3cd07c4",
+        "syntaxHash": "a17a1d11246d289c9864c2f14bfb11e65e39feed6c02f2cdcaf37f562b6bc703",
         "occurrence": 0
       }
     },
@@ -6045,10 +6045,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "b5195f3c639b576abb2ad0a67d3a6149da4f836b64b7bae054e80c63050420ff"
+      "bindingDigest": "7f6f5d4fd38d9afbc4a04a9d8e73d4318398be655ae23a8b78c1c7b151754b8c"
     },
     {
       "category": "unresolved-binding",
@@ -6079,10 +6079,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "5644ab3388d7f7159125dd9056e8fc932ef41e2e5ec8ee941cebbb0e595a705e",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       },
-      "bindingDigest": "d3257178148abd0e120bf8bf482119416ae51b304b550ce34fa919bb05a4c6fc"
+      "bindingDigest": "bc01c9207491811c734590793d17a93976ba975ae2813b0ad42b15234c3ba820"
     },
     {
       "category": "unresolved-binding",
@@ -6111,10 +6111,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "3b70a3c5704ffc5c6a562a0a54774e915fc884ae40df19dc9dfde727ae8de444",
+        "syntaxHash": "234c99b336963a22eb45858591151e3588069ff8107e9961f7d82325a76f3537",
         "occurrence": 0
       },
-      "bindingDigest": "25f32012057c07c5953ceb55b81b0be43fe5d5408dfc9100a593d9dda9ad928a"
+      "bindingDigest": "ef0b3cacbff441358bbfd3270c4b399dcfcb4e3e7a828b63aca17667e7d79776"
     },
     {
       "category": "unresolved-binding",
@@ -6142,10 +6142,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx#FeedbackCompactList",
-        "syntaxHash": "d0f1db866d46fae3ad7d29879c1ee8317f109cc85b31d178ec639c34b58a492c",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       },
-      "bindingDigest": "df9dda7cd3ad5bbe2e243c8defccea5918cb0506b8ecc58c6699c383ed8e384b"
+      "bindingDigest": "8dd435353a020d90da0d523103cc19a29b65cb1ee165c01fd5d025ef71108679"
     },
     {
       "category": "unresolved-binding",
@@ -6177,10 +6177,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "5644ab3388d7f7159125dd9056e8fc932ef41e2e5ec8ee941cebbb0e595a705e",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       },
-      "bindingDigest": "51c5697bff7145c7646d88d2b9ef7ad172a2b70e3d83b71206f10b448da78563"
+      "bindingDigest": "3b3bb8ca3a6e5e68b0605d1e38829f1c3aa39d6708f676130bf791e7e32b59f2"
     },
     {
       "category": "unresolved-binding",
@@ -6210,10 +6210,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "3b70a3c5704ffc5c6a562a0a54774e915fc884ae40df19dc9dfde727ae8de444",
+        "syntaxHash": "234c99b336963a22eb45858591151e3588069ff8107e9961f7d82325a76f3537",
         "occurrence": 0
       },
-      "bindingDigest": "349f37e017234c832982055d99505df7d1b84d1087e66d90492bc7973116ff70"
+      "bindingDigest": "c5756c3ee01ead1be317bd8a6b52364e756b49afd35129ef672be951ba98ac55"
     },
     {
       "category": "unresolved-binding",
@@ -6241,10 +6241,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx#RecruitmentCompactList",
-        "syntaxHash": "6e85c750adc64cd54143ff363b93ec395036fec645d45067eb122f6f00700074",
+        "syntaxHash": "bf3f840c4583a174f2ea6c4f203e53a8b1542f0ae1667a5c9194da8d62ae2574",
         "occurrence": 0
       },
-      "bindingDigest": "c1ed9f5408d46690bce1462329401f70a4fbff2a744447a0a821f71f8327d90a"
+      "bindingDigest": "114d4d9ddcf001e588d32fc88047430b9466c11229296381c08ee276b268a656"
     },
     {
       "category": "unresolved-binding",
@@ -6272,10 +6272,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx#ScenarioCompactPane",
-        "syntaxHash": "550c0b7f3eb6df4f51c0e411998f4055703806a42fc251735b3a131680e54fc3",
+        "syntaxHash": "00bc9d553c973a59f9e92010463318bc1dae98e93c8e24767bf06e3f490b8d2b",
         "occurrence": 0
       },
-      "bindingDigest": "999ef314dba0e2bb9dbc23305ab9b20159d68260d0991702a40f4d12ddbddd91"
+      "bindingDigest": "8cb4e35409f3d292d9682e376b07339fce6728a8af2effed4e9e09c4da7925e5"
     },
     {
       "category": "unresolved-binding",
@@ -6303,10 +6303,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange",
-        "syntaxHash": "4107209867c157761d18ab9aba65d4f936c033b7cbb945770250bc02542ccfe9",
+        "syntaxHash": "702fc9bc15120f1e01eebe7b557b33410f53ba002e8ad327e91cb6edd20501d4",
         "occurrence": 0
       },
-      "bindingDigest": "8f6ef7de158e1017e5a3564404278b438a7534dd746182a10eb1122518c694f8"
+      "bindingDigest": "baee637d7bfeb09ff6cf8c081f5fd2aa7002987d51cb20f37873d66029c6c6f9"
     },
     {
       "category": "unresolved-binding",
@@ -6334,10 +6334,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "b67ed22c8d478e6e0440f5e520bcb4df69a920d2137075a5b2cea01af435ea72",
+        "syntaxHash": "3c932b7242d6c1cd753ef5ebe77e93162b522fb15a2dc2dc7a05ca881f723456",
         "occurrence": 0
       },
-      "bindingDigest": "3f2e074de5389bea535e2e7807d9d86fa7656e4182dd6eb0d6a781fa43cccb42"
+      "bindingDigest": "c46d0f072ca92c8c3b5dd9180bd7b4ed61bdb926d5a7f1f7a288848987a3bd5b"
     },
     {
       "category": "unresolved-binding",
@@ -6365,10 +6365,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "fabcc170df5e49d9aa71a8bb6aae82a0243b5b28dd0394bc822563c1730bef2e",
+        "syntaxHash": "c8bdf70f01feade5fe547c074e2b35e0ca063b0f5f1f01394539caf80cd1d228",
         "occurrence": 0
       },
-      "bindingDigest": "3f2e074de5389bea535e2e7807d9d86fa7656e4182dd6eb0d6a781fa43cccb42"
+      "bindingDigest": "c46d0f072ca92c8c3b5dd9180bd7b4ed61bdb926d5a7f1f7a288848987a3bd5b"
     },
     {
       "category": "unresolved-binding",
@@ -6396,10 +6396,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleSubmit",
-        "syntaxHash": "f841a64a170c115aae3dbdc13ef29221461bb27a8b943dbc93cc82c1c5cc4862",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       },
-      "bindingDigest": "e636f22dd25fb647e485d031b73e9d476dc68b2670dea7188310527cf473cbf0"
+      "bindingDigest": "0f1e4198c0cbfffcb68b0304b58d98e2f408540fc0e64b7bcd58fe373c6cc9e4"
     },
     {
       "category": "unresolved-binding",
@@ -6423,10 +6423,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx#ScenarioCompactPane/handleOpenChange",
-        "syntaxHash": "99ea349726603d094cda7937af6752e879ecb5bf238aee15eb828989d004aa90",
+        "syntaxHash": "d1945ae6a717455feb21fa0095e438fba738a576d03ba2e032220ae15f09b2b9",
         "occurrence": 0
       },
-      "bindingDigest": "c396576d2bdd11d487a96afece2d65b38dc4064bc0f92d5d0a609d684d7ce6ee"
+      "bindingDigest": "c97b6b38b166a0ed238e68b68adff9acb61a5bd9035c2e3a573358898ce05801"
     },
     {
       "category": "unresolved-binding",
@@ -6449,10 +6449,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx#LoginPrompt",
-        "syntaxHash": "148b97da871e3ced47673f6eea3f36870ed77a78c3cf8a46fb644a770f5357b6",
+        "syntaxHash": "42ada66e15846da6d71d296187cfd518824a40e3c0432955fc07cc06013d358e",
         "occurrence": 0
       },
-      "bindingDigest": "da4ef5141de2a3968be8cf06e25e9a94d121501c32b33d991e939b5c68c9c178"
+      "bindingDigest": "1d7bbfc6dc69417dc296dd5f1a41d49cafe0da791243a8538f3734757cd2ae22"
     },
     {
       "category": "unresolved-binding",
@@ -6480,10 +6480,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/SessionCompactList/SessionCompactList.tsx#SessionCompactList",
-        "syntaxHash": "4b48f391714a7f7370ba0d5284d623b97e3acda986e9c960a75f525fa3f25629",
+        "syntaxHash": "59ee428999ecb2b618d3f11219261c5c64cf08e32c0d6e4901fab610d91ccc10",
         "occurrence": 0
       },
-      "bindingDigest": "8fcc87b5d9652260669c16db0eecb79a8f52a3fcfc8a76819ca1beb36e5344ba"
+      "bindingDigest": "af11c5794a195c1369f5ef1f4cfd50304897ca35b6754f5817af13eaaa769f0b"
     },
     {
       "category": "unresolved-binding",
@@ -6514,10 +6514,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "5644ab3388d7f7159125dd9056e8fc932ef41e2e5ec8ee941cebbb0e595a705e",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       },
-      "bindingDigest": "86de8226e03b5051133e5efba0d9dd9bd958c6949a467218e2cc791e6ba27675"
+      "bindingDigest": "0ad75215c0942107983d8b695aa09565c587043ecb40bb0b97f61faffd2ea752"
     },
     {
       "category": "unresolved-binding",
@@ -6546,10 +6546,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterSheet/FilterSheet.tsx#FilterSheet",
-        "syntaxHash": "3b70a3c5704ffc5c6a562a0a54774e915fc884ae40df19dc9dfde727ae8de444",
+        "syntaxHash": "234c99b336963a22eb45858591151e3588069ff8107e9961f7d82325a76f3537",
         "occurrence": 0
       },
-      "bindingDigest": "d103937a1dcf154eabc80d118cb71c00d438ffb7ef1cf70ea194cf6c1ba75127"
+      "bindingDigest": "1f65c2584c3f90e59813814aa58826dab62d361f3b8fe51ad7088a2cbd6d1192"
     },
     {
       "category": "unresolved-binding",
@@ -6577,10 +6577,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/history/_components/HistoryCompactList/HistoryCompactList.tsx#HistoryCompactList",
-        "syntaxHash": "da849189219709fe379562140951e1857ba6f26bd10d01519d44e5d06c6a16c0",
+        "syntaxHash": "32c9dfa07112bdadb289241c53995edff239c8dc595392035fe8cd6219ed9df9",
         "occurrence": 0
       },
-      "bindingDigest": "939377f7ac6d2f1b92a3f64cc53e8c39e0dd46b102d9e4021f0f26b4a0e069fc"
+      "bindingDigest": "ded0b8ef45a0e207a82838b805b2b2099810dbe801b6bff934fa089e38801951"
     },
     {
       "category": "unresolved-binding",
@@ -6603,10 +6603,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx#LoginPrompt",
-        "syntaxHash": "148b97da871e3ced47673f6eea3f36870ed77a78c3cf8a46fb644a770f5357b6",
+        "syntaxHash": "42ada66e15846da6d71d296187cfd518824a40e3c0432955fc07cc06013d358e",
         "occurrence": 0
       },
-      "bindingDigest": "9d422625fcc7b8d65df6feb8a10faccce4f7665f0be0936cd14e0bcd6c8f3d0f"
+      "bindingDigest": "e682be3b36e3585bf48317b7016d7abb534ffabee7ac5b82d2fe10c225a75752"
     },
     {
       "category": "unresolved-binding",
@@ -6621,10 +6621,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "f72cec51718d46e92208fb6e98b5a7d212431b652a4b5a2e3257e14e443347f6"
+      "bindingDigest": "713278761a494bab4ef8673d899b166b39659be76ee6e0a33c3df8036bdab203"
     },
     {
       "category": "unresolved-binding",
@@ -6642,10 +6642,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/AdminSection.tsx#AdminSection",
-        "syntaxHash": "084780b286866a90b6011994e171d634eda2b3fa52259376cbc6eb4a9649481c",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       },
-      "bindingDigest": "c63078ca0553ca1bde70160b564fe61e62270b5f997440f510bd6f5379db9da5"
+      "bindingDigest": "45fa4ef8ef28e6f2080d844353b4a2216c3bff4dc541593f0a49786200147716"
     },
     {
       "category": "unresolved-binding",
@@ -6663,10 +6663,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/StatusProgress/StatusProgress.tsx#StatusProgress",
-        "syntaxHash": "2b4dc0d816466f871cb1b8f7d6d0acd3182689660257581289265d3e66e73f97",
+        "syntaxHash": "257f5bdda391e14f5811cd236af5e5a7ca589dee83c170024a64d1081891ed71",
         "occurrence": 0
       },
-      "bindingDigest": "32d446601debdb8b29fa9496b29ccdf6601ae93d7edc84a4650a7646f8df94f3"
+      "bindingDigest": "5a5af2a8e82d5b30c25a1ffdc33b56e4e9ab7650707d4c385d76b680e4cf4ab5"
     },
     {
       "category": "unresolved-binding",
@@ -6685,10 +6685,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton",
-        "syntaxHash": "0a5751de14e6cc96fa202775185b1f3983cd7e2ac7afcb7835012fae9105a96f",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       },
-      "bindingDigest": "f8d1c20e226d96be09f1aace811cd0576557a73084d539ee28c5f780654d409e"
+      "bindingDigest": "315f287f30f355480cff6c5a594d9e53cd0df59d9a63fce9bdf3219951e58dba"
     },
     {
       "category": "unresolved-binding",
@@ -6706,10 +6706,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
-        "syntaxHash": "0d18ae2ac52453bc9cd6fd031eb490d744384b933ad46428cf8e4943b1cc7754",
+        "syntaxHash": "f9751ffafa0d14849c54d858bf39d1659ead0422dd113e0b1fa7f05e7b009e2e",
         "occurrence": 0
       },
-      "bindingDigest": "9d9e4612900a1cf232be15388f7d2d52c56b70d93f45f71a475381d50a636b1a"
+      "bindingDigest": "7e539228817f7a821e01605f3c357e5e0ed6f2ba29eeb3762280b3ab8db08ae1"
     },
     {
       "category": "unresolved-binding",
@@ -6728,10 +6728,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/home/_components/HomeGuest.tsx#HomeGuest",
-        "syntaxHash": "95b9e88fbc4ca7d62dbe01d09f0711ba45f70fd15a86abc1dc3783f0498ca48c",
+        "syntaxHash": "dcade5f834893fe83650cfec533a87ca2f5838accac5bc69cdba8b898e7580ba",
         "occurrence": 0
       },
-      "bindingDigest": "3b722b70948d91e27b7b909bb77fa3ed304a16afa6b8196e0a02a6fe02c70565"
+      "bindingDigest": "55bfa79bbbb209b16907453c8d62299cd0d13a7a18838cce39cf1d0984148584"
     },
     {
       "category": "unresolved-binding",
@@ -6746,10 +6746,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "ef85458da990be1de702feb14533fc56d3f1ce56fc107d326d03a360c712a66a"
+      "bindingDigest": "6fa6d507baeca8e3e6caf6b84d86185018f7f0c3a9985b819204313b12b11778"
     },
     {
       "category": "unresolved-binding",
@@ -6768,10 +6768,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleReset",
-        "syntaxHash": "f163915b114b310c46426e881521a60f91b37e8007a2b02bfa3fbdf9068c1d5f",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       },
-      "bindingDigest": "9b0f42962571baf5fdc1266e62e6a63465dc999691886d97ef637c58d9175082"
+      "bindingDigest": "4e97322223926fe9bf1ff12302a029c6c0afceea226c2c846274ee1efd0bed3e"
     },
     {
       "category": "unresolved-binding",
@@ -6787,10 +6787,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleSave",
-        "syntaxHash": "5e87d58aa4cb7162a88364976ba09f84d70e6b33c5d42467977f4cb49a72dde3",
+        "syntaxHash": "5841e4d7837a35c1209601a943406ef597f15d046ff076ea4ba1cee11e40447c",
         "occurrence": 0
       },
-      "bindingDigest": "6c079a1c70f6844244c9a796efe5cfa7e0e42855431219adc5cf5f8b4f39baca"
+      "bindingDigest": "bea98974d3abe1c9560c5df10e460783fba2fbaa0ef8e78b992555ca54c1eb22"
     },
     {
       "category": "unresolved-binding",
@@ -6806,10 +6806,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleSave",
-        "syntaxHash": "9021e67edb683c16b739a562e2be692d81d7415d9b709e07fd0a72205e530113",
+        "syntaxHash": "adf07b12d250fa0da4440bf498b384293d161fb7635afb285dd11c9214bff3d6",
         "occurrence": 0
       },
-      "bindingDigest": "6c079a1c70f6844244c9a796efe5cfa7e0e42855431219adc5cf5f8b4f39baca"
+      "bindingDigest": "bea98974d3abe1c9560c5df10e460783fba2fbaa0ef8e78b992555ca54c1eb22"
     },
     {
       "category": "unresolved-binding",
@@ -6828,10 +6828,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx#ScenarioBasicInfo",
-        "syntaxHash": "cab6d3494ba7bc76928d8e5cee6cea44776be2c20b5926ba541879b51f6887fd",
+        "syntaxHash": "f860b3fdb4275291fe6a1612a3c2f92488c20c429a9a29f97ac3344cbccdc4ab",
         "occurrence": 0
       },
-      "bindingDigest": "95854b6249868112f9ba89bacb352590437b27a7dcf84b550bc99ed103fe0dc0"
+      "bindingDigest": "cd96b77d6a245deab1dd0ad39bbc26182f55361006faf83f8a491bf791154198"
     },
     {
       "category": "unresolved-binding",
@@ -6846,10 +6846,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "a0ecb80cf16564b569e74080ce6d3a719d1e69b84646b95ae00432b2c6d1f68e"
+      "bindingDigest": "f70169ce2c5aa567a48258edf4e48e62cbc07486a7e8f94921d8ae19ff60f1dc"
     },
     {
       "category": "unresolved-binding",
@@ -6864,10 +6864,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "59ee7a53dde2e54104cb99f0a0c8ca2d41d8695de74abda18ca517041fd06299"
+      "bindingDigest": "6d2a06d153520723c9dc967ee201e937d539580202421881a5d98de23a098f0f"
     },
     {
       "category": "unresolved-binding",
@@ -6888,10 +6888,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
-        "syntaxHash": "3b7752918868bfae40e1997eb9bf3f661dd12827dbe24fa72742eff4e18a6443",
+        "syntaxHash": "d00e7036e8e07cebb3c4122ec4cdf585f43dbe28b761a6a8bc45e8f8417cd652",
         "occurrence": 0
       },
-      "bindingDigest": "0773f11648839602ec60be58d8d77a26a3156b4760ee8d741263ddff2393f3f9"
+      "bindingDigest": "b2b81afa3bafce620e81aa777308ba25d0dff07735ea107195d469012b254e03"
     },
     {
       "category": "unresolved-binding",
@@ -6918,10 +6918,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
+        "syntaxHash": "aa8de6d0d3217588e90f5873c0f0e3ea9ff27a64b63a3f8342308439d38f64f0",
         "occurrence": 0
       },
-      "bindingDigest": "61a90219230a65d685c639ad7767503fba959d8496a59fb0a5f833e729b92c45"
+      "bindingDigest": "facca9979fdfa982dcf2439d6748ce23157fd4cb5c4c5d479ffad266521cb487"
     },
     {
       "category": "unresolved-binding",
@@ -6948,10 +6948,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+        "syntaxHash": "ce10cd03f563d03399f27993fe719996b7c630d3d6c4360edb1628cee8dca27a",
         "occurrence": 0
       },
-      "bindingDigest": "61a90219230a65d685c639ad7767503fba959d8496a59fb0a5f833e729b92c45"
+      "bindingDigest": "facca9979fdfa982dcf2439d6748ce23157fd4cb5c4c5d479ffad266521cb487"
     },
     {
       "category": "unresolved-binding",
@@ -6978,10 +6978,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
+        "syntaxHash": "aa8de6d0d3217588e90f5873c0f0e3ea9ff27a64b63a3f8342308439d38f64f0",
         "occurrence": 0
       },
-      "bindingDigest": "08cd93c6bf5a33ab5bcfb8b73acfaacc69d10db45939f38e6f1bdbf6a715429b"
+      "bindingDigest": "47d491c80c138a7e22ecbbf6eb9f7b8d50f505d0d02ef9f94e69916b4b8cbb19"
     },
     {
       "category": "unresolved-binding",
@@ -7008,10 +7008,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+        "syntaxHash": "ce10cd03f563d03399f27993fe719996b7c630d3d6c4360edb1628cee8dca27a",
         "occurrence": 0
       },
-      "bindingDigest": "08cd93c6bf5a33ab5bcfb8b73acfaacc69d10db45939f38e6f1bdbf6a715429b"
+      "bindingDigest": "47d491c80c138a7e22ecbbf6eb9f7b8d50f505d0d02ef9f94e69916b4b8cbb19"
     },
     {
       "category": "unresolved-binding",
@@ -7038,10 +7038,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
+        "syntaxHash": "aa8de6d0d3217588e90f5873c0f0e3ea9ff27a64b63a3f8342308439d38f64f0",
         "occurrence": 0
       },
-      "bindingDigest": "b6c00bf95bd6fbc23440a8ff222021733fa18112c49874c84466dc753b85ebd2"
+      "bindingDigest": "ca10738908cfbe82ec6fb452621b24187dd6dbe9aeb49df1f88b6ee7b0e78480"
     },
     {
       "category": "unresolved-binding",
@@ -7068,10 +7068,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+        "syntaxHash": "ce10cd03f563d03399f27993fe719996b7c630d3d6c4360edb1628cee8dca27a",
         "occurrence": 0
       },
-      "bindingDigest": "b6c00bf95bd6fbc23440a8ff222021733fa18112c49874c84466dc753b85ebd2"
+      "bindingDigest": "ca10738908cfbe82ec6fb452621b24187dd6dbe9aeb49df1f88b6ee7b0e78480"
     },
     {
       "category": "unresolved-binding",
@@ -7095,10 +7095,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
-        "syntaxHash": "8d50a599a549377c182f950682ec37d053b568d38ab6c3b830eba4ac6ace28be",
+        "syntaxHash": "d2460070ea4efc929fd3ebba256861d652bedc6da047b454e2e83d5ce35ea290",
         "occurrence": 0
       },
-      "bindingDigest": "ba5ebccba83092766bc9b50324bf3b9bd52e2a9f93f05527d8d3a0915b303837"
+      "bindingDigest": "118390370d2b329b110163f80208b6a580d3e06246ea905aa765ed631616897d"
     },
     {
       "category": "unresolved-binding",
@@ -7124,10 +7124,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx#SessionVisibilitySwitch",
-        "syntaxHash": "5f5fc5e1e55d915e74af0f2a9bcd42a6060acb515c68789963373432ce8cd577",
+        "syntaxHash": "f436e72ee9b50ac5d12367f4853856f60a5e4fabb41820551e2746ccc9dc6319",
         "occurrence": 0
       },
-      "bindingDigest": "62df2c05362f3aa3a56dddebbe85b77f809555b7a8e38ada5732f999dde74f89"
+      "bindingDigest": "7b9dbf684289e1de55da693c6917124e6952894f38425c67691c3e7146607a0c"
     },
     {
       "category": "unresolved-binding",
@@ -7149,10 +7149,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.tsx#BasicInfoSection",
-        "syntaxHash": "73df00908b67e55fe0ee1038d834e4cdf219b07238533abb41415036e7d62791",
+        "syntaxHash": "794fb8fb2d2b4cc5392a4ce38a2e78e456114895707d6b00d2625aac3d5c65f6",
         "occurrence": 0
       },
-      "bindingDigest": "7579dcdd700d6586f70b0e3698af21dfc5722776c563f95532cca88392422fbc"
+      "bindingDigest": "bbed834c9a6bfc108f81c84af896c16f5dba1674d582618f0fd3c7e5ea342376"
     },
     {
       "category": "unresolved-binding",
@@ -7179,10 +7179,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-        "syntaxHash": "f648ac074fa745b014740171c243c0770e1ac4bd4fa5f8bb37469c08a9bd4f2c",
+        "syntaxHash": "efa01d89931123ffacfe29c9fc81fa3d824b7a88bd2b515bc61487fee122c9e4",
         "occurrence": 0
       },
-      "bindingDigest": "da485c84f742df1d0d42715b32e2ba73e0ff3228be717d1251b80dd8cb24a1cd"
+      "bindingDigest": "f7d7d00ea0d01ea239b79638b71c62b007423a126c8db9377caa029f3baea850"
     },
     {
       "category": "unresolved-binding",
@@ -7212,10 +7212,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog/handleCriticalSubmit",
-        "syntaxHash": "7f4c52ef4d1025c04c2b601eabb6d7b676eb0f6585e5eb008676038c12a53d91",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       },
-      "bindingDigest": "a931c77f23e0c8c4a2d2cf8e237bde11bb192e8a591f6bdbb7b8f82625f5ea00"
+      "bindingDigest": "e70b69cf0022775832de255ac575b976630be921d701683a3b5b1030428361a4"
     },
     {
       "category": "unresolved-binding",
@@ -7242,10 +7242,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-        "syntaxHash": "f648ac074fa745b014740171c243c0770e1ac4bd4fa5f8bb37469c08a9bd4f2c",
+        "syntaxHash": "efa01d89931123ffacfe29c9fc81fa3d824b7a88bd2b515bc61487fee122c9e4",
         "occurrence": 0
       },
-      "bindingDigest": "cb0fe3145f0eac3215f77765c8dc636362524ad155911bec1bde8b6af17e49a5"
+      "bindingDigest": "352632cdb1e00c14a7e6956609df0e0b1d841354f2cbeca4fe29b41be4628ebd"
     },
     {
       "category": "unresolved-binding",
@@ -7275,10 +7275,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog/handleCriticalSubmit",
-        "syntaxHash": "7f4c52ef4d1025c04c2b601eabb6d7b676eb0f6585e5eb008676038c12a53d91",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       },
-      "bindingDigest": "5fd25641935d73f3a010e0731d62f0ce532b2d554a5fd509b4dd1d2f83d92393"
+      "bindingDigest": "7682b02121195d07c9a11e479aee68f191a351a34a8b992c272394a7a8940a66"
     },
     {
       "category": "unresolved-binding",
@@ -7299,10 +7299,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-        "syntaxHash": "5e57af604620fd4bc6c3e8460363a171f6997308568da52d57e91d493b14c938",
+        "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
         "occurrence": 0
       },
-      "bindingDigest": "b28b1feef5853f87761e82c3b8f82d7fc20496a6de258fc19e609e63f0b7ca51"
+      "bindingDigest": "565991074a5df960d6b88ce2da1164edd746f14f339ca1385287f3dc04523d31"
     },
     {
       "category": "unresolved-binding",
@@ -7317,10 +7317,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "b81012facfe665652bc712af2ffc65283e89401ecae165dced432752379fc453"
+      "bindingDigest": "2183998dcc943144464f1f6806bc5c3070db6a8c05c6c822a9be71168dd31e58"
     },
     {
       "category": "unresolved-binding",
@@ -7340,10 +7340,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/page.tsx#ApplicationsPage",
-        "syntaxHash": "e9a94bf2203b77800ed7e20158cfe65778b89a384f7b8627cf1db0a05e981096",
+        "syntaxHash": "1fa8e1a8099ffe10951a81925e9e43a338a09de1f242f38a682168d9b2d8412f",
         "occurrence": 0
       },
-      "bindingDigest": "b943ffe798ebfd747957f456c86a9304093d6d04e6a70d2470a6e7bea1e412e7"
+      "bindingDigest": "66f507a7e5cbe346c626e98099a326ec550fc0b38337170abd23967b7129a618"
     },
     {
       "category": "unresolved-binding",
@@ -7358,10 +7358,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "afe23ea18dd628f8e784aa337315638f73e3f80d4ee88e29991e2fe079054dc6"
+      "bindingDigest": "f52d41f9a280af95a29724f04e729d6babec96679117845d2d2f9cee5377d679"
     },
     {
       "category": "unresolved-binding",
@@ -7379,10 +7379,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "fbfd01c241e4d550695959b91d14387c86a8cd1f1e748defe53c4975939c2251",
+        "syntaxHash": "1a42acb9e0ede4176219966f4929cf5c398b1250c456151893aae7141e4390c8",
         "occurrence": 0
       },
-      "bindingDigest": "ea4383172133325e2a68d1f47be9612981f40d6cd987432f726ad5ee508243dd"
+      "bindingDigest": "e43cd191bca8b2c1469d8f4275390890b593924d67994f84730f1aa5da9bd2a2"
     },
     {
       "category": "unresolved-binding",
@@ -7400,10 +7400,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "3b0fb6002cdf0908521fa7e57d53389b0af27dd26ce5e70b4ca7d6367dcd2944",
+        "syntaxHash": "6bc7df2c46ca46abb73a9a0e80e0e78da745ddc375caa0b0f6f8ee874705318a",
         "occurrence": 0
       },
-      "bindingDigest": "2844e4a07c4b33f51aeb912cfaf60abc72eb1be0726927b1b77f9288ebb74213"
+      "bindingDigest": "838198ffd42b5ab25af2f12e0a4e600196532b4380baa5837b6f8d321fb4fffd"
     },
     {
       "category": "unresolved-binding",
@@ -7421,10 +7421,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "3b0fb6002cdf0908521fa7e57d53389b0af27dd26ce5e70b4ca7d6367dcd2944",
+        "syntaxHash": "6bc7df2c46ca46abb73a9a0e80e0e78da745ddc375caa0b0f6f8ee874705318a",
         "occurrence": 0
       },
-      "bindingDigest": "fa6ba317665575a37d0c40273f715f543d11da1b4256845ba8e35df07e77b7b6"
+      "bindingDigest": "f9804259ca96b828494aca2660dbc21eb7e9b26b340558d15b8b15e9c1e0f705"
     },
     {
       "category": "unresolved-binding",
@@ -7442,10 +7442,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx#WorkspaceLayoutFrame",
-        "syntaxHash": "fbfd01c241e4d550695959b91d14387c86a8cd1f1e748defe53c4975939c2251",
+        "syntaxHash": "1a42acb9e0ede4176219966f4929cf5c398b1250c456151893aae7141e4390c8",
         "occurrence": 0
       },
-      "bindingDigest": "3c3a2dfe4c250bd29ea9844309a6cb16ea310533496bbb5225be367d060c8d57"
+      "bindingDigest": "0daeec39f924da26cec6f1da4362a9abb6b0d01334884f555974e6f1523ac857"
     },
     {
       "category": "unresolved-binding",
@@ -7460,10 +7460,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "413eb4245483c5fd9212d5be695225eab24f6ebd6ff343387367f6562f60d1b1"
+      "bindingDigest": "5f40fa4e81851daa2e7b15bc6fe69b31a87bd60f4b2c49accd5962c9b1ff9732"
     },
     {
       "category": "unresolved-binding",
@@ -7483,10 +7483,10 @@
       "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-        "syntaxHash": "5e57af604620fd4bc6c3e8460363a171f6997308568da52d57e91d493b14c938",
+        "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
         "occurrence": 0
       },
-      "bindingDigest": "4e70dae2d9ffa6c04d9451373e5d0f0e160272c600f0ad98f90f109a334525e8"
+      "bindingDigest": "80881a402b8033a14705e938e48e8c0e03f3af7eb0d2a8e0d207b2b508964843"
     },
     {
       "category": "unresolved-binding",
@@ -7501,10 +7501,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "9122a51e9ed20ca09214bfb06bca28e36f80710522fb09a6177d3c4324bcf2f8",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
         "occurrence": 0
       },
-      "bindingDigest": "5582da2d6f68eb6d1d6c5a6757c613ffb4cef84b15a9903d051ad69dbd69e659"
+      "bindingDigest": "91e9886363a4109b0c8d1258d7b7ee684f7895cb43c45848c9ea0483fd47606a"
     },
     {
       "category": "unresolved-binding",
@@ -7521,10 +7521,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+        "syntaxHash": "48e94957372ebfc1d9582070b9a02aa0293204b740c585cd3881d8e1afe0a44d",
         "occurrence": 0
       },
-      "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
+      "bindingDigest": "27bf890d633c4dc4486e8fefd51b0e8272beda9f3ea989641d5be3d085da57f8"
     },
     {
       "category": "unresolved-binding",
@@ -7541,10 +7541,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+        "syntaxHash": "7aecd6b2ae4bbfff18c11e2114def3ffa83e4d5aeba2f26eba9935e671b2297d",
         "occurrence": 0
       },
-      "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
+      "bindingDigest": "27bf890d633c4dc4486e8fefd51b0e8272beda9f3ea989641d5be3d085da57f8"
     },
     {
       "category": "unresolved-binding",
@@ -7561,10 +7561,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+        "syntaxHash": "9358d3d4c390f5b1c10f12591244941a3483b963a30589dced61b6a8048a1675",
         "occurrence": 0
       },
-      "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
+      "bindingDigest": "27bf890d633c4dc4486e8fefd51b0e8272beda9f3ea989641d5be3d085da57f8"
     },
     {
       "category": "unresolved-binding",
@@ -7581,10 +7581,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+        "syntaxHash": "a15dfa503a600f7b3106b79536281bfe930086edf0d65ffb3a0ea4e74905cd78",
         "occurrence": 0
       },
-      "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
+      "bindingDigest": "27bf890d633c4dc4486e8fefd51b0e8272beda9f3ea989641d5be3d085da57f8"
     },
     {
       "category": "unresolved-binding",
@@ -7604,7 +7604,7 @@
         "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
         "occurrence": 0
       },
-      "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
+      "bindingDigest": "27bf890d633c4dc4486e8fefd51b0e8272beda9f3ea989641d5be3d085da57f8"
     },
     {
       "category": "unresolved-binding",
@@ -7621,10 +7621,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+        "syntaxHash": "48e94957372ebfc1d9582070b9a02aa0293204b740c585cd3881d8e1afe0a44d",
         "occurrence": 0
       },
-      "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
+      "bindingDigest": "6b556ba5c4fa865bfe5d66016758973a9254d278b3ba8ebda321a793f462cbe7"
     },
     {
       "category": "unresolved-binding",
@@ -7641,10 +7641,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+        "syntaxHash": "7aecd6b2ae4bbfff18c11e2114def3ffa83e4d5aeba2f26eba9935e671b2297d",
         "occurrence": 0
       },
-      "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
+      "bindingDigest": "6b556ba5c4fa865bfe5d66016758973a9254d278b3ba8ebda321a793f462cbe7"
     },
     {
       "category": "unresolved-binding",
@@ -7661,10 +7661,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+        "syntaxHash": "9358d3d4c390f5b1c10f12591244941a3483b963a30589dced61b6a8048a1675",
         "occurrence": 0
       },
-      "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
+      "bindingDigest": "6b556ba5c4fa865bfe5d66016758973a9254d278b3ba8ebda321a793f462cbe7"
     },
     {
       "category": "unresolved-binding",
@@ -7681,10 +7681,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+        "syntaxHash": "a15dfa503a600f7b3106b79536281bfe930086edf0d65ffb3a0ea4e74905cd78",
         "occurrence": 0
       },
-      "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
+      "bindingDigest": "6b556ba5c4fa865bfe5d66016758973a9254d278b3ba8ebda321a793f462cbe7"
     },
     {
       "category": "unresolved-binding",
@@ -7704,7 +7704,7 @@
         "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
         "occurrence": 0
       },
-      "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
+      "bindingDigest": "6b556ba5c4fa865bfe5d66016758973a9254d278b3ba8ebda321a793f462cbe7"
     },
     {
       "category": "unresolved-binding",
@@ -7721,10 +7721,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+        "syntaxHash": "48e94957372ebfc1d9582070b9a02aa0293204b740c585cd3881d8e1afe0a44d",
         "occurrence": 0
       },
-      "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
+      "bindingDigest": "ce40596be2b9e165b8e5fcd5db5425f062fc17f8224f5925db3a518ff6c94f43"
     },
     {
       "category": "unresolved-binding",
@@ -7741,10 +7741,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+        "syntaxHash": "7aecd6b2ae4bbfff18c11e2114def3ffa83e4d5aeba2f26eba9935e671b2297d",
         "occurrence": 0
       },
-      "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
+      "bindingDigest": "ce40596be2b9e165b8e5fcd5db5425f062fc17f8224f5925db3a518ff6c94f43"
     },
     {
       "category": "unresolved-binding",
@@ -7761,10 +7761,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+        "syntaxHash": "9358d3d4c390f5b1c10f12591244941a3483b963a30589dced61b6a8048a1675",
         "occurrence": 0
       },
-      "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
+      "bindingDigest": "ce40596be2b9e165b8e5fcd5db5425f062fc17f8224f5925db3a518ff6c94f43"
     },
     {
       "category": "unresolved-binding",
@@ -7781,10 +7781,10 @@
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
         "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+        "syntaxHash": "a15dfa503a600f7b3106b79536281bfe930086edf0d65ffb3a0ea4e74905cd78",
         "occurrence": 0
       },
-      "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
+      "bindingDigest": "ce40596be2b9e165b8e5fcd5db5425f062fc17f8224f5925db3a518ff6c94f43"
     },
     {
       "category": "unresolved-binding",
@@ -7804,7 +7804,7 @@
         "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
         "occurrence": 0
       },
-      "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
+      "bindingDigest": "ce40596be2b9e165b8e5fcd5db5425f062fc17f8224f5925db3a518ff6c94f43"
     }
   ]
 }
