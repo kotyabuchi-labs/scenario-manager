@@ -225,9 +225,9 @@ jobs:
             echo "PR が作られていないため、構成図は公開しない"
             exit 0
           fi
-          read -r ref sha < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '"\(.head.ref) \(.head.sha)"')
-          if [[ "$ref" != "$BRANCH" ]]; then
-            echo "::warning::PR #$pr のブランチが $BRANCH ではないため、構成図は公開しない"
+          read -r ref sha repo < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '"\(.head.ref) \(.head.sha) \(.head.repo.full_name)"')
+          if [[ "$ref" != "$BRANCH" || "$repo" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::warning::PR #$pr がこのリポジトリの $BRANCH ブランチではないため、構成図は公開しない"
             exit 0
           fi
           gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/artifacts/Architecture" \

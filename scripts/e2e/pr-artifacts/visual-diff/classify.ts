@@ -37,19 +37,22 @@ export const classifyCaptures = (
       };
   const baseShot = base?.status === 'captured' ? base.shot : null;
   const headShot = head?.status === 'captured' ? head.shot : null;
-  if (isNil(baseShot) && isNil(headShot)) return null;
-  if (isNil(baseShot) || isNil(headShot)) {
-    const shot = baseShot ?? headShot;
-    return isNil(shot)
+  if (isNil(baseShot))
+    return isNil(headShot)
       ? null
       : {
           story,
-          viewport: shot.viewport,
-          status: isNil(baseShot) ? 'added' : 'removed',
-          baseImage: isNil(baseShot) ? undefined : toDataUri(baseShot.jpeg),
-          headImage: isNil(headShot) ? undefined : toDataUri(headShot.jpeg),
+          viewport: headShot.viewport,
+          status: 'added',
+          headImage: toDataUri(headShot.jpeg),
         };
-  }
+  if (isNil(headShot))
+    return {
+      story,
+      viewport: baseShot.viewport,
+      status: 'removed',
+      baseImage: toDataUri(baseShot.jpeg),
+    };
   const comparison = compareScreenshots(baseShot.png, headShot.png);
   if (comparison.status === 'unchanged') return null;
   return {

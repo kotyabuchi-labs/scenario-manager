@@ -5,6 +5,7 @@ import {
   PREVIEW_MODULE,
   STORY_FILE_PATTERN,
 } from './affectedStories';
+import { buildGraph, reach } from './moduleGraph';
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -25,34 +26,6 @@ const toPath = (name: string) => stripQuery(name).slice('./'.length);
 /** モジュールの集まりを、リポジトリのファイルのパスの一覧にする。 */
 const toRepositoryPaths = (names: Iterable<string>) =>
   [...new Set([...names].filter(isRepositoryFile).map(toPath))].sort();
-
-/** import している側 → import している先、の向きの辺を作る。 */
-const buildDependencies = (stats: PreviewStats) => {
-  const dependencies = new Map<string, string[]>();
-  for (const module of stats.modules)
-    for (const { moduleName } of module.reasons) {
-      const list = dependencies.get(moduleName) ?? [];
-      list.push(module.name);
-      dependencies.set(moduleName, list);
-    }
-  return dependencies;
-};
-
-/** 1つのモジュールから import をたどり、届くモジュールをすべて集める。 */
-const collectDependencies = (
-  dependencies: Map<string, string[]>,
-  start: string,
-): Set<string> => {
-  const reached = new Set([start]);
-  const queue = [start];
-  for (let current = queue.shift(); !isNil(current); current = queue.shift())
-    for (const dependency of dependencies.get(current) ?? []) {
-      if (reached.has(dependency)) continue;
-      reached.add(dependency);
-      queue.push(dependency);
-    }
-  return reached;
-};
 
 /** 撮り方を決めるファイル。撮影の道具（撮り直しの判定に使う比較を含む）と、ブラウザーの版を決める lockfile。 */
 const CAPTURE_INPUTS = [
@@ -90,13 +63,13 @@ export const collectRelevantFiles = (
   stats: PreviewStats,
   index: StoryIndex,
 ): string[] => {
-  const dependencies = buildDependencies(stats);
+  const dependencies = buildGraph(stats, 'dependencies');
   const roots = new Set([
     PREVIEW_MODULE,
     ...Object.values(index.entries).map(({ importPath }) => importPath),
   ]);
   return toRepositoryPaths(
-    [...roots].flatMap((root) => [...collectDependencies(dependencies, root)]),
+    [...roots].flatMap((root) => [...reach(dependencies, root)]),
   );
 };
 
@@ -123,15 +96,15 @@ export const computeHeadKeys = (input: {
   /** 撮り方のハッシュ（`digestEnvironment`） */
   environment: string;
 }): Map<string, string> => {
-  const dependencies = buildDependencies(input.stats);
+  const dependencies = buildGraph(input.stats, 'dependencies');
   // preview（と、それが読む globals.css など）は全 Story の見た目に効く
-  const preview = collectDependencies(dependencies, PREVIEW_MODULE);
+  const preview = reach(dependencies, PREVIEW_MODULE);
   const fullRun = digestFullRunInputs(input.blobs);
   const keys = new Map<string, string>();
   for (const story of Object.values(input.index.entries)) {
     const files = toRepositoryPaths([
       ...preview,
-      ...collectDependencies(dependencies, story.importPath),
+      ...reach(dependencies, story.importPath),
     ]).map((path) => `${path} ${input.blobs.get(path) ?? 'missing'}`);
     keys.set(
       story.id,

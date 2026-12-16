@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { buildGraph, reach } from './moduleGraph';
+
 const storyEntrySchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -64,34 +66,6 @@ const isPageStory = (entry: StoryEntry) =>
 
 const toModuleName = (path: string) => `./${path}`;
 
-/** 依存先 → それを import しているモジュール、の逆向きの辺を作る。 */
-const buildImporters = (stats: PreviewStats) => {
-  const importers = new Map<string, string[]>();
-  for (const module of stats.modules)
-    importers.set(
-      module.name,
-      module.reasons.map(({ moduleName }) => moduleName),
-    );
-  return importers;
-};
-
-/** 1つのファイルから import をさかのぼり、届くモジュールをすべて集める。 */
-const collectDependents = (
-  importers: Map<string, string[]>,
-  start: string,
-): Set<string> => {
-  const reached = new Set([start]);
-  const queue = [start];
-  for (let current = queue.shift(); !isNil(current); current = queue.shift()) {
-    for (const importer of importers.get(current) ?? []) {
-      if (reached.has(importer)) continue;
-      reached.add(importer);
-      queue.push(importer);
-    }
-  }
-  return reached;
-};
-
 const compareStories = (a: StoryEntry, b: StoryEntry) =>
   Number(isPageStory(b)) - Number(isPageStory(a)) ||
   a.title.localeCompare(b.title) ||
@@ -112,7 +86,7 @@ export const selectAffectedStories = (input: {
   baseIndex: StoryIndex;
   maxStories: number;
 }): Selection => {
-  const importers = buildImporters(input.stats);
+  const importers = buildGraph(input.stats, 'importers');
   const headStories = storiesOf(input.headIndex);
   const headIds = new Set(headStories.map(({ id }) => id));
   const removed = storiesOf(input.baseIndex)
@@ -123,7 +97,7 @@ export const selectAffectedStories = (input: {
   let fullRun: string | null = null;
   const chosen = new Set<StoryEntry>();
   for (const file of input.changedFiles) {
-    const dependents = collectDependents(importers, toModuleName(file));
+    const dependents = reach(importers, toModuleName(file));
     if (
       FULL_RUN_PATTERNS.some((pattern) => pattern.test(file)) ||
       dependents.has(PREVIEW_MODULE)

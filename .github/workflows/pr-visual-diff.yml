@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: 変更されたファイル
-        run: git diff --name-only "${BASE_SHA}" HEAD > "${RUNNER_TEMP}/changed-files.txt"
+        run: git -c core.quotepath=off diff --name-only "${BASE_SHA}" HEAD > "${RUNNER_TEMP}/changed-files.txt"
       - name: Playwright のブラウザーのキャッシュ
         id: playwright-cache
         uses: actions/cache@v4
@@ -155,11 +155,17 @@ jobs:
         id: shots
         if: ${{ steps.run.outputs.captured != '' && steps.run.outputs.captured != '0' }}
         run: |
+          # すべて撮り損ねたときは置く撮影が無い。キャッシュは保存しない
+          if [ ! -d "${SHOTS_OUT}" ]; then
+            echo "撮れた画像が無いため、撮影のキャッシュは保存しない"
+            exit 0
+          fi
           rm -rf "${SHOTS_IN}"
           mv "${SHOTS_OUT}" "${SHOTS_IN}"
           echo "撮影のキャッシュの大きさ: $(du -sh "${SHOTS_IN}" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: この実行で使った撮影を保存する
-        if: ${{ steps.shots.outcome == 'success' }}
+        if: ${{ steps.shots.outputs.ready == 'true' }}
         uses: actions/cache/save@v4
         with:
           path: ${{ env.SHOTS_IN }}

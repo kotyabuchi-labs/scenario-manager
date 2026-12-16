@@ -54,14 +54,12 @@ describe('classifyCaptures', () => {
   });
 
   it('比較元に無ければ追加、head に無ければ削除', () => {
-    expect(classifyCaptures(story, null, captured())).toMatchObject({
-      status: 'added',
-      baseImage: undefined,
-    });
-    expect(classifyCaptures(story, captured(), null)).toMatchObject({
-      status: 'removed',
-      headImage: undefined,
-    });
+    const added = classifyCaptures(story, null, captured());
+    expect(added).toMatchObject({ status: 'added' });
+    expect(added).not.toHaveProperty('baseImage');
+    const removed = classifyCaptures(story, captured(), null);
+    expect(removed).toMatchObject({ status: 'removed' });
+    expect(removed).not.toHaveProperty('headImage');
   });
 
   it('どちらかで撮れなければ、理由に側を添えて撮れなかったにする', () => {

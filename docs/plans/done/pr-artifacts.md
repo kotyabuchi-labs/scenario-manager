@@ -27,7 +27,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 撮る範囲 | ページ全体（`fullPage`）。高さは 3,000px で切る | ページの Story は縦に長く、ビューポートだけでは変化を見落とす |
 | 撮影の安定 | `page.clock.setFixedTime` で時刻を固定、外部へのリクエストは `route` で止める、`reducedMotion: 'reduce'`・`animations: 'disabled'`、フォントの読み込みと `play` の終わり（`.storybook/tests` の待ち方に合わせる）を待つ。差の閾値は `pixelmatch` の `threshold: 0.1`（アンチエイリアスは数えない）と、変化した画素が 20 未満なら「差なし」。大きさが 1px でも違えば変化。割合で決めると縦に長いページで小さなアイコンの変化を見落とすため、画素数で決める（Batch 3 のレビューで変更） | 現在時刻を使う部品（8つ）、`Math.random` の Story、モックの待ち時間（800ms）で、同じ内容でも差が出る |
 | 結果の分類 | 変化・追加（比較元の `index.json` に無い）・削除（head に無い）・撮れなかった（`.sb-errordisplay`・`play` の失敗・時間切れ。理由つき）・差なし | 削除・改名は head だけ見ても分からない |
-| 画像の形式と大きさ | JPEG（品質 75）。画像は1枚あたり 200KB、本文全体で 8MB を上限にし、超えた分は「載せなかった」として Actions の実行結果のアーティファクト（`visual-diff-images`）へ案内する。実際に受け付けられる大きさは Step 1-1 で測り、上限を見直す | PNG の base64 を 80 件ぶん埋めると数十〜100MB を超えうる。本文の上限は公開されていない |
+| 画像の形式と大きさ | JPEG（品質 75）。画像は1枚あたり 200KB、本文全体で 8MB を上限にし、超えた分は画像を載せず、名前だけを本文の末尾の「載せなかった Story」に一覧する（実装では画像のアーティファクトは作らなかった）。実際に受け付けられる大きさは Step 1-1 で測り、上限を見直す | PNG の base64 を 80 件ぶん埋めると数十〜100MB を超えうる。本文の上限は公開されていない |
 | 出力 | 画像を埋め込んだ1枚の HTML。**JavaScript を使わない**: 比較元/head/並べるの切り替えはラジオボタンと CSS の `:checked`、重ねて見比べるスライダーは CSS の `resize: horizontal` の枠で作り、PC/スマホの絞り込みも同じくラジオボタンで行う。外部の資源を読まない。Story 名・パス・ブランチ名はすべて HTML エスケープする | タブの HTML のプレビューでは JavaScript が動かない（2026-12-16、`<script>` の確認用 artifact で確認）。ラジオボタンはキーボードで操作でき、`resize` の枠はキーボードで動かせないため切り替えを主にする。PR から来る文字列を埋め込むため、エスケープが要る |
 | 公開 | `gh api --method PUT repos/{repo}/pulls/{n}/artifacts/{name}`（`type`・`commit_oid`・`body`）。`type` は Markdown が `generic`、HTML が `embedded_html`（`markdown` は 422 になる。2026-12-16 に PR #89 で確認）。公開の直前に PR を読み直し、`state` が open で head が生成したときと同じなら公開する。違えば公開せず、ログに残して成功で終わる（新しい head の実行が公開する） | 古い結果で上書きしない。比較の基準は merge-base なので、main が進んだだけでは止めない |
 | CI での位置づけ | 情報用。必須チェックにしない。失敗しても PR のマージを止めない | 見た目の差は不具合とは限らず、合否はレビューで判断する |
@@ -44,7 +44,7 @@ push のたびに比較元と head を両方フルビルドして撮り直すと
 
 | 段 | 何を省くか | 仕組み | 2回目以降の見込み |
 |----|-----------|--------|-----------------|
-| 0. 古い実行の取り消し | 続けて push したときの前の実行 | `concurrency: { group: pr-visual-diff-<PR番号>, cancel-in-progress: true }` | — |
+| 0. 古い実行の取り消し | 続けて push したときの前の実行 | `concurrency: { group: visual-diff-<PR番号>, cancel-in-progress: true }` | — |
 | 1. 前回から画面に関わる変更が無い | ビルドと撮影のすべて | 前回公開した head（Actions のキャッシュ `visual-diff-state-<PR番号>` に、head の SHA・merge-base・依存グラフ・Story ごとの結果を保存）と今の head の差分を取り、決定事項の判定で Story に届くファイルが1つも無ければ、何も公開せずに終わる（タブは前回の版を「N commit behind」と添えて出し続ける）。ビルドの前、install もしない軽いジョブで判定する | 1 分弱 |
 | 2. 比較元のビルドと撮影 | 比較元の Storybook のビルドと、撮影済みの Story | merge-base は main を取り込まない限り変わらないので、比較元の静的ビルドを `sb-base-<merge-baseのSHA>-<lockfileのハッシュ>` で、比較元の撮影を Story ごとに同じ鍵の下にキャッシュする。2回目以降は比較元をビルドせず、新しく対象に入った Story だけを撮る | 比較元は 0〜1 分 |
 | 3. head の撮影 | 依存が変わっていない Story の撮り直し | Story ごとに「依存するファイル（グラフの推移閉包）の中身のハッシュ＋全件扱いの入力のハッシュ」を鍵にし、前回と同じ鍵の Story は前回の画像と結果を使う。head のビルドは段1で止まらなかった時点で必要（Vite の本番ビルドに使い回せる増分は無い） | 部品1つの変更で 4〜6 分 |
@@ -167,7 +167,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [x] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`
-- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（コードを取り出さず、HTML を受け取ってワークフローの `gh api` で `Visual Diff` に公開。main のスクリプトを取り出す形は install が要り、この PR がマージされるまで main に無いため、やめた）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
+- 変更内容: 判定のジョブ（依存を入れずに `skipCheck.ts` で前回の結果から撮り直しが要るかを決める）、撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と summary.json を Actions のアーティファクトに）と、公開のジョブ（コードを取り出さず、HTML を受け取ってワークフローの `gh api` で `Visual Diff` に公開。main のスクリプトを取り出す形は install が要り、この PR がマージされるまで main に無いため、やめた）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
 
 ### Review Checkpoint: Batch 4（区切り）
 

@@ -26,7 +26,7 @@ type CaptureResult =
 /** 現在時刻を使う部品が撮るたびに変わらないよう、時計を固定する。 */
 const FIXED_TIME = new Date('2026-01-15T03:00:00.000Z');
 /** ページ全体を撮るときの高さの上限。 */
-const MAX_HEIGHT = 3000;
+export const MAX_HEIGHT = 3000;
 const RENDER_TIMEOUT_MS = 30_000;
 const JPEG_QUALITY = 75;
 const JPEG_FALLBACK_QUALITY = 50;

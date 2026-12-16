@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { MAX_HEIGHT } from './capture';
+
 import type { StoryEntry } from './affectedStories';
 import type { Viewport } from './resolveViewport';
 
@@ -59,6 +61,7 @@ const storyLabel = (story: StoryEntry) => `${story.title} / ${story.name}`;
 // JavaScript はタブのプレビューで動かないため、切り替えはラジオボタンと :has() だけで行う。
 // 重ねる表示は、同じ画像を2枚重ね、上の比較元の枠を resize: horizontal で引き伸ばして見比べる
 // （画像を2度埋め込まないよう、並べる表示と同じ figure を CSS で重ねる）。
+// 外部の資源を読まない単独の HTML なので、PandaCSS のトークンは使えない。色は :root の変数に集める。
 const STYLE = `
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; --line: #8884; --muted: #666; --accent: #e0a; }
 body { margin: 0 auto; padding: 16px; max-width: 1400px; line-height: 1.5; }
@@ -83,6 +86,7 @@ label { margin-right: 16px; white-space: nowrap; }
 .item:has(input[value="overlay"]:checked) .pane figcaption { display: none; }
 .item:has(input[value="overlay"]:checked) .pane img { width: 100cqw; max-width: none; }
 .item:has(input[value="overlay"]:checked) .pane-base { z-index: 1; width: 50%; min-width: 24px; max-width: 100%; overflow: hidden; resize: horizontal; border-right: 3px solid var(--accent); }
+@media (hover: none) { .view-overlay { display: none; } }
 body:has(#device-desktop:checked) .item[data-device="mobile"],
 body:has(#device-mobile:checked) .item[data-device="desktop"] { display: none; }
 `;
@@ -94,7 +98,7 @@ const figure = (kind: 'base' | 'head', story: StoryEntry, image: string) => {
   if (!IMAGE_SOURCE_PATTERN.test(image))
     throw new Error(`画像は data:image の URI にする: ${story.id}`);
   const caption = kind === 'base' ? '比較元' : 'head';
-  return `<figure class="pane pane-${kind}"><figcaption>${caption}</figcaption><img src="${image}" alt="${escapeHtml(`${storyLabel(story)}（${caption}）`)}"></figure>`;
+  return `<figure class="pane pane-${kind}"><figcaption>${caption}</figcaption><img src="${image}" loading="lazy" decoding="async" alt="${escapeHtml(`${storyLabel(story)}（${caption}）`)}"></figure>`;
 };
 
 const viewSwitcher = (index: number) => {
@@ -107,7 +111,7 @@ const viewSwitcher = (index: number) => {
   const radios = options
     .map(
       ([value, label], position) =>
-        `<label><input type="radio" name="view-${index}" value="${value}"${position === 0 ? ' checked' : ''}> ${label}</label>`,
+        `<label class="view-${value}"><input type="radio" name="view-${index}" value="${value}"${position === 0 ? ' checked' : ''}> ${label}</label>`,
     )
     .join('');
   return `<fieldset aria-labelledby="legend-${index} title-${index}"><legend id="legend-${index}">表示</legend>${radios}</fieldset><p class="meta overlay-note">重ねる: 左が比較元、右が head。比較元の枠の右下の角をドラッグして境目を動かす（キーボードでは「並べる」で見比べる）。</p>`;
@@ -154,7 +158,7 @@ const renderDocument = (
     input.items.length === 0
       ? '<p>見た目が変わった Story はありません。</p>'
       : `<fieldset><legend>画面の大きさ</legend><label><input type="radio" name="device" id="device-all" checked> すべて</label><label><input type="radio" name="device" id="device-desktop"> PC</label><label><input type="radio" name="device" id="device-mobile"> スマホ</label></fieldset>${shown.join('')}`;
-  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>Visual Diff</title><style>${STYLE}</style></head><body><h1>Visual Diff</h1><p>比較元 <code>${input.baseSha.slice(0, SHORT_SHA_LENGTH)}</code>（main との分岐点） → head <code>${input.headSha.slice(0, SHORT_SHA_LENGTH)}</code></p><ul class="summary">${counts}<li>差なし: ${input.unchangedCount} 件</li></ul>${fullRun}${body}${storyList('載せなかった Story（本文の上限）', omitted)}${storyList('撮らなかった Story（件数の上限）', input.skipped)}</body></html>`;
+  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>Visual Diff</title><style>${STYLE}</style></head><body><h1>Visual Diff</h1><p>比較元 <code>${input.baseSha.slice(0, SHORT_SHA_LENGTH)}</code>（main との分岐点） → head <code>${input.headSha.slice(0, SHORT_SHA_LENGTH)}</code></p><ul class="summary">${counts}<li>差なし: ${input.unchangedCount} 件</li>${omitted.length > 0 ? `<li>画像を省いた: ${omitted.length} 件（本文の上限。末尾に一覧）</li>` : ''}</ul><p class="meta">各 Story は画面の幅で、ページの上から ${MAX_HEIGHT}px までを撮って比べる。</p>${fullRun}${body}${storyList('載せなかった Story（本文の上限）', omitted)}${storyList('撮らなかった Story（件数の上限）', input.skipped)}</body></html>`;
 };
 
 /**
