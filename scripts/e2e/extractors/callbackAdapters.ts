@@ -28,7 +28,7 @@ export const createCallbackAdapters = (
     sole,
     staticName,
     trustedKind,
-  } = createTrustedCalls(context, index);
+  } = createTrustedCalls(context, index, { surface: true });
   const isTypeOnlyReference = (value: ts.Expression) => {
     const symbols = ts.isPropertyAccessExpression(value)
       ? [

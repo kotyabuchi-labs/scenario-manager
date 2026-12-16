@@ -436,7 +436,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 6-1. jotai の書き込み atom
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/trustedCalls.ts`、`scripts/e2e/extractors/callbackJotai.test.ts`（新設）
@@ -458,20 +458,20 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 6-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 「台帳の書き直しと記録の手順」の1〜6を実行する。
 
 ### Review Checkpoint: Batch 6
 
-- [ ] 足したテストと守る否定のテストが通る
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] 保留の件数を記録し、surface の ID の変化を確かめた
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストと守る否定のテストが通る
+- [x] `pnpm test:e2e-tools` 通過
+- [x] 保留の件数を記録し、surface の ID の変化を確かめた
+- [x] `pnpm check` 通過
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（Batch 7 の締めで、比較元 94d2eadb でまとめて流す。ユーザー承認）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 7: 第2段 — フックの戻り値と、useCallback・useEffectEvent
 
@@ -615,7 +615,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Batch 3 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0（生成物の差分なし） | 不要 |
 | Batch 4 | 49 | 439 | 1 | 278 | 51 | 13 | 0 / 3（2つの surface で一部が解決し、残りの `bindingDigest` が変わった） | 2026-12-16 ユーザー承認（Batch 4 開始時と比べた digest `9c86457c…`） |
 | Batch 5 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0 | 不要 |
-| Batch 6 | | | | | | | | |
+| Batch 6 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0（useSystemMessage がセッターをフックの戻り値で返すので、効くのは Batch 7 から） | 不要 |
 | Batch 7 | | | | | | | | |
 | Batch 8 | | | | | | | | |
 | main と比べた最終 | | | | | | | | digest: |

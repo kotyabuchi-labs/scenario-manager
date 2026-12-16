@@ -39,8 +39,8 @@ const isAssignment = (node: ts.BinaryExpression) =>
   node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
   node.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
 
-/** 分割代入や括弧の内側でも、ref.current を代入先として使っていないかを見る。 */
-const isWritten = (value: ts.Expression) => {
+/** 分割代入や括弧の内側も含め、代入先として使われているかを調べる。 */
+const isWritten = (value: ts.Node) => {
   let target: ts.Node = value;
   for (;;) {
     const { parent } = target;
@@ -74,6 +74,8 @@ const isWritten = (value: ts.Expression) => {
 const packages = {
   react: /\/node_modules\/(@types\/)?react\//u,
   nuqs: /\/node_modules\/nuqs\//u,
+  jotai: /\/node_modules\/jotai\//u,
+  ulid: /\/node_modules\/ulid\//u,
   'react-hook-form': /\/node_modules\/react-hook-form\//u,
   'next/navigation': /\/node_modules\/next\//u,
   '@tanstack/react-query':
@@ -131,6 +133,7 @@ const QUERY_CACHE_METHODS = ['invalidateQueries'];
 export const createTrustedCalls = (
   context: SourceContext,
   index: SourceIndex,
+  { surface = false } = {},
 ) => {
   const { checker, program } = context;
   const { declarations } = createDependencyProvenance(context, index);
@@ -686,6 +689,8 @@ export const createTrustedCalls = (
     if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
       return true;
     if (isRhfStateMethod(value)) return true;
+    if (surface && isPackageExport(value, 'ulid', 'ulid'))
+      return call.arguments.every(isPlainArgument);
     return (
       isPureLibrarySignature(call) &&
       call.arguments.every(
@@ -720,10 +725,10 @@ export const createTrustedCalls = (
         !isCallable(checker.getTypeAtLocation(value)))
     );
   };
-  /** 状態の更新や DOM 操作など、依存先や操作の到達先を持たない呼出を分類する。 */
-  const trustedKind = (call: ts.CallExpression) => {
-    const value = followAliases(call.expression);
-    if (isNil(value)) return undefined;
+  const classifyTrustedCall = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ) => {
     if (isStateHook(value) || isStateSetter(value))
       return call.arguments.every(isStateArgument) && !isReassigned(value)
         ? 'local-state'
@@ -733,6 +738,143 @@ export const createTrustedCalls = (
     const receiver = focusReceiver(value);
     if (!isNil(receiver) && isFocusCall(value, receiver)) return 'focus';
     return isPureCall(call, value) ? 'pure' : undefined;
+  };
+  // 型エラーになる import 先からの再代入も、抽出時には宣言元に結び付ける。
+  let reassignedDeclarations: Set<ts.Declaration> | undefined;
+  const isProjectReassigned = (declaration: ts.Declaration) => {
+    if (isNil(reassignedDeclarations)) {
+      const written = new Set<ts.Declaration>();
+      const visit = (node: ts.Node) => {
+        if (
+          (ts.isIdentifier(node) ||
+            ts.isPropertyAccessExpression(node) ||
+            ts.isShorthandPropertyAssignment(node)) &&
+          isWritten(node)
+        ) {
+          const symbol = ts.isShorthandPropertyAssignment(node)
+            ? checker.getShorthandAssignmentValueSymbol(node)
+            : checker.getSymbolAtLocation(
+                ts.isPropertyAccessExpression(node) ? node.name : node,
+              );
+          const origin =
+            !isNil(symbol) && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+              ? checker.getAliasedSymbol(symbol)
+              : symbol;
+          for (const target of origin?.declarations ?? []) written.add(target);
+        }
+        ts.forEachChild(node, visit);
+      };
+      for (const { sourceFile } of context.files) visit(sourceFile);
+      reassignedDeclarations = written;
+    }
+    return reassignedDeclarations.has(declaration);
+  };
+  const jotaiAtomCall = (argument: ts.Expression) => {
+    const reference = unwrapExpression(argument);
+    if (
+      !ts.isIdentifier(reference) &&
+      !ts.isPropertyAccessExpression(reference)
+    )
+      return undefined;
+    const declaration = sole(
+      declarations(
+        ts.isPropertyAccessExpression(reference) ? reference.name : reference,
+      ),
+    );
+    const initialized = constValue(declaration);
+    if (
+      isNil(declaration) ||
+      isNil(initialized) ||
+      isNil(index.filePath(declaration))
+    )
+      return undefined;
+    const call = unwrapExpression(initialized);
+    return ts.isCallExpression(call) &&
+      callsPackageExport(call, 'jotai', 'atom') &&
+      !isProjectReassigned(declaration)
+      ? call
+      : undefined;
+  };
+  const isPrimitiveAtom = (argument: ts.Expression) => {
+    const atom = jotaiAtomCall(argument);
+    const initial = atom?.arguments[0];
+    if (atom?.arguments.length !== 1 || isNil(initial)) return false;
+    const value = followAliases(initial);
+    return (
+      !isNil(value) &&
+      !isCallable(checker.getTypeAtLocation(initial)) &&
+      !isCallable(checker.getTypeAtLocation(value))
+    );
+  };
+  /** write に渡される get・set は、同じプロジェクトの primitive atom だけを操作できる。 */
+  const isLocalAtomWrite = (
+    write: ts.ArrowFunction | ts.FunctionExpression,
+  ) => {
+    const [get, set] = write.parameters;
+    const isAllowedCall = (call: ts.CallExpression) => {
+      const callee = followAliases(call.expression);
+      if (isNil(callee)) return false;
+      const parameter = ts.isIdentifier(callee)
+        ? rawDeclaration(callee)
+        : undefined;
+      if (!isNil(parameter) && (parameter === get || parameter === set)) {
+        const [target, ...values] = call.arguments;
+        return (
+          !isNil(target) &&
+          !isProjectReassigned(parameter) &&
+          isPrimitiveAtom(target) &&
+          values.every(isStateArgument)
+        );
+      }
+      return (
+        isNil(index.resolveFunction(call.expression)) &&
+        !isNil(classifyTrustedCall(call, callee))
+      );
+    };
+    const hasUnknownCall = (node: ts.Node): true | undefined => {
+      if (
+        (ts.isCallExpression(node) && !isAllowedCall(node)) ||
+        (ts.isNewExpression(node) &&
+          !isPureConstruction(node) &&
+          !isQueryConstruction(node)) ||
+        ts.isTaggedTemplateExpression(node)
+      )
+        return true;
+      return ts.forEachChild(node, hasUnknownCall);
+    };
+    return !ts.forEachChild(write, hasUnknownCall);
+  };
+  const isJotaiSetter = (value: ts.Expression) => {
+    const tuple = tupleSetter(value);
+    const hook = isNil(tuple) ? value : followAliases(tuple);
+    if (
+      isNil(hook) ||
+      !ts.isCallExpression(hook) ||
+      !callsPackageExport(
+        hook,
+        'jotai',
+        isNil(tuple) ? 'useSetAtom' : 'useAtom',
+      )
+    )
+      return false;
+    const [target] = hook.arguments;
+    if (isNil(target)) return false;
+    const atom = jotaiAtomCall(target);
+    const [read, write] = atom?.arguments ?? [];
+    return (
+      atom?.arguments.length === 2 &&
+      read?.kind === ts.SyntaxKind.NullKeyword &&
+      !isNil(write) &&
+      (ts.isArrowFunction(write) || ts.isFunctionExpression(write)) &&
+      isLocalAtomWrite(write)
+    );
+  };
+  /** 状態の更新や DOM 操作など、依存先や操作の到達先を持たない呼出を分類する。 */
+  const trustedKind = (call: ts.CallExpression) => {
+    const value = followAliases(call.expression);
+    if (isNil(value)) return undefined;
+    if (surface && isJotaiSetter(value)) return 'local-state';
+    return classifyTrustedCall(call, value);
   };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
