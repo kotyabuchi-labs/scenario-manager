@@ -35,7 +35,7 @@ export const createCallbackAdapters = (
           checker.getSymbolAtLocation(value.expression),
           checker.getSymbolAtLocation(value.name),
         ]
-      : [checker.getSymbolAtLocation(value)];
+      : [index.valueSymbol(value)];
     for (let symbol of symbols) {
       const seen = new Set<ts.Symbol>();
       while (!isNil(symbol) && !seen.has(symbol)) {

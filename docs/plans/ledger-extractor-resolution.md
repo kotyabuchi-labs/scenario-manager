@@ -468,7 +468,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 - [x] `pnpm test:e2e-tools` 通過
 - [x] 保留の件数を記録し、surface の ID の変化を確かめた
 - [x] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（Batch 7 の締めで、比較元 94d2eadb でまとめて流す。ユーザー承認）
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（Batch 7 の締めで、比較元 94d2eadb でまとめて流した。8069132f7fb9）
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -477,7 +477,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 7-1. フックの戻り値をたどる補助
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/sourceIndex.ts`（または新設の `scripts/e2e/hookReturnValue.ts`）、そのテスト
@@ -499,7 +499,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 7-2. useCallback と useEffectEvent
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/reactMemoCallbacks.ts`、`scripts/e2e/extractors/reactMemoCallbacks.test.ts`、`scripts/e2e/extractors/dependencies.ts`、`scripts/e2e/extractors/trustedCalls.ts`（または `callbackAdapters.ts`）、`scripts/e2e/extractors/callbacks.ts`、`scripts/e2e/extractors/callbacks.test.ts`
@@ -521,21 +521,22 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 7-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 「台帳の書き直しと記録の手順」の1〜6を実行する。
 - フックの中を新しくたどるので、UI の `SURFACE_CALLBACK_*` が増える見込みがある（決定事項の検証の2）。増えた項目の一覧と digest をユーザーに見せて承認を取る。
+- 結果: フックの中の計算だけの呼び出し（`Math.round`・`new URL`）が新しく表に出たので、標準の `Math`・`URL` を許可リストに足した（ユーザー承認）。
 - 見込み: core の `object-binding-of use*`（useSystemMessageActions 22件ほか）と、その場の関数を渡した `useEffectEvent`（2件。`useMonthGesture.ts`・`useListReturnPosition.ts` は識別子を渡すので対象外）が減る。
 
 ### Review Checkpoint: Batch 7
 
-- [ ] 足したテストと守る否定のテストが通る（`reactMemoCallbacks.test.ts`・`dependencies.test.ts`・`callbacks.test.ts`・`actions.test.ts` ほか）
-- [ ] `pnpm test:e2e-tools` 通過
-- [ ] 保留の件数を記録し、surface の ID の変化を確かめた
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
+- [x] 足したテストと守る否定のテストが通る（`reactMemoCallbacks.test.ts`・`dependencies.test.ts`・`callbacks.test.ts`・`actions.test.ts` ほか）
+- [x] `pnpm test:e2e-tools` 通過
+- [x] 保留の件数を記録し、surface の ID の変化を確かめた
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（比較元 94d2eadb で Batch 6 とまとめて。8069132f7fb9）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
 ## Batch 8: 第2段 — 同じファイルの呼び出し元が渡すその場の関数、文書、PR の承認の依頼
@@ -616,7 +617,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Batch 4 | 49 | 439 | 1 | 278 | 51 | 13 | 0 / 3（2つの surface で一部が解決し、残りの `bindingDigest` が変わった） | 2026-12-16 ユーザー承認（Batch 4 開始時と比べた digest `9c86457c…`） |
 | Batch 5 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0 | 不要 |
 | Batch 6 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0（useSystemMessage がセッターをフックの戻り値で返すので、効くのは Batch 7 から） | 不要 |
-| Batch 7 | | | | | | | | |
+| Batch 7 | 49 | 394 | 1 | 259 | 59 | 13 | 0 / 25（フックの中が読めるようになり、useDiscordAuth の Discord の OAuth・window.open・sessionStorage と createClient が見えた。ほかは同じ呼び出しが場所を変えたもの。計算だけの Math・URL は許可リストに足した） | 承認済み（digest 46a02ee6…、HEAD との比較） |
 | Batch 8 | | | | | | | | |
 | main と比べた最終 | | | | | | | | digest: |
 

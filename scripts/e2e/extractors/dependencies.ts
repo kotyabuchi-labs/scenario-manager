@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
@@ -191,8 +192,18 @@ export const extractDependencies = (
       }
       return;
     }
+    const declarationAtCall =
+      ts.isCallExpression(call) &&
+      isNil(call.questionDotToken) &&
+      ts.isIdentifier(call.expression)
+        ? trustedCalls.rawDeclaration(call.expression)
+        : undefined;
+    const hookValue =
+      !isNil(declarationAtCall) && ts.isBindingElement(declarationAtCall)
+        ? index.hookReturnValue(declarationAtCall)
+        : undefined;
     const memo = ts.isCallExpression(call)
-      ? memoCallbacks.target(call)
+      ? memoCallbacks.target(call, hookValue)
       : undefined;
     if (memo) {
       invokedFunctions.set(memo.id, memo);
@@ -208,7 +219,13 @@ export const extractDependencies = (
       addEdge(effect.caller.id, effect.callee.id, 'calls', call);
       return;
     }
-    const target = index.resolveFunction(call.expression);
+    const hookTarget = () => {
+      if (isNil(hookValue)) return undefined;
+      if (!ts.isIdentifier(hookValue)) return index.getFunction(hookValue);
+      const symbol = index.valueSymbol(hookValue);
+      return isNil(symbol) ? undefined : index.resolveSymbol(symbol);
+    };
+    const target = index.resolveFunction(call.expression) ?? hookTarget();
     if (target) {
       addEdge(owner(call), target.id, 'calls', call);
       return;

@@ -15,6 +15,7 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
+import { inlineReactCallback } from './reactMemoCallbacks';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -213,11 +214,25 @@ export const resolveSurfaceCallbacks = ({
           current = { ...current, expression: alias };
           continue;
         }
-        if (ts.isCallExpression(expression)) {
-          const receiver = adapters.bindReceiver(expression);
-          if (!isNil(receiver)) {
+        if (ts.isIdentifier(expression)) {
+          const binding = index.valueSymbol(expression)?.valueDeclaration;
+          const returned =
+            !isNil(binding) && ts.isBindingElement(binding)
+              ? index.hookReturnValue(binding)
+              : undefined;
+          if (!isNil(returned) && !adapters.isReassigned(expression)) {
             syntax(trace, expression);
-            current = { ...current, expression: receiver };
+            current = { ...current, expression: returned };
+            continue;
+          }
+        }
+        if (ts.isCallExpression(expression)) {
+          const target =
+            inlineReactCallback(context.checker, expression)?.body ??
+            adapters.bindReceiver(expression);
+          if (!isNil(target)) {
+            syntax(trace, expression);
+            current = { ...current, expression: target };
             continue;
           }
         }
@@ -325,9 +340,14 @@ export const resolveSurfaceCallbacks = ({
         }
         return;
       }
+      const symbol = ts.isIdentifier(expression)
+        ? index.valueSymbol(expression)
+        : undefined;
       const record = adapters.isTypeOnlyReference(expression)
         ? undefined
-        : index.resolveFunction(expression);
+        : isNil(symbol)
+          ? index.resolveFunction(expression)
+          : index.resolveSymbol(symbol);
       const fn =
         record?.node ?? (inlineFunction(expression) ? expression : undefined);
       if (isNil(fn) || ts.isConstructorDeclaration(fn) || !index.filePath(fn)) {

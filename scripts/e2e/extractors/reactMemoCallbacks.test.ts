@@ -7,8 +7,12 @@ import { extractDependencies } from './dependencies';
 const inspect = (source: string) => {
   const context = createSourceFixture({
     'src/memo.ts': source,
-    'node_modules/@types/react/index.d.ts':
-      'export function useCallback<T>(callback: T, deps: readonly unknown[]): T;',
+    'node_modules/@types/react/index.d.ts': `
+      export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+      export function useEffectEvent<T>(callback: T): T;
+    `,
+    'node_modules/other-package/index.d.ts':
+      'export function useEffectEvent<T>(callback: T): T;',
   });
   return extractDependencies(context, createSourceIndex(context));
 };
@@ -111,6 +115,63 @@ describe('React useCallbackの直接呼び出し', () => {
       expect.objectContaining({
         code: 'UNRESOLVED_CALL',
         source: expect.objectContaining({ line: 8 }),
+      }),
+    );
+  });
+});
+
+describe('React useEffectEventの直接呼び出し', () => {
+  it('呼び出し元とその場で渡された関数の依存をcallsで結ぶ', () => {
+    const result = inspect(`
+      import { useEffectEvent as effectEvent } from 'react';
+      function save() {}
+      export function useSettings() {
+        const commit = effectEvent(() => save());
+        commit();
+      }
+    `);
+    const owner = 'function:src/memo.ts#useSettings';
+    const callback = `${owner}/callback:useEffectEvent:commit`;
+    expect(result.nodes).toContainEqual(
+      expect.objectContaining({
+        id: callback,
+        kind: 'function',
+        symbol: 'commit',
+      }),
+    );
+    expect(result.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ from: owner, to: callback, kind: 'calls' }),
+        expect.objectContaining({
+          from: callback,
+          to: 'function:src/memo.ts#save',
+          kind: 'calls',
+        }),
+      ]),
+    );
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it.each([
+    ['別のパッケージ', 'other-package', 'useEffectEvent(() => save())'],
+    ['2引数', 'react', 'useEffectEvent(() => save(), [])'],
+    ['識別子の引数', 'react', 'useEffectEvent(save)'],
+  ])('%sのuseEffectEventの戻り値を呼出先として確定しない', (_name, module, call) => {
+    const result = inspect(`
+        import { useEffectEvent } from '${module}';
+        function save() {}
+        export function useSettings() {
+          const commit = ${call};
+          commit();
+        }
+      `);
+    expect(result.nodes.some(({ id }) => id.includes(':useEffectEvent:'))).toBe(
+      false,
+    );
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'UNRESOLVED_CALL',
+        source: expect.objectContaining({ line: 6 }),
       }),
     );
   });

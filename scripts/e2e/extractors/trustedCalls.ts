@@ -115,10 +115,12 @@ const PURE_LIBRARY_TYPES = [
   'DateConstructor',
   'ErrorConstructor',
   'FormData',
+  'Math',
   'ReadonlySet',
   'Set',
   'SetConstructor',
   'String',
+  'URL',
 ];
 
 /** 作成しても操作の到達先（Action・遷移）を持たない TanStack Query のクラス。 */
@@ -138,7 +140,7 @@ export const createTrustedCalls = (
   const { checker, program } = context;
   const { declarations } = createDependencyProvenance(context, index);
   const rawDeclaration = (node: ts.Node) =>
-    sole(checker.getSymbolAtLocation(node)?.declarations);
+    sole(index.valueSymbol(node)?.declarations);
   const alias = (value: ts.Expression) =>
     ts.isIdentifier(value) ? constValue(rawDeclaration(value)) : undefined;
   const followAliases = (input: ts.Expression) => {
@@ -216,7 +218,7 @@ export const createTrustedCalls = (
     );
   };
   const isReassigned = (value: ts.Expression) => {
-    const reference = checker.getSymbolAtLocation(value);
+    const reference = index.valueSymbol(value);
     if (isNil(reference)) return false;
     const symbol =
       (reference.flags & ts.SymbolFlags.Alias) !== 0
@@ -325,7 +327,7 @@ export const createTrustedCalls = (
       checker
         .getExportsOfModule(moduleSymbol)
         .find(({ name }) => name === exportName);
-    const reference = checker.getSymbolAtLocation(
+    const reference = index.valueSymbol(
       ts.isPropertyAccessExpression(value) ? value.name : value,
     );
     const unwrapSymbol = (symbol: ts.Symbol | undefined) =>

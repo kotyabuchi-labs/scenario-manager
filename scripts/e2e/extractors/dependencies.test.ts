@@ -271,6 +271,51 @@ describe('extractDependencies', () => {
     ).toEqual([]);
   });
 
+  it('フックの戻り値を分割代入した呼び出しをフック内のcallbackへ結ぶ', () => {
+    const { result } = extract({
+      'node_modules/@types/react/index.d.ts':
+        'export function useCallback<T>(callback: T, deps: readonly unknown[]): T;',
+      'src/useMessages.ts': `
+        import { useCallback } from 'react';
+        function send() {}
+        export function useMessages() {
+          const addMessage = useCallback(() => send(), []);
+          return { addMessage, clear: () => {} };
+        }
+      `,
+      'src/page.ts': `
+        import { useMessages } from './useMessages';
+        export function Page() {
+          const { addMessage: notify, clear } = useMessages();
+          notify();
+          clear();
+        }
+      `,
+    });
+    const callback =
+      'function:src/useMessages.ts#useMessages/callback:useCallback:addMessage';
+    expect(
+      hasEdge(result.edges, 'function:src/page.ts#Page', callback, 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        callback,
+        'function:src/useMessages.ts#send',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/page.ts#Page',
+        'function:src/useMessages.ts#useMessages/clear',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+  });
+
   it('repo内の除外generated sourceを外部library扱いせず未解決依存を残す', () => {
     const { result } = extract();
     expect(

@@ -104,6 +104,97 @@ describe('エラー境界のreset', () => {
   });
 });
 
+describe('フックが返すonClickハンドラー', () => {
+  const inspect = (source: string, extra: Record<string, string> = {}) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'node_modules/react/index.d.ts': `
+        export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+        export function useEffectEvent<T>(callback: T): T;
+      `,
+      'node_modules/other-package/index.d.ts': `
+        export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+        export function useEffectEvent<T>(callback: T): T;
+      `,
+      'src/app/settings/page.tsx': source,
+      ...extra,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, readProp } = extractSurfaces({ context, index, roots });
+    return resolve(candidates, readProp);
+  };
+
+  it.each([
+    ['useCallback', 'useCallback(() => save(), [])'],
+    ['useEffectEvent', 'useEffectEvent(function () { return save(); })'],
+  ])('Reactの%sに直接渡した関数からActionに到達する', (hook, call) => {
+    const { bindings, diagnostics } = inspect(`
+      'use client';
+      import { ${hook} } from 'react';
+      import { save } from '../../actions';
+      export default function Page() {
+        const handleSave = ${call};
+        return <button onClick={handleSave}>保存</button>;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+
+  it('別ファイルのフックから分割代入で受け取ったハンドラーをActionに解決する', () => {
+    const { bindings, diagnostics } = inspect(
+      `
+        'use client';
+        import { useSave } from '../../useSave';
+        export default function Page() {
+          const { handleSave: onSave } = useSave();
+          return <button onClick={onSave}>保存</button>;
+        }
+      `,
+      {
+        'src/useSave.ts': `
+          import { useCallback } from 'react';
+          import { save } from './actions';
+          export function useSave() {
+            const handleSave = useCallback(() => save(), []);
+            return { handleSave };
+          }
+        `,
+      },
+    );
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+
+  it.each([
+    ['識別子を渡した', 'useCallback', 'react', 'handler, []'],
+    ['importした関数を渡した', 'useEffectEvent', 'react', 'save'],
+    ['別パッケージの', 'useCallback', 'other-package', '() => save(), []'],
+    ['別パッケージの', 'useEffectEvent', 'other-package', '() => save()'],
+  ])('%s%sからハンドラーを確定しない', (_name, hook, module, args) => {
+    const { bindings, diagnostics } = inspect(`
+      'use client';
+      import { ${hook} } from '${module}';
+      import { save } from '../../actions';
+      export default function Page() {
+        const handler = () => save();
+        const handleSave = ${hook}(${args});
+        return <button onClick={handleSave}>保存</button>;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+});
+
 describe('操作callbackの静的追跡', () => {
   it('正規のAction export、import alias、const alias、組み込みbindを同じ実体へ解決する', () => {
     const { candidate, resolve } = setup(`

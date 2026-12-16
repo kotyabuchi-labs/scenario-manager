@@ -26,6 +26,10 @@ interface DateConstructor { new (value?: string): Date; now(): number }
 declare var Date: DateConstructor;
 interface FormData { set(name: string, value: string): void }
 declare var FormData: { new (): FormData };
+interface Math { round(value: number): number }
+declare var Math: Math;
+interface URL { pathname: string }
+declare var URL: { prototype: URL; new (url: string, base?: string): URL };
 interface Element {}
 interface HTMLOrSVGElement { focus(): void; blur(): void }
 interface HTMLElement extends Element, HTMLOrSVGElement {}
@@ -89,6 +93,28 @@ const handler = async (content: string, items: string[]) => {
 };
 const observed = [handler];`);
     expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('標準の数値の計算とURLの組み立てを、到達先のない処理として通す', () => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+const handler = async (width: number, path: string) => {
+  const left = Math.round(width / 2);
+  const { pathname } = new URL(path, 'https://example.invalid');
+  await save();
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('同じ名前でも自作のMathのメソッドは、到達先のない処理として扱わない', () => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+interface Math { round(value: number): number }
+declare const Math: Math;
+const handler = (width: number) => { Math.round(width); void save(); };
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
   });
 
   it('その場の関数を受け取る呼出は、関数の中の操作もたどる', () => {

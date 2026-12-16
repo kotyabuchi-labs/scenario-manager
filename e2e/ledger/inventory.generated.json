@@ -10601,6 +10601,17 @@
       "slots": []
     },
     {
+      "id": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "kind": "function",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 102,
+        "column": 38
+      },
+      "symbol": "resetForDay",
+      "slots": []
+    },
+    {
       "id": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
       "kind": "function",
       "source": {
@@ -17388,6 +17399,17 @@
       "slots": []
     },
     {
+      "id": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "function",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 21,
+        "column": 5
+      },
+      "symbol": "login",
+      "slots": []
+    },
+    {
       "id": "function:src/hooks/useImageUpload.ts#useImageUpload",
       "kind": "function",
       "source": {
@@ -17476,6 +17498,17 @@
       "slots": []
     },
     {
+      "id": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "function",
+      "source": {
+        "file": "src/hooks/useSearchQueryLengthError.ts",
+        "line": 23,
+        "column": 5
+      },
+      "symbol": "reportQueryLengthResult",
+      "slots": []
+    },
+    {
       "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
       "kind": "function",
       "source": {
@@ -17484,6 +17517,28 @@
         "column": 40
       },
       "symbol": "useSystemMessageActions",
+      "slots": []
+    },
+    {
+      "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "function",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 26,
+        "column": 5
+      },
+      "symbol": "addMessage",
+      "slots": []
+    },
+    {
+      "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:removeMessage",
+      "kind": "function",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 33,
+        "column": 5
+      },
+      "symbol": "removeMessage",
       "slots": []
     },
     {
@@ -32328,12 +32383,12 @@
     },
     {
       "from": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
-      "to": "module:src/app/(main)/_components/SignupModalWrapper.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 13,
-        "column": 7
+        "line": 21,
+        "column": 5
       }
     },
     {
@@ -32342,8 +32397,8 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 21,
-        "column": 5
+        "line": 13,
+        "column": 7
       }
     },
     {
@@ -36088,6 +36143,16 @@
     },
     {
       "from": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/prefetchSearch",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts",
+        "line": 79,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/prefetchSearch",
       "to": "function:src/lib/searchQueryLength.ts#isSearchQueryTooLong",
       "kind": "calls",
       "source": {
@@ -36104,16 +36169,6 @@
         "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts",
         "line": 78,
         "column": 7
-      }
-    },
-    {
-      "from": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/prefetchSearch",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts",
-        "line": 79,
-        "column": 5
       }
     },
     {
@@ -38708,8 +38763,8 @@
     },
     {
       "from": "function:src/app/(main)/scenarios/_components/useScenarioFavorite.ts#useScenarioFavorite/onSaveError",
-      "to": "module:src/app/(main)/scenarios/_components/useScenarioFavorite.ts",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/scenarios/_components/useScenarioFavorite.ts",
         "line": 40,
@@ -44918,6 +44973,16 @@
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 102,
+        "column": 38
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor",
       "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
       "kind": "contains",
       "source": {
@@ -44954,6 +45019,36 @@
         "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
         "line": 100,
         "column": 20
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#startFromSelectedDate",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 103,
+        "column": 19
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#toLocalDateTimeValue",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 107,
+        "column": 16
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#toLocalDateTimeValue",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 108,
+        "column": 14
       }
     },
     {
@@ -49708,22 +49803,22 @@
     },
     {
       "from": "function:src/app/(main)/sessions/history/_components/useHistoryFilters.ts#useHistoryFilters/prefetchSearch",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/history/_components/useHistoryFilters.ts",
+        "line": 67,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/history/_components/useHistoryFilters.ts#useHistoryFilters/prefetchSearch",
       "to": "function:src/lib/searchQueryLength.ts#isSearchQueryTooLong",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/history/_components/useHistoryFilters.ts",
         "line": 66,
         "column": 23
-      }
-    },
-    {
-      "from": "function:src/app/(main)/sessions/history/_components/useHistoryFilters.ts#useHistoryFilters/prefetchSearch",
-      "to": "module:src/app/(main)/sessions/history/_components/useHistoryFilters.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/history/_components/useHistoryFilters.ts",
-        "line": 67,
-        "column": 5
       }
     },
     {
@@ -52738,8 +52833,8 @@
     },
     {
       "from": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/handleContinue",
-      "to": "module:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
         "line": 31,
@@ -52918,8 +53013,8 @@
     },
     {
       "from": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleActionClose",
-      "to": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/SpeedDialFAB/useSpeedDial.ts#useSpeedDial/callback:useCallback:close",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/BottomNav/BottomNav.tsx",
         "line": 60,
@@ -53998,22 +54093,22 @@
     },
     {
       "from": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft/callback:useCallback:validateQueryLength",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
+        "line": 98,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft/callback:useCallback:validateQueryLength",
       "to": "function:src/lib/searchQueryLength.ts#isSearchQueryTooLong",
       "kind": "calls",
       "source": {
         "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
         "line": 97,
         "column": 24
-      }
-    },
-    {
-      "from": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft/callback:useCallback:validateQueryLength",
-      "to": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
-        "line": 98,
-        "column": 7
       }
     },
     {
@@ -54268,8 +54363,8 @@
     },
     {
       "from": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleClickLogin",
-      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
         "line": 66,
@@ -55088,8 +55183,8 @@
     },
     {
       "from": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB/handleActionClose",
-      "to": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/SpeedDialFAB/useSpeedDial.ts#useSpeedDial/callback:useCallback:close",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
         "line": 44,
@@ -55148,11 +55243,11 @@
     },
     {
       "from": "function:src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx#SpeedDialPanel/handleLogin",
-      "to": "module:src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx",
-        "line": 46,
+        "line": 47,
         "column": 5
       }
     },
@@ -55162,7 +55257,7 @@
       "kind": "unresolved",
       "source": {
         "file": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx",
-        "line": 47,
+        "line": 46,
         "column": 5
       }
     },
@@ -56508,12 +56603,52 @@
     },
     {
       "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
       "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
       "kind": "calls",
       "source": {
         "file": "src/hooks/useDiscordAuth.ts",
         "line": 18,
         "column": 26
+      }
+    },
+    {
+      "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 50,
+        "column": 9
+      }
+    },
+    {
+      "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "to": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 26,
+        "column": 9
+      }
+    },
+    {
+      "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "to": "function:src/lib/supabase/client.ts#createClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 23,
+        "column": 24
       }
     },
     {
@@ -56634,6 +56769,46 @@
         "file": "src/hooks/useSearchQueryLengthError.ts",
         "line": 20,
         "column": 45
+      }
+    },
+    {
+      "from": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSearchQueryLengthError.ts",
+        "line": 23,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:clearQueryLengthError",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/useSearchQueryLengthError.ts",
+        "line": 25,
+        "column": 9
+      }
+    },
+    {
+      "from": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 26,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:removeMessage",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 33,
+        "column": 5
       }
     },
     {
@@ -63218,8 +63393,8 @@
     },
     {
       "from": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "to": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
         "line": 90,
@@ -63478,18 +63653,8 @@
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "to": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
       "kind": "calls",
-      "source": {
-        "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-        "line": 40,
-        "column": 24
-      }
-    },
-    {
-      "from": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "to": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
         "line": 36,
@@ -63498,12 +63663,22 @@
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "to": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
         "line": 44,
         "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
+      "to": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
+        "line": 40,
+        "column": 24
       }
     },
     {
@@ -64178,8 +64353,8 @@
     },
     {
       "from": "module:src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
-      "to": "module:src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
         "line": 77,
@@ -72468,18 +72643,18 @@
     },
     {
       "from": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "to": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/activeFilters.ts#removeChip",
+      "to": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/handleSearch",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
         "line": 169,
-        "column": 47
+        "column": 34
       }
     },
     {
       "from": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "kind": "unresolved",
+      "to": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/handleSortChange",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
         "line": 155,
@@ -72488,12 +72663,12 @@
     },
     {
       "from": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "kind": "unresolved",
+      "to": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/activeFilters.ts#removeChip",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
         "line": 169,
-        "column": 34
+        "column": 47
       }
     },
     {
@@ -72554,16 +72729,6 @@
         "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
         "line": 9,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentFilters/activeFilters.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-        "line": 169,
-        "column": 34
       }
     },
     {
@@ -79128,6 +79293,56 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+      "to": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleApply",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+        "line": 220,
+        "column": 17
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+      "to": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleApply",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+        "line": 223,
+        "column": 41
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+      "to": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+        "line": 159,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+      "to": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleCompositionEnd",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+        "line": 165,
+        "column": 15
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+      "to": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/updateSelection",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+        "line": 160,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
       "to": "function:src/app/(main)/scenarios/searchQuery.ts#getSearchQueryHighlights",
       "kind": "calls",
       "source": {
@@ -79142,58 +79357,8 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 159,
-        "column": 34
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 160,
-        "column": 33
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 165,
-        "column": 15
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
         "line": 178,
         "column": 15
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 220,
-        "column": 17
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 223,
-        "column": 41
       }
     },
     {
@@ -80828,6 +80993,56 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+      "to": "function:src/hooks/useImageUpload.ts#useImageUpload/cleanupPreview",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+        "line": 122,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+        "line": 101,
+        "column": 13
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+        "line": 109,
+        "column": 11
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+        "line": 120,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
+        "line": 123,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
       "to": "module:src/app/(main)/scenarios/import/_components/ImportOptionalSection.tsx",
       "kind": "imports",
       "source": {
@@ -80854,56 +81069,6 @@
         "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
         "line": 17,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 101,
-        "column": 13
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 109,
-        "column": 11
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 120,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 122,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 123,
-        "column": 9
       }
     },
     {
@@ -81014,16 +81179,6 @@
         "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
         "line": 26,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-      "to": "module:src/types/result.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 120,
-        "column": 9
       }
     },
     {
@@ -82778,6 +82933,56 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+      "to": "function:src/hooks/useImageUpload.ts#useImageUpload/cleanupPreview",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+        "line": 125,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+        "line": 103,
+        "column": 13
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+        "line": 112,
+        "column": 11
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+        "line": 123,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
+        "line": 126,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
       "to": "module:src/app/(main)/scenarios/new/_components/BasicSection.tsx",
       "kind": "imports",
       "source": {
@@ -82824,56 +83029,6 @@
         "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
         "line": 14,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 103,
-        "column": 13
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 112,
-        "column": 11
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 123,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 125,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 126,
-        "column": 9
       }
     },
     {
@@ -82954,16 +83109,6 @@
         "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
         "line": 22,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-      "to": "module:src/types/result.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 123,
-        "column": 9
       }
     },
     {
@@ -85768,6 +85913,16 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
+        "line": 162,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
       "to": "module:src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx",
       "kind": "imports",
       "source": {
@@ -85804,16 +85959,6 @@
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
         "line": 22,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-      "to": "module:src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 162,
-        "column": 7
       }
     },
     {
@@ -89928,6 +90073,26 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 113,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+        "line": 102,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
       "to": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
       "kind": "contains",
       "source": {
@@ -90034,16 +90199,6 @@
         "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
         "line": 44,
         "column": 30
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
-      "to": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
-        "line": 113,
-        "column": 5
       }
     },
     {
@@ -103828,6 +103983,26 @@
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
+        "line": 35,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
+        "line": 37,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
       "to": "module:src/app/(main)/sessions/listQueries.ts",
       "kind": "imports",
       "source": {
@@ -103848,26 +104023,6 @@
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-      "to": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-        "line": 35,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-      "to": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-        "line": 37,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
       "to": "module:src/app/(main)/sessions/new/actions.ts",
       "kind": "imports",
       "source": {
@@ -103884,16 +104039,6 @@
         "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
         "line": 10,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-      "to": "module:src/types/result.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-        "line": 35,
-        "column": 9
       }
     },
     {
@@ -106138,8 +106283,8 @@
     },
     {
       "from": "module:src/app/_components/landing/AuthAction.tsx",
-      "to": "module:src/app/_components/landing/AuthAction.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "calls",
       "source": {
         "file": "src/app/_components/landing/AuthAction.tsx",
         "line": 41,
@@ -108788,18 +108933,8 @@
     },
     {
       "from": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "to": "module:src/components/blocks/AuthPrompt/index.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 9,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "to": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/SpeedDialFAB/useSpeedDial.ts#useSpeedDial/callback:useCallback:close",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/BottomNav/BottomNav.tsx",
         "line": 83,
@@ -108808,8 +108943,8 @@
     },
     {
       "from": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "to": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/BottomNav/BottomNav.tsx",
         "line": 87,
@@ -108818,12 +108953,22 @@
     },
     {
       "from": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "to": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/BottomNav/BottomNav.tsx",
         "line": 90,
         "column": 7
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/BottomNav.tsx",
+      "to": "module:src/components/blocks/AuthPrompt/index.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
+        "line": 9,
+        "column": 1
       }
     },
     {
@@ -112048,6 +112193,26 @@
     },
     {
       "from": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:clearQueryLengthError",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
+        "line": 133,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
+        "line": 98,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
       "to": "function:src/lib/searchQueryLength.ts#isSearchQueryTooLong",
       "kind": "calls",
       "source": {
@@ -112102,28 +112267,8 @@
       "kind": "unresolved",
       "source": {
         "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
-        "line": 133,
-        "column": 5
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
-      "to": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
         "line": 44,
         "column": 11
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
-      "to": "module:src/components/blocks/FilterPanel/useFilterDraft.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
-        "line": 98,
-        "column": 7
       }
     },
     {
@@ -116758,6 +116903,36 @@
     },
     {
       "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+      "to": "function:src/components/blocks/SpeedDialFAB/useSpeedDial.ts#useSpeedDial/callback:useCallback:close",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+        "line": 67,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+        "line": 71,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
+        "line": 74,
+        "column": 7
+      }
+    },
+    {
+      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
       "to": "module:src/components/blocks/FeedbackModal/index.ts",
       "kind": "imports",
       "source": {
@@ -116774,36 +116949,6 @@
         "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
         "line": 7,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "to": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 67,
-        "column": 5
-      }
-    },
-    {
-      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "to": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 71,
-        "column": 9
-      }
-    },
-    {
-      "from": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "to": "module:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 74,
-        "column": 7
       }
     },
     {
@@ -117168,8 +117313,8 @@
     },
     {
       "from": "module:src/components/blocks/SystemMessage/SystemMessage.tsx",
-      "to": "module:src/components/blocks/SystemMessage/SystemMessage.tsx",
-      "kind": "unresolved",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:removeMessage",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/SystemMessage/SystemMessage.tsx",
         "line": 27,
@@ -117204,16 +117349,6 @@
         "file": "src/components/blocks/SystemMessage/SystemMessage.tsx",
         "line": 6,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/components/blocks/SystemMessage/SystemMessage.tsx",
-      "to": "module:src/store/systemMessage.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/SystemMessage/SystemMessage.tsx",
-        "line": 27,
-        "column": 32
       }
     },
     {
@@ -123458,6 +123593,26 @@
     },
     {
       "from": "module:src/hooks/useDiscordAuth.ts",
+      "to": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/hooks/useDiscordAuth.ts",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/useDiscordAuth.ts",
+        "line": 50,
+        "column": 9
+      }
+    },
+    {
+      "from": "module:src/hooks/useDiscordAuth.ts",
       "to": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo",
       "kind": "calls",
       "source": {
@@ -123474,16 +123629,6 @@
         "file": "src/hooks/useDiscordAuth.ts",
         "line": 23,
         "column": 24
-      }
-    },
-    {
-      "from": "module:src/hooks/useDiscordAuth.ts",
-      "to": "module:src/hooks/useDiscordAuth.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/hooks/useDiscordAuth.ts",
-        "line": 50,
-        "column": 9
       }
     },
     {
@@ -123647,6 +123792,16 @@
       }
     },
     {
+      "from": "module:src/hooks/useSearchQueryLengthError.ts",
+      "to": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSearchQueryLengthError.ts",
+        "line": 23,
+        "column": 5
+      }
+    },
+    {
       "from": "module:src/hooks/useSystemMessage.ts",
       "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
       "kind": "contains",
@@ -123654,6 +123809,26 @@
         "file": "src/hooks/useSystemMessage.ts",
         "line": 22,
         "column": 40
+      }
+    },
+    {
+      "from": "module:src/hooks/useSystemMessage.ts",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 26,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/hooks/useSystemMessage.ts",
+      "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:removeMessage",
+      "kind": "contains",
+      "source": {
+        "file": "src/hooks/useSystemMessage.ts",
+        "line": 33,
+        "column": 5
       }
     },
     {
@@ -130113,21 +130288,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
-        "line": 90,
-        "column": 28
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx#DesktopHeader",
-        "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/_components/DesktopHeader/UserMenu.tsx",
         "line": 30,
         "column": 13
@@ -130143,36 +130303,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-        "line": 36,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
-        "syntaxHash": "87c2edb4e2eb9701b4e254fe7e647a073cfaeed02621d9db8f90c09bc1810a5f",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-        "line": 44,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
-        "syntaxHash": "108320d6c8121efb115a3206986f704d0d2925b2123c914b29087743df2ffef4",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
         "line": 13,
         "column": 7
@@ -130180,21 +130310,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
         "syntaxHash": "2f112535edb4ee128b2776257fa80c076d37bd85ea4446ae0f0d3a470232e1e6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 21,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
-        "syntaxHash": "100dd97816ac80669221eb5e97d96f11d1484e4be719e97d12739fbf5553888d",
         "occurrence": 0
       }
     },
@@ -130255,21 +130370,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
         "syntaxHash": "d4fa0fc7843d10c0d489d43a707561d8cb0bd9f328901cad788dffdda4e1bb69",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
-        "line": 77,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection/handleDelete",
-        "syntaxHash": "06248ad9cbec973ebfcd6406e4e229915155c68d93e6babde8285ebe77cf63e7",
         "occurrence": 0
       }
     },
@@ -130773,51 +130873,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-        "line": 155,
-        "column": 39
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
-        "syntaxHash": "54cc904cec2634f937d3ed16d49e805e48f0d0d0005b359b61254a42802c53a6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
-        "line": 169,
-        "column": 34
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
-        "syntaxHash": "b9d77141b154982d8b5b95d65d4ac04dde86e6e89210a2d402e5a5985257b447",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts",
-        "line": 79,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts#useRecruitmentBrowse/prefetchSearch",
-        "syntaxHash": "b36c9b3781361e0631c8ac8221164b7334915be86c4bf69bc355ed0493bfbd20",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
         "line": 105,
         "column": 10
@@ -131299,51 +131354,6 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 159,
-        "column": 34
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "9d4e3bf43be480bec4dbc2ae7df96d86a91709d73ade16ed112eeee86d7a4108",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 160,
-        "column": 33
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "3e67155aef6164ac8c26cc9410a80e51e7917055eccdf1d1ffa2490b57caf446",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 165,
-        "column": 15
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "cebeedcaa841dec5613755e4ba3202407501278d9b7e59c31e9b82e2dd56cefa",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
         "line": 178,
         "column": 15
       },
@@ -131351,36 +131361,6 @@
         "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
         "syntaxHash": "b67ed22c8d478e6e0440f5e520bcb4df69a920d2137075a5b2cea01af435ea72",
         "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 220,
-        "column": 17
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "7961f38448f84482b876a1e456897c5f9d2a01ac20dc871444798d95e612e75f",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-        "line": 223,
-        "column": 41
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-        "syntaxHash": "7961f38448f84482b876a1e456897c5f9d2a01ac20dc871444798d95e612e75f",
-        "occurrence": 1
       }
     },
     {
@@ -131440,21 +131420,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/useScenarioFavorite.ts#useScenarioFavorite/onToggle",
         "syntaxHash": "41d822bd8f2ea5a9cf44f43f57525d3e92fe26280123b32d153fd0a393bbd1ab",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/useScenarioFavorite.ts",
-        "line": 40,
-        "column": 24
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/useScenarioFavorite.ts#useScenarioFavorite/onSaveError",
-        "syntaxHash": "76b2bc81becdb94c32daa443f6d81d524020e4f9a6ce37c25fbc96405e1cfccb",
         "occurrence": 0
       }
     },
@@ -131530,81 +131495,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportRequiredSection.tsx#ImportRequiredSection",
         "syntaxHash": "3b7e6f95d2352db61b3d4e201fe7814769bc0da694320f22e5029338758bdde9",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 101,
-        "column": 13
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
-        "syntaxHash": "151155d0e9f2fd577d9bc94a43b0cf73e76249eee3f4637f4f927c7790bf09f1",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 109,
-        "column": 11
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
-        "syntaxHash": "55065dced48cb8f20f52b8c864872d76bd6926ff21e7c9f03630a2417b4f5ea5",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 120,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
-        "syntaxHash": "f075b1c677c86585e89c8e063e042f87f61ed81f0fe554ee76c5f7fc07ced40d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 122,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
-        "syntaxHash": "e50041bb0f444c89444916f17c99d36221aed83dbcfb9befe96d44c2397f0aa6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx",
-        "line": 123,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
-        "syntaxHash": "5e74ca97ed3f828c68a5fa45eeb90e72ecd9d28dee16f0c7404c3636cb0e0eb1",
         "occurrence": 0
       }
     },
@@ -131801,81 +131691,6 @@
         "ownerId": "function:src/app/(main)/scenarios/new/_components/PlayConditionSection.tsx#PlayConditionSection",
         "syntaxHash": "9a7f21282c5935f3f0c861606b589db03207ea58d45c457ca0dc6ddd3c1fafb7",
         "occurrence": 1
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 103,
-        "column": 13
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
-        "syntaxHash": "151155d0e9f2fd577d9bc94a43b0cf73e76249eee3f4637f4f927c7790bf09f1",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 112,
-        "column": 11
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
-        "syntaxHash": "55065dced48cb8f20f52b8c864872d76bd6926ff21e7c9f03630a2417b4f5ea5",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 123,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
-        "syntaxHash": "f075b1c677c86585e89c8e063e042f87f61ed81f0fe554ee76c5f7fc07ced40d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 125,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
-        "syntaxHash": "e50041bb0f444c89444916f17c99d36221aed83dbcfb9befe96d44c2397f0aa6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx",
-        "line": 126,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
-        "syntaxHash": "5e74ca97ed3f828c68a5fa45eeb90e72ecd9d28dee16f0c7404c3636cb0e0eb1",
-        "occurrence": 0
       }
     },
     {
@@ -132139,21 +131954,6 @@
       "severity": "warning",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 162,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-        "syntaxHash": "52217f8245ff0c02af2db565d3ca5319841e43c4c168d16929de74cb7a9c3cd6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
         "line": 174,
         "column": 7
       },
@@ -132340,21 +132140,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationsSidePanel.tsx#ApplicationsSidePanel",
         "syntaxHash": "0029ab7e84d335197121c77f4014891192300d32d200e6a776aab5bfcd8045eb",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
-        "line": 113,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor",
-        "syntaxHash": "b7e57d0196ec9645d87d83f324205770034bcdb5da155b1eb8070b935e90057c",
         "occurrence": 0
       }
     },
@@ -133023,21 +132808,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/sessions/history/_components/useHistoryFilters.ts",
-        "line": 67,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/history/_components/useHistoryFilters.ts#useHistoryFilters/prefetchSearch",
-        "syntaxHash": "b36c9b3781361e0631c8ac8221164b7334915be86c4bf69bc355ed0493bfbd20",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/sessions/listQueries.ts",
         "line": 149,
         "column": 26
@@ -133383,36 +133153,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-        "line": 35,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx#SessionFormContainer/handleSubmit",
-        "syntaxHash": "6301a91f55fa7742b63e53bd8e1689e4261c199b2ceccaa88cc91c686e86184a",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/SessionFormContainer.tsx",
-        "line": 37,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/new/_components/SessionFormContainer.tsx#SessionFormContainer/handleSubmit",
-        "syntaxHash": "c24975658da3b097e58f39e635816e8f20f812d7461137a64228c713f625be7e",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/sessions/new/actions.ts",
         "line": 291,
         "column": 48
@@ -133450,21 +133190,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/actions.ts#applySmartFilters",
         "syntaxHash": "dba60ff3b712b1a6027b5f10ce4811625fa7254f59e6da1bd9fe1d5ebc01a8e7",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/_components/landing/AuthAction.tsx",
-        "line": 41,
-        "column": 22
-      },
-      "anchor": {
-        "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-        "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
         "occurrence": 0
       }
     },
@@ -133563,21 +133288,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
-        "line": 31,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/handleContinue",
-        "syntaxHash": "2f16ae2a65719d7b596061b21b18cf180b81aa15f04cf5eee0acf35c4a2b2261",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
         "line": 28,
         "column": 5
@@ -133615,66 +133325,6 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleHomeClick",
         "syntaxHash": "95b9e88fbc4ca7d62dbe01d09f0711ba45f70fd15a86abc1dc3783f0498ca48c",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 60,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleActionClose",
-        "syntaxHash": "4f7a71e08e4ca990a5f73629ed4d01975e270312ff8b07223fd50c1c4133830d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 83,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav",
-        "syntaxHash": "4f7a71e08e4ca990a5f73629ed4d01975e270312ff8b07223fd50c1c4133830d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 87,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav",
-        "syntaxHash": "1a8819e35fcec263f567ea4f9f35bfbf01bd8759d0af86117d6f08c2d15a3667",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 90,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav",
-        "syntaxHash": "824901f36006ed657320bc1f728f3e17ac225826a731f125a44aa5d36ae8e092",
         "occurrence": 0
       }
     },
@@ -134269,42 +133919,12 @@
       "severity": "warning",
       "source": {
         "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
-        "line": 133,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft",
-        "syntaxHash": "59592db26d17a78adec5495d7df1f934fbf0909ce2828df31782819c9842634c",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
         "line": 44,
         "column": 11
       },
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft",
         "syntaxHash": "06ab21ab00713564e0344fd630a3c49a6d40f8791565b6142d2c624a5605d718",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FilterPanel/useFilterDraft.ts",
-        "line": 98,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/FilterPanel/useFilterDraft.ts#useFilterDraft",
-        "syntaxHash": "ae8b4e3917d8234e61b05985bd4b5721daf73279921079779a6313087d51a6d6",
         "occurrence": 0
       }
     },
@@ -134455,21 +134075,6 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
         "syntaxHash": "95b9e88fbc4ca7d62dbe01d09f0711ba45f70fd15a86abc1dc3783f0498ca48c",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 66,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleClickLogin",
-        "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
         "occurrence": 0
       }
     },
@@ -134688,66 +134293,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 44,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB/handleActionClose",
-        "syntaxHash": "4f7a71e08e4ca990a5f73629ed4d01975e270312ff8b07223fd50c1c4133830d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 67,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB",
-        "syntaxHash": "4f7a71e08e4ca990a5f73629ed4d01975e270312ff8b07223fd50c1c4133830d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 71,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB",
-        "syntaxHash": "1a8819e35fcec263f567ea4f9f35bfbf01bd8759d0af86117d6f08c2d15a3667",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx",
-        "line": 74,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB",
-        "syntaxHash": "824901f36006ed657320bc1f728f3e17ac225826a731f125a44aa5d36ae8e092",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx",
         "line": 41,
         "column": 5
@@ -134770,36 +134315,6 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx#SpeedDialPanel/handleLogin",
         "syntaxHash": "d6db58f04568a865a610095b2abd85eddbece45a72f01e8e962229178db8b6e6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx",
-        "line": 47,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx#SpeedDialPanel/handleLogin",
-        "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SystemMessage/SystemMessage.tsx",
-        "line": 27,
-        "column": 32
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SystemMessage/SystemMessage.tsx#SystemMessage",
-        "syntaxHash": "1e07304b927def49744e96cad713758b85a1c8766c658af7975db4657b663ad3",
         "occurrence": 0
       }
     },
@@ -135880,21 +135395,6 @@
       "anchor": {
         "ownerId": "function:src/db/helpers.ts#resolveCurrentAppUserIdByAuthUid",
         "syntaxHash": "d4fa0fc7843d10c0d489d43a707561d8cb0bd9f328901cad788dffdda4e1bb69",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/hooks/useDiscordAuth.ts",
-        "line": 50,
-        "column": 9
-      },
-      "anchor": {
-        "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
-        "syntaxHash": "a34d90519865849779942c3ee137aa964bb4c822c713fdadd2582725fb480c67",
         "occurrence": 0
       }
     },
@@ -154048,6 +153548,38 @@
                   "kind": "handler",
                   "siteId": "surface-site:795b29d9c314cd0a6c95fb7f2cf49a6846392c0ebbcb4342f47f14c94a17a11a"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+                  "line": 159,
+                  "column": 34
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:795b29d9c314cd0a6c95fb7f2cf49a6846392c0ebbcb4342f47f14c94a17a11a"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts",
+                  "line": 106,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/updateSelection"
+                }
               }
             ],
             "resolution": {
@@ -154057,8 +153589,8 @@
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-                    "syntaxHash": "9d4e3bf43be480bec4dbc2ae7df96d86a91709d73ade16ed112eeee86d7a4108",
+                    "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange",
+                    "syntaxHash": "4107209867c157761d18ab9aba65d4f936c033b7cbb945770250bc02542ccfe9",
                     "occurrence": 0
                   }
                 }
@@ -154066,7 +153598,7 @@
             }
           }
         ],
-        "bindingDigest": "0ac169751a8c1ef9a0980b6082e788c6fc88f55f5831a3f4b9b368caa38b6a6c"
+        "bindingDigest": "8f6ef7de158e1017e5a3564404278b438a7534dd746182a10eb1122518c694f8"
       },
       {
         "id": "surface:0c31d6847757021099e769eecea79f01a2557130ea521e4caeab7d2d267a1814",
@@ -157238,6 +156770,22 @@
                   "kind": "node",
                   "nodeId": "function:src/lib/queryClient.ts#makeQueryClient"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
+                  "line": 162,
+                  "column": 7
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
+                }
               }
             ],
             "resolution": {
@@ -157250,14 +156798,6 @@
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
                     "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-                    "syntaxHash": "52217f8245ff0c02af2db565d3ca5319841e43c4c168d16929de74cb7a9c3cd6",
-                    "occurrence": 0
-                  }
-                },
-                {
-                  "code": "SURFACE_CALLBACK_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
                     "syntaxHash": "f648ac074fa745b014740171c243c0770e1ac4bd4fa5f8bb37469c08a9bd4f2c",
                     "occurrence": 0
                   }
@@ -157266,7 +156806,7 @@
             }
           }
         ],
-        "bindingDigest": "b5279953964799079d3a4661721528488559e74950692fb6f65a3ee30afa2993"
+        "bindingDigest": "cb0fe3145f0eac3215f77765c8dc636362524ad155911bec1bde8b6af17e49a5"
       },
       {
         "id": "surface:22174831df726699db5fa5e775f40870a79db94522c9d43974d2ff354da9ef61",
@@ -163867,25 +163407,30 @@
                   "kind": "handler",
                   "siteId": "surface-site:fea56f78c89ca7b00991b566952f18647e1d99f0f50cda49f052a3ae6e65f799"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
+                  "line": 160,
+                  "column": 33
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:fea56f78c89ca7b00991b566952f18647e1d99f0f50cda49f052a3ae6e65f799"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/updateSelection"
+                }
               }
             ],
             "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-                    "syntaxHash": "3e67155aef6164ac8c26cc9410a80e51e7917055eccdf1d1ffa2490b57caf446",
-                    "occurrence": 0
-                  }
-                }
-              ]
+              "kind": "local"
             }
           }
         ],
-        "bindingDigest": "c46e41447e27270ea71906efc284ea78e9882f9278c6906693342487eab94607"
+        "bindingDigest": "c0cac54b060e07f8c4bc63f5b82dd767f97607dcc31661fbf5943fb50c5b0000"
       },
       {
         "id": "surface:49b25c48c001c1763109b1efbb493d821bfb1b1106e1a65f7a5a4b01b67e4e39",
@@ -170377,17 +169922,107 @@
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 182,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 144,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 115,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 116,
+                  "column": 30
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#extractScenarioId"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 135,
+                  "column": 32
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+                }
               }
             ],
             "resolution": {
               "kind": "unresolved",
-              "targetIds": [],
+              "targetIds": [
+                "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+              ],
               "diagnostics": [
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-                    "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
                     "occurrence": 0
                   }
                 }
@@ -170395,7 +170030,7 @@
             }
           }
         ],
-        "bindingDigest": "57e414f202792ec0a80bec758d226aa731ef69f59508f71afbb675978e68e244"
+        "bindingDigest": "08cd93c6bf5a33ab5bcfb8b73acfaacc69d10db45939f38e6f1bdbf6a715429b"
       },
       {
         "id": "surface:715421926875c5815cf1464f0e8e57276124f06e849a7af7deae78ee0def2329",
@@ -172584,6 +172219,70 @@
                   "kind": "handler",
                   "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/_components/landing/AuthAction.tsx",
+                  "line": 41,
+                  "column": 22
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 23,
+                  "column": 24
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/supabase/client.ts#createClient"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 26,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 50,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
               }
             ],
             "resolution": {
@@ -172593,8 +172292,40 @@
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-                    "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
+                    "ownerId": "function:src/lib/supabase/client.ts#createClient",
+                    "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
                     "occurrence": 0
                   }
                 }
@@ -172602,7 +172333,7 @@
             }
           }
         ],
-        "bindingDigest": "531e341125628ac14add3690c93495bba23ce9809c71dfdb9ba78195bda9a1a9"
+        "bindingDigest": "9175b9f87fd71957e38a59718916f447bc7b56617cdb6105a68608812f23ef71"
       },
       {
         "id": "surface:79867faf9a51e45dbe4138018f7880243194c7b8621581c4557e9bc0cf6a34a0",
@@ -174691,6 +174422,70 @@
                   "kind": "handler",
                   "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/_components/landing/AuthAction.tsx",
+                  "line": 41,
+                  "column": 22
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 23,
+                  "column": 24
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/supabase/client.ts#createClient"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 26,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 50,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
               }
             ],
             "resolution": {
@@ -174700,8 +174495,40 @@
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-                    "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
+                    "ownerId": "function:src/lib/supabase/client.ts#createClient",
+                    "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
                     "occurrence": 0
                   }
                 }
@@ -174709,7 +174536,7 @@
             }
           }
         ],
-        "bindingDigest": "6902d668407a8b59eb3da4744ee16fcf9a6e3a8fa7ca59571612dcd53239f81d"
+        "bindingDigest": "5eed8ea0d42ac3fe40c4be63063e32c83de1b003c2bc46e73aea39d99070e3ef"
       },
       {
         "id": "surface:844ef5301f49b82eff7c6385c44aa6c0e863cdb2e18b03cc6a0d06c145d8e9ab",
@@ -182412,6 +182239,22 @@
                   "kind": "site",
                   "siteId": "surface-site:1fd5407e382d3c0c6043e2c13fc8b29e20b74366b2fb18072ef11199dafb4cd0"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts",
+                  "line": 176,
+                  "column": 24
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:1fd5407e382d3c0c6043e2c13fc8b29e20b74366b2fb18072ef11199dafb4cd0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleSubmit"
+                }
               }
             ],
             "resolution": {
@@ -182421,8 +182264,8 @@
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-                    "syntaxHash": "fde9446284a9582f0d8b36ba0b36f1dccd90eceb1e99e3f6ccab66c38b479e62",
+                    "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleSubmit",
+                    "syntaxHash": "f841a64a170c115aae3dbdc13ef29221461bb27a8b943dbc93cc82c1c5cc4862",
                     "occurrence": 0
                   }
                 }
@@ -182430,7 +182273,7 @@
             }
           }
         ],
-        "bindingDigest": "5d87e000016f965202a16a18bb1fef454c7099241654445e5ed6887ef35ace76"
+        "bindingDigest": "e636f22dd25fb647e485d031b73e9d476dc68b2670dea7188310527cf473cbf0"
       },
       {
         "id": "surface:a53616eb704bc377a1c2f53e46a6d256cacff7b5109ca15f9c26332d09a9232e",
@@ -189751,17 +189594,107 @@
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 182,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 144,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 115,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 116,
+                  "column": 30
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#extractScenarioId"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 135,
+                  "column": 32
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+                }
               }
             ],
             "resolution": {
               "kind": "unresolved",
-              "targetIds": [],
+              "targetIds": [
+                "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+              ],
               "diagnostics": [
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-                    "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
                     "occurrence": 0
                   }
                 }
@@ -189769,7 +189702,7 @@
             }
           }
         ],
-        "bindingDigest": "69bfbfbf5d5363fd8d2b213f0305b3c6d151010f52fd52b5580399a68aff769b"
+        "bindingDigest": "b6c00bf95bd6fbc23440a8ff222021733fa18112c49874c84466dc753b85ebd2"
       },
       {
         "id": "surface:ce6ec5b67d43c38f39dbd09fd97f01c41c51703d2c0b875bcc3da5dab435fa85",
@@ -192341,6 +192274,22 @@
                 }
               },
               {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
+                  "line": 77,
+                  "column": 7
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9aeb7e5f2781e2a08aa7fb653159cafd34f22a98ae4017fc3cacefa13994557d"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9aeb7e5f2781e2a08aa7fb653159cafd34f22a98ae4017fc3cacefa13994557d"
+                }
+              },
+              {
                 "kind": "navigate-to",
                 "source": {
                   "file": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
@@ -192358,20 +192307,10 @@
               }
             ],
             "resolution": {
-              "kind": "unresolved",
+              "kind": "resolved",
               "targetIds": [
                 "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
                 "page:src/app/(main)/feedback/page.tsx"
-              ],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection/handleDelete",
-                    "syntaxHash": "06248ad9cbec973ebfcd6406e4e229915155c68d93e6babde8285ebe77cf63e7",
-                    "occurrence": 0
-                  }
-                }
               ]
             }
           },
@@ -192544,7 +192483,7 @@
             }
           }
         ],
-        "bindingDigest": "bcc140d2f10f209b89459b6d7e7394d0e2d031e8c197e3fd70fae5b04060b683"
+        "bindingDigest": "54415f74f8364ef779df36ae7cadea32191b6fb4d851e75259a26fefdce6a11d"
       },
       {
         "id": "surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3",
@@ -193803,6 +193742,22 @@
                   "kind": "node",
                   "nodeId": "function:src/lib/queryClient.ts#makeQueryClient"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
+                  "line": 162,
+                  "column": 7
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
+                }
               }
             ],
             "resolution": {
@@ -193815,14 +193770,6 @@
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
                     "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-                    "syntaxHash": "52217f8245ff0c02af2db565d3ca5319841e43c4c168d16929de74cb7a9c3cd6",
-                    "occurrence": 0
-                  }
-                },
-                {
-                  "code": "SURFACE_CALLBACK_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
                     "syntaxHash": "f648ac074fa745b014740171c243c0770e1ac4bd4fa5f8bb37469c08a9bd4f2c",
                     "occurrence": 0
                   }
@@ -193831,7 +193778,7 @@
             }
           }
         ],
-        "bindingDigest": "f330b2f60b00340678f01fcfe2bda798bc61997676570e9c2ec0555ab6c82c00"
+        "bindingDigest": "da485c84f742df1d0d42715b32e2ba73e0ff3228be717d1251b80dd8cb24a1cd"
       },
       {
         "id": "surface:ea46200f87716637b023ef17174c11a3c94ed8b176be2ce983b702b41f163cae",
@@ -197408,17 +197355,107 @@
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 182,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 144,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 115,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 116,
+                  "column": 30
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#extractScenarioId"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+                  "line": 135,
+                  "column": 32
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+                }
               }
             ],
             "resolution": {
               "kind": "unresolved",
-              "targetIds": [],
+              "targetIds": [
+                "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction"
+              ],
               "diagnostics": [
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-                    "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+                    "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
                     "occurrence": 0
                   }
                 }
@@ -197426,7 +197463,7 @@
             }
           }
         ],
-        "bindingDigest": "0d85a53d8eda5872ae5addf310e859f49b32dab4aeda5cd0d3e52f2a8a040f2f"
+        "bindingDigest": "61a90219230a65d685c639ad7767503fba959d8496a59fb0a5f833e729b92c45"
       },
       {
         "id": "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752",
@@ -197990,6 +198027,70 @@
                   "kind": "handler",
                   "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
                 }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/_components/landing/AuthAction.tsx",
+                  "line": 41,
+                  "column": 22
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 23,
+                  "column": 24
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/supabase/client.ts#createClient"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 26,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/lib/authReturnTo.ts#normalizeAuthReturnTo"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/hooks/useDiscordAuth.ts",
+                  "line": 50,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+                }
               }
             ],
             "resolution": {
@@ -197999,8 +198100,40 @@
                 {
                   "code": "SURFACE_CALLBACK_UNKNOWN",
                   "anchor": {
-                    "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-                    "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
+                    "ownerId": "function:src/lib/supabase/client.ts#createClient",
+                    "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+                    "occurrence": 0
+                  }
+                },
+                {
+                  "code": "SURFACE_CALLBACK_UNKNOWN",
+                  "anchor": {
+                    "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+                    "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
                     "occurrence": 0
                   }
                 }
@@ -198008,7 +198141,7 @@
             }
           }
         ],
-        "bindingDigest": "8dca12f3dc30435224e7c518205fd02b3d3e779ff2a64389bd2b3f2cdc226bda"
+        "bindingDigest": "c59d3835a140835ae0ab811c365bdad914889b40fbde4a3db77b778f43a97c41"
       }
     ],
     "diagnostics": [
@@ -198417,35 +198550,6 @@
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
         "source": {
-          "file": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
-          "line": 77,
-          "column": 7
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection/handleDelete",
-          "syntaxHash": "06248ad9cbec973ebfcd6406e4e229915155c68d93e6babde8285ebe77cf63e7",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/(main)/feedback/[id]/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
-          "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
-          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
-          "surface-site:686f265a42a9cb9d48dcbd065101ecc7ce545b74792cfb7bf6ecdfd184e8f215",
-          "surface-site:4226dd73542466de8a30bf08f0ba3c33c64aceaf55def61f6dec24742446ceb7",
-          "surface-site:9003e5c0a1968a1b86bbaaf9c6deb664ce6fb3011f6c0bd1dc2f8f42c49ebb58",
-          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
-          "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
-        ],
-        "siteId": "surface-site:9aeb7e5f2781e2a08aa7fb653159cafd34f22a98ae4017fc3cacefa13994557d"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
           "file": "src/app/(main)/feedback/[id]/_components/AdminSection.tsx",
           "line": 123,
           "column": 18
@@ -198713,111 +198817,6 @@
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
         "source": {
           "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-          "line": 100,
-          "column": 21
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-          "syntaxHash": "fde9446284a9582f0d8b36ba0b36f1dccd90eceb1e99e3f6ccab66c38b479e62",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "layout:src/app/(main)/scenarios/(browse)/layout.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:85a006490833bb0ad42305fc7008d7c1ccbdea5faff2796f958ca1516bb81880",
-          "surface-site:9788940f1f34ddbe25413a84a910b5e4708291cfd9ea80a2f6675511f565b527",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:76290db350013d444a92d13b89921df9f69b0fbf4a4770a4942b360fa9f1b89a",
-          "surface-site:720f7f064e2a9a64c895376ba2b422470662bee2821e719647e48ccb025e3415",
-          "surface-site:4eddff02f3d8a373e89e097dafc6189944c58bba40dfcb81950ef465eef124f6",
-          "surface-site:da6dca977588bf9f47054c0d47749b157f5b00b689b155a3e9a59fd9bff5d161",
-          "surface-site:f6fe0f32130c5dcd442c1a5727dffbf331f160abbd51f0fe66e0db655495b713",
-          "surface-site:5926181785dc86bddd358599b5754fd8f25b496c81ad979a5c0def9de7e1fb2c",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:f3262bca07d9ee99c4fe16a8c52b2c6a7dde577e55f66924a6c96ebfb1e3c50e",
-          "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
-        ],
-        "siteId": "surface-site:1fd5407e382d3c0c6043e2c13fc8b29e20b74366b2fb18072ef11199dafb4cd0"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-          "line": 159,
-          "column": 34
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-          "syntaxHash": "9d4e3bf43be480bec4dbc2ae7df96d86a91709d73ade16ed112eeee86d7a4108",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "layout:src/app/(main)/scenarios/(browse)/layout.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:85a006490833bb0ad42305fc7008d7c1ccbdea5faff2796f958ca1516bb81880",
-          "surface-site:9788940f1f34ddbe25413a84a910b5e4708291cfd9ea80a2f6675511f565b527",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:76290db350013d444a92d13b89921df9f69b0fbf4a4770a4942b360fa9f1b89a",
-          "surface-site:720f7f064e2a9a64c895376ba2b422470662bee2821e719647e48ccb025e3415",
-          "surface-site:4eddff02f3d8a373e89e097dafc6189944c58bba40dfcb81950ef465eef124f6",
-          "surface-site:da6dca977588bf9f47054c0d47749b157f5b00b689b155a3e9a59fd9bff5d161",
-          "surface-site:f6fe0f32130c5dcd442c1a5727dffbf331f160abbd51f0fe66e0db655495b713",
-          "surface-site:5926181785dc86bddd358599b5754fd8f25b496c81ad979a5c0def9de7e1fb2c",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:f3262bca07d9ee99c4fe16a8c52b2c6a7dde577e55f66924a6c96ebfb1e3c50e",
-          "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
-        ],
-        "siteId": "surface-site:795b29d9c314cd0a6c95fb7f2cf49a6846392c0ebbcb4342f47f14c94a17a11a"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
-          "line": 160,
-          "column": 33
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
-          "syntaxHash": "3e67155aef6164ac8c26cc9410a80e51e7917055eccdf1d1ffa2490b57caf446",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "layout:src/app/(main)/scenarios/(browse)/layout.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:85a006490833bb0ad42305fc7008d7c1ccbdea5faff2796f958ca1516bb81880",
-          "surface-site:9788940f1f34ddbe25413a84a910b5e4708291cfd9ea80a2f6675511f565b527",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:76290db350013d444a92d13b89921df9f69b0fbf4a4770a4942b360fa9f1b89a",
-          "surface-site:720f7f064e2a9a64c895376ba2b422470662bee2821e719647e48ccb025e3415",
-          "surface-site:4eddff02f3d8a373e89e097dafc6189944c58bba40dfcb81950ef465eef124f6",
-          "surface-site:da6dca977588bf9f47054c0d47749b157f5b00b689b155a3e9a59fd9bff5d161",
-          "surface-site:f6fe0f32130c5dcd442c1a5727dffbf331f160abbd51f0fe66e0db655495b713",
-          "surface-site:5926181785dc86bddd358599b5754fd8f25b496c81ad979a5c0def9de7e1fb2c",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:f3262bca07d9ee99c4fe16a8c52b2c6a7dde577e55f66924a6c96ebfb1e3c50e",
-          "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
-        ],
-        "siteId": "surface-site:fea56f78c89ca7b00991b566952f18647e1d99f0f50cda49f052a3ae6e65f799"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx",
           "line": 178,
           "column": 15
         },
@@ -198882,6 +198881,76 @@
           "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
         ],
         "siteId": "surface-site:8fa3700017c6151282d5b7ac0e80aef7edac106df65505a9f6a115ee7a427c99"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts",
+          "line": 105,
+          "column": 5
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleChange",
+          "syntaxHash": "4107209867c157761d18ab9aba65d4f936c033b7cbb945770250bc02542ccfe9",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "layout:src/app/(main)/scenarios/(browse)/layout.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:85a006490833bb0ad42305fc7008d7c1ccbdea5faff2796f958ca1516bb81880",
+          "surface-site:9788940f1f34ddbe25413a84a910b5e4708291cfd9ea80a2f6675511f565b527",
+          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
+          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
+          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
+          "surface-site:76290db350013d444a92d13b89921df9f69b0fbf4a4770a4942b360fa9f1b89a",
+          "surface-site:720f7f064e2a9a64c895376ba2b422470662bee2821e719647e48ccb025e3415",
+          "surface-site:4eddff02f3d8a373e89e097dafc6189944c58bba40dfcb81950ef465eef124f6",
+          "surface-site:da6dca977588bf9f47054c0d47749b157f5b00b689b155a3e9a59fd9bff5d161",
+          "surface-site:f6fe0f32130c5dcd442c1a5727dffbf331f160abbd51f0fe66e0db655495b713",
+          "surface-site:5926181785dc86bddd358599b5754fd8f25b496c81ad979a5c0def9de7e1fb2c",
+          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
+          "surface-site:f3262bca07d9ee99c4fe16a8c52b2c6a7dde577e55f66924a6c96ebfb1e3c50e",
+          "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
+        ],
+        "siteId": "surface-site:795b29d9c314cd0a6c95fb7f2cf49a6846392c0ebbcb4342f47f14c94a17a11a"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts",
+          "line": 180,
+          "column": 5
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/scenarios/_components/SearchQueryInput/useSearchCompletion.ts#useSearchCompletion/handleSubmit",
+          "syntaxHash": "f841a64a170c115aae3dbdc13ef29221461bb27a8b943dbc93cc82c1c5cc4862",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "layout:src/app/(main)/scenarios/(browse)/layout.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:85a006490833bb0ad42305fc7008d7c1ccbdea5faff2796f958ca1516bb81880",
+          "surface-site:9788940f1f34ddbe25413a84a910b5e4708291cfd9ea80a2f6675511f565b527",
+          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
+          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
+          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
+          "surface-site:76290db350013d444a92d13b89921df9f69b0fbf4a4770a4942b360fa9f1b89a",
+          "surface-site:720f7f064e2a9a64c895376ba2b422470662bee2821e719647e48ccb025e3415",
+          "surface-site:4eddff02f3d8a373e89e097dafc6189944c58bba40dfcb81950ef465eef124f6",
+          "surface-site:da6dca977588bf9f47054c0d47749b157f5b00b689b155a3e9a59fd9bff5d161",
+          "surface-site:f6fe0f32130c5dcd442c1a5727dffbf331f160abbd51f0fe66e0db655495b713",
+          "surface-site:5926181785dc86bddd358599b5754fd8f25b496c81ad979a5c0def9de7e1fb2c",
+          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
+          "surface-site:f3262bca07d9ee99c4fe16a8c52b2c6a7dde577e55f66924a6c96ebfb1e3c50e",
+          "surface-site:c0c34e4d2231b84edc04fbe21a91ff1cf51094069718f8423190501fbe1b3307"
+        ],
+        "siteId": "surface-site:1fd5407e382d3c0c6043e2c13fc8b29e20b74366b2fb18072ef11199dafb4cd0"
       },
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
@@ -198967,74 +199036,6 @@
           "surface-site:b1c50964a0c06ef504fd8e45cfcd75a6c5fd55d7ba91708d5fa1f4b49bf469ec"
         ],
         "siteId": "surface-site:2934b571648dbefe416dd5ec7ea5913856ac13e124b31f41b38f69445d6d6051"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 162,
-          "column": 7
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-          "syntaxHash": "52217f8245ff0c02af2db565d3ca5319841e43c4c168d16929de74cb7a9c3cd6",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
-          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
-          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
-          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
-          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
-          "surface-site:c7a4e16bc0419cf66b48270ea4cefcb058c34e4c9da5a7467831691b5f4f5992",
-          "surface-site:30b1bcd442eeb810b8db74d836bbcc8f553289697487a2f7d71e36ec6e9ddd9c",
-          "surface-site:ffcef121405b2d5b34304ce6b632ee607e4239a320573156792daa05d493bd40",
-          "surface-site:baa333e7fa58e1ae48f90e0e5e903598f1a7eeb52bc2962c80eb3dff9ca9a647",
-          "surface-site:2c8000ebe8c8b3e1f92c269a3acbd46935b179d764b5bc6df87f2b7f2227d9fc",
-          "surface-site:9003e5c0a1968a1b86bbaaf9c6deb664ce6fb3011f6c0bd1dc2f8f42c49ebb58",
-          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
-          "surface-site:a919200a170a0ad10614a812a621c341d8ae9e904e0b37227a2df8347e601129"
-        ],
-        "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 162,
-          "column": 7
-        },
-        "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
-          "syntaxHash": "52217f8245ff0c02af2db565d3ca5319841e43c4c168d16929de74cb7a9c3cd6",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
-          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
-          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
-          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
-          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
-          "surface-site:cfef9a151a4147fa4df4e25a746f275c40d8f2be405bf5b58151556ee0686e97",
-          "surface-site:b28cbb740d57efad15a31ada8412ff38607ba9c13d98b7764a1bb85462ecf07f",
-          "surface-site:b48ae5c131a0cfc783cc9c31106ffcfb722b53c80bd5389d19962ca9a658f36d",
-          "surface-site:f829b2d772ac5bcea7f3087f6923e47708c492db4aea587d01d16e93c11ae1e9",
-          "surface-site:2c8000ebe8c8b3e1f92c269a3acbd46935b179d764b5bc6df87f2b7f2227d9fc",
-          "surface-site:9003e5c0a1968a1b86bbaaf9c6deb664ce6fb3011f6c0bd1dc2f8f42c49ebb58",
-          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
-          "surface-site:a919200a170a0ad10614a812a621c341d8ae9e904e0b37227a2df8347e601129"
-        ],
-        "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467"
       },
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
@@ -199244,12 +199245,12 @@
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
-          "line": 182,
-          "column": 5
+          "line": 111,
+          "column": 9
         },
         "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-          "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
           "occurrence": 0
         },
         "entry": {
@@ -199278,12 +199279,12 @@
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
-          "line": 182,
-          "column": 5
+          "line": 111,
+          "column": 9
         },
         "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-          "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
           "occurrence": 0
         },
         "entry": {
@@ -199312,12 +199313,114 @@
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
-          "line": 182,
-          "column": 5
+          "line": 111,
+          "column": 9
         },
         "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal/handleSmartFilterToggle",
-          "syntaxHash": "c034ae95111c635ef47d273c4fd8eed6227e5730f9ebcf65ede7626fad576497",
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "ab1c05d52b32d9ebd00b9a6778c3ec2d72d43e2345f00af69b4e935092f8017a",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:6058eec386a434465bdd7ec82ca4ff98a57397ec0fbf91a089b8d08f564e79a9",
+          "surface-site:b1c50964a0c06ef504fd8e45cfcd75a6c5fd55d7ba91708d5fa1f4b49bf469ec",
+          "surface-site:1444b45dfe1a2974f8cccef8da5c125220a580db6f1dae21ad2d9d0e6d8db34a",
+          "surface-site:47f5023fe1a4cb3c13535b1a313684a84bc178525cdf16d796cab3bb998dee16",
+          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+          "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422",
+          "surface-site:fbb273e68867c4fa0d35cc96f12f7b14d387894ecfae5c0376a2d42ba836ffda"
+        ],
+        "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+          "line": 146,
+          "column": 28
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:6058eec386a434465bdd7ec82ca4ff98a57397ec0fbf91a089b8d08f564e79a9",
+          "surface-site:b1c50964a0c06ef504fd8e45cfcd75a6c5fd55d7ba91708d5fa1f4b49bf469ec",
+          "surface-site:1444b45dfe1a2974f8cccef8da5c125220a580db6f1dae21ad2d9d0e6d8db34a",
+          "surface-site:47f5023fe1a4cb3c13535b1a313684a84bc178525cdf16d796cab3bb998dee16",
+          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+          "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422",
+          "surface-site:6ea943620b9bb2edc14a575865c5b373ef8352159a0f9ebe867f3106598fc413"
+        ],
+        "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+          "line": 146,
+          "column": 28
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+          "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+          "surface-site:6058eec386a434465bdd7ec82ca4ff98a57397ec0fbf91a089b8d08f564e79a9",
+          "surface-site:b1c50964a0c06ef504fd8e45cfcd75a6c5fd55d7ba91708d5fa1f4b49bf469ec",
+          "surface-site:1444b45dfe1a2974f8cccef8da5c125220a580db6f1dae21ad2d9d0e6d8db34a",
+          "surface-site:47f5023fe1a4cb3c13535b1a313684a84bc178525cdf16d796cab3bb998dee16",
+          "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+          "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422",
+          "surface-site:9875ad1aafcf75ebf125ed63da25126598263a17d065eb01c05677c87ce071fe"
+        ],
+        "siteId": "surface-site:7fce5f4cdddd3ec15cedbcee5384e792044ffcc103def93208f7b8566ee044f0"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx",
+          "line": 146,
+          "column": 28
+        },
+        "anchor": {
+          "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
+          "syntaxHash": "75ca513e53008bdcd24a35c481fabd308d55cd1e0442d2d433a5714bb2cd6465",
           "occurrence": 0
         },
         "entry": {
@@ -199365,78 +199468,6 @@
           "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
         ],
         "siteId": "surface-site:53635468568fd6625d94073d510adb7cc189706354dcdf6f634355ea42870833"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/_components/landing/AuthAction.tsx",
-          "line": 41,
-          "column": 22
-        },
-        "anchor": {
-          "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-          "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
-          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
-          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
-        ],
-        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/_components/landing/AuthAction.tsx",
-          "line": 41,
-          "column": 22
-        },
-        "anchor": {
-          "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-          "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
-          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
-          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
-        ],
-        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
-      },
-      {
-        "code": "SURFACE_CALLBACK_UNKNOWN",
-        "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {
-          "file": "src/app/_components/landing/AuthAction.tsx",
-          "line": 41,
-          "column": 22
-        },
-        "anchor": {
-          "ownerId": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
-          "syntaxHash": "2bb9ce4f8f0c7ab7c05c4adb9d0e79940fb88de3703f531dd5b1b1311819e326",
-          "occurrence": 0
-        },
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
-          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
-          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
-        ],
-        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
       },
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
@@ -200280,6 +200311,366 @@
         },
         "mountSiteIds": [],
         "siteId": "surface-site:a44df2cdd93d1ff2afec2e6db97ea36ed71cd808794feb64cc47982f529b186d"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 24,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
+          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 24,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
+          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 24,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "82d8479192e8757fe903f53092b47f83bea93fd52dad9c2028e8a726422e57aa",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
+          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 31,
+          "column": 15
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
+          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 31,
+          "column": 15
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
+          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 31,
+          "column": 15
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "d223f3f2c95a6e4070056b9e1cbee914b738399cff1de8b7251b115a8c2d12d5",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
+          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 41,
+          "column": 37
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
+          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 41,
+          "column": 37
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
+          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 41,
+          "column": 37
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "037a2616c965119f08ef1b8bfc23044102ae9bfc079354238c9d83fbb9d8163b",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
+          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 64,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
+          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 64,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
+          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 64,
+          "column": 7
+        },
+        "anchor": {
+          "ownerId": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
+          "syntaxHash": "e50d317b2e5271b6af286e44c388251d8685e5476a9a68c81c9e732790faab31",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
+          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/lib/supabase/client.ts",
+          "line": 6,
+          "column": 10
+        },
+        "anchor": {
+          "ownerId": "function:src/lib/supabase/client.ts#createClient",
+          "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:60f76af46cadea2c4aa1e9129e1ed39dd73086b64eb85b6ff13bbbcebe4c813b",
+          "surface-site:d59f6903407f1fb66200cdd30a5ede4e73afcf2252bcd2467ac0ad709d312594"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/lib/supabase/client.ts",
+          "line": 6,
+          "column": 10
+        },
+        "anchor": {
+          "ownerId": "function:src/lib/supabase/client.ts#createClient",
+          "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:bfd1f2002c61d975c86ce596df6c24a94c449cb5b8a3aff995853697f4afb426",
+          "surface-site:221d8f11b9349b813a101b3c9ba15a6f5da1cdad5681471661b83952952beb44"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
+      },
+      {
+        "code": "SURFACE_CALLBACK_UNKNOWN",
+        "message": "操作のcallbackの供給元または関数実体を確定できません。",
+        "source": {
+          "file": "src/lib/supabase/client.ts",
+          "line": 6,
+          "column": 10
+        },
+        "anchor": {
+          "ownerId": "function:src/lib/supabase/client.ts#createClient",
+          "syntaxHash": "d55ce1e8f051052234d706a3c929258ce8dfa8e47037621b61315faac2f23c96",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
+          "surface-site:ec7f81ead53973074132ee308395b66aef342bff857401d517ba6a658c4c8f89",
+          "surface-site:0b3771b587bf7252e24300a406f4b320ddf6ed1649da0cba32c8e24af563d4b6"
+        ],
+        "siteId": "surface-site:9391bc56cead57688d40819b3a22b05326cd331d19d1543b51bc001f098a0b21"
       },
       {
         "code": "SURFACE_COMPONENT_RECURSION",
@@ -241486,6 +241877,15 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/callback:useEffectEvent:resetForDay",
+        "source": {
+          "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
+          "line": 102,
+          "column": 38
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
         "source": {
           "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx",
@@ -248524,6 +248924,15 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth/callback:useCallback:login",
+        "source": {
+          "file": "src/hooks/useDiscordAuth.ts",
+          "line": 21,
+          "column": 5
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/hooks/useImageUpload.ts#useImageUpload",
         "source": {
           "file": "src/hooks/useImageUpload.ts",
@@ -248596,11 +249005,38 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/hooks/useSearchQueryLengthError.ts#useSearchQueryLengthError/callback:useCallback:reportQueryLengthResult",
+        "source": {
+          "file": "src/hooks/useSearchQueryLengthError.ts",
+          "line": 23,
+          "column": 5
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions",
         "source": {
           "file": "src/hooks/useSystemMessage.ts",
           "line": 22,
           "column": 40
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
+        "source": {
+          "file": "src/hooks/useSystemMessage.ts",
+          "line": 26,
+          "column": 5
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:removeMessage",
+        "source": {
+          "file": "src/hooks/useSystemMessage.ts",
+          "line": 33,
+          "column": 5
         },
         "kind": "symbol"
       },
