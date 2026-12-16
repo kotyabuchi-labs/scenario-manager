@@ -2,17 +2,17 @@ import { NOTIFICATION_VIEWS } from '../../searchParams';
 
 import { toggleGroup } from '@/styled-system/recipes';
 
-import type { NotificationView } from '../../searchParams';
+import type { NotificationViewMode } from '../../searchParams';
 
 type NotificationViewFilterProps = {
-  value: NotificationView;
-  onChange: (view: NotificationView) => void;
+  value: NotificationViewMode;
+  onChange: (view: NotificationViewMode) => void;
 };
 
 const VIEW_LABELS = {
   unread: '未読だけ',
   all: 'すべて',
-} as const satisfies Record<NotificationView, string>;
+} as const satisfies Record<NotificationViewMode, string>;
 
 /**
  * 「未読だけ / すべて」の切り替え。見た目は ToggleGroup と同じレシピを使い、

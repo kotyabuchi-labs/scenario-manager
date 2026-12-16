@@ -10,7 +10,7 @@ import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { Result } from '@/types/result';
 import type { NotificationItem } from '../../interface';
-import type { NotificationCategoryFilter } from '../../searchParams';
+import type { NotificationCategory } from '../../searchParams';
 
 const withRead = (
   notifications: NotificationItem[],
@@ -57,10 +57,7 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
         markNotificationReadAction(notification.notification_id),
       );
     },
-    markAllRead: (
-      category: NotificationCategoryFilter,
-      unread: NotificationItem[],
-    ) =>
+    markAllRead: (category: NotificationCategory, unread: NotificationItem[]) =>
       markRead(
         unread.map(({ notification_id }) => notification_id),
         () => markAllNotificationsReadAction({ category }),

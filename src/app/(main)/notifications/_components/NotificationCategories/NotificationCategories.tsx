@@ -6,19 +6,19 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Divider } from '@/components/elements/Divider';
 
 import type { NotificationItem } from '../../interface';
-import type { NotificationCategoryFilter } from '../../searchParams';
+import type { NotificationCategory } from '../../searchParams';
 
 type NotificationCategoriesProps = {
   notifications: NotificationItem[];
-  selected: NotificationCategoryFilter;
-  onSelect: (category: NotificationCategoryFilter) => void;
+  selected: NotificationCategory;
+  onSelect: (category: NotificationCategory) => void;
 };
 
 const CATEGORY_NAMES = {
   all: 'すべて',
   session: 'セッション',
   feedback: 'フィードバック',
-} as const satisfies Record<NotificationCategoryFilter, string>;
+} as const satisfies Record<NotificationCategory, string>;
 
 /** 通知の画面の左の列。種類ごとの件数を出し、押した種類で一覧を絞り込む。 */
 export const NotificationCategories = ({
@@ -26,7 +26,7 @@ export const NotificationCategories = ({
   selected,
   onSelect,
 }: NotificationCategoriesProps) => {
-  const countOf = (category: NotificationCategoryFilter) =>
+  const countOf = (category: NotificationCategory) =>
     filterByCategory(notifications, category).length;
 
   return (

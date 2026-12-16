@@ -1,6 +1,6 @@
 import { parseAsStringLiteral } from 'nuqs/server';
 
-/** 種類の絞り込み（list.filter-category）。all はすべての種類を出す。 */
+/** 通知の種類のまとまり（list.filter-category）。all はすべての種類。絞り込みの URL とまとめての既読で使う。 */
 export const NOTIFICATION_CATEGORY_FILTERS = [
   'all',
   'session',
@@ -17,8 +17,7 @@ export const searchParamsParsers = {
   view: parseAsStringLiteral(NOTIFICATION_VIEWS).withDefault('unread'),
 };
 
-type NotificationCategoryFilter =
-  (typeof NOTIFICATION_CATEGORY_FILTERS)[number];
-type NotificationView = (typeof NOTIFICATION_VIEWS)[number];
+type NotificationCategory = (typeof NOTIFICATION_CATEGORY_FILTERS)[number];
+type NotificationViewMode = (typeof NOTIFICATION_VIEWS)[number];
 
-export type { NotificationCategoryFilter, NotificationView };
+export type { NotificationCategory, NotificationViewMode };

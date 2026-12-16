@@ -1,4 +1,4 @@
-import { getTokyoDate } from '@/lib/sessionSchedule';
+import { tokyoDaysAgo } from './tokyoDaysAgo';
 
 import type { NotificationItem } from './interface';
 
@@ -10,19 +10,11 @@ type NotificationGroup = {
   items: NotificationItem[];
 };
 
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 // 今日から6日前までを「今週」にする（this-week-seven-days）
 const THIS_WEEK_DAYS = 7;
 
-/** 日本時間の日付どうしが何日離れているか。 */
-const daysBetween = (from: Date, to: Date) =>
-  Math.round(
-    (Date.parse(getTokyoDate(to)) - Date.parse(getTokyoDate(from))) /
-      ONE_DAY_MS,
-  );
-
 const labelOf = (createdAt: string, now: Date): NotificationGroupLabel => {
-  const days = daysBetween(new Date(createdAt), now);
+  const days = tokyoDaysAgo(createdAt, now);
   if (days <= 0) return '今日';
   if (days === 1) return '昨日';
   if (days < THIS_WEEK_DAYS) return '今週';

@@ -6,7 +6,7 @@ import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
 import type { Result } from '@/types/result';
-import type { NotificationCategory } from './schema';
+import type { NotificationCategory } from './searchParams';
 
 // 表示で文言と移る先を組み立てるのに要る対象を埋め込む（text-built-on-display）。
 // users を指す外部キーが2本（受け手・操作した人）あるので、操作した人は外部キーを名指しする。
@@ -94,7 +94,7 @@ const TYPES_BY_CATEGORY = {
   feedback: NOTIFICATION_TYPE_LIST.filter(
     ({ category }) => category === 'feedback',
   ).map(({ value }) => value),
-};
+} satisfies Record<NotificationCategory, string[]>;
 
 /**
  * 本人あての未読をまとめて既読にする。category が all でなければ、その種類だけ。

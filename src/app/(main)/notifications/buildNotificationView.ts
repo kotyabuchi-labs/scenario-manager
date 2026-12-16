@@ -13,14 +13,16 @@ import type { Route } from 'next';
 import type { NotificationItem } from './interface';
 
 /** 通知の1行の表示。1行目（title）と2行目（detail）と、押したときに移る先。 */
-type NotificationView = {
+type NotificationRowView = {
   kind: string;
   title: string;
   detail: string | null;
   href: Route;
 };
 
+type NotificationLines = Pick<NotificationRowView, 'title' | 'detail'>;
 type Session = NonNullable<NotificationItem['session']>;
+type Feedback = NonNullable<NotificationItem['feedback']>;
 type NotificationType = NotificationItem['type'];
 
 /** セッションの通知の種類（NotificationTypes の category が session のもの）。 */
@@ -58,7 +60,7 @@ const sessionLines = (
   type: SessionNotificationType,
   actor: NotificationItem['actor'],
   session: Session,
-): Pick<NotificationView, 'title' | 'detail'> => {
+): NotificationLines => {
   const name = `「${session.session_name}」`;
   switch (type) {
     case 'APPLICATION_RECEIVED':
@@ -97,6 +99,25 @@ const sessionLines = (
   }
 };
 
+/** フィードバックの通知の文言。状態の変更で、変わった後の状態が読めなければ組み立てない（null）。 */
+const feedbackLines = (
+  item: NotificationItem,
+  feedback: Feedback,
+): NotificationLines | null => {
+  const name = `「${feedback.title}」`;
+  if (item.type === 'FEEDBACK_COMMENT') {
+    return {
+      title: `${name}に運営がコメントしました`,
+      detail: item.comment?.content ?? null,
+    };
+  }
+  if (isNil(item.feedback_status)) return null;
+  return {
+    title: `${name}が${FeedbackStatuses[item.feedback_status].label}になりました`,
+    detail: null,
+  };
+};
+
 /**
  * 通知1件から、行に出す文言と移る先を組み立てる（text-built-on-display）。
  * 対象（セッション・フィードバック）が読めない通知は組み立てない（null）。
@@ -104,7 +125,7 @@ const sessionLines = (
  */
 export const buildNotificationView = (
   item: NotificationItem,
-): NotificationView | null => {
+): NotificationRowView | null => {
   const { type } = item;
   const kind = NotificationTypes[type].label;
 
@@ -122,26 +143,14 @@ export const buildNotificationView = (
   }
 
   if (isNil(item.feedback)) return null;
-  const name = `「${item.feedback.title}」`;
-  const href = notificationHref({
-    category: 'feedback',
-    feedbackId: item.feedback.feedback_id,
-  });
-  if (type === 'FEEDBACK_COMMENT') {
-    return {
-      kind,
-      title: `${name}に運営がコメントしました`,
-      detail: item.comment?.content ?? null,
-      href,
-    };
-  }
-  if (isNil(item.feedback_status)) return null;
+  const lines = feedbackLines(item, item.feedback);
+  if (isNil(lines)) return null;
   return {
     kind,
-    title: `${name}が${FeedbackStatuses[item.feedback_status].label}になりました`,
-    detail: null,
-    href,
+    ...lines,
+    href: notificationHref({
+      category: 'feedback',
+      feedbackId: item.feedback.feedback_id,
+    }),
   };
 };
-
-export type { NotificationView };

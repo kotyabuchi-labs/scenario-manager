@@ -3,10 +3,10 @@ import { BellSimple, Checks } from '@phosphor-icons/react/ssr';
 import { EmptyState } from '@/components/blocks/EmptyState';
 import { Button } from '@/components/elements/button/button';
 
-import type { NotificationView } from '../../searchParams';
+import type { NotificationViewMode } from '../../searchParams';
 
 type NotificationsEmptyProps = {
-  view: NotificationView;
+  view: NotificationViewMode;
   onShowAll: () => void;
 };
 
