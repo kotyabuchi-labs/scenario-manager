@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 import { ciFailedCheckSchema } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
+import {
+  approvalFailureReasonSchema,
+  approvalRequestSchema,
+} from './ledgerRebaseline';
 import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
 import { verificationContextSchema } from './verificationSchema';
 
@@ -163,6 +167,8 @@ export const createCiFailure = (input: {
   interrupted: boolean;
   surfaceReplay?: unknown;
   failedCheck?: unknown;
+  ledgerApproval?: unknown;
+  ledgerApprovalReason?: unknown;
 }) => {
   const { job, env, interrupted } = input;
   const progress = advanceCiProgress({ phase: 'context' }, input.progress);
@@ -171,6 +177,10 @@ export const createCiFailure = (input: {
       ? surfaceReplayDiagnosticSchema.safeParse(input.surfaceReplay)
       : undefined;
   const failedCheck = ciFailedCheckSchema.safeParse(input.failedCheck);
+  const ledgerApproval = approvalRequestSchema.safeParse(input.ledgerApproval);
+  const ledgerApprovalReason = approvalFailureReasonSchema.safeParse(
+    input.ledgerApprovalReason,
+  );
   const [code, message] = interrupted
     ? (['CI_INTERRUPTED', 'CI検証は中断されました。'] as const)
     : phaseFailure[progress.phase];
@@ -192,6 +202,10 @@ export const createCiFailure = (input: {
     ...progress,
     ...(surfaceReplay?.success ? { surfaceReplay: surfaceReplay.data } : {}),
     ...(failedCheck.success ? { failedCheck: failedCheck.data } : {}),
+    ...(ledgerApproval.success ? { ledgerApproval: ledgerApproval.data } : {}),
+    ...(ledgerApproval.success && ledgerApprovalReason.success
+      ? { reason: ledgerApprovalReason.data }
+      : {}),
     ...(workflow.success ? { workflow: workflow.data } : {}),
   };
 };

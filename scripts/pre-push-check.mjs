@@ -108,10 +108,18 @@ const report = JSON.parse(readFileSync(REPORT_PATH, 'utf8'));
 const issues = [...(report.issues ?? []), ...(report.coreIssues ?? [])];
 
 // 承認値は GitHub の Variables に人が設定する関門なので、それだけなら警告にとどめる
-if (report.failure === APPROVAL_MISMATCH && issues.length === 0) {
+// 承認の依頼が証跡に無いときは、理由の分かる停止の表示に回す
+if (
+  report.failure === APPROVAL_MISMATCH &&
+  issues.length === 0 &&
+  report.approvalRequest
+) {
+  const { entry, core, surface } = report.approvalRequest;
   process.stderr.write(
-    '警告: 台帳の作り直しに承認値が要ります。push は通しますが、CI を通すには承認値を GitHub の Variables（E2E_LEDGER_REBASELINE_APPROVAL）に設定してください。\n' +
-      '作り方は docs/testing/e2e-surface.md の「保留一覧の作り直し」。この食い違いより後の検査は流れていないので、残りは CI で確かめます。\n',
+    `警告: 台帳の作り直しに承認が要ります（${report.reason}。追加は core ${core.length}件、surface ${surface.length}件）。\n` +
+      '管理者が次の entry を repo variable E2E_LEDGER_REBASELINE_APPROVAL の配列に足してください。\n' +
+      `${JSON.stringify(entry)}\n` +
+      'push は通します。承認後、残りの検査は CI で確かめます。\n',
   );
   process.exit(0);
 }

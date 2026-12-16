@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineDigest, serializeBaseline } from './baseline';
+import { pendingKey, serializeBaseline } from './baseline';
 import { captureInputs } from './fingerprint';
 import {
   behaviorRequirementsFixture,
@@ -10,31 +10,24 @@ import {
 } from './fixtures/criteria';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
-import {
-  projectInventoryV1,
-  serializeInventory,
-  serializeInventoryV1,
-} from './inventory';
+import { projectInventoryV1, serializeInventoryV1 } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
-import { migrateSurfaceLedger, refreshLedger } from './ledgerRefresh';
+import { pendingAdditionsDigest } from './ledgerRebaseline';
+import { refreshLedger } from './ledgerRefresh';
 import { buildSnapshotInventories } from './snapshotInventory';
 import { ARTIFACTS, collectStaticState } from './staticGate';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
 import {
   buildSurfaceMigrationRecord,
   serializeSurfacePending,
-  surfaceMigrationDigest,
-  surfacePendingDigest,
+  surfacePendingKey,
 } from './surfaceMigration';
-import {
-  surfaceMigrationSchema,
-  surfacePendingSchema,
-} from './surfaceMigrationSchema';
 import {
   buildSurfacePending,
   surfaceObservationDigest,
 } from './surfacePending';
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import {
   readRevisionDirectoryNames,
@@ -256,183 +249,6 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe('UI台帳の専用移行writer', () => {
-  it('refとHEADを固定し、検査したinventory・不足・履歴のtupleだけを保存する', async () => {
-    const result = await migrateSurfaceLedger(ROOT, BASE_REF);
-    expect(resolveGitCommit).toHaveBeenNthCalledWith(1, ROOT, BASE_REF);
-    expect(resolveGitCommit).toHaveBeenNthCalledWith(2, ROOT, 'HEAD');
-    expect(captureGitSnapshot).toHaveBeenCalledWith(
-      expect.objectContaining({
-        base: BASE,
-        expectedHead: HEAD,
-        mode: 'local',
-      }),
-    );
-    expect([...SAVED.keys()]).toEqual([
-      ARTIFACTS.inventory,
-      SURFACE_ARTIFACTS.pending,
-      SURFACE_ARTIFACTS.migration,
-    ]);
-    const parseSaved = (path: string) => parseArtifact(SAVED.get(path), path);
-    expect(inventorySchema.parse(parseSaved(ARTIFACTS.inventory))).toEqual(
-      state.inventory,
-    );
-    const pending = surfacePendingSchema.parse(
-      parseSaved(SURFACE_ARTIFACTS.pending),
-    );
-    const migration = surfaceMigrationSchema.parse(
-      parseSaved(SURFACE_ARTIFACTS.migration),
-    );
-    expect({ pending, migration }).toEqual(migrated());
-    expect(result).toMatchObject({
-      mode: 'migrate-surface',
-      reviewRequired: true,
-      observationBaseSha: BASE,
-      surfaceMigrationSnapshotDigest: capture.snapshot.digest,
-      surfacePendingDigest: surfacePendingDigest(pending),
-      surfaceMigrationDigest: surfaceMigrationDigest(migration),
-    });
-  });
-
-  it('旧v1のcore投影が一致しない場合はcandidateを保存しない', async () => {
-    const old = projectInventoryV1(state.inventory);
-    BASE_FILES.set(
-      ARTIFACTS.inventory,
-      serializeInventoryV1({
-        ...old,
-        source: { ...old.source, fingerprint: '0'.repeat(64) },
-      }),
-    );
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '再観測のcore',
-    );
-    expectNoWrites();
-  });
-
-  it('観測されたcore不足と保存済みbaselineが不一致ならcandidateを保存しない', async () => {
-    vi.mocked(collectStaticState).mockResolvedValueOnce({
-      ...state,
-      baseline: {
-        schemaVersion: 1,
-        items: [
-          {
-            category: 'source-diagnostic',
-            code: 'UNRESOLVED_CALL',
-            anchor: { ownerId: PAGE, syntaxHash: DIGEST, occurrence: 0 },
-          },
-        ],
-      },
-    });
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      'MISSING_BASELINE_ITEM',
-    );
-    expectNoWrites();
-  });
-
-  it('旧観測にない新しいUI不足はcandidateにできない', async () => {
-    const inventory = structuredClone(state.inventory);
-    inventory.surfaceAnalysis.diagnostics.push({
-      code: 'SURFACE_NEW_UNKNOWN',
-      source: SOURCE,
-      message: '新規不足fixture',
-      anchor: { ownerId: PAGE, syntaxHash: '0'.repeat(64), occurrence: 0 },
-      entry: { kind: 'product', id: PAGE },
-      mountSiteIds: [],
-    });
-    vi.mocked(collectStaticState).mockResolvedValueOnce({
-      ...state,
-      inventory,
-      surfacePending: buildSurfacePending(inventory, []),
-    });
-    vi.mocked(buildSnapshotInventories).mockReturnValueOnce({
-      base: state.inventory,
-      head: state.inventory,
-      index: state.inventory,
-      working: inventory,
-    });
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '存在しないUI不足',
-    );
-    expectNoWrites();
-  });
-
-  it('候補生成中に入力が変わればcandidateを保存しない', async () => {
-    vi.mocked(buildSnapshotInventories).mockImplementationOnce(() => {
-      vi.mocked(captureInputs).mockResolvedValue(
-        fingerprint([
-          { path: 'e2e/changed.spec.ts', kind: 'raw', size: 1, sha256: DIGEST },
-        ]),
-      );
-      const inventory = state.inventory;
-      return {
-        base: inventory,
-        head: inventory,
-        index: inventory,
-        working: inventory,
-      };
-    });
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '固定入力が変化',
-    );
-    expectNoWrites();
-  });
-
-  it('既に移行履歴のある比較元を使って初期化を繰り返さない', async () => {
-    setMigration(BASE_FILES);
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '既に記録',
-    );
-    expectNoWrites();
-  });
-
-  it('古いv1を指定してもHEADの確定済み移行を上書きしない', async () => {
-    setMigration(HEAD_FILES);
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '固定HEAD',
-    );
-    expect(collectStaticState).not.toHaveBeenCalled();
-    expectNoWrites();
-  });
-
-  it('同一の未commit候補は再利用し、別の候補を自動で上書きしない', async () => {
-    setMigration(ARTIFACT_FILES);
-    ARTIFACT_FILES.set(
-      ARTIFACTS.inventory,
-      serializeInventory(state.inventory),
-    );
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).resolves.toMatchObject({
-      mode: 'migrate-surface',
-      reviewRequired: true,
-    });
-    expectNoWrites();
-    ARTIFACT_FILES.set(ARTIFACTS.inventory, '別のinventory');
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '固定観測',
-    );
-    expectNoWrites();
-    ARTIFACT_FILES.delete(SURFACE_ARTIFACTS.pending);
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '固定観測',
-    );
-    expectNoWrites();
-  });
-
-  it('最初の静的収集から候補観測までに入力が変わっても保存しない', async () => {
-    vi.mocked(collectStaticState).mockImplementationOnce(async () => {
-      vi.mocked(captureInputs).mockResolvedValue(
-        fingerprint([
-          { path: 'e2e/changed.spec.ts', kind: 'raw', size: 1, sha256: DIGEST },
-        ]),
-      );
-      return state;
-    });
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(
-      '固定入力が変化',
-    );
-    expectNoWrites();
-  });
-});
-
 describe('通常更新の保存境界', () => {
   it('UI移行履歴がなければ通常更新で初期化しない', async () => {
     await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
@@ -470,6 +286,30 @@ describe('通常更新の保存境界', () => {
       ),
     ).toEqual({ schemaVersion: 1, ids: [] });
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('通常更新は一致する作り直し承認があっても診断を追加しない', async () => {
+    setMigration(HEAD_FILES, {
+      ...migrated(),
+      pending: { schemaVersion: 1, items: [] },
+    });
+    setMigration(ARTIFACT_FILES);
+    vi.stubEnv(
+      'E2E_LEDGER_REBASELINE_APPROVAL',
+      JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: state.surfacePending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    );
+
+    await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
+      SurfacePendingSubsetError,
+    );
+    expectNoWrites();
   });
 
   it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存する', async () => {
@@ -549,15 +389,19 @@ describe('通常更新の保存境界', () => {
       pending: { schemaVersion: 1 as const, items: [] },
     };
     setMigration(BASE_FILES, empty);
-    setMigration(HEAD_FILES, empty);
+    setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
-    await expect(
-      refreshLedger(ROOT, 'rebaseline', BASE_REF),
-    ).resolves.toMatchObject({
+    const additions = {
+      core: [],
+      surface: state.surfacePending.items.map(surfacePendingKey),
+    };
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
       mode: 'rebaseline',
-      reviewRequired: true,
-      base: BASE,
-      pendingDigest: surfacePendingDigest(state.surfacePending),
+      pendingItems: state.baseline.items.length,
+      approvalRequest: {
+        entry: { digest: pendingAdditionsDigest(additions), note: '' },
+        ...additions,
+      },
     });
     expect(captureGitSnapshot).toHaveBeenCalledWith(
       expect.objectContaining({ base: BASE, expectedHead: HEAD }),
@@ -566,6 +410,24 @@ describe('通常更新の保存境界', () => {
       serializeSurfacePending(state.surfacePending),
     );
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('作り直しで保留が減るだけなら承認依頼を出さない', async () => {
+    setMigration(BASE_FILES);
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const pending = { schemaVersion: 1 as const, items: [] };
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      surfacePending: pending,
+    });
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
+      mode: 'rebaseline',
+      pendingItems: state.baseline.items.length,
+    });
+    expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+      serializeSurfacePending(pending),
+    );
   });
 
   it('作り直しでも比較元に無い契約不足は保存しない', async () => {
@@ -623,13 +485,22 @@ describe('通常更新の保存境界', () => {
       ],
     };
     vi.mocked(collectStaticState).mockResolvedValueOnce({ ...state, baseline });
-    await expect(
-      refreshLedger(ROOT, 'rebaseline', BASE_REF),
-    ).resolves.toMatchObject({
+    const additions = {
+      core: baseline.items.map(pendingKey),
+      surface: state.surfacePending.items.map(surfacePendingKey),
+    };
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
       mode: 'rebaseline',
-      baselineDigest: baselineDigest(baseline),
+      pendingItems: baseline.items.length,
+      approvalRequest: {
+        entry: { digest: pendingAdditionsDigest(additions), note: '' },
+        ...additions,
+      },
     });
     expect(SAVED.get(ARTIFACTS.baseline)).toBe(serializeBaseline(baseline));
+    expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+      serializeSurfacePending(state.surfacePending),
+    );
   });
 
   it('作り直しでも比較元に無いcoreの契約不足は保存しない', async () => {
@@ -695,24 +566,15 @@ describe('通常更新の保存境界', () => {
     expectNoWrites();
   });
 
-  it('v1専用の旧bootstrapからv2を初期化しない', async () => {
-    ARTIFACT_FILES.delete(ARTIFACTS.baseline);
-    await expect(refreshLedger(ROOT, 'bootstrap')).rejects.toThrow('v1専用');
-    expect(collectStaticState).not.toHaveBeenCalled();
-    expectNoWrites();
-  });
-
   it.each([
     'CI',
     'GITHUB_ACTIONS',
   ] as const)('%sではwriterが候補検査と保存へ進まない', async (key) => {
     vi.stubEnv(key, 'true');
-    await expect(migrateSurfaceLedger(ROOT, BASE_REF)).rejects.toThrow(/CI/u);
     await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
       /CI/u,
     );
     await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(/CI/u);
-    await expect(refreshLedger(ROOT, 'bootstrap')).rejects.toThrow(/CI/u);
     expect(collectStaticState).not.toHaveBeenCalled();
     expectNoWrites();
   });

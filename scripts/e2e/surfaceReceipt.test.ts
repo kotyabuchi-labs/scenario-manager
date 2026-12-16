@@ -1,16 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineDigest, baselineSchema } from './baseline';
+import { baselineDigest, baselineSchema, pendingKey } from './baseline';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { projectInventoryV1 } from './inventory';
+import {
+  LedgerRebaselineApprovalError,
+  pendingAdditionsDigest,
+} from './ledgerRebaseline';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
 import {
   surfaceMigrationDigest,
   surfacePendingDigest,
+  surfacePendingKey,
 } from './surfaceMigration';
 import { SURFACE_MIGRATION_INTRODUCTION } from './surfaceMigrationHistory';
 import { SURFACE_MIGRATION_V1_ORIGIN } from './surfaceMigrationObservation';
@@ -94,6 +99,19 @@ const report = {
   baselineDigest: baselineDigest(baseline),
 };
 const input = { root, policy, artifacts, report, inputs };
+const pendingWithDiagnostic: SavedSurfaceState['pending'] = {
+  schemaVersion: 1,
+  items: [
+    {
+      category: 'render-diagnostic',
+      entry: { kind: 'product', id: 'page:src/app/page.tsx' },
+      code: 'SURFACE_UNRESOLVED_RENDER_VALUE',
+      mountSiteIds: [],
+      anchor: { ownerId: 'function:render', syntaxHash: digest, occurrence: 0 },
+    },
+  ],
+};
+const surfaceKeys = pendingWithDiagnostic.items.map(surfacePendingKey);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -113,6 +131,7 @@ describe('移行済みbaseのCI静的証跡', () => {
   it('固定HEADと履歴を照合し、観測時のGit snapshotを作り直さない', () => {
     save(base, fixture);
     put(base, artifacts.inventory, inventory);
+    put(base, artifacts.baseline, baseline);
     expect(() => assertSurfaceReceipt(input)).not.toThrow();
     expect(captureGitSnapshot).not.toHaveBeenCalled();
     expect(() =>
@@ -140,17 +159,16 @@ describe('移行済みbaseのCI静的証跡', () => {
     ).toThrow('初期移行として');
   });
 
-  it('保留を作り直した証跡には静的比較元と固定HEADの承認が必要になる', () => {
+  it('比較元とHEADのcore・UIの追加診断を1つの承認で照合する', () => {
     save(base, fixture);
     put(base, artifacts.inventory, inventory);
-    const pending: SavedSurfaceState['pending'] = {
+    put(base, artifacts.baseline, baseline);
+    const currentCore = baselineSchema.parse({
       schemaVersion: 1,
       items: [
         {
-          category: 'render-diagnostic',
-          entry: { kind: 'product', id: 'page:src/app/page.tsx' },
-          code: 'SURFACE_UNRESOLVED_RENDER_VALUE',
-          mountSiteIds: [],
+          category: 'source-diagnostic',
+          code: 'UNRESOLVED_CALL',
           anchor: {
             ownerId: 'function:render',
             syntaxHash: digest,
@@ -158,28 +176,81 @@ describe('移行済みbaseのCI静的証跡', () => {
           },
         },
       ],
-    };
-    save(head, { ...fixture, pending });
-    const pendingDigest = surfacePendingDigest(pending);
+    });
+    put(head, artifacts.baseline, currentCore);
+    save(head, { ...fixture, pending: pendingWithDiagnostic });
     const changed = {
       ...input,
-      report: { ...report, surfacePendingDigest: pendingDigest },
+      report: {
+        ...report,
+        baselineDigest: baselineDigest(currentCore),
+        surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
+      },
     };
+    const approval = (core: string[]) =>
+      JSON.stringify([
+        { digest: pendingAdditionsDigest({ core, surface: surfaceKeys }) },
+      ]);
 
     expect(() => assertSurfaceReceipt(changed)).toThrow(
-      SurfacePendingSubsetError,
+      LedgerRebaselineApprovalError,
     );
     expect(() =>
       assertSurfaceReceipt({
         ...changed,
-        ledgerRebaselineApproval: JSON.stringify({
-          base,
-          head,
-          pendingDigest,
-          baselineDigest: report.baselineDigest,
-        }),
+        ledgerRebaselineApproval: approval([]),
+      }),
+    ).toThrow(expect.objectContaining({ reason: 'unmatched' }));
+    expect(() =>
+      assertSurfaceReceipt({
+        ...changed,
+        ledgerRebaselineApproval: approval(currentCore.items.map(pendingKey)),
       }),
     ).not.toThrow();
+  });
+
+  it('push-bootstrapでは一致する作り直し承認があっても診断を追加できない', () => {
+    save(base, fixture);
+    put(base, artifacts.inventory, inventory);
+    put(base, artifacts.baseline, baseline);
+    save(head, { ...fixture, pending: pendingWithDiagnostic });
+    // 証跡の比較対象に差がある場合も、push-bootstrapでは追加を拒否する。
+    const pushPolicy = {
+      ...policy,
+      event: 'push',
+      eventRef: 'refs/heads/main',
+      staticBase: {
+        kind: 'push-bootstrap',
+        before: '0'.repeat(40),
+        reason: 'ZERO_BEFORE',
+      },
+      impactBase: null,
+      execution: 'full-required',
+    } satisfies GithubEventPolicy;
+    const bootstrapApproval = JSON.stringify({
+      event: pushPolicy.event,
+      repository: pushPolicy.repository,
+      ref: pushPolicy.eventRef,
+      before: pushPolicy.staticBase.before,
+      head,
+      baselineDigest: report.baselineDigest,
+    });
+    expect(() =>
+      assertSurfaceReceipt({
+        ...input,
+        policy: pushPolicy,
+        report: {
+          ...report,
+          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
+        },
+        bootstrapApproval,
+        ledgerRebaselineApproval: JSON.stringify([
+          {
+            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
+          },
+        ]),
+      }),
+    ).toThrow(SurfacePendingSubsetError);
   });
 
   it.each([
@@ -271,6 +342,30 @@ describe('初期移行のCI静的証跡', () => {
     ).toThrow('Git snapshot');
   });
 
+  it('通常の初期移行の証跡は承認が一致しても観測に無い診断を拒否する', () => {
+    const report = initial();
+    const migration = {
+      ...fixture.migration,
+      newObservationDigest: surfaceObservationDigest(inventory),
+      observationBaseSha: base,
+    };
+    save(head, { pending: pendingWithDiagnostic, migration });
+    expect(() =>
+      assertSurfaceReceipt({
+        ...input,
+        report: {
+          ...report,
+          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
+        },
+        ledgerRebaselineApproval: JSON.stringify([
+          {
+            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
+          },
+        ]),
+      }),
+    ).toThrow('現在の観測');
+  });
+
   it('保存inventoryのUI観測を置き換えると初期証跡が一致しない', () => {
     const report = initial();
     put(head, artifacts.inventory, {
@@ -349,6 +444,30 @@ describe('初期移行のCI静的証跡', () => {
       head,
     ]);
     expect(captureGitSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('承認済みの初期移行の証跡でも固定導入後の診断を追加できない', () => {
+    const { report, migration } = historical();
+    save(head, { pending: pendingWithDiagnostic, migration });
+    expect(() =>
+      assertSurfaceReceipt({
+        ...input,
+        report: {
+          ...report,
+          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
+        },
+        bootstrapApproval: JSON.stringify({
+          base,
+          head,
+          digest: report.baselineDigest,
+        }),
+        ledgerRebaselineApproval: JSON.stringify([
+          {
+            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
+          },
+        ]),
+      }),
+    ).toThrow(SurfacePendingSubsetError);
   });
 
   it('履歴証跡の欠落・snapshot重複・digest改変・固定導入祖先の欠落を拒否する', () => {

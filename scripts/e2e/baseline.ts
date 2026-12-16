@@ -47,6 +47,10 @@ export const pendingKey = (input: PendingItem): string => {
       ]);
 };
 
+/** core の差分から承認の対象になる新しい診断を識別する。 */
+export const isNewSourceDiagnostic = ({ code, subject }: LedgerIssue) =>
+  code === 'NEW_PENDING_ITEM' && subject.startsWith('["source-diagnostic",');
+
 const normalizedItems = (items: PendingItem[]): PendingItem[] =>
   items
     .map((input) => {

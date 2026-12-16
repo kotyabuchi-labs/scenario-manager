@@ -82,6 +82,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'リポジトリのパスをコマンドの作業ディレクトリに渡し、入力ファイルは読まない。',
   },
   {
+    file: 'scripts/e2e/extractors/dependencies.test.ts',
+    reason:
+      'node_modules の TypeScript 標準 lib と @types/react の宣言を読む。',
+  },
+  {
     file: 'scripts/e2e/extractors/surfaceDecorativeIcons.test.ts',
     reason: 'node_modules/@phosphor-icons/react の配布ファイルを読む。',
   },
