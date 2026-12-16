@@ -25,7 +25,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 件数の上限 | 1回に撮るのは最大 80 Story。全件扱いや上限超えのときはページの Story を優先し、残りはタイトル順。撮らなかった Story は件数と理由を冒頭に書く | CI の時間と本文の大きさを抑える |
 | 画面の大きさ | Story ごとに `globals.viewport`（`value`・`isRotated`）と `parameters.viewport.options`（Story ごとの追加の大きさを含む）、旧形式の `defaultViewport` から幅・高さを解決し、`page.setViewportSize` で合わせる。指定の無い Story は 1280×800 | `iframe.html` の URL に `globals` を付けても preview は大きさを変えない（縮めるのは manager）。既存の `.storybook/tests` も `setViewportSize` を使っている |
 | 撮る範囲 | ページ全体（`fullPage`）。高さは 3,000px で切る | ページの Story は縦に長く、ビューポートだけでは変化を見落とす |
-| 撮影の安定 | `page.clock.setFixedTime` で時刻を固定、外部へのリクエストは `route` で止める、`reducedMotion: 'reduce'`・`animations: 'disabled'`、フォントの読み込みと `play` の終わり（`.storybook/tests` の待ち方に合わせる）を待つ。差の閾値は `pixelmatch` の `threshold: 0.1` と、変化した画素が 0.1% 未満なら「差なし」 | 現在時刻を使う部品（8つ）、`Math.random` の Story、モックの待ち時間（800ms）で、同じ内容でも差が出る |
+| 撮影の安定 | `page.clock.setFixedTime` で時刻を固定、外部へのリクエストは `route` で止める、`reducedMotion: 'reduce'`・`animations: 'disabled'`、フォントの読み込みと `play` の終わり（`.storybook/tests` の待ち方に合わせる）を待つ。差の閾値は `pixelmatch` の `threshold: 0.1`（アンチエイリアスは数えない）と、変化した画素が 20 未満なら「差なし」。大きさが 1px でも違えば変化。割合で決めると縦に長いページで小さなアイコンの変化を見落とすため、画素数で決める（Batch 3 のレビューで変更） | 現在時刻を使う部品（8つ）、`Math.random` の Story、モックの待ち時間（800ms）で、同じ内容でも差が出る |
 | 結果の分類 | 変化・追加（比較元の `index.json` に無い）・削除（head に無い）・撮れなかった（`.sb-errordisplay`・`play` の失敗・時間切れ。理由つき）・差なし | 削除・改名は head だけ見ても分からない |
 | 画像の形式と大きさ | JPEG（品質 75）。画像は1枚あたり 200KB、本文全体で 8MB を上限にし、超えた分は「載せなかった」として Actions の実行結果のアーティファクト（`visual-diff-images`）へ案内する。実際に受け付けられる大きさは Step 1-1 で測り、上限を見直す | PNG の base64 を 80 件ぶん埋めると数十〜100MB を超えうる。本文の上限は公開されていない |
 | 出力 | 画像を埋め込んだ1枚の HTML。**JavaScript を使わない**: 比較元/head/並べるの切り替えはラジオボタンと CSS の `:checked`、重ねて見比べるスライダーは CSS の `resize: horizontal` の枠で作り、PC/スマホの絞り込みも同じくラジオボタンで行う。外部の資源を読まない。Story 名・パス・ブランチ名はすべて HTML エスケープする | タブの HTML のプレビューでは JavaScript が動かない（2026-12-16、`<script>` の確認用 artifact で確認）。ラジオボタンはキーボードで操作でき、`resize` の枠はキーボードで動かせないため切り替えを主にする。PR から来る文字列を埋め込むため、エスケープが要る |
@@ -126,21 +126,21 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Step 3-1. 撮る Story の選び方
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/affectedStories.ts`（+ test）
 - 変更内容: `git diff --name-status <merge-base>...HEAD` と head の `preview-stats.json` から、変わったファイルに（間接に）依存する Story ファイルを集める。全件扱いの判定（決定事項のとおり）。比較元と head の `index.json`（`type === 'story'` だけ）で Story ID に引き、追加・削除を分ける。ページ優先・部品は補う範囲の絞り込み（決定事項のとおり）。上限と優先順
 
 ### Step 3-2. 画面の大きさの解決
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/resolveViewport.ts`（+ test）
 - 変更内容: Story の globals・parameters と preview の viewport の定義から幅・高さを出す。`isRotated`、Story ごとの options、旧 `defaultViewport`、指定なしの既定
 
 ### Step 3-3. 比較と HTML
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/compare.ts`、`scripts/e2e/pr-artifacts/visual-diff/report.ts`（+ test）、`package.json`（`pixelmatch`・`pngjs` を devDependencies に）、`pnpm-lock.yaml`
 - 変更内容: 差の割合と分類。HTML は変化した Story をタイトル順にスライダーで並べ、追加・削除・撮れなかった・載せなかった・撮らなかった Story の一覧を載せる。エスケープのテスト（`<script>` を含む Story 名など）、`<script>` を含まないこと、切り替えのキーボード操作と `alt`、比較元/head を色以外（ラベル）でも区別する。本文の上限を超えたら残りを一覧へ回す
