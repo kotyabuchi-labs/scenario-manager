@@ -33,6 +33,7 @@ import {
   verifyLedgerRebaselineApproval,
 } from './ledgerRebaseline';
 import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
+import { checkAppRetireMigrations } from './legacyAppRetire';
 import { checkDeferredLiveMigrations } from './legacyDeferredLive';
 import { validateLegacyExecution } from './legacyExecution';
 import { legacyExecutionSchema } from './legacyExecutionSchema';
@@ -499,6 +500,15 @@ export const checkStaticState = async ({
           execution,
           migrations: migration?.deferredLive ?? [],
         });
+    // 機能の削除で外した app の実行先は、記録があるときだけ削除を認める
+    const appRetire = isNil(execution)
+      ? { issues: [], retired: new Set<string>() }
+      : checkAppRetireMigrations({
+          current: state.legacy,
+          baseExecution: baselineExecution,
+          execution,
+          migrations: migration?.appRetire ?? [],
+        });
     issues.push(
       ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? [])
         .filter(
@@ -508,6 +518,7 @@ export const checkStaticState = async ({
         )
         .map(({ key, ...issue }) => ({ ...issue, subject: key })),
       ...deferredLive.issues,
+      ...appRetire.issues,
     );
     if (isNil(execution)) {
       if (!isNil(previousExecution))
@@ -520,7 +531,10 @@ export const checkStaticState = async ({
       const validation = validateLegacyExecution({
         legacy: state.legacy,
         execution,
-        deferredLiveChanges: deferredLive,
+        baselineChanges: {
+          rebaselined: deferredLive.rebaselined,
+          retired: new Set([...deferredLive.retired, ...appRetire.retired]),
+        },
         ...(isNil(baselineExecution) ? {} : { baselineExecution }),
       });
       const moveIssues = checkAppLegacyMoves({
@@ -533,7 +547,8 @@ export const checkStaticState = async ({
       if (
         validation.issues.length === 0 &&
         moveIssues.length === 0 &&
-        deferredLive.issues.length === 0
+        deferredLive.issues.length === 0 &&
+        appRetire.issues.length === 0
       )
         await verifyLegacyOrigins(root, execution);
       issues.push(

@@ -23,6 +23,7 @@ import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import { refreshLedger } from './ledgerRefresh';
+import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
 import { execFileSync } from 'node:child_process';
@@ -665,6 +666,93 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       (await check(undefined, revision)).issues.map((issue) => issue.code),
     ).toContain('REMOVED_MIGRATION_HISTORY');
+  });
+
+  it('appの実行先の削除を、比較元と同じ指紋の記録があるときだけ認める', async () => {
+    const { root, state, check } = await createFixture();
+    const executionOf = ({ legacy }: StaticState) => ({
+      schemaVersion: 1,
+      entries: [
+        ...legacy.tests.map(({ key, fingerprint }) => ({
+          key,
+          fingerprint,
+          disposition: 'local',
+        })),
+        ...legacy.registered.map(
+          ({ key, fingerprint, caseId, variant, binding }) => ({
+            key,
+            fingerprint,
+            disposition: 'registered',
+            registration: { caseId, variant, binding },
+          }),
+        ),
+      ],
+    });
+    // 比較元にだけ、削除した機能の case に登録した旧appのtestがあった状態を作る
+    const source = state.legacy.tests.find(({ profile }) => profile === 'app');
+    expect(source).toBeDefined();
+    if (isNil(source)) return;
+    const titlePath = [...source.titlePath.slice(0, -1), 'third'];
+    const retired = {
+      ...source,
+      titlePath,
+      key: legacyKey(source.profile, { ...source, titlePath }),
+      fingerprint: 'a'.repeat(64),
+      caseId: 'retired-case',
+      variant: 'default',
+      binding: 'main',
+    };
+    const before = structuredClone(state);
+    before.legacy.registered.push(retired);
+    save(root, before);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(before));
+    const revision = commit(root);
+
+    save(root, state);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
+    const after = state;
+    const codes = async () =>
+      (await check(after, revision)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      }));
+    expect(await codes()).toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+
+    const record = (fingerprint: string) =>
+      json(root, ARTIFACTS.migrations, {
+        schemaVersion: 1,
+        entries: [
+          {
+            base: revision,
+            policy: [],
+            legacy: [],
+            appRetire: [
+              { key: retired.key, fingerprint, reason: '機能の削除' },
+            ],
+          },
+        ],
+      });
+    await record('0'.repeat(64));
+    expect(await codes()).toEqual(
+      expect.arrayContaining([
+        { code: 'UNUSED_APP_RETIRE_MIGRATION', subject: retired.key },
+        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
+      ]),
+    );
+
+    await record(retired.fingerprint);
+    const issues = await codes();
+    expect(issues).not.toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+    expect(issues).not.toContainEqual({
+      code: 'UNUSED_APP_RETIRE_MIGRATION',
+      subject: retired.key,
+    });
   });
 
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {

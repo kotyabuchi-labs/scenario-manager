@@ -221,6 +221,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容を確かめる case の test へ移す（下の「旧 test を case へ移す」の B） |
 | 旧 test の名前・場所だけ変える（本文は同じ） | `REMOVED_LEGACY` と `NEW_LEGACY` | `migrations.json` の `legacy` に `{ "from": 旧key, "to": 新key, "reason" }`。本文も変えると `CHANGED_LEGACY` |
 | `legacy-execution.json` に無い app の test がある | `UNKNOWN_ENTRY` | 行を足す（手順1の5） |
+| 確かめる機能を削除したので、case に結んだ app の test を消す | `REMOVED_EXECUTION_ENTRY` | 下の「機能を削除して app の test を外す」 |
 
 ### 旧 test を case へ移す
 
@@ -282,6 +283,22 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 - 比較元で `deferred-live` だった行にしか使えない。指紋が合わない、`rebaseline` で skip などの実行状態まで変えた、`retire` した行が実行台帳に残っている、といった記録は `UNUSED_DEFERRED_LIVE_MIGRATION` になる。
 - 外部へ出ずに確かめられるなら（リンク先の URL だけを見る、など）、`rebaseline` より case への `replacement` を選ぶ。実例は `e2e/auth/scenario-new-banner.spec.ts` の `import-link`。
+
+### 機能を削除して app の test を外す
+
+確かめていた機能そのものを削除したときは、`legacy-execution.json` の `registered`・`replacement` の行を消し、`migrations.json` の比較元の行の `appRetire` に記録を書く。記録の無い削除は `REMOVED_EXECUTION_ENTRY` で止まる。
+
+```jsonc
+"appRetire": [
+  // key と fingerprint は、比較元の legacy-execution.json の行をそのまま写す
+  { "key": "<行のkey>", "fingerprint": "<比較元の行の指紋>", "reason": "どの機能を削除したか" }
+]
+```
+
+- 対象は比較元で `registered`・`replacement` だった行に限る。`local` などの旧 test は、これまでどおり case へ移す（上の「旧 test を case へ移す」）。`deferred-live` は「延期した旧 test を直す・消す」の `retire` を使う。
+- `replacement` の行は、置き換え先の test を消すときに、その置き換え先を指す行をすべて記録する（置き換え先が消えると `REPLACEMENT_TARGET_MISMATCH` になる）。
+- 比較元に同じ指紋の行が無い、行や登録がまだ残っている記録は `UNUSED_APP_RETIRE_MIGRATION`、同じ key の重複は `DUPLICATE_APP_RETIRE_MIGRATION` になる。
+- 契約・case から外した分は、手順3の `policy` にも理由を書く。
 
 ### `disposition` の意味
 
@@ -416,6 +433,8 @@ it(
 | `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
+| `REMOVED_EXECUTION_ENTRY` | 比較元にあった実行先の行が消えた | 機能を削除したなら手順2の「機能を削除して app の test を外す」。それ以外は行を戻す |
+| `UNUSED_APP_RETIRE_MIGRATION`・`DUPLICATE_APP_RETIRE_MIGRATION` | 外した app の実行先の記録が合わない・重複 | 手順2の「機能を削除して app の test を外す」 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
 
