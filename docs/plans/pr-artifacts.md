@@ -32,10 +32,27 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | CI での位置づけ | 情報用。必須チェックにしない。失敗しても PR のマージを止めない | 見た目の差は不具合とは限らず、合否はレビューで判断する |
 | ジョブの分け方 | **撮影のジョブ**（`contents: read` だけ。`persist-credentials: false`。PR のコードの install・ビルド・Story の実行はここだけ）と、**公開のジョブ**（`pull-requests: write`。main の公開スクリプトだけを動かし、撮影のジョブの成果物を Actions のアーティファクトで受け取って PUT する。PR のコードは実行しない）に分ける。`GH_TOKEN` は公開のステップにだけ渡す | 同じリポジトリのブランチでも、issue から LLM が書いたコードが来るので、書き込みのトークンを PR のコードに近づけない |
 | 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。パスの絞り込みはワークフローの `paths` ではなくジョブの中で判定し、対象外の push では「この commit では画面に関わる変更なし」と短く公開し直す | `paths` で止めると、前の commit の古い `Visual Diff` が残る。fork の PR はトークンが読み取り専用で公開できない |
-| CI の時間 | 2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後を見込み、`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする。`concurrency` で同じ PR の古い実行を止める | |
+| CI の時間 | 初回（キャッシュなし）は2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後。2回目以降の push は下の「同じ PR で繰り返し動くときのコスト」で減らす。`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする | |
 | テストの置き場所 | `scripts/pr-artifacts/` に置き、専用の `scripts/pr-artifacts/vitest.config.ts` と `pnpm test:pr-artifacts` を足し、`test.yml` の Quality の行列に加える | 既存の `vitest.config.ts` は `src/` だけ、e2e-tools は `scripts/e2e/**` だけを拾い、どこにも置き場所が無い。E2E の台帳とは関係が無いので `scripts/e2e/` には入れない |
 | 構成図 | スクリプトでは作らない。Claude が、構成が変わる PR にだけ変更前後の Mermaid を含む Markdown を `Architecture` として公開する。手順はスキル（`.skillshare/skills/pr-artifact/`）にまとめる | 構成の意味はコードから機械的に作れない。図が要るかどうかも判断が要る |
 | 構成図の公開の経路 | 手元・クラウドのセッション: スキルに従い `pnpm pr-artifact:publish`（`scripts/pr-artifacts/publish.ts`）で公開する。issue の自動対応: Claude は `gh api` を禁じられているので、構成図を `$RUNNER_TEMP/architecture.md` に書くだけにし、PR を作ったあとのワークフローのステップ（`GITHUB_TOKEN` に `pull-requests: write`）が公開する | 許可リストを広げず、公開の権限を Claude の手から離す |
+
+## 同じ PR で繰り返し動くときのコスト
+
+push のたびに比較元と head を両方フルビルドして撮り直すと、1回 15 分前後かかる。次の順で、やらなくてよい作業を落とす。前の段で済めば後ろに進まない。
+
+| 段 | 何を省くか | 仕組み | 2回目以降の見込み |
+|----|-----------|--------|-----------------|
+| 0. 古い実行の取り消し | 続けて push したときの前の実行 | `concurrency: { group: pr-visual-diff-<PR番号>, cancel-in-progress: true }` | — |
+| 1. 前回から画面に関わる変更が無い | ビルドと撮影のすべて | 前回公開した head（Actions のキャッシュ `visual-diff-state-<PR番号>` に、head の SHA・merge-base・依存グラフ・Story ごとの結果を保存）と今の head の差分を取り、決定事項の判定で Story に届くファイルが1つも無ければ、前回の結果をそのまま今の head に付け直して終わる（一覧は今の head の artifact しか返さないため、付け直しは要る）。ビルドの前、install もしない軽いジョブで判定する | 1 分弱 |
+| 2. 比較元のビルドと撮影 | 比較元の Storybook のビルドと、撮影済みの Story | merge-base は main を取り込まない限り変わらないので、比較元の静的ビルドを `sb-base-<merge-baseのSHA>-<lockfileのハッシュ>` で、比較元の撮影を Story ごとに同じ鍵の下にキャッシュする。2回目以降は比較元をビルドせず、新しく対象に入った Story だけを撮る | 比較元は 0〜1 分 |
+| 3. head の撮影 | 依存が変わっていない Story の撮り直し | Story ごとに「依存するファイル（グラフの推移閉包）の中身のハッシュ＋全件扱いの入力のハッシュ」を鍵にし、前回と同じ鍵の Story は前回の画像と結果を使う。head のビルドは段1で止まらなかった時点で必要（Vite の本番ビルドに使い回せる増分は無い） | 部品1つの変更で 4〜6 分 |
+| 4. 下書きの PR | なし（下書きでも動かす） | 段1〜3で、ロジックだけの push は 1 分弱、見た目の push でも数分に収まるため。下書きを止めると、レビューに出す前に見た目を確かめられなくなる | — |
+
+- キャッシュは GitHub Actions のキャッシュ（リポジトリで 10GB、7日使われないと消える）に置く。比較元のビルドは1つ数十 MB で、同じ merge-base の PR どうしで共有される。キャッシュが無い・壊れているときは作り直す（結果は同じで、時間だけが違う）。
+- キャッシュに入れるのは撮影のジョブ（読み取りのトークン）の成果物だけで、公開のジョブは読まない。キャッシュは PR のブランチから書けるので、中身は「画像と結果」に限り、実行するコードを入れない。
+- 段1の判定と段3の鍵は単体テストで確かめる（前回の状態を与えて、省く・省かないを分ける）。
+- このリポジトリは公開なので、GitHub のホストのランナーの時間は課金されない。減らす主な目的は、結果が出るまでの待ち時間と、ほかの CI と取り合うランナーの数。
 
 ## 前提条件
 
@@ -160,6 +177,31 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` 通過
 - [ ] 比較元どうしを比べて、全 Story が「差なし」になる（`workflow_dispatch` か手元で確かめる）
 - [ ] 検証用のブランチ（この PR のブランチから切り、見た目を変える小さな差分を入れる）の下書き PR で `Visual Diff` が公開されることを確かめ、その PR は閉じる
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] レビュー通過後にコミット作成
+
+## Batch 5: 繰り返し実行のコストを減らす
+
+### Step 5-1. 前回の状態と、省く判定
+
+- [ ] 完了
+
+- 対象ファイル: `scripts/pr-artifacts/visual-diff/incremental.ts`（+ test）
+- 変更内容: 前回の状態（head の SHA・merge-base・依存グラフ・Story ごとの鍵と結果）の読み書き。段1の「画面に関わる変更なし」の判定と、段3の Story ごとの鍵の計算
+
+### Step 5-2. ワークフローにキャッシュをつなぐ
+
+- [ ] 完了
+
+- 対象ファイル: `.github/workflows/pr-visual-diff.yml`、`scripts/pr-artifacts/visual-diff/run.ts`
+- 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは前回の結果を付け直して終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し
+
+### Review Checkpoint: Batch 5
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` 通過
+- [ ] 検証用の PR で、(a) ロジックだけの push で段1が効く、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる
 - [ ] `/review-diff` 実行（最終 Batch は必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -178,6 +220,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 | `scripts/pr-artifacts/visual-diff/report.ts`（+ test） | 新規 | HTML の組み立て |
 | `scripts/pr-artifacts/visual-diff/capture.ts` | 新規 | Playwright での撮影 |
 | `scripts/pr-artifacts/visual-diff/run.ts` | 新規 | 選択から HTML までの入口 |
+| `scripts/pr-artifacts/visual-diff/incremental.ts`（+ test） | 新規 | 前回の状態と、省く判定・Story ごとの鍵 |
 | `.github/workflows/pr-visual-diff.yml` | 新規 | 撮影と公開の2つのジョブ |
 | `.github/workflows/test.yml` | 変更 | Quality の行列に `test:pr-artifacts` |
 | `.github/workflows/issue-pipeline.yml` | 変更 | 構成図を書かせ、ステップで公開する |
@@ -193,4 +236,5 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - 単体: 選択・大きさの解決・比較・HTML（エスケープとキーボード操作を含む）・公開の各テスト（`pnpm test:pr-artifacts`。CI の Quality でも流れる）
 - 安定性: 比較元どうしの比較で差が 0 になること
 - 結合: 検証用の PR で `Visual Diff` が、この PR で `Architecture` が Artifacts タブに出ること（Feature preview を有効にして確認）
+- 繰り返し: 2回目以降の push で、段1〜3がそれぞれ効くこと（Batch 5 の Review Checkpoint）
 - 失敗時: 撮影のジョブが落ちても他の必須チェックに影響しないこと。head が進んだ後の古い実行が公開しないこと
