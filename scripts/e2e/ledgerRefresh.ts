@@ -4,6 +4,7 @@ import {
   baselineDigest,
   baselineSchema,
   checkBaseline,
+  isNewSourceDiagnostic,
   serializeBaseline,
 } from './baseline';
 import {
@@ -15,6 +16,7 @@ import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
+import { buildApprovalRequest } from './ledgerRebaseline';
 import { legacyManifestSchema } from './legacy';
 import { ARTIFACTS, collectStaticState } from './staticGate';
 import {
@@ -26,7 +28,6 @@ import {
   assertSurfaceMigrationUnchanged,
   checkSurfacePending,
   serializeSurfacePending,
-  surfacePendingDigest,
   surfacePendingKey,
 } from './surfaceMigration';
 import {
@@ -124,17 +125,16 @@ export const refreshLedger = async (
     ),
   );
   const state = await collectStaticState(root);
-  const issues = checkBaseline({
+  const coreIssues = checkBaseline({
     base: coreCompared,
     head: state.baseline,
     current: state.baseline.items,
-  }).filter(
-    // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
-    (issue) =>
-      mode !== 'rebaseline' ||
-      issue.code !== 'NEW_PENDING_ITEM' ||
-      !issue.subject.startsWith('["source-diagnostic"'),
-  );
+  });
+  // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
+  const issues =
+    mode === 'rebaseline'
+      ? coreIssues.filter((issue) => !isNewSourceDiagnostic(issue))
+      : coreIssues;
   if (issues.length)
     throw new Error(`不足を増やす更新はできません: ${JSON.stringify(issues)}`);
   const criteria =
@@ -154,6 +154,7 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
+  let approvalRequest: ReturnType<typeof buildApprovalRequest> | undefined;
   if (mode === 'rebaseline') {
     assertSurfaceMigrationUnchanged(history.migration, working.migration);
     // 作り直しでも、比較元に無い契約不足は保存しない（ゲートも承認があっても拒否する）。
@@ -161,14 +162,24 @@ export const refreshLedger = async (
     if (isNil(compared))
       throw new Error('作り直しの比較元にUI移行履歴がありません。');
     const known = new Set(compared.pending.items.map(surfacePendingKey));
-    const addedDeficiencies = state.surfacePending.items.filter(
-      (item) =>
-        item.category === 'deficiency' && !known.has(surfacePendingKey(item)),
+    const added = state.surfacePending.items.filter(
+      (item) => !known.has(surfacePendingKey(item)),
+    );
+    const addedDeficiencies = added.filter(
+      (item) => item.category === 'deficiency',
     );
     if (addedDeficiencies.length)
       throw new Error(
         `作り直しで契約不足を増やせません: ${addedDeficiencies.length}件`,
       );
+    const core = coreIssues
+      .filter(isNewSourceDiagnostic)
+      .map(({ subject }) => subject);
+    if (core.length || added.length)
+      approvalRequest = buildApprovalRequest({
+        core,
+        surface: added.map(surfacePendingKey),
+      });
   } else {
     checkSurfacePending({
       base: history,
@@ -205,15 +216,13 @@ export const refreshLedger = async (
   return {
     mode,
     pendingItems: state.baseline.items.length,
-    baselineDigest: baselineDigest(state.baseline),
-    reviewRequired: mode === 'rebaseline',
-    // 作り直しの承認（E2E_LEDGER_REBASELINE_APPROVAL）は、コミット後の head で組み立てる。
-    ...(mode === 'rebaseline'
+    ...(mode === 'update'
       ? {
-          base: revisions.base,
-          pendingDigest: surfacePendingDigest(state.surfacePending),
+          baselineDigest: baselineDigest(state.baseline),
+          reviewRequired: false,
         }
       : {}),
+    ...(isNil(approvalRequest) ? {} : { approvalRequest }),
   };
 };
 

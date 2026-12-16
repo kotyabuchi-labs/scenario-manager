@@ -9,6 +9,25 @@ const approvalEntrySchema = z.strictObject({
 });
 const approvalSchema = z.array(approvalEntrySchema);
 
+export const LEDGER_REBASELINE_APPROVAL_MISMATCH =
+  'LEDGER_REBASELINE_APPROVAL_MISMATCH';
+
+export const approvalRequestSchema = z.strictObject({
+  // 依頼の note は空欄にして、登録済みのメモを出力に含めない。
+  entry: approvalEntrySchema.extend({ note: z.literal('') }),
+  core: z.array(z.string().min(1)),
+  surface: z.array(z.string().min(1)),
+});
+
+export const approvalFailureReasonSchema = z.enum([
+  'missing',
+  'invalid',
+  'unmatched',
+]);
+
+type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
+type ApprovalFailureReason = z.infer<typeof approvalFailureReasonSchema>;
+
 type PendingAdditions = {
   core: readonly string[];
   surface: readonly string[];
@@ -28,21 +47,22 @@ export const pendingAdditionsDigest = ({ core, surface }: PendingAdditions) =>
     )
     .digest('hex');
 
-const buildApprovalRequest = (additions: PendingAdditions) => ({
+/** 増えた保留キーから、管理者に提示する承認依頼を作る。 */
+export const buildApprovalRequest = (
+  additions: PendingAdditions,
+): ApprovalRequest => ({
   entry: { digest: pendingAdditionsDigest(additions), note: '' },
   core: orderedKeys(additions.core),
   surface: orderedKeys(additions.surface),
 });
 
-type ApprovalFailureReason = 'missing' | 'invalid' | 'unmatched';
-
 /** 失敗の理由と、管理者に提示できる承認依頼を保持する。 */
 export class LedgerRebaselineApprovalError extends Error {
   constructor(
     readonly reason: ApprovalFailureReason,
-    readonly request: ReturnType<typeof buildApprovalRequest>,
+    readonly request: ApprovalRequest,
   ) {
-    super('台帳に追加された保留診断に一致する作り直し承認がありません。');
+    super(LEDGER_REBASELINE_APPROVAL_MISMATCH);
     this.name = 'LedgerRebaselineApprovalError';
   }
 }

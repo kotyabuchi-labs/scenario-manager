@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineDigest, serializeBaseline } from './baseline';
+import { pendingKey, serializeBaseline } from './baseline';
 import { captureInputs } from './fingerprint';
 import {
   behaviorRequirementsFixture,
@@ -576,15 +576,19 @@ describe('通常更新の保存境界', () => {
       pending: { schemaVersion: 1 as const, items: [] },
     };
     setMigration(BASE_FILES, empty);
-    setMigration(HEAD_FILES, empty);
+    setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
-    await expect(
-      refreshLedger(ROOT, 'rebaseline', BASE_REF),
-    ).resolves.toMatchObject({
+    const additions = {
+      core: [],
+      surface: state.surfacePending.items.map(surfacePendingKey),
+    };
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
       mode: 'rebaseline',
-      reviewRequired: true,
-      base: BASE,
-      pendingDigest: surfacePendingDigest(state.surfacePending),
+      pendingItems: state.baseline.items.length,
+      approvalRequest: {
+        entry: { digest: pendingAdditionsDigest(additions), note: '' },
+        ...additions,
+      },
     });
     expect(captureGitSnapshot).toHaveBeenCalledWith(
       expect.objectContaining({ base: BASE, expectedHead: HEAD }),
@@ -593,6 +597,24 @@ describe('通常更新の保存境界', () => {
       serializeSurfacePending(state.surfacePending),
     );
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('作り直しで保留が減るだけなら承認依頼を出さない', async () => {
+    setMigration(BASE_FILES);
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const pending = { schemaVersion: 1 as const, items: [] };
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      surfacePending: pending,
+    });
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
+      mode: 'rebaseline',
+      pendingItems: state.baseline.items.length,
+    });
+    expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+      serializeSurfacePending(pending),
+    );
   });
 
   it('作り直しでも比較元に無い契約不足は保存しない', async () => {
@@ -650,13 +672,22 @@ describe('通常更新の保存境界', () => {
       ],
     };
     vi.mocked(collectStaticState).mockResolvedValueOnce({ ...state, baseline });
-    await expect(
-      refreshLedger(ROOT, 'rebaseline', BASE_REF),
-    ).resolves.toMatchObject({
+    const additions = {
+      core: baseline.items.map(pendingKey),
+      surface: state.surfacePending.items.map(surfacePendingKey),
+    };
+    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).resolves.toEqual({
       mode: 'rebaseline',
-      baselineDigest: baselineDigest(baseline),
+      pendingItems: baseline.items.length,
+      approvalRequest: {
+        entry: { digest: pendingAdditionsDigest(additions), note: '' },
+        ...additions,
+      },
     });
     expect(SAVED.get(ARTIFACTS.baseline)).toBe(serializeBaseline(baseline));
+    expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+      serializeSurfacePending(state.surfacePending),
+    );
   });
 
   it('作り直しでも比較元に無いcoreの契約不足は保存しない', async () => {

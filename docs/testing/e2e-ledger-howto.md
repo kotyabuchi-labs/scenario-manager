@@ -293,7 +293,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 ## 手順4: 画面を作り直したとき
 
-画面の構造が変わると `surface` の ID と診断が入れ替わり、`UI_SURFACE_PENDING_ADDED` で止まる。次の順に進める。
+画面の構造が変わると `surface` の ID と診断が入れ替わる。契約不足が増えると `UI_SURFACE_PENDING_ADDED`・`NEW_PENDING_ITEM` で、診断だけが増えると `LEDGER_REBASELINE_APPROVAL_MISMATCH` で止まる。次の順に進める。
 
 1. **契約の不足を先に解消する。** 新しい `surface` と移った page・Action に、手順1で契約とテストを足す。不足の追加は、管理者の承認があっても通らない。
 2. **解析で追える書き方に寄せる。** 未解決の診断（`SURFACE_CALLBACK_UNKNOWN` など）は、値の供給元や分岐を静的に確定できる書き方に直すか、抽出器を広げる。
@@ -303,7 +303,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 ```
 
-コミットしたあと、承認値（`base`・`head`・`pendingDigest`・`baselineDigest`）を `E2E_LEDGER_REBASELINE_APPROVAL` に入れて検査する。手順と承認値の作り方は [UI操作の抽出](e2e-surface.md) の「保留一覧の作り直し」。
+書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や main の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
 
 ## criteria とテストを結ぶ
 
@@ -362,7 +362,7 @@ it(
 | --- | --- | --- |
 | `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
-| `NEW_PENDING_ITEM` | core の不足が比較元より増えた | 増えた入口に契約とテストを足す |
+| `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
 | `INVALID_BASE_REQUIREMENTS` | 比較元の要件定義書を読めないか、書式・ID・参照などに問題がある | 比較元が意図したコミットか確かめる。そのコミットに問題があれば、要件定義書の検査が通るよう比較元側で直す |
 | `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta.criteria` の書き方を直す |
@@ -370,8 +370,8 @@ it(
 | `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
 | `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
 | `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
-| `UI_SURFACE_PENDING_ADDED` | UI の不足・診断が比較元より増えた | 手順4 |
-| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 承認値が対象と一致しない | 承認値を作り直す |
+| `UI_SURFACE_PENDING_ADDED` | UI の契約不足が比較元より増えた | 手順4 |
+| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた診断があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |
 | `ALL_DEFAULT_ASPECTS_EXEMPT` | 最低限の観点を全部対象外にした | 1つ以上を実際に確かめる |
