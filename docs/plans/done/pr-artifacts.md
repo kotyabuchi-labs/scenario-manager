@@ -93,11 +93,11 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
+- [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
 
 ## Batch 2: 構成図
 
@@ -117,10 +117,10 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check` 通過
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
+- [x] `pnpm check` 通過
+- [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
 
 ## Batch 3: 見比べの組み立て（撮影なしで確かめられる部分）
 
@@ -147,11 +147,11 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Review Checkpoint: Batch 3
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
-- [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm test:e2e-tools` 通過
+- [x] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成（区切りでまとめる（区切り: Batch 4））
 
 ## Batch 4: 撮影とワークフロー
 
@@ -171,10 +171,10 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Review Checkpoint: Batch 4（区切り）
 
-- [ ] `pnpm check` 通過
+- [x] `pnpm check` 通過
 - [x] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` 通過（クラウドでは lint・型・単体・e2e-tools 全件まで通過。package.json の変更で full-required になった E2E の段は、PATH の先頭の git がシェルスクリプトのため環境の検査で止まり実行できず、PR の CI で確かめる）
 - [x] 比較元どうしを比べて、全 Story が「差なし」になる（`workflow_dispatch` か手元で確かめる）（手元で 80 件を3回、すべて差なし）
-- [ ] 検証用のブランチ（この PR のブランチから切り、見た目を変える小さな差分を入れる）の下書き PR で `Visual Diff` が公開されることを確かめ、その PR は閉じる
+- [x] 検証用のブランチ（この PR のブランチから切り、見た目を変える小さな差分を入れる）の下書き PR で `Visual Diff` が公開されることを確かめ、その PR は閉じる（PR #90。見出しを変えた Feedback 一覧の7件だけが「変化」になった）
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -197,12 +197,12 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Review Checkpoint: Batch 5
 
-- [ ] `pnpm check` 通過
+- [x] `pnpm check` 通過
 - [x] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` 通過（クラウドでは Batch 4 と同じく E2E の段を回せないため、`pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools` 全件で代え、E2E は PR の CI で確かめる）
-- [ ] 検証用の PR で、(a) 画面に関わらない push で段1が効き、何も公開しない、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる
+- [x] 検証用の PR で、(a) 画面に関わらない push で段1が効き、何も公開しない、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる（PR #90 で (a) 全体 14 秒、(b) 比較元のビルドを省き撮影 20 枚・使い回し 140 枚でジョブ 2 分 10 秒（キャッシュなしは 6 分半）。(c) はクラウドから Actions のキャッシュを消せないため、キャッシュなしの初回と同じ7件が「変化」になることで代えた）
 - [x] `/review-diff` 実行（最終 Batch は必須）
 - [x] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ---
 

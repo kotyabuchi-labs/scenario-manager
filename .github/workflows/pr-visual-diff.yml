@@ -3,7 +3,7 @@ name: Visual Diff
 # PR の変更で見た目が変わりうる Storybook の Story を、main との分岐点と head で撮り比べ、
 # PR の Artifacts タブに「Visual Diff」として公開する。情報を出すだけで、マージの条件にはしない。
 #
-# 同じ PR で繰り返し動くときは、次の順でやらなくてよい作業を省く（docs/plans/pr-artifacts.md の「同じ PR で繰り返し動くときのコスト」）。
+# 同じ PR で繰り返し動くときは、次の順でやらなくてよい作業を省く（docs/plans/done/pr-artifacts.md の「同じ PR で繰り返し動くときのコスト」）。
 #   1. 前回の公開から画面に関わる変更が無ければ、依存も入れずに終える（タブは前回の版を出し続ける）
 #   2. 比較元の Storybook のビルドは merge-base ごとにキャッシュする
 #   3. 撮影は鍵（比較元: merge-base と Story、head: Story が依存するファイルの中身）ごとにキャッシュし、同じ鍵なら撮り直さない
