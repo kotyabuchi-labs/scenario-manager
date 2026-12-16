@@ -7,6 +7,7 @@ const state = {
   baseSha: 'b'.repeat(40),
   relevantFiles: ['src/components/elements/Button/Button.tsx'],
   triggerPatterns: ['^panda\\.config\\.ts$', '\\.stories\\.[jt]sx?$'],
+  complete: true,
 };
 
 describe('decideSkip', () => {
@@ -39,11 +40,23 @@ describe('decideSkip', () => {
   });
 });
 
+it('前回に撮れなかった Story があれば省かない', () => {
+  expect(
+    decideSkip({
+      state: { ...state, complete: false },
+      baseSha: state.baseSha,
+      changedFiles: [],
+    }).skip,
+  ).toBe(false);
+});
+
 describe('parseRunState', () => {
   it('形の合う状態だけを受け取る', () => {
     expect(parseRunState(state)).toEqual(state);
     expect(parseRunState({ ...state, relevantFiles: [1] })).toBeNull();
     expect(parseRunState({ headSha: 'a' })).toBeNull();
+    const { complete: _complete, ...withoutComplete } = state;
+    expect(parseRunState(withoutComplete)).toBeNull();
     expect(parseRunState(null)).toBeNull();
     expect(parseRunState('state')).toBeNull();
   });

@@ -161,17 +161,27 @@ export const computeBaseKey = (input: {
   environment: string;
 }) => sha256(['base', input.baseSha, input.storyId, input.environment]);
 
+/** 撮影・比較・報告の道具。変わったら、画面が同じでも結果が変わりうるので撮り直す。 */
+const TOOL_PATTERNS = [
+  /^scripts\/e2e\/pr-artifacts\/visual-diff\//,
+  /^\.github\/workflows\/pr-visual-diff\.yml$/,
+];
+
 /** 次の実行で「前回から画面に関わる変更が無い」かを判定するための状態。 */
 export const buildRunState = (input: {
   headSha: string;
   baseSha: string;
   stats: PreviewStats;
   index: StoryIndex;
+  complete: boolean;
 }): RunState => ({
+  complete: input.complete,
   headSha: input.headSha,
   baseSha: input.baseSha,
   relevantFiles: collectRelevantFiles(input.stats, input.index),
-  triggerPatterns: [...FULL_RUN_PATTERNS, STORY_FILE_PATTERN].map(
-    ({ source }) => source,
-  ),
+  triggerPatterns: [
+    ...FULL_RUN_PATTERNS,
+    STORY_FILE_PATTERN,
+    ...TOOL_PATTERNS,
+  ].map(({ source }) => source),
 });

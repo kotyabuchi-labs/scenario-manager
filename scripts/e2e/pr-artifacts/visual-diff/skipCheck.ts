@@ -11,8 +11,10 @@ type RunState = {
   baseSha: string;
   /** Story と preview が依存するリポジトリのファイル */
   relevantFiles: string[];
-  /** 依存グラフに出ないが画面に効くファイル（全件扱いの入力・Story のファイル）の正規表現 */
+  /** 依存グラフに出ないが結果に効くファイル（全件扱いの入力・Story のファイル・撮影の道具）の正規表現 */
   triggerPatterns: string[];
+  /** すべての Story を撮れたか。撮れなかった Story があれば、次の push で撮り直す */
+  complete: boolean;
 };
 
 type Decision = { skip: boolean; reason: string };
@@ -28,15 +30,16 @@ const isStringArray = (value: unknown): value is string[] =>
 export const parseRunState = (value: unknown): RunState | null => {
   if (typeof value !== 'object' || isMissing(value)) return null;
   const record = value as Record<string, unknown>;
-  const { headSha, baseSha, relevantFiles, triggerPatterns } = record;
+  const { headSha, baseSha, relevantFiles, triggerPatterns, complete } = record;
   if (
+    typeof complete !== 'boolean' ||
     typeof headSha !== 'string' ||
     typeof baseSha !== 'string' ||
     !isStringArray(relevantFiles) ||
     !isStringArray(triggerPatterns)
   )
     return null;
-  return { headSha, baseSha, relevantFiles, triggerPatterns };
+  return { headSha, baseSha, relevantFiles, triggerPatterns, complete };
 };
 
 /**
@@ -50,6 +53,8 @@ export const decideSkip = (input: {
 }): Decision => {
   const { state, changedFiles } = input;
   if (isMissing(state)) return { skip: false, reason: '前回の状態が無い' };
+  if (!state.complete)
+    return { skip: false, reason: '前回は撮れなかった Story があった' };
   if (state.baseSha !== input.baseSha)
     return { skip: false, reason: '比較元（main との分岐点）が変わった' };
   if (isMissing(changedFiles))

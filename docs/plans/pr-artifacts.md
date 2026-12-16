@@ -186,7 +186,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [x] 完了
 
 - 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`・`skipCheck.ts`・`shotStore.ts`（+ test）
-- 変更内容: 前回の状態（head の SHA・merge-base・Story が依存するファイルの一覧・全件扱いの入力の正規表現）を `state.json` に書く。段1の判定は、依存を入れる前に `node` で直接動かすため、組み込みモジュールだけの `skipCheck.ts` に置く。段3の鍵は、Story が依存するファイルの blob（`git ls-files -s`）・全件扱いの入力・撮り方（撮影の道具と lockfile）から作り、撮影を鍵ごとに `shotStore.ts` で読み書きする（使った撮影だけを次のキャッシュに書き出す）
+- 変更内容: 前回の状態（head の SHA・merge-base・Story が依存するファイルの一覧・全件扱いの入力の正規表現）を `state.json` に書く。撮影の道具（`scripts/e2e/pr-artifacts/visual-diff/`・ワークフロー）の変更と、前回に撮れなかった Story があったときは省かない（2026-12-16 の検証で、配信の不具合で全件撮れなかった結果が残り、直した push が省かれたため）。段1の判定は、依存を入れる前に `node` で直接動かすため、組み込みモジュールだけの `skipCheck.ts` に置く。段3の鍵は、Story が依存するファイルの blob（`git ls-files -s`）・全件扱いの入力・撮り方（撮影の道具と lockfile）から作り、撮影を鍵ごとに `shotStore.ts` で読み書きする（使った撮影だけを次のキャッシュに書き出す）
 
 ### Step 5-2. ワークフローにキャッシュをつなぐ
 
