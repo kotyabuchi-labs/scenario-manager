@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { plainDirectory } from './environmentLock';
+import { gateStepSchema, markGateStep, planGateSteps } from './gateSteps';
 import { hostSessionId } from './hostSession';
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -21,6 +22,7 @@ import { basename, join } from 'node:path';
 import * as timers from 'node:timers';
 
 import type { Server, Socket } from 'node:net';
+import type { GateStep, GateStepStatus } from './gateSteps';
 
 /** 同じPCのworktree間で、固定portとDockerを使う実行を1件ずつ到着順に進める。 */
 const REGISTRY_NAME = 'scenario-manager-gate-queue-v1';
@@ -89,6 +91,7 @@ const statusSchema = z.strictObject({
       since: z.string().min(1),
     })
     .optional(),
+  steps: z.array(gateStepSchema).optional(),
 });
 
 type Ticket = z.infer<typeof ticketSchema>;
@@ -617,6 +620,7 @@ const enterGateQueue = async (options: GateQueueOptions) => {
         });
         let stage = options.command;
         let blocked: Blocked | null = null;
+        let steps: readonly GateStep[] = [];
         let statusWrite = Promise.resolve();
         /** 段・待ちの理由・心拍の書き込みを直列にし、表示用の記録に失敗しても実行を続ける。 */
         const writeStatus = () => {
@@ -629,6 +633,7 @@ const enterGateQueue = async (options: GateQueueOptions) => {
               updatedAt: new Date().toISOString(),
               heartbeatMs,
               ...(isNil(blocked) ? {} : { blocked }),
+              ...(steps.length === 0 ? {} : { steps: [...steps] }),
             };
             await writeFile(statusPath, `${JSON.stringify(status)}\n`, {
               mode: 0o600,
@@ -653,12 +658,17 @@ const enterGateQueue = async (options: GateQueueOptions) => {
           blocked = nextBlocked;
           return writeStatus();
         };
+        const reportSteps = (nextSteps: readonly GateStep[]) => {
+          steps = nextSteps;
+          return writeStatus();
+        };
         scheduleHeartbeat();
         return {
           ticket: own.ticket,
           release: releaseSync,
           report,
           reportBlocked,
+          reportSteps,
         };
       }
 
@@ -811,6 +821,8 @@ let current: Promise<Held> | null = null;
 /** 順番が来る前に告げられた段も、順番が来たときに書けるよう覚えておく。 */
 let latestStage: string = process.env.npm_lifecycle_event ?? '実行中';
 let latestPhase: string | null = null;
+/** 全体の段と進み具合。順番が来る前に決まった段も、順番が来たときに書く。 */
+let latestSteps: readonly GateStep[] = [];
 const stageText = () =>
   isNil(latestPhase) ? latestStage : `${latestStage}（${latestPhase}）`;
 
@@ -840,6 +852,7 @@ const ensureGateQueue = async (input: {
       },
     });
     await held.report(stageText());
+    if (latestSteps.length > 0) await held.reportSteps(latestSteps);
     return held;
   })().catch((error: unknown) => {
     // 中断などで並べなかったときは、次の呼び出しで並び直せるようにする。
@@ -864,6 +877,19 @@ const reportGatePhase = (phase: string) => {
   void current?.then((held) => held.report(text)).catch(() => {});
 };
 
+const publishSteps = (steps: readonly GateStep[]) => {
+  latestSteps = steps;
+  void current?.then((held) => held.reportSteps(steps)).catch(() => {});
+};
+
+/** これから流す段を、全体の段の一覧に足す。 */
+const planGateRun = (ids: readonly string[]) =>
+  publishSteps(planGateSteps(latestSteps, ids));
+
+/** 段が始まった・終わったことを、全体の段の一覧に書く。 */
+const reportGateStep = (id: string, status: GateStepStatus) =>
+  publishSteps(markGateStep(latestSteps, id, status, new Date().toISOString()));
+
 /** 順番を持つ実行が進めない理由を表示し、待ちが終わったら消す。 */
 const reportGateBlocked = (blocked: Blocked | null) =>
   current?.then((held) => held.reportBlocked(blocked)).catch(() => {});
@@ -876,9 +902,11 @@ export {
   enterGateQueue,
   listGateQueue,
   pauseGateQueue,
+  planGateRun,
   reportGateBlocked,
   reportGatePhase,
   reportGateStage,
+  reportGateStep,
   resumeGateQueue,
 };
 export type { GateQueueNotice, GateQueueOptions };
