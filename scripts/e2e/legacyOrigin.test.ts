@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
+import {
+  commitGitFixture,
+  registerGitFixtureTemplates,
+  removeFixtureRoot,
+} from './fixtures/gitFixtureTemplates';
 import { legacyKey } from './legacy';
 import { verifyLegacyOrigins } from './legacyOrigin';
 import { readRevisionFile } from './trustedRevision';
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 vi.mock('./trustedRevision', async (importOriginal) => {
@@ -18,8 +23,7 @@ const roots: string[] = [];
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
-  for (const root of roots.splice(0))
-    rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeFixtureRoot(root);
 });
 
 const registration = () => {
@@ -37,39 +41,25 @@ const registration = () => {
   return { ...test, key: legacyKey(test.profile, test) };
 };
 
-// trustedRevision.testと同じ実Git fixture手順で、worktreeとobjectを独立させる。
-const fixture = (bucket = 'tests') => {
-  const root = mkdtempSync(join(tmpdir(), 'e2e-legacy-origin-'));
-  roots.push(root);
-  const git = (...args: string[]) =>
-    execFileSync('git', ['-C', root, ...args], {
-      encoding: 'utf8',
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    }).trim();
-  git('init', '--object-format=sha1');
-  git('config', 'user.name', 'Origin fixture');
-  git('config', 'user.email', 'fixture@example.invalid');
-  git('config', 'commit.gpgsign', 'false');
-  const write = (file: string, contents: string) => {
-    const target = join(root, file);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, contents);
-  };
-  const commit = () => {
-    git('add', '--all');
-    git(
-      '-c',
-      'core.hooksPath=/dev/null',
-      'commit',
-      '--allow-empty',
-      '-m',
-      'fixture',
-    );
-    return git('rev-parse', 'HEAD');
-  };
+const MANIFEST = 'e2e/ledger/legacy-tests.generated.json';
+const BUCKETS = ['tests', 'registered', 'setups'] as const;
+type Bucket = (typeof BUCKETS)[number];
+
+const runGit = (root: string, ...args: string[]) =>
+  execFileSync('git', ['-C', root, ...args], {
+    encoding: 'utf8',
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+const writeFixtureFile = (root: string, file: string, contents: string) => {
+  const target = join(root, file);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, contents);
+};
+
+const manifestFor = (bucket: Bucket) => {
   const original = registration();
-  const manifest = {
+  return {
     schemaVersion: 1,
     tests: bucket === 'tests' ? [original] : [],
     registered:
@@ -86,10 +76,32 @@ const fixture = (bucket = 'tests') => {
     setups: bucket === 'setups' ? [original] : [],
     groups: [],
   };
-  const writeManifest = () =>
-    write('e2e/ledger/legacy-tests.generated.json', JSON.stringify(manifest));
-  writeManifest();
-  const revision = commit();
+};
+
+// manifest の種類ごとに、manifest を1回 commit した雛形を作る。
+const copyTemplate = registerGitFixtureTemplates(
+  'e2e-legacy-origin-',
+  BUCKETS,
+  (root, bucket: Bucket) => {
+    runGit(root, 'init', '--template=', '--object-format=sha1');
+    appendGitFixtureConfig(root, 'Origin fixture');
+    writeFixtureFile(root, MANIFEST, JSON.stringify(manifestFor(bucket)));
+    return { root, revision: commitGitFixture(root) };
+  },
+);
+
+const fixture = (bucket: Bucket = 'tests') => {
+  const { root, template } = copyTemplate(bucket);
+  roots.push(root);
+  const git = (...args: string[]) => runGit(root, ...args);
+  const write = (file: string, contents: string) =>
+    writeFixtureFile(root, file, contents);
+  const commit = () => commitGitFixture(root);
+  // 雛形にcommitしたmanifestと同じ内容を、テストが書き換えられる新しいobjectで持つ。
+  const manifest = manifestFor(bucket);
+  const original = registration();
+  const writeManifest = () => write(MANIFEST, JSON.stringify(manifest));
+  const { revision } = template;
   const entry = {
     key: original.key,
     fingerprint: original.fingerprint,
@@ -112,7 +124,7 @@ const fixture = (bucket = 'tests') => {
   };
 };
 
-// 1件ごとに一時リポジトリへ複数のcommitを作り、gitを何度も起動する。Windowsでは
+// 雛形を複製したあとも、テストの中で commit や checkout を行い git を何度も起動する。Windowsでは
 // 起動が重く、負荷が重なると既定の5秒を超えるため、gitを起動するテストと同じ上限にする。
 describe('replacement originのGit object証明', { timeout: 30_000 }, () => {
   it('同じrevisionは一度だけ取得し、working treeの偽造を参照しない', async () => {
@@ -168,7 +180,7 @@ describe('replacement originのGit object証明', { timeout: 30_000 }, () => {
   it.each([
     'registered',
     'setups',
-  ])('%sからの付け替えを拒否する', async (bucket) => {
+  ] as const)('%sからの付け替えを拒否する', async (bucket) => {
     const input = fixture(bucket);
     await expect(
       verifyLegacyOrigins(input.root, input.execution),
