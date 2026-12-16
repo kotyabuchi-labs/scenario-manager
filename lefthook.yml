@@ -39,8 +39,20 @@ pre-commit:
 # main を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
 post-merge:
   jobs:
+    # 取り込みで pnpm-lock.yaml が変わっていれば、依存をそろえる（scripts/e2e/ensureDeps.mjs）。
+    # 古い依存のままだと、古い Next が書いた next-env.d.ts などで品質ゲートが落ちる。
+    # ビュワーの生成が新しい依存を使えるよう、req-viewer より前に置く。
+    - name: ensure-deps
+      run: node scripts/e2e/ensureDeps.mjs .
+
     - name: req-viewer
       run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました。pnpm req-viewer で確かめてください"
+
+# ブランチを切り替えたとき（3番目の引数が 1）だけ、依存をそろえる。ファイル単位の checkout では流さない。
+post-checkout:
+  jobs:
+    - name: ensure-deps
+      run: if [ "{3}" = "1" ]; then node scripts/e2e/ensureDeps.mjs .; fi
 
 pre-push:
   jobs:

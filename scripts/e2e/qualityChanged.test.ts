@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { SOURCE_READING_TESTS } from './e2eToolsSourceReaders';
@@ -5,7 +6,7 @@ import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
 import { verificationFixture } from './fixtures/verification';
-import { ensureGateQueue } from './gateQueue';
+import { ensureGateQueue, planGateRun, reportGateStep } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChanged } from './qualityChanged';
@@ -41,7 +42,9 @@ vi.mock('./environmentCommands', async (original) => ({
 vi.mock('./fingerprint', () => ({ captureInputs: vi.fn() }));
 vi.mock('./gateQueue', () => ({
   ensureGateQueue: vi.fn(async () => {}),
+  planGateRun: vi.fn(),
   reportGateStage: vi.fn(),
+  reportGateStep: vi.fn(),
 }));
 vi.mock('./gitSnapshot', () => ({ captureGitSnapshot: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
@@ -335,6 +338,108 @@ it('src の変更と版管理外の実入力で related を実行し、両方の
     'test-results/quality/changed.json',
     contents,
   );
+});
+
+it.each([
+  ['呼び出したセッションの ID', 'local_0123-abcd', 'local_0123-abcd'],
+  ['セッションが無ければ null', undefined, null],
+])('最初の保存から changed.json に%sを書く', async (_label, id, expected) => {
+  const env = { ...process.env };
+  Reflect.deleteProperty(env, 'CLAUDE_CODE_HOST_SESSION_ID');
+  if (!isNil(id)) env.CLAUDE_CODE_HOST_SESSION_ID = id;
+  const result = await runQualityChanged(ROOT, {
+    base: 'HEAD',
+    shadow: false,
+    env,
+  });
+
+  const first = vi
+    .mocked(writeArtifact)
+    .mock.calls.find(
+      ([, path]) => path === 'test-results/quality/changed.json',
+    );
+  expect(JSON.parse(String(first?.[2]))).toMatchObject({
+    status: 'running',
+    sessionId: expected,
+  });
+  expect(result.sessionId).toBe(expected);
+});
+
+it('並んだ時刻・順番が来た時刻・終わった時刻を changed.json に書く', async () => {
+  const ARRIVED = '2026-12-16T01:00:00.000Z';
+  const STARTED = '2026-12-16T01:04:00.000Z';
+  const FINISHED = '2026-12-16T01:42:00.000Z';
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(ARRIVED));
+    vi.mocked(ensureGateQueue).mockImplementation(async () => {
+      vi.setSystemTime(new Date(STARTED));
+    });
+    const capture = vi.mocked(captureInputs).getMockImplementation();
+    vi.mocked(captureInputs).mockImplementation(async (...args) => {
+      vi.setSystemTime(new Date(FINISHED));
+      if (isNil(capture))
+        throw new Error('captureInputs の既定のモックがありません');
+      return capture(...args);
+    });
+    const result = await runQualityChanged(ROOT, {
+      base: 'HEAD',
+      shadow: false,
+    });
+
+    const first = vi
+      .mocked(writeArtifact)
+      .mock.calls.find(
+        ([, path]) => path === 'test-results/quality/changed.json',
+      );
+    expect(JSON.parse(String(first?.[2]))).toMatchObject({
+      status: 'running',
+      arrivedAt: ARRIVED,
+      startedAt: null,
+      finishedAt: null,
+    });
+    expect(result).toMatchObject({
+      arrivedAt: ARRIVED,
+      startedAt: STARTED,
+      finishedAt: FINISHED,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('全体の段を品質検査・選択の順に予定し、各段の始まりと終わりを報告する', async () => {
+  mockSelection('full-required');
+  const SELECTION_ID = '3'.repeat(12);
+  const selected = vi.mocked(runChangedVerification).getMockImplementation();
+  vi.mocked(runChangedVerification).mockImplementation(async (...args) => {
+    args[1]?.onReceipt?.({
+      phase: 'full-required',
+      selectionId: SELECTION_ID,
+      receiptPath: `test-results/verification/${SELECTION_ID}/selection-receipt.json`,
+    });
+    if (isNil(selected))
+      throw new Error('runChangedVerification の既定のモックがありません');
+    return selected(...args);
+  });
+  const result = await runQualityChanged(ROOT, { base: 'HEAD', shadow: false });
+
+  expect(result).toMatchObject({ status: 'passed', failure: null });
+  expect(vi.mocked(planGateRun).mock.calls).toEqual([
+    [['check:ci', 'typecheck', 'test:unit', 'test:e2e-tools', 'selection']],
+  ]);
+  expect(vi.mocked(reportGateStep).mock.calls).toEqual([
+    ['check:ci', 'running'],
+    ['check:ci', 'passed'],
+    ['typecheck', 'running'],
+    ['typecheck', 'passed'],
+    ['test:unit', 'running'],
+    ['test:unit', 'passed'],
+    ['test:e2e-tools', 'running'],
+    ['test:e2e-tools', 'passed'],
+    ['selection', 'running'],
+    ['selection', 'passed'],
+  ]);
 });
 
 it('checkpoint の前に related のレポートを照合し、宣言テストが欠けていれば差分選択を起動しない', async () => {

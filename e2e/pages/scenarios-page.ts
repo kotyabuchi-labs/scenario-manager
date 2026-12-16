@@ -100,6 +100,9 @@ export class ScenariosPage extends BasePage {
 
   /** 絞り込みを操作できる状態にする（狭い幅ではシートを開く） */
   async openFilters() {
+    // 一覧は Suspense の境界で後から表示される。domcontentloaded の直後はまだ隠れていることがあり、
+    // その時点の isVisible() で判断するとボタンを押さずに進んでしまうため、どちらかが見えるまで待つ。
+    await this.filterButton.or(this.filters).waitFor({ state: 'visible' });
     if (await this.filterButton.isVisible()) {
       await this.filterButton.click();
     }
@@ -113,6 +116,10 @@ export class ScenariosPage extends BasePage {
     });
     if (await closeButton.isVisible()) {
       await closeButton.click();
+      // 閉じるアニメーションの間はシートが残るため、閉じ終わるまで待つ。
+      await this.page
+        .getByRole('dialog', { name: '絞り込み' })
+        .waitFor({ state: 'hidden' });
     }
   }
 

@@ -79,6 +79,8 @@ PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択
 
 quality-receipt（`schemaVersion: 2`）の `e2eTools` は、`test:e2e-tools` をどの範囲で流したかを示す。判定前に止まったときは `null`。全件は `{ scope: 'full', reason, paths }`（paths は原因の path を最大20件）。絞ったときは `{ scope: 'related', sources, runtimeInputs, declaredTests, executedTests }` で、`executedTests` は確かめが通るまで `null`、通ったら実行したテストのリポジトリ相対のパス。`checks['test:e2e-tools']` が `passed` でも、`scope: 'related'` なら全件の成功ではない。
 
+`sessionId` は、実行を呼び出した Claude Code のセッションの ID（`local_…`。デスクトップアプリが渡す環境変数 `CLAUDE_CODE_HOST_SESSION_ID`）で、渡されていなければ `null`。最初の保存から入るので、ゲートの状況ボードは終わった結果からもセッション名を引ける。`arrivedAt` はコマンドを始めて順番待ちに並んだ時刻、`startedAt` は順番が来て検査を始めた時刻（順番が来る前に終わったら `null`）、`finishedAt` は結果が決まった時刻（実行中は `null`）。順番待ちの時間は `startedAt - arrivedAt`、検査にかかった時間は `finishedAt - startedAt`。どれも合否の照合には使わない。
+
 CI公開artifactは `test-results/ci/plan`、`required`、`legacy-local`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
 
 CIコマンドが失敗すると、Actionsログに段階と固定エラーコードを出す。分かる場合は品質チェック名、検証ID、指摘件数、後始末状態も含む。実行して落ちたテストは、計画で宣言済みのものに限り、最大20件までファイルの相対パスとタイトルを出す。名前は列挙時の宣言から取り、エラー本文やtraceは含めない。照合で止まった場合は、外れた比較（固定入力・検証計画・収集結果のdigest、実行中のイベント・Git snapshot・固定入力の変化、未コミット変更）を固定名で出す。比較した値や差分は出さない。後始末の `complete` は全stageの資源解放を照合できたことを示す。`unknown` には未起動のstageや証拠不足が含まれ、資源の残留は確定していない。その実行で新規保存できた `failure.json` だけを成功判定の成果物と分け、別名のartifactで7日保存する。

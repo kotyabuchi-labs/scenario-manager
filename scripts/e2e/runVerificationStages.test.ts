@@ -42,6 +42,13 @@ const mocks = vi.hoisted(() => ({
   storybook: vi.fn(),
   isolated: vi.fn(),
   legacy: vi.fn(),
+  planGateRun: vi.fn(),
+  reportGateStep: vi.fn(),
+}));
+vi.mock('./gateQueue', async (original) => ({
+  ...(await original<typeof import('./gateQueue')>()),
+  planGateRun: mocks.planGateRun,
+  reportGateStep: mocks.reportGateStep,
 }));
 vi.mock('./runIntegrationCheck', () => ({
   runIntegrationEnvironment: mocks.integration,
@@ -498,6 +505,41 @@ describe('verification stage失敗の保持', () => {
     expect(stages[2]?.cleanup).toEqual(fixture.environment.cleanup);
     expect(mocks.legacy).not.toHaveBeenCalled();
     expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
+  });
+
+  it('流す段をキューの段の一覧に足し、各段の始まりと終わりを報告する', async () => {
+    const fixture = setup();
+    await runVerificationStages(fixture.input);
+    expect(mocks.planGateRun.mock.calls).toEqual([
+      [['integration', 'isolated', 'app', 'storybook']],
+    ]);
+    for (const id of ['integration', 'isolated', 'app', 'storybook'])
+      expect(
+        mocks.reportGateStep.mock.calls.filter(([stepId]) => stepId === id),
+      ).toEqual([
+        [id, 'running'],
+        [id, 'passed'],
+      ]);
+  });
+
+  it('失敗した段を失敗として報告し、始めなかった段は報告しない', async () => {
+    const fixture = setup();
+    mocks.isolated.mockImplementation(
+      async (
+        _root: string,
+        options: { verification: VerificationStageHooks },
+      ) => {
+        fixture.closeAndSave(options.verification);
+        return { ...fixture.result(), status: 'failed' };
+      },
+    );
+    await runVerificationStages(fixture.input);
+    expect(mocks.reportGateStep.mock.calls).toEqual([
+      ['integration', 'running'],
+      ['integration', 'passed'],
+      ['isolated', 'running'],
+      ['isolated', 'failed'],
+    ]);
   });
 
   it('全project個別passedでもlegacy全体の集約失敗を4stageへ残す', async () => {

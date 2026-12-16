@@ -266,6 +266,24 @@ describe('enterGateQueue', () => {
     expect(entries[0]?.status).not.toHaveProperty('blocked');
   });
 
+  it('段の一覧を札の状態に書き、段の更新後も保つ', async () => {
+    const held = await enter();
+    const steps = [
+      {
+        id: 'check:ci',
+        status: 'passed',
+        startedAt: ARRIVED_AT,
+        finishedAt: ARRIVED_AT,
+      },
+      { id: 'typecheck', status: 'pending' },
+    ] as const;
+    await held.reportSteps(steps);
+    await held.report('typecheck');
+    expect((await listGateQueue(registryRoot)).entries[0]).toMatchObject({
+      status: { stage: 'typecheck', steps },
+    });
+  });
+
   it('心拍が止まった実行の後ろでは自分の札だけを外して失敗する', async () => {
     const { ticket } = await enter();
     const statusPath = join(registryRoot, `status-${ticket.ticketId}.json`);
