@@ -587,7 +587,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 
 ### Step 8-4. 文書の更新と PR の承認の依頼
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `docs/testing/e2e-surface.md`（「抽出で分かること」の、扱う書き方の段落）
@@ -601,7 +601,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 - [x] `pnpm test:e2e-tools` 通過
 - [x] 保留の件数を記録し、surface の ID の変化を確かめた
 - [x] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（ba6c374801f5 は旧 E2E の a11y の揺れ1件で落ちた。main の #93 で対処済みのため、main を取り込んだあとの全件のゲートで確かめる。ユーザー承認）
+- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（ba6c374801f5 は旧 E2E の a11y の揺れ1件で落ちた。main を取り込んだあとの全件のゲートは、8ce89907b5d8 が旧 E2E chromium のシナリオ一覧の検索の揺れ2件、c606ad81c4c4 が前回の Storybook のサーバーの残り（ポート 6007）で落ちた。ユーザーの判断でローカルのゲートを止め、PR の CI で確かめる）
 - [x] `/review-diff` 実行（最終 Batch は必須。diff-review-2026-12-16-8・9）
 - [x] 指摘修正（和集合を呼び出し元ごとに直した。引数に渡した関数参照への辺を残した）
 - [x] レビュー通過後にコミット作成
@@ -623,11 +623,16 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | Batch 6 | 49 | 439 | 1 | 259 | 48 | 13 | 0 / 0（useSystemMessage がセッターをフックの戻り値で返すので、効くのは Batch 7 から） | 不要 |
 | Batch 7 | 49 | 394 | 1 | 259 | 59 | 13 | 0 / 25（フックの中が読めるようになり、useDiscordAuth の Discord の OAuth・window.open・sessionStorage と createClient が見えた。ほかは同じ呼び出しが場所を変えたもの。計算だけの Math・URL は許可リストに足した） | 承認済み（digest 46a02ee6…、HEAD との比較） |
 | Batch 8 | 49 | 391 | 1 | 259 | 59 | 13 | 0 / 0（UI は同じファイルの補助関数に当たる保留が無く、件数は変わらなかった。surface の ID も変わらない） | 不要 |
-| main と比べた最終 | | | | | | | | digest: |
+| main 184deeae（取り込んだ main） | 49 | 493 | 1 | 278 | 53 | 13 | — | — |
+| main と比べた最終 | 49 | 390 | 1 | 259 | 59 | 13 | 0 / 28（Batch 4 の 3 件と Batch 7 の 25 件。どちらも承認済み） | digest: `6a0232f92d42945f7e53a6444735dc9ddfb1cd52f5b842f2157a3f7e7877d0ec`（管理者が repo variable に登録する） |
 
 render-diagnostic はコード別（RENDER_VALUE・COMPONENT・UNSUPPORTED_EVENT・SITE_AMBIGUOUS・BUTTON_SLOT・RENDER_LIMIT・COMPONENT_RECURSION・CHILDREN）の内訳も、表の下に書く。
 
+最終の内訳（main 184deeae → 最終）: RENDER_VALUE 114 → 98、COMPONENT 88 → 88、UNSUPPORTED_EVENT 32 → 32、SITE_AMBIGUOUS 30 → 28、BUTTON_SLOT 6 → 6、RENDER_LIMIT 5 → 5、COMPONENT_RECURSION 2 → 2、CHILDREN 1 → 0。全体は 887 → 771（−116）。core の UNRESOLVED_CALL は −103、UI は −13（描画 −19、操作 +6）。UI の操作が増えたのは、フックの中に隠れていた外部への呼び出し（Discord の OAuth など）が見えるようになったため。
+
 ## Issue 候補（範囲の外）
+
+このほか、この PR の作業中に見つけた範囲の外の項目（PR の本文の Issue 候補に書く）: シナリオ一覧の検索を待つ旧 E2E の揺れ（`detail.spec.ts:204`・`filter.spec.ts:345`）、打ち切られたゲートが Storybook のサーバー（ポート 6007）を残す不具合、ゲートの記録に段ごとの時間が無いこと、`criteriaCoverage.test.ts` の5秒の時間切れ、定数の名前を変えるだけで UI の保留が入れ替わる（#95 で検討）。
 
 範囲の外とした項目。2026-12-16 にユーザーが続きの PR で解消すると決め、[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95) にまとめた（追加の塊と、推論で解けない保留の増え方の判断を含む）。
 
@@ -703,4 +708,12 @@ pnpm quality:changed --base $(git merge-base origin/main HEAD)
 ## フローの改善点メモ
 
 実装中に気づいた、TDD フローとハーネスの運用の改善点を書く（完了時に埋める）。
+
+- **計画で「和集合」と決めた近似が、レビューで初めて誤りと分かった**: 計画の段階で、近似が実際より広い到達先を作るとき（過大近似）に、それが台帳で何を生むか（通らない契約の不足）を確かめる観点を、`/review-plan` に足すとよい。安全側は「分からないものを未解決に残す」ことで、広く解決することではない。
+- **飛ばす処理が、記録まで一緒に消していた**: 「診断を出さない」修正が、引数に渡した関数参照への辺まで消していた。抽出器の修正では、診断・辺・targets のどれを変えるかを、計画の受け入れ基準に分けて書くとよい。
+- **規則を1つ外してテストが落ちるかの確認が効いた**: Math・URL の反例が、別の規則で弾かれていて、規則そのものを確かめていなかった。`tdd-workflow.md` の6番の確認を、Codex のハーネスでもドライバーの手順に入れるとよい。
+- **ドライバーが Codex の終了を待たずに報告を返した**: 「終了を待ってから報告する」と明示すると防げた。ハーネスのドライバーの依頼文の定型に入れるとよい。
+- **全件のゲートが、ブランチの差分と関係ない揺れで繰り返し落ちた**: 旧 E2E の揺れ（セッション詳細の a11y、シナリオ一覧の検索）と、打ち切られたゲートが残した Storybook のサーバーで、3回とも最後まで流れなかった。1回の全件ゲートが約45分かかるので、揺れを1つ減らす価値が大きい。
+- **段ごとの時間が記録に残らない**: ゲートが長いときに、どの段を削るかをログの更新時刻から組み立て直す必要があった。receipt の `checks` と各段に、開始と終了の時刻を残すとよい。
+- **Batch ごとの承認の digest は比較元で変わる**: 登録するのは main と比べた最後の1つだけ。途中の digest は、ゲートを手元で通すために環境変数で渡すだけでよいと、計画の手順に書いておくと迷わない。
 
