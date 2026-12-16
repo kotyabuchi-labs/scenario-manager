@@ -470,7 +470,6 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       Object.values(ARTIFACTS).map((file) => readArtifact(root, file)),
     ).toEqual(before);
-    await expect(refreshLedger(root, 'bootstrap')).rejects.toThrow('上書き');
     await expect(
       runLedgerCheck(['--base', 'f'.repeat(40)], root, {
         ...process.env,

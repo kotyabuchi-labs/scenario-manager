@@ -27,20 +27,16 @@ UIの既定観点は `render`。保存や認可の既存Action/RPC契約は引�
 
 ## v1からの初期移行
 
-通常更新から初期化はできない。専用ローカルコマンドを使う。
+UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration.json` に保存している。移行を作り直すコマンドは無く、通常更新から初期化もできない。
 
-```powershell
-pnpm exec tsx scripts/e2e/ledgerRefresh.ts migrate-surface --base 8bbfed403163222a566589e56f4c83854219e56f
-```
-
-このSHAはM3受入後のv1祖先。移行は同じextractorで旧版と現在を再観測し、旧版のcore投影が保存済みv1と完全一致することを確認する。package・lock・Pandaの由来とGit/input snapshotも固定し、途中変更や再現できない入力を許さない。旧テストを現在の登録で代用しない。
+移行の比較元は M3 受入後の v1 祖先 `8bbfed403163222a566589e56f4c83854219e56f`。移行は同じextractorで旧版と現在を再観測し、旧版のcore投影が保存済みv1と完全一致することを確認する。package・lock・Pandaの由来とGit/input snapshotも固定し、途中変更や再現できない入力を許さない。旧テストを現在の登録で代用しない。
 
 - 旧版に存在したUI不足を `O`、現在の契約と実登録から得た不足を `H` とする。
 - `H ⊆ O` を要求する。初回移行に新たな未解決や契約不足を紛れ込ませられない。
 - 保存するUI不足は `H` と完全一致させ、解消済みキーは `O − H` として記録する。
 - coreの `pending-baseline.json` とUI不足は分ける。UI不足を既存exceptionへ移しても、UI側の増加検査からは除外しない。
 
-保存先は `inventory.generated.json` と、新設の `surface-pending.json` / `surface-migration.json`。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。`bootstrap` は旧v1用で廃止され、無条件のv2初期化経路はない。
+保存先は `inventory.generated.json` と、新設の `surface-pending.json` / `surface-migration.json`。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
 
 初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やschedule/dispatchから初期化経路へ戻ることはできない。
 

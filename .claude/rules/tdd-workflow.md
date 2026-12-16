@@ -43,7 +43,6 @@
 | `scripts/e2e/environmentCatalog.test.ts` | テーブル・列・制約・ポリシー・関数・トリガーの件数が変わるとき（件数を直書きしている） |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
 | `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
-| `scripts/e2e/postgrestForeignKeyNames.test.ts` | 名前をそろえた外部キー（`20261104162014`）のテーブルを消す・作り直すとき |
 
 マイグレーションを書いたら、次の順で確かめる。
 

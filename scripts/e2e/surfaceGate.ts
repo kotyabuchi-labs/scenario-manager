@@ -6,7 +6,6 @@ import { serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import {
-  buildSurfaceMigrationRecord,
   checkSurfaceMigration,
   checkSurfacePending,
   surfaceMigrationDigest,
@@ -197,25 +196,6 @@ const observeMigration = async (
         pending: state.surfacePending,
       },
     },
-  };
-};
-
-/** 書き込みは行わず、専用更新が保存できる初期移行候補だけを返す。 */
-export const prepareSurfaceMigration = async (input: SurfaceGateInput) => {
-  if (!isNil(input.revisions.eventPolicy))
-    throw new Error(
-      'UI初期移行の保存候補は明示baseのローカル更新でのみ作れます。',
-    );
-  if (!isNil(readSurfaceStateAtRevision(input.root, input.revisions.base)))
-    throw new Error('UI初期移行は既に記録されています。');
-  const origin = resolveMigrationOrigin(input);
-  const { expected, snapshotDigest } = await observeMigration(input, origin);
-  const migration = buildSurfaceMigrationRecord(expected);
-  const pending = expected.current.pending;
-  return {
-    pending,
-    migration,
-    receipt: migrationReceipt({ pending, migration }, origin, snapshotDigest),
   };
 };
 

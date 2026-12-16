@@ -7,12 +7,9 @@ import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { inventorySchema } from './inventorySchema';
 import { readArtifact } from './ledgerArtifacts';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
+import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
 import {
-  checkSurfaceState,
-  prepareSurfaceMigration,
-  SURFACE_ARTIFACTS,
-} from './surfaceGate';
-import {
+  buildSurfaceMigrationRecord,
   surfaceMigrationDigest,
   surfacePendingDigest,
   surfacePendingKey,
@@ -26,8 +23,13 @@ import {
   resolveSurfaceMigrationOrigin,
 } from './surfaceMigrationObservation';
 import { replaySurfaceMigration } from './surfaceMigrationReplay';
-import { buildSurfacePending } from './surfacePending';
+import {
+  buildOldSurfacePending,
+  buildSurfacePending,
+  surfaceObservationDigest,
+} from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import { readRevisionFile } from './trustedRevision';
 
 import type { Ledger } from '../../e2e/ledger/schema';
@@ -151,6 +153,22 @@ const fixedArtifacts = new Map<string, string>();
 const workingArtifacts = new Map<string, string>();
 const historicalArtifacts = new Map<string, string>();
 const introducedArtifacts = new Map<string, string>();
+/** 固定観測から、移行時に保存した UI 不足と記録を組み立てる。 */
+const migrated = (): SavedSurfaceState => ({
+  pending: input.state.surfacePending,
+  migration: buildSurfaceMigrationRecord({
+    observationBaseSha: origin.observationBaseSha,
+    ruleDigest: SURFACE_RULE_DIGEST,
+    old: {
+      observationDigest: surfaceObservationDigest(observed.old),
+      pending: buildOldSurfacePending(observed.old, observed.oldLedger),
+    },
+    current: {
+      observationDigest: surfaceObservationDigest(observed.current),
+      pending: input.state.surfacePending,
+    },
+  }),
+});
 const save = (saved: SavedSurfaceState, files: Map<string, string>) => {
   files.set(SURFACE_ARTIFACTS.pending, JSON.stringify(saved.pending));
   files.set(SURFACE_ARTIFACTS.migration, JSON.stringify(saved.migration));
@@ -187,24 +205,25 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('UI初期移行の静的接続', () => {
-  it('候補作成と検査が同じ固定観測を使い、検査はsnapshot内の保存物を読む', async () => {
-    const saved = await prepareSurfaceMigration(input);
+  it('検査はsnapshot内の保存物を固定観測と照合する', async () => {
+    const saved = migrated();
     save(saved, fixedArtifacts);
     workingArtifacts.set(SURFACE_ARTIFACTS.migration, '古いworking artifact');
     await expect(checkSurfaceState(input)).resolves.toEqual({
-      receipt: saved.receipt,
+      receipt: {
+        surfacePendingDigest: surfacePendingDigest(saved.pending),
+        surfaceMigrationDigest: surfaceMigrationDigest(saved.migration),
+        observationBaseSha: base,
+        surfaceMigrationOrigin: origin,
+        surfaceMigrationSnapshotDigest: digest,
+      },
       addedDiagnostics: [],
-    });
-    expect(saved.receipt).toMatchObject({
-      surfaceMigrationOrigin: origin,
-      observationBaseSha: base,
-      surfaceMigrationSnapshotDigest: digest,
     });
     expect(readArtifact).not.toHaveBeenCalled();
   });
 
   it('保存UI不足・記録・core baselineをsnapshotから省略できない', async () => {
-    const saved = await prepareSurfaceMigration(input);
+    const saved = migrated();
     save(saved, fixedArtifacts);
     fixedArtifacts.delete(SURFACE_ARTIFACTS.pending);
     await expect(checkSurfaceState(input)).rejects.toThrow(
@@ -215,13 +234,12 @@ describe('UI初期移行の静的接続', () => {
     await expect(checkSurfaceState(input)).rejects.toThrow(
       SURFACE_ARTIFACTS.migration,
     );
+    save(saved, fixedArtifacts);
     fixedArtifacts.delete(artifacts.baseline);
-    await expect(prepareSurfaceMigration(input)).rejects.toThrow(
-      artifacts.baseline,
-    );
+    await expect(checkSurfaceState(input)).rejects.toThrow(artifacts.baseline);
   });
 
-  it('UI観測が同じでも現在のcore sourceが違えば候補を作らない', async () => {
+  it('UI観測が同じでも現在のcore sourceが違えば通さない', async () => {
     vi.mocked(captureSurfaceMigrationInventories).mockResolvedValueOnce({
       ...observed,
       current: {
@@ -229,9 +247,7 @@ describe('UI初期移行の静的接続', () => {
         source: { ...inventory.source, fingerprint: '0'.repeat(64) },
       },
     });
-    await expect(prepareSurfaceMigration(input)).rejects.toThrow(
-      '固定inventory',
-    );
+    await expect(checkSurfaceState(input)).rejects.toThrow('固定inventory');
   });
 
   it('現在のcore不足を保存から外しても、旧不足を超えても拒否する', async () => {
@@ -253,11 +269,11 @@ describe('UI初期移行の静的接続', () => {
       ...input,
       state: { ...input.state, baseline: currentBaseline },
     };
-    await expect(prepareSurfaceMigration(changed)).rejects.toThrow(
+    await expect(checkSurfaceState(changed)).rejects.toThrow(
       'MISSING_BASELINE_ITEM',
     );
     fixedArtifacts.set(artifacts.baseline, JSON.stringify(currentBaseline));
-    await expect(prepareSurfaceMigration(changed)).rejects.toThrow(
+    await expect(checkSurfaceState(changed)).rejects.toThrow(
       'NEW_PENDING_ITEM',
     );
   });
@@ -265,7 +281,7 @@ describe('UI初期移行の静的接続', () => {
 
 describe('承認済みUI初期移行の履歴再生', () => {
   const historical = async () => {
-    const saved = await prepareSurfaceMigration(input);
+    const saved = migrated();
     const migration = {
       ...saved.migration,
       observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
@@ -385,7 +401,7 @@ describe('承認済みUI初期移行の履歴再生', () => {
 
 describe('UI移行後の静的接続', () => {
   it('通常更新は初回再観測をせず、履歴と現在不足を照合する', async () => {
-    const saved = await prepareSurfaceMigration(input);
+    const saved = migrated();
     save(saved, historicalArtifacts);
     historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));
     const resolved = { schemaVersion: 1 as const, items: [] };
@@ -404,7 +420,6 @@ describe('UI移行後の静的接続', () => {
       addedDiagnostics: [],
     });
     expect(captureSurfaceMigrationInventories).not.toHaveBeenCalled();
-    await expect(prepareSurfaceMigration(changed)).rejects.toThrow('既に記録');
     save({ ...saved, pending: resolved }, historicalArtifacts);
     save(saved, workingArtifacts);
     const result = await checkSurfaceState(input);
@@ -414,7 +429,7 @@ describe('UI移行後の静的接続', () => {
   });
 
   it('base側の移行記録が欠けるか固定規則が変われば初回として再作成しない', async () => {
-    const saved = await prepareSurfaceMigration(input);
+    const saved = migrated();
     save(saved, historicalArtifacts);
     save(saved, workingArtifacts);
     historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));

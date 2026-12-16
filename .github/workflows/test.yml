@@ -110,7 +110,6 @@ jobs:
           scripts/e2e/surfaceHistoryCheck.test.ts
           scripts/e2e/surfaceGate.test.ts
           scripts/e2e/ledgerSurfaceRefresh.test.ts
-          scripts/e2e/ledgerSurfaceRecovery.test.ts
           scripts/e2e/surfaceReceipt.test.ts
           scripts/e2e/ciPartition.test.ts
           scripts/e2e/ciPartitionAggregate.test.ts
