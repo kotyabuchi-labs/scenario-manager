@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { plainDirectory } from './environmentLock';
+import { hostSessionId } from './hostSession';
 
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, unlinkSync } from 'node:fs';
@@ -525,8 +526,8 @@ const enterGateQueue = async (options: GateQueueOptions) => {
       command: options.command,
       arrivedAt: new Date().toISOString(),
     });
-    const sessionId = process.env.CLAUDE_CODE_HOST_SESSION_ID;
-    if (!isNil(sessionId) && sessionId !== '') {
+    const sessionId = hostSessionId(process.env);
+    if (!isNil(sessionId)) {
       const session: z.infer<typeof sessionSchema> = {
         schemaVersion: 1,
         sessionId,

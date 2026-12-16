@@ -7,6 +7,7 @@ import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
 import { ensureGateQueue, reportGateStage } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
+import { hostSessionId } from './hostSession';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChecks } from './qualityChecks';
 import { runChangedVerification } from './runChangedVerification';
@@ -158,6 +159,7 @@ export const runQualityChanged = async (
   const state: {
     schemaVersion: 2;
     qualityId: string;
+    sessionId: string | null;
     receiptPath: string;
     status: 'running' | 'passed' | 'failed';
     phase: string;
@@ -174,6 +176,7 @@ export const runQualityChanged = async (
   } = {
     schemaVersion: 2,
     qualityId,
+    sessionId: hostSessionId(options.env ?? process.env),
     receiptPath,
     status: 'running',
     phase: 'preparation',

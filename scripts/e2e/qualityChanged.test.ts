@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { SOURCE_READING_TESTS } from './e2eToolsSourceReaders';
@@ -335,6 +336,31 @@ it('src の変更と版管理外の実入力で related を実行し、両方の
     'test-results/quality/changed.json',
     contents,
   );
+});
+
+it.each([
+  ['呼び出したセッションの ID', 'local_0123-abcd', 'local_0123-abcd'],
+  ['セッションが無ければ null', undefined, null],
+])('最初の保存から changed.json に%sを書く', async (_label, id, expected) => {
+  const env = { ...process.env };
+  Reflect.deleteProperty(env, 'CLAUDE_CODE_HOST_SESSION_ID');
+  if (!isNil(id)) env.CLAUDE_CODE_HOST_SESSION_ID = id;
+  const result = await runQualityChanged(ROOT, {
+    base: 'HEAD',
+    shadow: false,
+    env,
+  });
+
+  const first = vi
+    .mocked(writeArtifact)
+    .mock.calls.find(
+      ([, path]) => path === 'test-results/quality/changed.json',
+    );
+  expect(JSON.parse(String(first?.[2]))).toMatchObject({
+    status: 'running',
+    sessionId: expected,
+  });
+  expect(result.sessionId).toBe(expected);
 });
 
 it('checkpoint の前に related のレポートを照合し、宣言テストが欠けていれば差分選択を起動しない', async () => {
