@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef } from 'react';
-import { Checks } from '@phosphor-icons/react/ssr';
 import { useQueryStates } from 'nuqs';
 
 import { filterByCategory } from '../../filterByCategory';
@@ -15,7 +14,7 @@ import * as styles from './styles';
 import { useNotificationRead } from './useNotificationRead';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
-import { Button } from '@/components/elements/button/button';
+import { MarkAllReadButton } from '@/components/blocks/MarkAllReadButton';
 
 import type { NotificationItem } from '../../interface';
 
@@ -85,19 +84,10 @@ export const NotificationsContent = ({
                 value={view}
                 onChange={(next) => setParams({ view: next })}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                status="secondary"
-                size="sm"
-                // disabled にすると押した直後にフォーカスが外れるので、aria-disabled で押せない状態を伝える。
-                // 未読が無いときに押されても、既読にするものが無いので何もしない
-                aria-disabled={unread.length === 0}
+              <MarkAllReadButton
+                hasUnread={unread.length > 0}
                 onClick={() => markAllRead(category, unread)}
-              >
-                <Checks size={16} aria-hidden="true" />
-                すべて既読にする
-              </Button>
+              />
             </div>
             {shown.length > 0 ? (
               // 絞り込みを変えたら、「もっと見る」で広げた件数を最初に戻す

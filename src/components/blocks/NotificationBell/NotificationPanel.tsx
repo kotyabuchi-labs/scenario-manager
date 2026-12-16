@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { CaretRight, Checks } from '@phosphor-icons/react/ssr';
+import { CaretRight } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { MarkAllReadButton } from '@/components/blocks/MarkAllReadButton';
 import { NotificationRow } from '@/components/blocks/NotificationRow';
-import { Button } from '@/components/elements/button/button';
 
 import type { NotificationItem } from '@/app/(main)/notifications/interface';
 
@@ -39,18 +39,10 @@ export const NotificationPanel = ({
           通知{' '}
           <span className={styles.panel_unreadCount}>未読 {unreadCount}件</span>
         </p>
-        <Button
-          type="button"
-          variant="ghost"
-          status="secondary"
-          size="sm"
-          // 通知の画面と同じく、押した直後にフォーカスを失わないよう aria-disabled にする
-          aria-disabled={unreadCount === 0}
+        <MarkAllReadButton
+          hasUnread={unreadCount > 0}
           onClick={onMarkAllRead}
-        >
-          <Checks size={16} aria-hidden="true" />
-          すべて既読にする
-        </Button>
+        />
       </div>
       {latest.length > 0 ? (
         <ul className={styles.panel_list}>

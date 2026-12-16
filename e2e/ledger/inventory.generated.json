@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "337c3162b2dbe2bc52c1377528972ea2e5b2c5ee9ad96de83763f20cd9efaa09",
+    "fingerprint": "ab2f58660c52f9c6a8f27373cfa69b3d943dd39d02297ee7357ace0605cfcc6c",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -442,7 +442,7 @@
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "hash": "cc63ab3dd94a2ad76f6c665bd566246a1930db693e0522f50fe96602a98c5e25"
+        "hash": "8bdf927f445772edceb06d565fb087ab21af693228558769c98d35c1f7101c82"
       },
       {
         "path": "src/app/(main)/notifications/_components/NotificationsContent/index.ts",
@@ -2693,6 +2693,14 @@
         "hash": "ebfc756a96b8661af1ca59eb16e90870f16290805b5009089d2fdff77ea8e0c7"
       },
       {
+        "path": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "hash": "035c18b7a078211b5f7e96e8bd0c7226574098a8100131837de8ce7e445aebfd"
+      },
+      {
+        "path": "src/components/blocks/MarkAllReadButton/index.ts",
+        "hash": "cc01cdec72861e535b6a253e9aefafb7aa3947af3755faacef32d6864416cf74"
+      },
+      {
         "path": "src/components/blocks/MiniCalendar/MiniCalendar.tsx",
         "hash": "9158ef68d5ab2157ac1e87889e8a990d70737affade3c1ebe94b9a1993d71ca3"
       },
@@ -2718,7 +2726,7 @@
       },
       {
         "path": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
-        "hash": "82fe3e87ee85a15b3e858b071248689427df99dd931868b7fcdbe0b3f3050453"
+        "hash": "c2fe82ebc98049c50ba3dfefe6469b1d757dede10ab35065410efac16903401d"
       },
       {
         "path": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
@@ -6456,7 +6464,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 32,
+        "line": 31,
         "column": 37
       },
       "symbol": "NotificationsContent",
@@ -6467,7 +6475,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 53,
+        "line": 52,
         "column": 25
       },
       "symbol": "handleShowAll",
@@ -16041,6 +16049,17 @@
         "column": 30
       },
       "symbol": "LabeledSwitch",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "line": 12,
+        "column": 34
+      },
+      "symbol": "MarkAllReadButton",
       "slots": []
     },
     {
@@ -28697,6 +28716,26 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/MarkAllReadButton/index.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/MiniCalendar/MiniCalendar.tsx",
       "kind": "module",
       "source": {
@@ -36713,7 +36752,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 53,
+        "line": 52,
         "column": 25
       }
     },
@@ -36723,7 +36762,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 47,
+        "line": 46,
         "column": 7
       }
     },
@@ -36733,7 +36772,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 49,
+        "line": 48,
         "column": 22
       }
     },
@@ -73123,7 +73162,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 32,
+        "line": 31,
         "column": 37
       }
     },
@@ -73133,7 +73172,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 53,
+        "line": 52,
         "column": 25
       }
     },
@@ -73143,7 +73182,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 96,
+        "line": 89,
         "column": 32
       }
     },
@@ -73153,7 +73192,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 10,
+        "line": 9,
         "column": 1
       }
     },
@@ -73163,7 +73202,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 11,
+        "line": 10,
         "column": 1
       }
     },
@@ -73173,7 +73212,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 13,
+        "line": 12,
         "column": 1
       }
     },
@@ -73183,7 +73222,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 14,
+        "line": 13,
         "column": 1
       }
     },
@@ -73193,7 +73232,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 15,
+        "line": 14,
         "column": 1
       }
     },
@@ -73203,7 +73242,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 12,
+        "line": 11,
         "column": 1
       }
     },
@@ -73213,7 +73252,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 7,
+        "line": 6,
         "column": 1
       }
     },
@@ -73223,7 +73262,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 8,
+        "line": 7,
         "column": 1
       }
     },
@@ -73233,7 +73272,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 9,
+        "line": 8,
         "column": 1
       }
     },
@@ -73243,17 +73282,17 @@
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 17,
+        "line": 16,
         "column": 1
       }
     },
     {
       "from": "module:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
+      "to": "module:src/components/blocks/MarkAllReadButton/index.ts",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-        "line": 18,
+        "line": 17,
         "column": 1
       }
     },
@@ -117208,6 +117247,36 @@
       }
     },
     {
+      "from": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+      "to": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "line": 12,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/MarkAllReadButton/index.ts",
+      "to": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+      "kind": "exports",
+      "source": {
+        "file": "src/components/blocks/MarkAllReadButton/index.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
       "from": "module:src/components/blocks/MiniCalendar/MiniCalendar.tsx",
       "to": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
       "kind": "contains",
@@ -117549,6 +117618,16 @@
     },
     {
       "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
+      "to": "module:src/components/blocks/MarkAllReadButton/index.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
       "to": "module:src/components/blocks/NotificationBell/styles.ts",
       "kind": "imports",
       "source": {
@@ -117560,16 +117639,6 @@
     {
       "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
       "to": "module:src/components/blocks/NotificationRow/index.ts",
-      "kind": "imports",
-      "source": {
-        "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
-        "line": 9,
-        "column": 1
-      }
-    },
-    {
-      "from": "module:src/components/blocks/NotificationBell/NotificationPanel.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
       "source": {
         "file": "src/components/blocks/NotificationBell/NotificationPanel.tsx",
@@ -141487,6 +141556,25 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:0a986c15d5c2198a7eee90a965156bd2037f5d9358ff67419026771bd1a76d67",
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx#NotificationsContent",
+        "tag": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+        "source": {
+          "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+          "line": 87,
+          "column": 15
+        },
+        "locator": [
+          "render",
+          "intrinsic:div",
+          "intrinsic:div",
+          "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel",
+          "intrinsic:div",
+          "intrinsic:div"
+        ],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:0aa6ecd75b477837a5517f7de615d456bd0709f0c3dce621162e12092fd6a600",
         "ownerId": "function:src/components/elements/tabs/tabs.tsx#Tabs",
         "tag": "package:@ark-ui/react/tabs#Tabs.Root",
@@ -142517,7 +142605,7 @@
         "tag": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 62,
+          "line": 61,
           "column": 9
         },
         "locator": [
@@ -147492,7 +147580,7 @@
         "tag": "function:src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx#NotificationList",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 104,
+          "line": 94,
           "column": 15
         },
         "locator": [
@@ -150347,6 +150435,21 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc",
+        "ownerId": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+        "tag": "export:src/components/elements/button/button.tsx#Button",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+          "line": 24,
+          "column": 5
+        },
+        "locator": [
+          "render"
+        ],
+        "kind": "interaction",
+        "event": "click"
+      },
+      {
         "id": "surface-site:9b00e658cc2ede73ca74fd5ba52d7d4b364d52bef3fbd6ba21e464d9bca26fb1",
         "ownerId": "function:src/app/(main)/sessions/_components/SessionList/SessionListSkeleton.tsx#SessionListSkeleton",
         "tag": "function:src/components/elements/skeleton/SkeletonStatus.tsx#SkeletonStatus",
@@ -152054,26 +152157,6 @@
           "when:true"
         ],
         "kind": "mount"
-      },
-      {
-        "id": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c",
-        "ownerId": "function:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx#NotificationsContent",
-        "tag": "export:src/components/elements/button/button.tsx#Button",
-        "source": {
-          "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 96,
-          "column": 17
-        },
-        "locator": [
-          "render",
-          "intrinsic:div",
-          "intrinsic:div",
-          "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel",
-          "intrinsic:div",
-          "intrinsic:div"
-        ],
-        "kind": "interaction",
-        "event": "click"
       },
       {
         "id": "surface-site:b39e4daaf151b13cf05f8e65fc79c626276b6d1aa026d80b9a8684b17032ead8",
@@ -153873,7 +153956,7 @@
         "tag": "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 67,
+          "line": 66,
           "column": 9
         },
         "locator": [
@@ -154202,7 +154285,7 @@
         "tag": "function:src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx#NotificationsEmpty",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 111,
+          "line": 101,
           "column": 15
         },
         "locator": [
@@ -155168,7 +155251,7 @@
         "tag": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 84,
+          "line": 83,
           "column": 15
         },
         "locator": [
@@ -180228,7 +180311,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 67,
+                  "line": 66,
                   "column": 9
                 },
                 "from": {
@@ -180292,7 +180375,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 111,
+                  "line": 101,
                   "column": 15
                 },
                 "from": {
@@ -180373,7 +180456,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 111,
+                  "line": 101,
                   "column": 47
                 },
                 "from": {
@@ -180390,7 +180473,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 53,
+                  "line": 52,
                   "column": 25
                 },
                 "from": {
@@ -195479,243 +195562,6 @@
         "bindingDigest": "c63078ca0553ca1bde70160b564fe61e62270b5f997440f510bd6f5379db9da5"
       },
       {
-        "id": "surface:cc21d7336fdda516a2aac7a0cfd688409da0ef4758edefb45635b121614eb106",
-        "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c",
-        "entry": {
-          "kind": "product",
-          "id": "page:src/app/(main)/notifications/page.tsx"
-        },
-        "mountSiteIds": [
-          "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087",
-          "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944",
-          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
-          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
-          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
-        ],
-        "branches": [
-          {
-            "role": "handler",
-            "flow": [
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/notifications/page.tsx",
-                  "line": 20,
-                  "column": 5
-                },
-                "from": {
-                  "kind": "node",
-                  "nodeId": "page:src/app/(main)/notifications/page.tsx"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 67,
-                  "column": 9
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
-                  "line": 55,
-                  "column": 7
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"
-                }
-              },
-              {
-                "kind": "pass-prop",
-                "source": {
-                  "file": "src/components/elements/scroll-area/scroll-area.tsx",
-                  "line": 87,
-                  "column": 12
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"
-                }
-              },
-              {
-                "kind": "pass-prop",
-                "source": {
-                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
-                  "line": 60,
-                  "column": 10
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
-                }
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 96,
-                  "column": 17
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
-                },
-                "to": {
-                  "kind": "site",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 96,
-                  "column": 26
-                },
-                "from": {
-                  "kind": "site",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                },
-                "to": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 96,
-                  "column": 32
-                },
-                "from": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                },
-                "to": {
-                  "kind": "node",
-                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markAllRead"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                "from": {
-                  "kind": "node",
-                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markAllRead"
-                },
-                "to": {
-                  "kind": "node",
-                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-                  "line": 41,
-                  "column": 5
-                },
-                "from": {
-                  "kind": "node",
-                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead"
-                },
-                "to": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-                  "line": 43,
-                  "column": 28
-                },
-                "from": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                },
-                "to": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-                  "line": 63,
-                  "column": 15
-                },
-                "from": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                },
-                "to": {
-                  "kind": "node",
-                  "nodeId": "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction"
-                }
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {
-                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
-                  "line": 45,
-                  "column": 9
-                },
-                "from": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                },
-                "to": {
-                  "kind": "handler",
-                  "siteId": "surface-site:b2b1abcba391cf38d67bd71147ebfb73af9713d444acfe06402bb2122a95cc9c"
-                }
-              }
-            ],
-            "resolution": {
-              "kind": "resolved",
-              "targetIds": [
-                "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction"
-              ]
-            }
-          }
-        ],
-        "bindingDigest": "c3bff89564b31e366510bd77227f5d51396b8dd4a387a93116dd20e73b9407cc"
-      },
-      {
         "id": "surface:cd2c96e006a21fe5c2ba3cb3a5b466191c3572f23583c3093e84471330428a91",
         "siteId": "surface-site:130c74f1b92dbb7178f7ea4cf0130f1a2e9bd9e59876b6e6666098c6f9472f1a",
         "entry": {
@@ -196928,6 +196774,295 @@
           }
         ],
         "bindingDigest": "3c3a2dfe4c250bd29ea9844309a6cb16ea310533496bbb5225be367d060c8d57"
+      },
+      {
+        "id": "surface:d2f8c45d9cfc33758dc6b3dc789b6f56dbbc16b2bf994b60db7b25f12b2f10ed",
+        "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc",
+        "entry": {
+          "kind": "product",
+          "id": "page:src/app/(main)/notifications/page.tsx"
+        },
+        "mountSiteIds": [
+          "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087",
+          "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:0a986c15d5c2198a7eee90a965156bd2037f5d9358ff67419026771bd1a76d67"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/notifications/page.tsx",
+                  "line": 20,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "page:src/app/(main)/notifications/page.tsx"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+                  "line": 66,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
+                  "line": 55,
+                  "column": 7
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/components/elements/scroll-area/scroll-area.tsx",
+                  "line": 87,
+                  "column": 12
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx",
+                  "line": 60,
+                  "column": 10
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+                  "line": 87,
+                  "column": 15
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:0a986c15d5c2198a7eee90a965156bd2037f5d9358ff67419026771bd1a76d67"
+                }
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+                  "line": 24,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:0a986c15d5c2198a7eee90a965156bd2037f5d9358ff67419026771bd1a76d67"
+                },
+                "to": {
+                  "kind": "site",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                }
+              },
+              {
+                "kind": "invoke-prop",
+                "source": {
+                  "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+                  "line": 24,
+                  "column": 14
+                },
+                "from": {
+                  "kind": "site",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "prop",
+                  "ownerId": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+                  "name": "onClick"
+                }
+              },
+              {
+                "kind": "pass-prop",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+                  "line": 89,
+                  "column": 17
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "prop",
+                  "ownerId": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+                  "name": "onClick"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+                  "line": 89,
+                  "column": 26
+                },
+                "from": {
+                  "kind": "prop",
+                  "ownerId": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+                  "name": "onClick"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+                  "line": 89,
+                  "column": 32
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markAllRead"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+                  "line": 61,
+                  "column": 7
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markAllRead"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+                  "line": 41,
+                  "column": 5
+                },
+                "from": {
+                  "kind": "node",
+                  "nodeId": "function:src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts#useNotificationRead/markRead"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+                  "line": 43,
+                  "column": 28
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+                  "line": 63,
+                  "column": 15
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "node",
+                  "nodeId": "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction"
+                }
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {
+                  "file": "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts",
+                  "line": 45,
+                  "column": 9
+                },
+                "from": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                },
+                "to": {
+                  "kind": "handler",
+                  "siteId": "surface-site:9afb18cc43b503eea532c454e61ff5aea0fb1c019a007b6249524dd72b10c6bc"
+                }
+              }
+            ],
+            "resolution": {
+              "kind": "resolved",
+              "targetIds": [
+                "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction"
+              ]
+            }
+          }
+        ],
+        "bindingDigest": "93520092fb52140ed8612fc75d31b6c519d964558e5f94e725199916bcb46a45"
       },
       {
         "id": "surface:d85107c13af1ef9726d664edcf8dacbaeb04cde456e006638fa3fd98090f025a",
@@ -205026,7 +205161,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 67,
+                  "line": 66,
                   "column": 9
                 },
                 "from": {
@@ -205090,7 +205225,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-                  "line": 104,
+                  "line": 94,
                   "column": 15
                 },
                 "from": {
@@ -237462,6 +237597,44 @@
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
         "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "line": 17,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "syntaxHash": "e5db4a25404754f3f0714b117945865466556a7deedc9b88c1e8e27bd8a61755",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx#Default"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "line": 19,
+          "column": 14
+        },
+        "anchor": {
+          "ownerId": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "syntaxHash": "2b60b8127052a56d5b73122929102775e79761fea6dd323b99b493fee03ee0f2",
+          "occurrence": 0
+        },
+        "entry": {
+          "kind": "storybook",
+          "id": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx#NoUnread"
+        },
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {
           "file": "src/components/blocks/MiniCalendar/MiniCalendar.stories.tsx",
           "line": 37,
           "column": 14
@@ -245005,7 +245178,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx#NotificationsContent",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 32,
+          "line": 31,
           "column": 37
         },
         "kind": "symbol"
@@ -245014,7 +245187,7 @@
         "id": "function:src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx#NotificationsContent/handleShowAll",
         "source": {
           "file": "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
-          "line": 53,
+          "line": 52,
           "column": 25
         },
         "kind": "symbol"
@@ -254592,6 +254765,15 @@
           "file": "src/components/blocks/LabeledSwitch/LabeledSwitch.tsx",
           "line": 22,
           "column": 30
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx#MarkAllReadButton",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+          "line": 12,
+          "column": 34
         },
         "kind": "symbol"
       },
@@ -266344,6 +266526,33 @@
         "id": "module:src/components/blocks/LabeledSwitch/styles.ts",
         "source": {
           "file": "src/components/blocks/LabeledSwitch/styles.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.tsx",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/MarkAllReadButton/index.ts",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/index.ts",
           "line": 1,
           "column": 1
         },
@@ -278495,6 +278704,24 @@
         "source": {
           "file": "src/components/blocks/LabeledSwitch/LabeledSwitch.stories.tsx",
           "line": 39,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx#Default",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "line": 17,
+          "column": 14
+        },
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx#NoUnread",
+        "source": {
+          "file": "src/components/blocks/MarkAllReadButton/MarkAllReadButton.stories.tsx",
+          "line": 19,
           "column": 14
         },
         "kind": "entry"
