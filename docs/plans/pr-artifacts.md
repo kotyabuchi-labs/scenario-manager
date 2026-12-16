@@ -31,7 +31,7 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 公開 | `gh api --method PUT repos/{repo}/pulls/{n}/artifacts/{name}`（`type`・`commit_oid`・`body`）。`type` は Markdown が `generic`、HTML が `embedded_html`（`markdown` は 422 になる。2026-12-16 に PR #89 で確認）。公開の直前に PR を読み直し、`state` が open で head が生成したときと同じなら公開する。違えば公開せず、ログに残して成功で終わる（新しい head の実行が公開する） | 古い結果で上書きしない。比較の基準は merge-base なので、main が進んだだけでは止めない |
 | CI での位置づけ | 情報用。必須チェックにしない。失敗しても PR のマージを止めない | 見た目の差は不具合とは限らず、合否はレビューで判断する |
 | ジョブの分け方 | **撮影のジョブ**（`contents: read` だけ。`persist-credentials: false`。PR のコードの install・ビルド・Story の実行はここだけ）と、**公開のジョブ**（`pull-requests: write`。main の公開スクリプトだけを動かし、撮影のジョブの成果物を Actions のアーティファクトで受け取って PUT する。PR のコードは実行しない）に分ける。`GH_TOKEN` は公開のステップにだけ渡す | 同じリポジトリのブランチでも、issue から LLM が書いたコードが来るので、書き込みのトークンを PR のコードに近づけない |
-| 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。パスの絞り込みはワークフローの `paths` ではなくジョブの中で判定し、対象外の push では「この commit では画面に関わる変更なし」と短く公開し直す | `paths` で止めると、前の commit の古い `Visual Diff` が残る。fork の PR はトークンが読み取り専用で公開できない |
+| 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。画面に関わるかどうかはジョブの中で判定し（下の段1）、関わらない push では何も公開しない | タブは同じ名前の最後に公開した版を「N commit behind」と添えて表示し続ける（2026-12-16 確認）。画面に関わらない push では PR 全体の画面の変化は変わらないので、前の版がそのまま正しい。fork の PR はトークンが読み取り専用で公開できない |
 | CI の時間 | 初回（キャッシュなし）は2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後。2回目以降の push は下の「同じ PR で繰り返し動くときのコスト」で減らす。`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする | |
 | テストの置き場所 | `scripts/pr-artifacts/` に置き、専用の `scripts/pr-artifacts/vitest.config.ts` と `pnpm test:pr-artifacts` を足し、`test.yml` の Quality の行列に加える | 既存の `vitest.config.ts` は `src/` だけ、e2e-tools は `scripts/e2e/**` だけを拾い、どこにも置き場所が無い。E2E の台帳とは関係が無いので `scripts/e2e/` には入れない |
 | 構成図 | スクリプトでは作らない。Claude が、構成が変わる PR にだけ変更前後の Mermaid を含む Markdown を `Architecture` として公開する。手順はスキル（`.skillshare/skills/pr-artifact/`）にまとめる | 構成の意味はコードから機械的に作れない。図が要るかどうかも判断が要る |
@@ -44,10 +44,10 @@ push のたびに比較元と head を両方フルビルドして撮り直すと
 | 段 | 何を省くか | 仕組み | 2回目以降の見込み |
 |----|-----------|--------|-----------------|
 | 0. 古い実行の取り消し | 続けて push したときの前の実行 | `concurrency: { group: pr-visual-diff-<PR番号>, cancel-in-progress: true }` | — |
-| 1. 前回から画面に関わる変更が無い | ビルドと撮影のすべて | 前回公開した head（Actions のキャッシュ `visual-diff-state-<PR番号>` に、head の SHA・merge-base・依存グラフ・Story ごとの結果を保存）と今の head の差分を取り、決定事項の判定で Story に届くファイルが1つも無ければ、前回の結果をそのまま今の head に付け直して終わる（一覧は今の head の artifact しか返さないため、付け直しは要る）。ビルドの前、install もしない軽いジョブで判定する | 1 分弱 |
+| 1. 前回から画面に関わる変更が無い | ビルドと撮影のすべて | 前回公開した head（Actions のキャッシュ `visual-diff-state-<PR番号>` に、head の SHA・merge-base・依存グラフ・Story ごとの結果を保存）と今の head の差分を取り、決定事項の判定で Story に届くファイルが1つも無ければ、何も公開せずに終わる（タブは前回の版を「N commit behind」と添えて出し続ける）。ビルドの前、install もしない軽いジョブで判定する | 1 分弱 |
 | 2. 比較元のビルドと撮影 | 比較元の Storybook のビルドと、撮影済みの Story | merge-base は main を取り込まない限り変わらないので、比較元の静的ビルドを `sb-base-<merge-baseのSHA>-<lockfileのハッシュ>` で、比較元の撮影を Story ごとに同じ鍵の下にキャッシュする。2回目以降は比較元をビルドせず、新しく対象に入った Story だけを撮る | 比較元は 0〜1 分 |
 | 3. head の撮影 | 依存が変わっていない Story の撮り直し | Story ごとに「依存するファイル（グラフの推移閉包）の中身のハッシュ＋全件扱いの入力のハッシュ」を鍵にし、前回と同じ鍵の Story は前回の画像と結果を使う。head のビルドは段1で止まらなかった時点で必要（Vite の本番ビルドに使い回せる増分は無い） | 部品1つの変更で 4〜6 分 |
-| 4. 下書きの PR | なし（下書きでも動かす） | 段1〜3で、ロジックだけの push は 1 分弱、見た目の push でも数分に収まるため。下書きを止めると、レビューに出す前に見た目を確かめられなくなる | — |
+| 4. 下書きの PR | なし（下書きでも動かす） | 段1〜3で、画面に関わらない push は 1 分弱、見た目の push でも数分に収まるため。下書きを止めると、レビューに出す前に見た目を確かめられなくなる | — |
 
 - キャッシュは GitHub Actions のキャッシュ（リポジトリで 10GB、7日使われないと消える）に置く。比較元のビルドは1つ数十 MB で、同じ merge-base の PR どうしで共有される。キャッシュが無い・壊れているときは作り直す（結果は同じで、時間だけが違う）。
 - キャッシュに入れるのは撮影のジョブ（読み取りのトークン）の成果物だけで、公開のジョブは読まない。キャッシュは PR のブランチから書けるので、中身は「画像と結果」に限り、実行するコードを入れない。
@@ -76,7 +76,8 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - 本文の大きさ: 14MB までは受け付け、16MB は `422 body exceeds the size limit`（上限は 14〜16MB の間）。決定事項の 8MB は余裕がある
 - 同じ名前で `type` は変えられない（`409 artifact type cannot change`）。→ `Visual Diff` は「変化なし」「対象外」の通知も含めて常に `embedded_html` にする
 - `DELETE .../artifacts/{name}` で消せる（204）
-- `GET .../artifacts` は既定で **PR の今の head の commit に結び付いた artifact だけ**を返す（古い commit のものは `?commit_oid=<sha>` で引ける）。同じ名前に新しい head で PUT すると同じ ID のまま上書きされる。→ 構成図は push のたびに付け直さないと、一覧から消える可能性がある。タブでの見え方を確かめ、消えるなら構成図も公開のジョブで最新の head に付け直す（`Architecture` の本文を前の commit から読み直して PUT する）
+- `GET .../artifacts` は既定で PR の今の head の commit に結び付いた artifact だけを返す（古い commit のものは `?commit_oid=<sha>` で引ける）。同じ名前に新しい head で PUT すると同じ ID のまま上書きされる
+- ただしタブは、同じ名前の最後に公開した版を「N commit behind」と添えて表示し続ける（2026-12-16、こちゃぶち確認）。→ push のたびに付け直す必要は無い。古い版を探すときに API の一覧を使わない
 
 - 公開した `Architecture` は、Feature preview を有効にしたタブに表示された（2026-12-16、こちゃぶち確認）
 
@@ -171,7 +172,7 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`
-- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（main の `scripts/pr-artifacts/publish.ts` だけを取り出し、HTML を受け取って `Visual Diff` に公開）。対象外の commit では短い通知を公開する。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
+- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（main の `scripts/pr-artifacts/publish.ts` だけを取り出し、HTML を受け取って `Visual Diff` に公開）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
 
 ### Review Checkpoint: Batch 4（区切り）
 
@@ -197,13 +198,13 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - [ ] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`、`scripts/pr-artifacts/visual-diff/run.ts`
-- 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは前回の結果を付け直して終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し
+- 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは何もせずに終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し
 
 ### Review Checkpoint: Batch 5
 
 - [ ] `pnpm check` 通過
 - [ ] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` 通過
-- [ ] 検証用の PR で、(a) ロジックだけの push で段1が効く、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる
+- [ ] 検証用の PR で、(a) 画面に関わらない push で段1が効き、何も公開しない、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる
 - [ ] `/review-diff` 実行（最終 Batch は必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
