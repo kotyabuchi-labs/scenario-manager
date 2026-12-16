@@ -78,6 +78,8 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 - `DELETE .../artifacts/{name}` で消せる（204）
 - `GET .../artifacts` は既定で **PR の今の head の commit に結び付いた artifact だけ**を返す（古い commit のものは `?commit_oid=<sha>` で引ける）。同じ名前に新しい head で PUT すると同じ ID のまま上書きされる。→ 構成図は push のたびに付け直さないと、一覧から消える可能性がある。タブでの見え方を確かめ、消えるなら構成図も公開のジョブで最新の head に付け直す（`Architecture` の本文を前の commit から読み直して PUT する）
 
+- 公開した `Architecture` は、Feature preview を有効にしたタブに表示された（2026-12-16、こちゃぶち確認）
+
 残り（タブを見る必要があり、Feature preview を有効にした人が確かめる）:
 
 - Mermaid を含む Markdown（`Architecture`）がタブで図として描かれるか（描かれなければ、構成図は SVG を添える形に変える）
