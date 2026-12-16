@@ -17,6 +17,7 @@ import {
 } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
+import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { migrateSurfaceLedger, refreshLedger } from './ledgerRefresh';
 import { buildSnapshotInventories } from './snapshotInventory';
 import { ARTIFACTS, collectStaticState } from './staticGate';
@@ -26,6 +27,7 @@ import {
   serializeSurfacePending,
   surfaceMigrationDigest,
   surfacePendingDigest,
+  surfacePendingKey,
 } from './surfaceMigration';
 import {
   surfaceMigrationSchema,
@@ -35,6 +37,7 @@ import {
   buildSurfacePending,
   surfaceObservationDigest,
 } from './surfacePending';
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import {
   readRevisionDirectoryNames,
@@ -470,6 +473,30 @@ describe('通常更新の保存境界', () => {
       ),
     ).toEqual({ schemaVersion: 1, ids: [] });
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
+  });
+
+  it('通常更新は一致する作り直し承認があっても診断を追加しない', async () => {
+    setMigration(HEAD_FILES, {
+      ...migrated(),
+      pending: { schemaVersion: 1, items: [] },
+    });
+    setMigration(ARTIFACT_FILES);
+    vi.stubEnv(
+      'E2E_LEDGER_REBASELINE_APPROVAL',
+      JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: state.surfacePending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    );
+
+    await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
+      SurfacePendingSubsetError,
+    );
+    expectNoWrites();
   });
 
   it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存する', async () => {

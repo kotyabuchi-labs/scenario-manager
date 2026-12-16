@@ -6,7 +6,11 @@ import { impactFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
-import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
+import {
+  LedgerRebaselineApprovalError,
+  pendingAdditionsDigest,
+  verifyLedgerRebaselineApproval,
+} from './ledgerRebaseline';
 import { checkStaticState, collectStaticState } from './staticGate';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
@@ -169,11 +173,17 @@ describe('単独の静的台帳CLI', () => {
 
   it('承認の不一致を専用コードで報告し、承認値は表示しない', async () => {
     const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-    const approval = 'fixture-approval';
+    const approval = JSON.stringify([
+      { digest: 'f'.repeat(64), note: '非公開メモ' },
+    ]);
     const failure = 'LEDGER_REBASELINE_APPROVAL_MISMATCH';
-    vi.mocked(checkStaticState).mockRejectedValueOnce(
-      new LedgerRebaselineApprovalError(),
-    );
+    vi.mocked(checkStaticState).mockImplementationOnce(async (input) => {
+      verifyLedgerRebaselineApproval(
+        { core: [], surface: ['fixture-ui-diagnostic'] },
+        input.ledgerRebaselineApproval,
+      );
+      throw new Error('テスト用の承認が照合を通過しました');
+    });
 
     await expect(
       runLedgerCheck(['--base', revisions.base], root, {
@@ -208,7 +218,17 @@ describe('単独の静的台帳CLI', () => {
     vi.mocked(checkStaticState).mockRejectedValueOnce(
       new StaticCoreIssuesError(
         coreIssues,
-        new LedgerRebaselineApprovalError(),
+        new LedgerRebaselineApprovalError('missing', {
+          entry: {
+            digest: pendingAdditionsDigest({
+              core: [],
+              surface: ['fixture-ui-diagnostic'],
+            }),
+            note: '',
+          },
+          core: [],
+          surface: ['fixture-ui-diagnostic'],
+        }),
       ),
     );
 

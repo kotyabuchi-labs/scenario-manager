@@ -9,7 +9,7 @@ import {
   vi,
 } from 'vitest';
 
-import { baselineDigest, serializeBaseline } from './baseline';
+import { baselineDigest, pendingKey, serializeBaseline } from './baseline';
 import { serializeCriteriaPending } from './criteriaCoverage';
 import {
   behaviorRequirementsFixture,
@@ -22,6 +22,7 @@ import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
+import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
@@ -35,7 +36,10 @@ import type { StaticState } from './staticGate';
 // 旧coreゲートを独立検査。UI移行の実境界はsurfaceGate.test.tsとledgerSurfaceRefresh.test.tsで検査する。
 vi.mock('./surfaceGate', async (original) => ({
   ...(await original<typeof import('./surfaceGate')>()),
-  checkSurfaceState: async () => surfaceLedgerFixture().receipt,
+  checkSurfaceState: async () => ({
+    receipt: surfaceLedgerFixture().receipt,
+    addedDiagnostics: [],
+  }),
 }));
 
 // Windowsの高負荷時も、複数のguard付きcollectorと後始末の完了を待つ。
@@ -484,7 +488,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
   });
 
   it('PR内再baselineと保存inventory更新だけでは新Action不足を通せない', async () => {
-    const { root, check } = await createFixture();
+    const { root, base, check } = await createFixture();
     await write(
       root,
       'src/app/actions.ts',
@@ -497,11 +501,34 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       ),
     ).toBe(true);
     await expect(refreshLedger(root, 'update')).rejects.toThrow('不足を増やす');
+    const diagnostic = {
+      category: 'source-diagnostic',
+      code: 'UNRESOLVED_CALL',
+      anchor: {
+        ownerId: 'module:src/app/actions.ts',
+        syntaxHash: 'a'.repeat(64),
+        occurrence: 0,
+      },
+    } satisfies StaticState['baseline']['items'][number];
+    state.baseline.items.push(diagnostic);
     save(root, state);
-    const result = await check(state);
-    expect(result.issues.length).toBeGreaterThan(0);
-    expect(result.issues.some((issue) => issue.subject.includes('save'))).toBe(
-      true,
+    const key = pendingKey(diagnostic);
+    const result = await checkStaticState({
+      root,
+      state,
+      revisions: { base, head: base },
+      ledgerRebaselineApproval: JSON.stringify([
+        { digest: pendingAdditionsDigest({ core: [key], surface: [] }) },
+      ]),
+    });
+    expect(result.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'NEW_PENDING_ITEM', subject: key }),
+    );
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'NEW_PENDING_ITEM',
+        subject: expect.stringContaining('save'),
+      }),
     );
   });
 
