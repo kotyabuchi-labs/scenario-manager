@@ -2,12 +2,16 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
+import { readRhfFactory, readRhfInvocation } from './callbackFormSubmit';
 import { createDatabaseResolver } from './database';
-import { createDependencyProvenance } from './dependencyProvenance';
+import {
+  createDependencyProvenance,
+  unwrapExpression,
+} from './dependencyProvenance';
 import { createLocalParameterCallers } from './localParameterCallers';
 import { createReactEffectLocals } from './reactEffectLocals';
 import { createReactMemoCallbacks } from './reactMemoCallbacks';
-import { createTrustedCalls } from './trustedCalls';
+import { createTrustedCalls, timerKind } from './trustedCalls';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -16,7 +20,7 @@ import type {
   InventoryNode,
 } from '../inventorySchema';
 import type { SourceContext } from '../source';
-import type { SourceIndex } from '../sourceIndex';
+import type { FunctionRecord, SourceIndex } from '../sourceIndex';
 import type { EffectFunction } from './reactEffectLocals';
 import type { ScopedCallback } from './reactMemoCallbacks';
 
@@ -188,6 +192,34 @@ export const extractDependencies = (
     }
   };
 
+  /** 外部 API が実行する名前付き関数の calls 辺を保持する。 */
+  const recordCallbackCalls = (
+    call: ts.CallExpression,
+    callbacks: readonly ts.Expression[],
+  ) => {
+    const targets: FunctionRecord[] = [];
+    for (const argument of callbacks) {
+      const value = unwrapExpression(argument);
+      if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) continue;
+      if (!ts.isIdentifier(value) || trustedCalls.isReassigned(value))
+        return false;
+      const target = index.resolveFunction(value);
+      if (
+        isNil(target) ||
+        ts.isConstructorDeclaration(target.node) ||
+        isNil(index.filePath(target.node)) ||
+        index
+          .valueSymbol(value)
+          ?.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)
+      )
+        return false;
+      targets.push(target);
+    }
+    for (const target of targets)
+      addEdge(owner(call), target.id, 'calls', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -250,6 +282,27 @@ export const extractDependencies = (
     if (target) {
       addEdge(owner(call), target.id, 'calls', call);
       return;
+    }
+    if (ts.isCallExpression(call)) {
+      const factory =
+        readRhfInvocation(call, trustedCalls) ??
+        readRhfFactory(call, trustedCalls);
+      if (!isNil(factory)) {
+        if (!recordCallbackCalls(call, factory.arguments))
+          unresolved(
+            call,
+            'UNRESOLVED_CALL',
+            '呼出先の実装を単一の関数へ解決できません。',
+          );
+        return;
+      }
+      const callback = call.arguments[0];
+      if (
+        timerKind(context, call) === 'schedule' &&
+        !isNil(callback) &&
+        recordCallbackCalls(call, [callback])
+      )
+        return;
     }
     const connection = database.resolve(call);
     if (connection) {

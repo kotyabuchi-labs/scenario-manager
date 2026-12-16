@@ -2,9 +2,67 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { inlineFunction } from './callbackTruth';
+import { unwrapExpression } from './dependencyProvenance';
+import { MAX_ALIAS_DEPTH } from './trustedCalls';
 
 import type { createCallbackAdapters } from './callbackAdapters';
 import type { Candidate } from './surfaceTypes';
+
+type RhfAdapters = Pick<
+  ReturnType<typeof createCallbackAdapters>,
+  'alias' | 'callKind' | 'isReassigned'
+>;
+
+/** 再代入されていない const の別名だけをたどる。 */
+const followSubmitAliases = (input: ts.Expression, adapters: RhfAdapters) => {
+  let value = unwrapExpression(input);
+  for (let depth = 0; depth < MAX_ALIAS_DEPTH; depth++) {
+    const alias = adapters.alias(value);
+    if (isNil(alias)) return value;
+    if (adapters.isReassigned(value)) return undefined;
+    value = unwrapExpression(alias);
+  }
+  return undefined;
+};
+
+/** 正規の handleSubmit に渡した検証コールバックを確認する。 */
+export const readRhfFactory = (
+  call: ts.CallExpression,
+  adapters: RhfAdapters,
+) => {
+  if (
+    ts.isOptionalChain(call) ||
+    adapters.callKind(call.expression) !== 'rhf' ||
+    call.arguments.length < 1 ||
+    call.arguments.length > 2 ||
+    call.arguments.some(ts.isSpreadElement)
+  )
+    return undefined;
+  const callee = followSubmitAliases(call.expression, adapters);
+  if (
+    isNil(callee) ||
+    (ts.isIdentifier(callee) && adapters.isReassigned(callee))
+  )
+    return undefined;
+  return call;
+};
+
+/** handleSubmit の戻り値を直接、または const に保存して呼ぶ形を読む。 */
+export const readRhfInvocation = (
+  call: ts.CallExpression,
+  adapters: RhfAdapters,
+) => {
+  if (
+    ts.isOptionalChain(call) ||
+    call.arguments.length > 1 ||
+    call.arguments.some(ts.isSpreadElement)
+  )
+    return undefined;
+  const factory = followSubmitAliases(call.expression, adapters);
+  return !isNil(factory) && ts.isCallExpression(factory)
+    ? readRhfFactory(factory, adapters)
+    : undefined;
+};
 
 const readEventMethods = (
   checker: ts.TypeChecker,

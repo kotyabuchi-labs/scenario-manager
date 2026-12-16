@@ -180,7 +180,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
-- [ ] 区切り: main を取り込み、証明のスクリプトで増えた分を確かめ、ユーザーの OK をもらって repo variable に登録・読み直してから、draft PR を開いて push し、PR の CI（全件）が通る
+- [x] 区切り: main を取り込み、証明のスクリプトで増えた分を確かめ、ユーザーの OK をもらって repo variable に登録・読み直してから、draft PR を開いて push し、PR の CI（全件）が通る
 
 見込み: 件数は変わらない。増えた項目は全診断（承認1回）。
 
@@ -188,7 +188,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 10-1. RHF
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/trustedCalls.ts`、`callbackFormSubmit.ts`、`dependencies.ts`、`surfaceHookFormController.test.ts`、`dependencies.test.ts`
 - 変更内容: `react-hook-form` の `Controller` の render 引数・`useController` の戻り値の `field.onChange`・`field.onBlur` を `local-state`。`useForm` の `register`・`reset` を `RHF_STATE_METHODS` の扱いに。`handleSubmit(onValid[, onInvalid])` の戻り値を変数に入れて呼ぶ形（`const save = handleSubmit(fn); save(e)`）を、`<form onSubmit={handleSubmit(fn)}>` と同じ扱いにする（今の扱いは変えない）。判定は `isPackageExport`。
@@ -200,7 +200,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 10-2. setTimeout・clearTimeout・router.refresh
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `trustedCalls.ts`、`callbacks.ts`、`callbackPureCalls.test.ts`
 - 変更内容: 宣言が標準 lib の `setTimeout`・`setInterval` の第1引数を枝としてたどる（その場の関数・同じプロジェクトの解決できる関数）。`clearTimeout`・`clearInterval` は `local-state`。`next/navigation` の `useRouter()` の `refresh` は `local-state`。
@@ -211,17 +211,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 10-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。
 
 ### Review Checkpoint: Batch 10
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 10 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 10 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −32、UI −8。一部だけ解けた surface の残りの `bindingDigest` が変わる分は承認。
 
@@ -815,6 +815,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 |------|----:|----:|----:|----:|----:|----:|----|----|
 | main 4cb43992 | 49 | 390 | 1 | 259 | 59 | 13 | — | — |
 | Batch 9 | 49 | 390 | 1 | 259 | 59 | 13 | 0 / 0（キーの入れ替え core 390・UI 315。証明: 722 件が位置で1対1、本当の追加 0、occurrence≥1 は core 9→20・UI 0→1） | `73b450ee…`（705 件の入れ替え） |
+| Batch 10 | 49 | 371 | 1 | 259 | 49 | 13 | −19・−10 / 0・0（props で受けた RHF の13件は Batch 14、ConfirmDialog の `onConfirm` は Batch 15。タイマーの宣言に `@cloudflare/workers-types` も許した） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
@@ -884,5 +885,6 @@ gh pr checks <PR 番号>   # push の1分後から1分ごと
 
 実装中に気づいた、TDD フローとハーネスの運用の改善点を書く（完了時に埋める）。
 
+- **Codex のテストの fixture は実際の宣言と違うことがある**: Batch 10 のタイマーは、fixture が lib と `@types/node` だけで通ったが、実コードには `@cloudflare/workers-types` の宣言も重なっていて解けなかった。台帳を書き直して見込みと実際の件数を比べると気づける。外部の宣言を判定する規則では、Codex への指示に「実際の program で宣言の場所を確かめる」を入れるとよい。
 - **page と layout は別の entry**: Context の「祖先に Provider が無ければ既定値」は、entry をまたぐ Provider を見落として到達先を黙って落とす。既定値・空集合に倒す規則は、「本当に無い」と「見えていない」を区別できるかをレビューの観点にするとよい。
 - **計画を自分でレビューすると見落とす**: 和集合の過大近似（前の PR でユーザーが退けたもの）を、計画を書いた本人は UI に持ち込んでいた。別のエージェントにコードと計画だけを渡したレビューで見つかった。

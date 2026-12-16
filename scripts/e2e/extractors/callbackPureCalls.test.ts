@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -38,15 +39,22 @@ interface HTMLInputElement extends HTMLElement { value: string }
 declare var HTMLInputElement: { prototype: HTMLInputElement; new (): HTMLInputElement };
 type Pick<T, K extends keyof T> = { [P in K]: T[P] };
 interface Location { assign(url: string): void }
-declare var location: Location;`,
+declare var location: Location;
+declare function setTimeout(callback: () => void, delay: number): number;
+declare function setInterval(callback: () => void, delay: number): number;
+declare function clearTimeout(timer: number): void;
+declare function clearInterval(timer: number): void;`,
   'node_modules/ramda/index.d.ts':
     'export declare function isNil(value: unknown): value is null | undefined;',
   'node_modules/react-hook-form/index.d.ts': `
 export declare function useForm(): {
   handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => void;
+  register(name: string): unknown;
   reset(values?: unknown): void;
   setError(name: string, error: { message: string }): void;
 };`,
+  'node_modules/next/navigation.d.ts':
+    'export declare function useRouter(): { refresh(): void };',
 };
 
 const reactLibrary = {
@@ -81,8 +89,9 @@ describe('値を計算するだけの呼出', () => {
 import { isNil } from 'ramda';
 import { useForm } from 'react-hook-form';
 import { save } from './actions';
-const { reset, setError } = useForm();
+const { register, reset, setError } = useForm();
 const handler = async (content: string, items: string[]) => {
+  register('content');
   const body = new FormData();
   body.set('content', content.trim());
   body.set('at', new Date().toISOString());
@@ -162,6 +171,216 @@ export declare const form: { reset(): void };`,
 });
 
 describe('画面内の状態やDOMだけを変える呼出', () => {
+  it.each([
+    ['setTimeout', 'execute'],
+    ['setInterval', 'execute'],
+    ['setTimeout', '() => save()'],
+    ['setInterval', '() => save()'],
+  ])('%sに渡した%sのActionを追う', (schedule, callback) => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+const handler = () => {
+  const execute = () => save();
+  ${schedule}(${callback}, 100);
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('標準タイマーの解除と正規routerのrefreshをlocalとして扱う', () => {
+    const resolution = resolutionOf(`
+import { useRouter } from 'next/navigation';
+const router = useRouter();
+const handler = () => {
+  clearTimeout(1);
+  clearInterval(2);
+  router.refresh();
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    [
+      'declare function setTimeout(fn: () => void, delay: number): void;',
+      '() => save()',
+    ],
+    ['declare const execute: () => void;', 'execute'],
+  ])('タイマーの供給元を確定できない場合は未解決に残す %s', (declaration, callback) => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+${declaration}
+const handler = () => {
+  setTimeout(${callback}, 100);
+};
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('自作routerのrefreshは未解決に残す', () => {
+    const resolution = resolutionOf(`
+declare function useRouter(): { refresh(): void };
+const router = useRouter();
+const handler = () => router.refresh();
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('自作useRouterから分割代入したrefreshは未解決に残す', () => {
+    const resolution = resolutionOf(`
+declare function useRouter(): { refresh(): void };
+const { refresh } = useRouter();
+const handler = () => refresh();
+const observed = [handler];`);
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('Nodeの宣言しか持たないsetTimeoutは標準タイマーとみなさない', () => {
+    const resolution = resolutionOf(
+      `
+import { save } from './actions';
+const handler = () => setTimeout(() => save(), 100);
+const observed = [handler];`,
+      {
+        'lib.d.ts':
+          '/// <reference no-default-lib="true"/>\ninterface Function {}',
+        'node_modules/@types/node/timers.d.ts':
+          'declare function setTimeout(callback: () => void, delay: number): number;',
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('標準の宣言にNodeとCloudflare Workersの型宣言が重なるタイマーを追う', () => {
+    const declaration =
+      'declare function setTimeout(callback: () => void, delay: number): number;\ndeclare function clearTimeout(timer: number): void;';
+    const resolution = resolutionOf(
+      `
+import { save } from './actions';
+const handler = () => {
+  clearTimeout(1);
+  setTimeout(() => save(), 100);
+};
+const observed = [handler];`,
+      {
+        'node_modules/@types/node/timers.d.ts': declaration,
+        'node_modules/@cloudflare/workers-types/index.d.ts': declaration,
+      },
+    );
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('型宣言のパッケージ以外が重ねたタイマーの宣言は標準タイマーとみなさない', () => {
+    const resolution = resolutionOf(
+      `
+import { save } from './actions';
+const handler = () => setTimeout(() => save(), 100);
+const observed = [handler];`,
+      {
+        'node_modules/timer-shim/index.d.ts':
+          'declare function setTimeout(callback: () => void, delay: number): number;',
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('標準Window型でも自作windowのsetTimeoutは未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { save } from './actions';
+const window: Window = { setTimeout: () => 0 };
+const handler = () => window.setTimeout(() => save(), 100);
+const observed = [handler];`,
+      {
+        'lib.d.ts': `${library['lib.d.ts']}
+interface Window { setTimeout(callback: () => void, delay: number): number }`,
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('標準queueMicrotaskはタイマーとみなさず未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { save } from './actions';
+const handler = () => queueMicrotask(() => save());
+const observed = [handler];`,
+      {
+        'lib.d.ts': `${library['lib.d.ts']}
+declare function queueMicrotask(callback: () => void): void;`,
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('供給元が既知でもタイマーに渡したpropのプロパティ参照は未解決に残す', () => {
+    const { candidate, find, resolve } = setup(
+      `
+import { save } from './actions';
+function Owner(props: { onSave: () => void }) {
+  const handler = () => setTimeout(props.onSave, 100);
+  const observed = [handler, save];
+  return observed;
+}`,
+      library,
+    );
+    const property = find(
+      (node): node is ts.PropertyAccessExpression =>
+        ts.isPropertyAccessExpression(node) &&
+        node.getText() === 'props.onSave',
+    );
+    const supplied = candidate(1).value;
+    const { bindings, diagnostics } = resolve(
+      [candidate(0)],
+      (_frame, reference) => (reference === property ? supplied : undefined),
+    );
+    expect(bindings[0]?.branches[0]?.resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+    });
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it.each([
+    'let',
+    'const',
+  ])('再代入された%sのタイマー関数を旧Actionへ結ばない', (declaration) => {
+    // const への型エラーになる代入も、抽出時には旧初期値を信頼しない。
+    const resolution = resolutionOf(`
+import { save, invalid } from './actions';
+${declaration} execute = save;
+execute = invalid;
+const handler = () => setTimeout(execute, 100);
+const observed = [handler];`);
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
   it.each([
     ['Reactのイベント', 'event.preventDefault(); event.stopPropagation();'],
     ['DOM refのフォーカス', 'ref.current?.focus(); ref.current?.blur();'],

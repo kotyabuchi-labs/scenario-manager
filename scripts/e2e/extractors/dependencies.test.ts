@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
@@ -482,6 +483,127 @@ describe('extractDependencies', () => {
 });
 
 describe('依存先を持たない呼出', () => {
+  const rhfTypes = `
+type Field = { onChange(value: string): void; onBlur(): void };
+export declare function Controller(props: { render: (value: { field: Field }) => unknown }): unknown;
+export declare function useController(): { field: Field };
+export declare function useForm(): {
+  register(name: string): unknown;
+  reset(): void;
+  handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => Promise<void>;
+};`;
+
+  it('RHFのfield、register、reset、送信関数を解決し、名前付き検証関数への辺を残す', () => {
+    const { result } = extract({
+      'node_modules/react-hook-form/index.d.ts': rhfTypes,
+      'src/entry.tsx': `
+import { Controller as Field, useForm, useController } from 'react-hook-form';
+function valid() {}
+function invalid() {}
+function saveAction() {}
+export async function run(event: unknown) {
+  const { register, reset, handleSubmit } = useForm();
+  register('amount');
+  reset();
+  const form = useForm();
+  form.register('amount');
+  form.reset();
+  const { field: controlled } = useController();
+  controlled.onChange('1');
+  controlled.onBlur();
+  const controller = useController();
+  controller.field.onChange('1');
+  controller.field.onBlur();
+  const send = handleSubmit(valid, invalid);
+  await send(event);
+  await handleSubmit(valid)(event);
+  await handleSubmit(() => saveAction())(event);
+  return <Field render={({field}) => {
+    field.onChange('1');
+    field.onBlur();
+    return null;
+  }} />;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const name of ['valid', 'invalid']) {
+      expect(
+        hasEdge(
+          result.edges,
+          'function:src/entry.tsx#run',
+          `function:src/entry.tsx#${name}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+    expect(result.edges).toContainEqual(
+      expect.objectContaining({
+        kind: 'calls',
+        to: 'function:src/entry.tsx#saveAction',
+      }),
+    );
+  });
+
+  it('名前が同じ自作のRHF APIとfieldの操作は未解決のまま残す', () => {
+    const { result } = extract({
+      'node_modules/react-hook-form/index.d.ts': rhfTypes,
+      'src/entry.tsx': `
+import type {} from 'react-hook-form';
+type Field = { onChange(value: string): void; onBlur(): void };
+declare function Controller(props: { render: (value: { field: Field }) => unknown }): unknown;
+declare function useController(): { field: Field };
+declare function handleSubmit(fn: () => void): () => void;
+declare const custom: { field: Field };
+export function run() {
+  const { field } = useController();
+  field.onChange('1');
+  const { field: fake } = custom;
+  fake.onBlur();
+  const send = handleSubmit(() => {});
+  send();
+  return <Controller render={({field}) => {
+    field.onChange('1');
+    return null;
+  }} />;
+}`,
+    });
+    const lines = result.diagnostics
+      .filter(({ code }) => code === 'UNRESOLVED_CALL')
+      .map(({ source }) => {
+        if (isNil(source)) throw new Error('診断のソース位置がありません。');
+        return source.line;
+      });
+    expect(lines).toEqual(expect.arrayContaining([10, 12, 14, 16]));
+  });
+
+  it('標準タイマーへ渡した名前付き関数にcallsの辺を追加する', () => {
+    const { result } = extract({
+      'lib.d.ts': `/// <reference no-default-lib="true"/>
+declare function setTimeout(fn: () => void, delay: number): number;
+declare function setInterval(fn: () => void, delay: number): number;
+declare function clearTimeout(timer: number): void;
+declare function clearInterval(timer: number): void;`,
+      'src/entry.ts': `
+function execute() {}
+function repeat() {}
+export function run() {
+  clearTimeout(setTimeout(execute, 100));
+  clearInterval(setInterval(repeat, 100));
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const name of ['execute', 'repeat']) {
+      expect(
+        hasEdge(
+          result.edges,
+          'function:src/entry.ts#run',
+          `function:src/entry.ts#${name}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+  });
+
   it('Reactの状態の作成と更新、Reactと標準のイベント、HTMLとSVGのフォーカスを通す', () => {
     const { result } = extract({
       ...trustedCallTypes,

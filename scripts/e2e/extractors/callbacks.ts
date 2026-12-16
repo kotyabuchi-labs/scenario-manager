@@ -2,7 +2,11 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createCallbackAdapters } from './callbackAdapters';
-import { readTerminalFormSubmit } from './callbackFormSubmit';
+import {
+  readRhfFactory,
+  readRhfInvocation,
+  readTerminalFormSubmit,
+} from './callbackFormSubmit';
 import { finalizeCallbackResults } from './callbackResults';
 import {
   branch,
@@ -17,6 +21,7 @@ import {
 import { unwrapExpression } from './dependencyProvenance';
 import { createLocalParameterCallers } from './localParameterCallers';
 import { inlineReactCallback } from './reactMemoCallbacks';
+import { timerKind } from './trustedCalls';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -112,7 +117,10 @@ export const resolveSurfaceCallbacks = ({
     return ids?.length === 1 ? ids[0] : undefined;
   };
 
-  const analyze = (candidate: Candidate): Draft => {
+  const analyze = (
+    candidate: Candidate,
+    rhfRole: 'valid' | 'invalid' = 'valid',
+  ): Draft => {
     const { site } = candidate;
     const initial: Trace = {
       flow: [...candidate.renderFlow],
@@ -286,6 +294,7 @@ export const resolveSurfaceCallbacks = ({
       adapters,
     );
     let validation: Draft['branches'] | undefined;
+    let invokedRhf = false;
     const interpret = (trace: Trace, handler: Handler, occurrence: ts.Node) => {
       const { expression, frame, from } = handler;
       if (active.size >= MAX_DEPTH || trace.visits >= MAX_VISITS) {
@@ -438,6 +447,48 @@ export const resolveSurfaceCallbacks = ({
           return;
         }
       }
+      const factory = readRhfInvocation(call, adapters);
+      if (!isNil(factory)) {
+        if (unwrapExpression(call.expression) === factory)
+          for (const argument of factory.arguments)
+            walk(trace, argument, frame, owner);
+        for (const argument of call.arguments)
+          walk(trace, argument, frame, owner);
+        if (invokedRhf) {
+          issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+          return;
+        }
+        invokedRhf = true;
+        const handler = factory.arguments[rhfRole === 'valid' ? 0 : 1];
+        if (!isNil(handler)) {
+          const resolved = chase(
+            trace,
+            {
+              kind: 'bound',
+              expression: handler,
+              frame,
+              source: index.location(handler),
+            },
+            owner,
+            false,
+            handler,
+          );
+          if (!isNil(resolved)) interpret(trace, resolved, handler);
+        }
+        return;
+      }
+      // const に保存する送信関数は、戻り値が実際に呼ばれた箇所で追う。
+      if (
+        ts.isVariableDeclaration(call.parent) &&
+        call.parent.initializer === call &&
+        ts.isVariableDeclarationList(call.parent.parent) &&
+        (call.parent.parent.flags & ts.NodeFlags.Const) !== 0 &&
+        !isNil(readRhfFactory(call, adapters))
+      ) {
+        for (const argument of call.arguments)
+          walk(trace, argument, frame, owner);
+        return;
+      }
       const callee = unwrapExpression(call.expression);
       const trusted = adapters.trustedKind(call);
       const isDomOperation = trusted === 'event' || trusted === 'focus';
@@ -500,6 +551,44 @@ export const resolveSurfaceCallbacks = ({
       }
       for (const argument of call.arguments)
         walk(trace, argument, frame, owner);
+      if (timerKind(context, call) === 'schedule') {
+        const argument = call.arguments[0];
+        const callback = isNil(argument)
+          ? undefined
+          : unwrapExpression(argument);
+        if (
+          isNil(callback) ||
+          (!inlineFunction(callback) && !ts.isIdentifier(callback)) ||
+          (ts.isIdentifier(callback) &&
+            (adapters.isReassigned(callback) ||
+              adapters.isTypeOnlyReference(callback) ||
+              !isNil(readProp(frame, callback))))
+        ) {
+          issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+          return;
+        }
+        const resolved = chase(
+          trace,
+          {
+            kind: 'bound',
+            expression: callback,
+            frame,
+            source: index.location(callback),
+          },
+          owner,
+          false,
+          call,
+        );
+        if (!isNil(resolved)) {
+          if (
+            inlineFunction(resolved.expression) ||
+            ts.isIdentifier(resolved.expression)
+          )
+            interpret(trace, resolved, call);
+          else issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+        }
+        return;
+      }
       if (trusted === 'pure') {
         // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
@@ -674,8 +763,18 @@ export const resolveSurfaceCallbacks = ({
       };
     }
     interpret(initial, value, expression);
+    if (invokedRhf) {
+      const branches = [branch(rhfRole, initial)];
+      // 検証成功と失敗のそれぞれで、呼出後の処理も同じ frame から追う。
+      if (rhfRole === 'valid')
+        branches.push(...analyze(candidate, 'invalid').branches);
+      return { candidate, branches };
+    }
     return { candidate, branches: validation ?? [branch('handler', initial)] };
   };
 
-  return finalizeCallbackResults(index, candidates.map(analyze));
+  return finalizeCallbackResults(
+    index,
+    candidates.map((candidate) => analyze(candidate)),
+  );
 };
