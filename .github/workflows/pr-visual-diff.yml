@@ -20,7 +20,8 @@ jobs:
     name: Capture
     # fork と Dependabot の PR は公開のジョブに書き込みの token が渡らないため対象にしない
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
-    runs-on: ubuntu-latest
+    # Playwright 1.57 は ubuntu-latest（26.04）の chromium に対応していないため、版を固定する
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       action: ${{ steps.run.outputs.action }}
@@ -86,7 +87,7 @@ jobs:
     name: Publish
     needs: capture
     if: ${{ needs.capture.outputs.action == 'publish' || needs.capture.outputs.action == 'delete' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       pull-requests: write
