@@ -24,6 +24,11 @@ const INSTALL_COMMAND = 'pnpm install --frozen-lockfile';
 /** ramda を読めない状況（node_modules が無い）でも使えるよう、ここで定義する。 */
 const isNil = (value) => value === null || value === undefined;
 
+/**
+ * `pnpm gate:queue --json` の札（active・waiting）のうち、ここで使う項目。
+ * @typedef {{ worktreeRoot: string, command: string, pid: number, health: string }} GateEntry
+ */
+
 const normalizeNewlines = (text) => text.replace(/\r\n/g, '\n');
 
 /**
@@ -60,6 +65,8 @@ const pathKey = (path, platform) => {
 /**
  * `pnpm gate:queue --json` の出力から、実行中と待機中の札を並べて返す。
  * 形式が違う・読めない札（書き込み中で持ち主が分からない）があるときは、確かめられないので null。
+ * @param {unknown} json `gate:queue --json` を JSON.parse した値（形式はここで確かめる）
+ * @returns {GateEntry[] | null}
  */
 const gateEntriesFromJson = (json) => {
   if (json?.schemaVersion !== 1 || !Array.isArray(json.waiting)) return null;
@@ -67,7 +74,13 @@ const gateEntriesFromJson = (json) => {
   return isNil(json.active) ? json.waiting : [json.active, ...json.waiting];
 };
 
-/** キューの札のうち、対象の worktree のもので、持ち主が終わっていないものを返す。 */
+/**
+ * キューの札のうち、対象の worktree のもので、持ち主が終わっていないものを返す。
+ * @param {GateEntry[]} entries
+ * @param {string} worktreeRoot
+ * @param {NodeJS.Platform} platform
+ * @returns {GateEntry[]}
+ */
 const findGateRunsFor = (entries, worktreeRoot, platform) => {
   const target = pathKey(worktreeRoot, platform);
   return entries.filter(
@@ -78,7 +91,7 @@ const findGateRunsFor = (entries, worktreeRoot, platform) => {
 };
 
 /**
- * @param {{ state: ReturnType<typeof lockState>, gateRuns?: Array<{ command: string, pid: number }> | null }} input
+ * @param {{ state: ReturnType<typeof lockState>, gateRuns?: GateEntry[] | null }} input
  *   gateRuns は state が differs のときだけ使う。null はキューを確かめられなかったことを表す。
  */
 const decideEnsureDeps = ({ state, gateRuns }) => {
