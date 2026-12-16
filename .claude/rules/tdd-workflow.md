@@ -16,7 +16,7 @@
 | ② 画面モック | `/mock-design` で Artifact の画面モックを作り、承認をもらう。URL を要件定義書の「画面モック」に書く。モックで約束が増えたら①に戻る | 同上 |
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
-| ⑤ 最終確認 | 最終 Batch のコミットの前に `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
+| ⑤ 最終確認 | 最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
 | ⑥ PR | push の前に最新の main を取り込む。Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。`gh pr create` | メインの Claude |
 
 小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
@@ -77,6 +77,7 @@ criteria を1件選ぶ
 - **外側（受け入れテスト）** は criteria を満たしたかの判定で、criteria と結ぶ。層は criteria の kind で決まる（`/gen-test` の Step 2）。
 - **内側のテスト** は実装の設計を駆動するためのもので、criteria とは結ばない。実装の都合で分けたりまとめたりしてよい。
 - 外側の層が単体・コンポーネントのとき（操作の直後の表示、入力の上限など）は、受け入れテストがそのまま内側のテストになり、ループは1つで済む。
+- 3の「全体を整える」では、その criteria で足した定数・型・計算・文言が、既にほかのファイルに無いかを `git grep` で探し、あれば1か所にまとめる。内側の TDD の「整える」は、いま書いたテストと実装の範囲しか見ないので、別の criteria や Batch で足したファイルどうしの重複はここで拾う（2026-12 の通知で、種類の一覧と日数の計算が2か所ずつにでき、計画を終えるまで残った）。
 - 受け入れテストを書いた時点で、Storybook の層なら Story が、コンポーネントの層なら部品の import 先が要る。無ければ、その不在が Red になる（Story は内側の TDD で部品と一緒に作る。`react-rules.md` のとおり部品とページの Story は必須）。
 
 ## 内側の TDD の決まり
