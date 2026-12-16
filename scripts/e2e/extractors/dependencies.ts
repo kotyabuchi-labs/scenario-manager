@@ -5,6 +5,7 @@ import { createDatabaseResolver } from './database';
 import { createDependencyProvenance } from './dependencyProvenance';
 import { createReactEffectLocals } from './reactEffectLocals';
 import { createReactMemoCallbacks } from './reactMemoCallbacks';
+import { createTrustedCalls } from './trustedCalls';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -58,6 +59,7 @@ export const extractDependencies = (
   const diagnostics = new Map<string, InventoryDiagnostic>();
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
+  const trustedCalls = createTrustedCalls(context, index);
   const database = createDatabaseResolver(context, index, provenance);
   const isZodConstruction = createZodConstructionReader(
     context,
@@ -277,6 +279,7 @@ export const extractDependencies = (
       }
       return;
     }
+    if (ts.isCallExpression(call) && trustedCalls.trustedKind(call)) return;
     unresolved(
       call,
       'UNRESOLVED_CALL',

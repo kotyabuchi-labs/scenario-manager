@@ -26,6 +26,13 @@ interface DateConstructor { new (value?: string): Date; now(): number }
 declare var Date: DateConstructor;
 interface FormData { set(name: string, value: string): void }
 declare var FormData: { new (): FormData };
+interface Element {}
+interface HTMLOrSVGElement { focus(): void; blur(): void }
+interface HTMLElement extends Element, HTMLOrSVGElement {}
+declare var HTMLElement: { prototype: HTMLElement; new (): HTMLElement };
+interface HTMLInputElement extends HTMLElement { value: string }
+declare var HTMLInputElement: { prototype: HTMLInputElement; new (): HTMLInputElement };
+type Pick<T, K extends keyof T> = { [P in K]: T[P] };
 interface Location { assign(url: string): void }
 declare var location: Location;`,
   'node_modules/ramda/index.d.ts':
@@ -37,6 +44,26 @@ export declare function useForm(): {
   setError(name: string, error: { message: string }): void;
 };`,
 };
+
+const reactLibrary = {
+  'node_modules/react/index.d.ts': "export * from '../@types/react/index';",
+  'node_modules/@types/react/index.d.ts': `
+export interface BaseSyntheticEvent { preventDefault(): void; stopPropagation(): void }
+export interface FormEvent extends BaseSyntheticEvent {}
+export interface RefObject<T> { current: T | null }
+export declare function useRef<T>(initial: T | null): RefObject<T>;
+export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => T): void;
+export declare function useState<T>(initial: T | (() => T)): [T, (next: T | ((prev: T) => T)) => void];
+export declare function useOptimistic<S, A>(state: S, reducer: (state: S, action: A) => S): [S, (action: A) => void];`,
+  'node_modules/@types/react/global.d.ts': `
+interface HTMLElement extends Element {}
+interface HTMLInputElement extends HTMLElement {}`,
+};
+const nuqsTypes = `
+type Options = { shallow?: boolean };
+type Params = { q: string };
+export declare function useQueryState(key: string, options: Options): [string, (next: string | ((prev: string) => string)) => void];
+export declare function useQueryStates(keys: Params, options: Options): [Params, (next: Params) => void];`;
 
 const resolutionOf = (source: string, extra: Record<string, string> = {}) => {
   const { candidate, resolve } = setup(source, { ...library, ...extra });
@@ -103,6 +130,179 @@ const observed = [handler];`,
 export declare function isNil(value: unknown): boolean;
 export declare const form: { reset(): void };`,
       },
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+});
+
+describe('画面内の状態やDOMだけを変える呼出', () => {
+  it.each([
+    ['Reactのイベント', 'event.preventDefault(); event.stopPropagation();'],
+    ['DOM refのフォーカス', 'ref.current?.focus(); ref.current?.blur();'],
+    ['nuqsの複数パラメーターの更新', 'setParams({ q });'],
+    ['nuqsの単一パラメーターの更新', 'setQuery(() => q);'],
+    ['楽観的状態の更新', 'addOptimistic(q);'],
+    ['数値を渡す状態の更新', 'setX(1);'],
+  ])('%sはlocalになる', (_case, operation) => {
+    const resolution = resolutionOf(
+      `
+import { useOptimistic, useRef, useState, type FormEvent } from 'react';
+import { useQueryState, useQueryStates } from 'nuqs';
+const ref = useRef<HTMLInputElement>(null);
+const field = <input ref={ref} />;
+const [, setParams] = useQueryStates({ q: '' }, { shallow: false });
+const [, setQuery] = useQueryState('q', { shallow: true });
+const [, addOptimistic] = useOptimistic('', (previous, next: string) => next);
+const [, setX] = useState<unknown>(0);
+const handler = (event: FormEvent, q: string) => { ${operation} };
+const observed = [handler];`,
+      {
+        ...reactLibrary,
+        'node_modules/nuqs/index.d.ts': nuqsTypes,
+      },
+    );
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it('別パッケージの同名フックのセッターは未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { useQueryStates } from 'other-package';
+const [, setParams] = useQueryStates({ q: '' }, { shallow: false });
+const handler = (q: string) => { setParams({ q }); };
+const observed = [handler];`,
+      { 'node_modules/other-package/index.d.ts': nuqsTypes },
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it.each([
+    ['初期化関数', 'useState(makeInit);'],
+    ['更新関数', 'setX(update);'],
+  ])('名前で渡したReactの状態の%sは未解決に残す', (_case, operation) => {
+    const resolution = resolutionOf(
+      `
+import { useState } from 'react';
+const makeInit = () => 0;
+const [, setX] = useState(0);
+const update = (previous: number) => previous + 1;
+const handler = () => { ${operation} };
+const observed = [handler];`,
+      reactLibrary,
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it.each([
+    'any',
+    'unknown',
+    'T',
+  ])('%sの値を渡した状態の更新は未解決に残す', (type) => {
+    const resolution = resolutionOf(
+      `
+import { useState } from 'react';
+const [, setX] = useState<unknown>(0);
+function handler<T>(value: ${type}) { setX(value); }
+const observed = [handler];`,
+      reactLibrary,
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('別パッケージの同名イベントメソッドは未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import type { OtherEvent } from 'other-package';
+const handler = (x: OtherEvent) => { x.preventDefault(); };
+const observed = [handler];`,
+      {
+        'node_modules/other-package/index.d.ts':
+          'export interface OtherEvent { preventDefault(): void }',
+      },
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('ユーザー定義のグローバル宣言が併合されたDOM型は未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { useRef } from 'react';
+const ref = useRef<HTMLInputElement>(null);
+const field = <input ref={ref} />;
+const handler = () => { ref.current?.focus(); };
+const observed = [handler];`,
+      {
+        ...reactLibrary,
+        'src/dom-augmentation.d.ts': `export {};
+declare global {
+  interface HTMLElement { userMarker: string }
+}`,
+      },
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('標準のfocusを継承していても、同名のユーザー定義型は未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { useRef } from 'react';
+interface HTMLElement extends HTMLOrSVGElement { marker: string }
+declare var HTMLElement: { prototype: HTMLElement; new (): HTMLElement };
+const ref = useRef<HTMLElement>(null);
+const field = <div ref={ref} />;
+const handler = () => { ref.current?.focus(); };
+const observed = [handler];`,
+      reactLibrary,
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it.each([
+    ['useRef以外のオブジェクト', 'const ref = { current: element };', ''],
+    [
+      'currentへの書き込み',
+      'const ref = useRef<HTMLInputElement>(null); ref.current = element;',
+      'return <input ref={ref} />;',
+    ],
+    [
+      '分割代入によるcurrentへの書き込み',
+      'const ref = useRef<HTMLInputElement>(null); [ref.current] = [element];',
+      'return <input ref={ref} />;',
+    ],
+    [
+      'DOM要素の一部だけを取り出した型',
+      "const ref = useRef<Pick<HTMLElement, 'focus'>>(null);",
+      '',
+    ],
+    [
+      'useImperativeHandleでの差し替え',
+      "const ref = useRef<Pick<HTMLElement, 'focus'>>(null);",
+      'return <Imperative handle={ref} />;',
+    ],
+    [
+      'コンポーネントのref属性',
+      'const ref = useRef<HTMLInputElement>(null);',
+      'return <Field ref={ref} />;',
+    ],
+  ])('%sのfocusは未解決に残す', (_case, declaration, render) => {
+    const resolution = resolutionOf(
+      `
+import { useImperativeHandle, useRef, type RefObject } from 'react';
+import { save } from './actions';
+function Owner(element: HTMLInputElement) {
+  ${declaration}
+  const handler = () => { ref.current?.focus(); };
+  const observed = [handler];
+  ${render}
+}
+function Imperative({ handle }: { handle: RefObject<Pick<HTMLElement, 'focus'>> }) {
+  useImperativeHandle(handle, () => ({ focus: () => save() }));
+  return null;
+}
+function Field({ ref }: { ref: RefObject<HTMLInputElement> }) {
+  return <input ref={ref} />;
+}`,
+      reactLibrary,
     );
     expect(resolution).toMatchObject({ kind: 'unresolved' });
   });

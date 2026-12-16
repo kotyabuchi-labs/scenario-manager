@@ -397,7 +397,10 @@ export const resolveSurfaceCallbacks = ({
         }
       }
       const callee = unwrapExpression(call.expression);
+      const trusted = adapters.trustedKind(call);
+      const isDomOperation = trusted === 'event' || trusted === 'focus';
       if (
+        !isDomOperation &&
         (ts.isElementAccessExpression(callee) ||
           ts.isPropertyAccessExpression(callee)) &&
         callee.questionDotToken
@@ -434,7 +437,7 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(callee, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (call.questionDotToken) {
+      if (!isDomOperation && call.questionDotToken) {
         const wasOmitted = trace.omitted;
         trace.omitted = false;
         const optional = chase(
@@ -455,10 +458,7 @@ export const resolveSurfaceCallbacks = ({
       }
       for (const argument of call.arguments)
         walk(trace, argument, frame, owner);
-      const kind = adapters.callKind(call.expression);
-      const argument = call.arguments[0];
-      if (kind === 'local-state' || kind === 'query-cache') return;
-      if (isNil(kind) && adapters.isPureCall(call)) {
+      if (trusted === 'pure') {
         // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
           if (
@@ -466,8 +466,10 @@ export const resolveSurfaceCallbacks = ({
             !isNil(item.body)
           )
             walk(trace, item.body, frame, owner);
-        return;
       }
+      if (!isNil(trusted)) return;
+      const kind = adapters.callKind(call.expression);
+      const argument = call.arguments[0];
       if (
         kind === 'transition' &&
         call.arguments.length === 1 &&

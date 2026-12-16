@@ -48,7 +48,7 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | 増えた診断の受け渡し | `checkSurfaceState` は `{ receipt, addedDiagnostics }` を返し、受領証（`migrationReceipt`）には混ぜない。証跡に載せるのは `approvalRequest` の経路だけ | `staticGate.ts` 549行の `...surface` で静的レポートと CI の `static.json` に一覧が混ざるのを防ぐ |
 | repo variable の移行の順番 | (1) この PR を先にマージする。(2) main の push の実行で新しい形の要素を使う。(3) PR #83 などは main を取り込んでから新しい形で承認を取る。この PR のレビュー中は、旧い形が要る PR の承認を出さない | 変数は1つの形しか持てないので、旧いコードの PR と新しいコードの PR を同時に承認できない |
 | 共通の許可リスト | `scripts/e2e/extractors/trustedCalls.ts` を新設し、`callbackAdapters.ts` の `packages`・`importOrigin`・`isPackageExport`・`callsPackageExport`・`bindingInfo`・`followAliases`・`hasPropertyWrite`・`isReassigned`・`callKind`・`isPureCall` の判定部分を移す。`callbackAdapters.ts`（UI）と `dependencies.ts`（core）の両方から使う | `callbackAdapters.ts` はすでに `dependencyProvenance.ts` を import している。`dependencyProvenance.ts` から `callbackAdapters.ts` を使うと循環になるので、共通部分を外に出す。判定は import 元と node_modules（標準 lib）の実宣言の一致で行い、名前だけでは判定しない（既存の `isPackageExport` の方式） |
-| core で許すときの扱い | `inspectCall` の282行の手前で、共通の許可リストが「確かめなくてよい」と判定した呼び出しは辺も診断も作らずに返す | core の目的は呼び先の依存。その場の関数の中の呼び出しは、囲む関数の呼び出しとして既に見ている |
+| core で許すときの扱い | `inspectCall` の282行の手前で、共通の許可リストが「確かめなくてよい」と判定した呼び出しは辺も診断も作らずに返す。許す判定は減らす方向にだけ効かせ、外部の実装として解決できていた呼び出し（標準 lib の `focus`、`react` の `useState` とセッターなど）は、許す条件を満たさなくても以前どおり診断しない | core の目的は呼び先の依存。その場の関数の中の呼び出しは、囲む関数の呼び出しとして既に見ている。2026-12-16 の Batch 4 で、許す条件を満たさない呼び出しを core でも未解決に戻すと（`requiresTrust`）、以前は診断していなかった14件が新しく保留になった。`useImperativeHandle` で `focus` を Action に差し替える形でも、core は親→子の imports と子→Action の calls の辺で依存を追えていた（一時的なテストで確認）ので、core を厳しくしても検出力は上がらない。抜け道の検出は UI（`callbacks.ts`）の役目とし、反例のテストも UI 側に置く。計画の当初の否定のテストは「core で以前から未解決」という誤った前提で書いていたので直した |
 | 関数を渡す外部呼び出し | `useState(() => …)`・`useOptimistic(s, (s, a) => …)`・`setX(prev => …)` は、関数の引数がすべてその場の関数（arrow か function 式）のときだけ許す。識別子で渡した関数は未解決のまま | `callbackPureCalls.test.ts` の「名前で渡した関数は、呼び先で何が走るか分からないので確定しない」と同じ方針 |
 | SyntheticEvent | `preventDefault`・`stopPropagation` のうち、宣言が `@types/react` の `BaseSyntheticEvent`、または標準 lib の `Event` インターフェースにあるものだけ | 同じ名前のメソッドを自作の型に置いても許さない |
 | ref の focus・blur | 受け手が `react` の `useRef` の戻り値（const で、再代入も `.current` 以外への書き込みも無い）の `.current`（`?.` を含む）で、`useRef` の型引数が標準 lib の DOM 要素型（`HTMLElement`・`SVGElement` の派生）、ref を JSX の組み込み要素（小文字のタグ）の `ref` 属性以外へ渡していない、メソッドの宣言が標準 lib の `HTMLElement`・`SVGElement`・`HTMLOrSVGElement` にあるもの | `useImperativeHandle` と `Pick<HTMLElement, 'focus'>` で任意の関数を focus に見せる抜け道を塞ぐ。DOM の focus 移動は操作の到達先（Action や遷移）を持たない。`location` のような遷移を起こす型は含めない |
@@ -329,11 +329,11 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
   - 足すテスト（`dependencies.test.ts`）
     - `useState(() => init)` と `setX((prev) => prev + 1)` に UNRESOLVED_CALL を出さない。
     - `useOptimistic(state, (s, a) => …)` と `addOptimistic(x)` に UNRESOLVED_CALL を出さない。
-    - `useState(makeInit)`（識別子で渡した関数）は UNRESOLVED_CALL のまま。
+    - `useState(makeInit)`（識別子で渡した関数）は、UI 側で unresolved のまま（core は以前どおり診断しない）。
     - `(event: React.FormEvent) => { event.preventDefault(); event.stopPropagation(); }` に UNRESOLVED_CALL を出さない。
-    - fixture の `node_modules` に置いた自作の型 `{ preventDefault(): void }` を引数に取る関数の `x.preventDefault()` は UNRESOLVED_CALL のまま。
+    - fixture の `node_modules` に置いた自作の型 `{ preventDefault(): void }` を引数に取る関数の `x.preventDefault()` は、UI 側で unresolved のまま（core は以前どおり診断しない）。
     - `const ref = useRef<HTMLInputElement>(null); ref.current?.focus(); ref.current?.blur();`（ref は `<input ref={ref} />` にだけ渡す）に UNRESOLVED_CALL を出さない。
-    - 次の場合は UNRESOLVED_CALL のまま。
+    - 次の場合も core は以前どおり診断しない（依存は辺で追う）。UI 側（`callbackPureCalls.test.ts`）では unresolved になることを確かめる。
       - `useRef` ではない const の object の `.current.focus()`
       - `ref.current` に書き込みのある場合
       - `useRef<Pick<HTMLElement, 'focus'>>` で、ref を子のコンポーネントに渡し、子が `useImperativeHandle(ref, () => ({ focus: () => action() }))` とする場合
@@ -610,10 +610,10 @@ PR で新しい書き方を足すたびに保留が増え、CI で承認値 `E2E
 | 時点 | core deficiency | core UNRESOLVED_CALL | core UNRESOLVED_IMPORT | UI render-diagnostic | UI CALLBACK_UNKNOWN | UI NAVIGATION_UNKNOWN | 増えた項目（core / UI） | 承認 |
 |------|----:|----:|----:|----:|----:|----:|----|----|
 | main 673fe8ed | 49 | 494 | 1 | 278 | 53 | 13 | — | — |
-| Batch 1 | | | | | | | | |
-| Batch 2 | | | | | | | | |
-| Batch 3 | | | | | | | | |
-| Batch 4 | | | | | | | | |
+| Batch 1 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0（抽出器は変えていない） | 不要 |
+| Batch 2 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0 | 不要 |
+| Batch 3 | 49 | 494 | 1 | 278 | 53 | 13 | 0 / 0（生成物の差分なし） | 不要 |
+| Batch 4 | 49 | 439 | 1 | 278 | 51 | 13 | 0 / 3（2つの surface で一部が解決し、残りの `bindingDigest` が変わった） | 2026-12-16 ユーザー承認（Batch 4 開始時と比べた digest `9c86457c…`） |
 | Batch 5 | | | | | | | | |
 | Batch 6 | | | | | | | | |
 | Batch 7 | | | | | | | | |

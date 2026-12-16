@@ -27,14 +27,66 @@ const staticName = (name: ts.Node | undefined) =>
     ? name.text
     : undefined;
 
+const propertyName = (value: ts.Expression) =>
+  ts.isPropertyAccessExpression(value)
+    ? value.name.text
+    : ts.isElementAccessExpression(value) &&
+        ts.isStringLiteralLike(value.argumentExpression)
+      ? value.argumentExpression.text
+      : undefined;
+
+const isAssignment = (node: ts.BinaryExpression) =>
+  node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+  node.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+
+/** 分割代入や括弧の内側でも、ref.current を代入先として使っていないかを見る。 */
+const isWritten = (value: ts.Expression) => {
+  let target: ts.Node = value;
+  for (;;) {
+    const { parent } = target;
+    if (ts.isBinaryExpression(parent))
+      return parent.left === target && isAssignment(parent);
+    if (ts.isPrefixUnaryExpression(parent))
+      return (
+        parent.operator === ts.SyntaxKind.PlusPlusToken ||
+        parent.operator === ts.SyntaxKind.MinusMinusToken
+      );
+    if (ts.isPostfixUnaryExpression(parent) || ts.isDeleteExpression(parent))
+      return true;
+    if (ts.isForInStatement(parent) || ts.isForOfStatement(parent))
+      return parent.initializer === target;
+    if (
+      ts.isParenthesizedExpression(parent) ||
+      ts.isNonNullExpression(parent) ||
+      ts.isAsExpression(parent) ||
+      ts.isTypeAssertionExpression(parent) ||
+      ts.isArrayLiteralExpression(parent) ||
+      ts.isObjectLiteralExpression(parent) ||
+      ts.isSpreadElement(parent) ||
+      ts.isSpreadAssignment(parent) ||
+      (ts.isPropertyAssignment(parent) && parent.initializer === target)
+    ) {
+      target = parent;
+    } else return false;
+  }
+};
+
 const packages = {
-  react: /\/node_modules\/(?:react|@types\/react)\//u,
+  react: /\/node_modules\/(@types\/)?react\//u,
+  nuqs: /\/node_modules\/nuqs\//u,
   'react-hook-form': /\/node_modules\/react-hook-form\//u,
   'next/navigation': /\/node_modules\/next\//u,
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
 };
+
+const REACT_STATE_HOOKS = ['useState', 'useOptimistic'];
+const NUQS_STATE_HOOKS = ['useQueryState', 'useQueryStates'];
+const EVENT_METHODS = ['preventDefault', 'stopPropagation'];
+const FOCUS_METHODS = ['focus', 'blur'];
+const DOM_ELEMENTS = ['HTMLElement', 'SVGElement'];
+const DOM_FOCUS_OWNERS = [...DOM_ELEMENTS, 'HTMLOrSVGElement'];
 
 /** 値を確かめるだけで、操作の到達先を持たない ramda の関数。 */
 const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
@@ -113,9 +165,7 @@ export const createTrustedCalls = (
       const record = known;
       const visit = (node: ts.Node) => {
         const written =
-          ts.isBinaryExpression(node) &&
-          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment
+          ts.isBinaryExpression(node) && isAssignment(node)
             ? node.left
             : ts.isDeleteExpression(node)
               ? node.expression
@@ -204,8 +254,7 @@ export const createTrustedCalls = (
       if (changed) return;
       if (
         (ts.isBinaryExpression(node) &&
-          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+          isAssignment(node) &&
           writesSymbol(node.left)) ||
         (ts.isPrefixUnaryExpression(node) &&
           [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(
@@ -295,11 +344,11 @@ export const createTrustedCalls = (
     exportName: string,
   ) => {
     const origin = importOrigin(value);
+    if (origin?.moduleName !== moduleName || origin.exportName !== exportName)
+      return false;
     const reference = ts.isPropertyAccessExpression(value) ? value.name : value;
     const origins = declarations(reference);
     return (
-      origin?.moduleName === moduleName &&
-      origin.exportName === exportName &&
       origins.length > 0 &&
       origins.every((node) =>
         packages[moduleName].test(
@@ -336,6 +385,198 @@ export const createTrustedCalls = (
       return undefined;
     const initialized = constValue(binding.parent.parent);
     return isNil(initialized) ? undefined : { binding, initialized };
+  };
+  const tupleSetter = (value: ts.Expression) => {
+    const info = bindingInfo(value);
+    if (isNil(info)) return undefined;
+    const pattern = info.binding.parent;
+    return ts.isArrayBindingPattern(pattern) &&
+      pattern.elements[1] === info.binding
+      ? info.initialized
+      : undefined;
+  };
+  const isStateHook = (value: ts.Expression) =>
+    REACT_STATE_HOOKS.some((name) => isPackageExport(value, 'react', name));
+  const isStateSetter = (value: ts.Expression) => {
+    const initialized = tupleSetter(value);
+    return (
+      !isNil(initialized) &&
+      (REACT_STATE_HOOKS.some((name) =>
+        callsPackageExport(initialized, 'react', name),
+      ) ||
+        NUQS_STATE_HOOKS.some((name) =>
+          callsPackageExport(initialized, 'nuqs', name),
+        ))
+    );
+  };
+  const isDefaultLibrary = (node: ts.Node) =>
+    program.isSourceFileDefaultLibrary(node.getSourceFile());
+  const reactTypesPath = (node: ts.Node) => {
+    const path = node.getSourceFile().fileName.replaceAll('\\', '/');
+    const match = packages.react.exec(path);
+    return isNil(match) || isNil(match[1])
+      ? undefined
+      : path.slice(match.index + match[0].length);
+  };
+  const isInterfaceMethod = (node: ts.Declaration, owners: readonly string[]) =>
+    ts.isMethodSignature(node) &&
+    ts.isInterfaceDeclaration(node.parent) &&
+    owners.includes(node.parent.name.text);
+  const isEventCall = (value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !EVENT_METHODS.includes(value.name.text)
+    )
+      return false;
+    const origins = declarations(value.name);
+    return (
+      origins.length > 0 &&
+      origins.every((node) => {
+        if (isInterfaceMethod(node, ['Event'])) return isDefaultLibrary(node);
+        return (
+          isInterfaceMethod(node, ['BaseSyntheticEvent']) &&
+          !isNil(reactTypesPath(node))
+        );
+      })
+    );
+  };
+  /** 構造が似ているだけの型を除き、標準 lib にある DOM 要素の継承をたどる。 */
+  const isDomElement = (type: ts.Type): boolean => {
+    const symbol = type.getSymbol();
+    const origins = symbol?.declarations ?? [];
+    return (
+      origins.some(
+        (node) => ts.isInterfaceDeclaration(node) && isDefaultLibrary(node),
+      ) &&
+      origins.every((node) => {
+        // 標準 lib のコンストラクターと React の DOM 型の補完も併合される。
+        return ts.isInterfaceDeclaration(node)
+          ? isDefaultLibrary(node) || reactTypesPath(node) === 'global.d.ts'
+          : ts.isVariableDeclaration(node) && isDefaultLibrary(node);
+      }) &&
+      (DOM_ELEMENTS.includes(symbol?.name ?? '') ||
+        (type.getBaseTypes()?.some(isDomElement) ?? false))
+    );
+  };
+  const refUses = new WeakMap<ts.VariableDeclaration, boolean>();
+  /** ref 自体は current の参照と組み込み要素への取り付けにだけ使える。 */
+  const hasOnlyDomRefUses = (
+    binding: ts.VariableDeclaration,
+    name: ts.Identifier,
+  ) => {
+    const cached = refUses.get(binding);
+    if (!isNil(cached)) return cached;
+    const symbol = checker.getSymbolAtLocation(name);
+    const statement = binding.parent.parent;
+    const changesOrEscapes = (node: ts.Node): true | undefined => {
+      if (ts.isIdentifier(node) && node !== name && node.text === name.text) {
+        const directParent = node.parent;
+        const reference = ts.isShorthandPropertyAssignment(directParent)
+          ? checker.getShorthandAssignmentValueSymbol(directParent)
+          : ts.isExportSpecifier(directParent)
+            ? checker.getExportSpecifierLocalTargetSymbol(directParent)
+            : checker.getSymbolAtLocation(node);
+        if (reference === symbol) {
+          let value: ts.Expression = node;
+          while (ts.isParenthesizedExpression(value.parent))
+            value = value.parent;
+          const container = value.parent;
+          if (
+            (ts.isPropertyAccessExpression(container) ||
+              ts.isElementAccessExpression(container)) &&
+            container.expression === value &&
+            propertyName(container) === 'current'
+          ) {
+            const member = container.parent;
+            const changesMethod =
+              (ts.isPropertyAccessExpression(member) ||
+                ts.isElementAccessExpression(member)) &&
+              member.expression === container &&
+              FOCUS_METHODS.includes(propertyName(member) ?? '') &&
+              isWritten(member);
+            return isWritten(container) || changesMethod || undefined;
+          }
+          const attribute = container.parent;
+          if (
+            !ts.isJsxExpression(container) ||
+            !ts.isJsxAttribute(attribute) ||
+            !ts.isIdentifier(attribute.name) ||
+            attribute.name.text !== 'ref'
+          )
+            return true;
+          const opening = attribute.parent.parent;
+          return (
+            (!ts.isJsxOpeningElement(opening) &&
+              !ts.isJsxSelfClosingElement(opening)) ||
+            !ts.isIdentifier(opening.tagName) ||
+            !/^[a-z]/u.test(opening.tagName.text) ||
+            undefined
+          );
+        }
+      }
+      return ts.forEachChild(node, changesOrEscapes);
+    };
+    const safe =
+      !isNil(symbol) &&
+      !(
+        ts.isVariableStatement(statement) &&
+        statement.modifiers?.some(
+          (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+        )
+      ) &&
+      !changesOrEscapes(binding.getSourceFile());
+    refUses.set(binding, safe);
+    return safe;
+  };
+  const focusReceiver = (value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) &&
+      !ts.isElementAccessExpression(value)
+    )
+      return undefined;
+    if (!FOCUS_METHODS.includes(propertyName(value) ?? '')) return undefined;
+    const receiver = unwrapExpression(value.expression);
+    return propertyName(receiver) === 'current' ? receiver : undefined;
+  };
+  const isFocusCall = (value: ts.Expression, receiver: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !ts.isPropertyAccessExpression(receiver)
+    )
+      return false;
+    const ref = unwrapExpression(receiver.expression);
+    if (!ts.isIdentifier(ref)) return false;
+    const binding = rawDeclaration(ref);
+    if (
+      isNil(binding) ||
+      !ts.isVariableDeclaration(binding) ||
+      !ts.isIdentifier(binding.name)
+    )
+      return false;
+    const initializer = constValue(binding);
+    if (isNil(initializer)) return false;
+    const hook = unwrapExpression(initializer);
+    if (
+      !ts.isCallExpression(hook) ||
+      hook.typeArguments?.length !== 1 ||
+      !callsPackageExport(hook, 'react', 'useRef')
+    )
+      return false;
+    const [typeArgument] = hook.typeArguments;
+    if (isNil(typeArgument)) return false;
+    const type = checker.getNonNullableType(
+      checker.getTypeAtLocation(typeArgument),
+    );
+    const origins = declarations(value.name);
+    return (
+      (type.isUnion() ? type.types : [type]).every(isDomElement) &&
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          isInterfaceMethod(node, DOM_FOCUS_OWNERS) && isDefaultLibrary(node),
+      ) &&
+      hasOnlyDomRefUses(binding, binding.name)
+    );
   };
   const isQueryPackageMember = (name: ts.MemberName, className: string) => {
     const origins = checker.getSymbolAtLocation(name)?.declarations ?? [];
@@ -441,9 +682,7 @@ export const createTrustedCalls = (
    * その場の値の計算だけで、Action の呼出や遷移につながらない呼出か。
    * 関数を受け取る引数は、その場で書いた関数に限り呼び元が中身をたどる。
    */
-  const isPureCall = (call: ts.CallExpression) => {
-    const value = followAliases(call.expression);
-    if (isNil(value)) return false;
+  const isPureCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
       return true;
     if (isRhfStateMethod(value)) return true;
@@ -457,6 +696,44 @@ export const createTrustedCalls = (
       )
     );
   };
+  /** any・unknown・制約の無い型パラメーターは関数でありうるので、関数として扱う。 */
+  const isCallable = (type: ts.Type): boolean => {
+    if ((type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0)
+      return true;
+    // isTypeParameter() の型ガードは以降の type を never に絞るので、flags で判定する
+    if ((type.flags & ts.TypeFlags.TypeParameter) !== 0) {
+      const constraint = checker.getBaseConstraintOfType(type);
+      return isNil(constraint) || constraint === type || isCallable(constraint);
+    }
+    if (type.getCallSignatures().length > 0) return true;
+    return type.isUnion() || type.isIntersection()
+      ? type.types.some(isCallable)
+      : false;
+  };
+  const isStateArgument = (argument: ts.Expression) => {
+    if (ts.isSpreadElement(argument)) return false;
+    const value = unwrapExpression(argument);
+    return (
+      ts.isArrowFunction(value) ||
+      ts.isFunctionExpression(value) ||
+      (!isCallable(checker.getTypeAtLocation(argument)) &&
+        !isCallable(checker.getTypeAtLocation(value)))
+    );
+  };
+  /** 状態の更新や DOM 操作など、依存先や操作の到達先を持たない呼出を分類する。 */
+  const trustedKind = (call: ts.CallExpression) => {
+    const value = followAliases(call.expression);
+    if (isNil(value)) return undefined;
+    if (isStateHook(value) || isStateSetter(value))
+      return call.arguments.every(isStateArgument) && !isReassigned(value)
+        ? 'local-state'
+        : undefined;
+    if (isQueryCacheCall(value)) return 'query-cache';
+    if (isEventCall(value)) return 'event';
+    const receiver = focusReceiver(value);
+    if (!isNil(receiver) && isFocusCall(value, receiver)) return 'focus';
+    return isPureCall(call, value) ? 'pure' : undefined;
+  };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
     if (isNil(value)) return undefined;
@@ -465,18 +742,6 @@ export const createTrustedCalls = (
     if (!isNil(binding)) {
       const pattern = binding.binding.parent;
       if (
-        ts.isArrayBindingPattern(pattern) &&
-        pattern.elements[1] === binding.binding
-      ) {
-        if (callsPackageExport(binding.initialized, 'react', 'useTransition'))
-          return 'transition';
-        if (
-          callsPackageExport(binding.initialized, 'react', 'useState') ||
-          callsPackageExport(binding.initialized, 'react', 'useOptimistic')
-        )
-          return 'local-state';
-      }
-      if (
         ts.isObjectBindingPattern(pattern) &&
         staticName(binding.binding.propertyName ?? binding.binding.name) ===
           'handleSubmit' &&
@@ -484,7 +749,9 @@ export const createTrustedCalls = (
       )
         return 'rhf';
     }
-    if (isQueryCacheCall(value)) return 'query-cache';
+    const setter = tupleSetter(value);
+    if (!isNil(setter) && callsPackageExport(setter, 'react', 'useTransition'))
+      return 'transition';
     if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
       const receiver = ts.isIdentifier(value.expression)
         ? alias(value.expression)
@@ -512,12 +779,12 @@ export const createTrustedCalls = (
     declarations,
     hasPropertyWrite,
     importOrigin,
-    isPureCall,
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
     rawDeclaration,
     sole,
     staticName,
+    trustedKind,
   };
 };

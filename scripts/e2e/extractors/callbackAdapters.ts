@@ -21,13 +21,13 @@ export const createCallbackAdapters = (
     declarations,
     hasPropertyWrite,
     importOrigin,
-    isPureCall,
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
     rawDeclaration,
     sole,
     staticName,
+    trustedKind,
   } = createTrustedCalls(context, index);
   const isTypeOnlyReference = (value: ts.Expression) => {
     const symbols = ts.isPropertyAccessExpression(value)
@@ -133,7 +133,6 @@ export const createCallbackAdapters = (
     alias,
     actionTarget,
     callKind,
-    isPureCall,
     isPureConstruction,
     isQueryConstruction,
     isDirectFormHandleSubmit: (value: ts.Expression) =>
@@ -145,5 +144,6 @@ export const createCallbackAdapters = (
     propName,
     isReassigned,
     isTypeOnlyReference,
+    trustedKind,
   };
 };
