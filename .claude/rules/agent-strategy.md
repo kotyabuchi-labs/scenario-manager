@@ -25,6 +25,8 @@
 - `/vibe clean` - worktree削除
 - `/vibe list` - worktree一覧
 
+worktree の依存（`node_modules`）は `scripts/e2e/ensureDeps.mjs` が自動でそろえる（Claude Code のセッション開始時と、lefthook の `post-merge`・ブランチを切り替えた `post-checkout`）。その worktree で品質ゲートが動いている間は install せず警告だけ出すので、そのときや手で直すときは `pnpm install --frozen-lockfile` を流す。Claude Desktop ではフックの完了を待たずに会話が始まるため、新しいセッションの最初の1〜2分は install が裏で走っていることがある。
+
 ## タスク完了時のコミット（必須）
 
 **タスクが完了したら必ずコミットを作成すること。**
