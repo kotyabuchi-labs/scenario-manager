@@ -38,6 +38,74 @@ vi.mock('./surfaceGate', async (original) => ({
   checkSurfaceState: async () => surfaceLedgerFixture().receipt,
 }));
 
+// Playwrightの列挙は子プロセスの起動が重い（1回で3つ起動する）。ケースの多くは台帳やsrcだけを変えるため、
+// 列挙の入力（configとspec。下の除外以外の全ファイル）と引数が前回と同じなら、前回の実際の列挙結果を返す。
+// fixtureのspecは@playwright/testしかimportしないので、src・scripts・台帳は列挙に影響しない。
+// configやspecが@playwright/test以外をimportし始めたらこの前提が崩れるため、その場合は失敗させる。
+// 列挙結果のpathはroot相対なので、複製したfixture間でも同じ意味を持つ。失敗は使い回さない。
+vi.mock('./discover', async (original) => {
+  const actual = await original<typeof import('./discover')>();
+  const { createHash } = await import('node:crypto');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { join: joinPath, relative } = await import('node:path');
+  const excluded = new Set([
+    '.git',
+    '.claude',
+    'e2e/ledger',
+    'scripts',
+    'src',
+    'test-results',
+  ]);
+  const inputDigest = (root: string) => {
+    const hash = createHash('sha256');
+    const visit = (directory: string) => {
+      for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
+        (left, right) => left.name.localeCompare(right.name),
+      )) {
+        const path = joinPath(directory, entry.name);
+        const name = relative(root, path).split('\\').join('/');
+        if (excluded.has(name)) continue;
+        if (entry.isDirectory()) visit(path);
+        else {
+          const bytes = readFileSync(path);
+          const specifiers = [
+            ...bytes
+              .toString('utf8')
+              .matchAll(/\b(?:from|import|require)\s*\(?\s*['"]([^'"]+)['"]/g),
+          ].map(([, specifier]) => specifier);
+          if (specifiers.some((specifier) => specifier !== '@playwright/test'))
+            throw new Error(
+              `列挙結果の使い回しは@playwright/test以外をimportしないfixtureが前提です: ${name}`,
+            );
+          hash.update(`${name}\0`).update(bytes).update('\0');
+        }
+      }
+    };
+    visit(root);
+    return hash.digest('hex');
+  };
+  const results = new Map<string, ReturnType<typeof actual.discover>>();
+  const discover: typeof actual.discover = (options) => {
+    if (options.selection !== undefined) return actual.discover(options);
+    const key = JSON.stringify([
+      options.profile,
+      options.config,
+      options.setupProjects ?? null,
+      inputDigest(options.root),
+    ]);
+    const result = results.get(key) ?? actual.discover(options);
+    results.set(key, result);
+    return result.then(
+      (discovery) => structuredClone(discovery),
+      (error: unknown) => {
+        results.delete(key);
+        throw error;
+      },
+    );
+  };
+  return { ...actual, discover };
+});
+
 // Windowsの高負荷時も、複数のguard付きcollectorと後始末の完了を待つ。
 const STATIC_GATE_TIMEOUT_MS = 90_000;
 const roots: string[] = [];
