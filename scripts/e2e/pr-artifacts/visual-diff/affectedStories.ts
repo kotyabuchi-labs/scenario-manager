@@ -39,14 +39,14 @@ type Selection = {
   removed: StoryEntry[];
 };
 
-const PREVIEW_MODULE = './.storybook/preview.ts';
-const STORY_FILE_PATTERN = /\.stories\.[jt]sx?$/;
+export const PREVIEW_MODULE = './.storybook/preview.ts';
+export const STORY_FILE_PATTERN = /\.stories\.[jt]sx?$/;
 
 /**
  * 依存グラフに出ないが、全画面の見た目に効く入力。トークン・レシピは CSS の生成を通り、
- * public や設定はビルドに直接効くため、変わったら全件扱いにする。
+ * public や設定（パスの別名を決める tsconfig を含む）はビルドに直接効くため、変わったら全件扱いにする。
  */
-const FULL_RUN_PATTERNS = [
+export const FULL_RUN_PATTERNS = [
   /^\.storybook\//,
   /^panda\.config\.ts$/,
   /^src\/styles\//,
@@ -55,6 +55,7 @@ const FULL_RUN_PATTERNS = [
   /^next\.config\.ts$/,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/,
+  /^tsconfig[^/]*\.json$/,
 ];
 
 /** 画面（ページ全体）の Story か。部品の Story は `Pages/<機能>/<画面>/Components/...`。 */

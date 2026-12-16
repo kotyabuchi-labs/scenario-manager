@@ -9,7 +9,15 @@ import {
 } from './affectedStories';
 import { captureStory } from './capture';
 import { classifyCaptures } from './classify';
+import {
+  buildRunState,
+  computeBaseKey,
+  computeHeadKeys,
+  digestEnvironment,
+  readBlobs,
+} from './incremental';
 import { buildReport } from './report';
+import { captureWithStore } from './shotStore';
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,6 +26,7 @@ import { parseArgs } from 'node:util';
 import type { Browser } from 'playwright';
 import type { StoryEntry, StoryIndex } from './affectedStories';
 import type { ReportItem } from './report';
+import type { ShotStore } from './shotStore';
 
 /** 撮る Story の上限。ページの Story を先に数える。 */
 const MAX_STORIES = 80;
@@ -41,7 +50,12 @@ type Summary = {
   removed: number;
   failed: number;
   unchanged: number;
+  /** 撮影の数（比較元と head の両側を数える）。reused は前回までの撮影を使った数 */
+  shots: { captured: number; reused: number };
 };
+
+/** 次の実行の省く判定に使う状態のファイル名。ワークフローの公開のジョブもこの名前で読む。 */
+const STATE_FILE = 'state.json';
 
 const readJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, 'utf8'));
@@ -86,23 +100,37 @@ const runPool = async <T, R>(
 const hasStory = (index: StoryIndex, story: StoryEntry) =>
   !isNil(index.entries[story.id]);
 
-/** 1つの Story を両側で撮り、報告の項目にする。撮った画像はここで手放す。 */
+type Side = {
+  url: string;
+  index: StoryIndex;
+  keyOf: (story: StoryEntry) => string;
+};
+
+/** 1つの Story を両側で撮り（前回までの同じ鍵の撮影があれば使い）、報告の項目にする。撮った画像はここで手放す。 */
 const captureAndClassify = async (input: {
   browser: Browser;
+  store: ShotStore;
   story: StoryEntry;
-  base: { url: string; index: StoryIndex };
-  head: { url: string; index: StoryIndex };
-}): Promise<ReportItem | null> => {
-  const { browser, story, base, head } = input;
-  const [baseResult, headResult] = await Promise.all([
-    hasStory(base.index, story)
-      ? captureStory(browser, base.url, story.id)
-      : Promise.resolve(null),
-    hasStory(head.index, story)
-      ? captureStory(browser, head.url, story.id)
-      : Promise.resolve(null),
+  base: Side;
+  head: Side;
+}): Promise<{ item: ReportItem | null; captured: number; reused: number }> => {
+  const { browser, store, story } = input;
+  const captureSide = (side: Side) =>
+    hasStory(side.index, story)
+      ? captureWithStore(store, side.keyOf(story), () =>
+          captureStory(browser, side.url, story.id),
+        )
+      : Promise.resolve(null);
+  const [base, head] = await Promise.all([
+    captureSide(input.base),
+    captureSide(input.head),
   ]);
-  return classifyCaptures(story, baseResult, headResult);
+  const sides = [base, head].filter((side) => !isNil(side));
+  return {
+    item: classifyCaptures(story, base?.result ?? null, head?.result ?? null),
+    captured: sides.filter(({ reused }) => !reused).length,
+    reused: sides.filter(({ reused }) => reused).length,
+  };
 };
 
 const writeSummary = (outDir: string, summary: Summary) =>
@@ -115,24 +143,45 @@ const countBy = (items: readonly ReportItem[], status: ReportItem['status']) =>
   items.filter((item) => item.status === status).length;
 
 /** 両方のビルドを配信し、対象の Story を並べて撮る。 */
-const captureTargets = async (
-  options: { baseDir: string; headDir: string },
-  targets: readonly StoryEntry[],
-  baseIndex: StoryIndex,
-  headIndex: StoryIndex,
-) => {
+const captureTargets = async (input: {
+  options: Options;
+  targets: readonly StoryEntry[];
+  baseIndex: StoryIndex;
+  headIndex: StoryIndex;
+  headKeys: ReadonlyMap<string, string>;
+  environment: string;
+}) => {
+  const { options } = input;
   const [baseServer, headServer] = await Promise.all([
     serve(options.baseDir),
     serve(options.headDir),
   ]);
   const browser = await chromium.launch();
   try {
-    return await runPool(targets, (story) =>
+    return await runPool(input.targets, (story) =>
       captureAndClassify({
         browser,
+        store: { inputDir: options.storeIn, outputDir: options.storeOut },
         story,
-        base: { url: baseServer.url, index: baseIndex },
-        head: { url: headServer.url, index: headIndex },
+        base: {
+          url: baseServer.url,
+          index: input.baseIndex,
+          keyOf: ({ id }) =>
+            computeBaseKey({
+              baseSha: options.baseSha,
+              storyId: id,
+              environment: input.environment,
+            }),
+        },
+        head: {
+          url: headServer.url,
+          index: input.headIndex,
+          keyOf: ({ id }) => {
+            const key = input.headKeys.get(id);
+            if (isNil(key)) throw new Error(`${id} の撮影の鍵が無い`);
+            return key;
+          },
+        },
       }),
     );
   } finally {
@@ -150,6 +199,8 @@ const parseOptions = () => {
       'base-sha': { type: 'string' },
       'head-sha': { type: 'string' },
       out: { type: 'string' },
+      'store-in': { type: 'string' },
+      'store-out': { type: 'string' },
     },
   });
   const required = [
@@ -175,8 +226,12 @@ const parseOptions = () => {
     baseSha: values['base-sha'] ?? '',
     headSha: values['head-sha'] ?? '',
     outDir: values.out ?? '',
+    storeIn: values['store-in'] ?? null,
+    storeOut: values['store-out'] ?? null,
   };
 };
+
+type Options = ReturnType<typeof parseOptions>;
 
 /**
  * 比較元（merge-base）と head の Storybook の静的ビルドから、変更に関わる Story を撮って見比べの HTML を作る。
@@ -203,6 +258,10 @@ const main = async () => {
     maxStories: MAX_STORIES,
   });
   await mkdir(options.outDir, { recursive: true });
+  await writeFile(
+    join(options.outDir, STATE_FILE),
+    `${JSON.stringify(buildRunState({ headSha: options.headSha, baseSha: options.baseSha, stats, index: headIndex }))}\n`,
+  );
 
   const targets = [...selection.selected, ...selection.removed];
   if (targets.length === 0) {
@@ -216,18 +275,28 @@ const main = async () => {
       removed: 0,
       failed: 0,
       unchanged: 0,
+      shots: { captured: 0, reused: 0 },
     });
     process.stdout.write('画面に関わる変更が無いため、撮らずに終える\n');
     return;
   }
 
-  const classified = await captureTargets(
+  const blobs = await readBlobs();
+  const environment = digestEnvironment(
+    blobs,
+    process.env.ImageVersion ?? 'local',
+  );
+  const classified = await captureTargets({
     options,
     targets,
     baseIndex,
     headIndex,
-  );
-  const items = classified.filter((item): item is ReportItem => !isNil(item));
+    headKeys: computeHeadKeys({ stats, index: headIndex, blobs, environment }),
+    environment,
+  });
+  const items = classified
+    .map(({ item }) => item)
+    .filter((item): item is ReportItem => !isNil(item));
   const unchangedCount = classified.length - items.length;
   const html = buildReport({
     items,
@@ -249,10 +318,14 @@ const main = async () => {
     removed: countBy(items, 'removed'),
     failed: countBy(items, 'failed'),
     unchanged: unchangedCount,
+    shots: {
+      captured: classified.reduce((sum, { captured }) => sum + captured, 0),
+      reused: classified.reduce((sum, { reused }) => sum + reused, 0),
+    },
   };
   await writeSummary(options.outDir, summary);
   process.stdout.write(
-    `撮った: ${targets.length} 件（変化 ${summary.changed}・追加 ${summary.added}・削除 ${summary.removed}・撮れなかった ${summary.failed}・差なし ${summary.unchanged}）\n`,
+    `撮った: ${targets.length} 件（変化 ${summary.changed}・追加 ${summary.added}・削除 ${summary.removed}・撮れなかった ${summary.failed}・差なし ${summary.unchanged}）。撮影 ${summary.shots.captured} 枚・前回から使い回し ${summary.shots.reused} 枚\n`,
   );
 };
 

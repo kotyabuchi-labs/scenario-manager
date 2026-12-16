@@ -50,7 +50,7 @@ push のたびに比較元と head を両方フルビルドして撮り直すと
 | 3. head の撮影 | 依存が変わっていない Story の撮り直し | Story ごとに「依存するファイル（グラフの推移閉包）の中身のハッシュ＋全件扱いの入力のハッシュ」を鍵にし、前回と同じ鍵の Story は前回の画像と結果を使う。head のビルドは段1で止まらなかった時点で必要（Vite の本番ビルドに使い回せる増分は無い） | 部品1つの変更で 4〜6 分 |
 | 4. 下書きの PR | なし（下書きでも動かす） | 段1〜3で、画面に関わらない push は 1 分弱、見た目の push でも数分に収まるため。下書きを止めると、レビューに出す前に見た目を確かめられなくなる | — |
 
-- キャッシュは GitHub Actions のキャッシュ（リポジトリで 10GB、7日使われないと消える）に置く。比較元のビルドは1つ数十 MB で、同じ merge-base の PR どうしで共有される。キャッシュが無い・壊れているときは作り直す（結果は同じで、時間だけが違う）。
+- キャッシュは GitHub Actions のキャッシュ（リポジトリで 10GB、7日使われないと消える）に置く。比較元のビルドは1つ数十 MB。PR のブランチで作ったキャッシュはその PR の中でしか使えない（GitHub の制限）ので、PR どうしでは共有されない。キャッシュが無い・壊れているときは作り直す（結果は同じで、時間だけが違う）。
 - キャッシュに入れるのは撮影のジョブ（読み取りのトークン）の成果物だけで、公開のジョブは読まない。キャッシュは PR のブランチから書けるので、中身は「画像と結果」に限り、実行するコードを入れない。
 - 段1の判定と段3の鍵は単体テストで確かめる（前回の状態を与えて、省く・省かないを分ける）。
 - このリポジトリは公開なので、GitHub のホストのランナーの時間は課金されない。減らす主な目的は、結果が出るまでの待ち時間と、ほかの CI と取り合うランナーの数。
@@ -183,25 +183,25 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Step 5-1. 前回の状態と、省く判定
 
-- [ ] 完了
+- [x] 完了
 
-- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`（+ test）
-- 変更内容: 前回の状態（head の SHA・merge-base・依存グラフ・Story ごとの鍵と結果）の読み書き。段1の「画面に関わる変更なし」の判定と、段3の Story ごとの鍵の計算
+- 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`・`skipCheck.ts`・`shotStore.ts`（+ test）
+- 変更内容: 前回の状態（head の SHA・merge-base・Story が依存するファイルの一覧・全件扱いの入力の正規表現）を `state.json` に書く。段1の判定は、依存を入れる前に `node` で直接動かすため、組み込みモジュールだけの `skipCheck.ts` に置く。段3の鍵は、Story が依存するファイルの blob（`git ls-files -s`）・全件扱いの入力・撮り方（撮影の道具と lockfile）から作り、撮影を鍵ごとに `shotStore.ts` で読み書きする（使った撮影だけを次のキャッシュに書き出す）
 
 ### Step 5-2. ワークフローにキャッシュをつなぐ
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`、`scripts/e2e/pr-artifacts/visual-diff/run.ts`
-- 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは何もせずに終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し
+- 変更内容: 判定のジョブ（install なし）を先に置き、省けるときは何もせずに終わる。比較元のビルドと撮影のキャッシュ、head の Story ごとの使い回し。状態は公開のジョブが公開まで済んだときだけ保存する（取り消された実行の状態で次の push を省かないため）
 
 ### Review Checkpoint: Batch 5
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` 通過
+- [x] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` 通過（クラウドでは Batch 4 と同じく E2E の段を回せないため、`pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools` 全件で代え、E2E は PR の CI で確かめる）
 - [ ] 検証用の PR で、(a) 画面に関わらない push で段1が効き、何も公開しない、(b) 部品1つの push で比較元のビルドが省かれ、対象の Story だけ撮り直す、(c) キャッシュを消しても同じ結果になる、を確かめる
-- [ ] `/review-diff` 実行（最終 Batch は必須）
-- [ ] 指摘修正
+- [x] `/review-diff` 実行（最終 Batch は必須）
+- [x] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
 ---
@@ -219,7 +219,9 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 | `scripts/e2e/pr-artifacts/visual-diff/report.ts`（+ test） | 新規 | HTML の組み立て |
 | `scripts/e2e/pr-artifacts/visual-diff/capture.ts` | 新規 | Playwright での撮影 |
 | `scripts/e2e/pr-artifacts/visual-diff/run.ts` | 新規 | 選択から HTML までの入口 |
-| `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`（+ test） | 新規 | 前回の状態と、省く判定・Story ごとの鍵 |
+| `scripts/e2e/pr-artifacts/visual-diff/incremental.ts`（+ test） | 新規 | 前回の状態の組み立てと、Story ごとの鍵 |
+| `scripts/e2e/pr-artifacts/visual-diff/skipCheck.ts`（+ test） | 新規 | 段1の省く判定（依存なしで動く） |
+| `scripts/e2e/pr-artifacts/visual-diff/shotStore.ts`（+ test） | 新規 | 撮影の鍵ごとの読み書き |
 | `.github/workflows/pr-visual-diff.yml` | 新規 | 撮影と公開の2つのジョブ |
 | `.github/workflows/issue-pipeline.yml` | 変更 | 構成図を書かせ、ステップで公開する |
 | `.skillshare/skills/pr-artifact/SKILL.md` | 新規 | 構成図の作り方と公開 |
