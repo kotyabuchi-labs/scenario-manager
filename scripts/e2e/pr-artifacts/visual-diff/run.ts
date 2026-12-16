@@ -20,7 +20,7 @@ import { buildReport } from './report';
 import { captureWithStore } from './shotStore';
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import type { Browser } from 'playwright';
@@ -64,7 +64,9 @@ const readIndex = async (dir: string) =>
   storyIndexSchema.parse(await readJson(join(dir, 'index.json')));
 
 /** Storybook の静的ビルドを空いているポートで配信する。 */
-const serve = async (dir: string) => {
+const serve = async (relativeDir: string) => {
+  // outDir は root からの相対で解かれるので、どちらも絶対パスにする
+  const dir = resolve(relativeDir);
   const server = await preview({
     configFile: false,
     logLevel: 'silent',
