@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
-import { reportGateStage } from './gateQueue';
+import { planGateRun, reportGateStage, reportGateStep } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
 import { runIntegrationEnvironment } from './runIntegrationCheck';
 import { runIsolatedCheck } from './runIsolatedCheck';
@@ -171,18 +171,33 @@ export const runVerificationStages = async (input: {
     laneSignal.throwIfAborted();
     activeStages.add(id);
     showActiveStages();
+    reportGateStep(id, 'running');
     progress({ stage: id });
   };
   // 重なった区間を測れるよう、stageの終わりも記録する。
-  const finish = (id: string) => {
+  const finish = (id: string, status: string) => {
     activeStages.delete(id);
     showActiveStages();
+    reportGateStep(id, status === 'passed' ? 'passed' : 'failed');
     progress({ stage: id, status: 'done' });
+  };
+  /** runnerが例外で抜けたとき、その列で動いていた段を失敗として閉じる。 */
+  const failRunning = (ids: readonly string[]) => {
+    for (const id of ids) if (activeStages.has(id)) finish(id, 'failed');
   };
   const hasIsolated = selectedDefinitions.some(({ id }) => id === 'isolated');
   const hasLegacy = selectedDefinitions.some(({ kind }) => kind === 'legacy');
   const appBuild =
     hasIsolated || hasLegacy ? createVerificationAppBuild(root) : undefined;
+  const hasStage = (id: string) =>
+    stages.some(({ context }) => context.stageId === id);
+  // キューの表示に、この検証で流す段を全体の一覧として足す（announceと同じ名前）。
+  planGateRun([
+    ...(hasStage('integration') ? ['integration'] : []),
+    ...(hasIsolated && !isNil(appBuild) ? ['isolated'] : []),
+    ...(hasLegacy && !isNil(appBuild) ? ['app'] : []),
+    ...(hasStage('storybook') ? ['storybook'] : []),
+  ]);
   // Storybookは、isolatedがあればその終了後に起動する。PCの実測で、isolatedのfixture作成が
   // Storybookの起動と重なった区間で失敗したため。PCの実測ではlegacy（4構成）が約880秒、Storybookが約250秒で、
   // Storybookはlegacyの裏に収まる。legacyが無い計画ではisolatedの後に直列になる（Batch 3までと同じ）。
@@ -215,7 +230,7 @@ export const runVerificationStages = async (input: {
           runId: integrationResult.runId,
           status: integrationResult.status,
         });
-        finish('integration');
+        finish('integration', integrationResult.status);
         if (integrationResult.status !== 'passed') {
           integration.processCleanup.errorCount++;
           if (
@@ -254,7 +269,7 @@ export const runVerificationStages = async (input: {
           runId: isolatedResult.runId,
           status: isolatedResult.status,
         });
-        finish('isolated');
+        finish('isolated', isolatedResult.status);
         openStorybook();
         if (isolatedResult.status !== 'passed') {
           isolated.processCleanup.errorCount++;
@@ -294,7 +309,7 @@ export const runVerificationStages = async (input: {
           });
           return stage;
         });
-        finish('app');
+        finish('app', legacy.status);
         if (
           legacy.status !== 'passed' &&
           (!input.continueAfterFailure ||
@@ -304,6 +319,7 @@ export const runVerificationStages = async (input: {
       }
     } catch {
       // 個別ownerのfinally完了後に到達する。未起動行も残して共通checkerへ渡す。
+      failRunning(['integration', 'isolated', 'app']);
       stop();
     } finally {
       openStorybook();
@@ -352,13 +368,14 @@ export const runVerificationStages = async (input: {
         runId: null,
         status: storybookResult.status,
       });
-      finish('storybook');
+      finish('storybook', storybookResult.status);
       if (
         storybookResult.status !== 'passed' &&
         (!input.continueAfterFailure || !hasReleasedStageResources(storybook))
       )
         stop();
     } catch {
+      failRunning(['storybook']);
       stop();
     }
   };

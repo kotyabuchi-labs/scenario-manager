@@ -52,6 +52,9 @@ describe('toGateQueueJson', () => {
               updatedAt: UPDATED_AT,
               heartbeatMs: HEARTBEAT_MS,
               blocked,
+              steps: [
+                { id: 'check:ci', status: 'running', startedAt: STARTED_AT },
+              ],
             },
           },
         ],
@@ -76,6 +79,7 @@ describe('toGateQueueJson', () => {
         heartbeatMs: HEARTBEAT_MS,
         health: 'blocked',
         blocked,
+        steps: [{ id: 'check:ci', status: 'running', startedAt: STARTED_AT }],
       },
       waiting: [],
       unreadable: 0,
@@ -112,6 +116,7 @@ describe('toGateQueueJson', () => {
       heartbeatMs: null,
       sessionId: null,
       health: 'running',
+      steps: [],
     });
   });
 
@@ -142,6 +147,7 @@ describe('toGateQueueJson', () => {
       heartbeatMs: null,
       health: 'running',
       blocked: null,
+      steps: [],
     });
   });
 

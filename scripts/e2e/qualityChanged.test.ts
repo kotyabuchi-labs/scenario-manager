@@ -6,7 +6,7 @@ import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
 import { verificationFixture } from './fixtures/verification';
-import { ensureGateQueue } from './gateQueue';
+import { ensureGateQueue, planGateRun, reportGateStep } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChanged } from './qualityChanged';
@@ -42,7 +42,9 @@ vi.mock('./environmentCommands', async (original) => ({
 vi.mock('./fingerprint', () => ({ captureInputs: vi.fn() }));
 vi.mock('./gateQueue', () => ({
   ensureGateQueue: vi.fn(async () => {}),
+  planGateRun: vi.fn(),
   reportGateStage: vi.fn(),
+  reportGateStep: vi.fn(),
 }));
 vi.mock('./gitSnapshot', () => ({ captureGitSnapshot: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
@@ -404,6 +406,40 @@ it('並んだ時刻・順番が来た時刻・終わった時刻を changed.json
   } finally {
     vi.useRealTimers();
   }
+});
+
+it('全体の段を品質検査・選択の順に予定し、各段の始まりと終わりを報告する', async () => {
+  mockSelection('full-required');
+  const SELECTION_ID = '3'.repeat(12);
+  const selected = vi.mocked(runChangedVerification).getMockImplementation();
+  vi.mocked(runChangedVerification).mockImplementation(async (...args) => {
+    args[1]?.onReceipt?.({
+      phase: 'full-required',
+      selectionId: SELECTION_ID,
+      receiptPath: `test-results/verification/${SELECTION_ID}/selection-receipt.json`,
+    });
+    if (isNil(selected))
+      throw new Error('runChangedVerification の既定のモックがありません');
+    return selected(...args);
+  });
+  const result = await runQualityChanged(ROOT, { base: 'HEAD', shadow: false });
+
+  expect(result).toMatchObject({ status: 'passed', failure: null });
+  expect(vi.mocked(planGateRun).mock.calls).toEqual([
+    [['check:ci', 'typecheck', 'test:unit', 'test:e2e-tools', 'selection']],
+  ]);
+  expect(vi.mocked(reportGateStep).mock.calls).toEqual([
+    ['check:ci', 'running'],
+    ['check:ci', 'passed'],
+    ['typecheck', 'running'],
+    ['typecheck', 'passed'],
+    ['test:unit', 'running'],
+    ['test:unit', 'passed'],
+    ['test:e2e-tools', 'running'],
+    ['test:e2e-tools', 'passed'],
+    ['selection', 'running'],
+    ['selection', 'passed'],
+  ]);
 });
 
 it('checkpoint の前に related のレポートを照合し、宣言テストが欠けていれば差分選択を起動しない', async () => {
