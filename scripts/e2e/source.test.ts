@@ -1,6 +1,10 @@
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  registerGitFixtureTemplates,
+  removeFixtureRoot,
+} from './fixtures/gitFixtureTemplates';
 import fixture from './fixtures/source/project.json';
 import routeFixture from './fixtures/source/routes.json';
 import { buildInventory } from './inventory';
@@ -9,17 +13,13 @@ import { loadSource } from './source';
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
-const temp = realpathSync.native(os.tmpdir());
 const roots: string[] = [];
 const git = (root: string, ...args: string[]) =>
   execFileSync('git', args, {
@@ -32,24 +32,30 @@ const write = (root: string, file: string, content: string) => {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   writeFileSync(path.join(root, file), content);
 };
+
+// 改行の種類ごとに、ページだけを index に載せた雛形を作る。
+const copyTemplate = registerGitFixtureTemplates(
+  'inventory-source-',
+  [false, true],
+  (root, crlf: boolean) => {
+    for (const [file, content] of Object.entries(fixture)) {
+      write(root, file, crlf ? content.replaceAll('\n', '\r\n') : content);
+    }
+    git(root, 'init', '--quiet');
+    git(root, 'add', '--', 'src/app/page.tsx');
+    return { root };
+  },
+);
+
 const createProject = (crlf = false) => {
-  const root = mkdtempSync(path.join(temp, 'inventory-source-'));
+  const { root } = copyTemplate(crlf);
   roots.push(root);
-  for (const [file, content] of Object.entries(fixture)) {
-    write(root, file, crlf ? content.replaceAll('\n', '\r\n') : content);
-  }
-  git(root, 'init', '--quiet');
-  git(root, 'add', '--', 'src/app/page.tsx');
   return root;
 };
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const root of roots.splice(0)) {
-    if (path.dirname(realpathSync.native(root)) !== temp)
-      throw new Error('fixtureの削除範囲が不正です');
-    rmSync(root, { recursive: true, force: true });
-  }
+  for (const root of roots.splice(0)) removeFixtureRoot(root);
 });
 
 describe('loadSource', () => {
