@@ -5,11 +5,16 @@ import { decideE2eToolsScope } from './e2eToolsScope';
 import { SOURCE_READING_TESTS } from './e2eToolsSourceReaders';
 import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
-import { ensureGateQueue, reportGateStage } from './gateQueue';
+import {
+  ensureGateQueue,
+  planGateRun,
+  reportGateStage,
+  reportGateStep,
+} from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { hostSessionId } from './hostSession';
 import { writeArtifact } from './ledgerArtifacts';
-import { runQualityChecks } from './qualityChecks';
+import { QUALITY_CHECK_NAMES, runQualityChecks } from './qualityChecks';
 import { runChangedVerification } from './runChangedVerification';
 import { selectionConsoleSummary } from './selectionConsoleSummary';
 import { writeSelectionProgress } from './selectionProgress';
@@ -29,6 +34,12 @@ import type { QualityCheck, QualityCheckStatus } from './qualityChecks';
 import type { SelectionProgress } from './selectionProgress';
 
 const LATEST_RECEIPT = 'test-results/quality/changed.json';
+/** 選択が何を流すかを決めた後の段。ここから検証の段に入る。 */
+const SELECTION_DECIDED: ReadonlySet<string> = new Set([
+  'no-op',
+  'full-required',
+  'partial',
+]);
 type Selection = Awaited<ReturnType<typeof runChangedVerification>>;
 type ReceiptE2eTools =
   | Extract<E2eToolsScope, { scope: 'full' }>
@@ -243,6 +254,8 @@ export const runQualityChanged = async (
     // 比較元を確かめたあと、入力を固定する前にコマンド全体で順番を待つ。待っている間の編集は検査対象に入る。
     state.phase = 'queue';
     save();
+    // 検証の段は選択の後に分かるので、そこで足す（runVerificationStages）。
+    planGateRun([...QUALITY_CHECK_NAMES, 'selection']);
     await ensureGateQueue({ worktreeRoot: physicalRoot, signal });
     state.startedAt = new Date().toISOString();
     const capture = async () => {
@@ -304,6 +317,7 @@ export const runQualityChanged = async (
       checkpoint,
       onStage: (name, status) => {
         reportGateStage(name);
+        reportGateStep(name, status);
         state.phase = name;
         state.checks[name] = status;
         save();
@@ -315,6 +329,7 @@ export const runQualityChanged = async (
     failure = 'SELECTION_FAILED';
     save();
     let selection: Selection;
+    reportGateStep('selection', 'running');
     try {
       selection = await runChangedVerification(physicalRoot, {
         ...(revisions.mode === 'local' ? { base: revisions.base } : {}),
@@ -323,6 +338,9 @@ export const runQualityChanged = async (
         shadow,
         signal,
         onReceipt: ({ phase, receiptPath }) => {
+          // 何を流すかが決まった時点で選択の段を終え、検証の段に引き継ぐ。
+          if (SELECTION_DECIDED.has(phase))
+            reportGateStep('selection', 'passed');
           state.phase = phase;
           state.selectionReceiptPath = receiptPath;
           try {
