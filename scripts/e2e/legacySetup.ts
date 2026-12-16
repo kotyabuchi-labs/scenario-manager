@@ -5,6 +5,7 @@ import {
   legacyAdmin,
   legacyContextFromEnvironment,
 } from '../../e2e/fixtures/legacyContext';
+import { LEGACY_WORKERS } from '../../e2e/fixtures/legacySchema';
 import { ISOLATED_BASE_URL } from '../../e2e/isolatedRuntime';
 
 import type { FullConfig } from '@playwright/test';
@@ -20,7 +21,7 @@ export default async function legacySetup(config: FullConfig) {
     config.projects.length !== 1 ||
     config.projects[0]?.name !== context.owner.project ||
     config.projects[0]?.use.baseURL !== ISOLATED_BASE_URL ||
-    config.workers !== 1 ||
+    config.workers !== LEGACY_WORKERS[context.owner.project] ||
     config.projects[0]?.retries !== 0
   )
     throw new Error('legacy実行条件と所有環境が一致しません。');
