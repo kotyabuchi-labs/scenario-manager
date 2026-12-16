@@ -31,8 +31,8 @@ GitHub の PR に Artifacts タブが入った（2026-12-15 公開プレビュ�
 | 出力 | 画像を埋め込んだ1枚の HTML。**JavaScript を使わない**: 比較元/head/並べるの切り替えはラジオボタンと CSS の `:checked`、重ねて見比べるスライダーは CSS の `resize: horizontal` の枠で作り、PC/スマホの絞り込みも同じくラジオボタンで行う。外部の資源を読まない。Story 名・パス・ブランチ名はすべて HTML エスケープする | タブの HTML のプレビューでは JavaScript が動かない（2026-12-16、`<script>` の確認用 artifact で確認）。ラジオボタンはキーボードで操作でき、`resize` の枠はキーボードで動かせないため切り替えを主にする。PR から来る文字列を埋め込むため、エスケープが要る |
 | 公開 | `gh api --method PUT repos/{repo}/pulls/{n}/artifacts/{name}`（`type`・`commit_oid`・`body`）。`type` は Markdown が `generic`、HTML が `embedded_html`（`markdown` は 422 になる。2026-12-16 に PR #89 で確認）。公開の直前に PR を読み直し、`state` が open で head が生成したときと同じなら公開する。違えば公開せず、ログに残して成功で終わる（新しい head の実行が公開する） | 古い結果で上書きしない。比較の基準は merge-base なので、main が進んだだけでは止めない |
 | CI での位置づけ | 情報用。必須チェックにしない。失敗しても PR のマージを止めない | 見た目の差は不具合とは限らず、合否はレビューで判断する |
-| ジョブの分け方 | **撮影のジョブ**（`contents: read` だけ。`persist-credentials: false`。PR のコードの install・ビルド・Story の実行はここだけ）と、**公開のジョブ**（`pull-requests: write`。main の公開スクリプトだけを動かし、撮影のジョブの成果物を Actions のアーティファクトで受け取って PUT する。PR のコードは実行しない）に分ける。`GH_TOKEN` は公開のステップにだけ渡す | 同じリポジトリのブランチでも、issue から LLM が書いたコードが来るので、書き込みのトークンを PR のコードに近づけない |
-| 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。画面に関わるかどうかはジョブの中で判定し（下の段1）、関わらない push では何も公開しない | タブは同じ名前の最後に公開した版を「N commit behind」と添えて表示し続ける（2026-12-16 確認）。画面に関わらない push では PR 全体の画面の変化は変わらないので、前の版がそのまま正しい。fork の PR はトークンが読み取り専用で公開できない |
+| ジョブの分け方 | **撮影のジョブ**（`contents: read` だけ。`persist-credentials: false`。PR のコードの install・ビルド・Story の実行はここだけ）と、**公開のジョブ**（`pull-requests: write`。リポジトリのコードを取り出さず、撮影のジョブの成果物を Actions のアーティファクトで受け取り、ワークフローに書いた `gh api` で head と状態を確かめて PUT する。PR のコードは実行しない）に分ける。`GH_TOKEN` は公開のステップにだけ渡す | 同じリポジトリのブランチでも、issue から LLM が書いたコードが来るので、書き込みのトークンを PR のコードに近づけない |
+| 動かす条件 | `pull_request`（opened・synchronize・reopened・ready_for_review）、同じリポジトリのブランチのみ。画面に関わるかどうかはジョブの中で判定し（下の段1）、関わらない push では何も公開しない。ただし merge-base からの差分全体で画面に関わる変更が無くなったとき（画面の変更を取り除いた push）は、前に公開した `Visual Diff` を消す。Dependabot の PR も対象外 | タブは同じ名前の最後に公開した版を「N commit behind」と添えて表示し続ける（2026-12-16 確認）。画面に関わらない push では PR 全体の画面の変化は変わらないので、前の版がそのまま正しい。fork と Dependabot の PR はトークンが読み取り専用で公開できない。画面の変更を取り除いたあとに古い見比べが残ると、今の PR と食い違う |
 | CI の時間 | 初回（キャッシュなし）は2つの Storybook のビルド（各 2〜3 分）＋撮影（80 Story で 3〜5 分）で 15 分前後。2回目以降の push は下の「同じ PR で繰り返し動くときのコスト」で減らす。`timeout-minutes: 30`。head は `.github/actions/setup` を使い、比較元の worktree の install は同じ pnpm の store を使う。Playwright のブラウザーはキャッシュする | |
 | コードとテストの置き場所 | `scripts/e2e/pr-artifacts/` に置き、e2e-tools（`pnpm test:e2e-tools`）で流す | 既存の `vitest.config.ts` は `src/` のテストを分類して拾うだけで、e2e-tools は `scripts/e2e/` の下を1つの範囲として扱う（`E2E_TOOLS_TEST_RANGE`。related の絞り込みと照合がこの範囲を前提にしている）。別の置き場所にすると、品質ゲートの検査一覧（`qualityChecks.ts`）か e2e-tools の範囲の扱いを変えることになる。`scripts/e2e/` には Storybook のビルドの使い回し（`cachedBuild.ts`）など Storybook の検証の道具も既にあり、性質が近い。CI の Quality と `quality:changed` でそのまま流れる |
 | 構成図 | スクリプトでは作らない。Claude が、構成が変わる PR にだけ変更前後の Mermaid を含む Markdown を `Architecture` として公開する。手順はスキル（`.skillshare/skills/pr-artifact/`）にまとめる | 構成の意味はコードから機械的に作れない。図が要るかどうかも判断が要る |
@@ -157,27 +157,27 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 
 ### Step 4-1. 撮影
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/pr-artifacts/visual-diff/capture.ts`、`scripts/e2e/pr-artifacts/visual-diff/run.ts`
-- 変更内容: 比較元と head の静的ビルドを別のポートで配信し、`iframe.html?id=<id>&viewMode=story` を決定事項の安定の手当てをして撮る。JPEG で保存し、分類・HTML の組み立てまでを `run.ts` でつなぐ
+- 変更内容: 比較元と head の静的ビルドを別のポートで配信し、`iframe.html?id=<id>&viewMode=story` を決定事項の安定の手当てをして撮る。続けて撮った2枚が比較で差なしになるまで撮り直す（最大5回。画面の大きさを変えた後のレイアウトの揺れと、角の描画の数画素の揺れを拾ったため）。JPEG で保存し、分類・HTML の組み立てまでを `run.ts` でつなぐ
 
 ### Step 4-2. ワークフロー
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.github/workflows/pr-visual-diff.yml`
-- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（main の `scripts/e2e/pr-artifacts/publish.ts` だけを取り出し、HTML を受け取って `Visual Diff` に公開）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
+- 変更内容: 撮影のジョブ（head を `fetch-depth: 0`・`persist-credentials: false` で取得 → `.github/actions/setup` → merge-base の worktree を作って install・`pnpm prepare` → 両方で `storybook build --test --stats-json` → 対象の判定 → 撮影・比較 → HTML と画像を Actions のアーティファクトに）と、公開のジョブ（コードを取り出さず、HTML を受け取ってワークフローの `gh api` で `Visual Diff` に公開。main のスクリプトを取り出す形は install が要り、この PR がマージされるまで main に無いため、やめた）。`concurrency`・`timeout-minutes: 30`・Playwright のキャッシュ
 
 ### Review Checkpoint: Batch 4（区切り）
 
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` 通過
-- [ ] 比較元どうしを比べて、全 Story が「差なし」になる（`workflow_dispatch` か手元で確かめる）
+- [x] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` 通過（クラウドでは lint・型・単体・e2e-tools 全件まで通過。package.json の変更で full-required になった E2E の段は、PATH の先頭の git がシェルスクリプトのため環境の検査で止まり実行できず、PR の CI で確かめる）
+- [x] 比較元どうしを比べて、全 Story が「差なし」になる（`workflow_dispatch` か手元で確かめる）（手元で 80 件を3回、すべて差なし）
 - [ ] 検証用のブランチ（この PR のブランチから切り、見た目を変える小さな差分を入れる）の下書き PR で `Visual Diff` が公開されることを確かめ、その PR は閉じる
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 5: 繰り返し実行のコストを減らす
 
@@ -214,7 +214,8 @@ PR #89 に対して次を確かめ、結果を決定事項に書き戻す。2026
 | `scripts/e2e/pr-artifacts/publish.ts`（+ test） | 新規 | 公開（PUT）と head の確認 |
 | `scripts/e2e/pr-artifacts/visual-diff/affectedStories.ts`（+ test） | 新規 | 撮る Story の選択 |
 | `scripts/e2e/pr-artifacts/visual-diff/resolveViewport.ts`（+ test） | 新規 | Story ごとの画面の大きさ |
-| `scripts/e2e/pr-artifacts/visual-diff/compare.ts`（+ test） | 新規 | 画素の比較と分類 |
+| `scripts/e2e/pr-artifacts/visual-diff/compare.ts`（+ test） | 新規 | 画素の比較 |
+| `scripts/e2e/pr-artifacts/visual-diff/classify.ts`（+ test） | 新規 | 両側の撮影結果から報告の項目への分類 |
 | `scripts/e2e/pr-artifacts/visual-diff/report.ts`（+ test） | 新規 | HTML の組み立て |
 | `scripts/e2e/pr-artifacts/visual-diff/capture.ts` | 新規 | Playwright での撮影 |
 | `scripts/e2e/pr-artifacts/visual-diff/run.ts` | 新規 | 選択から HTML までの入口 |

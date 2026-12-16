@@ -29,6 +29,7 @@
     "test:unit": "vitest run --config vitest.config.ts",
     "test:e2e-tools": "vitest run --config scripts/e2e/vitest.config.ts",
     "pr-artifact:publish": "tsx scripts/e2e/pr-artifacts/publishCli.ts",
+    "visual-diff": "tsx scripts/e2e/pr-artifacts/visual-diff/run.ts",
     "requirements:check": "tsx scripts/e2e/criteriaCheck.ts",
     "quality:changed": "tsx scripts/e2e/qualityChanged.ts",
     "e2e:ci": "tsx scripts/e2e/ci.ts",
