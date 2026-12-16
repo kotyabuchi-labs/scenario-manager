@@ -1,15 +1,11 @@
-import { isNil } from 'ramda';
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
+import {
+  commitGitFixture,
+  registerGitFixtureTemplates,
+  removeFixtureRoot,
+} from './fixtures/gitFixtureTemplates';
 import { createLedgerFixture } from './fixtures/ledger';
 import { MAX_GIT_FILE_BYTES } from './gitObjects';
 import * as gitRecords from './gitRecords';
@@ -21,24 +17,10 @@ import {
 } from './trustedRevision';
 
 import { execFileSync } from 'node:child_process';
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const temp = realpathSync.native(tmpdir());
 const roots: string[] = [];
-const removeFixtureRoot = (root: string) => {
-  if (dirname(realpathSync.native(root)) !== temp)
-    throw new Error('trusted revision fixtureの削除先が不正です');
-  rmSync(root, { recursive: true, force: true });
-};
 afterEach(() => {
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) removeFixtureRoot(root);
@@ -58,63 +40,30 @@ const writeFixtureFile = (root: string, file: string, contents: string) => {
   writeFileSync(target, contents);
 };
 
-const commitFixture = (root: string) => {
-  runGit(root, ['add', '--all']);
-  runGit(root, [
-    '-c',
-    'core.hooksPath=/dev/null',
-    'commit',
-    '--allow-empty',
-    '-m',
-    'fixture',
-  ]);
-  return runGit(root, ['rev-parse', 'HEAD']);
-};
-
 type ObjectFormat = 'sha1' | 'sha256';
-type FixtureTemplate = { root: string; base: string; head: string };
 
-// git の起動は Windows で重く、並行実行時に時間切れの原因になる。
-// base/head の2コミットを持つ雛形を形式ごとに1回だけ作り、各テストはフォルダーごと複製して使う。
-const createTemplate = (format: ObjectFormat): FixtureTemplate => {
-  const root = mkdtempSync(join(temp, 'e2e-trusted-revision-template-'));
-  try {
+// base/head の2コミットを持つ雛形を形式ごとに作る。
+const copyTemplate = registerGitFixtureTemplates(
+  'e2e-trusted-revision-',
+  ['sha1', 'sha256'] as const,
+  (root, format: ObjectFormat) => {
     runGit(root, ['init', '--template=', `--object-format=${format}`]);
     appendGitFixtureConfig(root, 'Revision fixture');
     writeFixtureFile(root, 'original.txt', 'base');
-    const base = commitFixture(root);
+    const base = commitGitFixture(root);
     writeFixtureFile(root, 'original.txt', 'head');
-    const head = commitFixture(root);
+    const head = commitGitFixture(root);
     return { root, base, head };
-  } catch (error) {
-    // 作りかけの雛形はtemplatesに入らずafterAllで消えないため、ここで回収する。
-    removeFixtureRoot(root);
-    throw error;
-  }
-};
-
-const templates = new Map<ObjectFormat, FixtureTemplate>();
-beforeAll(() => {
-  for (const format of ['sha1', 'sha256'] as const)
-    templates.set(format, createTemplate(format));
-}, 60_000);
-afterAll(() => {
-  for (const template of templates.values()) removeFixtureRoot(template.root);
-  templates.clear();
-});
+  },
+);
 
 const fixture = (format: ObjectFormat = 'sha1') => {
-  const template = templates.get(format);
-  if (isNil(template))
-    throw new Error(`trusted revision fixtureの雛形がありません: ${format}`);
-  const root = mkdtempSync(join(temp, 'e2e-trusted-revision-'));
+  const { root, template } = copyTemplate(format);
   roots.push(root);
-  // replace ref などを書き換えるテストがあるため、状態はテストごとの複製に閉じる。
-  cpSync(template.root, root, { recursive: true });
   const git = (args: string[], input?: string) => runGit(root, args, input);
   const write = (file: string, contents: string) =>
     writeFixtureFile(root, file, contents);
-  const commit = () => commitFixture(root);
+  const commit = () => commitGitFixture(root);
   const { base, head } = template;
   const env = {
     ...process.env,

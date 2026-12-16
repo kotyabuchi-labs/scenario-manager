@@ -590,6 +590,144 @@
           "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
         }
       ]
+    },
+    {
+      "base": "b2b8901929b5e283bf753a24b8ffcb3e173629ce",
+      "policy": [
+        {
+          "deltaId": "008e9dbc03c2620e7ae644c602637a3489abc81864e2cee0d7b65e652b71f581",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLの転送を確かめるcaseをシナリオから外す",
+          "reference": "e2e/sessions/tabs.spec.ts"
+        },
+        {
+          "deltaId": "2f65e7186b6653f1e8a51262beab1e5a3e5075b77a7744ef0d3c6272ae89309b",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの実行条件を外す",
+          "reference": "e2e/auth/sessions.spec.ts"
+        },
+        {
+          "deltaId": "3b0bbe778ddc8b0a9a0c2c6671d157478204def043cf28134fef56a13782c808",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLを開く実行条件を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "3c972032e07acc3b332096b947f955647d9f554f2d43b4206b66ace9f30b3741",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URL経由の未ログイン案内だけを確かめていた契約を外す",
+          "reference": "e2e/ledger/contracts/guest-session-legacy-read.json"
+        },
+        {
+          "deltaId": "607af070bbe9d7e6095432a6b50f9d20bbdf8ea648ddeacb4f7d0655df41e8c9",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLを開く実行条件を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "63fd8ce9f18b729f93f23285eb35e7c1cb43f1edda7421d816f566a29061760f",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLの転送を確かめるcaseを外す",
+          "reference": "e2e/sessions/tabs.spec.ts"
+        },
+        {
+          "deltaId": "8ff613b582e78b2fb919fcb4686e5895f433b1080e025039f02e9c88e0563845",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLの転送を確かめるcaseを外す",
+          "reference": "e2e/sessions/tabs.spec.ts"
+        },
+        {
+          "deltaId": "92500878b74c64d77aa83f8dd8b81ae62c2e9b2ef311c1a819209f29a282e976",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLの転送を確かめるcaseをシナリオから外す",
+          "reference": "e2e/sessions/tabs.spec.ts"
+        },
+        {
+          "deltaId": "99ce5bb9addec30d81c0ebc3504c98e56723dc56fbd208da6e532aaff4b41e66",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URL経由の未ログイン案内だけを確かめていた契約を外す",
+          "reference": "e2e/ledger/contracts/guest-session-legacy-read.json"
+        },
+        {
+          "deltaId": "a8c652598ab30364c44ba5d35e1caebf37fea4752bde7f6a2987f49340cee52b",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLを開く実行条件を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "b8672b02091557fa0493a2164ed1b31fc842505aa39a75f9ee9f16c766d3d323",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLを開く実行条件を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "eeb1cd89e4f9aba81a110fe19d9f28f8d4b78e59c6671f6629e38d4633e55fd2",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧URLの転送を確かめるcaseを外す",
+          "reference": "e2e/sessions/tabs.spec.ts"
+        },
+        {
+          "deltaId": "04d6ca9f94b0902353aa99cd813643e6bd931b20681a4609feede382ae81aa19",
+          "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "422c7030edfe750e00ef6cc485456e6eeef4259e949ea3e7df6d2a0e4d4d2b6b",
+          "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "b9db092a658ecd02cd041f2ea819bacebba0ca69479db626649ae24aabac0840",
+          "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        },
+        {
+          "deltaId": "ee6d7c80ac86d5065e716a52486db88715c2ff882fef0d586c93bc9b81995551",
+          "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
+          "reference": "src/app/(main)/sessions/routeState.ts"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
+          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
+          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
+          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
+          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
+          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
+          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
+          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
+          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
+          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
+          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
+          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
+        }
+      ]
     }
   ]
 }

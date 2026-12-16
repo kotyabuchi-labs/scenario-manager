@@ -107,31 +107,6 @@ test.describe('セッション認証済み機能', () => {
       );
     },
   );
-
-  test(
-    '旧履歴URLからフィルターを保持して履歴へ移行する',
-    {
-      tag: [
-        '@case:redesign-auth-personal-sessions',
-        '@variant:legacy-history-url',
-        '@binding:main',
-      ],
-    },
-    async ({ page }) => {
-      await page.goto(
-        '/sessions?tab=history&roles=player&statuses=completed&historySort=date_asc',
-      );
-      await expect(page).toHaveURL(/\/sessions\/history\?/);
-      const query = new URL(page.url()).searchParams;
-      expect(query.get('roles')).toBe('player');
-      expect(query.get('statuses')).toBe('completed');
-      expect(query.get('historySort')).toBe('date_asc');
-      expect(query.has('tab')).toBe(false);
-      await expect(
-        page.getByRole('heading', { name: '過去のセッション', level: 1 }),
-      ).toBeVisible();
-    },
-  );
 });
 
 // 作成画面の検査は個人セッション一覧へ移動せず開始する。

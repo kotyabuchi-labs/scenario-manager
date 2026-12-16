@@ -115,6 +115,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures のクリーンアップの実装と test-results 内の一時 fixture の記録を読む。',
   },
   {
+    file: 'scripts/e2e/legacySetup.test.ts',
+    reason:
+      'e2e/fixtures のモジュールをモックし、e2e/isolatedRuntime の URL を使う。src/ と docs/ は読まない。',
+  },
+  {
     file: 'scripts/e2e/legacyUiCompatibility.test.ts',
     reason: 'e2e/legacy の基準データと ui-compatibility.json を読む。',
   },

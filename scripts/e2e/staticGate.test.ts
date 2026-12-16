@@ -24,6 +24,7 @@ import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
+import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
 import { execFileSync } from 'node:child_process';
@@ -41,6 +42,74 @@ vi.mock('./surfaceGate', async (original) => ({
     addedDiagnostics: [],
   }),
 }));
+
+// Playwrightの列挙は子プロセスの起動が重い（1回で3つ起動する）。ケースの多くは台帳やsrcだけを変えるため、
+// 列挙の入力（configとspec。下の除外以外の全ファイル）と引数が前回と同じなら、前回の実際の列挙結果を返す。
+// fixtureのspecは@playwright/testしかimportしないので、src・scripts・台帳は列挙に影響しない。
+// configやspecが@playwright/test以外をimportし始めたらこの前提が崩れるため、その場合は失敗させる。
+// 列挙結果のpathはroot相対なので、複製したfixture間でも同じ意味を持つ。失敗は使い回さない。
+vi.mock('./discover', async (original) => {
+  const actual = await original<typeof import('./discover')>();
+  const { createHash } = await import('node:crypto');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { join: joinPath, relative } = await import('node:path');
+  const excluded = new Set([
+    '.git',
+    '.claude',
+    'e2e/ledger',
+    'scripts',
+    'src',
+    'test-results',
+  ]);
+  const inputDigest = (root: string) => {
+    const hash = createHash('sha256');
+    const visit = (directory: string) => {
+      for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
+        (left, right) => left.name.localeCompare(right.name),
+      )) {
+        const path = joinPath(directory, entry.name);
+        const name = relative(root, path).split('\\').join('/');
+        if (excluded.has(name)) continue;
+        if (entry.isDirectory()) visit(path);
+        else {
+          const bytes = readFileSync(path);
+          const specifiers = [
+            ...bytes
+              .toString('utf8')
+              .matchAll(/\b(?:from|import|require)\s*\(?\s*['"]([^'"]+)['"]/g),
+          ].map(([, specifier]) => specifier);
+          if (specifiers.some((specifier) => specifier !== '@playwright/test'))
+            throw new Error(
+              `列挙結果の使い回しは@playwright/test以外をimportしないfixtureが前提です: ${name}`,
+            );
+          hash.update(`${name}\0`).update(bytes).update('\0');
+        }
+      }
+    };
+    visit(root);
+    return hash.digest('hex');
+  };
+  const results = new Map<string, ReturnType<typeof actual.discover>>();
+  const discover: typeof actual.discover = (options) => {
+    if (options.selection !== undefined) return actual.discover(options);
+    const key = JSON.stringify([
+      options.profile,
+      options.config,
+      options.setupProjects ?? null,
+      inputDigest(options.root),
+    ]);
+    const result = results.get(key) ?? actual.discover(options);
+    results.set(key, result);
+    return result.then(
+      (discovery) => structuredClone(discovery),
+      (error: unknown) => {
+        results.delete(key);
+        throw error;
+      },
+    );
+  };
+  return { ...actual, discover };
+});
 
 // Windowsの高負荷時も、複数のguard付きcollectorと後始末の完了を待つ。
 const STATIC_GATE_TIMEOUT_MS = 90_000;
@@ -623,6 +692,93 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       (await check(undefined, revision)).issues.map((issue) => issue.code),
     ).toContain('REMOVED_MIGRATION_HISTORY');
+  });
+
+  it('appの実行先の削除を、比較元と同じ指紋の記録があるときだけ認める', async () => {
+    const { root, state, check } = await createFixture();
+    const executionOf = ({ legacy }: StaticState) => ({
+      schemaVersion: 1,
+      entries: [
+        ...legacy.tests.map(({ key, fingerprint }) => ({
+          key,
+          fingerprint,
+          disposition: 'local',
+        })),
+        ...legacy.registered.map(
+          ({ key, fingerprint, caseId, variant, binding }) => ({
+            key,
+            fingerprint,
+            disposition: 'registered',
+            registration: { caseId, variant, binding },
+          }),
+        ),
+      ],
+    });
+    // 比較元にだけ、削除した機能の case に登録した旧appのtestがあった状態を作る
+    const source = state.legacy.tests.find(({ profile }) => profile === 'app');
+    expect(source).toBeDefined();
+    if (isNil(source)) return;
+    const titlePath = [...source.titlePath.slice(0, -1), 'third'];
+    const retired = {
+      ...source,
+      titlePath,
+      key: legacyKey(source.profile, { ...source, titlePath }),
+      fingerprint: 'a'.repeat(64),
+      caseId: 'retired-case',
+      variant: 'default',
+      binding: 'main',
+    };
+    const before = structuredClone(state);
+    before.legacy.registered.push(retired);
+    save(root, before);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(before));
+    const revision = commit(root);
+
+    save(root, state);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
+    const after = state;
+    const codes = async () =>
+      (await check(after, revision)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      }));
+    expect(await codes()).toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+
+    const record = (fingerprint: string) =>
+      json(root, ARTIFACTS.migrations, {
+        schemaVersion: 1,
+        entries: [
+          {
+            base: revision,
+            policy: [],
+            legacy: [],
+            appRetire: [
+              { key: retired.key, fingerprint, reason: '機能の削除' },
+            ],
+          },
+        ],
+      });
+    await record('0'.repeat(64));
+    expect(await codes()).toEqual(
+      expect.arrayContaining([
+        { code: 'UNUSED_APP_RETIRE_MIGRATION', subject: retired.key },
+        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
+      ]),
+    );
+
+    await record(retired.fingerprint);
+    const issues = await codes();
+    expect(issues).not.toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+    expect(issues).not.toContainEqual({
+      code: 'UNUSED_APP_RETIRE_MIGRATION',
+      subject: retired.key,
+    });
   });
 
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {

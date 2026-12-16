@@ -18,13 +18,9 @@ import type {
   PublicSortOption,
   RoleFilterValue,
   StatusFilterValue,
-  TabType,
   UpcomingSortOption,
 } from './interface';
 import type { PublicSearchPhase } from './publicSearchPhases';
-
-// タブオプション
-const tabOptions = ['upcoming', 'history', 'public'] as const;
 
 // 公開卓ソートオプション
 const publicSortOptions = ['date_asc', 'created_desc', 'seats_desc'] as const;
@@ -92,9 +88,8 @@ export const historySearchParamsParsers = {
     parseAsStringLiteral(historySortOptions).withDefault('date_desc'),
 };
 
-// 旧URLと既存呼び出しの互換性を維持する
+// 募集・参加予定・履歴の各ページが共有するパーサー
 export const searchParamsParsers = {
-  tab: parseAsStringLiteral(tabOptions).withDefault('public'),
   ...publicSearchParamsParsers,
   ...upcomingSearchParamsParsers,
   ...historySearchParamsParsers,
@@ -134,7 +129,6 @@ export const toPublicSearchParams = (
 };
 
 export type {
-  TabType,
   PublicSortOption,
   UpcomingSortOption,
   HistorySortOption,

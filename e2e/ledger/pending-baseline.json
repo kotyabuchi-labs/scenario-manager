@@ -1987,15 +1987,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/_components/SessionTabs.tsx#SessionTabs/handleProtectedTab",
-        "syntaxHash": "9f4e3f60827ddd847527b58ca07d2b39cc0e703240fb85e2bd54985909abed63",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/SessionsBrowse/useSessionsSidePanel.ts#useSessionsSidePanel/changeMonth",
         "syntaxHash": "a9f0673fa43fac3095de40a896bd7cca5b8d846475263fa0ad64002ab120d4bf",
         "occurrence": 0

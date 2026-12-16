@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { legacyMigrationSchema } from './legacy';
+import { appRetireMigrationSchema } from './legacyAppRetire';
 import { deferredLiveMigrationSchema } from './legacyDeferredLive';
 import { policyMigrationSchema } from './policy';
 
@@ -13,6 +14,7 @@ export const migrationsSchema = z.strictObject({
       policy: z.array(policyMigrationSchema),
       legacy: z.array(legacyMigrationSchema),
       deferredLive: z.array(deferredLiveMigrationSchema).optional(),
+      appRetire: z.array(appRetireMigrationSchema).optional(),
     }),
   ),
 });
