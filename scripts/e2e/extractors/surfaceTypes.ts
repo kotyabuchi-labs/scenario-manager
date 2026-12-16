@@ -20,6 +20,10 @@ type Frame = {
   mountSiteIds: readonly string[];
   arrayItem?: ReadonlyMap<ts.Symbol, ts.Expression>;
   arraySites?: readonly { location: string; root: ts.Node }[];
+  parameterCallbacks?: ReadonlyMap<
+    ts.Symbol,
+    ts.ArrowFunction | ts.FunctionExpression
+  >;
 };
 type EntryRoot = { entry: SurfaceEntry; node: FunctionNode };
 type BoundValue =
@@ -31,7 +35,8 @@ type BoundValue =
       sourceNode?: ts.Node;
     }
   | { kind: 'absent' }
-  | { kind: 'unknown'; node: ts.Node };
+  | { kind: 'unknown'; node: ts.Node }
+  | { kind: 'runtime-local'; name: 'reset' };
 type Candidate = {
   entry: SurfaceEntry;
   site: SurfaceSite;

@@ -756,6 +756,44 @@ export default function Page() { return <>
     ]);
   });
 
+  it.each([
+    ['loadingなし', '', true],
+    ['falseのloading', 'loading={false}', true],
+    ['動的なloading', 'loading={isPending}', true],
+    ['値を省略したloading', 'loading', false],
+    ['trueのloading', 'loading={true}', false],
+  ])('Buttonが%sの場合の子の操作を判定する', (_name, attribute, readsChild) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function forwardRef(render: (props: { [key: string]: unknown }, ref: unknown) => unknown): unknown;',
+      'node_modules/@ark-ui/react/factory/index.d.ts':
+        'export declare const ark: {button: unknown};',
+      'styled-system/jsx/index.d.ts':
+        'export declare function styled(tag: unknown, recipe: unknown): unknown;',
+      'src/components/elements/button/button.tsx': `import {forwardRef} from 'react';
+import {ark} from '@ark-ui/react/factory';
+import {styled} from 'styled-system/jsx';
+const StyledButton = styled(ark.button, null);
+export const Button = forwardRef((props, ref) => {
+  const {loading, loadingText, children, ...rest} = props;
+  const label = typeof children === 'string' ? <span>{children}</span> : children;
+  if (rest.asChild) return <StyledButton {...rest} ref={ref}>{children}</StyledButton>;
+  return <StyledButton {...rest} ref={ref}>{loading ? loadingText : label}</StyledButton>;
+});`,
+      [PAGE]: `import {Button} from "@/components/elements/button/button";
+declare const isPending: boolean;
+export default function Page() {
+  return <Button ${attribute}><span id="child" onClick={save}/></Button>;
+}`,
+    });
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual(
+      readsChild ? ['id=child'] : [],
+    );
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      readsChild ? [] : ['SURFACE_UNRESOLVED_CHILDREN'],
+    );
+  });
+
   it('loading分岐の非loading側だけでchildrenを確定する', () => {
     const result = analyze({
       'node_modules/react/index.d.ts':

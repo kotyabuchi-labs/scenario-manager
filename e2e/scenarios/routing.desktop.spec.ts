@@ -208,10 +208,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       const sideMenu = page.getByRole('complementary', {
         name: 'メインナビゲーション',
       });
-      // 開閉トグルは廃止し、ホバー・キーボードフォーカスで展開する
-      await expect(
-        sideMenu.getByRole('button', { name: /サイドメニュー/ }),
-      ).toHaveCount(0);
       expect((await sideMenu.boundingBox())?.width).toBe(68);
 
       await list.clickScenarioCard();

@@ -35,6 +35,7 @@ jobs:
         run: pnpm e2e:ci plan
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          # 承認の配列を渡し、比較元と比べて増えた保留の集合の digest と照合する。
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -109,7 +110,6 @@ jobs:
           scripts/e2e/surfaceHistoryCheck.test.ts
           scripts/e2e/surfaceGate.test.ts
           scripts/e2e/ledgerSurfaceRefresh.test.ts
-          scripts/e2e/ledgerSurfaceRecovery.test.ts
           scripts/e2e/surfaceReceipt.test.ts
           scripts/e2e/ciPartition.test.ts
           scripts/e2e/ciPartitionAggregate.test.ts

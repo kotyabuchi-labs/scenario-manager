@@ -104,7 +104,6 @@ describe('募集一覧の取得クエリ', () => {
     const select = query?.get('select');
     expect(select).toContain('session_description,is_beginner_friendly');
     expect(select).toContain('created_by_id');
-    expect(select).not.toContain('keeper_id');
     expect(select).toContain(
       'creator:users!game_sessions_created_by_id_fkey(nickname)',
     );

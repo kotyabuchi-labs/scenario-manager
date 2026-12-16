@@ -15,6 +15,8 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
+import { createLocalParameterCallers } from './localParameterCallers';
+import { inlineReactCallback } from './reactMemoCallbacks';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -42,6 +44,7 @@ export const resolveSurfaceCallbacks = ({
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const localParameterCallers = createLocalParameterCallers(context);
   const core = new Map(nodes.map((node) => [node.id, node]));
   const actions = new Map<string, string[]>();
   for (const edge of edges) {
@@ -158,6 +161,7 @@ export const resolveSurfaceCallbacks = ({
       let previous = initialFrom;
       const seen = new Map<Frame, Set<ts.Node>>();
       for (let depth = 0; depth < MAX_DEPTH; depth++) {
+        if (current.kind === 'runtime-local') return undefined;
         if (current.kind === 'absent') {
           if (absenceIsSafe || isNil(occurrence)) trace.omitted = true;
           else issue(trace, occurrence, 'SURFACE_CALLBACK_CALL_UNKNOWN');
@@ -179,6 +183,7 @@ export const resolveSurfaceCallbacks = ({
         frameNodes.add(expression);
         seen.set(frame, frameNodes);
         const prop = readProp(frame, expression);
+        if (prop?.kind === 'runtime-local') return undefined;
         if (!isNil(prop)) {
           const name = adapters.propName(expression);
           if (isNil(name)) {
@@ -211,11 +216,25 @@ export const resolveSurfaceCallbacks = ({
           current = { ...current, expression: alias };
           continue;
         }
-        if (ts.isCallExpression(expression)) {
-          const receiver = adapters.bindReceiver(expression);
-          if (!isNil(receiver)) {
+        if (ts.isIdentifier(expression)) {
+          const binding = index.valueSymbol(expression)?.valueDeclaration;
+          const returned =
+            !isNil(binding) && ts.isBindingElement(binding)
+              ? index.hookReturnValue(binding)
+              : undefined;
+          if (!isNil(returned) && !adapters.isReassigned(expression)) {
             syntax(trace, expression);
-            current = { ...current, expression: receiver };
+            current = { ...current, expression: returned };
+            continue;
+          }
+        }
+        if (ts.isCallExpression(expression)) {
+          const target =
+            inlineReactCallback(context.checker, expression)?.body ??
+            adapters.bindReceiver(expression);
+          if (!isNil(target)) {
+            syntax(trace, expression);
+            current = { ...current, expression: target };
             continue;
           }
         }
@@ -323,9 +342,21 @@ export const resolveSurfaceCallbacks = ({
         }
         return;
       }
+      const symbol = ts.isIdentifier(expression)
+        ? index.valueSymbol(expression)
+        : undefined;
+      const callback = isNil(symbol)
+        ? undefined
+        : frame.parameterCallbacks?.get(symbol);
+      if (!isNil(callback)) {
+        interpret(trace, { expression: callback, frame, from }, occurrence);
+        return;
+      }
       const record = adapters.isTypeOnlyReference(expression)
         ? undefined
-        : index.resolveFunction(expression);
+        : isNil(symbol)
+          ? index.resolveFunction(expression)
+          : index.resolveSymbol(symbol);
       const fn =
         record?.node ?? (inlineFunction(expression) ? expression : undefined);
       if (isNil(fn) || ts.isConstructorDeclaration(fn) || !index.filePath(fn)) {
@@ -354,11 +385,22 @@ export const resolveSurfaceCallbacks = ({
       const target = endpoint(fn);
       flow(trace, 'invoke-handler', from, target, occurrence);
       syntax(trace, fn);
+      const previous = frame.parameterCallbacks;
+      const bindings = ts.isCallExpression(occurrence)
+        ? localParameterCallers.forCall(fn, occurrence)
+        : undefined;
+      // props の供給は frame の同一性で管理するため、本文の間だけ引数を結ぶ。
+      if (!isNil(bindings))
+        frame.parameterCallbacks = new Map([...(previous ?? []), ...bindings]);
       active.add(fn);
       try {
         walk(trace, fn.body, frame, target);
       } finally {
         active.delete(fn);
+        if (!isNil(bindings)) {
+          if (isNil(previous)) delete frame.parameterCallbacks;
+          else frame.parameterCallbacks = previous;
+        }
       }
     };
 
@@ -397,7 +439,10 @@ export const resolveSurfaceCallbacks = ({
         }
       }
       const callee = unwrapExpression(call.expression);
+      const trusted = adapters.trustedKind(call);
+      const isDomOperation = trusted === 'event' || trusted === 'focus';
       if (
+        !isDomOperation &&
         (ts.isElementAccessExpression(callee) ||
           ts.isPropertyAccessExpression(callee)) &&
         callee.questionDotToken
@@ -434,7 +479,7 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(callee, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (call.questionDotToken) {
+      if (!isDomOperation && call.questionDotToken) {
         const wasOmitted = trace.omitted;
         trace.omitted = false;
         const optional = chase(
@@ -455,10 +500,7 @@ export const resolveSurfaceCallbacks = ({
       }
       for (const argument of call.arguments)
         walk(trace, argument, frame, owner);
-      const kind = adapters.callKind(call.expression);
-      const argument = call.arguments[0];
-      if (kind === 'local-state' || kind === 'query-cache') return;
-      if (isNil(kind) && adapters.isPureCall(call)) {
+      if (trusted === 'pure') {
         // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
           if (
@@ -466,8 +508,10 @@ export const resolveSurfaceCallbacks = ({
             !isNil(item.body)
           )
             walk(trace, item.body, frame, owner);
-        return;
       }
+      if (!isNil(trusted)) return;
+      const kind = adapters.callKind(call.expression);
+      const argument = call.arguments[0];
       if (
         kind === 'transition' &&
         call.arguments.length === 1 &&

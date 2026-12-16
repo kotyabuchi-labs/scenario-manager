@@ -117,10 +117,6 @@ export const createObjectSpreadReader = (
     readonly Field[] | null
   >();
   const spreadOnly = new WeakMap<ts.VariableDeclaration, boolean>();
-  const valueSymbol = (node: ts.Identifier) =>
-    ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
-      ? checker.getShorthandAssignmentValueSymbol(node.parent)
-      : checker.getSymbolAtLocation(node);
 
   const fields = (literal: ts.ObjectLiteralExpression) => {
     const result: Field[] = [];
@@ -144,7 +140,7 @@ export const createObjectSpreadReader = (
         });
       } else {
         // shorthandのname自身はproperty symbolなので、同じvalue symbolを指す宣言名を使う。
-        const symbol = checker.getShorthandAssignmentValueSymbol(property);
+        const symbol = index.valueSymbol(name);
         const value = bindingName(
           symbol?.valueDeclaration ?? symbol?.declarations?.[0],
         );
@@ -172,7 +168,7 @@ export const createObjectSpreadReader = (
       if (
         ts.isIdentifier(node) &&
         node !== declaration.name &&
-        valueSymbol(node) === symbol &&
+        index.valueSymbol(node) === symbol &&
         (enclosingFunction(node) !== owner ||
           !spreadUse(node) ||
           node.getStart() < declaration.getEnd())
@@ -186,7 +182,7 @@ export const createObjectSpreadReader = (
   };
 
   const localLiteral = (node: ts.Identifier, owner: FunctionNode) => {
-    const symbol = valueSymbol(node);
+    const symbol = index.valueSymbol(node);
     const declaration = symbol?.valueDeclaration;
     if (
       !symbol ||

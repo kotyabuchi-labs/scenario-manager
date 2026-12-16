@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -34,6 +35,168 @@ export class Service {
   field = () => {}; static field = () => {};
 }
 `;
+
+describe('hookReturnValue', () => {
+  const readValue = (
+    source: string,
+    extra: Record<string, string> = {},
+    bindingName = 'handler',
+  ) => {
+    const path = 'src/component.ts';
+    const context = createSourceFixture({ ...extra, [path]: source });
+    const file = context.files.find((file) => file.path === path)?.sourceFile;
+    if (isNil(file)) throw new Error('分割代入のfixtureがありません。');
+    const binding = collect(file, ts.isBindingElement).find(
+      ({ name }) => name.getText() === bindingName,
+    );
+    if (isNil(binding)) throw new Error('対象の分割代入がありません。');
+    return createSourceIndex(context).hookReturnValue(binding);
+  };
+
+  it.each([
+    ['{ handler }', 'handler', 'handler'],
+    ['{ save: doSave }', 'save: handler', 'doSave'],
+    ['{ save: () => {} }', 'save: handler', '() => {}'],
+  ])('戻り値 %s から分割代入されたプロパティの値を返す', (object, binding, value) => {
+    const expression = readValue(
+      `import { useThing } from './useThing';
+        const { ${binding} } = useThing();`,
+      {
+        'src/useThing.ts': `
+            export function useThing() {
+              const handler = () => { return 1; };
+              const doSave = () => {};
+              return ${object};
+            }
+          `,
+      },
+    );
+    expect(expression?.getText()).toBe(value);
+  });
+
+  const destructure = 'const { save: handler } = useThing();';
+  it.each([
+    ['letの分割代入', 'let { save: handler } = useThing();'],
+    ['ネストした分割代入', 'const { other: { save: handler } } = useThing();'],
+    ['既定値付きの分割代入', 'const { save: handler = save } = useThing();'],
+    ['引数の分割代入', 'function Component({ save: handler } = useThing()) {}'],
+    ['残余の分割代入', 'const { ...handler } = useThing();'],
+    ['配列の分割代入', 'const [handler] = useThing();'],
+    ['分割代入の計算キー', "const { ['save']: handler } = useThing();"],
+    ['初期化式のない分割代入', 'const { save: handler };'],
+    ['new式による初期化', 'const { save: handler } = new useThing();'],
+    ['オプショナル呼び出し', 'const { save: handler } = useThing?.();'],
+    ['括弧で囲んだcallee', 'const { save: handler } = (useThing)();'],
+  ])('%sではプロパティの値を確定しない', (_name, binding) => {
+    expect(
+      readValue(`
+        const save = () => {};
+        const other = { save };
+        function useThing() { return { save, handler: save, other }; }
+        ${binding}
+      `),
+    ).toBeUndefined();
+  });
+
+  it('入れ子のパターンに束縛するプロパティの値を確定しない', () => {
+    expect(
+      readValue(
+        `
+          function useThing() {
+            const save = { handler: () => {} };
+            return { save };
+          }
+          const { save: { handler } } = useThing();
+        `,
+        {},
+        '{ handler }',
+      ),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'async関数',
+      'async function useThing() { return { save }; }',
+      destructure,
+    ],
+    ['generator', 'function* useThing() { return { save }; }', destructure],
+    [
+      'コンストラクター',
+      'class useThing { constructor() { return { save }; } }',
+      destructure,
+    ],
+    [
+      'フック名でない関数',
+      'function getThing() { return { save }; }',
+      'const { save: handler } = getThing();',
+    ],
+    [
+      '実装を特定できないフック',
+      'declare function useThing(): { save: () => void };',
+      destructure,
+    ],
+  ])('%sの呼び出しからはプロパティの値を確定しない', (_name, declaration, binding) => {
+    expect(
+      readValue(`
+          const save = () => {};
+          ${declaration}
+          ${binding}
+        `),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    ['複数のreturn', 'if (ready) return; return { save };', destructure],
+    ['オブジェクトを返さないreturn', 'return;', destructure],
+    ['識別子の戻り値', 'const result = { save }; return result;', destructure],
+    ['戻り値のspread', 'return { save, ...other };', destructure],
+    ['戻り値の計算キー', "return { save, ['other']: save };", destructure],
+    ['メソッドの省略記法', 'return { save() {} };', destructure],
+    [
+      'getterのプロパティ',
+      'return { get save() { return save; } };',
+      destructure,
+    ],
+    ['重複キー', 'return { save, save: save };', destructure],
+    [
+      '式で計算したプロパティの値',
+      'return { save: makeHandler() };',
+      destructure,
+    ],
+    ['既定値付きのshorthand', 'return { save = () => {} };', destructure],
+    [
+      'プロトタイプを設定するプロパティ',
+      'return { __proto__: save };',
+      'const { __proto__: handler } = useThing();',
+    ],
+    ['該当キーのない戻り値', 'return { other: save };', destructure],
+  ])('%sからはプロパティの値を確定しない', (_name, body, binding) => {
+    expect(
+      readValue(`
+        declare const ready: boolean;
+        declare const other: Record<string, unknown>;
+        declare function makeHandler(): () => void;
+        const save = () => {};
+        function useThing() { ${body} }
+        ${binding}
+      `),
+    ).toBeUndefined();
+  });
+
+  it('node_modulesのフックからはプロパティの値を確定しない', () => {
+    expect(
+      readValue(
+        `import { useThing } from './node_modules/other-package/index';
+        const { save: handler } = useThing();`,
+        {
+          'src/node_modules/other-package/index.ts':
+            'export function useThing() { return { save: () => {} }; }',
+        },
+      ),
+    ).toBeUndefined();
+  });
+});
 
 describe('createSourceIndex', () => {
   it('lexical親・property・class memberから名前を作り、行番号をIDへ使わない', () => {

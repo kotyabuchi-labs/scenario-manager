@@ -1,188 +1,115 @@
 import { describe, expect, it } from 'vitest';
 
-import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
 import {
-  buildSurfaceMigrationRecord,
-  checkSurfacePending,
-  surfacePendingDigest,
-} from './surfaceMigration';
-import { surfacePendingSchema } from './surfaceMigrationSchema';
-import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+  LedgerRebaselineApprovalError,
+  pendingAdditionsDigest,
+  verifyLedgerRebaselineApproval,
+} from './ledgerRebaseline';
 
-import type { SurfacePendingItem } from './surfaceMigrationSchema';
+import { createHash } from 'node:crypto';
 
-const base = 'a'.repeat(40);
-const head = 'b'.repeat(40);
-const baselineDigest = 'f'.repeat(64);
-const oldDiagnostic = {
-  category: 'render-diagnostic',
-  entry: { kind: 'product', id: 'page:src/app/page.tsx' },
-  code: 'SURFACE_UNRESOLVED_COMPONENT',
-  mountSiteIds: ['surface-site:old'],
-  anchor: {
-    ownerId: 'function:render',
-    syntaxHash: 'a'.repeat(64),
-    occurrence: 0,
-  },
-} satisfies SurfacePendingItem;
-const newDiagnostic = {
-  ...oldDiagnostic,
-  mountSiteIds: ['surface-site:new'],
+const additions = {
+  core: ['core-z', 'core-a'],
+  surface: ['surface-z', 'surface-a'],
 };
-const existingDeficiency = {
-  category: 'deficiency',
-  deficiency: {
-    target: `surface:${'b'.repeat(64)}`,
-    aspect: 'contract',
-    layer: null,
-    caseId: null,
-    variant: null,
-    actorBindings: null,
-    profile: null,
-    project: null,
-    runtime: null,
-  },
-} satisfies SurfacePendingItem;
-const pending = (...items: SurfacePendingItem[]) =>
-  surfacePendingSchema.parse({ schemaVersion: 1, items });
-
-const fixture = (next = pending(newDiagnostic, existingDeficiency)) => {
-  const previous = pending(oldDiagnostic, existingDeficiency);
-  const observation = { observationDigest: 'c'.repeat(64), pending: previous };
-  const migration = buildSurfaceMigrationRecord({
-    observationBaseSha: 'c'.repeat(40),
-    ruleDigest: 'd'.repeat(64),
-    old: observation,
-    current: observation,
-  });
-  return {
-    input: {
-      base: { pending: previous, migration },
-      head: { pending: next, migration },
-      current: next,
-    },
-    expected: {
-      base,
-      head,
-      pendingDigest: surfacePendingDigest(next),
-      baselineDigest,
-    },
-  };
+const digest = pendingAdditionsDigest(additions);
+const entry = { digest, note: '' };
+const request = {
+  entry,
+  core: ['core-a', 'core-z'],
+  surface: ['surface-a', 'surface-z'],
 };
 
-describe('UI保留一覧の作り直し', () => {
-  it('承認がなければ比較元にないキーを拒否する', () => {
-    const { input } = fixture();
-    expect(() => checkSurfacePending(input)).toThrow(SurfacePendingSubsetError);
-    const rebaseline = {
-      base,
-      head,
-      readBaselineDigest: () => baselineDigest,
-      approval: '',
+describe('増えた保留の作り直し承認', () => {
+  it('昇順の集合とスキーマ版を改行付きのJSONとしてハッシュする', () => {
+    const payload = {
+      schemaVersion: 1,
+      core: ['core-a', 'core-z'],
+      surface: ['surface-a', 'surface-z'],
     };
-    expect(() => checkSurfacePending({ ...input, rebaseline })).toThrow(
-      SurfacePendingSubsetError,
+    expect(digest).toBe(
+      createHash('sha256')
+        .update(`${JSON.stringify(payload)}\n`)
+        .digest('hex'),
     );
+    expect(pendingAdditionsDigest(payload)).toBe(digest);
   });
 
-  it('比較元・HEAD・保留一覧が承認と一致すれば診断を入れ替えられる', () => {
-    const { input, expected } = fixture();
-    expect(() =>
-      checkSurfacePending({
-        ...input,
-        rebaseline: {
-          base,
-          head,
-          readBaselineDigest: () => baselineDigest,
-          approval: JSON.stringify(expected),
+  it('他のPRの承認が前後にあっても一致するdigestがあれば通る', () => {
+    const raw = JSON.stringify([
+      { digest: 'a'.repeat(64), note: 'PR #42' },
+      { digest },
+      { digest: 'b'.repeat(64), note: 'PR #43' },
+    ]);
+    expect(() => verifyLedgerRebaselineApproval(additions, raw)).not.toThrow();
+  });
+
+  it('digestの重複を受け入れ、noteを照合に使わない', () => {
+    const raw = JSON.stringify([
+      { digest, note: 'PR #42' },
+      { digest, note: 'あ'.repeat(200) },
+    ]);
+    expect(() => verifyLedgerRebaselineApproval(additions, raw)).not.toThrow();
+  });
+
+  it('追加が1件違えば新しいdigestを求め、生の承認値は返さない', () => {
+    const changed = { ...additions, surface: ['surface-a'] };
+    const changedDigest = pendingAdditionsDigest(changed);
+    const raw = JSON.stringify([{ digest, note: '非公開メモ' }]);
+    expect(changedDigest).not.toBe(digest);
+    const verify = () => verifyLedgerRebaselineApproval(changed, raw);
+    expect(verify).toThrow(LedgerRebaselineApprovalError);
+    expect(verify).toThrow(
+      expect.objectContaining({
+        reason: 'unmatched',
+        request: {
+          ...request,
+          entry: { digest: changedDigest, note: '' },
+          surface: ['surface-a'],
         },
       }),
-    ).not.toThrow();
+    );
+    expect(verify).not.toThrow(/非公開メモ/u);
+    expect(verify).not.toThrow(digest);
   });
 
   it.each([
-    'base',
-    'head',
-    'pendingDigest',
-    'baselineDigest',
-  ] as const)('%sが承認と一致しなければ拒否する', (field) => {
-    const { input, expected } = fixture();
-    const value = field.endsWith('Digest') ? 'e'.repeat(64) : 'd'.repeat(40);
-    const approval = JSON.stringify({ ...expected, [field]: value });
-    expect(() =>
-      checkSurfacePending({
-        ...input,
-        rebaseline: {
-          base,
-          head,
-          readBaselineDigest: () => baselineDigest,
-          approval,
-        },
-      }),
-    ).toThrow(LedgerRebaselineApprovalError);
-  });
-
-  it('承認と一致しても比較元にない契約不足を拒否する', () => {
-    const newDeficiency = {
-      ...existingDeficiency,
-      deficiency: {
-        ...existingDeficiency.deficiency,
-        target: `surface:${'e'.repeat(64)}`,
-      },
-    };
-    const { input, expected } = fixture(
-      pending(newDiagnostic, existingDeficiency, newDeficiency),
-    );
-    expect(() =>
-      checkSurfacePending({
-        ...input,
-        rebaseline: {
-          base,
-          head,
-          readBaselineDigest: () => baselineDigest,
-          approval: JSON.stringify(expected),
-        },
-      }),
-    ).toThrow(
-      expect.objectContaining({
-        name: 'SurfacePendingSubsetError',
-        items: [newDeficiency],
-      }),
+    undefined,
+    '',
+    '  ',
+    '[]',
+  ])('承認なし（%j）なら追加項目の承認を求める', (raw) => {
+    expect(() => verifyLedgerRebaselineApproval(additions, raw)).toThrow(
+      expect.objectContaining({ reason: 'missing', request }),
     );
   });
 
-  it('承認と一致しても移行記録の変更を拒否する', () => {
-    const { input, expected } = fixture();
-    expect(() =>
-      checkSurfacePending({
-        ...input,
-        head: {
-          ...input.head,
-          migration: { ...input.head.migration, ruleDigest: 'e'.repeat(64) },
-        },
-        rebaseline: {
-          base,
-          head,
-          readBaselineDigest: () => baselineDigest,
-          approval: JSON.stringify(expected),
-        },
-      }),
-    ).toThrow('既存のUI初期移行記録は変更できません');
+  it.each([
+    '{',
+    'null',
+    JSON.stringify({
+      base: 'a'.repeat(40),
+      head: 'b'.repeat(40),
+      pendingDigest: digest,
+      baselineDigest: digest,
+    }),
+    JSON.stringify([{ digest: digest.slice(1) }]),
+    JSON.stringify([{ digest: 'g'.repeat(64) }]),
+    JSON.stringify([{ digest, note: 'a'.repeat(201) }]),
+    JSON.stringify([{ digest, note: 1 }]),
+    JSON.stringify([entry, { digest, extra: '余分なキー' }]),
+  ])('不正な承認形式（%j）を拒否する', (raw) => {
+    expect(() => verifyLedgerRebaselineApproval(additions, raw)).toThrow(
+      expect.objectContaining({ reason: 'invalid', request }),
+    );
   });
 
-  it('承認と保存した保留が一致しても現在の観測と違えば拒否する', () => {
-    const { input, expected } = fixture();
+  it.each([
+    undefined,
+    '{',
+  ])('保留の増加が無い場合は承認（%j）を読まない', (raw) => {
     expect(() =>
-      checkSurfacePending({
-        ...input,
-        current: pending(newDiagnostic, oldDiagnostic, existingDeficiency),
-        rebaseline: {
-          base,
-          head,
-          readBaselineDigest: () => baselineDigest,
-          approval: JSON.stringify(expected),
-        },
-      }),
-    ).toThrow('保存UI不足が現在の観測と一致しません');
+      verifyLedgerRebaselineApproval({ core: [], surface: [] }, raw),
+    ).not.toThrow();
   });
 });

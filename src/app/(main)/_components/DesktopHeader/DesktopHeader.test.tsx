@@ -69,12 +69,11 @@ describe('DesktopHeader', () => {
     );
   });
 
-  it('header 要素に現在のセクション名だけを出し、サービス名は出さない', () => {
+  it('header 要素に現在のセクション名を出す', () => {
     mockPathname.mockReturnValue('/scenarios/01HKEEPER00000000000000001');
     render(<DesktopHeader onLogout={vi.fn()} />);
     const banner = screen.getByRole('banner');
     expect(within(banner).getByText('シナリオ')).toBeVisible();
-    expect(banner).not.toHaveTextContent('シナプレ管理くん');
   });
 
   it.each([

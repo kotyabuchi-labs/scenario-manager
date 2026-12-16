@@ -4,6 +4,7 @@ import {
   baselineDigest,
   baselineSchema,
   checkBaseline,
+  isNewSourceDiagnostic,
   serializeBaseline,
 } from './baseline';
 import {
@@ -15,18 +16,13 @@ import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
-import { legacyManifestSchema } from './legacy';
+import { buildApprovalRequest } from './ledgerRebaseline';
 import { ARTIFACTS, collectStaticState } from './staticGate';
-import {
-  prepareSurfaceMigration,
-  readSurfaceStateAtRevision,
-  SURFACE_ARTIFACTS,
-} from './surfaceGate';
+import { readSurfaceStateAtRevision, SURFACE_ARTIFACTS } from './surfaceGate';
 import {
   assertSurfaceMigrationUnchanged,
   checkSurfacePending,
   serializeSurfacePending,
-  surfacePendingDigest,
   surfacePendingKey,
 } from './surfaceMigration';
 import {
@@ -38,7 +34,6 @@ import { readRevisionFile, resolveRevisions } from './trustedRevision';
 
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isDeepStrictEqual } from 'node:util';
 
 const assertLocalWriter = () => {
   if (process.env.CI || process.env.GITHUB_ACTIONS === 'true')
@@ -92,18 +87,11 @@ const assertWriterUnchanged = async (
 /** 固定HEADと作業ツリーを照合して、通常更新または作り直しの候補を保存する。 */
 export const refreshLedger = async (
   root: string,
-  mode: 'bootstrap' | 'update' | 'rebaseline',
+  mode: 'update' | 'rebaseline',
   base = 'HEAD',
 ) => {
   assertLocalWriter();
   const previous = readArtifact(root, ARTIFACTS.baseline);
-  if (mode === 'bootstrap') {
-    if (!isNil(previous))
-      throw new Error('baselineは既に存在します。bootstrapで上書きできません');
-    throw new Error(
-      'e2e:ledger:bootstrapはv1専用の旧コマンドです。v2の初期化には使用できません。',
-    );
-  }
   if (isNil(previous)) throw new Error('保存済みcore baselineがありません。');
   baselineSchema.parse(parseArtifact(previous, ARTIFACTS.baseline));
   const revisions = await resolveRevisions({
@@ -124,17 +112,16 @@ export const refreshLedger = async (
     ),
   );
   const state = await collectStaticState(root);
-  const issues = checkBaseline({
+  const coreIssues = checkBaseline({
     base: coreCompared,
     head: state.baseline,
     current: state.baseline.items,
-  }).filter(
-    // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
-    (issue) =>
-      mode !== 'rebaseline' ||
-      issue.code !== 'NEW_PENDING_ITEM' ||
-      !issue.subject.startsWith('["source-diagnostic"'),
-  );
+  });
+  // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
+  const issues =
+    mode === 'rebaseline'
+      ? coreIssues.filter((issue) => !isNewSourceDiagnostic(issue))
+      : coreIssues;
   if (issues.length)
     throw new Error(`不足を増やす更新はできません: ${JSON.stringify(issues)}`);
   const criteria =
@@ -154,6 +141,7 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
+  let approvalRequest: ReturnType<typeof buildApprovalRequest> | undefined;
   if (mode === 'rebaseline') {
     assertSurfaceMigrationUnchanged(history.migration, working.migration);
     // 作り直しでも、比較元に無い契約不足は保存しない（ゲートも承認があっても拒否する）。
@@ -161,14 +149,24 @@ export const refreshLedger = async (
     if (isNil(compared))
       throw new Error('作り直しの比較元にUI移行履歴がありません。');
     const known = new Set(compared.pending.items.map(surfacePendingKey));
-    const addedDeficiencies = state.surfacePending.items.filter(
-      (item) =>
-        item.category === 'deficiency' && !known.has(surfacePendingKey(item)),
+    const added = state.surfacePending.items.filter(
+      (item) => !known.has(surfacePendingKey(item)),
+    );
+    const addedDeficiencies = added.filter(
+      (item) => item.category === 'deficiency',
     );
     if (addedDeficiencies.length)
       throw new Error(
         `作り直しで契約不足を増やせません: ${addedDeficiencies.length}件`,
       );
+    const core = coreIssues
+      .filter(isNewSourceDiagnostic)
+      .map(({ subject }) => subject);
+    if (core.length || added.length)
+      approvalRequest = buildApprovalRequest({
+        core,
+        surface: added.map(surfacePendingKey),
+      });
   } else {
     checkSurfacePending({
       base: history,
@@ -205,124 +203,13 @@ export const refreshLedger = async (
   return {
     mode,
     pendingItems: state.baseline.items.length,
-    baselineDigest: baselineDigest(state.baseline),
-    reviewRequired: mode === 'rebaseline',
-    // 作り直しの承認（E2E_LEDGER_REBASELINE_APPROVAL）は、コミット後の head で組み立てる。
-    ...(mode === 'rebaseline'
+    ...(mode === 'update'
       ? {
-          base: revisions.base,
-          pendingDigest: surfacePendingDigest(state.surfacePending),
+          baselineDigest: baselineDigest(state.baseline),
+          reviewRequired: false,
         }
       : {}),
-  };
-};
-
-/** 旧v1を同じ抽出器で観測し、許容集合の再生成を専用移行だけに限定する。 */
-const prepareInitialSurfaceLegacy = (
-  root: string,
-  head: string,
-  currentInput: Awaited<ReturnType<typeof collectStaticState>>['legacy'],
-) => {
-  const headLegacy = legacyManifestSchema.parse(
-    parseArtifact(
-      readRevisionFile(root, head, ARTIFACTS.legacy),
-      ARTIFACTS.legacy,
-    ),
-  );
-  const workingText = readArtifact(root, ARTIFACTS.legacy);
-  const workingLegacy = legacyManifestSchema.parse(
-    parseArtifact(workingText, ARTIFACTS.legacy),
-  );
-  const current = legacyManifestSchema.parse(currentInput);
-  const fixed = (manifest: typeof current) => [
-    manifest.tests,
-    manifest.setups,
-    manifest.groups,
-  ];
-  if (
-    !isDeepStrictEqual(fixed(headLegacy), fixed(workingLegacy)) ||
-    !isDeepStrictEqual(fixed(headLegacy), fixed(current))
-  )
-    throw new Error(
-      'UI初期移行ではlegacyの未登録test・setup・groupを変更できません。',
-    );
-  const identity = (manifest: typeof current) =>
-    manifest.registered.map((entry) => ({
-      ...entry,
-      fingerprint: undefined,
-    }));
-  if (!isDeepStrictEqual(identity(headLegacy), identity(current)))
-    throw new Error('UI初期移行では登録済testのidentityを変更できません。');
-  if (
-    !isDeepStrictEqual(workingLegacy.registered, headLegacy.registered) &&
-    !isDeepStrictEqual(workingLegacy.registered, current.registered)
-  )
-    throw new Error(
-      '作業ツリーの登録済test metadataが移行候補と一致しません。',
-    );
-  const contents = `${JSON.stringify(current, null, 2)}\n`;
-  return { contents, shouldWrite: !isDeepStrictEqual(workingLegacy, current) };
-};
-
-export const migrateSurfaceLedger = async (root: string, base: string) => {
-  assertLocalWriter();
-  const revisions = await resolveRevisions({ root, base, env: process.env });
-  const initial = await captureWriterState(root, revisions);
-  if (!isNil(readSurfaceStateAtRevision(root, revisions.head)))
-    throw new Error('固定HEADにUI初期移行が既に記録されています。');
-  const savedPending = readArtifact(root, SURFACE_ARTIFACTS.pending);
-  const savedMigration = readArtifact(root, SURFACE_ARTIFACTS.migration);
-  const hasSurfaceArtifact = !isNil(savedPending) || !isNil(savedMigration);
-  const state = await collectStaticState(root);
-  const legacy = prepareInitialSurfaceLegacy(
-    root,
-    revisions.head,
-    state.legacy,
-  );
-  const candidate = await prepareSurfaceMigration({
-    root,
-    revisions,
-    state,
-    artifacts: ARTIFACTS,
-  });
-  const inventory = serializeInventory(state.inventory);
-  const pending = serializeSurfacePending(candidate.pending);
-  const migration = `${JSON.stringify(candidate.migration, null, 2)}\n`;
-  const isComplete = !isNil(savedPending) && !isNil(savedMigration);
-  if (hasSurfaceArtifact) {
-    const inventoryMatches =
-      readArtifact(root, ARTIFACTS.inventory) === inventory;
-    const surfaceMatches = isComplete
-      ? (() => {
-          const working = readWorkingSurfaceState(root);
-          return (
-            !isNil(working) &&
-            serializeSurfacePending(working.pending) === pending &&
-            isDeepStrictEqual(working.migration, candidate.migration)
-          );
-        })()
-      : (isNil(savedPending) || savedPending === pending) &&
-        (isNil(savedMigration) || savedMigration === migration);
-    if (!inventoryMatches || !surfaceMatches)
-      throw new Error('作業ツリーのUI初期移行候補が固定観測と一致しません。');
-  }
-  await assertWriterUnchanged(root, revisions, initial);
-  if (
-    candidate.receipt.surfaceMigrationSnapshotDigest !== initial.snapshotDigest
-  )
-    throw new Error('UI初期移行の観測と保存前の固定入力が一致しません。');
-  if (!hasSurfaceArtifact) writeArtifact(root, ARTIFACTS.inventory, inventory);
-  if (isNil(savedPending))
-    writeArtifact(root, SURFACE_ARTIFACTS.pending, pending);
-  if (isNil(savedMigration))
-    writeArtifact(root, SURFACE_ARTIFACTS.migration, migration);
-  if (legacy.shouldWrite)
-    writeArtifact(root, ARTIFACTS.legacy, legacy.contents);
-  return {
-    mode: 'migrate-surface',
-    ...candidate.receipt,
-    pendingItems: candidate.pending.items.length,
-    reviewRequired: true,
+    ...(isNil(approvalRequest) ? {} : { approvalRequest }),
   };
 };
 
@@ -335,13 +222,11 @@ const runLedgerRefresh = async (root: string, args: string[]) => {
     base.length > 0 &&
     !base.startsWith('-')
   ) {
-    if (mode === 'migrate-surface') return migrateSurfaceLedger(root, base);
     if (mode === 'rebaseline') return refreshLedger(root, mode, base);
   }
-  if (args.length === 1 && (mode === 'bootstrap' || mode === 'update'))
-    return refreshLedger(root, mode);
+  if (args.length === 1 && mode === 'update') return refreshLedger(root, mode);
   throw new Error(
-    '使用法: ledgerRefresh.ts bootstrap|update または ledgerRefresh.ts migrate-surface|rebaseline --base <ref>',
+    '使用法: ledgerRefresh.ts update または ledgerRefresh.ts rebaseline --base <ref>',
   );
 };
 

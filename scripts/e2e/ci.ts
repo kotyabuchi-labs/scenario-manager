@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { aggregateCiVerification } from './ciAggregate';
 import { readCiFailedCheck } from './ciCheckFailure';
 import { writeCiArtifact } from './ciContext';
@@ -5,6 +7,7 @@ import { advanceCiProgress, createCiFailure } from './ciDiagnostics';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { planCiVerification } from './ciPlan';
 import { runCiShard } from './ciShard';
+import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
 import { writeProgressStderr } from './progressStderr';
 import { readSurfaceReplayDiagnostic } from './surfaceReplayFailure';
 
@@ -100,6 +103,8 @@ export const runCiCli = async (
       );
     return await runCiShard(directory, env, job, controller.signal, onProgress);
   } catch (error) {
+    const approval =
+      error instanceof LedgerRebaselineApprovalError ? error : undefined;
     const report = createCiFailure({
       job,
       progress,
@@ -107,7 +112,13 @@ export const runCiCli = async (
       interrupted: controller.signal.aborted,
       surfaceReplay: readSurfaceReplayDiagnostic(error),
       failedCheck: readCiFailedCheck(error),
+      ledgerApproval: approval?.request,
+      ledgerApprovalReason: approval?.reason,
     });
+    if (!isNil(report.ledgerApproval))
+      writeProgressStderr(
+        `[ci-ledger-approval] ${JSON.stringify(report.ledgerApproval.entry)}\n`,
+      );
     if (directory) {
       try {
         writeCiArtifact(directory, `${job}/failure.json`, report);

@@ -2016,7 +2016,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧のコンテナ幅1072pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない\"],0]",
       "profile": "app",
-      "fingerprint": "79c1e11890566868ae9fe677a3f2cc1d82b43c21cc49ad8a347c16aa4d73495b",
+      "fingerprint": "1877a00f254f98458503677a6f535960ee4e814a68ac56fa28b5f845ddec2f28",
       "serialGroup": null,
       "caseId": "scenario-routing-split-breakpoint",
       "variant": "split-breakpoint",
