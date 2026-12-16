@@ -66,9 +66,13 @@ export const gitRead = (
   return result.stdout;
 };
 
-export const resolveGitCommit = (root: string, revision: string) => {
+const assertRevisionName = (revision: string) => {
   if (!revision.trim() || /[\r\n\0]/.test(revision))
     throw new Error('比較元のrevisionが不正です');
+};
+
+export const resolveGitCommit = (root: string, revision: string) => {
+  assertRevisionName(revision);
   return gitShaSchema.parse(
     gitRead(root, [
       'rev-parse',
@@ -79,6 +83,34 @@ export const resolveGitCommit = (root: string, revision: string) => {
       .toString('utf8')
       .trim(),
   );
+};
+
+/**
+ * 複数のrevisionを1回の起動でcommitへ解決する。
+ * 名前はstdinの1行ずつで渡すため、optionやrangeとして解釈されず、解決できなければ失敗する。
+ */
+export const resolveGitCommits = (
+  root: string,
+  format: GitObjectFormat,
+  revisions: readonly string[],
+) => {
+  for (const revision of revisions) assertRevisionName(revision);
+  if (!revisions.length) return [];
+  const lines = gitRead(
+    root,
+    ['cat-file', '--batch-check'],
+    revisions.map((revision) => `${revision}^{commit}\n`).join(''),
+  )
+    .toString('utf8')
+    .split('\n');
+  if (lines.length !== revisions.length + 1 || lines.at(-1) !== '')
+    throw new Error('Git commitの応答件数が一致しません');
+  return lines.slice(0, -1).map((line) => {
+    const [oid, type, size, ...rest] = line.split(' ');
+    if (!oid || type !== 'commit' || !/^\d+$/.test(size ?? '') || rest.length)
+      throw new Error('比較元のrevisionをcommitへ解決できません');
+    return gitOid(format, oid);
+  });
 };
 
 export const assertGitCommit = (root: string, revision: string) => {
