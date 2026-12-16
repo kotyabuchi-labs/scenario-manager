@@ -339,6 +339,14 @@ test.describe('セッションフロー', () => {
         );
         const detailPage = new SessionDetailPage(page);
         await detailPage.goto(createdSessionId ?? '');
+        // PC では詳細の左に縮めた一覧が出て、詳細より後に読み込みが終わることがある。
+        // 読み込み中の骨組みはスクロール領域からはみ出すのにフォーカスできる要素が無く、
+        // scrollable-region-focusable に当たるので、一覧の読み込みが終わってから検査する。
+        await expect(
+          page
+            .getByRole('main')
+            .getByRole('status', { name: 'セッションを読み込み中' }),
+        ).toHaveCount(0);
 
         const results = await new AxeBuilder({ page })
           .include('main')
