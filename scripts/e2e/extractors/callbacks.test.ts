@@ -732,3 +732,152 @@ const observed = [handler];`);
     });
   });
 });
+
+describe('mountごとのReact Contextの値', () => {
+  const inspect = (page: string, extra: Record<string, string> = {}) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'node_modules/react/index.d.ts': `
+        export interface Context<T> { Provider: unknown; (props: { value: T }): unknown }
+        export function createContext<T>(value: T): Context<T>;
+        export function useContext<T>(context: Context<T>): T;
+      `,
+      'src/context.tsx': `import { createContext, useContext } from 'react';
+        import { save } from './actions';
+        export const Prompt = createContext(save);
+        export const useAuthPrompt = () => useContext(Prompt);
+        export function Child() { const open = useAuthPrompt(); return <button onClick={() => open()}/>; }
+      `,
+      'src/app/settings/page.tsx': page,
+      ...extra,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const surfaces = extractSurfaces({ context, index, roots });
+    return {
+      surfaces,
+      callbacks: resolve(surfaces.candidates, surfaces.readProp),
+    };
+  };
+  const imports = `import { Prompt, Child } from '../../context'; import { save, invalid } from '../../actions';`;
+
+  it('別経路と入れ子のProviderをそれぞれ解決する', () => {
+    const { surfaces, callbacks } = inspect(`${imports}
+      export default function Page() {
+        return <>
+          <Prompt.Provider value={save} key="first"><Child/></Prompt.Provider>
+          <Prompt.Provider value={invalid} key="second"><Child/></Prompt.Provider>
+          <Prompt.Provider value={save} key="outer"><Prompt.Provider value={invalid}><Child/></Prompt.Provider></Prompt.Provider>
+        </>;
+      }
+    `);
+    expect(surfaces.diagnostics).toEqual([]);
+    expect(callbacks.diagnostics).toEqual([]);
+    const targetsByMount = new Map(
+      callbacks.bindings.map(({ mountSiteIds, branches }) => {
+        const locators = surfaces.sites
+          .filter(({ id }) => mountSiteIds.includes(id))
+          .flatMap(({ locator }) => locator);
+        const key = locators.find((part) =>
+          ['key=first', 'key=second', 'key=outer'].includes(part),
+        );
+        return [key, branches[0]?.resolution];
+      }),
+    );
+    expect(callbacks.bindings).toHaveLength(3);
+    expect(targetsByMount.get('key=first')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+    expect(targetsByMount.get('key=second')).toEqual({
+      kind: 'resolved',
+      targetIds: [INVALID],
+    });
+    expect(targetsByMount.get('key=outer')).toEqual({
+      kind: 'resolved',
+      targetIds: [INVALID],
+    });
+  });
+
+  it('別entryのlayoutにだけProviderがある場合はpageを既定値に結ばない', () => {
+    const { callbacks } = inspect(`${imports} export default () => <Child/>;`, {
+      'src/app/settings/layout.tsx': `${imports} export default ({ children }: { children: unknown }) => <Prompt.Provider value={invalid}>{children}</Prompt.Provider>;`,
+    });
+    expect(
+      callbacks.bindings
+        .filter(({ entry }) => entry.id === SETTINGS)
+        .map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(
+      callbacks.diagnostics.some(
+        ({ code }) => code === 'SURFACE_CALLBACK_UNKNOWN',
+      ),
+    ).toBe(true);
+  });
+
+  it('祖先のProviderのvalueが不明なら既定値に結ばない', () => {
+    const { surfaces, callbacks } = inspect(`${imports}
+      declare const unknownValue: () => void;
+      export default () => <Prompt.Provider value={unknownValue}><Child/></Prompt.Provider>;
+    `);
+    expect(surfaces.diagnostics).toEqual([]);
+    expect(
+      callbacks.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+  });
+
+  it('ProviderがProgram内に存在しない場合だけ既定値を使う', () => {
+    const { surfaces, callbacks } = inspect(
+      `${imports} export default () => <Child/>;`,
+    );
+    expect(surfaces.diagnostics).toEqual([]);
+    expect(callbacks.diagnostics).toEqual([]);
+    expect(
+      callbacks.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([{ kind: 'resolved', targetIds: [SAVE] }]);
+  });
+
+  it('オブジェクト値のメンバーを分割代入と直接呼出で解決する', () => {
+    const { surfaces, callbacks } = inspect(
+      `${imports}
+      const value = { open: invalid };
+      export default () => <Prompt.Provider value={value}><Child/></Prompt.Provider>;
+    `,
+      {
+        'src/context.tsx': `import { createContext, useContext } from 'react';
+        import { save } from './actions';
+        export const Prompt = createContext({ open: save });
+        function usePrompt() { const value = useContext(Prompt); if (!value) throw 'missing'; return value; }
+        export function Child() {
+          const { open } = usePrompt();
+          const direct = useContext(Prompt);
+          return <><button id="destructured" onClick={open}/><button id="direct" onClick={() => direct.open()}/></>;
+        }
+      `,
+      },
+    );
+    expect(surfaces.diagnostics).toEqual([]);
+    expect(callbacks.diagnostics).toEqual([]);
+    expect(
+      callbacks.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: [INVALID] },
+      { kind: 'resolved', targetIds: [INVALID] },
+    ]);
+  });
+
+  it('childrenを受け渡す際も描画先のProviderを引き継ぐ', () => {
+    const { surfaces, callbacks } = inspect(`${imports}
+      const Wrapper = ({ children }: { children: unknown }) => <Prompt.Provider value={invalid}>{children}</Prompt.Provider>;
+      export default () => <Wrapper><Child/></Wrapper>;
+    `);
+    expect(surfaces.diagnostics).toEqual([]);
+    expect(callbacks.diagnostics).toEqual([]);
+    expect(
+      callbacks.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([{ kind: 'resolved', targetIds: [INVALID] }]);
+  });
+});

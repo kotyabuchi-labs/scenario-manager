@@ -1052,6 +1052,7 @@ export const createTrustedCalls = (
     declarations,
     hasPropertyWrite,
     importOrigin,
+    isPackageExport,
     isPureConstruction,
     isQueryConstruction,
     isReassigned,

@@ -18,6 +18,10 @@ import type {
 type Frame = {
   ownerId: string;
   mountSiteIds: readonly string[];
+  contextValues?: ReadonlyMap<
+    ts.VariableDeclaration,
+    { value: ts.Expression | undefined; frame: Frame }
+  >;
   arrayItem?: ReadonlyMap<ts.Symbol, ts.Expression>;
   arraySites?: readonly { location: string; root: ts.Node }[];
   parameterCallbacks?: ReadonlyMap<

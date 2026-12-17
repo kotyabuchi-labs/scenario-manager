@@ -824,3 +824,128 @@ describe('依存抽出の実装由来と生成物境界', () => {
     ).toHaveLength(3);
   });
 });
+
+const contextReactTypes = `
+  export interface Context<T> { Provider: unknown; (props: { value: T }): unknown }
+  export function createContext<T>(value: T): Context<T>;
+  export function useContext<T>(context: Context<T>): T;
+  export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+`;
+
+describe('React Contextの呼出依存', () => {
+  const inspect = (source: string, extra: Record<string, string> = {}) =>
+    extract({
+      'node_modules/react/index.d.ts': contextReactTypes,
+      'src/context.tsx': source,
+      ...extra,
+    }).result;
+  const context = `
+    import { createContext, useContext, useCallback } from 'react';
+    const fallback = () => {};
+    export const Prompt = createContext(fallback);
+    export const useAuthPrompt = () => useContext(Prompt);
+    export function run() { const open = useAuthPrompt(); open(); }
+    function first() {}
+    function second() {}
+  `;
+  const called = (result: ReturnType<typeof inspect>) =>
+    result.edges
+      .filter(
+        ({ from, kind }) =>
+          from === 'function:src/context.tsx#run' && kind === 'calls',
+      )
+      .map(({ to }) => to);
+
+  it('既定値と2つのProviderに渡した関数をすべて呼出先にする', () => {
+    const result = inspect(`${context}
+      export const Root = () => <><Prompt value={first}/><Prompt.Provider value={second}/></>;
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(called(result)).toEqual(
+      expect.arrayContaining([
+        'function:src/context.tsx#fallback',
+        'function:src/context.tsx#first',
+        'function:src/context.tsx#second',
+      ]),
+    );
+  });
+
+  it('匿名の既定値とuseCallbackで作ったProviderの関数を登録する', () => {
+    const result = inspect(`
+      import { createContext, useContext, useCallback } from 'react';
+      const Prompt = createContext(() => {});
+      const useAuthPrompt = () => useContext(Prompt);
+      export function run() { const open = useAuthPrompt(); open(); }
+      export function Root() {
+        const open = useCallback(() => {}, []);
+        return <Prompt value={open}/>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(called(result)).toContain(
+      'function:src/context.tsx#Root/callback:useCallback:open',
+    );
+    const fallback = result.nodes.find(
+      ({ symbol }) => symbol === 'Prompt:default',
+    );
+    expect(fallback).toBeDefined();
+    expect(called(result)).toContain(fallback?.id);
+  });
+
+  it.each([
+    '!value',
+    'isNil(value)',
+  ])('nullをthrowで弾くフックのメンバーを解決する: %s', (guard) => {
+    const result = inspect(
+      `
+      import { createContext, useContext } from 'react';
+      import { isNil } from 'ramda';
+      const Auth = createContext<{ clear: () => void } | null>(null);
+      function useAuth() { const value = useContext(Auth); if (${guard}) throw 'missing'; return value; }
+      function clear() {}
+      const value = { clear };
+      export const Root = () => <Auth.Provider value={value}/>;
+      export function run() { const { clear: clearUser } = useAuth(); clearUser(); useAuth().clear(); }
+    `,
+      {
+        'node_modules/ramda/index.d.ts':
+          'export function isNil(value: unknown): boolean;',
+      },
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      called(result).filter((id) => id === 'function:src/context.tsx#clear'),
+    ).toHaveLength(2);
+  });
+
+  it.each([
+    'function receive(value: unknown) {} receive(Prompt);',
+    'const alias = Prompt;',
+    'declare const unknownValue: () => void; export const Second = () => <Prompt value={unknownValue}/>;',
+  ])('参照が逃げるかProviderが未解決なら辺を確定しない: %s', (extra) => {
+    const result = inspect(
+      `${context} export const Root = () => <Prompt value={first}/>; ${extra}`,
+    );
+    expect(
+      result.diagnostics.some(({ code }) => code === 'UNRESOLVED_CALL'),
+    ).toBe(true);
+    expect(called(result)).not.toContain('function:src/context.tsx#first');
+    expect(called(result)).not.toContain('function:src/context.tsx#fallback');
+  });
+
+  it('別パッケージのcreateContextを認定しない', () => {
+    const result = inspect(
+      context.replace(
+        "import { createContext, useContext, useCallback } from 'react';",
+        "import { createContext } from 'fake-react'; import { useContext, useCallback } from 'react';",
+      ),
+      {
+        'node_modules/fake-react/index.d.ts': contextReactTypes,
+      },
+    );
+    expect(
+      result.diagnostics.some(({ code }) => code === 'UNRESOLVED_CALL'),
+    ).toBe(true);
+    expect(called(result)).not.toContain('function:src/context.tsx#fallback');
+  });
+});

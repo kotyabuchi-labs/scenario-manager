@@ -14454,6 +14454,17 @@
       "slots": []
     },
     {
+      "id": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
+        "line": 23,
+        "column": 38
+      },
+      "symbol": "openAuthPrompt",
+      "slots": []
+    },
+    {
       "id": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/handleContinue",
       "kind": "function",
       "source": {
@@ -14473,6 +14484,17 @@
         "column": 30
       },
       "symbol": "LoginRequired",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "function",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/authPromptContext.ts",
+        "line": 12,
+        "column": 64
+      },
+      "symbol": "AuthPromptContext:default",
       "slots": []
     },
     {
@@ -32322,32 +32344,22 @@
     },
     {
       "from": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
+      "to": "function:src/context/auth-context.tsx#AuthProvider/setUser",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
+        "line": 13,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
       "to": "function:src/hooks/useSystemMessage.ts#useSystemMessageActions/callback:useCallback:addMessage",
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
         "line": 21,
         "column": 5
-      }
-    },
-    {
-      "from": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
-      "to": "module:src/app/(main)/_components/SignupModalWrapper.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 13,
-        "column": 7
-      }
-    },
-    {
-      "from": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
-      "to": "module:src/context/auth-context.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 13,
-        "column": 7
       }
     },
     {
@@ -35792,8 +35804,18 @@
     },
     {
       "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
-      "to": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
+        "line": 132,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
         "line": 132,
@@ -36472,8 +36494,18 @@
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions/handleCreateSession",
-      "to": "module:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx",
+        "line": 69,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions/handleCreateSession",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx",
         "line": 69,
@@ -41912,8 +41944,18 @@
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleActionSelect",
-      "to": "module:src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
+        "line": 174,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleActionSelect",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
         "line": 174,
@@ -52802,6 +52844,16 @@
     },
     {
       "from": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
+        "line": 23,
+        "column": 38
+      }
+    },
+    {
+      "from": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider",
       "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/handleContinue",
       "kind": "contains",
       "source": {
@@ -53032,8 +53084,18 @@
     },
     {
       "from": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleHomeClick",
-      "to": "module:src/components/blocks/BottomNav/BottomNav.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
+        "line": 117,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleHomeClick",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/BottomNav/BottomNav.tsx",
         "line": 117,
@@ -54372,8 +54434,18 @@
     },
     {
       "from": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
-      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/GlobalHeader/index.tsx",
+        "line": 52,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/GlobalHeader/index.tsx",
         "line": 52,
@@ -54872,8 +54944,18 @@
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
-      "to": "module:src/components/blocks/SideMenu/SideMenu.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/SideMenu/SideMenu.tsx",
+        "line": 36,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/SideMenu/SideMenu.tsx",
         "line": 36,
@@ -56762,8 +56844,18 @@
     },
     {
       "from": "function:src/hooks/usePreferenceToggle.ts#usePreferenceToggle/toggle",
-      "to": "module:src/hooks/usePreferenceToggle.ts",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/hooks/usePreferenceToggle.ts",
+        "line": 28,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/hooks/usePreferenceToggle.ts#usePreferenceToggle/toggle",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/hooks/usePreferenceToggle.ts",
         "line": 28,
@@ -68582,8 +68674,18 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/HomeGuest.tsx",
-      "to": "module:src/app/(main)/home/_components/HomeGuest.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/home/_components/HomeGuest.tsx",
+        "line": 26,
+        "column": 15
+      }
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/HomeGuest.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/home/_components/HomeGuest.tsx",
         "line": 26,
@@ -75712,22 +75814,32 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
+        "line": 53,
+        "column": 17
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
+        "line": 53,
+        "column": 17
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
       "to": "module:src/app/(main)/scenarios/[id]/_components/SessionRow.tsx",
       "kind": "imports",
       "source": {
         "file": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
         "line": 7,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
-      "to": "module:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
-        "line": 53,
-        "column": 17
       }
     },
     {
@@ -78312,6 +78424,26 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
+        "line": 124,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
+        "line": 124,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
       "to": "module:src/app/(main)/scenarios/_components/ScenarioCompactPane/index.ts",
       "kind": "imports",
       "source": {
@@ -78348,16 +78480,6 @@
         "file": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
         "line": 11,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
-      "to": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
-        "line": 124,
-        "column": 5
       }
     },
     {
@@ -96052,8 +96174,18 @@
     },
     {
       "from": "module:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
-      "to": "module:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
+        "line": 29,
+        "column": 24
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
         "line": 29,
@@ -108282,6 +108414,16 @@
     },
     {
       "from": "module:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
+        "line": 23,
+        "column": 38
+      }
+    },
+    {
+      "from": "module:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx",
       "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/handleContinue",
       "kind": "contains",
       "source": {
@@ -108332,6 +108474,26 @@
     },
     {
       "from": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
+        "line": 28,
+        "column": 5
+      }
+    },
+    {
+      "from": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
+      "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
+        "line": 42,
+        "column": 26
+      }
+    },
+    {
+      "from": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
       "to": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
       "kind": "contains",
       "source": {
@@ -108342,8 +108504,8 @@
     },
     {
       "from": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
-      "to": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
         "line": 28,
@@ -108352,8 +108514,8 @@
     },
     {
       "from": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
-      "to": "module:src/components/blocks/AuthPrompt/LoginRequired.tsx",
-      "kind": "unresolved",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "calls",
       "source": {
         "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
         "line": 42,
@@ -108398,6 +108560,16 @@
         "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
         "line": 9,
         "column": 1
+      }
+    },
+    {
+      "from": "module:src/components/blocks/AuthPrompt/authPromptContext.ts",
+      "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/blocks/AuthPrompt/authPromptContext.ts",
+        "line": 12,
+        "column": 64
       }
     },
     {
@@ -129992,21 +130164,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/_components/SignupModalWrapper.tsx",
-        "line": 13,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/_components/SignupModalWrapper.tsx#SignupModalWrapper/handleComplete",
-        "syntaxHash": "8c6e7f140daf4659c20e044efb47c8e864a29bc53770e8539845610c463fa7d6",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx",
         "line": 11,
         "column": 36
@@ -130247,21 +130404,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/home/_components/HomeGuest.tsx",
-        "line": 26,
-        "column": 15
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/home/_components/HomeGuest.tsx#HomeGuest",
-        "syntaxHash": "dcade5f834893fe83650cfec533a87ca2f5838accac5bc69cdba8b898e7580ba",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/home/viewModel.ts",
         "line": 58,
         "column": 24
@@ -130389,21 +130531,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/profile/_components/ProfileFormFooter.tsx#ProfileFormFooter",
         "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-        "line": 132,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
-        "syntaxHash": "609b7c5cb4c2de518e80d10cea91ef06505b898c1583dd34f383e11431c27e94",
         "occurrence": 0
       }
     },
@@ -130592,21 +130719,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx",
-        "line": 69,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions/handleCreateSession",
-        "syntaxHash": "3b0ae0445c68bc6bb2f8f6b8dab81bc270d0512f9ef8bfc685be36e69a3fce89",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview.tsx",
         "line": 107,
         "column": 15
@@ -130660,21 +130772,6 @@
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailView.tsx#ScenarioDetailView",
         "syntaxHash": "c1281ed97754ffda8224eef646b6f5556c8e452a3f01ac3a2ebd1275307d91bd",
         "occurrence": 1
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx",
-        "line": 53,
-        "column": 17
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/SessionSection.tsx#SessionSection",
-        "syntaxHash": "0d69332d2de59b8a82d9b8e215e020c099107a5d1030d053b5671668718b9642",
-        "occurrence": 0
       }
     },
     {
@@ -130854,21 +130951,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioFormFields/TagToggleField.tsx#TagToggleField",
         "syntaxHash": "f059211d4484a4c979edebc34d2e69d20561b97cef66cbbd9096e0c23f831927",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx",
-        "line": 124,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel",
-        "syntaxHash": "c6bb83345e86f85551d100085205f47ea94541d1abdc52f841c02d8673b11854",
         "occurrence": 0
       }
     },
@@ -131432,21 +131514,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 174,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleActionSelect",
-        "syntaxHash": "784f0cd5394f1fe7aa4a5feff77594f99d69aada69a26420dfae495491181da9",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx",
         "line": 92,
         "column": 5
@@ -131829,21 +131896,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/CalendarView/useMonthGesture.ts#useMonthGesture",
         "syntaxHash": "8be6505e3e0220106f5a75bf724295785594a39c417161e4ad5d10cf31b476a2",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
-        "line": 29,
-        "column": 24
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx#LoginPrompt",
-        "syntaxHash": "42ada66e15846da6d71d296187cfd518824a40e3c0432955fc07cc06013d358e",
         "occurrence": 0
       }
     },
@@ -132647,51 +132699,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
-        "line": 28,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/AuthPrompt/LoginRequired.tsx",
-        "line": 42,
-        "column": 26
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
-        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
-        "occurrence": 1
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/BottomNav/BottomNav.tsx",
-        "line": 117,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleHomeClick",
-        "syntaxHash": "dcade5f834893fe83650cfec533a87ca2f5838accac5bc69cdba8b898e7580ba",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx",
         "line": 113,
         "column": 28
@@ -133412,21 +133419,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/components/blocks/GlobalHeader/index.tsx",
-        "line": 52,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/GlobalHeader/index.tsx#GlobalHeader/handleHomeClick",
-        "syntaxHash": "dcade5f834893fe83650cfec533a87ca2f5838accac5bc69cdba8b898e7580ba",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/components/blocks/MiniCalendar/MiniCalendar.tsx",
         "line": 120,
         "column": 32
@@ -133554,21 +133546,6 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx#SessionVisibilitySwitch",
         "syntaxHash": "f436e72ee9b50ac5d12367f4853856f60a5e4fabb41820551e2746ccc9dc6319",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/SideMenu/SideMenu.tsx",
-        "line": 36,
-        "column": 5
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
-        "syntaxHash": "dcade5f834893fe83650cfec533a87ca2f5838accac5bc69cdba8b898e7580ba",
         "occurrence": 0
       }
     },
@@ -134799,21 +134776,6 @@
       "anchor": {
         "ownerId": "function:src/hooks/useImageUpload.ts#useImageUpload/handleImageRemove",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/hooks/usePreferenceToggle.ts",
-        "line": 28,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "function:src/hooks/usePreferenceToggle.ts#usePreferenceToggle/toggle",
-        "syntaxHash": "4f2fdee1539fdbcecdefacb8865a0df8d859880ea3849966e07f24f24a1babcc",
         "occurrence": 0
       }
     },
@@ -152200,7 +152162,7 @@
             }
           }
         ],
-        "bindingDigest": "f70169ce2c5aa567a48258edf4e48e62cbc07486a7e8f94921d8ae19ff60f1dc"
+        "bindingDigest": "5834d03bebcaa221c8fb50c78bc55a79dae0d14d780a5c3094c1b52e1ca2ad9a"
       },
       {
         "id": "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8",
@@ -153623,7 +153585,7 @@
             }
           }
         ],
-        "bindingDigest": "6fa6d507baeca8e3e6caf6b84d86185018f7f0c3a9985b819204313b12b11778"
+        "bindingDigest": "60898768392d7a31286dcf972eb212ea3b56cf1b19f62a920094f4ed3c8996bd"
       },
       {
         "id": "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc",
@@ -153843,7 +153805,7 @@
             }
           }
         ],
-        "bindingDigest": "0e5c0ca0336b3a5acccd7f85282ad0d4a7f900a6dcdf7dcd803ff2dad548652f"
+        "bindingDigest": "be5e69dea5a794f2e7db2ba21589ccdafd9b36e2938387c5d6ff5328a24ab3c3"
       },
       {
         "id": "surface:14aee71b48b72c825afe6e78cb89ae3e44f763bd2524401d9ad4031ee60220df",
@@ -161819,7 +161781,7 @@
             }
           }
         ],
-        "bindingDigest": "7f6f5d4fd38d9afbc4a04a9d8e73d4318398be655ae23a8b78c1c7b151754b8c"
+        "bindingDigest": "23bafbc6668f4c301570720a4477a31025f24e95ff0c658f8e1cf2d80f251ceb"
       },
       {
         "id": "surface:44e887541fdf6c4768f659a8860406e35fbe5dca9e4f6ae2135cc85e6756897e",
@@ -163017,7 +162979,7 @@
             }
           }
         ],
-        "bindingDigest": "713278761a494bab4ef8673d899b166b39659be76ee6e0a33c3df8036bdab203"
+        "bindingDigest": "10f8af4c16ee317e8103f9d9dc0bfa24354af6ee70125517b49829e2e25064fa"
       },
       {
         "id": "surface:4c57ea29ccfbbb84cbff04942588143255c7a91cf4be4dc41eb522ed09cb1661",
@@ -163766,7 +163728,7 @@
             }
           }
         ],
-        "bindingDigest": "2183998dcc943144464f1f6806bc5c3070db6a8c05c6c822a9be71168dd31e58"
+        "bindingDigest": "93b0f155bb9b118db9cc3d424bebe1b4ccdd587afb9cdd57b7a955449aa65dd2"
       },
       {
         "id": "surface:56102f91109de20ef91b2db8aa8e96b2963caa7ed1658dff32e92ff9f9cab167",
@@ -164623,7 +164585,7 @@
             }
           }
         ],
-        "bindingDigest": "2902edd8ed578ef435eef54f1da9442a541f4f051a2e8ac335ba46b26302e2be"
+        "bindingDigest": "00816804fcda3247863214b34955bf007c63933e88720d949717b678cfedf9fa"
       },
       {
         "id": "surface:579956e207dd2986cd3d062728babd48488f8e3bfc8c950b7da53d4cbe4406fb",
@@ -165701,7 +165663,7 @@
             }
           }
         ],
-        "bindingDigest": "91e9886363a4109b0c8d1258d7b7ee684f7895cb43c45848c9ea0483fd47606a"
+        "bindingDigest": "44223afcaeb8081dfaf8b31604e1ba718dc5bc0de172f08c1b96b7523cb29cee"
       },
       {
         "id": "surface:63322a26fcf5bd66069fb2cf1668bcccf7c46beafde27569512ff519b6a50200",
@@ -171862,7 +171824,7 @@
             }
           }
         ],
-        "bindingDigest": "981909e50b4fe98bbd36e1863c3b62700581960b0bc77c3a3fe7d7c0afe33e0b"
+        "bindingDigest": "17ab6f1416d7005635f4c621b212bdf595c9e927b02d27d83fc755eb9053ed65"
       },
       {
         "id": "surface:7b5449b5a3da2998589ef2a57ece1a8182aef93b3cde7a9e52a0e5516596cb81",
@@ -172702,7 +172664,7 @@
             }
           }
         ],
-        "bindingDigest": "5f40fa4e81851daa2e7b15bc6fe69b31a87bd60f4b2c49accd5962c9b1ff9732"
+        "bindingDigest": "66e433898d8aa3b494735890549fc8a0fe6463bbf40191e8226e233d8f53a32e"
       },
       {
         "id": "surface:7ea2ff3ddc68e7ccea7c8f2916e2e015afe97ee2fe39cc05401c13cb3ef9df8e",
@@ -173705,7 +173667,7 @@
             }
           }
         ],
-        "bindingDigest": "d4493496a3d53ed32567d2013118be5ae567f370b3215be57783fd2487454317"
+        "bindingDigest": "d9a31e410be9daf9f9e9dd352b10104da8a58d63977e0cf2178d9bf8d89fe58b"
       },
       {
         "id": "surface:840da5a33f34f378ba2fcdd355abcaf87a6303c3a0634fe72cbe6172e2c8b752",
@@ -175359,7 +175321,7 @@
             }
           }
         ],
-        "bindingDigest": "55bfa79bbbb209b16907453c8d62299cd0d13a7a18838cce39cf1d0984148584"
+        "bindingDigest": "023841c22d2724f2694fcd6de32ff90a69d00b4492ceb01c4cbd511ecd35e539"
       },
       {
         "id": "surface:8ef4dbdd7ffc96f2b6a60d1e740a424a308e8300cf5ad02674bf527648597200",
@@ -180824,7 +180786,7 @@
             }
           }
         ],
-        "bindingDigest": "1d7bbfc6dc69417dc296dd5f1a41d49cafe0da791243a8538f3734757cd2ae22"
+        "bindingDigest": "eb82fe6a650c8e3f62cbe2663b97cf6925841cf3f7e6019e1ff70120cb055024"
       },
       {
         "id": "surface:a282f4b580da2948b123cb9091046aebec415b8a26888e829cb72a1d82a5a179",
@@ -181734,7 +181696,7 @@
             }
           }
         ],
-        "bindingDigest": "c5f025182298a3dd133ca623738c3bf5174b52dcf32624122ed40c10dc69760b"
+        "bindingDigest": "93dff1b19e61a3b13ee9c46b0002f35b8061f7264fdd786fad1f93dfaa35e18b"
       },
       {
         "id": "surface:a8bd6f4fc3f20a77c954bfbe07d7758de1db3e03df882c9e3e992ed0f1a4b7e4",
@@ -184394,7 +184356,7 @@
             }
           }
         ],
-        "bindingDigest": "e682be3b36e3585bf48317b7016d7abb534ffabee7ac5b82d2fe10c225a75752"
+        "bindingDigest": "bc7129472546193f7fb83b9f1837f5b4fd4a1a9f1a10fbeecb73d41f313737bc"
       },
       {
         "id": "surface:bbe06c564cc5f7157224c4bdc6a01f08306d23291b78206c7cc516f0513a533a",
@@ -189858,7 +189820,7 @@
             }
           }
         ],
-        "bindingDigest": "f52d41f9a280af95a29724f04e729d6babec96679117845d2d2f9cee5377d679"
+        "bindingDigest": "d20c655bba384981b2c46cbcc3e1e4395012c35022269a98549f7feb34e99298"
       },
       {
         "id": "surface:d28a1dbe13cdd9a493f6633bc36fd6982b04a0435a0dea356b46563a7d0111d1",
@@ -190872,7 +190834,7 @@
             }
           }
         ],
-        "bindingDigest": "6d2a06d153520723c9dc967ee201e937d539580202421881a5d98de23a098f0f"
+        "bindingDigest": "0f125fa260af5f356c4fe8b85e18ab70c45e020675aa61bcb0677cb5aeaf69c8"
       },
       {
         "id": "surface:dc19312634e8efc0e8097cbced6b723e0ad9fef54bd1083daffa03c92bb61e1a",

@@ -229,7 +229,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 11-1. Context の値
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/reactContextValues.ts`（新設）、`reactContextValues.test.ts`（新設）、`callbacks.ts`、`dependencies.ts`、`surfaces.ts`
 - 変更内容: 同じプロジェクトの `createContext` の参照がすべて `useContext(X)`・`<X value>`・`<X.Provider value>`・import/export・型の位置のときだけ扱う。
@@ -244,17 +244,19 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 11-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。新しい surface が出たら、結べる case の表を作る。
 
 ### Review Checkpoint: Batch 11
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 11 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 11 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+
+後回しにしたもの（2026-12-17 ユーザーの決定）: React 19 の `<Context value>` を子を描く部品として読むと、`(main)/layout.tsx` の entry の中身が見えて契約の無い surface が 39 件出た。既存の case に結べたのは 4 件だけ（PC とスマホで部品が違うのに case が両方を流している、またはテストが無い）だったので、この読み取りを外し、layout の外枠のテストを Issue にした。`X.Provider` の形の祖先の Provider は frame に載せて値をたどる。
 
 見込み: core −14、UI −1〜−5（page と layout をまたぐ分は残る。残りは解けない保留ではなく、entry をまたいで祖先をたどる仕組みが要る。Issue 候補）。Provider の value の関数の中が見えて増えうる。
 
@@ -816,6 +818,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | main 4cb43992 | 49 | 390 | 1 | 259 | 59 | 13 | — | — |
 | Batch 9 | 49 | 390 | 1 | 259 | 59 | 13 | 0 / 0（キーの入れ替え core 390・UI 315。証明: 722 件が位置で1対1、本当の追加 0、occurrence≥1 は core 9→20・UI 0→1） | `73b450ee…`（705 件の入れ替え） |
 | Batch 10 | 49 | 371 | 1 | 259 | 49 | 13 | −19・−10 / 0・0（props で受けた RHF の13件は Batch 14、ConfirmDialog の `onConfirm` は Batch 15。タイマーの宣言に `@cloudflare/workers-types` も許した） | 不要 |
+| Batch 11 | 49 | 357 | 1 | 259 | 49 | 13 | −14・0 / 0・+12（page から layout の Provider を使う `useAuthPrompt` の 12 件は、同じ surface のまま診断の場所が変わってキーが入れ替わった） | `07a87272…`（12 件の入れ替え） |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
@@ -885,6 +888,7 @@ gh pr checks <PR 番号>   # push の1分後から1分ごと
 
 実装中に気づいた、TDD フローとハーネスの運用の改善点を書く（完了時に埋める）。
 
+- **読める範囲を広げるとテストの穴がまとめて出る**: Batch 11 で `<Context value>` を読むと、layout の外枠の surface が 39 件現れ、結べるテストは 4 件だった。PC とスマホで別の部品が出る画面は、1つの case で両方の project を流すと結べない。計画の時点で「読み取りを広げたときに現れる surface」を試し実装で数えておくとよい。
 - **Codex のテストの fixture は実際の宣言と違うことがある**: Batch 10 のタイマーは、fixture が lib と `@types/node` だけで通ったが、実コードには `@cloudflare/workers-types` の宣言も重なっていて解けなかった。台帳を書き直して見込みと実際の件数を比べると気づける。外部の宣言を判定する規則では、Codex への指示に「実際の program で宣言の場所を確かめる」を入れるとよい。
 - **page と layout は別の entry**: Context の「祖先に Provider が無ければ既定値」は、entry をまたぐ Provider を見落として到達先を黙って落とす。既定値・空集合に倒す規則は、「本当に無い」と「見えていない」を区別できるかをレビューの観点にするとよい。
 - **計画を自分でレビューすると見落とす**: 和集合の過大近似（前の PR でユーザーが退けたもの）を、計画を書いた本人は UI に持ち込んでいた。別のエージェントにコードと計画だけを渡したレビューで見つかった。

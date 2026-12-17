@@ -20,6 +20,7 @@ import {
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
 import { createLocalParameterCallers } from './localParameterCallers';
+import { createReactContextValues } from './reactContextValues';
 import { inlineReactCallback } from './reactMemoCallbacks';
 import { timerKind } from './trustedCalls';
 
@@ -49,6 +50,7 @@ export const resolveSurfaceCallbacks = ({
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const core = new Map(nodes.map((node) => [node.id, node]));
   const actions = new Map<string, string[]>();
@@ -217,6 +219,31 @@ export const resolveSurfaceCallbacks = ({
           previous = slot;
           current = prop;
           continue;
+        }
+        const reading = contexts.read(expression);
+        if (!isNil(reading)) {
+          const provider = frame.contextValues?.get(
+            reading.context.declaration,
+          );
+          const value = isNil(provider)
+            ? reading.context.providers.length === 0
+              ? reading.context.defaultValue
+              : undefined
+            : provider.value;
+          const resolved = isNil(value)
+            ? undefined
+            : contexts.memberValue(value, reading.member);
+          if (!isNil(resolved)) {
+            syntax(trace, expression);
+            current = {
+              ...current,
+              expression: resolved,
+              frame: provider?.frame ?? frame,
+            };
+            continue;
+          }
+          // 未解決のContextは既存の呼出位置で診断する。
+          return { expression, frame, from: previous };
         }
         const alias = adapters.alias(expression);
         if (!isNil(alias)) {
@@ -489,6 +516,7 @@ export const resolveSurfaceCallbacks = ({
           walk(trace, argument, frame, owner);
         return;
       }
+      if (!isNil(contexts.readCall(call))) return;
       const callee = unwrapExpression(call.expression);
       const trusted = adapters.trustedKind(call);
       const isDomOperation = trusted === 'event' || trusted === 'focus';

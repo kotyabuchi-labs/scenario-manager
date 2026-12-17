@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { createReactContextValues } from './reactContextValues';
 import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
 import { createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
@@ -99,6 +100,7 @@ export const extractSurfaces = ({
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const props = createSurfaceProps(context.checker, index);
   const adapters = createSurfaceAdapters(context, index);
+  const contexts = createReactContextValues(context, index);
   const readSwitchSpread: typeof props.readSpread = (frame, expression) => {
     const known = props.readSpread(frame, expression);
     if (!isNil(known)) return known;
@@ -588,15 +590,12 @@ export const extractSurfaces = ({
     value: BoundExpression,
     state: Visit,
     active: ReadonlySet<ts.Expression>,
-  ) =>
-    inspect(
-      value.expression,
-      {
-        ...state,
-        frame: props.withMounts(value.frame, state.frame.mountSiteIds),
-      },
-      active,
-    );
+  ) => {
+    const frame = props.withMounts(value.frame, state.frame.mountSiteIds);
+    if (isNil(state.frame.contextValues)) delete frame.contextValues;
+    else frame.contextValues = state.frame.contextValues;
+    inspect(value.expression, { ...state, frame }, active);
+  };
 
   const inspectChildren = (
     children: readonly ts.JsxChild[],
@@ -618,6 +617,7 @@ export const extractSurfaces = ({
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const children = ts.isJsxElement(node) ? node.children : [];
     const knownTag = adapters.tag(opening);
+    const provider = contexts.provider(opening);
     const alias = isNil(knownTag)
       ? readConditionalArkAlias(opening)
       : undefined;
@@ -636,6 +636,17 @@ export const extractSurfaces = ({
             'render',
           )
         : parentState;
+    if (!isNil(provider)) {
+      const frame = props.withMounts(state.frame, state.frame.mountSiteIds);
+      frame.contextValues = new Map([
+        ...(frame.contextValues ?? []),
+        [
+          provider.context.declaration,
+          { value: provider.value, frame: state.frame },
+        ],
+      ]);
+      state = { ...state, frame };
+    }
     const declaredTag = knownTag ?? aliasTag;
     const name =
       isNil(declaredTag) && ts.isIdentifier(opening.tagName)
