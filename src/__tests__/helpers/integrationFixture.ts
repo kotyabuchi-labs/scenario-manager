@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { expect } from 'vitest';
@@ -5,10 +6,12 @@ import { expect } from 'vitest';
 import {
   createApplicationActors,
   createCaseActors,
+  createNotificationActors,
 } from '../../../e2e/fixtures/actors';
 import { assertActorIdentity } from '../../../e2e/fixtures/authState';
 import { cleanupFixture } from '../../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
+import { createNotificationFixture } from '../../../e2e/fixtures/notification';
 import { createSessionApplicationFixture } from '../../../e2e/fixtures/sessionApplication';
 import { createSessionFixture } from '../../../e2e/fixtures/sessions';
 import { readEnvironmentCredentials } from '../../../scripts/e2e/environmentCredentials';
@@ -18,11 +21,14 @@ import { withIntegrationRequest } from './integrationRequest';
 
 import type { TestContext } from 'vitest';
 import type { AvailabilityTimeBlockInput } from '@/app/(main)/sessions/[id]/schedule/availability/interface';
+import type { Database } from '@/db/types';
 import type {
   ApplicationActors,
   CaseActors,
+  NotificationActors,
 } from '../../../e2e/fixtures/actors';
 import type { FixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
+import type { ActorRole } from '../../../e2e/ledger/schema';
 import type { FixtureConnection } from '../../../scripts/e2e/environmentCredentials';
 import type { IntegrationAttemptMeta } from '../../../scripts/e2e/integrationSchema';
 
@@ -32,6 +38,38 @@ export const readIntegrationConnection = () => {
   if (isNil(file))
     throw new Error('専用integration runnerから実行してください');
   return readEnvironmentCredentials(process.cwd(), file);
+};
+
+/**
+ * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
+ * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
+ */
+export const setSessionNotificationsCreatedAt = async (
+  sessionId: string,
+  type: Database['public']['Enums']['notification_type'],
+  createdAt: Date,
+) => {
+  const connection = readIntegrationConnection();
+  const admin = createClient<Database>(
+    connection.manifest.apiUrl,
+    connection.serviceRoleKey,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    },
+  );
+  const { data, error } = await admin
+    .from('notifications')
+    .update({ created_at: createdAt.toISOString() })
+    .eq('session_id', sessionId)
+    .eq('type', type)
+    .select('notification_id');
+  if (!isNil(error)) throw error;
+  if (isNil(data) || data.length === 0)
+    throw new Error('作成日時を書き換える通知がありません');
 };
 
 /** 利用者JWTで親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
@@ -225,10 +263,90 @@ const createApplicationRuntimeFixture = async (
 type ApplicationIntegrationFixture = Awaited<
   ReturnType<typeof createApplicationRuntimeFixture>
 >;
+
+const createNotificationRuntimeFixture = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+  options: Parameters<typeof createNotificationFixture>[3],
+  evidence: IntegrationAttemptMeta,
+) => {
+  const actors = await createNotificationActors(connection, journal);
+  evidence.actors = Object.values(actors).map((actor) => actor.identity);
+  const { session, feedback } = await createNotificationFixture(
+    connection,
+    journal,
+    actors,
+    options,
+  );
+  return { actors, session, feedback, journal };
+};
+
+type NotificationIntegrationFixture = Awaited<
+  ReturnType<typeof createNotificationRuntimeFixture>
+>;
+
+type NotificationUser = Exclude<keyof NotificationActors, 'anonymous'>;
+
+/**
+ * 利用者JWTで、本人に見える通知を新しい順に読む。RLSで本人の通知だけが返る。
+ * 1つの操作で作った通知は作成日時が同じになる。その間の並びに意味は無く、IDで並べて毎回同じ順にするだけ。
+ */
+export const readNotifications = async (
+  actor: NotificationActors[NotificationUser],
+) => {
+  const result = await actor.client
+    .from('notifications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .order('notification_id');
+  if (!isNil(result.error) || isNil(result.data))
+    throw new Error('利用者JWTによる通知の観測に失敗しました');
+  return result.data;
+};
+
+/** セッションの通知1件の形。受け手・操作した人・種類のほかに、フィードバックの対象は持たない。 */
+export const sessionNotice = (
+  {
+    actors,
+    session,
+  }: Pick<NotificationIntegrationFixture, 'actors' | 'session'>,
+  recipient: NotificationUser,
+  actor: NotificationUser,
+  type: Database['public']['Enums']['notification_type'],
+) =>
+  expect.objectContaining({
+    recipient_id: actors[recipient].identity.appUserId,
+    actor_id: actors[actor].identity.appUserId,
+    type,
+    session_id: session.sessionId,
+    feedback_id: null,
+    comment_id: null,
+    feedback_status: null,
+  });
+
+/** 受け手のほかの利用者に見える通知を、利用者ごとのJWTで読んで1つの配列にまとめる。 */
+export const readOtherUsersNotifications = async (
+  actors: NotificationActors,
+  recipient: NotificationUser,
+) => {
+  const users = (Object.keys(actors) as (keyof NotificationActors)[]).filter(
+    (kind): kind is NotificationUser =>
+      kind !== 'anonymous' && kind !== recipient,
+  );
+  const notifications = await Promise.all(
+    users.map((kind) => readNotifications(actors[kind])),
+  );
+  return notifications.flat();
+};
+
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
-type IntegrationBindings<Kind extends string> = readonly {
-  role: string;
-  kind: Kind;
+/**
+ * 台帳の execution の actorBindings と同じ組。役割（role）を、どの利用者（actor）が受け持つか。
+ * role は e2e/ledger/schema.ts の ACTOR_ROLES のどれか、actor は fixture の利用者の種類。
+ */
+type IntegrationBindings<Actor extends string> = readonly {
+  role: ActorRole;
+  actor: Actor;
 }[];
 type IntegrationOperation<Fixture> = (
   fixture: Fixture,
@@ -270,11 +388,11 @@ export const seedIntegrationSchedule = async (fixture: IntegrationFixture) => {
 
 /** taskごとの独立fixtureを作り、失敗時も全cleanupを待って証跡へ反映する。 */
 const withOwnedIntegrationFixture = async <
-  Kind extends string,
-  Fixture extends { actors: Record<Kind, IntegrationOperator> },
+  Actor extends string,
+  Fixture extends { actors: Record<Actor, IntegrationOperator> },
 >(
   context: TestContext,
-  bindings: IntegrationBindings<Kind>,
+  bindings: IntegrationBindings<Actor>,
   operation: IntegrationOperation<Fixture>,
   createFixture: (
     connection: FixtureConnection,
@@ -295,17 +413,17 @@ const withOwnedIntegrationFixture = async <
   const failures: unknown[] = [];
   try {
     const fixture = await createFixture(connection, journal, evidence);
-    evidence.actorBindings = bindings.map(({ role, kind }) => ({
+    evidence.actorBindings = bindings.map(({ role, actor }) => ({
       role,
-      actor: fixture.actors[kind].identity,
+      actor: fixture.actors[actor].identity,
     }));
     evidence.clientKind =
-      bindings.find(({ role }) => role === 'operator')?.kind === 'anonymous'
+      bindings.find(({ role }) => role === 'operator')?.actor === 'anonymous'
         ? 'anonymous'
         : 'user-jwt';
     const operatorBinding = bindings.find(({ role }) => role === 'operator');
     if (isNil(operatorBinding)) throw new Error('実行operatorがありません');
-    const operator = fixture.actors[operatorBinding.kind];
+    const operator = fixture.actors[operatorBinding.actor];
     if (operator.identity.kind === 'anonymous') {
       const { data, error } = await operator.client.auth.getUser();
       if (data.user !== null || error?.name !== 'AuthSessionMissingError')
@@ -380,4 +498,23 @@ export const withApplicationIntegrationFixture = (
       createApplicationRuntimeFixture(connection, journal, options, evidence),
   );
 
-export type { IntegrationFixture };
+/** 通知integrationを既存の所有・認証・証跡境界で実行する。 */
+export const withNotificationIntegrationFixture = (
+  context: TestContext,
+  bindings: IntegrationBindings<keyof NotificationActors>,
+  operation: IntegrationOperation<NotificationIntegrationFixture>,
+  options: Parameters<typeof createNotificationFixture>[3] = {},
+) =>
+  withOwnedIntegrationFixture(
+    context,
+    bindings,
+    operation,
+    (connection, journal, evidence) =>
+      createNotificationRuntimeFixture(connection, journal, options, evidence),
+  );
+
+export type {
+  IntegrationFixture,
+  NotificationIntegrationFixture,
+  NotificationUser,
+};

@@ -1,7 +1,7 @@
-@@META {"title":"通知（淡い緑）","nav":"notice"}
+@@META {"title":"通知（淡い緑）","nav":"none"}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">通知</p>
       <div style="flex-grow: 1"></div>
       <!-- 簡易通知: 押すと新しい通知を5件まで開く。未読の件数をバッジで出し、0件なら出さない。10件以上は「9+」 -->
@@ -47,7 +47,7 @@
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
-                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」のスケジュールを出してください</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
                   </span>
                   <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
@@ -105,7 +105,7 @@
           </sc-for>
         </ul>
         <hr style="margin: 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.7)">
-        <p style="margin: 0; padding: 0 6px; font-size: 13px; line-height: 1.7; color: #5f6962">通知は90日たつと消えます。押すと既読になり、その画面へ移ります。</p>
+        <p style="margin: 0; padding: 0 6px; font-size: 13px; line-height: 1.7; color: #5f6962">通知は届いてから半年たつと消えます。押すと既読になり、その画面へ移ります。最初は未読の通知だけを出します。</p>
       </aside>
 
       <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 24px">
@@ -136,7 +136,7 @@
                     <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
                       <span style="font-size: 12px; font-weight: 600; color: #5f6962">{{n.kind}}</span>
                       <strong class="u" style="font-size: 15px; font-weight: {{n.weight}}; line-height: 1.5">{{n.title}}</strong>
-                      <span style="font-size: 13px; line-height: 1.6; color: #3f4942">{{n.message}}</span>
+                      <sc-if value="{{n.hasMessage}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 1.6; color: #3f4942">{{n.message}}</span></sc-if>
                     </span>
                     <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
                       <span style="font-size: 12px; color: #5f6962">{{n.when}}</span>
@@ -154,7 +154,10 @@
         <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
           <div class="surface" style="padding: 40px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
             <strong style="font-size: 16px">{{emptyTitle}}</strong>
-            <span style="font-size: 14px; color: #5f6962">セッションやフィードバックに動きがあると、ここに届きます</span>
+            <span style="font-size: 14px; color: #5f6962">{{emptyNote}}</span>
+            <sc-if value="{{emptyShowAll}}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="ghost u-host" onClick="{{showAll}}" style="margin-top: 8px; height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">すべての通知を見る</span></button>
+            </sc-if>
           </div>
         </sc-if>
       </main>
@@ -164,10 +167,10 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { cat: 'all', view: 'all', read: {} };
+    this.state = { cat: 'all', view: 'unread', read: {} };
   }
   renderVals() {
-    const accent = this.props.accent ?? '#151f18';
+    const accent = this.props.accent ?? '#26593b';
     // 種類ごとの見た目（ホームの「最近のアクティビティ」と同じアイコンと地の色）
     const types = {
       APPLICATION_RECEIVED: { kind: '参加申請', cat: 'session', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', bg: '#dbe6ee', href: 'Applications.dc.html' },
@@ -176,16 +179,24 @@ class Component extends DCLogic {
       DATE_CONFIRMED: { kind: '日程', cat: 'session', icon: 'M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4', bg: '#d9eadf', href: 'SessionsDetail.dc.html' },
       FEEDBACK_STATUS_CHANGED: { kind: 'フィードバック', cat: 'feedback', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
       FEEDBACK_COMMENT: { kind: 'フィードバック', cat: 'feedback', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
+      PARTICIPANT_ADDED: { kind: '参加者', cat: 'session', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11l2 2 4-4', bg: '#d9eadf', href: 'SessionsDetail.dc.html' },
+      PARTICIPANT_WITHDRAWN: { kind: '辞退', cat: 'session', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11h6', bg: '#e6ebe8', href: 'SessionsDetail.dc.html' },
+      SESSION_CANCELLED: { kind: '中止', cat: 'session', icon: 'M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M10 13.5l4 4M14 13.5l-4 4', bg: '#e6ebe8', href: 'SessionsDetail.dc.html' },
+      CHARACTER_SHEET_REQUESTED: { kind: 'キャラシ提出', cat: 'session', icon: 'M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h6', bg: '#dbe6ee', href: 'SessionsDetail.dc.html' },
       FEEDBACK_MERGED: { kind: 'フィードバック', cat: 'feedback', icon: 'M6 4v6a6 6 0 0 0 6 6h6M14 12l4 4-4 4', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
     };
     const defs = [
-      { id: 'n1', day: '今日', type: 'APPLICATION_RECEIVED', title: 'ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました', message: '申請の内容を確かめて、承認するか決めてください', when: '10:24', read: false },
-      { id: 'n2', day: '今日', type: 'FEEDBACK_STATUS_CHANGED', title: '「ダークモードに対応してほしい」が対応中になりました', message: 'あなたが投票したフィードバックです', when: '9:02', read: false },
-      { id: 'n3', day: '昨日', type: 'SCHEDULE_REQUESTED', title: '「深海卓 第2回」のスケジュールを出してください', message: 'GMのあおいさんが日程を決めるために、参加できる時間を集めています', when: '21:40', read: false },
+      { id: 'n1', day: '今日', type: 'APPLICATION_RECEIVED', title: 'ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました', message: '', when: '10:24', read: false },
+      { id: 'n2', day: '今日', type: 'FEEDBACK_STATUS_CHANGED', title: '「ダークモードに対応してほしい」が対応中になりました', message: '', when: '9:02', read: false },
+      { id: 'n3', day: '昨日', type: 'SCHEDULE_REQUESTED', title: '「深海卓 第2回」の日程を調整し直します。スケジュールを出してください', message: '', when: '21:40', read: false },
       { id: 'n4', day: '昨日', type: 'FEEDBACK_COMMENT', title: '「スマホで募集を絞り込みたい」に運営がコメントしました', message: '「次の更新で、募集一覧の絞り込みをスマホでも使えるようにします」', when: '18:15', read: true },
-      { id: 'n5', day: '今週', type: 'DATE_CONFIRMED', title: '「廃線ラストトレイン卓」の日程が決まりました', message: '12月5日（土） 13:00〜18:00', when: '11月30日', read: true },
-      { id: 'n6', day: '今週', type: 'APPLICATION_APPROVED', title: '「雪月花殺人事件」への参加が承認されました', message: 'PLとして参加します。キャラクターの準備を進めてください', when: '11月29日', read: true },
-      { id: 'n7', day: 'それより前', type: 'FEEDBACK_MERGED', title: '「通知を一覧で見たい」が別のフィードバックにまとめられました', message: '「通知の画面がほしい」に投票が移りました', when: '11月20日', read: true },
+      { id: 'n5', day: '今週', type: 'DATE_CONFIRMED', title: '「廃線ラストトレイン卓」の日程が決まりました', message: '12月5日（土） 13:00～18:00', when: '11月30日', read: true },
+      { id: 'n6', day: '今週', type: 'APPLICATION_APPROVED', title: '「雪月花殺人事件」への参加が承認されました', message: '', when: '11月29日', read: true },
+      { id: 'n7', day: '今週', type: 'PARTICIPANT_WITHDRAWN', title: 'みなとさんが「深海卓 第2回」を辞退しました', message: '', when: '11月28日', read: true },
+      { id: 'n8', day: '今週', type: 'CHARACTER_SHEET_REQUESTED', title: '「廃線ラストトレイン卓」のキャラシを登録してください', message: '', when: '11月27日', read: true },
+      { id: 'n9', day: 'それより前', type: 'PARTICIPANT_ADDED', title: '「琥珀色の遺言状」の参加者に追加されました', message: '', when: '11月22日', read: true },
+      { id: 'n10', day: 'それより前', type: 'SESSION_CANCELLED', title: '「雪の山荘の三日間」が中止になりました', message: '', when: '11月21日', read: true },
+      { id: 'n11', day: 'それより前', type: 'FEEDBACK_MERGED', title: '「通知を一覧で見たい」が似た投稿に統合されました', message: '統合先「通知の画面がほしい」', when: '11月20日', read: true },
     ];
     const isRead = (n) => this.state.read[n.id] ?? n.read;
     const all = defs.map((n) => ({ ...n, ...types[n.type] }));
@@ -199,6 +210,7 @@ class Component extends DCLogic {
       const unread = !isRead(n);
       g.items.push({
         ...n,
+        hasMessage: n.message !== '',
         unread,
         weight: unread ? '700' : '500',
         open: () => this.setState({ read: { ...this.state.read, [n.id]: true } }),
@@ -216,8 +228,8 @@ class Component extends DCLogic {
       pick: () => this.setState({ cat: c.id }),
     }));
     const views = [
-      { id: 'all', label: 'すべて' },
       { id: 'unread', label: '未読だけ' },
+      { id: 'all', label: 'すべて' },
     ].map((v) => ({ ...v, pressed: this.state.view === v.id ? 'true' : 'false', pick: () => this.setState({ view: v.id }) }));
     const unread = unreadIn(inCat);
     const readAll = () => {
@@ -237,6 +249,9 @@ class Component extends DCLogic {
       allReadOpacity: unread === 0 ? '0.55' : '1',
       empty: shown.length === 0,
       emptyTitle: this.state.view === 'unread' ? '未読の通知はありません' : '通知はまだありません',
+      emptyNote: this.state.view === 'unread' ? '読み終えた通知は「すべて」で見られます' : 'セッションやフィードバックに動きがあると、ここに届きます',
+      emptyShowAll: this.state.view === 'unread',
+      showAll: () => this.setState({ view: 'all' }),
     };
   }
 }

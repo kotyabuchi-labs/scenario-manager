@@ -7,6 +7,8 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { countConfirmedParticipants } from '../../../participantCount';
 import { sessionSubpageHref } from '../../../routeState';
 import * as styles from '../../styles';
+import { countPendingCharacterSheets } from './pendingCharacterSheets';
+import { RequestCharacterSheetsButton } from './RequestCharacterSheetsButton';
 import { SessionParticipantCard } from './SessionParticipantCard';
 
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
@@ -60,6 +62,10 @@ export const ParticipantsSection = ({
         participantOrder[b.participantType],
     );
   const isManager = userRole === 'manager';
+  // 申請の管理とキャラシの依頼は、開催前（募集中・準備中）だけ出す
+  const isBeforeSession =
+    sessionPhase === SessionPhases.RECRUITING.value ||
+    sessionPhase === SessionPhases.PREPARATION.value;
 
   return (
     <section className={styles.detailSection} aria-labelledby={titleId}>
@@ -68,9 +74,15 @@ export const ParticipantsSection = ({
           参加者
         </h2>
         <span className={styles.participants_count}>{countLabel}</span>
-        {isManager &&
-          (sessionPhase === SessionPhases.RECRUITING.value ||
-            sessionPhase === SessionPhases.PREPARATION.value) && (
+        {isManager && isBeforeSession && (
+          <div className={styles.participants_actions}>
+            <RequestCharacterSheetsButton
+              sessionId={sessionId}
+              pendingCount={countPendingCharacterSheets(
+                participants,
+                currentUserId,
+              )}
+            />
             <LinkButton
               href={sessionSubpageHref(
                 'applications',
@@ -81,12 +93,13 @@ export const ParticipantsSection = ({
               variant="subtle"
               status="secondary"
               size="xs"
-              className={styles.sectionAction}
+              className="group"
             >
               <Users size={16} aria-hidden="true" />
               <span className={underlineLabel}>申請管理</span>
             </LinkButton>
-          )}
+          </div>
+        )}
       </div>
 
       {sortedParticipants.length > 0 || vacantSeats.length > 0 ? (

@@ -2357,6 +2357,71 @@
       "category": "render-diagnostic",
       "entry": {
         "kind": "product",
+        "id": "page:src/app/(main)/notifications/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087",
+        "surface-site:1af30a8a42a09dfe772eb0496b44d8b4645890c087f772fd17fa3ed505d1a11c",
+        "surface-site:c1364d78c61473a1c0d45a42fa943ca433d3da420cf09ce9ccbfb988c5fa6ec5",
+        "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+        "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+        "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"
+      ],
+      "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
+        "syntaxHash": "b3f35200cab43c428740fe866b096e01b54dd81de245461accbdf4b526f28762",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "render-diagnostic",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/notifications/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087",
+        "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944",
+        "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+        "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+        "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+        "surface-site:665fc39cbf35246652b8eee0f9f490c18889171d731c29168f5c6d0d1f39c559",
+        "surface-site:245a61cef23f006dcc894b9fcbdba2ded3cc2d6676b271ba1fe8acd4aae9237b",
+        "surface-site:56b43a62c52a0ef98ed08392dc48940719e4892c457d356c87e4db63f93b8948"
+      ],
+      "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx#NotificationList",
+        "syntaxHash": "d723acfacd3b8a59e0948aa74ef14abf312ec91d55a2b0c164cb136ca188e447",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "render-diagnostic",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/notifications/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:431ccc3de8976869f92809b91d9f5e5a64cd03fa789ccfabf306b8e8762bc087",
+        "surface-site:cc6e9218e1f3642ab0414a77661e946ead2bb651f694d4323349aa564dcbf944",
+        "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+        "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+        "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+        "surface-site:e1c5bcfcdbce403fd8e25d535fedbb224d305658e24802e31e370c252d0f8221"
+      ],
+      "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
+        "syntaxHash": "8f3f12e8fe4e9bf9f0d0e154e978edcbe308b61666956adea594a673c06d47ec",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "render-diagnostic",
+      "entry": {
+        "kind": "product",
         "id": "page:src/app/(main)/profile/page.tsx"
       },
       "mountSiteIds": [
@@ -6418,6 +6483,25 @@
         "occurrence": 0
       },
       "bindingDigest": "023841c22d2724f2694fcd6de32ff90a69d00b4492ceb01c4cbd511ecd35e539"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:cd2c96e006a21fe5c2ba3cb3a5b466191c3572f23583c3093e84471330428a91",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/notifications/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:ac23397aabfcd1c3a666ffc28767a77d07f0fc638df0465edcfbb68467965d69",
+        "surface-site:020c637f15504313a81ee764c65a1cb1ad8780e280bc5b7965ff9dee1054ba43"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/AuthPrompt/LoginRequired.tsx#LoginRequired",
+        "syntaxHash": "4febab84eb2d660e0e0b3f55cf8f3292fc234ed5ff40e3df7ef02eb5686f4e5f",
+        "occurrence": 0
+      },
+      "bindingDigest": "36c1c6258b29e8c0ebf528ee35a2785a820f47f029f45ae8c73f63f84bc4464b"
     },
     {
       "category": "unresolved-binding",

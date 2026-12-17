@@ -1,7 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createCaseActors } from '../../e2e/fixtures/actors';
+import {
+  createCaseActors,
+  createNotificationActors,
+} from '../../e2e/fixtures/actors';
 import { assertActorIdentity } from '../../e2e/fixtures/authState';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
 
@@ -44,6 +47,51 @@ describe('case別actorとSDK認証state', () => {
       cookies: [],
       origins: [],
     });
+  });
+
+  it('通知のcaseには6人を作り、運営だけをMODERATORにする', async () => {
+    const { connection, journal } = fixtureContext();
+    const api = mockFixtureApi();
+    const actors = await createNotificationActors(connection, journal);
+    expect(journal.snapshot().resources).toHaveLength(12);
+    expect(Object.keys(actors).sort()).toEqual([
+      'anonymous',
+      'applicant',
+      'confirmed-player',
+      'creator-only',
+      'keeper-only',
+      'moderator',
+      'outsider',
+    ]);
+    const roles = new Map(
+      (api.rows.get('users') ?? []).map((row) => [row.user_id, row.role]),
+    );
+    expect(roles.size).toBe(6);
+    for (const [kind, actor] of Object.entries(actors)) {
+      if (actor.identity.kind === 'anonymous') continue;
+      expect(actor.identity.kind).toBe(kind);
+      expect(roles.get(actor.identity.appUserId)).toBe(
+        kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
+      );
+    }
+  });
+
+  it('運営のroleがMODERATORで保存されなければ成功扱いしない', async () => {
+    const { connection, journal } = fixtureContext();
+    const api = mockFixtureApi();
+    api.controls.intercept = ({ url, method, body }) =>
+      url.pathname === '/rest/v1/users' &&
+      method === 'POST' &&
+      body.role === 'MODERATOR'
+        ? api.json({
+            user_id: body.user_id,
+            auth_user_id: body.auth_user_id,
+            role: 'MEMBER',
+          })
+        : undefined;
+    await expect(createNotificationActors(connection, journal)).rejects.toThrow(
+      'アプリユーザー作成',
+    );
   });
 
   it('2 worker・別caseのユーザーとsession cookieを共有しない', async () => {

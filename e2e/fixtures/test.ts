@@ -8,11 +8,13 @@ import {
   createApplicationActors,
   createCaseActors,
   createFeedbackVoteActors,
+  createNotificationInboxActors,
 } from './actors';
 import { closeActorContexts } from './closeActorContexts';
 import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
+import { createNotificationInboxFixture } from './notificationInbox';
 import { createSessionApplicationFixture } from './sessionApplication';
 import { createSessionFixture } from './sessions';
 
@@ -200,6 +202,36 @@ export const feedbackVoteTest = withActors(createFeedbackVoteActors).extend<{
         actors,
       ),
     );
+  },
+});
+
+type NotificationInbox = Awaited<
+  ReturnType<typeof createNotificationInboxFixture>
+>;
+
+/** 通知の受け手とキーパーを渡す。通知の並べ方は case ごとに違うので、test の中で1回だけ呼んで作る。 */
+export const notificationInboxTest = withActors(
+  createNotificationInboxActors,
+).extend<{
+  seedNotificationInbox: (
+    input?: Parameters<typeof createNotificationInboxFixture>[3],
+  ) => Promise<NotificationInbox>;
+}>({
+  seedNotificationInbox: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    let seeded = false;
+    await use(async (input) => {
+      if (seeded) throw new Error('通知の受け手のfixtureは1回だけ作れます。');
+      seeded = true;
+      return createNotificationInboxFixture(
+        fixtureConnection,
+        fixtureJournal,
+        actors,
+        input,
+      );
+    });
   },
 });
 

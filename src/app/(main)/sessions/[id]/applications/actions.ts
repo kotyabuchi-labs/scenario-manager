@@ -12,6 +12,7 @@ import {
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { getAppLogger } from '@/lib/logger';
+import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 const logger = getAppLogger(['app', 'sessions']);
@@ -23,6 +24,13 @@ export const approveApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
 ): Promise<Result<void>> => {
+  if (!isValidUlid(sessionId)) {
+    return err(new Error('無効なセッションIDです'));
+  }
+  if (!isValidUlid(applicantUserId)) {
+    return err(new Error('無効な利用者IDです'));
+  }
+
   try {
     const userId = await getCurrentUserId();
     if (isNil(userId)) {
@@ -55,6 +63,13 @@ export const rejectApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
 ): Promise<Result<void>> => {
+  if (!isValidUlid(sessionId)) {
+    return err(new Error('無効なセッションIDです'));
+  }
+  if (!isValidUlid(applicantUserId)) {
+    return err(new Error('無効な利用者IDです'));
+  }
+
   try {
     const userId = await getCurrentUserId();
     if (isNil(userId)) {

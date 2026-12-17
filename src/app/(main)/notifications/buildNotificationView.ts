@@ -1,0 +1,156 @@
+import { isNil } from 'ramda';
+
+import { notificationHref } from './notificationHref';
+
+import { FeedbackStatuses, NotificationTypes } from '@/db/enum';
+import {
+  formatSessionDateLong,
+  formatSessionTime,
+  getFirstSessionSchedule,
+} from '@/lib/sessionSchedule';
+
+import type { Route } from 'next';
+import type { NotificationItem } from './interface';
+
+/** 通知の1行の表示。1行目（title）と2行目（detail）と、押したときに移る先。 */
+type NotificationRowView = {
+  kind: string;
+  title: string;
+  detail: string | null;
+  href: Route;
+};
+
+type NotificationLines = Pick<NotificationRowView, 'title' | 'detail'>;
+type Session = NonNullable<NotificationItem['session']>;
+type Feedback = NonNullable<NotificationItem['feedback']>;
+type NotificationType = NotificationItem['type'];
+
+/** セッションの通知の種類（NotificationTypes の category が session のもの）。 */
+type SessionNotificationType = {
+  [Type in NotificationType]: (typeof NotificationTypes)[Type]['category'] extends 'session'
+    ? Type
+    : never;
+}[NotificationType];
+
+const isSessionNotificationType = (
+  type: NotificationType,
+): type is SessionNotificationType =>
+  NotificationTypes[type].category === 'session';
+
+// 操作した人が退会していると actor は null になる（notifications.display.actor-deleted）
+const actorName = (actor: NotificationItem['actor']) =>
+  isNil(actor) ? '退会したユーザー' : `${actor.nickname}さん`;
+
+/** 表示する時点で確定している日程のうち、いちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
+const confirmedSchedule = (session: Session): string | null => {
+  const schedule = getFirstSessionSchedule(
+    session.schedule_blocks.map(({ start_at, end_at }) => ({
+      startAt: start_at,
+      endAt: end_at,
+    })),
+    null,
+  );
+  if (isNil(schedule)) return null;
+  const time = formatSessionTime(schedule);
+  const date = formatSessionDateLong(schedule.date);
+  return time === '' ? date : `${date} ${time}`;
+};
+
+const sessionLines = (
+  type: SessionNotificationType,
+  actor: NotificationItem['actor'],
+  session: Session,
+): NotificationLines => {
+  const name = `「${session.session_name}」`;
+  switch (type) {
+    case 'APPLICATION_RECEIVED':
+      return {
+        title: `${actorName(actor)}が${name}に参加を申請しました`,
+        detail: null,
+      };
+    case 'APPLICATION_APPROVED':
+      return { title: `${name}への参加が承認されました`, detail: null };
+    case 'PARTICIPANT_ADDED':
+      return { title: `${name}の参加者に追加されました`, detail: null };
+    case 'PARTICIPANT_WITHDRAWN':
+      return {
+        title: `${actorName(actor)}が${name}を辞退しました`,
+        detail: null,
+      };
+    case 'SCHEDULE_REQUESTED_ON_APPROVAL':
+      return {
+        title: `${name}への参加が承認されました。スケジュールを出してください`,
+        detail: null,
+      };
+    case 'DATE_CONFIRMED':
+      return {
+        title: `${name}の日程が決まりました`,
+        detail: confirmedSchedule(session),
+      };
+    case 'SESSION_CANCELLED':
+      return { title: `${name}が中止になりました`, detail: null };
+    case 'CHARACTER_SHEET_REQUESTED':
+      return { title: `${name}のキャラシを登録してください`, detail: null };
+    default: {
+      // セッションの種類を足したら、ここが型エラーになって文言の書き忘れに気づける
+      const unhandled: never = type;
+      return unhandled;
+    }
+  }
+};
+
+/** フィードバックの通知の文言。状態の変更で、変わった後の状態が読めなければ組み立てない（null）。 */
+const feedbackLines = (
+  item: NotificationItem,
+  feedback: Feedback,
+): NotificationLines | null => {
+  const name = `「${feedback.title}」`;
+  if (item.type === 'FEEDBACK_COMMENT') {
+    return {
+      title: `${name}に運営がコメントしました`,
+      detail: item.comment?.content ?? null,
+    };
+  }
+  if (isNil(item.feedback_status)) return null;
+  return {
+    title: `${name}が${FeedbackStatuses[item.feedback_status].label}になりました`,
+    detail: null,
+  };
+};
+
+/**
+ * 通知1件から、行に出す文言と移る先を組み立てる（text-built-on-display）。
+ * 対象（セッション・フィードバック）が読めない通知は組み立てない（null）。
+ * 対象を消すと通知も消えるので、通常は起きない。
+ */
+export const buildNotificationView = (
+  item: NotificationItem,
+): NotificationRowView | null => {
+  const { type } = item;
+  const kind = NotificationTypes[type].label;
+
+  if (isSessionNotificationType(type)) {
+    if (isNil(item.session)) return null;
+    return {
+      kind,
+      ...sessionLines(type, item.actor, item.session),
+      href: notificationHref({
+        category: 'session',
+        type,
+        sessionId: item.session.game_session_id,
+      }),
+    };
+  }
+
+  if (isNil(item.feedback)) return null;
+  const lines = feedbackLines(item, item.feedback);
+  if (isNil(lines)) return null;
+  return {
+    kind,
+    ...lines,
+    href: notificationHref({
+      category: 'feedback',
+      feedbackId: item.feedback.feedback_id,
+    }),
+  };
+};

@@ -71,6 +71,13 @@ export const LEGACY_SESSION_CHILDREN = {
     owner: 'user_id',
     schema: z.object({ ...user, scenario_id: z.ulid() }),
   },
+  // 通知は所有sessionへの操作から作られ、受け手はactor以外にもなる（承認なら申請者）。
+  // sessionの所有と作成時刻で照合し、受け手では照合しない。
+  notifications: {
+    primary: ['notification_id'],
+    owner: null,
+    schema: z.object({ ...common, notification_id: z.uuid() }),
+  },
   session_discord_channels: {
     // session_id が主キー。guild_id も照合して exact 削除の条件を厳しくする
     primary: ['session_id', 'guild_id'],

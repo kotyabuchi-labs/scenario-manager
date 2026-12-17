@@ -1,0 +1,6 @@
+id: edge.uses.entity.notifications.entity.feedbacks
+kind: uses
+source: entity.notifications
+target: entity.feedbacks
+label: feedback_id
+properties: {}

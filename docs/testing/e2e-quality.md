@@ -47,7 +47,7 @@ pnpm quality:changed --base <base-ref> --no-shadow
 | --- | --- | --- |
 | PR → main/develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
 | merge_group（マージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local |
-| push → main/develop | event.before | 全required＋全legacy-local |
+| push → develop（mainはキューが検査したコミットがそのまま入るので流さない） | event.before | 全required＋全legacy-local |
 | schedule | default branchのイベントSHA自身 | 全required＋全legacy-local |
 | workflow_dispatch | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
 
@@ -72,7 +72,7 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 失敗したworkflowを再実行するときはActionsの **Re-run all jobs** を選ぶ。失敗jobだけを再実行すると、新しいattemptに成功済みjobの成果物がないため照合できない。
 
-PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、main/developへのpushと定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
+PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、マージキュー・developへのpush・定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
 PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をmainへのマージ後の全件実行で初めて見つけることがある。不明な変更は従来どおり全件へ広げる。閉包後にowner境界で分け、app必須18とlegacy extras312を混同しない。全件時は非app必須37＋app必須18＋extras312、計367の物理登録になる。
 

@@ -100,10 +100,12 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。",
+        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。通知のfixtureでは、準備中の卓で作成者が日程を確定したとき、および確定済みの日程を組み直したときに、確定した参加者（作成者本人を除く）それぞれに日程が確定した通知（DATE_CONFIRMED）が1件ずつでき、申請中の人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
-          "docs/plans/session-availability-confirmation-redesign.md:417-441",
-          "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化"
+          ".claude/requirements/requirements-notifications.md#notifications.create.date-confirmed",
+          "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化",
+          "docs/plans/notifications.md#step-14-1-日程が確定した通知",
+          "docs/plans/session-availability-confirmation-redesign.md:417-441"
         ],
         "executions": [
           {
@@ -191,6 +193,30 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-confirm",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-change",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }

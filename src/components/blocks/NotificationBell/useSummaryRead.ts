@@ -1,0 +1,82 @@
+import { useTransition } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { isNil } from 'ramda';
+
+import {
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+} from '@/app/(main)/notifications/actions';
+import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
+import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
+import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+
+import type {
+  NotificationItem,
+  NotificationSummary,
+} from '@/app/(main)/notifications/interface';
+import type { Result } from '@/types/result';
+
+/**
+ * ベルの要約を先に既読へ書き換え、保存に失敗したら元に戻して画面の上部で知らせる。
+ * パネルの「すべて既読にする」はすべての種類の通知を既読にする。
+ * 要約は PC とスマホのヘッダーが同じ query のキャッシュを共有するので、useOptimistic ではなく
+ * キャッシュを書き換える（TanStack Query の楽観的更新）。
+ */
+export const useSummaryRead = () => {
+  const queryClient = useQueryClient();
+  const [, startTransition] = useTransition();
+  const { addMessage } = useSystemMessageActions();
+
+  const markRead = (
+    toRead: (summary: NotificationSummary) => NotificationSummary,
+    save: () => Promise<Result<unknown>>,
+  ) => {
+    const previous = queryClient.getQueryData<NotificationSummary>(
+      notificationKeys.summary,
+    );
+    if (isNil(previous)) return;
+    const next = toRead(previous);
+    // 既読にするものが無い（すべて既読・押せない状態のボタン）ときは保存しない
+    if (next.unreadCount === previous.unreadCount) return;
+    // 取得中の値で書き換えを上書きしないよう、先に取得を止める
+    void queryClient.cancelQueries({ queryKey: notificationKeys.summary });
+    queryClient.setQueryData(notificationKeys.summary, next);
+    startTransition(async () => {
+      const result = await save();
+      if (result.success) {
+        // 保存の前に始まった取り直し（画面の移動など）が古い未読を書き戻すので、保存後に取り直す
+        void queryClient.invalidateQueries({
+          queryKey: notificationKeys.summary,
+        });
+        return;
+      }
+      queryClient.setQueryData(notificationKeys.summary, previous);
+      addMessage('danger', READ_ERROR_MESSAGE);
+    });
+  };
+
+  return {
+    markAllRead: () =>
+      markRead(
+        ({ latest }) => ({
+          unreadCount: 0,
+          latest: latest.map((n) => ({ ...n, is_read: true })),
+        }),
+        () => markAllNotificationsReadAction({ category: 'all' }),
+      ),
+    markOneRead: (notification: NotificationItem) => {
+      if (notification.is_read) return;
+      markRead(
+        ({ unreadCount, latest }) => ({
+          unreadCount: Math.max(unreadCount - 1, 0),
+          latest: latest.map((n) =>
+            n.notification_id === notification.notification_id
+              ? { ...n, is_read: true }
+              : n,
+          ),
+        }),
+        () => markNotificationReadAction(notification.notification_id),
+      );
+    },
+  };
+};

@@ -32,49 +32,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#updateStatusAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -131,20 +89,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -228,49 +172,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -1953,6 +1855,15 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/FilterPanel/useRangeSlider.ts#useRangeSlider/commit",
         "syntaxHash": "3837b52541de1e7fb77fe5bcd4a439dab1d70f5f12f6c2a510983ec9fcc90a83",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       }
     },

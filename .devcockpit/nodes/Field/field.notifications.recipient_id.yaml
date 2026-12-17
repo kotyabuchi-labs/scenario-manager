@@ -1,0 +1,13 @@
+id: field.notifications.recipient_id
+kind: Field
+name: recipient_id
+description: public.notifications.recipient_id
+parentId: entity.notifications
+properties:
+  dataType: string
+  required: true
+  implementation:
+    - file: src/db/types.ts
+      confidence: 1
+      provenance: explicit
+  metadata: {}

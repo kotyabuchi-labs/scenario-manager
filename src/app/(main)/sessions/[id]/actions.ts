@@ -14,6 +14,7 @@ import {
   completeSession,
   deleteSessionLink,
   getSessionPhase,
+  requestCharacterSheets,
   updateCharacterSheetUrl,
   updateSessionBasicInfo,
   updateSessionMemo,
@@ -36,6 +37,7 @@ import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
+import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
@@ -43,6 +45,7 @@ import type { SessionLink } from '../interface';
 import type {
   CancelApplicationValues,
   CancelSessionValues,
+  CharacterSheetRequestStatus,
   CompleteSessionValues,
   ParticipationRequestValues,
   SessionBasicInfoValues,
@@ -314,6 +317,39 @@ export const updateCharacterSheetAction = async (
 
     revalidateSession(sessionId);
     return ok(undefined);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * キャラシが未登録の確定したプレイヤーに、登録を依頼する通知を送る（GM・作成者のみ）。
+ * 今日はもう送った・促す相手がいないときは、送らずにその結果を返す
+ */
+export const requestCharacterSheetsAction = async (
+  sessionId: string,
+): Promise<Result<{ status: CharacterSheetRequestStatus }>> => {
+  if (!isValidUlid(sessionId)) {
+    return err(new Error('無効なセッションIDです'));
+  }
+  try {
+    const userId = await getCurrentUserId();
+    if (isNil(userId)) {
+      return err(new Error('ログインが必要です'));
+    }
+
+    // 権限は RPC も確かめる。ここでも確かめるのは、拒否を画面に出す日本語の文言で返すため
+    const hasPermission = await isSessionManager(sessionId, userId);
+    if (!hasPermission) {
+      return err(new Error('この操作を行う権限がありません'));
+    }
+
+    const result = await requestCharacterSheets(sessionId);
+    if (!result.success) {
+      logger.error`キャラシの依頼エラー: ${result.error}`;
+      return err(result.error);
+    }
+    return ok({ status: result.data });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

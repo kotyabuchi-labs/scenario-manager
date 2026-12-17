@@ -1,0 +1,13 @@
+id: field.notifications.actor_id
+kind: Field
+name: actor_id
+description: public.notifications.actor_id
+parentId: entity.notifications
+properties:
+  dataType: string | null
+  required: false
+  implementation:
+    - file: src/db/types.ts
+      confidence: 1
+      provenance: explicit
+  metadata: {}

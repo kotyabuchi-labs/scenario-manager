@@ -100,7 +100,7 @@ describe('台帳policyの変更検出', () => {
       project: 'firefox',
       runtime: 'next-production' as const,
       variant: 'keeper',
-      actorBindings: [{ role: 'operator', actor: 'keeper' }],
+      actorBindings: [{ role: 'operator' as const, actor: 'keeper' }],
     };
     requirement.executions.push(extra);
     item.executions.push(extra);

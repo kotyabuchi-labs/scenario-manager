@@ -23,11 +23,11 @@ describe('固定catalogとのschema再現性', () => {
   it('移行済みの固定metadataとの一致を確認し、認可は未検証とする', () => {
     const catalog = fixture();
     expect(catalog.tables).toHaveLength(21);
-    expect(catalog.columns).toHaveLength(191);
-    expect(catalog.constraints).toHaveLength(71);
+    expect(catalog.columns).toHaveLength(192);
+    expect(catalog.constraints).toHaveLength(77);
     expect(catalog.policies).toHaveLength(49);
-    expect(catalog.functions).toHaveLength(17);
-    expect(catalog.triggers).toHaveLength(6);
+    expect(catalog.functions).toHaveLength(24);
+    expect(catalog.triggers).toHaveLength(10);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);
     expect(report.issues).toEqual([]);

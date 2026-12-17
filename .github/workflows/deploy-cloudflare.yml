@@ -1,5 +1,7 @@
 name: Deploy to Cloudflare Pages
 
+# main にはマージキューの CI（test.yml の merge_group）を通ったコミットだけが入る
+# （ルールセット「Main E2E verification gate」に bypass は無い）。
 on:
   push:
     branches:

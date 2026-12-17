@@ -1,0 +1,111 @@
+import { fn } from 'storybook/test';
+
+import { NotificationRow } from './NotificationRow';
+
+import {
+  notificationExamples,
+  notificationNow,
+} from '@/app/(main)/notifications/__mocks__/notificationMocks';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Blocks/NotificationRow',
+  component: NotificationRow,
+  parameters: {
+    layout: 'padded',
+    nextjs: { appDirectory: true },
+  },
+  args: {
+    onOpen: fn(),
+    notification: notificationExamples.applicationReceived,
+    now: notificationNow,
+  },
+  decorators: [
+    (Story) => (
+      // 行は li なので、一覧の ul に入れて描く
+      <ul>
+        <Story />
+      </ul>
+    ),
+  ],
+  tags: ['autodocs'],
+} satisfies Meta<typeof NotificationRow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const ApplicationReceived: Story = { name: '参加申請が届いた' };
+
+export const ApplicationApproved: Story = {
+  name: '参加が承認された',
+  args: { notification: notificationExamples.applicationApproved },
+};
+
+export const ParticipantAdded: Story = {
+  name: '参加者に追加された',
+  args: { notification: notificationExamples.participantAdded },
+};
+
+export const ParticipantWithdrawn: Story = {
+  name: '参加者が辞退した',
+  args: { notification: notificationExamples.participantWithdrawn },
+};
+
+export const ScheduleRequestedOnApproval: Story = {
+  name: 'スケジュールの提出の依頼',
+  args: { notification: notificationExamples.scheduleRequestedOnApproval },
+};
+
+export const DateConfirmed: Story = {
+  name: '日程が決まった',
+  args: { notification: notificationExamples.dateConfirmed },
+};
+
+export const SessionCancelled: Story = {
+  name: '中止になった',
+  args: { notification: notificationExamples.sessionCancelled },
+};
+
+export const CharacterSheetRequested: Story = {
+  name: 'キャラシの登録の依頼',
+  args: { notification: notificationExamples.characterSheetRequested },
+};
+
+export const ActorDeleted: Story = {
+  name: '申請した人が退会した',
+  args: { notification: notificationExamples.actorDeleted },
+};
+
+export const FeedbackStatusChanged: Story = {
+  name: 'フィードバックの状態が変わった',
+  args: { notification: notificationExamples.feedbackStatusChanged },
+};
+
+export const FeedbackComment: Story = {
+  name: '運営がコメントした',
+  args: { notification: notificationExamples.feedbackComment },
+};
+
+export const Read: Story = {
+  name: '既読',
+  args: {
+    notification: {
+      ...notificationExamples.applicationApproved,
+      is_read: true,
+    },
+  },
+};
+
+/** ヘッダーのベルのパネルで使う詰めた形。本文は2行で切る。 */
+export const Compact: Story = {
+  name: 'パネル用の詰めた形',
+  args: { density: 'compact' },
+  decorators: [
+    (Story) => (
+      <div style={{ width: '400px' }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

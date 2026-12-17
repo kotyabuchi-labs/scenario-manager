@@ -30,7 +30,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
       async (context) => {
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             const { sessionId } = fixture.session;
             const blocks = integrationTimeBlocks(fixture.session.timeBlock);
@@ -96,7 +96,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
         const kind = variant === 'phase-recruiting' ? 'creator-only' : variant;
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind }],
+          [{ role: 'operator', actor: kind }],
           async (fixture, evidence) => {
             const before = await seedIntegrationSchedule(fixture);
             const result = await withIntegrationRequest(
@@ -147,7 +147,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
       async (context) => {
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind: 'creator-only' }],
+          [{ role: 'operator', actor: 'creator-only' }],
           async (fixture, evidence) => {
             const before = await seedIntegrationSchedule(fixture);
             const block = fixture.session.timeBlock;
