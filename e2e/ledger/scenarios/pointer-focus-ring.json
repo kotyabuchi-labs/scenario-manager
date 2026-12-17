@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "pointer-focus-ring",
+    "title": "マウス操作の後のフォーカスリング",
+    "cases": [
+      {
+        "title": "マウスで開閉した後のトリガーにはリングを出さず、キーボードと文字入力欄には出す",
+        "caseId": "storybook-pointer-focus-ring",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "focus-ring-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "module:src/app/_components/InteractionModalityTracker.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pointer-and-keyboard",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

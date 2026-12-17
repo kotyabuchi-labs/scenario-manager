@@ -507,12 +507,6 @@ export const sessionActions_card = css({
   gap: '2',
 });
 
-export const sessionActions_menuTrigger = css({
-  '&[data-pointer-dismissed="true"]:focus-visible': {
-    outline: 'none',
-  },
-});
-
 export const detailBar = cva({
   base: {
     display: 'flex',

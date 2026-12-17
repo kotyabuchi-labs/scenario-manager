@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DatePicker, parseDate } from './date-picker';
+import { datePicker_trigger } from './styles';
 
 import { datePickerControl } from '@/styles/recipes/date-picker';
 
@@ -20,6 +21,20 @@ describe('DatePicker', () => {
     expect(datePickerControl.variants?.size?.[size]).toMatchObject({
       h: `control.${size}`,
       borderRadius: `control.${size}`,
+    });
+  });
+
+  describe('フォーカスの見た目', () => {
+    it('外枠のリングは、キーボード操作で中にフォーカスがあるときだけ出す', () => {
+      expect(datePickerControl.base).toMatchObject({
+        _focusVisibleWithin: { outline: 'focusRing' },
+      });
+      expect(datePickerControl.base).not.toHaveProperty('_focusWithin');
+    });
+
+    it('カレンダーを開くボタンの色は、キーボード操作のフォーカスだけで変える', () => {
+      expect(datePicker_trigger).toContain('focusVisible:c_border.focus');
+      expect(datePicker_trigger).not.toContain('focusWithin:');
     });
   });
 

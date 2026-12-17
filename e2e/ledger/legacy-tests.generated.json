@@ -8637,6 +8637,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/pointer-focus-ring.spec.ts",
+      "titlePath": [
+        "マウスで開閉した後のトリガーにはリングを出さず、キーボードと文字入力欄には出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/pointer-focus-ring.spec.ts\",[\"マウスで開閉した後のトリガーにはリングを出さず、キーボードと文字入力欄には出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6b2c56e22e2a03978d1c38c43aa8894d9e16cba3e09dffd7d7131236a52ad86c",
+      "serialGroup": null,
+      "caseId": "storybook-pointer-focus-ring",
+      "variant": "pointer-and-keyboard",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/recruitment-detail.spec.ts",
       "titlePath": [
         "ログイン済みの未参加者が申請するとカードが承認待ちに切り替わる"
