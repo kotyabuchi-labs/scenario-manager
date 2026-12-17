@@ -375,7 +375,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 15-1. factoryReturnMember
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/factoryReturnMember.ts`（新設）、`factoryReturnMember.test.ts`（新設）、`dependencies.ts`、`callbacks.ts`
 - 変更内容: const の object 分割代入（既定値・rest・ネスト無し）か、戻り値のメンバーの参照で、初期化子が同じプロジェクトの関数の同期の直接呼び出し、または async の関数の `await` で、return が1つの object literal（spread・計算キー無し）のとき、メンバーの値をたどる。既存の `hookReturnValue`（`sourceIndex.ts`）とその呼び出し元は変えない。
@@ -386,7 +386,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 15-2. UI の props の供給（frame）
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceProps.ts`、`callbacks.ts`、`callbacks.test.ts`
 - 変更内容: props のコールバックと props の object のメンバー（`draftState.revert`）、render 関数の props（`renderLayout`）を、その mount の frame で渡された値だけでたどる。信頼できるセッター（Batch 6 の条件）・useReducer の dispatch を渡された mount では `local-state`。中継（FilterSheet）は frame の連鎖でたどる。
@@ -397,17 +397,19 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 15-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。新しい surface が出たら、結べる case の表を作る。
 
+後回しにしたもの（2026-12-17 ユーザーの決定）: render 関数の props（`RecruitmentApplyCard` の `renderLayout`）を mount の frame でたどると、募集詳細の page の本体が見えて契約の無い binding が 8 件出た（申請のフォーム、確認のダイアログ、戻るリンクなど）。page に結べる case が無いので、この読み取りを外して Issue 候補にした。戻すときの形: JSX の供給元から render 関数（同じプロジェクトの同期の関数）を特定し、呼び出しの実引数（optional・spread なし）を仮引数（rest・既定値なし、本文で書き換えない）に結んだ frame で return を描く。
+
 ### Review Checkpoint: Batch 15
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 15 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 15 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: main を取り込み、増えた分を確かめて repo variable を差し替え・読み直してから push し、PR の CI（全件）が通る
 
 見込み: core −10、UI −20〜−23。フックの中・中継の先が見えて増えうる。
@@ -826,6 +828,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 12 | 49 | 357 | 1 | 259 | 49 | 9 | 0・−4 / 0・0（core の D の 5 件は props で受けた関数で Batch 14。`buildFeedbackIndexHref` は条件式の return、`SessionDetailBackLink` は union の引数で残る） | 不要 |
 | Batch 13 | 49 | 350 | 1 | 259 | 49 | 9 | −7・0 / 0・+17（`useSearchCompletion` と `useDiscordAuth` の 17 件は同じ surface・所有関数のまま bindingDigest だけが変わった。UI の 2 件はフックの戻り値のメンバーで Batch 15） | `c423207d…`（17 件の入れ替え） |
 | Batch 14 | 49 | 251 | 1 | 259 | 49 | 9 | −99・0 / 0・0（死んだファイルの 11 件を含む） | 不要 |
+| Batch 15 | 49 | 216 | 1 | 259 | 39 | 9 | −35・−10 / 0・+2（`availability`・`confirm` の page の 2 件は同じ surface のまま、診断の場所が `WorkspaceLayoutFrame` から `backHref` を作る page へ移った） | `d486ba28…`（2 件の入れ替え） |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
@@ -895,6 +898,7 @@ gh pr checks <PR 番号>   # push の1分後から1分ごと
 
 実装中に気づいた、TDD フローとハーネスの運用の改善点を書く（完了時に埋める）。
 
+- **規則を1つずつ外す確認は重すぎた**: Batch 13〜15 で、Codex の判定を1つずつ外して vitest を流す確認に1 Batch あたり数時間かかった（Batch 15 は約40件）。落ちない条件の多くは書いた時点で通る反例だった。ユーザーの指摘で `tdd-workflow.md` を直し（Red はアサーションの失敗で見る、反例は肯定のテストの後に書いて今の実装で落ちるのを見る）、Codex には反例を1つの条件だけに当たる形で書かせ、外す確認はやめた。
 - **読める範囲を広げるとテストの穴がまとめて出る**: Batch 11 で `<Context value>` を読むと、layout の外枠の surface が 39 件現れ、結べるテストは 4 件だった。PC とスマホで別の部品が出る画面は、1つの case で両方の project を流すと結べない。計画の時点で「読み取りを広げたときに現れる surface」を試し実装で数えておくとよい。
 - **Codex のテストの fixture は実際の宣言と違うことがある**: Batch 10 のタイマーは、fixture が lib と `@types/node` だけで通ったが、実コードには `@cloudflare/workers-types` の宣言も重なっていて解けなかった。台帳を書き直して見込みと実際の件数を比べると気づける。外部の宣言を判定する規則では、Codex への指示に「実際の program で宣言の場所を確かめる」を入れるとよい。
 - **page と layout は別の entry**: Context の「祖先に Provider が無ければ既定値」は、entry をまたぐ Provider を見落として到達先を黙って落とす。既定値・空集合に倒す規則は、「本当に無い」と「見えていない」を区別できるかをレビューの観点にするとよい。

@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
+import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import {
   INVALID,
   SAVE,
@@ -14,6 +15,346 @@ import { productSurfaceRoots } from './surfaceRoots';
 import { extractSurfaces } from './surfaces';
 
 import type { Frame } from './surfaceTypes';
+
+describe('object戻り値とmountごとのprops供給', () => {
+  const inspect = (page: string, extra: Record<string, string> = {}) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'src/app/settings/page.tsx': page,
+      ...extra,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const surfaces = extractSurfaces({ context, index, roots });
+    expect(surfaces.diagnostics).toEqual([]);
+    const callbacks = resolve(surfaces.candidates, surfaces.readProp);
+    const byMount = new Map(
+      callbacks.bindings.map(({ mountSiteIds, branches }) => [
+        surfaces.sites
+          .filter(({ id }) => mountSiteIds.includes(id))
+          .flatMap(({ locator }) => locator)
+          .find((part) => part.startsWith('key=')),
+        branches[0]?.resolution,
+      ]),
+    );
+    return { ...callbacks, byMount, index, surfaces };
+  };
+
+  it('中継されたstate setter・dispatchと自作関数をmount単位で解決する', () => {
+    const { diagnostics, bindings, byMount } = inspect(
+      `
+      import { useState, useReducer } from 'react';
+      import { save } from '../../actions';
+      function Sheet({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+        return <button onClick={() => onOpenChange(true)} />;
+      }
+      function Relay({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+        return <Sheet onOpenChange={onOpenChange} />;
+      }
+      export default function Page() {
+        const [, setIsOpen] = useState(false);
+        const [, dispatch] = useReducer((state: boolean, value: boolean) => value, false);
+        return <><Relay key="state" onOpenChange={setIsOpen} />
+          <Relay key="dispatch" onOpenChange={dispatch} />
+          <Relay key="action" onOpenChange={() => save()} /></>;
+      }
+    `,
+      {
+        'node_modules/react/index.d.ts': `
+        export function useState<T>(value: T): [T, (value: T) => void];
+        export function useReducer<S, A>(reducer: (state: S, action: A) => S, initial: S): [S, (action: A) => void];
+      `,
+      },
+    );
+    expect(diagnostics).toEqual([]);
+    expect(bindings).toHaveLength(3);
+    expect(byMount.get('key=state')).toEqual({ kind: 'local' });
+    expect(byMount.get('key=dispatch')).toEqual({ kind: 'local' });
+    expect(byMount.get('key=action')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+  });
+
+  it('独自のuseStateのsetterをpropsで渡しても未解決を残す', () => {
+    const { diagnostics, byMount } = inspect(`
+      declare function useState(value: boolean): [boolean, (value: boolean) => void];
+      function Sheet({ onOpenChange }: { onOpenChange: (value: boolean) => void }) {
+        return <button onClick={() => onOpenChange(true)} />;
+      }
+      export default function Page() {
+        const [, setIsOpen] = useState(false);
+        return <Sheet key="fake" onOpenChange={setIsOpen} />;
+      }
+    `);
+    expect(byMount.get('key=fake')).toEqual({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: expect.any(Array),
+    });
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('propsのobjectメンバーは中継先とfactoryの供給元で解決する', () => {
+    const { diagnostics, bindings, byMount } = inspect(`
+      import { save, invalid } from '../../actions';
+      function createDraft() { return { revert: () => save() }; }
+      type Props = { draftState: { revert: () => void } };
+      function Sheet({ draftState }: Props) {
+        return <button onClick={() => draftState.revert()} />;
+      }
+      function Relay(props: Props) { return <Sheet draftState={props.draftState} />; }
+      export default function Page() {
+        const draftState = createDraft();
+        return <><Relay key="factory" draftState={draftState} />
+          <Relay key="literal" draftState={{ revert: invalid }} /></>;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings).toHaveLength(2);
+    expect(byMount.get('key=factory')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+    expect(byMount.get('key=literal')).toEqual({
+      kind: 'resolved',
+      targetIds: [INVALID],
+    });
+  });
+
+  it.each([
+    [
+      'objectの再代入',
+      'const draftState = { revert: save }; draftState = { revert: invalid };',
+    ],
+    [
+      'objectメンバーの書き換え',
+      'const draftState = { revert: save }; draftState.revert = invalid;',
+    ],
+    [
+      'objectのconst別名の循環',
+      'const draftState = other; const other = draftState;',
+    ],
+  ])('%sがあるpropsのobjectメンバーは未解決を残す', (_name, declaration) => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function Sheet({ draftState }: { draftState: { revert: () => void } }) {
+        return <button onClick={() => draftState.revert()} />;
+      }
+      export default function Page() {
+        ${declaration}
+        return <Sheet draftState={draftState} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('受け取った部品の中でpropsのobjectメンバーを書き換えるときは未解決を残す', () => {
+    const { bindings } = inspect(`
+      import { save, invalid } from '../../actions';
+      function Sheet({ draftState }: { draftState: { revert: () => void } }) {
+        draftState.revert = invalid;
+        return <button onClick={() => draftState.revert()} />;
+      }
+      export default function Page() {
+        return <Sheet draftState={{ revert: save }} />;
+      }
+    `);
+    expect(
+      bindings.map(({ branches }) => branches[0]?.resolution.kind),
+    ).toEqual(['unresolved']);
+  });
+
+  it('objectの供給が不明なときはメンバー参照でなく呼び出しのanchorを残す', () => {
+    const { bindings, diagnostics, index } = inspect(`
+      function Sheet({ draftState }: { draftState: { revert: () => void } }) {
+        return <button onClick={() => draftState.revert()} />;
+      }
+      declare const draft: { revert: () => void };
+      export default function Page() { return <Sheet draftState={draft} />; }
+    `);
+    const sheet = index.functions.find(({ name }) => name === 'Sheet')?.node;
+    const findCall = (node: ts.Node): ts.CallExpression | undefined =>
+      ts.isCallExpression(node) ? node : ts.forEachChild(node, findCall);
+    const call = isNil(sheet) ? undefined : findCall(sheet.body);
+    if (isNil(call)) throw new Error('fixtureの呼び出しがありません。');
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ anchor }) => anchor)).toEqual([
+      createDiagnosticAnchors(index)(call, 'SURFACE_CALLBACK_UNKNOWN'),
+    ]);
+  });
+
+  it('propsに渡したconstの関数が再代入されていれば初期値へ到達しない', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function Sheet({ onSave }: { onSave: () => void }) {
+        return <button onClick={() => onSave()} />;
+      }
+      export default function Page() {
+        const handler = save;
+        handler = invalid;
+        return <Sheet onSave={handler} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('分割代入propsをvarで再宣言した束縛に供給されたActionへ到達しない', () => {
+    const { bindings, diagnostics, index, surfaces } = inspect(`
+      import { save, invalid } from '../../actions';
+      function Sheet({ onSave }: { onSave: () => void }) {
+        var onSave = invalid;
+        return <button onClick={onSave} />;
+      }
+      export default function Page() { return <Sheet onSave={save} />; }
+    `);
+    const candidate = surfaces.candidates[0];
+    if (candidate?.value.kind !== 'bound')
+      throw new Error('fixtureのcallbackがありません。');
+    const { expression, frame } = candidate.value;
+    expect(index.valueSymbol(expression)?.declarations).toHaveLength(2);
+    expect(surfaces.readProp(frame, expression)?.kind).toBe('bound');
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('optionalなobjectメンバーの参照は未解決のままにする', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      function Sheet({ draftState }: { draftState?: { revert: () => void } }) {
+        return <button onClick={draftState?.revert} />;
+      }
+      export default function Page() { return <Sheet draftState={{ revert: save }} />; }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it.each([31, 32])('objectメンバーの探索上限を守る: %i段の中継', (depth) => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      function Sheet({ draftState }: { draftState: unknown }) {
+        return <button onClick={draftState${'.next'.repeat(depth)}.revert} />;
+      }
+      export default function Page() {
+        return <Sheet draftState={${'{ next: '.repeat(depth)}{ revert: save }${'}'.repeat(depth)}} />;
+      }
+    `);
+    const resolutions = bindings.map(({ branches }) => branches[0]?.resolution);
+    if (depth === 31) {
+      expect(resolutions).toEqual([{ kind: 'resolved', targetIds: [SAVE] }]);
+      expect(diagnostics).toEqual([]);
+    } else {
+      expect(resolutions).toEqual([
+        { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+      ]);
+      expect(diagnostics.map(({ code }) => code)).toEqual([
+        'SURFACE_CALLBACK_UNKNOWN',
+      ]);
+    }
+  });
+
+  it('object propsの既定値が自分自身を参照する循環を打ち切る', () => {
+    const { bindings, diagnostics } = inspect(`
+      function Sheet({ draftState = draftState }: { draftState?: { revert: () => void } }) {
+        return <button onClick={draftState.revert} />;
+      }
+      export default function Page() { return <Sheet />; }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('awaitしたfactoryのメンバーからActionへ到達する', () => {
+    const { diagnostics, bindings } = inspect(`
+      import { save } from '../../actions';
+      async function createDraft() { return { revert: save }; }
+      export default function Page() {
+        return <button onClick={async () => {
+          const { revert } = await createDraft();
+          revert();
+        }} />;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+
+  it('letで受けたfactoryのメンバーは未解決のままにする', () => {
+    const { diagnostics, bindings } = inspect(`
+      import { save } from '../../actions';
+      function createDraft() { return { revert: save }; }
+      export default function Page() {
+        let { revert } = createDraft();
+        return <button onClick={() => revert()} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it.each([
+    [
+      'function createDraft() { if (true) return {}; return { revert: save }; }',
+      'createDraft().revert()',
+    ],
+    [
+      'function createDraft() { return { ...{}, revert: save }; }',
+      'createDraft().revert()',
+    ],
+    [
+      'function createDraft() { return { ["revert"]: save }; }',
+      'createDraft().revert()',
+    ],
+    [
+      'async function createDraft() { return { revert: save }; }',
+      'createDraft().revert()',
+    ],
+  ])('不確かなfactoryのメンバーはActionへ結ばない: %s', (factory, call) => {
+    const { diagnostics, bindings } = inspect(`
+      import { save } from '../../actions';
+      ${factory}
+      export default function Page() { return <button onClick={() => ${call}} />; }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+});
 
 describe('エラー境界のreset', () => {
   const inspect = (files: Record<string, string>) => {

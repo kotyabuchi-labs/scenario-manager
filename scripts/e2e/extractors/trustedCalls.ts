@@ -1038,7 +1038,7 @@ export const createTrustedCalls = (
   };
   /** JSXから渡された状態更新関数の実装由来と、呼び出し側の引数を検査する。 */
   const isTrustedPropCallback = (
-    call: ts.CallExpression,
+    call: ts.CallExpression | undefined,
     input: ts.Expression,
   ) => {
     const value = followAliases(input);
@@ -1049,9 +1049,8 @@ export const createTrustedCalls = (
       isStateSetter(value) ||
       (!isNil(setter) && callsPackageExport(setter, 'react', 'useReducer'));
     return (
-      (stateUpdate && call.arguments.every(isStateArgument)) ||
-      isRhfStateMethod(value) ||
-      isRhfFieldCall(value)
+      (stateUpdate && (isNil(call) || call.arguments.every(isStateArgument))) ||
+      (!isNil(call) && (isRhfStateMethod(value) || isRhfFieldCall(value)))
     );
   };
   const callKind = (input: ts.Expression) => {

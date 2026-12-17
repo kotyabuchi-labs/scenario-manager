@@ -61,6 +61,142 @@ export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => 
 };
 
 describe('extractDependencies', () => {
+  it('関数のobject戻り値のメンバーへ直接・分割代入・awaitのcalls辺を作る', () => {
+    const { result } = extract({
+      'src/factory.ts': `
+        export function createDraft() {
+          const revert = () => {};
+          return { revert, apply: () => {} };
+        }
+        export async function createAsyncDraft() { return { discard: () => {} }; }
+      `,
+      'src/page.ts': `
+        import { createDraft, createAsyncDraft } from './factory';
+        export function direct() { createDraft().revert(); }
+        export function destructured() { const { apply } = createDraft(); apply(); }
+        export function stored() { const draft = createDraft(); draft.apply(); }
+        export async function awaited() { const { discard } = await createAsyncDraft(); discard(); }
+      `,
+    });
+    for (const [caller, target] of [
+      ['direct', 'createDraft/revert'],
+      ['destructured', 'createDraft/apply'],
+      ['stored', 'createDraft/apply'],
+      ['awaited', 'createAsyncDraft/discard'],
+    ]) {
+      expect(
+        hasEdge(
+          result.edges,
+          `function:src/page.ts#${caller}`,
+          `function:src/factory.ts#${target}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it('factoryのメンバーがReactのuseCallbackで定義された関数でもcalls辺を作る', () => {
+    const { result } = extract({
+      'node_modules/react/index.d.ts':
+        'export function useCallback<T>(callback: T, deps: readonly unknown[]): T;',
+      'src/factory.ts': `
+        import { useCallback } from 'react';
+        function save() {}
+        export function createDraft() {
+          const revert = useCallback(() => save(), []);
+          return { revert };
+        }
+      `,
+      'src/page.ts': `import { createDraft } from './factory';
+        export function run() { createDraft().revert(); }`,
+    });
+    const callback =
+      'function:src/factory.ts#createDraft/callback:useCallback:revert';
+    expect(
+      hasEdge(result.edges, 'function:src/page.ts#run', callback, 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/factory.ts#save', 'calls'),
+    ).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it.each([
+    [
+      'if (true) return {}; return { revert: () => {} };',
+      'factory().revert();',
+      '',
+    ],
+    ['return { ...{}, revert: () => {} };', 'factory().revert();', ''],
+    ['return { ["revert"]: () => {} };', 'factory().revert();', ''],
+    [
+      'return { revert: () => {} };',
+      'let { revert } = factory(); revert();',
+      '',
+    ],
+    ['return { revert: () => {} };', 'factory().revert();', 'async'],
+  ])('確定できないobjectメンバーは呼び出し位置の診断を残す: %s', (body, usage, modifier) => {
+    const { result } = extract({
+      'src/page.ts': `${modifier} function factory() { ${body} }
+        export function run() { ${usage} }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.some(
+        ({ from, to, kind }) =>
+          kind === 'calls' &&
+          from === 'function:src/page.ts#run' &&
+          to.includes('factory/revert'),
+      ),
+    ).toBe(false);
+  });
+
+  it.each([
+    [
+      '型専用import',
+      `import type { save } from './actions';
+        export function factory() { return { revert: save }; }`,
+    ],
+    [
+      '戻り値の実装識別子の再代入',
+      `import { save } from './actions';
+        const revert = () => save();
+        revert = () => {};
+        export function factory() { return { revert }; }`,
+    ],
+    [
+      '実装識別子の循環',
+      `const first = second; const second = first;
+        export function factory() { return { revert: first }; }`,
+    ],
+  ])('%sのfactoryメンバーの呼び出しはcalls辺を増やさない', (_name, source) => {
+    const { result } = extract({
+      'src/actions.ts': 'export function save() {}',
+      'src/factory.ts': source,
+      'src/page.ts': `import { factory } from './factory';
+        export function run() { factory().revert(); }`,
+    });
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/page.ts#run' && kind === 'calls',
+        )
+        .map(({ to }) => to),
+    ).toEqual(['function:src/factory.ts#factory']);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'UNRESOLVED_CALL',
+        anchor: expect.objectContaining({
+          ownerId: 'function:src/page.ts#run',
+        }),
+      }),
+    ]);
+  });
+
   it('propsの関数呼出を全JSX供給元のcalls辺にする', () => {
     const { result } = extract({
       'src/child.tsx': `

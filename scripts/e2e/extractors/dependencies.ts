@@ -9,10 +9,13 @@ import {
   createDependencyProvenance,
   unwrapExpression,
 } from './dependencyProvenance';
+import { createFactoryReturnMember } from './factoryReturnMember';
 import { createHrefFunctionReader } from './hrefFunctions';
 import {
   createLocalParameterCallers,
   createProgramParameterCallers,
+  isProgramValueWritten,
+  typeOnlyAlias,
 } from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
@@ -76,6 +79,11 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const factoryReturns = createFactoryReturnMember(
+    context,
+    index,
+    trustedCalls,
+  );
   const hrefPaths = createHrefFunctionReader(context, index, {
     allowUnion: true,
   });
@@ -338,11 +346,15 @@ export const extractDependencies = (
   /** その場で宣言されたコールバックに、既存のanchor方式で安定したIDを与える。 */
   const inlineCallback = (
     body: ts.ArrowFunction | ts.FunctionExpression,
-    kind: 'parameter' | 'prop',
+    kind: 'parameter' | 'prop' | 'factory',
   ): ScopedCallback => {
     const identity = anchor(
       body,
-      kind === 'parameter' ? 'PARAMETER_CALLBACK' : 'PROP_CALLBACK',
+      kind === 'parameter'
+        ? 'PARAMETER_CALLBACK'
+        : kind === 'prop'
+          ? 'PROP_CALLBACK'
+          : 'FACTORY_CALLBACK',
     );
     const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
     const enclosing = index.enclosingFunction(body.parent);
@@ -416,6 +428,59 @@ export const extractDependencies = (
       invokedFunctions.set(callback.id, callback);
       addEdge(owner(call), callback.id, 'calls', call);
     }
+    return true;
+  };
+
+  /** 戻り値のメンバーの実装を、その関数へのcalls辺として記録する。 */
+  const recordFactoryMemberCall = (call: ts.CallExpression) => {
+    const returned = factoryReturns.read(call.expression);
+    if (isNil(returned)) return false;
+    let value = unwrapExpression(returned.expression);
+    const seen = new Set<ts.Expression>();
+    while (ts.isIdentifier(value)) {
+      if (seen.has(value)) return false;
+      seen.add(value);
+      const symbol = index.valueSymbol(value);
+      if (
+        isNil(symbol) ||
+        typeOnlyAlias(context.checker, symbol) ||
+        isProgramValueWritten(context, symbol)
+      )
+        return false;
+      const target = index.resolveSymbol(symbol);
+      if (!isNil(target) && !ts.isConstructorDeclaration(target.node)) {
+        if (ts.isFunctionDeclaration(target.node) && !isNil(target.node.name)) {
+          const declaration = index.valueSymbol(target.node.name);
+          if (
+            !isNil(declaration) &&
+            isProgramValueWritten(context, declaration)
+          )
+            return false;
+        }
+        addEdge(owner(call), target.id, 'calls', call);
+        return true;
+      }
+      const alias = trustedCalls.alias(value);
+      if (isNil(alias)) return false;
+      value = unwrapExpression(alias);
+    }
+    const body = ts.isCallExpression(value)
+      ? inlineReactCallback(context.checker, value)?.body
+      : value;
+    if (
+      isNil(body) ||
+      (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body))
+    )
+      return false;
+    const registered = index.getFunction(body);
+    if (!isNil(registered)) {
+      addEdge(owner(call), registered.id, 'calls', call);
+      return true;
+    }
+    const callback =
+      memoCallbacks.owner(body.body) ?? inlineCallback(body, 'factory');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
     return true;
   };
 
@@ -519,6 +584,7 @@ export const extractDependencies = (
     }
     if (!isNil(routeTargets)) return;
     if (ts.isCallExpression(call)) {
+      if (recordFactoryMemberCall(call)) return;
       const factory =
         readRhfInvocation(call, trustedCalls) ??
         readRhfFactory(call, trustedCalls);

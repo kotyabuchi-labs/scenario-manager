@@ -19,13 +19,17 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
+import { createFactoryReturnMember } from './factoryReturnMember';
 import { createHrefFunctionReader } from './hrefFunctions';
-import { createLocalParameterCallers } from './localParameterCallers';
+import {
+  createLocalParameterCallers,
+  readObjectLiteralMember,
+} from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { inlineReactCallback } from './reactMemoCallbacks';
 import { DYNAMIC_ROUTE_SEGMENT, matchHrefRoutes } from './routes';
-import { createCallFrames } from './surfaceProps';
-import { timerKind } from './trustedCalls';
+import { createCallFrames, readSuppliedMember } from './surfaceProps';
+import { createTrustedCalls, timerKind } from './trustedCalls';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -55,12 +59,42 @@ export const resolveSurfaceCallbacks = ({
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const trusted = createTrustedCalls(context, index, { surface: true });
+  const factoryReturns = createFactoryReturnMember(context, index, trusted);
   const hrefPaths = createHrefFunctionReader(context, index);
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const callFrames = createCallFrames(context, index);
   const readProp: ReadProp = (frame, expression) =>
     readMountProp(callFrames.mountFrame(frame), expression);
+  const readCallbackMember: ReadProp = (frame, expression) =>
+    readSuppliedMember(frame, expression, readProp, (value, key) => {
+      const returned = factoryReturns.readMember(value.expression, key);
+      if (!isNil(returned))
+        return {
+          ...value,
+          expression: returned.expression,
+          frame: callFrames.forCall(value.frame, returned.fn, returned.call),
+        };
+      let object = unwrapExpression(value.expression);
+      const seen = new Set<ts.Expression>();
+      while (ts.isIdentifier(object)) {
+        if (
+          seen.has(object) ||
+          trusted.isReassigned(object) ||
+          trusted.hasPropertyWrite(object, key)
+        )
+          return undefined;
+        seen.add(object);
+        const alias = trusted.alias(object);
+        if (isNil(alias)) return undefined;
+        object = unwrapExpression(alias);
+      }
+      const member = readObjectLiteralMember(object, key);
+      return member?.kind === 'bound'
+        ? { ...value, expression: member.expression }
+        : undefined;
+    });
   const readLocalCondition: ReadLocalCondition = (frame, expression) =>
     readMountCondition?.(callFrames.mountFrame(frame), expression);
   const core = new Map(nodes.map((node) => [node.id, node]));
@@ -168,6 +202,7 @@ export const resolveSurfaceCallbacks = ({
     ): Handler | undefined => {
       let current = value;
       let previous = initialFrom;
+      let supplied = false;
       const seen = new Map<Frame, Set<ts.Node>>();
       for (let depth = 0; depth < MAX_DEPTH; depth++) {
         if (current.kind === 'runtime-local') return undefined;
@@ -193,14 +228,26 @@ export const resolveSurfaceCallbacks = ({
         seen.set(frame, frameNodes);
         const parameter = callFrames.readParameter(frame, expression);
         if (!isNil(parameter)) {
+          supplied = true;
           syntax(trace, expression);
           current = parameter;
           continue;
         }
-        const prop = readProp(frame, expression);
+        const directProp = readProp(frame, expression);
+        const prop = directProp ?? readCallbackMember(frame, expression);
+        if (isNil(directProp) && prop?.kind === 'unknown')
+          return { expression, frame, from: previous };
         if (prop?.kind === 'runtime-local') return undefined;
         if (!isNil(prop)) {
-          const name = adapters.propName(expression);
+          supplied = true;
+          const declaration = index.valueSymbol(expression)?.valueDeclaration;
+          const name =
+            adapters.propName(expression) ??
+            (!isNil(declaration) &&
+            ts.isParameter(declaration) &&
+            ts.isIdentifier(expression)
+              ? expression.text
+              : undefined);
           if (isNil(name)) {
             issue(trace, expression, 'SURFACE_CALLBACK_UNKNOWN');
             return undefined;
@@ -250,6 +297,8 @@ export const resolveSurfaceCallbacks = ({
           // 未解決のContextは既存の呼出位置で診断する。
           return { expression, frame, from: previous };
         }
+        if (supplied && adapters.isReassigned(expression))
+          return { expression, frame, from: previous };
         const alias = adapters.alias(expression);
         if (!isNil(alias)) {
           syntax(trace, expression);
@@ -286,6 +335,17 @@ export const resolveSurfaceCallbacks = ({
             continue;
           }
         }
+        const returned = factoryReturns.read(expression);
+        if (!isNil(returned)) {
+          supplied = true;
+          syntax(trace, expression);
+          current = {
+            ...current,
+            expression: returned.expression,
+            frame: callFrames.forCall(frame, returned.fn, returned.call),
+          };
+          continue;
+        }
         if (ts.isCallExpression(expression)) {
           const target =
             inlineReactCallback(context.checker, expression)?.body ??
@@ -296,6 +356,16 @@ export const resolveSurfaceCallbacks = ({
             continue;
           }
         }
+        if (
+          supplied &&
+          trusted.isTrustedPropCallback(
+            !isNil(occurrence) && ts.isCallExpression(occurrence)
+              ? occurrence
+              : undefined,
+            expression,
+          )
+        )
+          return undefined;
         return { expression, frame, from: previous };
       }
       if (current.kind === 'bound')

@@ -41,6 +41,7 @@ type FrameProps = {
   localDestructuring?: ts.Identifier;
   unsafe: Map<ts.Symbol, ts.Node>;
 };
+const MAX_MEMBER_DEPTH = 32;
 
 /** 呼び出しで作るframeに、引数の評価元と元のmountを保持する。 */
 export const createCallFrames = (
@@ -344,6 +345,50 @@ export const suppliedValue = (
       ? { kind: 'absent' }
       : { kind: 'unknown', node: supply.unknownSource })
   );
+};
+
+/** objectを渡すpropsのメンバーも、その供給元frameだけから読み取る。 */
+export const readSuppliedMember = (
+  frame: Frame,
+  input: ts.Expression,
+  readProp: ReadProp,
+  readMember: (value: BoundExpression, key: string) => BoundValue | undefined,
+  depth = 0,
+): BoundValue | undefined => {
+  const expression = unwrapExpression(input);
+  if (
+    depth >= MAX_MEMBER_DEPTH ||
+    !ts.isPropertyAccessExpression(expression) ||
+    expression.questionDotToken
+  )
+    return undefined;
+  const receiver = expression.expression;
+  let value =
+    readProp(frame, receiver) ??
+    readSuppliedMember(frame, receiver, readProp, readMember, depth + 1);
+  if (isNil(value)) return undefined;
+  const seen = new Set<ts.Expression>();
+  while (value.kind === 'bound') {
+    if (seen.has(value.expression)) break;
+    seen.add(value.expression);
+    const relay: BoundValue | undefined =
+      readProp(value.frame, value.expression) ??
+      readSuppliedMember(
+        value.frame,
+        value.expression,
+        readProp,
+        readMember,
+        depth + 1,
+      );
+    if (!isNil(relay)) {
+      value = relay;
+      continue;
+    }
+    const member = readMember(value, expression.name.text);
+    if (!isNil(member)) return member;
+    break;
+  }
+  return { kind: 'unknown', node: input };
 };
 
 /** prop参照は第1引数の実symbolだけを読む。供給側のframeを保つ。 */

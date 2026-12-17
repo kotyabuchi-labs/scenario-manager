@@ -56,8 +56,10 @@ const isWrapper = (node: ts.Node) =>
   ts.isSatisfiesExpression(node) ||
   ts.isNonNullExpression(node);
 
-/** 内側の関数を除いて、フック自身の戻り値が1つに決まる場合だけ返す。 */
-const singleReturn = (body: ts.ConciseBody): ts.Expression | undefined => {
+/** 内側の関数を除いて、関数自身の戻り値が1つに決まる場合だけ返す。 */
+export const singleReturn = (
+  body: ts.ConciseBody,
+): ts.Expression | undefined => {
   if (!ts.isBlock(body)) return body;
   const returns: ts.ReturnStatement[] = [];
   const visit = (node: ts.Node) => {
