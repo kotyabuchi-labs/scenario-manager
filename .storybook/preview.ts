@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
+import { InteractionModalityTracker } from '../src/app/_components/InteractionModalityTracker';
 import { AgentationCanvas } from './AgentationCanvas';
 import { StoryQueryProvider } from './components/StoryQueryProvider';
 
@@ -42,6 +43,8 @@ const preview: Preview = {
         {
           style: { fontFamily: 'var(--font-noto-sans-jp), sans-serif' },
         },
+        // アプリのルートレイアウトと同じく、直前の操作がマウスかキーボードかを html に記録する
+        createElement(InteractionModalityTracker),
         // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない
         createElement(
           StoryQueryProvider,

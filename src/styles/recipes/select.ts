@@ -5,8 +5,8 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocus,
-  fieldInvalid,
   fieldSurface,
+  triggerInvalid,
 } from '../control';
 
 /**
@@ -202,13 +202,14 @@ export const select = defineSlotRecipe({
       },
     },
     focusStyle: {
-      ring: { trigger: fieldInvalid },
+      ring: { trigger: triggerInvalid },
       field: {
         trigger: {
           ...fieldSurface,
           _hover: { bg: 'bg.muted' },
-          _focus: fieldFocus,
-          ...fieldInvalid,
+          // トリガーはボタンなので、マウスで選んだ後に戻ってきたフォーカスでは示さない
+          _focusVisible: fieldFocus,
+          ...triggerInvalid,
         },
       },
     },

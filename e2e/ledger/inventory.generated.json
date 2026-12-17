@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "e6ce19309cb859c7a83f4f90bae1709c318c93f2d0b40c51ce7f8d1aa38b9dfd",
+    "fingerprint": "df760abf3e6bc357bd77dbb911a7ae7f6639be23c07af6e840c8fccac9f9ed94",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -14,7 +14,7 @@
       },
       {
         "path": "package.json",
-        "hash": "fcac15029ab8d8653dc45c56404a54e3a92970946bb40cb4ceab6ac2fc92d2df"
+        "hash": "fc16e03d396ecf7ea861b3af6e0ca60b50da1a0f23f2b2070abd6dbac0eb67d4"
       },
       {
         "path": "src/app/(auth)/auth/callback/route.ts",
@@ -958,7 +958,7 @@
       },
       {
         "path": "src/app/(main)/scenarios/import/_components/styles.ts",
-        "hash": "8d6bcbe1da192e1ed55da36141e67c169b82c7cb4e22c082e7568ec95cfeec59"
+        "hash": "78fd7df9dcf11be769f8079c76446d5fa82938048cc406f2ed0cda179677f933"
       },
       {
         "path": "src/app/(main)/scenarios/import/actions.ts",
@@ -1150,7 +1150,7 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "hash": "1671345a4eb1eb83d132c520bd5aa9b28390170d4201f0849e1d00299cac8565"
+        "hash": "54513570442bb52427285facc4bff20ace71f4209f673c73e91a70ce1d796848"
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/SessionCountdownCard/SessionCountdownCard.tsx",
@@ -1582,7 +1582,7 @@
       },
       {
         "path": "src/app/(main)/sessions/[id]/styles.ts",
-        "hash": "accc42e34c1edb5b6f5f6ca6acfb89de5eb5e64bd883011fbfcf50dce97e1b63"
+        "hash": "6f3c4b4db7bd752dfab30d4a11d9ec7f6df2a2e28c9e2fed40a3283d31af3472"
       },
       {
         "path": "src/app/(main)/sessions/[id]/viewModel.ts",
@@ -2197,6 +2197,10 @@
         "hash": "deee9015911773bffec274c1e8a1793979610fb311974220694c905ec5e966c1"
       },
       {
+        "path": "src/app/_components/InteractionModalityTracker.tsx",
+        "hash": "763bc665c570ab09aba5c59c0867fc684e67129dfb916aad0e51a46e010258ac"
+      },
+      {
         "path": "src/app/_components/landing/AuthAction.tsx",
         "hash": "a9a4ba396511589592fda2b6e5a9c70c2a751db11d37740805b0a0563a2fa54c"
       },
@@ -2310,7 +2314,7 @@
       },
       {
         "path": "src/app/layout.tsx",
-        "hash": "ccf171a8b30a1a8ea0497a62b4b97d0f24950ef13181ad5a9f0e6bd1f1a6fec6"
+        "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"
       },
       {
         "path": "src/app/manifest.ts",
@@ -3026,7 +3030,7 @@
       },
       {
         "path": "src/components/elements/date-picker/styles.ts",
-        "hash": "ec0455aea32dcd2e8f37e92492793bd01b06ed17d67b8bb9f919dcea2a3db264"
+        "hash": "ccf4633d99320facc96b0e66cadd947fd0815985cac66124faf5c6ee01dd9914"
       },
       {
         "path": "src/components/elements/dropdown/dropdown.tsx",
@@ -3558,7 +3562,7 @@
       },
       {
         "path": "src/styles/control.ts",
-        "hash": "4d1a3789714235cd2a43b5f780303db0d20eae0863a23d59c7293802b214b3f3"
+        "hash": "d23a6c1fc26b116235c547e1184d74a8fdac0d8271ee31da65a5cea5767a6969"
       },
       {
         "path": "src/styles/interaction.ts",
@@ -3566,7 +3570,7 @@
       },
       {
         "path": "src/styles/preset.ts",
-        "hash": "a1897b4ac3f3933e572007e8a6f1862971de37635839c512714ed5724ddd4b3f"
+        "hash": "02514231fe122e440fed9a7c79074ade766857dc8f2b0546065f5170aa1d743e"
       },
       {
         "path": "src/styles/recipes/alert.ts",
@@ -3594,7 +3598,7 @@
       },
       {
         "path": "src/styles/recipes/date-picker.ts",
-        "hash": "602fc91c81887f8eb7e00cc347a10a1b9bec35ac1c609f51c69697377cc2c5cd"
+        "hash": "af8222eba2951261e6130add28c2f361167ebcd0ddbea8aec9a5dc74b217770d"
       },
       {
         "path": "src/styles/recipes/index.ts",
@@ -3614,7 +3618,7 @@
       },
       {
         "path": "src/styles/recipes/select.ts",
-        "hash": "103c4af1e084c1257a8a489603edb306e43e9e9622ce8a649e7ca3cd700b5683"
+        "hash": "64c2868e85e963e3afafbcb09c14c6f7c2272ba6d1e64fcf8167ef0c4c605a29"
       },
       {
         "path": "src/styles/recipes/spinner.ts",
@@ -4134,7 +4138,7 @@
       },
       {
         "path": "styled-system/types/conditions.d.ts",
-        "hash": "52dd342bfc2c9d32c96b237184b70d60ecd8142d4f28d656a946168a6b9fb7fb"
+        "hash": "e0c79b3c2d18b5bfdf65214a3cf594e29ada824f2a50f7c250cc91dc001da25a"
       },
       {
         "path": "styled-system/types/csstype.d.ts",
@@ -9563,7 +9567,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 167,
+        "line": 166,
         "column": 30
       },
       "symbol": "handleActionSelect",
@@ -9574,7 +9578,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 142,
+        "line": 141,
         "column": 33
       },
       "symbol": "handleCloseRecruiting",
@@ -9585,7 +9589,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 185,
+        "line": 184,
         "column": 30
       },
       "symbol": "renderActionButton",
@@ -9596,7 +9600,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 240,
+        "line": 239,
         "column": 29
       },
       "symbol": "renderActionsMenu",
@@ -9607,7 +9611,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 116,
+        "line": 115,
         "column": 29
       },
       "symbol": "resolveActionHref",
@@ -14179,6 +14183,17 @@
       "slots": []
     },
     {
+      "id": "function:src/app/_components/InteractionModalityTracker.tsx#InteractionModalityTracker",
+      "kind": "function",
+      "source": {
+        "file": "src/app/_components/InteractionModalityTracker.tsx",
+        "line": 11,
+        "column": 43
+      },
+      "symbol": "InteractionModalityTracker",
+      "slots": []
+    },
+    {
       "id": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
       "kind": "function",
       "source": {
@@ -14436,7 +14451,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 21,
+        "line": 22,
         "column": 1
       },
       "symbol": "RootLayout",
@@ -19122,7 +19137,7 @@
       "kind": "function",
       "source": {
         "file": "src/styles/preset.ts",
-        "line": 22,
+        "line": 31,
         "column": 9
       },
       "symbol": "transform",
@@ -26575,6 +26590,16 @@
       "kind": "module",
       "source": {
         "file": "src/app/_components/DevTools.tsx",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/app/_components/InteractionModalityTracker.tsx",
+      "kind": "module",
+      "source": {
+        "file": "src/app/_components/InteractionModalityTracker.tsx",
         "line": 1,
         "column": 1
       },
@@ -41891,7 +41916,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 167,
+        "line": 166,
         "column": 30
       }
     },
@@ -41901,7 +41926,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 142,
+        "line": 141,
         "column": 33
       }
     },
@@ -41911,7 +41936,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 185,
+        "line": 184,
         "column": 30
       }
     },
@@ -41921,7 +41946,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 297,
+        "line": 288,
         "column": 12
       }
     },
@@ -41931,7 +41956,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 240,
+        "line": 239,
         "column": 29
       }
     },
@@ -41941,7 +41966,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 116,
+        "line": 115,
         "column": 29
       }
     },
@@ -41951,7 +41976,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 323,
+        "line": 314,
         "column": 24
       }
     },
@@ -41961,7 +41986,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 129,
+        "line": 128,
         "column": 19
       }
     },
@@ -41971,7 +41996,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 140,
+        "line": 139,
         "column": 24
       }
     },
@@ -41981,7 +42006,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 127,
+        "line": 126,
         "column": 26
       }
     },
@@ -41991,7 +42016,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 169,
+        "line": 168,
         "column": 19
       }
     },
@@ -42001,7 +42026,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 174,
+        "line": 173,
         "column": 7
       }
     },
@@ -42011,7 +42036,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 174,
+        "line": 173,
         "column": 7
       }
     },
@@ -42021,7 +42046,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 200,
+        "line": 199,
         "column": 17
       }
     },
@@ -42031,7 +42056,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 217,
+        "line": 216,
         "column": 12
       }
     },
@@ -42041,7 +42066,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 231,
+        "line": 230,
         "column": 17
       }
     },
@@ -42051,7 +42076,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 204,
+        "line": 203,
         "column": 22
       }
     },
@@ -42061,7 +42086,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 119,
+        "line": 118,
         "column": 9
       }
     },
@@ -86071,7 +86096,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 232,
+        "line": 231,
         "column": 24
       }
     },
@@ -86081,7 +86106,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 272,
+        "line": 263,
         "column": 34
       }
     },
@@ -86091,7 +86116,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 167,
+        "line": 166,
         "column": 30
       }
     },
@@ -86101,7 +86126,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 142,
+        "line": 141,
         "column": 33
       }
     },
@@ -86111,7 +86136,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 185,
+        "line": 184,
         "column": 30
       }
     },
@@ -86121,7 +86146,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 240,
+        "line": 239,
         "column": 29
       }
     },
@@ -86131,7 +86156,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 116,
+        "line": 115,
         "column": 29
       }
     },
@@ -86151,7 +86176,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 277,
+        "line": 268,
         "column": 20
       }
     },
@@ -86171,7 +86196,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 147,
+        "line": 146,
         "column": 28
       }
     },
@@ -86181,7 +86206,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 160,
+        "line": 159,
         "column": 7
       }
     },
@@ -86191,7 +86216,7 @@
       "kind": "calls",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 162,
+        "line": 161,
         "column": 7
       }
     },
@@ -86401,7 +86426,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-        "line": 273,
+        "line": 264,
         "column": 30
       }
     },
@@ -95101,17 +95126,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 510,
-        "column": 43
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 538,
+        "line": 532,
         "column": 31
       }
     },
@@ -95121,7 +95136,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 548,
+        "line": 542,
         "column": 29
       }
     },
@@ -95131,7 +95146,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 556,
+        "line": 550,
         "column": 30
       }
     },
@@ -95141,7 +95156,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 567,
+        "line": 561,
         "column": 35
       }
     },
@@ -95151,7 +95166,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 599,
+        "line": 593,
         "column": 36
       }
     },
@@ -95161,7 +95176,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 607,
+        "line": 601,
         "column": 31
       }
     },
@@ -95171,7 +95186,27 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 615,
+        "line": 609,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 614,
+        "column": 29
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/styles.ts",
+        "line": 619,
         "column": 28
       }
     },
@@ -95182,26 +95217,6 @@
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
         "line": 620,
-        "column": 29
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 625,
-        "column": 28
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 626,
         "column": 27
       }
     },
@@ -95211,7 +95226,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 634,
+        "line": 628,
         "column": 31
       }
     },
@@ -95221,7 +95236,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 639,
+        "line": 633,
         "column": 35
       }
     },
@@ -95281,7 +95296,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 516,
+        "line": 510,
         "column": 26
       }
     },
@@ -95301,7 +95316,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 575,
+        "line": 569,
         "column": 28
       }
     },
@@ -95371,7 +95386,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 516,
+        "line": 510,
         "column": 26
       }
     },
@@ -95391,7 +95406,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/[id]/styles.ts",
-        "line": 575,
+        "line": 569,
         "column": 28
       }
     },
@@ -106416,6 +106431,16 @@
       }
     },
     {
+      "from": "module:src/app/_components/InteractionModalityTracker.tsx",
+      "to": "function:src/app/_components/InteractionModalityTracker.tsx#InteractionModalityTracker",
+      "kind": "contains",
+      "source": {
+        "file": "src/app/_components/InteractionModalityTracker.tsx",
+        "line": 11,
+        "column": 43
+      }
+    },
+    {
       "from": "module:src/app/_components/landing/AuthAction.tsx",
       "to": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
       "kind": "contains",
@@ -108541,7 +108566,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 21,
+        "line": 22,
         "column": 1
       }
     },
@@ -108557,11 +108582,21 @@
     },
     {
       "from": "module:src/app/layout.tsx",
+      "to": "module:src/app/_components/InteractionModalityTracker.tsx",
+      "kind": "imports",
+      "source": {
+        "file": "src/app/layout.tsx",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/app/layout.tsx",
       "to": "module:src/app/layout.tsx",
       "kind": "unresolved",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 12,
+        "line": 13,
         "column": 1
       }
     },
@@ -108571,7 +108606,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 14,
+        "line": 15,
         "column": 1
       }
     },
@@ -108581,7 +108616,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 6,
+        "line": 7,
         "column": 1
       }
     },
@@ -108591,7 +108626,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 7,
+        "line": 8,
         "column": 1
       }
     },
@@ -108601,7 +108636,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 8,
+        "line": 9,
         "column": 1
       }
     },
@@ -108611,7 +108646,7 @@
       "kind": "imports",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 9,
+        "line": 10,
         "column": 1
       }
     },
@@ -126041,7 +126076,7 @@
       "kind": "contains",
       "source": {
         "file": "src/styles/preset.ts",
-        "line": 22,
+        "line": 31,
         "column": 9
       }
     },
@@ -135593,7 +135628,7 @@
       "severity": "warning",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 12,
+        "line": 13,
         "column": 1
       },
       "anchor": {
@@ -138304,7 +138339,7 @@
         "tag": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 301,
+          "line": 292,
           "column": 7
         },
         "locator": [
@@ -139035,7 +139070,7 @@
         "tag": "function:src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx#CancelSessionDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 338,
+          "line": 329,
           "column": 7
         },
         "locator": [
@@ -140182,7 +140217,7 @@
         "tag": "function:src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx#CompleteSessionDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 344,
+          "line": 335,
           "column": 7
         },
         "locator": [
@@ -140292,6 +140327,22 @@
           "intrinsic:header",
           "intrinsic:div",
           "key=136"
+        ],
+        "kind": "mount"
+      },
+      {
+        "id": "surface-site:4a8be956f294fdb0ac5e38ec849671ca03bc2a3434539effc8594139c3f0373f",
+        "ownerId": "function:src/app/layout.tsx#RootLayout",
+        "tag": "function:src/app/_components/InteractionModalityTracker.tsx#InteractionModalityTracker",
+        "source": {
+          "file": "src/app/layout.tsx",
+          "line": 44,
+          "column": 9
+        },
+        "locator": [
+          "render",
+          "intrinsic:html",
+          "intrinsic:body"
         ],
         "kind": "mount"
       },
@@ -140552,7 +140603,7 @@
         "tag": "function:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx#ParticipationRequestDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 313,
+          "line": 304,
           "column": 7
         },
         "locator": [
@@ -141917,7 +141968,7 @@
         "tag": "function:src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx#CancelApplicationDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 332,
+          "line": 323,
           "column": 7
         },
         "locator": [
@@ -144720,7 +144771,7 @@
         "tag": "function:src/components/providers/JotaiProvider.tsx#JotaiProvider",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 35,
+          "line": 36,
           "column": 9
         },
         "locator": [
@@ -149231,7 +149282,7 @@
         "tag": "function:src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx#WithdrawDialog",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 327,
+          "line": 318,
           "column": 7
         },
         "locator": [
@@ -151186,7 +151237,7 @@
         "tag": "function:src/app/_components/DevTools.tsx#DevTools",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 43,
+          "line": 45,
           "column": 9
         },
         "locator": [
@@ -153388,7 +153439,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -153552,7 +153603,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 304,
+                  "line": 295,
                   "column": 9
                 },
                 "from": {
@@ -154290,7 +154341,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -154505,7 +154556,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -156145,7 +156196,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -156258,7 +156309,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 309,
+                  "line": 300,
                   "column": 9
                 },
                 "from": {
@@ -156292,7 +156343,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 146,
+                  "line": 145,
                   "column": 5
                 },
                 "from": {
@@ -156308,7 +156359,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 147,
+                  "line": 146,
                   "column": 28
                 },
                 "from": {
@@ -156324,7 +156375,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 160,
+                  "line": 159,
                   "column": 7
                 },
                 "from": {
@@ -156388,7 +156439,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 162,
+                  "line": 161,
                   "column": 7
                 },
                 "from": {
@@ -156586,7 +156637,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -156782,7 +156833,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 334,
+                  "line": 325,
                   "column": 9
                 },
                 "from": {
@@ -156897,7 +156948,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -158659,7 +158710,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -158775,7 +158826,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 304,
+                  "line": 295,
                   "column": 9
                 },
                 "from": {
@@ -159412,7 +159463,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -159579,7 +159630,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -159789,7 +159840,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -159937,7 +159988,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -166728,7 +166779,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -166892,7 +166943,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 304,
+                  "line": 295,
                   "column": 9
                 },
                 "from": {
@@ -168478,7 +168529,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -168674,7 +168725,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 334,
+                  "line": 325,
                   "column": 9
                 },
                 "from": {
@@ -168789,7 +168840,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -169917,7 +169968,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -170132,7 +170183,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -171026,7 +171077,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -171174,7 +171225,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -173765,7 +173816,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -173881,7 +173932,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 304,
+                  "line": 295,
                   "column": 9
                 },
                 "from": {
@@ -175081,7 +175132,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -176183,7 +176234,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -176363,7 +176414,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -177745,7 +177796,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -177877,7 +177928,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -178337,7 +178388,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -178694,7 +178745,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -179016,7 +179067,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -179199,7 +179250,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 342,
+                  "line": 333,
                   "column": 9
                 },
                 "from": {
@@ -180770,7 +180821,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -181428,7 +181479,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -181608,7 +181659,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -182833,7 +182884,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -183042,7 +183093,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -183371,7 +183422,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -183503,7 +183554,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -184063,7 +184114,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 327,
+                  "line": 318,
                   "column": 7
                 },
                 "from": {
@@ -184272,7 +184323,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 330,
+                  "line": 321,
                   "column": 9
                 },
                 "from": {
@@ -185009,7 +185060,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -185256,7 +185307,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 342,
+                  "line": 333,
                   "column": 9
                 },
                 "from": {
@@ -186382,7 +186433,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -186562,7 +186613,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -187014,7 +187065,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -187197,7 +187248,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 342,
+                  "line": 333,
                   "column": 9
                 },
                 "from": {
@@ -188673,7 +188724,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -188882,7 +188933,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -190738,7 +190789,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -190947,7 +190998,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -193500,7 +193551,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 301,
+                  "line": 292,
                   "column": 7
                 },
                 "from": {
@@ -193613,7 +193664,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 309,
+                  "line": 300,
                   "column": 9
                 },
                 "from": {
@@ -193647,7 +193698,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 146,
+                  "line": 145,
                   "column": 5
                 },
                 "from": {
@@ -193663,7 +193714,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 147,
+                  "line": 146,
                   "column": 28
                 },
                 "from": {
@@ -193679,7 +193730,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 160,
+                  "line": 159,
                   "column": 7
                 },
                 "from": {
@@ -193743,7 +193794,7 @@
                 "kind": "invoke-handler",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 162,
+                  "line": 161,
                   "column": 7
                 },
                 "from": {
@@ -193939,7 +193990,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 332,
+                  "line": 323,
                   "column": 7
                 },
                 "from": {
@@ -194106,7 +194157,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 336,
+                  "line": 327,
                   "column": 9
                 },
                 "from": {
@@ -194394,7 +194445,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -194751,7 +194802,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -196224,7 +196275,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 338,
+                  "line": 329,
                   "column": 7
                 },
                 "from": {
@@ -196471,7 +196522,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 342,
+                  "line": 333,
                   "column": 9
                 },
                 "from": {
@@ -196842,7 +196893,7 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 313,
+                  "line": 304,
                   "column": 7
                 },
                 "from": {
@@ -197022,7 +197073,7 @@
                 "kind": "pass-prop",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-                  "line": 325,
+                  "line": 316,
                   "column": 9
                 },
                 "from": {
@@ -203626,7 +203677,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 30,
+          "line": 31,
           "column": 9
         },
         "anchor": {
@@ -208431,7 +208482,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 292,
+          "line": 283,
           "column": 12
         },
         "anchor": {
@@ -208460,7 +208511,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 296,
+          "line": 287,
           "column": 12
         },
         "anchor": {
@@ -208489,7 +208540,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 297,
+          "line": 288,
           "column": 12
         },
         "anchor": {
@@ -240405,7 +240456,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleActionSelect",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 167,
+          "line": 166,
           "column": 30
         },
         "kind": "symbol"
@@ -240414,7 +240465,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/handleCloseRecruiting",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 142,
+          "line": 141,
           "column": 33
         },
         "kind": "symbol"
@@ -240423,7 +240474,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/renderActionButton",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 185,
+          "line": 184,
           "column": 30
         },
         "kind": "symbol"
@@ -240432,7 +240483,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/renderActionsMenu",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 240,
+          "line": 239,
           "column": 29
         },
         "kind": "symbol"
@@ -240441,7 +240492,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/resolveActionHref",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx",
-          "line": 116,
+          "line": 115,
           "column": 29
         },
         "kind": "symbol"

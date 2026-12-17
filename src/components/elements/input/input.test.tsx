@@ -31,7 +31,7 @@ describe('Input', () => {
     );
     expect(inputGroupRecipe.variants?.focusStyle?.field?.root).toMatchObject({
       bg: 'bg.sunken',
-      _focusWithin: {
+      _focusVisibleWithin: {
         bg: 'bg.cardHover',
         outline: 'focusRing',
       },
@@ -41,7 +41,7 @@ describe('Input', () => {
 
   it.each([
     [false, '_focus'],
-    [true, '_focusWithin'],
+    [true, '_focusVisibleWithin'],
   ] as const)('エラー時は赤い地と赤いリングにし、フォーカス中もリングを赤のまま残す（アイコン付き %s）', (hasPrefix, focusCondition) => {
     render(
       <Input

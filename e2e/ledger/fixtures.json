@@ -52,6 +52,10 @@
     "actors": []
   },
   {
+    "id": "focus-ring-stories",
+    "actors": []
+  },
+  {
     "id": "feedback-vote",
     "actors": ["creator-only", "outsider"]
   },
