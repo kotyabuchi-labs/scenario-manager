@@ -746,8 +746,9 @@ export const resolveSurfaceCallbacks = ({
         }
         return;
       }
-      if (trusted === 'pure') {
-        // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
+      if (trusted === 'pure' || trusted === 'query-cache') {
+        // 配列の some・sort や setQueriesData の updater などに渡したその場の関数は、
+        // その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
           if (
             (ts.isArrowFunction(item) || ts.isFunctionExpression(item)) &&

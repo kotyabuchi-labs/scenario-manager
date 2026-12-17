@@ -60,6 +60,394 @@ export declare function useRef<T>(initial: T | null): RefObject<T>;
 export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => T): void;`,
 };
 
+const externalTypes = {
+  'lib.d.ts': `/// <reference no-default-lib="true"/>
+interface Body {
+  arrayBuffer(): object; blob(): object; formData(): object; json(): unknown; text(): string;
+}
+interface Request extends Body {}
+interface Response extends Body {}
+declare var Request: { new (): Request };
+declare var Response: { new (): Response };`,
+  'node_modules/ts-pattern/index.d.ts': `
+export interface Match {
+  with(pattern: string, handler: () => number): Match;
+  when(predicate: () => boolean, handler: () => number): Match;
+  otherwise(handler: () => number): number;
+  exhaustive(): number;
+  run(): number;
+}
+export function match(value: string): Match;`,
+  'node_modules/@tanstack/react-query/index.d.ts': `
+export class QueryClient {
+  cancelQueries(filters: object): void;
+  setQueriesData(filters: object, updater: number | ((data: number) => number)): void;
+  fetchQuery(filters: object): void;
+}
+export interface QueryResult { refetch(): void; fetchNextPage(): void }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `
+declare abstract class R2Bucket {
+  put(key: string, value: string): void;
+  get(key: string): object;
+  delete(key: string): void;
+  head(key: string): object;
+  list(): object;
+}`,
+  'node_modules/@opennextjs/cloudflare/index.d.ts': `
+export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
+  'node_modules/ramda/index.d.ts':
+    'export function isNil(value: unknown): boolean;',
+  'node_modules/next/server.d.ts': `
+export class RequestCookies { getAll(): object; set(name: string, value: string): void }
+export class ResponseCookies { set(name: string, value: string): void }
+export class NextURL { clone(): NextURL }
+export class NextRequest extends Request { cookies: RequestCookies; nextUrl: NextURL }
+export class NextResponse extends Response { cookies: ResponseCookies }`,
+  'node_modules/next/dist/client/link.d.ts': `
+type OnNavigateEventHandler = (event: { preventDefault: () => void }) => void;
+export interface LinkProps { onNavigate: OnNavigateEventHandler }`,
+};
+
+const mergedFetchLibrary = {
+  ...externalTypes,
+  'lib.d.ts': `${externalTypes['lib.d.ts']}
+interface Promise<T> { then<U>(onfulfilled: (value: T) => U): Promise<U> }
+declare var onmessage: unknown;
+declare function fetch(url: string): Promise<Response>;`,
+  'node_modules/undici-types/index.d.ts': `
+export class Request { formData(): object }
+export class Response { json(): unknown }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `${externalTypes['node_modules/@cloudflare/workers-types/index.d.ts']}
+declare abstract class Body { formData(): object; json<T>(): T }`,
+  'node_modules/@types/node/web-globals/fetch.d.ts': `
+import type * as undici from 'undici-types';
+type NodeRequest = typeof globalThis extends { onmessage: unknown } ? {} : undici.Request;
+type NodeResponse = typeof globalThis extends { onmessage: unknown } ? {} : undici.Response;
+declare global {
+  interface Request extends NodeRequest {}
+  interface Response extends NodeResponse {}
+}`,
+};
+
+const domLibrary = {
+  ...externalTypes,
+  'lib.d.ts': `${externalTypes['lib.d.ts']}
+interface Node { contains(node: Node): boolean }
+interface ParentNode { querySelector(selector: string): Element; querySelectorAll(selector: string): object }
+interface NonElementParentNode { getElementById(id: string): HTMLElement }
+interface Document extends Node, ParentNode, NonElementParentNode {}
+interface Element extends Node, ParentNode {
+  getAttribute(name: string): string; hasAttribute(name: string): boolean;
+  getBoundingClientRect(): { top: number }; closest(selector: string): Element;
+  matches(selector: string): boolean; scrollIntoView(options?: object): void;
+  scrollTo(options: object): void; scrollBy(x: number, y: number): void;
+  addEventListener(type: string, callback: () => void): void;
+}
+interface HTMLOrSVGElement { focus(options?: object): void; blur(): void }
+interface HTMLElement extends Element, HTMLOrSVGElement { click(): void }
+interface Location { assign(url: string): void }
+interface Window { getComputedStyle(el: Element): object; location: Location; scrollTo(x: number, y: number): void }
+declare var document: Document;
+declare var window: Window;
+declare function getComputedStyle(el: Element): object;`,
+};
+
+describe('実宣言で確認できる外部の呼出', () => {
+  it('NodeのFetch型が併合されていても標準Bodyの実宣言を通す', () => {
+    const { result } = extract({
+      ...mergedFetchLibrary,
+      'src/entry.ts': `
+import type { NextRequest } from 'next/server';
+export async function run(request: NextRequest, fetcher: typeof fetch) {
+  request.formData();
+  const response = await fetcher('/');
+  response.json();
+}`,
+    });
+    // fetcher自身の供給元は不明なまま、formDataとjsonだけを解く。
+    expect(
+      result.diagnostics.map(({ source, code }) => [source?.line, code]),
+    ).toEqual([[5, 'UNRESOLVED_CALL']]);
+  });
+
+  it('標準DOMの読み取りとスクロール・フォーカスを通す', () => {
+    const { result } = extract({
+      ...domLibrary,
+      'src/entry.ts': `
+export function run(id: string, root: HTMLElement) {
+  const el = document.getElementById(id);
+  document.querySelector('a'); document.querySelectorAll('a');
+  el.getAttribute('tabindex'); el.hasAttribute('tabindex'); el.getBoundingClientRect();
+  getComputedStyle(el); window.getComputedStyle(el);
+  el.closest('a'); el.matches('a'); el.contains(root);
+  el.focus({ preventScroll: true }); el.blur(); el.scrollIntoView({ behavior: 'smooth' });
+  root.scrollTo({ top: 0 }); root.scrollBy(0, 1); window.scrollTo(0, 1);
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind === 'calls')).toEqual([]);
+  });
+
+  // 標準 lib だけに宣言がある呼び出し（click など）は、core では前から外部の実装として扱う（dependencyProvenance.ts）。
+  // 許可リストで残す反例は UI 側（callbackPureCalls.test.ts）で確かめる。
+  it('自作のscrollIntoViewは未解決に残す', () => {
+    const { result } = extract({
+      ...domLibrary,
+      'src/entry.ts': `declare class CustomElement { scrollIntoView(options: object): void }
+export function run(el: CustomElement) { el.scrollIntoView({}); }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+  });
+
+  it('別ファイルのenvプロパティへの書き込みがあればR2を未解決に残す', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+type Env = { BUCKET: R2Bucket };
+export function run() {
+  const { env } = getCloudflareContext();
+  const bucket = (env as Env).BUCKET;
+  bucket.put('key', 'value');
+}`,
+      'src/mutate.ts': `import { getCloudflareContext } from '@opennextjs/cloudflare';
+export function change(bucket: R2Bucket) { const { env } = getCloudflareContext(); env.BUCKET = bucket; }`,
+    });
+    expect(
+      result.diagnostics.map(({ source, code }) => [
+        source?.file,
+        source?.line,
+        code,
+      ]),
+    ).toEqual([['src/entry.ts', 7, 'UNRESOLVED_CALL']]);
+  });
+
+  it('ts-pattern・QueryClient・標準のBodyとNextの型の呼出には辺も診断も足さない', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { match } from 'ts-pattern';
+import type { QueryClient } from '@tanstack/react-query';
+import type { NextRequest, NextResponse } from 'next/server';
+import type { LinkProps } from 'next/dist/client/link';
+export function run(value: string, client: QueryClient, request: NextRequest, response: NextResponse) {
+  match(value).with('a', () => 1).when(() => true, () => 2).exhaustive();
+  match(value).with('a', () => 1).otherwise(() => 2);
+  match(value).with('a', () => 1).run();
+  client.cancelQueries({});
+  client.setQueriesData({}, data => data + 1);
+  client.setQueriesData({}, 1);
+  request.formData();
+  response.json(); response.arrayBuffer(); response.blob(); response.text();
+  request.cookies.getAll(); request.cookies.set('a', 'b'); response.cookies.set('a', 'b');
+  request.nextUrl.clone();
+}
+export const onNavigate: LinkProps['onNavigate'] = event => event.preventDefault();`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind === 'calls')).toEqual([]);
+  });
+
+  it('envからローカル関数とconstを経たR2バケットを通し、関数への辺を保つ', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isNil } from 'ramda';
+type Env = { BUCKET: R2Bucket };
+const getBucket = () => {
+  const { env } = getCloudflareContext();
+  const bucket = (env as Env).BUCKET;
+  if (isNil(bucket)) throw 'missing';
+  return bucket;
+};
+export function run() {
+  const bucket = getBucket();
+  bucket.put('key', 'value'); bucket.delete('key'); bucket.get('key');
+  getBucket().head('key'); getBucket().list();
+  (getCloudflareContext().env as Env).BUCKET.put('key', 'value');
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(({ kind }) => kind === 'calls').map(({ to }) => to),
+    ).toEqual([
+      'function:src/entry.ts#getBucket',
+      'function:src/entry.ts#getBucket',
+      'function:src/entry.ts#getBucket',
+    ]);
+  });
+
+  it.each([
+    [
+      '自作match',
+      `import { match } from './fake';`,
+      '',
+      `match('a').with('a', () => 1).run();`,
+    ],
+    [
+      '名前付きhandler',
+      `import { match } from 'ts-pattern'; declare const handler: () => number;`,
+      '',
+      `match('a').with('a', () => 1).with('b', handler);`,
+    ],
+    [
+      'optional chain',
+      `import { match } from 'ts-pattern';`,
+      '',
+      `match('a').with('a', () => 1)?.run();`,
+    ],
+    [
+      'spread',
+      `import { match } from 'ts-pattern';`,
+      '',
+      `match('a').with('a', () => 1).run(...([] as []));`,
+    ],
+    [
+      '自作QueryClient',
+      `declare class QueryClient { cancelQueries(filters: object): void }`,
+      'client: QueryClient',
+      `client.cancelQueries({});`,
+    ],
+    [
+      '名前付きupdater',
+      `import type { QueryClient } from '@tanstack/react-query'; declare const updater: (data: number) => number;`,
+      'client: QueryClient',
+      `client.setQueriesData({}, updater);`,
+    ],
+    [
+      '取得を実行するQueryClient',
+      `import type { QueryClient } from '@tanstack/react-query';`,
+      'client: QueryClient',
+      `client.fetchQuery({});`,
+    ],
+    [
+      'refetch',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.refetch();`,
+    ],
+    [
+      'fetchNextPage',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.fetchNextPage();`,
+    ],
+    ['供給元が不明なfetcher', '', 'fetcher: () => void', `fetcher();`],
+    [
+      '自作Body',
+      `declare class Body { formData(): object }`,
+      'request: Body',
+      `request.formData();`,
+    ],
+    [
+      '自作cookies',
+      `declare class RequestCookies { set(name: string, value: string): void }`,
+      'request: { cookies: RequestCookies }',
+      `request.cookies.set('a', 'b');`,
+    ],
+  ])('%sを未解決に残す', (_case, declaration, parameters, operation) => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/fake.ts': `import { match as realMatch } from 'ts-pattern'; export function match(value: string) { return realMatch(value); }`,
+      'src/entry.ts': `${declaration}
+export function run(${parameters}) {
+  ${operation}
+}`,
+    });
+    expect(
+      result.diagnostics.filter(
+        ({ source, code }) =>
+          source?.file === 'src/entry.ts' && code === 'UNRESOLVED_CALL',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it.each([
+    ['引数のバケット', '', 'supplied'],
+    [
+      '再代入したバケット',
+      'let bucket = getBucket(); bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '自作getCloudflareContext',
+      'const { env } = fakeContext(); const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '出所が不明なreturn',
+      'const chooseBucket = () => { if (flag) return getBucket(); return supplied; };',
+      'chooseBucket()',
+    ],
+    [
+      'envの書き換え',
+      'const { env } = getCloudflareContext(); env.BUCKET = supplied; const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      'バケットのメソッドの書き換え',
+      'const bucket = getBucket(); bucket.put = supplied.put;',
+      'bucket',
+    ],
+    ['anyを経た値', 'const bucket = getBucket() as any as R2Bucket;', 'bucket'],
+    [
+      'unknownを経た値',
+      'const bucket = getBucket() as unknown as R2Bucket;',
+      'bucket',
+    ],
+    [
+      'unknownを経たenv',
+      'const { env } = getCloudflareContext(); const bucket = (env as unknown as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '直接取得したenvの書き換え',
+      'getCloudflareContext().env.BUCKET = supplied; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '別の分割代入で取得したenvの書き換え',
+      'const { env: anotherEnv } = getCloudflareContext(); anotherEnv.BUCKET = supplied; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'envを引数で渡す',
+      'const { env } = getCloudflareContext(); consume(env); const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'contextを引数で渡す',
+      'consume(getCloudflareContext()); const bucket = getBucket();',
+      'bucket',
+    ],
+  ])('%sのR2メソッドを未解決に残す', (_case, declaration, receiver) => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/fake.ts': `import { getCloudflareContext as realContext } from '@opennextjs/cloudflare'; export function getCloudflareContext() { return realContext(); }`,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { getCloudflareContext as fakeContext } from './fake';
+type Env = { BUCKET: R2Bucket }; declare function consume(value: object): void;
+const getBucket = () => { const { env } = getCloudflareContext(); return (env as Env).BUCKET; };
+export function run(supplied: R2Bucket, flag: boolean) {
+  ${declaration}
+  ${receiver}.put('key', 'value');
+}`,
+    });
+    expect(
+      result.diagnostics.filter(
+        ({ source, code }) =>
+          source?.file === 'src/entry.ts' &&
+          source.line === 8 &&
+          code === 'UNRESOLVED_CALL',
+      ),
+    ).toHaveLength(1);
+  });
+});
+
 describe('extractDependencies', () => {
   it('関数のobject戻り値のメンバーへ直接・分割代入・awaitのcalls辺を作る', () => {
     const { result } = extract({

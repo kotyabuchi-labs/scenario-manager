@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import ts from 'typescript';
 
+import { createCloudflareBindings } from './cloudflareBindings';
 import {
   createDependencyProvenance,
   unwrapExpression,
@@ -36,13 +37,18 @@ const propertyName = (value: ts.Expression) =>
       ? value.argumentExpression.text
       : undefined;
 
+/** next の型（next/navigation・next/server など）がある場所。 */
+const NEXT_PACKAGE = /\/node_modules\/next\//u;
+
 const packages = {
   react: /\/node_modules\/(@types\/)?react\//u,
   nuqs: /\/node_modules\/nuqs\//u,
   jotai: /\/node_modules\/jotai\//u,
   ulid: /\/node_modules\/ulid\//u,
   'react-hook-form': /\/node_modules\/react-hook-form\//u,
-  'next/navigation': /\/node_modules\/next\//u,
+  'next/navigation': NEXT_PACKAGE,
+  'ts-pattern': /\/node_modules\/ts-pattern\//u,
+  '@opennextjs/cloudflare': /\/node_modules\/@opennextjs\/cloudflare\//u,
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
@@ -95,7 +101,60 @@ const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
  * 到達先を持たない QueryClient のメソッド。無効化は表示中の取得をやり直すだけで、
  * 取得処理を直接呼ぶ fetchQuery などは queryFn を走らせうるので含めない。
  */
-const QUERY_CACHE_METHODS = ['invalidateQueries'];
+const QUERY_CACHE_METHODS = ['invalidateQueries', 'cancelQueries'];
+const MATCH_METHODS = ['with', 'when', 'otherwise', 'exhaustive', 'run'];
+const BODY_METHODS = ['arrayBuffer', 'blob', 'formData', 'json', 'text'];
+const COOKIE_METHODS = [
+  'get',
+  'getAll',
+  'has',
+  'set',
+  'delete',
+  'clear',
+  'toString',
+];
+const R2_METHODS = [
+  'put',
+  'get',
+  'delete',
+  'head',
+  'list',
+  'createMultipartUpload',
+  'resumeMultipartUpload',
+];
+const DOM_READ_METHODS = [
+  'getElementById',
+  'querySelector',
+  'querySelectorAll',
+  'getAttribute',
+  'hasAttribute',
+  'getBoundingClientRect',
+  'getComputedStyle',
+  'closest',
+  'matches',
+  'contains',
+];
+const DOM_FOCUS_METHODS = [
+  ...FOCUS_METHODS,
+  'scrollIntoView',
+  'scrollTo',
+  'scrollBy',
+];
+const DOM_METHOD_OWNERS = [
+  'Document',
+  'DocumentFragment',
+  'NonElementParentNode',
+  'ParentNode',
+  'Node',
+  'Element',
+  'HTMLElement',
+  'SVGElement',
+  'HTMLOrSVGElement',
+  'Window',
+];
+const WORKERS_TYPES = /\/node_modules\/@cloudflare\/workers-types\//u;
+const NEXT_LINK_TYPES =
+  /\/node_modules\/next\/dist\/client\/(?:app-dir\/)?link\.d\.ts$/u;
 
 /** 標準 lib のタイマー宣言を確認する。Node のグローバル型との併合も許す。 */
 export const timerKind = (context: SourceContext, call: ts.CallExpression) => {
@@ -170,10 +229,7 @@ export const createTrustedCalls = (
   };
   const writes = new WeakMap<
     ts.SourceFile,
-    {
-      receiver: ts.Expression;
-      name: string | undefined;
-    }[]
+    { receiver: ts.Expression; name: string | undefined }[]
   >();
   const hasPropertyWrite = (receiver: ts.Expression, name: string) => {
     const source = receiver.getSourceFile();
@@ -469,7 +525,7 @@ export const createTrustedCalls = (
     ts.isMethodSignature(node) &&
     ts.isInterfaceDeclaration(node.parent) &&
     owners.includes(node.parent.name.text);
-  const isEventCall = (value: ts.Expression) => {
+  const isEventCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (
       !ts.isPropertyAccessExpression(value) ||
       !EVENT_METHODS.includes(value.name.text)
@@ -480,6 +536,15 @@ export const createTrustedCalls = (
       origins.length > 0 &&
       origins.every((node) => {
         if (isInterfaceMethod(node, ['Event'])) return isDefaultLibrary(node);
+        if (
+          value.name.text === 'preventDefault' &&
+          ts.isPropertySignature(node) &&
+          ts.isTypeLiteralNode(node.parent) &&
+          NEXT_LINK_TYPES.test(
+            node.getSourceFile().fileName.replaceAll('\\', '/'),
+          )
+        )
+          return isDirectCall(call) && call.arguments.length === 0;
         return (
           isInterfaceMethod(node, ['BaseSyntheticEvent']) &&
           !isNil(reactTypesPath(node))
@@ -625,7 +690,11 @@ export const createTrustedCalls = (
       hasOnlyDomRefUses(binding, binding.name)
     );
   };
-  const isQueryPackageMember = (name: ts.MemberName, className: string) => {
+  const isPackageClassMember = (
+    name: ts.MemberName,
+    classNames: readonly string[],
+    packagePath: RegExp,
+  ) => {
     const origins = checker.getSymbolAtLocation(name)?.declarations ?? [];
     return (
       origins.length > 0 &&
@@ -633,20 +702,36 @@ export const createTrustedCalls = (
         (node) =>
           ts.isMethodDeclaration(node) &&
           ts.isClassDeclaration(node.parent) &&
-          node.parent.name?.text === className &&
-          packages['@tanstack/react-query'].test(
-            node.getSourceFile().fileName.replaceAll('\\', '/'),
-          ),
+          classNames.includes(node.parent.name?.text ?? '') &&
+          packagePath.test(node.getSourceFile().fileName.replaceAll('\\', '/')),
       )
     );
   };
+  const isQueryPackageMember = (name: ts.MemberName, className: string) =>
+    isPackageClassMember(name, [className], packages['@tanstack/react-query']);
   /** 実宣言が TanStack Query にあり、到達先を持たないと分かっている呼出か。 */
-  const isQueryCacheCall = (value: ts.Expression) => {
+  const isQueryCacheCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
       return false;
     const { name } = value;
+    if (
+      name.text === 'cancelQueries' &&
+      (!isDirectCall(call) || !call.arguments.every(isNonFunctionArgument))
+    )
+      return false;
     if (QUERY_CACHE_METHODS.includes(name.text))
       return isQueryPackageMember(name, 'QueryClient');
+    if (name.text === 'setQueriesData')
+      return (
+        isDirectCall(call) &&
+        call.arguments.length >= 2 &&
+        isQueryPackageMember(name, 'QueryClient') &&
+        call.arguments.every((argument, position) =>
+          position === 1
+            ? isInlineOrPlainArgument(argument)
+            : isNonFunctionArgument(argument),
+        )
+      );
     const receiver = unwrapExpression(value.expression);
     return (
       name.text === 'isServer' &&
@@ -692,10 +777,129 @@ export const createTrustedCalls = (
       PURE_LIBRARY_TYPES.includes(owner.parent.name.text)
     );
   };
-  /** 関数を値として受け取らない（呼び先で何が走るか分からなくならない）引数か。 */
-  const isPlainArgument = (argument: ts.Expression) =>
-    !ts.isSpreadElement(argument) &&
-    checker.getTypeAtLocation(argument).getCallSignatures().length === 0;
+  /** 引数の関数判定を共通化し、従来の呼出ごとの許可範囲を保つ。 */
+  const argumentCheck =
+    ({
+      strict = false,
+      inline = 'none',
+    }: {
+      strict?: boolean;
+      inline?: 'none' | 'direct' | 'wrapped';
+    } = {}) =>
+    (argument: ts.Expression) => {
+      if (ts.isSpreadElement(argument)) return false;
+      const value =
+        inline === 'wrapped' || strict ? unwrapExpression(argument) : argument;
+      const callback = inline === 'wrapped' ? value : argument;
+      if (
+        inline !== 'none' &&
+        (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))
+      )
+        return true;
+      const type = checker.getTypeAtLocation(argument);
+      return strict
+        ? !isCallable(type) && !isCallable(checker.getTypeAtLocation(value))
+        : type.getCallSignatures().length === 0;
+    };
+  const isPlainArgument = argumentCheck();
+  const isNonFunctionArgument = argumentCheck({ strict: true });
+  const isInlineOrPlainArgument = argumentCheck({
+    strict: true,
+    inline: 'direct',
+  });
+  const isPureArgument = argumentCheck({ inline: 'direct' });
+  const isStateArgument = argumentCheck({ strict: true, inline: 'wrapped' });
+  const isDirectCall = (call: ts.CallExpression) =>
+    !ts.isOptionalChain(call) &&
+    !ts.isOptionalChain(unwrapExpression(call.expression)) &&
+    !call.arguments.some(ts.isSpreadElement);
+  const isCloudflareContextCall = (
+    call: ts.CallExpression,
+    tracingWrite = false,
+  ) => {
+    if (!tracingWrite && (call.arguments.length !== 0 || !isDirectCall(call)))
+      return false;
+    const value = tracingWrite
+      ? followAliases(call.expression)
+      : unwrapExpression(call.expression);
+    return (
+      !isNil(value) &&
+      isPackageExport(value, '@opennextjs/cloudflare', 'getCloudflareContext')
+    );
+  };
+  /** 根の match と鎖の各メソッドの宣言を確認する。 */
+  const isPatternCall = (call: ts.CallExpression): boolean => {
+    if (!isDirectCall(call)) return false;
+    const value = unwrapExpression(call.expression);
+    if (isPackageExport(value, 'ts-pattern', 'match'))
+      return call.arguments.every(isInlineOrPlainArgument);
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !MATCH_METHODS.includes(value.name.text)
+    )
+      return false;
+    const origins = declarations(value.name);
+    const receiver = unwrapExpression(value.expression);
+    return (
+      origins.length > 0 &&
+      origins.every((node) =>
+        packages['ts-pattern'].test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ),
+      ) &&
+      call.arguments.every(isInlineOrPlainArgument) &&
+      ts.isCallExpression(receiver) &&
+      isPatternCall(receiver)
+    );
+  };
+  const isBodyCall = (call: ts.CallExpression, value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !BODY_METHODS.includes(value.name.text)
+    )
+      return false;
+    const declaration = checker.getResolvedSignature(call)?.declaration;
+    if (isNil(declaration) || ts.isJSDocSignature(declaration)) return false;
+    const isStandardBody = (node: ts.Declaration) =>
+      isInterfaceMethod(node, ['Body']) && isDefaultLibrary(node);
+    if (isStandardBody(declaration)) return true;
+    // Workers のグローバル Body クラスが標準 Body に併合された場合も、
+    // 選ばれた宣言と同じメソッドの全宣言を照合する。
+    const isWorkersBody = (node: ts.Declaration) =>
+      ts.isMethodDeclaration(node) &&
+      ts.isClassDeclaration(node.parent) &&
+      node.parent.name?.text === 'Body' &&
+      WORKERS_TYPES.test(node.getSourceFile().fileName.replaceAll('\\', '/'));
+    if (!isWorkersBody(declaration)) return false;
+    const origins = declarations(value.name);
+    return (
+      origins.includes(declaration) &&
+      origins.some(isStandardBody) &&
+      origins.every((node) => isStandardBody(node) || isWorkersBody(node))
+    );
+  };
+  const isNextClassMember = (
+    value: ts.Expression,
+    classNames: readonly string[],
+  ) =>
+    ts.isPropertyAccessExpression(value) &&
+    isPackageClassMember(value.name, classNames, NEXT_PACKAGE);
+  const isExternalIo = (call: ts.CallExpression, value: ts.Expression) => {
+    if (!ts.isPropertyAccessExpression(value) || !isDirectCall(call))
+      return false;
+    if (
+      isBodyCall(call, value) ||
+      (COOKIE_METHODS.includes(value.name.text) &&
+        isNextClassMember(value, ['RequestCookies', 'ResponseCookies']))
+    )
+      return call.arguments.every(isNonFunctionArgument);
+    return (
+      R2_METHODS.includes(value.name.text) &&
+      isPackageClassMember(value.name, ['R2Bucket'], WORKERS_TYPES) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      cloudflareBindings.isBucket(value.expression)
+    );
+  };
   const isPureConstruction = (node: ts.NewExpression) =>
     isPureLibrarySignature(node) &&
     (node.arguments ?? []).every(isPlainArgument);
@@ -845,15 +1049,17 @@ export const createTrustedCalls = (
     if (isRhfStateMethod(value)) return true;
     if (surface && isPackageExport(value, 'ulid', 'ulid'))
       return call.arguments.every(isPlainArgument);
-    return (
-      isPureLibrarySignature(call) &&
-      call.arguments.every(
-        (argument) =>
-          ts.isArrowFunction(argument) ||
-          ts.isFunctionExpression(argument) ||
-          isPlainArgument(argument),
-      )
-    );
+    // UI は R2 呼出の受け手も読むため、正規のコンテキスト取得自体も通す。
+    if (surface && isCloudflareContextCall(call)) return true;
+    if (isPatternCall(call)) return true;
+    if (
+      isDirectCall(call) &&
+      ts.isPropertyAccessExpression(value) &&
+      value.name.text === 'clone' &&
+      isNextClassMember(value, ['NextURL'])
+    )
+      return call.arguments.every(isNonFunctionArgument);
+    return isPureLibrarySignature(call) && call.arguments.every(isPureArgument);
   };
   /** any・unknown・制約の無い型パラメーターは関数でありうるので、関数として扱う。 */
   const isCallable = (type: ts.Type): boolean => {
@@ -869,15 +1075,38 @@ export const createTrustedCalls = (
       ? type.types.some(isCallable)
       : false;
   };
-  const isStateArgument = (argument: ts.Expression) => {
-    if (ts.isSpreadElement(argument)) return false;
-    const value = unwrapExpression(argument);
-    return (
-      ts.isArrowFunction(value) ||
-      ts.isFunctionExpression(value) ||
-      (!isCallable(checker.getTypeAtLocation(argument)) &&
-        !isCallable(checker.getTypeAtLocation(value)))
+  /** DOM の読み取り・スクロールだけを、選ばれた宣言と全宣言の両方で照合する。 */
+  const domKind = (call: ts.CallExpression, value: ts.Expression) => {
+    const name = ts.isIdentifier(value) ? value.text : propertyName(value);
+    if (
+      isNil(name) ||
+      (!DOM_READ_METHODS.includes(name) && !DOM_FOCUS_METHODS.includes(name))
+    )
+      return undefined;
+    if (!isDirectCall(call) || !call.arguments.every(isPlainArgument))
+      return undefined;
+    const global = ts.isIdentifier(value);
+    if (global && name !== 'getComputedStyle') return undefined;
+    if (!global && !ts.isPropertyAccessExpression(value)) return undefined;
+    const valid = (node: ts.Declaration) =>
+      isDefaultLibrary(node) &&
+      ((name === 'getComputedStyle' &&
+        ts.isFunctionDeclaration(node) &&
+        node.name?.text === name) ||
+        (!global && isInterfaceMethod(node, DOM_METHOD_OWNERS)));
+    const selected = checker.getResolvedSignature(call)?.declaration;
+    const origins = declarations(
+      ts.isPropertyAccessExpression(value) ? value.name : value,
     );
+    if (
+      isNil(selected) ||
+      ts.isJSDocSignature(selected) ||
+      !valid(selected) ||
+      origins.length === 0 ||
+      !origins.every(valid)
+    )
+      return undefined;
+    return DOM_FOCUS_METHODS.includes(name) ? 'focus' : 'pure';
   };
   const classifyTrustedCall = (
     call: ts.CallExpression,
@@ -893,10 +1122,16 @@ export const createTrustedCalls = (
       timerKind(context, call) === 'clear'
     )
       return 'local-state';
-    if (isQueryCacheCall(value)) return 'query-cache';
-    if (isEventCall(value)) return 'event';
+    if (isQueryCacheCall(call, value)) return 'query-cache';
+    if (isExternalIo(call, unwrapExpression(call.expression)))
+      return 'external-io';
+    if (isEventCall(call, value)) return 'event';
     const receiver = focusReceiver(value);
     if (!isNil(receiver) && isFocusCall(value, receiver)) return 'focus';
+    if (isNil(receiver)) {
+      const dom = domKind(call, unwrapExpression(call.expression));
+      if (!isNil(dom)) return dom;
+    }
     return isPureCall(call, value) ? 'pure' : undefined;
   };
   // 型エラーになる import 先からの再代入も、抽出時には宣言元に結び付ける。
@@ -929,6 +1164,24 @@ export const createTrustedCalls = (
     }
     return reassignedDeclarations.has(declaration);
   };
+  const cloudflareBindings = createCloudflareBindings(context, index, {
+    bindingInfo,
+    constValue,
+    declarations,
+    isContextCall: isCloudflareContextCall,
+    isBucketDeclaration: (node) =>
+      (ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) &&
+      node.name?.text === 'R2Bucket' &&
+      WORKERS_TYPES.test(node.getSourceFile().fileName.replaceAll('\\', '/')),
+    isReadOnlyCall: (call) =>
+      RAMDA_PREDICATES.some((predicate) =>
+        isPackageExport(unwrapExpression(call.expression), 'ramda', predicate),
+      ),
+    isReassigned,
+    isProjectReassigned,
+    sole,
+    staticName,
+  });
   const jotaiAtomCall = (argument: ts.Expression) => {
     const reference = unwrapExpression(argument);
     if (

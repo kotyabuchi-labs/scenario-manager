@@ -544,27 +544,29 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 20-1. 許可リストを広げる
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `trustedCalls.ts`、`scripts/e2e/extractors/cloudflareBindings.ts`（新設）、`dependencies.test.ts`、`callbackPureCalls.test.ts`
 - 変更内容: 最初に、副作用のある外部の呼び出しを既存の `callKind` で表せるかを確かめる（決定事項の「到達先を持たない外部の入出力」）。ts-pattern は根が `match` の鎖で、関数の引数はその場の関数だけ。TanStack の `cancelQueries` を `QUERY_CACHE_METHODS` に、`setQueriesData` はその場の updater のとき。R2 は宣言が `@cloudflare/workers-types` の `R2Bucket` で、受け手が `getCloudflareContext()` の `env` のプロパティ（`as` を外す、ローカル関数の return と const をたどる）。Next の `request.cookies`・`response.json`・`e.touches` などで、宣言が `next`・標準 lib の型にあるもの。
 - 受け入れ基準:
   - 消える診断: core 約25〜28。足す辺: なし（どれも project の関数を呼び返すのはその場の関数だけで、中は囲む関数で見ている）。
   - 反例: 各パッケージの自作の同名、名前で渡した handler、引数で受けた R2Bucket、`fetchQuery` は未解決。
+- 決めたこと（DOM の標準 API）: `lib.dom.d.ts` の宣言は、メソッドごとの許可リストで扱う。読むだけのもの（`getElementById`・`querySelector(All)`・`getAttribute`・`hasAttribute`・`getBoundingClientRect`・`getComputedStyle`・`closest`・`matches`・`contains`）は `pure`、スクロールとフォーカス（`scrollIntoView`・`scrollTo`・`scrollBy`・`focus`・`blur`）は `focus`、next/link の `onNavigate` の `preventDefault` は `event`。`click`・`submit`・`requestSubmit`・`dispatchEvent`・`add/removeEventListener`・`setAttribute`・`location`/`history` のメソッド・`window.open` は許さない（UI の側で未解決に残す）。PR-C の Step 28-3（SectionToc の `handleClick`）はこの決定を前提にする。
+- 分かったこと: core では、宣言が標準 lib だけにある呼び出し（`click` など）を `dependencyProvenance.ts` が前から外部の実装として扱っており、許可リストより先に通る。そのため上の「許さない」は UI の側だけに効く。`dependencyProvenance.ts` を絞ると Array・Date などの保留が増えるので、この PR では変えず、Issue の候補として残す。
 
 ### Step 20-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。
 
 ### Review Checkpoint: Batch 20
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 20 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 20 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −25〜−28。
 
@@ -757,6 +759,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `dependencies.ts`、`trustedCalls.ts`、`dependencies.test.ts`
 - 変更内容: 同じファイルの const object のメソッド（object がプロパティへの書き込みの無い const の object literal）、Server Action の `.bind`、`new Promise((resolve, reject) => …)` の引数、jotai の write の `get`・`set`（Batch 6 の条件の atom）、effect・useCallback の中のローカル関数、関数が返した関数（return が1つの関数式）、動的 import、import した object のメソッド、`globals.css` の副作用 import。
+  - PR-A から移したもの: 動的 import・`require` の扱いを確かめる。`import()` の指定子が固定の文字列なら、その module への辺を張る。`require()` も、指定子が固定の文字列で、同じプロジェクトの module を指すときだけ扱う。それ以外の形は、「解けない保留」の表に理由を書き足す。
 - 受け入れ基準:
   - 消える診断: core 約30。
   - core の辺: const object のメソッド・`.bind` の元の Action・返した関数・動的 import の module への辺。
@@ -768,6 +771,11 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `callbacks.ts`、`surfaces.ts`、`surfaceLinkButton.ts`、各テスト
 - 変更内容: `onClickCapture`・`onScroll`・`onBlur`・`onKeyDown`・`onKeyUp`・`onComposition*`・`onMouseDown`・`onError` を対応するイベントに足す。Modal の rootProps の object の `onExitComplete` を Ark Dialog のイベントとして読む。`<Button asChild><Link href>` を Link の遷移として読む。RECURSION は、祖先に同じ部品がいても props が違えば再帰と見なさない（深さで止める）。DayPicker・`React.lazy` の部品、effect の中のローカルの描画関数。
+  - PR-A から移したもの:
+    - 条件式の return で作る遷移先: `buildFeedbackIndexHref` は、条件の両側が固定の href なら、遷移先の候補を2つにする。
+    - union の引数で作る遷移先: `SessionDetailBackLink` の引数が union のときも、各候補が固定なら、同じように候補を並べる。
+    - 一般の `cloneElement` と Slot（`asChild` で `<Link>` 以外を渡す形）: 描画先を静的に決められるかを確かめる。決められなければ、「解けない保留」の表に理由を書き足す。
+  - 関連: Issue #105（layout の外枠と `<Context value>`）と #106（募集詳細と `renderLayout`）は、テストの側の作業として起票した。この2件は Batch 27 では扱わない。
 - 受け入れ基準:
   - 消える診断: UI 約40〜44。
   - 既存の surface の ID が変わらない。本物の再帰は今のまま診断する。
@@ -835,6 +843,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 15 | 49 | 216 | 1 | 259 | 39 | 9 | −35・−10 / 0・+2（`availability`・`confirm` の page の 2 件は同じ surface のまま、診断の場所が `WorkspaceLayoutFrame` から `backHref` を作る page へ移った） | `d486ba28…`（2 件の入れ替え） |
 | Batch 16 | 42 | 217 | 1 | 247 | 40 | 9 | main（#83・#101）を取り込んだあとの UI 311 から −15 / 0（import した固定の配列・object の 17 件が解け、`Object.values(定数)` の 3 件は書き換えが無いと示せず未解決に戻った。解けて現れた 9 件の surface（通知の種類と表示の切り替え、about の機能カードのリンク）には契約と既存テストの確認を足した） | 不要 |
 | Batch 17 | 42 | 217 | 1 | 249 | 40 | 9 | UI 296 から −16 / +17（増えた 16 件は `scenarios/searchQuery.ts` の解けない呼び出しで、深さの上限で打ち切られて見えていなかったもの。1 件はセッションの layout の打ち切りの場所が移ったもの。ユーザーが受け入れた） | `0a61fc8e…` |
+| Batch 20 | 42 | 196 | 1 | 249 | 40 | 9 | −21・0 / 0・0（PR-B。Batch 18 を含まない d721619a からの数。R2 7・cookies 3・`nextUrl.clone` 1・`formData`/`json` 3・TanStack 2・ts-pattern 4・`preventDefault` 1。props で渡した `refetch`/`fetchNextPage` は残る） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
