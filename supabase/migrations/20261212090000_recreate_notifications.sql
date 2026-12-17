@@ -3,8 +3,40 @@
 -- 通知は種類・操作した人・対象だけを持ち、文言と移る先は表示するときに組み立てる
 -- （requirements-notifications.md の text-built-on-display・recreate-table）。
 -- 旧テーブルを書き込む処理は無く、行は無い。想定外の依存があれば適用が止まるよう CASCADE は付けない。
+
+-- 本番には、作り直す前の計画の版（2026-12-08 に適用した rebuild_notifications）が残っている。
+-- そのトリガー・関数・定期処理・対象の種類の型を先に消す。この版を経ていない DB では、どれも何もしない。
+-- generate_ulid() は feedback_status_history.history_id の既定値に使われているので残す。
+DROP TRIGGER IF EXISTS trg_notify_session_participant_change ON public.session_participants;
+DROP TRIGGER IF EXISTS trg_notify_game_session_change ON public.game_sessions;
+DROP TRIGGER IF EXISTS trg_notify_feedback_status_change ON public.feedback_status_history;
+DROP TRIGGER IF EXISTS trg_notify_feedback_official_comment ON public.feedback_comments;
+DROP TRIGGER IF EXISTS trg_notify_feedback_merged ON public.feedbacks;
+DROP FUNCTION IF EXISTS public.notify_session_participant_change();
+DROP FUNCTION IF EXISTS public.notify_game_session_change();
+DROP FUNCTION IF EXISTS public.notify_feedback_status_change();
+DROP FUNCTION IF EXISTS public.notify_feedback_official_comment();
+DROP FUNCTION IF EXISTS public.notify_feedback_merged();
+DO $$
+BEGIN
+  IF to_regtype('public.notification_target_type') IS NOT NULL THEN
+    DROP FUNCTION IF EXISTS public.insert_notification(
+      character varying,
+      public.notification_type,
+      character varying,
+      public.notification_target_type,
+      character varying
+    );
+  END IF;
+  IF to_regclass('cron.job') IS NOT NULL THEN
+    PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'delete-old-notifications';
+  END IF;
+END;
+$$;
+
 DROP TABLE public.notifications;
 DROP TYPE public.notification_type;
+DROP TYPE IF EXISTS public.notification_target_type;
 
 -- 統合の通知と再調整のスケジュールの依頼は、その操作ができるまで値を足さない（no-trigger-operation-yet）
 CREATE TYPE public.notification_type AS ENUM (
