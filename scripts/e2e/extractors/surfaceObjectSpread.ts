@@ -72,7 +72,11 @@ type ConstantReferences = {
   unsafeObjectValues: boolean;
 };
 
-const programConstants = new WeakMap<ts.Program, ConstantReferences>();
+// 同じProgramでもcontextごとに見えるファイルが違うため、見えるファイルの一覧を鍵にする。
+const programConstants = new WeakMap<
+  readonly ts.SourceFile[],
+  ConstantReferences
+>();
 const callbackMethods = new Set([
   'map',
   'filter',
@@ -121,7 +125,7 @@ const arrayResultMethods = new Set([
 /** import先の静的な定数と、program内の利用箇所を共有して調べる。 */
 export const createStaticConstantReader = (context: SourceContext) => {
   const { checker, program } = context;
-  const projectFiles = new Set(
+  const indexedSources = new Set(
     context.files.map(({ sourceFile }) => sourceFile),
   );
   const resolve = (symbol: ts.Symbol | undefined) =>
@@ -138,7 +142,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
       : undefined;
   };
   const references = () => {
-    const cached = programConstants.get(program);
+    const cached = programConstants.get(context.projectFiles);
     if (!isNil(cached)) return cached;
     const values = new Map<ts.Symbol, ts.Node[]>();
     const unsafeArrayFiles = new Set<ts.SourceFile>();
@@ -150,7 +154,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
     };
     const isProjectModule = (symbol: ts.Symbol) =>
       symbol.declarations?.some(
-        (node) => ts.isSourceFile(node) && projectFiles.has(node),
+        (node) => ts.isSourceFile(node) && indexedSources.has(node),
       ) === true;
     const escapedModules = new Set<ts.Symbol>();
     const escapeModule = (symbol: ts.Symbol | undefined, node: ts.Node) => {
@@ -238,7 +242,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
         if (
           !isNil(symbol) &&
           !isNil(declaration) &&
-          projectFiles.has(declaration.getSourceFile()) &&
+          indexedSources.has(declaration.getSourceFile()) &&
           !isNil(declaration.initializer) &&
           !ts.isImportSpecifier(parent) &&
           !ts.isImportClause(parent) &&
@@ -259,15 +263,9 @@ export const createStaticConstantReader = (context: SourceContext) => {
       }
       ts.forEachChild(node, visit);
     };
-    for (const source of program.getSourceFiles()) {
-      if (
-        !program.isSourceFileDefaultLibrary(source) &&
-        !program.isSourceFileFromExternalLibrary(source)
-      )
-        visit(source);
-    }
+    for (const source of context.projectFiles) visit(source);
     const result = { values, unsafeArrayFiles, unsafeObjectValues };
-    programConstants.set(program, result);
+    programConstants.set(context.projectFiles, result);
     return result;
   };
   const readonlyArray = (type: ts.Type): boolean => {
@@ -526,7 +524,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
     if (
       isNil(declaration) ||
       isNil(declaration.initializer) ||
-      !projectFiles.has(declaration.getSourceFile())
+      !indexedSources.has(declaration.getSourceFile())
     )
       return false;
     const component = unwrap(declaration.initializer);
@@ -640,7 +638,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
       isNil(symbol) ||
       isNil(declaration) ||
       isNil(declaration.initializer) ||
-      !projectFiles.has(declaration.getSourceFile()) ||
+      !indexedSources.has(declaration.getSourceFile()) ||
       declaration.getSourceFile() === input.getSourceFile() ||
       !ts.isVariableStatement(declaration.parent.parent)
     )

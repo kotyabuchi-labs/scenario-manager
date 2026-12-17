@@ -18,7 +18,6 @@ import { readCriteriaLinks } from './criteriaLinks';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import {
   type GithubEventPolicy,
@@ -44,7 +43,7 @@ import {
 import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
 import { captureSurfaceLineChanges } from './surfaceLineChanges';
@@ -83,10 +82,7 @@ export const collectStaticState = async (
     throw new Error('UI差分のHEADが固定HEADと一致しません。');
   const requirements = readRequirements(root);
   const testLinks = readCriteriaLinks(root);
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   const [
     ledgerResult,
     appResult,

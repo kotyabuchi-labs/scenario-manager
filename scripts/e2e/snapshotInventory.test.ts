@@ -1,13 +1,12 @@
 import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { snapshotFixture } from './fixtures/selection';
 import { getSnapshotFiles } from './gitSnapshot';
 import { mergeImpactGraphs } from './impactGraph';
 import { buildInventory, serializeInventory } from './inventory';
 import { buildSnapshotInventories } from './snapshotInventory';
-import { loadSource } from './source';
+import { loadProductAndStorySources, loadSource } from './source';
 import { createStablePackageSystem } from './sourceSnapshotSystem';
 
 import { createHash } from 'node:crypto';
@@ -30,7 +29,10 @@ vi.mock('./inventory', async (original) => {
 });
 vi.mock('./source', async (original) => {
   const source = await original<typeof import('./source')>();
-  return { ...source, loadSource: vi.fn(source.loadSource) };
+  return {
+    ...source,
+    loadProductAndStorySources: vi.fn(source.loadProductAndStorySources),
+  };
 });
 
 type Files = Record<string, string | Buffer | undefined>;
@@ -109,7 +111,7 @@ describe('固定snapshotの同一入力の再利用', () => {
     expect(inventories.index).toBe(inventories.base);
     expect(inventories.working).toBe(inventories.base);
     expect(buildInventory).toHaveBeenCalledTimes(1);
-    expect(loadSource).toHaveBeenCalledTimes(2);
+    expect(loadProductAndStorySources).toHaveBeenCalledTimes(1);
     for (const warm of Object.values(preload))
       expect(warm).toHaveBeenCalledTimes(1);
 
@@ -120,10 +122,11 @@ describe('固定snapshotの同一入力の再利用', () => {
       packages: packages.system,
       read: (path: string) => source.get(path),
     };
+    // 期待値は入口ごとに別のProgramで作り、1つにまとめたProgramの結果と一致することを確かめる。
     const independent = () =>
       buildInventory(
         loadSource(root, snapshot),
-        loadStorySurfaceContext(root, snapshot),
+        loadSource(root, snapshot, { entryMode: 'storybook' }),
       );
     const expected = {
       base: independent(),
@@ -138,10 +141,10 @@ describe('固定snapshotの同一入力の再利用', () => {
     expect(mergeImpactGraphs(inventories)).toEqual(mergeImpactGraphs(expected));
 
     vi.mocked(buildInventory).mockClear();
-    vi.mocked(loadSource).mockClear();
+    vi.mocked(loadProductAndStorySources).mockClear();
     expect(buildSnapshotInventories(capture).base).not.toBe(inventories.base);
     expect(buildInventory).toHaveBeenCalledTimes(1);
-    expect(loadSource).toHaveBeenCalledTimes(2);
+    expect(loadProductAndStorySources).toHaveBeenCalledTimes(1);
   });
 
   it('同じ文字列へ復号されるBOM違いも別のraw入力とする', () => {

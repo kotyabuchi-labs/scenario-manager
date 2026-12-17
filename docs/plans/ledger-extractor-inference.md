@@ -957,6 +957,15 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 - [ ] テスト: story からしか import されないファイルの呼び出しが、product の context の「全ファイルの呼び出し元」に入らないこと（反例は1つの条件だけに当てる）。
 - [ ] 確かめ: 変更の前後で `pnpm e2e:inventory` の出力が1バイトも変わらないこと。時間を2回測って、この Batch の記録に書く。
 
+### Batch 30 の記録（2026-12-18）
+
+- `loadContexts` が、入口の種類を合わせた Program と型チェッカーを1つだけ作る。context ごとに、入口から `ts.preProcessFile` と `ts.resolveModuleName`（共有の解決キャッシュ）・`ts.resolveTypeReferenceDirective` でたどったファイルを、`projectFiles`・`indexedFiles`・manifest・構文の診断に使う。入口が1種類のとき（`loadSource`）は、到達の計算を飛ばす。
+- 全ファイルを見ていた3か所は `context.projectFiles` を使う。キャッシュの `WeakMap` の鍵は、Program から `projectFiles` の配列に変えた（同じ Program を2つの context が共有するため）。
+- 安全網: product と story の `projectFiles` を合わせて、Program のプロジェクトのファイルと一致しなければ止める。到達の計算は、JSDoc の `import()` 型のように `preProcessFile` が拾わない参照を見落とし、そのファイルを黙って解析から落とすため（テストで確かめた）。今のリポジトリでは当たらない。当たったら、到達の計算に参照の種類を足す。
+- 設定とファイルの読み込みの診断（`SOURCE_OUTSIDE_ROOT` など）は、どちらの入口が読んだかを区別できないので、両方の context に出す。リポジトリの外を読もうとしたエラーなので、どちらでも止まるほうが安全と判断した。
+- 型チェッカーを共有するので、story 側の global の宣言や module augmentation が、product の型の解決にも効きうる。今のリポジトリでは inventory が1バイトも変わらないことで確かめた。
+- 確かめ: `pnpm e2e:ledger:update` で生成物の差分は 0 件。時間は 177 秒から 78〜88 秒（3回）。
+
 ### Review Checkpoint: Batch 30
 - [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`
 - [ ] inventory の一致（生成物に差分が出ないこと）

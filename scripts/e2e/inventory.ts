@@ -2,10 +2,9 @@ import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
 import { extractRoutes } from './extractors/routes';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { inventorySchema, inventoryV1Schema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { createSourceIndex } from './sourceIndex';
 import { analyzeSurfaceInventory } from './surfaceInventory';
 
@@ -188,10 +187,7 @@ const main = () => {
       throw new Error('使用法: inventory.ts [--check] [--output 相対パス]');
   }
   const root = process.cwd();
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   // 比較・保存に失敗しても、解析診断を確認できるよう先に出力する。
   // CLIの構造化結果。時刻や秘密情報は出力しない。
   process.stdout.write(
