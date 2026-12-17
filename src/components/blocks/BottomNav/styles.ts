@@ -11,9 +11,13 @@ export const navWrapper = css({
   alignItems: 'center',
   gap: '2.5',
   // 文字を入力している間（キーボードが開いている間）は隠す。
-  // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため
+  // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため。
+  // 切り替えは少し待つ。入力欄から下のボタンを押した瞬間にナビが戻ると、指を離す位置がナビに変わり、ボタンが押されない
+  transitionProperty: '[visibility]',
+  transitionDuration: 'fastest',
+  transitionDelay: 'normal',
   'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus) &':
-    { display: 'none' },
+    { visibility: 'hidden' },
   md: { display: 'none' },
 });
 

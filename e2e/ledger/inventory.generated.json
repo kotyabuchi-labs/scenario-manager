@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "dfbcacbbe8d3a30e78ba60c73debc626acb150f94617df1a0bd20b5d3f626074",
+    "fingerprint": "5b013b075fa5245d56bafc7c22f0303d2ec1f6f94c18068aca5b9420bd588901",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2502,7 +2502,7 @@
       },
       {
         "path": "src/components/blocks/BottomNav/styles.ts",
-        "hash": "be2de828c36aa83b2e2dfb908278f08762894ef475c75f31174853978ec484d5"
+        "hash": "f8773f62250d352d647fe79664dac515f7b31bc51d2ab0d9adb4fedcea80eb91"
       },
       {
         "path": "src/components/blocks/BrowsePanel/BrowseCompactRowContent.tsx",
@@ -113137,7 +113137,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 248,
+        "line": 252,
         "column": 29
       }
     },
@@ -113157,7 +113157,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 153,
+        "line": 100,
+        "column": 23
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 157,
         "column": 24
       }
     },
@@ -113167,7 +113177,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 191,
+        "line": 195,
         "column": 25
       }
     },
@@ -113177,7 +113187,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 20,
+        "line": 24,
         "column": 20
       }
     },
@@ -113187,7 +113197,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 255,
+        "line": 259,
         "column": 20
       }
     },
@@ -113197,7 +113207,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 292,
+        "line": 296,
         "column": 34
       }
     },
@@ -113207,7 +113217,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 322,
+        "line": 326,
         "column": 31
       }
     },
@@ -113217,18 +113227,8 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 60,
+        "line": 64,
         "column": 26
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 96,
-        "column": 23
       }
     },
     {
@@ -113247,7 +113247,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 153,
+        "line": 100,
+        "column": 23
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 157,
         "column": 24
       }
     },
@@ -113257,7 +113267,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 191,
+        "line": 195,
         "column": 25
       }
     },
@@ -113267,7 +113277,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 20,
+        "line": 24,
         "column": 20
       }
     },
@@ -113277,7 +113287,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 255,
+        "line": 259,
         "column": 20
       }
     },
@@ -113287,7 +113297,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 292,
+        "line": 296,
         "column": 34
       }
     },
@@ -113297,7 +113307,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 322,
+        "line": 326,
         "column": 31
       }
     },
@@ -113307,18 +113317,8 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 60,
+        "line": 64,
         "column": 26
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 96,
-        "column": 23
       }
     },
     {
