@@ -61,6 +61,196 @@ export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => 
 };
 
 describe('extractDependencies', () => {
+  it('propsの関数呼出を全JSX供給元のcalls辺にする', () => {
+    const { result } = extract({
+      'src/child.tsx': `
+        type Props = {
+          onLogout: () => void;
+          onOptimisticSave: (value: string) => void;
+          onChange: (value: { mine: boolean }) => void;
+          actions: { onSave: () => void };
+        };
+        export function Child({ onLogout, onOptimisticSave, onChange, actions }: Props) {
+          onLogout();
+          onOptimisticSave('saved');
+          const mine = true;
+          onChange({ mine });
+          actions.onSave();
+          return <div />;
+        }
+        export function Nested(props: { actions: Props['actions'] }) {
+          props.actions.onSave();
+          return <div />;
+        }
+      `,
+      'src/actions.ts': `
+        export function logout() {}
+        export function save(value: string) {}
+        export function change(value: { mine: boolean }) {}
+        export function commit() {}
+      `,
+      'src/first.tsx': `
+        import { Child, Nested } from './child';
+        import { logout, save, change, commit } from './actions';
+        export function First() {
+          return <><Child onLogout={logout} onOptimisticSave={save}
+            onChange={change} actions={{ onSave: commit }} />
+            <Nested actions={{ onSave: commit }} /></>;
+        }
+      `,
+      'src/second.tsx': `
+        import { Child } from './child';
+        const leave = () => {};
+        const update = (value: string) => {};
+        const filter = (value: { mine: boolean }) => {};
+        const commit = () => {};
+        export const Second = () => <Child onLogout={leave}
+          onOptimisticSave={update} onChange={filter} actions={{ onSave: commit }} />;
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/child.tsx#Child' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/actions.ts#change',
+      'function:src/actions.ts#commit',
+      'function:src/actions.ts#logout',
+      'function:src/actions.ts#save',
+      'function:src/second.tsx#commit',
+      'function:src/second.tsx#filter',
+      'function:src/second.tsx#leave',
+      'function:src/second.tsx#update',
+    ]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/child.tsx#Nested',
+        'function:src/actions.ts#commit',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('その場のpropsコールバックの関数ノードと本文のcalls辺を保持する', () => {
+    const { result } = extract({
+      'src/child.tsx': `export function Child({ onSave }: { onSave: () => void }) {
+        onSave();
+        return <div />;
+      }`,
+      'src/host.tsx': `import { Child } from './child';
+        function save() {}
+        export function Host() { return <Child onSave={() => save()} />; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const callback = result.edges.find(
+      ({ from, kind }) =>
+        from === 'function:src/child.tsx#Child' && kind === 'calls',
+    )?.to;
+    if (isNil(callback)) throw new Error('コールバックへの辺がありません。');
+    expect(
+      result.nodes.some(
+        ({ id, kind }) => id === callback && kind === 'function',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, 'function:src/host.tsx#Host', callback, 'contains'),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/host.tsx#save', 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/host.tsx',
+        'function:src/host.tsx#save',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('信頼できる状態更新関数だけを受け取るprops呼出では診断とcalls辺を作らない', () => {
+    const { result } = extract({
+      ...trustedCallTypes,
+      'src/child.tsx': `
+        export function Child({ onChange }: { onChange: (next: number) => void }) {
+          const handleChange = () => onChange(1);
+          return <button onClick={handleChange} />;
+        }`,
+      'src/host.tsx': `import { useState } from 'react';
+        import { Child } from './child';
+        export function Host() {
+          const [value, setValue] = useState(0);
+          return <Child onChange={setValue} />;
+        }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/child.tsx#Child/handleChange' &&
+          kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('供給元が1つでも未解決なら既知のpropsコールバックの辺も作らない', () => {
+    const { result } = extract({
+      'src/child.tsx': `export function Child({ onSave }: { onSave: () => void }) {
+        onSave();
+        return <div />;
+      }`,
+      'src/host.tsx': `import { Child } from './child';
+        function save() {}
+        declare const unknownCallback: () => void;
+        export function Host() {
+          return <><Child onSave={() => save()} />
+            <Child onSave={unknownCallback} /></>;
+        }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/child.tsx#Child' && kind === 'calls',
+      ),
+    ).toEqual([]);
+    expect(result.nodes.some(({ id }) => id.includes('callback:prop:'))).toBe(
+      false,
+    );
+  });
+
+  it('省略されたpropsと供給元のない部品では辺も診断も作らない', () => {
+    const { result } = extract({
+      'src/child.tsx': `type Props = { onSave?: () => void };
+        export function Child({ onSave }: Props) {
+          onSave?.();
+          return <div />;
+        }
+        export function Unmounted({ onSave }: Props) {
+          onSave?.();
+          return <div />;
+        }`,
+      'src/host.tsx': `import { Child } from './child';
+        export function Host() { return <Child />; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(
+        ({ from }) =>
+          from === 'function:src/child.tsx#Child' ||
+          from === 'function:src/child.tsx#Unmounted',
+      ),
+    ).toEqual([]);
+  });
+
   it('module・関数・依存先を保持し、全edgeの端点が実在する', () => {
     const { context, result } = extract();
     expect(result.nodes.filter((node) => node.kind === 'module')).toHaveLength(

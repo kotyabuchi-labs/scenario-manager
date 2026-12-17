@@ -3,6 +3,7 @@ import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { readRhfFactory, readRhfInvocation } from './callbackFormSubmit';
+import { createComponentPropSuppliers } from './componentPropSuppliers';
 import { createDatabaseResolver } from './database';
 import {
   createDependencyProvenance,
@@ -82,6 +83,11 @@ export const extractDependencies = (
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const programParameterCallers = createProgramParameterCallers(context, index);
+  const componentPropSuppliers = createComponentPropSuppliers(
+    context,
+    index,
+    trustedCalls,
+  );
   const database = createDatabaseResolver(context, index, provenance);
   const isZodConstruction = createZodConstructionReader(
     context,
@@ -329,6 +335,23 @@ export const extractDependencies = (
     return true;
   };
 
+  /** その場で宣言されたコールバックに、既存のanchor方式で安定したIDを与える。 */
+  const inlineCallback = (
+    body: ts.ArrowFunction | ts.FunctionExpression,
+    kind: 'parameter' | 'prop',
+  ): ScopedCallback => {
+    const identity = anchor(
+      body,
+      kind === 'parameter' ? 'PARAMETER_CALLBACK' : 'PROP_CALLBACK',
+    );
+    const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
+    const enclosing = index.enclosingFunction(body.parent);
+    const prefix = isNil(enclosing)
+      ? `function:${index.filePath(body)}#`
+      : `${enclosing.id}/`;
+    return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
+  };
+
   /** 全供給元を確定できた場合だけ、渡された関数への辺を登録する。 */
   const recordParameterCalls = (
     call: Call,
@@ -361,21 +384,38 @@ export const extractDependencies = (
           targets.add(registered.id);
           continue;
         }
-        const identity = anchor(value, 'PARAMETER_CALLBACK');
-        const name = `callback:parameter:${identity.syntaxHash}:${identity.occurrence}`;
-        const enclosing = index.enclosingFunction(value.parent);
-        const prefix = isNil(enclosing)
-          ? `function:${index.filePath(value)}#`
-          : `${enclosing.id}/`;
-        const id = `${prefix}${name}`;
-        callbacks.push({ id, name, body: value, ownerId: identity.ownerId });
-        targets.add(id);
+        const callback = inlineCallback(value, 'parameter');
+        callbacks.push(callback);
+        targets.add(callback.id);
       }
     }
     for (const callback of callbacks)
       invokedFunctions.set(callback.id, callback);
     for (const target of targets) addEdge(owner(call), target, 'calls', call);
     addReferenceEdges(owner(call), call, call.arguments ?? []);
+    return true;
+  };
+
+  /** JSXの全供給元が確定したprops呼出だけ、coreのcalls辺へ結ぶ。 */
+  const recordComponentPropCalls = (call: ts.CallExpression) => {
+    const suppliers = componentPropSuppliers.resolve(call);
+    if (isNil(suppliers)) return false;
+    for (const supplier of suppliers) {
+      if (supplier.kind === 'function') {
+        addEdge(owner(call), supplier.record.id, 'calls', call);
+        continue;
+      }
+      const registered = index.getFunction(supplier.body);
+      if (!isNil(registered)) {
+        addEdge(owner(call), registered.id, 'calls', call);
+        continue;
+      }
+      const callback =
+        memoCallbacks.owner(supplier.body.body) ??
+        inlineCallback(supplier.body, 'prop');
+      invokedFunctions.set(callback.id, callback);
+      addEdge(owner(call), callback.id, 'calls', call);
+    }
     return true;
   };
 
@@ -566,6 +606,7 @@ export const extractDependencies = (
       return;
     }
     if (ts.isCallExpression(call) && trustedCalls.trustedKind(call)) return;
+    if (ts.isCallExpression(call) && recordComponentPropCalls(call)) return;
     unresolved(
       call,
       'UNRESOLVED_CALL',

@@ -337,7 +337,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 14-1. JSX の供給元の逆引き
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/componentPropSuppliers.ts`（新設）、`componentPropSuppliers.test.ts`（新設）、`dependencies.ts`
 - 変更内容: 部品の参照がすべて JSX のタグ名・import/export・型の位置のとき、各 JSX の属性の候補を評価する（関数 → 辺、信頼できるセッター・useReducer の dispatch → 解決、その場の関数 → 中の呼び出しは囲む関数で見ている、中継の props → その部品の呼び出し元へ）。深さ4・候補32・循環で止める。props の object のメンバー（`props.actions.onSave`）は、属性の object literal のメンバーをたどる。供給元が0件なら辺も診断も無し。ただし決定事項の動的 import の場合は未解決。
@@ -348,24 +348,26 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 14-2. 死んだコードを消す
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `src/components/utils/create-style-context.tsx`（削除）、`FilterBottomSheet` とその Story・テスト（削除）
 - 消える診断: core 4（死んだファイルの `recipe`）と、FilterBottomSheet の分。
 
 ### Step 14-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。
 
+レビューの指摘を受けて足したこと: JSX の使用箇所が 0 件でも、module の default export（App Router の page・layout・error や動的な読み込み）はフレームワークが props を渡すので未解決にする。残した検討: Slot（`asChild`）・`cloneElement` で注入される props、`resolve` のキャッシュは Batch 18 の整理で扱う。
+
 ### Review Checkpoint: Batch 14
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 14 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 14 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −110〜−140。
 
@@ -823,6 +825,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 11 | 49 | 357 | 1 | 259 | 49 | 13 | −14・0 / 0・+12（page から layout の Provider を使う `useAuthPrompt` の 12 件は、同じ surface のまま診断の場所が変わってキーが入れ替わった） | `07a87272…`（12 件の入れ替え） |
 | Batch 12 | 49 | 357 | 1 | 259 | 49 | 9 | 0・−4 / 0・0（core の D の 5 件は props で受けた関数で Batch 14。`buildFeedbackIndexHref` は条件式の return、`SessionDetailBackLink` は union の引数で残る） | 不要 |
 | Batch 13 | 49 | 350 | 1 | 259 | 49 | 9 | −7・0 / 0・+17（`useSearchCompletion` と `useDiscordAuth` の 17 件は同じ surface・所有関数のまま bindingDigest だけが変わった。UI の 2 件はフックの戻り値のメンバーで Batch 15） | `c423207d…`（17 件の入れ替え） |
+| Batch 14 | 49 | 251 | 1 | 259 | 49 | 9 | −99・0 / 0・0（死んだファイルの 11 件を含む） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

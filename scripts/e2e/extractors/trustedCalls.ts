@@ -375,6 +375,35 @@ export const createTrustedCalls = (
       )
     );
   };
+  /** Reactのmemoを名前付き・namespace・default importの実宣言で照合する。 */
+  const isReactMemo = (value: ts.Expression) => {
+    if (isPackageExport(value, 'react', 'memo')) return true;
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !isNil(value.questionDotToken) ||
+      value.name.text !== 'memo' ||
+      !ts.isIdentifier(value.expression)
+    )
+      return false;
+    const binding = rawDeclaration(value.expression);
+    if (
+      isNil(binding) ||
+      !ts.isImportClause(binding) ||
+      binding.isTypeOnly ||
+      !ts.isStringLiteral(binding.parent.moduleSpecifier) ||
+      binding.parent.moduleSpecifier.text !== 'react'
+    )
+      return false;
+    const origins = declarations(value.name);
+    return (
+      origins.length > 0 &&
+      origins.every((node) =>
+        packages.react.test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ),
+      )
+    );
+  };
   const callsPackageExport = (
     value: ts.Expression,
     moduleName: keyof typeof packages,
@@ -1007,6 +1036,24 @@ export const createTrustedCalls = (
     if (surface && isJotaiSetter(value)) return 'local-state';
     return classifyTrustedCall(call, value);
   };
+  /** JSXから渡された状態更新関数の実装由来と、呼び出し側の引数を検査する。 */
+  const isTrustedPropCallback = (
+    call: ts.CallExpression,
+    input: ts.Expression,
+  ) => {
+    const value = followAliases(input);
+    if (isNil(value) || isReassigned(input) || isReassigned(value))
+      return false;
+    const setter = tupleSetter(value);
+    const stateUpdate =
+      isStateSetter(value) ||
+      (!isNil(setter) && callsPackageExport(setter, 'react', 'useReducer'));
+    return (
+      (stateUpdate && call.arguments.every(isStateArgument)) ||
+      isRhfStateMethod(value) ||
+      isRhfFieldCall(value)
+    );
+  };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
     if (isNil(value)) return undefined;
@@ -1056,6 +1103,8 @@ export const createTrustedCalls = (
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
+    isReactMemo,
+    isTrustedPropCallback,
     rawDeclaration,
     sole,
     staticName,

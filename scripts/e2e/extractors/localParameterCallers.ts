@@ -11,15 +11,16 @@ import type { SourceIndex } from '../sourceIndex';
 type InlineFunction = ts.ArrowFunction | ts.FunctionExpression;
 type LocalFunction = ts.FunctionDeclaration | InlineFunction;
 
-// 括弧だけを外し、await のように評価を伴う式はその場の関数とみなさない。
-const skipParentheses = (input: ts.Expression) => {
+/** 括弧だけを外し、await のように評価を伴う式はその場の関数とみなさない。 */
+export const skipParentheses = (input: ts.Expression) => {
   let expression = input;
   while (ts.isParenthesizedExpression(expression))
     expression = expression.expression;
   return expression;
 };
 
-const outermostParentheses = (input: ts.Node) => {
+/** 値を囲んでいる括弧の最も外側を返す。 */
+export const outermostParentheses = (input: ts.Node) => {
   let node = input;
   while (ts.isParenthesizedExpression(node.parent)) node = node.parent;
   return node;
@@ -241,6 +242,8 @@ type ProgramReferences = {
   rejected: Set<ts.Symbol>;
   dynamicFiles: Set<ts.SourceFile>;
   written: Set<ts.Symbol>;
+  values: Map<ts.Symbol, ts.Node[]>;
+  unavailable: Set<ts.Symbol>;
 };
 
 const programReferences = new WeakMap<ts.Program, ProgramReferences>();
@@ -254,7 +257,8 @@ const typePosition = (node: ts.Node) => {
   return false;
 };
 
-const typeOnlyAlias = (
+/** import/exportの別名をたどり、途中に型専用の宣言があるかを調べる。 */
+export const typeOnlyAlias = (
   checker: ts.TypeChecker,
   input: ts.Symbol | undefined,
 ) => {
@@ -280,6 +284,8 @@ const referencesForProgram = (context: SourceContext) => {
   const rejected = new Set<ts.Symbol>();
   const dynamicFiles = new Set<ts.SourceFile>();
   const written = new Set<ts.Symbol>();
+  const values = new Map<ts.Symbol, ts.Node[]>();
+  const unavailable = new Set<ts.Symbol>();
   const files = projectFiles(program);
   const sources = new Set(files);
   const projectModule = (symbol: ts.Symbol) =>
@@ -294,7 +300,9 @@ const referencesForProgram = (context: SourceContext) => {
           ts.isFunctionExpression(node) ||
           (ts.isVariableDeclaration(node) &&
             !isNil(node.initializer) &&
-            inlineFunction(skipParentheses(node.initializer)))),
+            (inlineFunction(skipParentheses(node.initializer)) ||
+              ts.isCallExpression(skipParentheses(node.initializer)))) ||
+          ts.isExportAssignment(node)),
     );
   const resolve = (symbol: ts.Symbol | undefined) =>
     !isNil(symbol) && (symbol.flags & ts.SymbolFlags.Alias) !== 0
@@ -311,6 +319,7 @@ const referencesForProgram = (context: SourceContext) => {
       const target = resolve(exported);
       if (isNil(target)) continue;
       rejected.add(target);
+      unavailable.add(target);
       if (projectModule(target)) rejectModule(target);
     }
   };
@@ -329,6 +338,16 @@ const referencesForProgram = (context: SourceContext) => {
         ? checker.getShorthandAssignmentValueSymbol(parent)
         : checker.getSymbolAtLocation(node);
       const symbol = resolve(reference);
+      const value =
+        ts.isPropertyAccessExpression(parent) && parent.name === node
+          ? parent
+          : node;
+      if (
+        !isNil(symbol) &&
+        (isWritten(value) ||
+          (ts.isShorthandPropertyAssignment(parent) && isWritten(parent)))
+      )
+        written.add(symbol);
       if (
         !isNil(symbol) &&
         (projectModule(symbol) || functionBinding(symbol)) &&
@@ -361,18 +380,14 @@ const referencesForProgram = (context: SourceContext) => {
           )
             rejectModule(symbol);
         } else {
-          const callee =
-            ts.isPropertyAccessExpression(parent) && parent.name === node
-              ? parent
-              : node;
-          if (
-            isWritten(callee) ||
-            (ts.isShorthandPropertyAssignment(parent) && isWritten(parent))
-          )
-            written.add(symbol);
-          const call = directCallOf(outermostParentheses(callee));
-          if (isNil(call) || typeOnlyAlias(checker, reference))
-            rejected.add(symbol);
+          const callee = outermostParentheses(value);
+          const typeOnly = typeOnlyAlias(checker, reference);
+          const sitesForValue = values.get(symbol) ?? [];
+          sitesForValue.push(callee);
+          values.set(symbol, sitesForValue);
+          if (typeOnly) unavailable.add(symbol);
+          const call = directCallOf(callee);
+          if (isNil(call) || typeOnly) rejected.add(symbol);
           else {
             const sites = calls.get(symbol) ?? [];
             sites.push(call);
@@ -384,9 +399,46 @@ const referencesForProgram = (context: SourceContext) => {
     ts.forEachChild(node, visit);
   };
   for (const file of files) visit(file);
-  const result = { calls, rejected, dynamicFiles, written };
+  const result = {
+    calls,
+    rejected,
+    dynamicFiles,
+    written,
+    values,
+    unavailable,
+  };
   programReferences.set(program, result);
   return result;
+};
+
+/** 動的に取得される値を除き、同じ参照索引から実行時の利用箇所を返す。 */
+export const collectProgramValueReferences = (
+  context: SourceContext,
+  symbol: ts.Symbol,
+): readonly ts.Node[] | undefined => {
+  const { values, unavailable, dynamicFiles } = referencesForProgram(context);
+  const target =
+    (symbol.flags & ts.SymbolFlags.Alias) !== 0
+      ? context.checker.getAliasedSymbol(symbol)
+      : symbol;
+  if (
+    unavailable.has(target) ||
+    target.declarations?.some((node) => dynamicFiles.has(node.getSourceFile()))
+  )
+    return undefined;
+  return values.get(target) ?? [];
+};
+
+/** 別ファイルからの代入も含めて、同じ参照索引で値の書き換えを調べる。 */
+export const isProgramValueWritten = (
+  context: SourceContext,
+  symbol: ts.Symbol,
+) => {
+  const target =
+    (symbol.flags & ts.SymbolFlags.Alias) !== 0
+      ? context.checker.getAliasedSymbol(symbol)
+      : symbol;
+  return referencesForProgram(context).written.has(target);
 };
 
 /** 全ファイルで直接呼び出される関数だけを受け入れる。 */
@@ -494,22 +546,16 @@ type ArgumentReading =
   | { kind: 'bound'; expression: ts.Expression }
   | { kind: 'absent' };
 
-const argumentExpression = (
-  call: ts.CallExpression,
-  binding: NonNullable<ReturnType<typeof readProgramParameter>>,
-  useDefaults: boolean,
+const bound = (value: ts.Expression | undefined): ArgumentReading =>
+  isNil(value)
+    ? { kind: 'absent' }
+    : { kind: 'bound', expression: skipParentheses(value) };
+
+/** メンバーが省略された場合と、値を確定できない場合を区別する。 */
+export const readObjectLiteralMember = (
+  argument: ts.Expression,
+  key: string,
 ): ArgumentReading | undefined => {
-  if (call.arguments.some(ts.isSpreadElement)) return undefined;
-  const { position, key } = binding;
-  const bound = (value: ts.Expression | undefined): ArgumentReading =>
-    isNil(value)
-      ? { kind: 'absent' }
-      : { kind: 'bound', expression: skipParentheses(value) };
-  const argument =
-    call.arguments[position] ??
-    (useDefaults ? binding.parameterDefault : undefined);
-  if (isNil(key)) return bound(argument);
-  if (isNil(argument)) return undefined;
   const expression = skipParentheses(argument);
   if (!ts.isObjectLiteralExpression(expression)) return undefined;
   let value: ts.Expression | undefined;
@@ -541,7 +587,25 @@ const argumentExpression = (
     else if (ts.isPropertyAssignment(property)) value = property.initializer;
     else return undefined;
   }
-  return bound(value ?? (useDefaults ? binding.memberDefault : undefined));
+  return bound(value);
+};
+
+const argumentExpression = (
+  call: ts.CallExpression,
+  binding: NonNullable<ReturnType<typeof readProgramParameter>>,
+  useDefaults: boolean,
+): ArgumentReading | undefined => {
+  if (call.arguments.some(ts.isSpreadElement)) return undefined;
+  const { position, key } = binding;
+  const argument =
+    call.arguments[position] ??
+    (useDefaults ? binding.parameterDefault : undefined);
+  if (isNil(key)) return bound(argument);
+  if (isNil(argument)) return undefined;
+  const member = readObjectLiteralMember(argument, key);
+  return member?.kind === 'absent' && useDefaults
+    ? bound(binding.memberDefault)
+    : member;
 };
 
 /** program をまたぐ呼び出しの引数を、供給された式のまま返す。 */
