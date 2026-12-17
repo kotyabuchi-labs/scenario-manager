@@ -8,6 +8,7 @@ import {
   createDependencyProvenance,
   unwrapExpression,
 } from './dependencyProvenance';
+import { createHrefFunctionReader } from './hrefFunctions';
 import { createLocalParameterCallers } from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
@@ -15,6 +16,7 @@ import {
   createReactMemoCallbacks,
   inlineReactCallback,
 } from './reactMemoCallbacks';
+import { extractRoutes, matchHrefRoutes } from './routes';
 import { createTrustedCalls, timerKind } from './trustedCalls';
 import { createZodConstructionReader } from './zodConstruction';
 
@@ -70,6 +72,10 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const hrefPaths = createHrefFunctionReader(context, index, {
+    allowUnion: true,
+  });
+  const pages = extractRoutes(context.files.map(({ path }) => path)).nodes;
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const database = createDatabaseResolver(context, index, provenance);
@@ -390,10 +396,27 @@ export const extractDependencies = (
       return isNil(symbol) ? undefined : index.resolveSymbol(symbol);
     };
     const target = index.resolveFunction(call.expression) ?? hookTarget();
+    // href の値から得た route への辺と、関数自体の calls 辺を保持する。
+    const hrefArgument =
+      ts.isCallExpression(call) &&
+      trustedCalls.callKind(call.expression) === 'navigation'
+        ? call.arguments[0]
+        : undefined;
+    const paths = ts.isCallExpression(call)
+      ? hrefPaths(hrefArgument ?? call)
+      : undefined;
+    const routeTargets = isNil(paths)
+      ? undefined
+      : matchHrefRoutes(paths, pages);
+    if (!isNil(routeTargets)) {
+      for (const route of routeTargets)
+        addEdge(owner(call), route, 'uses', call);
+    }
     if (target) {
       addEdge(owner(call), target.id, 'calls', call);
       return;
     }
+    if (!isNil(routeTargets)) return;
     if (ts.isCallExpression(call)) {
       const factory =
         readRhfInvocation(call, trustedCalls) ??

@@ -264,7 +264,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 12-1. href 関数の評価
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/hrefFunctions.ts`（新設）、`hrefFunctions.test.ts`（新設）、`routes.ts`、`callbacks.ts`
 - 変更内容: return が文字列・テンプレート・ほかの href 関数（深さ3）の同じプロジェクトの関数を評価する。`string`・`number` が1区切り全体なら動的セグメント。query は文字部分に `?` があるか、最後の span の型が `'' | \`?${string}\`` のときだけ切る。nuqs の `createSerializer` の戻り値は pathname だけを取る。
@@ -278,17 +278,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 12-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。
 
 ### Review Checkpoint: Batch 12
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 12 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 12 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: main を取り込み、増えた分を確かめて repo variable を差し替え・読み直してから push し、PR の CI（全件）が通る
 
 見込み: core −5、UI −8〜−10（`buildFeedbackDetailHref` は残る。props で受けた href・変数の href の 2〜3件は Batch 15）。
@@ -819,6 +819,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 9 | 49 | 390 | 1 | 259 | 59 | 13 | 0 / 0（キーの入れ替え core 390・UI 315。証明: 722 件が位置で1対1、本当の追加 0、occurrence≥1 は core 9→20・UI 0→1） | `73b450ee…`（705 件の入れ替え） |
 | Batch 10 | 49 | 371 | 1 | 259 | 49 | 13 | −19・−10 / 0・0（props で受けた RHF の13件は Batch 14、ConfirmDialog の `onConfirm` は Batch 15。タイマーの宣言に `@cloudflare/workers-types` も許した） | 不要 |
 | Batch 11 | 49 | 357 | 1 | 259 | 49 | 13 | −14・0 / 0・+12（page から layout の Provider を使う `useAuthPrompt` の 12 件は、同じ surface のまま診断の場所が変わってキーが入れ替わった） | `07a87272…`（12 件の入れ替え） |
+| Batch 12 | 49 | 357 | 1 | 259 | 49 | 9 | 0・−4 / 0・0（core の D の 5 件は props で受けた関数で Batch 14。`buildFeedbackIndexHref` は条件式の return、`SessionDetailBackLink` は union の引数で残る） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

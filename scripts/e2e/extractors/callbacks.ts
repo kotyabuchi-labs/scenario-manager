@@ -19,9 +19,11 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
+import { createHrefFunctionReader } from './hrefFunctions';
 import { createLocalParameterCallers } from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { inlineReactCallback } from './reactMemoCallbacks';
+import { DYNAMIC_ROUTE_SEGMENT, matchHrefRoutes } from './routes';
 import { timerKind } from './trustedCalls';
 
 import type { FunctionNode } from '../sourceIndex';
@@ -50,6 +52,7 @@ export const resolveSurfaceCallbacks = ({
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const hrefPaths = createHrefFunctionReader(context, index);
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const core = new Map(nodes.map((node) => [node.id, node]));
@@ -86,7 +89,7 @@ export const resolveSurfaceCallbacks = ({
    * その位置だけが動的な区切り（[id]）のページ1つに対応づける。
    */
   const templateRoute = (template: ts.TemplateExpression) => {
-    const SLOT = '\u0000';
+    const SLOT = DYNAMIC_ROUTE_SEGMENT;
     const texts = [
       template.head.text,
       ...template.templateSpans.map(({ literal }) => literal.text),
@@ -104,19 +107,7 @@ export const resolveSurfaceCallbacks = ({
       pattern.some((part) => part.includes(SLOT) && part !== SLOT)
     )
       return undefined;
-    const matched = [...routes].filter(([url]) => {
-      const segments = url.split('/');
-      return (
-        segments.length === pattern.length &&
-        segments.every((segment, position) =>
-          pattern[position] === SLOT
-            ? /^\[[^.[\]]+\]$/u.test(segment)
-            : segment === pattern[position],
-        )
-      );
-    });
-    const ids = matched.length === 1 ? matched[0]?.[1] : undefined;
-    return ids?.length === 1 ? ids[0] : undefined;
+    return matchHrefRoutes([pattern.join('/')], nodes)?.[0];
   };
 
   const analyze = (
@@ -284,6 +275,7 @@ export const resolveSurfaceCallbacks = ({
       trace: Trace,
       href: ts.Expression,
       caller: SurfaceEndpoint,
+      frame: Frame,
     ) => {
       let value = href;
       while (ts.isParenthesizedExpression(value)) value = value.expression;
@@ -310,6 +302,35 @@ export const resolveSurfaceCallbacks = ({
       if (!isNil(id)) {
         trace.targets.add(id);
         flow(trace, 'navigate-to', caller, nodeEndpoint(id), value);
+        return;
+      }
+      // 引数はこの mount の供給値だけをたどり、診断の anchor は元の href に保つ。
+      const resolveArgument = (input: ts.Expression) => {
+        let expression = input;
+        let argumentFrame = frame;
+        const seen = new Set<ts.Node>();
+        for (let depth = 0; depth < MAX_DEPTH; depth++) {
+          if (seen.has(expression)) break;
+          seen.add(expression);
+          const prop = readProp(argumentFrame, expression);
+          if (prop?.kind === 'bound') {
+            expression = unwrapExpression(prop.expression);
+            argumentFrame = prop.frame;
+            continue;
+          }
+          if (!isNil(prop) || adapters.isReassigned(expression)) break;
+          const alias = adapters.alias(expression);
+          if (isNil(alias)) break;
+          expression = unwrapExpression(alias);
+        }
+        return expression;
+      };
+      const paths = hrefPaths(value, resolveArgument);
+      const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
+      const target = targets?.length === 1 ? targets[0] : undefined;
+      if (!isNil(target)) {
+        trace.targets.add(target);
+        flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
         return;
       }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
@@ -651,7 +672,7 @@ export const resolveSurfaceCallbacks = ({
         return;
       }
       if (kind === 'navigation' && !isNil(argument)) {
-        navigate(trace, argument, owner);
+        navigate(trace, argument, owner, frame);
         return;
       }
       if (!isNil(kind)) {
@@ -746,7 +767,7 @@ export const resolveSurfaceCallbacks = ({
       return { candidate, branches: [branch('handler', initial)] };
     const { expression, frame } = value;
     if (isNavigation) {
-      navigate(initial, expression, value.from);
+      navigate(initial, expression, value.from, frame);
       return { candidate, branches: [branch('handler', initial)] };
     }
     syntax(initial, expression);
