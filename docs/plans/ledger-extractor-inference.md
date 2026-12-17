@@ -71,6 +71,7 @@ E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts
 | ほかの PR への影響 | PR-A がマージされると全診断のキーが入れ替わるので、開いている PR（#83 など）は main を取り込んで `pnpm e2e:ledger:rebaseline --base origin/main` で生成物を作り直し、承認を取り直す。この手順を PR-A の本文に書き、通知のセッションに伝える | 取り込んだ PR の台帳が古いキーのままだと、保存物と観測の食い違いで止まる |
 | 変えないもの | `SURFACE_RULE_DIGEST`（`surfaceProjection.ts`）、inventory の `extractorVersion`、`surface-migration.json`、生成物の手での編集 | 規則の digest が変わると `checkSurfaceState` が止まる。移行記録の変更は承認があっても拒否される |
 | 実装の担い手 | 各 Batch を Codex ハーネス（`.claude/rules/codex-harness.md`）で実装する。台帳の書き直し（`e2e:ledger:update`・`rebaseline`）・入れ替えの証明・契約・件数の記録・承認の依頼・push と CI の確認はオーケストレータが行う | 要件定義書の無い開発用ツールの変更で、受け入れ基準（テスト）を具体的に書ける |
+| DOM の標準 API（Batch 20） | `lib.dom.d.ts` の宣言はメソッドごとの許可リストで扱う。読むだけのもの（`getElementById`・`querySelector(All)`・`getAttribute`・`getBoundingClientRect`・`getComputedStyle`・`closest` など）は `pure`、スクロールとフォーカス（`scrollIntoView`・`scrollTo`・`scrollBy`・`focus`・`blur`）は `focus`。`click`・`submit`・`requestSubmit`・`dispatchEvent`・`add/removeEventListener`・`setAttribute`・`location`/`history` のメソッド・`window.open` は許さない | 読み取りとスクロールは project の関数へ届かない。許さないものは、イベントを起こして project の handler を呼びうるか、遷移する。core では標準 lib だけに宣言がある呼び出しを `dependencyProvenance.ts` が前から外部の実装として扱うので、許さない側は UI だけに効く（Issue の候補） |
 
 ### 名前の変更の比較
 
@@ -130,9 +131,10 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
    console.log(JSON.stringify({core:t(c),ui:t(u)},null,1))"
    ```
 
-4. surface の ID の変化を確かめる（前の計画の手順4のスクリプト）。`removed` があれば原因を直す。`added` があれば、決定事項の「新しい surface と契約」に従って、結べる case の表を作ってから契約を書く。
-5. 増えた項目が1件でもあれば、一覧と digest をユーザーに見せて承認を取る（Batch 9 以降の比較元の HEAD は新しいキーなので、入れ替えは含まれない）。
-6. `git diff --stat e2e/ledger` で生成物の差分を確かめる。生成物は手で編集しない。
+4. inventory を Batch の前後で比べ、`SURFACE_RENDER_LIMIT` で打ち切られた entry の一覧と、entry ごとの binding の数を並べる。新しく上限に当たった entry が出たり、entry の binding が減ったりしたら、作業を止める（上限に当たると entry 全体の binding が見えなくなり、契約付きの binding が黙って消える）。
+5. surface の ID の変化を確かめる（前の計画の手順4のスクリプト）。`removed` があれば原因を直す。`added` があれば、決定事項の「新しい surface と契約」に従って、結べる case の表を作ってから契約を書く。
+6. 増えた項目が1件でもあれば、一覧と digest をユーザーに見せて承認を取る（Batch 9 以降の比較元の HEAD は新しいキーなので、入れ替えは含まれない）。
+7. `git diff --stat e2e/ledger` で生成物の差分を確かめる。生成物は手で編集しない。
 
 ## PR の締めの手順（各 PR の最後の Batch のコミットの後）
 
@@ -169,7 +171,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 対象ファイル: `docs/testing/e2e-surface.md`（一時スクリプトはスクラッチ）
 - 変更内容:
   - 入れ替えの証明（決定事項）を Batch 9 開始時の HEAD と比べて流し、(1) 旧キーの集合が保存済みの非 deficiency と一致、(2) 旧 → 新が全単射、(3) コードごとの件数が同じ、(4) `occurrence` が1以上の件数の前後（決定事項の「連番の見張り」）を確かめる。
-  - 手順1〜6。増えた集合の digest と証明の結果をユーザーに見せて承認を取る。
+  - 手順1〜7。増えた集合の digest と証明の結果をユーザーに見せて承認を取る。
   - `docs/testing/e2e-surface.md` に、保留のキーが自作の値の名前を含まないこと、プロパティ名・所有関数・部品の名前と同じファイルの配列の名前を変えるとキーや surface の ID が変わることを書く。
 
 ### Review Checkpoint: Batch 9
@@ -213,7 +215,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 10
 
@@ -246,7 +248,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。新しい surface が出たら、結べる case の表を作る。
+- 手順1〜7。新しい surface が出たら、結べる case の表を作る。
 
 ### Review Checkpoint: Batch 11
 
@@ -280,7 +282,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 12
 
@@ -319,7 +321,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 残した検討（レビュー B、必須なし）: 指定子が解決できない `import(p)` と `require()` は動的な読み込みとして見ないので、全呼び出し元が見えている前提が崩れうる（今の src に無い）。`localParameterCallers.ts` の分割と、program 全体の解析を context で共有する件は Batch 18 の整理で扱う。
 
@@ -357,7 +359,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 レビューの指摘を受けて足したこと: JSX の使用箇所が 0 件でも、module の default export（App Router の page・layout・error や動的な読み込み）はフレームワークが props を渡すので未解決にする。残した検討: Slot（`asChild`）・`cloneElement` で注入される props、`resolve` のキャッシュは Batch 18 の整理で扱う。
 
@@ -399,7 +401,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。新しい surface が出たら、結べる case の表を作る。
+- 手順1〜7。新しい surface が出たら、結べる case の表を作る。
 
 後回しにしたもの（2026-12-17 ユーザーの決定）: render 関数の props（`RecruitmentApplyCard` の `renderLayout`）を mount の frame でたどると、募集詳細の page の本体が見えて契約の無い binding が 8 件出た（申請のフォーム、確認のダイアログ、戻るリンクなど）。page に結べる case が無いので、この読み取りを外して Issue 候補にした。戻すときの形: JSX の供給元から render 関数（同じプロジェクトの同期の関数）を特定し、呼び出しの実引数（optional・spread なし）を仮引数（rest・既定値なし、本文で書き換えない）に結んだ frame で return を描く。
 
@@ -431,7 +433,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。`added` の surface ごとに結べる case の表を作り、`render` の観点の契約と case の結び付きを書く。
+- 手順1〜7。`added` の surface ごとに結べる case の表を作り、`render` の観点の契約と case の結び付きを書く。
 
 記録（2026-12-17）: 書き換えの見落としを2回差し戻した（`find`・`filter`・`slice`・`reduce` の戻り値、`Object.values` を保存した値、行のメンバーの書き換え、`as` を通した参照、部品への行の spread、`Object['values']` の代入）。`Object.defineProperty`・`Object.assign` で組み込みを差し替える書き方は対象外にした。設計の推奨（`createStaticConstantReader` の分割、引数の上限・行数の上限の名前、Phosphor の package ID の文字列の二重定義）は Batch 18 の整理で見る。
 
@@ -462,7 +464,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 記録（2026-12-17）: 条件付きの spread・データの spread・Ark Switch の spread の扱いをまとめ、数値・文字列などの props は供給元を辿らないようにした（描画 site を持たないため。深さの上限は変えていない）。F-1（props で渡した配列の `.map`）は、ユーザーの判断で後回しにした。試したところ、(1) シナリオの layout が深さの上限 40 に早く届き、契約とテストが付いた binding 6 件が見えなくなった、(2) about と users/[id] の `SectionToc` の 18 件に契約が要った、(3) `handleClick` の DOM API（`scrollIntoView` など）が解けず保留が約 100 件増えた、ため。Codex が頼んでいない上限の扱い（上限で枝だけ止めて探索を続ける）を変え、打ち切られていた 5 つの layout の binding 78 件が表に出たので、その変更は戻した。上限に届くと entry 全体を打ち切る仕組みは、読める範囲を広げると別の場所が見えなくなりうるので、見直しを Issue 候補にした。
 
@@ -494,7 +496,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。結べる case の表を作ってから契約を書く。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 記録（2026-12-17）: Step 18-1 を Codex で実装して測ったところ、新しい binding が 65 件（page・layout 約 50 件、storybook 約 15 件）出た。消えた binding は 0 件。診断は 92 件消え 166 件増え、保留は差し引き 74 件増える。行の中まで解析が入り、解けない callback（+95）・部品（+30）などが表に出るため。65 件の契約とテストは、Batch 28 で上限を見直して layout から出る binding と同じ作業なので、F-2 は Batch 28 の Step 28-4 に移した（ユーザーの判断）。コードは入れていない。差分は共有メモのフォルダー（`side-session-notes/local_6ec1e44d-…/batch18-f2.patch`）に残した。Step 18-1・18-2 は未完了のまま Batch 28 で扱う。
 
@@ -530,7 +532,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 19
 
@@ -560,7 +562,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 20
 
@@ -589,7 +591,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 21
 
@@ -619,7 +621,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 22
 
@@ -648,7 +650,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 23
 
@@ -677,7 +679,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 ### Review Checkpoint: Batch 24
 
@@ -711,7 +713,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
+- 手順1〜7。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
 
 ### Review Checkpoint: Batch 25
 
@@ -740,7 +742,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 ### Review Checkpoint: Batch 26
 
@@ -786,7 +788,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 ### Review Checkpoint: Batch 27
 
@@ -806,6 +808,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `surfaceSites.ts`、`surfaces.ts`、各テスト
 - 変更内容: SITE_AMBIGUOUS（兄弟の同じ部品・別の分岐の同じ部品）の site が、今 surface の ID を持っているか（契約から参照されているか）を最初に確かめる。持っていなければ、衝突した site にだけ兄弟の順番か分岐の位置を locator に足す（衝突しない site の ID は変えない）。持っていれば、止めてユーザーに相談する。RENDER_LIMIT は、同じ描画の結果を覚えて訪問を減らす。覚えるキーには site の ID を決める入力（entry・`mountSiteIds`・frame の値）を含める。上限の値は上げない。
+- 上限の見直しの前後で、どの product の entry からも描かれない部品と、たどられない Action の一覧をスクラッチのスクリプトで作って比べる（上限で見えなくなっていたものが、見直しで現れたかを確かめる）。台帳の診断として出す形は #103 で扱う。層をまたぐ依存の検査は #104 で扱い、この計画の外とする。
 - Batch 17 で分かったこと（2026-12-17）:
   - 5 つの layout（`feedback`・`recruitments`・`scenarios/(browse)`・`sessions/(browse)`・`sessions/history`）は、訪問数（8,000）ではなく深さ（`MAX_RENDER_DEPTH` = 40）で打ち切られている。訪問数は 52〜154 件。
   - 深さは、部品の入れ子と、値の出どころをさかのぼる経路を、同じ `active` の数で数えている。そのため、ループしていない正当な深い経路（layout → `TwoPaneShell` → … → `Badge` → `Pill` → `children` → props の供給元）でも上限に届く。
@@ -822,7 +825,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 ### Step 28-3. 後回しにした F-1 を戻す
 
