@@ -496,6 +496,8 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜6。結べる case の表を作ってから契約を書く。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
+記録（2026-12-17）: Step 18-1 を Codex で実装して測ったところ、新しい binding が 65 件（page・layout 約 50 件、storybook 約 15 件）出た。消えた binding は 0 件。診断は 92 件消え 166 件増え、保留は差し引き 74 件増える。行の中まで解析が入り、解けない callback（+95）・部品（+30）などが表に出るため。65 件の契約とテストは、Batch 28 で上限を見直して layout から出る binding と同じ作業なので、F-2 は Batch 28 の Step 28-4 に移した（ユーザーの判断）。コードは入れていない。差分は共有メモのフォルダー（`side-session-notes/local_6ec1e44d-…/batch18-f2.patch`）に残した。Step 18-1・18-2 は未完了のまま Batch 28 で扱う。
+
 ### Review Checkpoint: Batch 18
 
 - [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
@@ -804,8 +806,16 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `surfaceSites.ts`、`surfaces.ts`、各テスト
 - 変更内容: SITE_AMBIGUOUS（兄弟の同じ部品・別の分岐の同じ部品）の site が、今 surface の ID を持っているか（契約から参照されているか）を最初に確かめる。持っていなければ、衝突した site にだけ兄弟の順番か分岐の位置を locator に足す（衝突しない site の ID は変えない）。持っていれば、止めてユーザーに相談する。RENDER_LIMIT は、同じ描画の結果を覚えて訪問を減らす。覚えるキーには site の ID を決める入力（entry・`mountSiteIds`・frame の値）を含める。上限の値は上げない。
+- Batch 17 で分かったこと（2026-12-17）:
+  - 5 つの layout（`feedback`・`recruitments`・`scenarios/(browse)`・`sessions/(browse)`・`sessions/history`）は、訪問数（8,000）ではなく深さ（`MAX_RENDER_DEPTH` = 40）で打ち切られている。訪問数は 52〜154 件。
+  - 深さは、部品の入れ子と、値の出どころをさかのぼる経路を、同じ `active` の数で数えている。そのため、ループしていない正当な深い経路（layout → `TwoPaneShell` → … → `Badge` → `Pill` → `children` → props の供給元）でも上限に届く。
+  - 上限に届くと entry 全体を打ち切る。そのため、読める範囲を広げると、深さ優先の途中で早く止まり、その後ろにある契約付きの binding が見えなくなることがある（Batch 17 の F-1 では、シナリオの layout の 6 件が消えた）。
+  - Batch 17 の試行で上限の扱いを緩めたら、5 つの layout から binding 78 件と診断 約 260 件が表に出た。上限に当たる layout を 0 件にすると、これらには契約とテストが要る。
+- 変更内容の追加: 深さは、部品の入れ子（mount）の段数だけで数え、値の出どころをさかのぼる経路は数えないかを、まず検討する。経路の循環は `active` の集合で止まっているので、深さの上限は描画の入れ子の暴走だけを止めればよい。上限に届いたときは、entry 全体ではなく、その枝だけを止める。どちらも、上限を外した実行と同じ結果になることを確かめてから入れる。
 - 受け入れ基準:
   - 消える診断: UI 28〜33。
+  - 5 つの layout から出る新しい binding の件数を先に数え、契約とテストを書く Batch をこの前に足すか、ユーザーに相談する。
+
   - 衝突しない site の ID が変わらない。上限を外した実行と同じ結果（sites・bindings・diagnostics）になる。上限に当たる layout が0件。
 
 ### Step 28-2. 台帳の書き直しと契約
@@ -813,6 +823,23 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - [ ] 完了
 
 - 手順1〜6。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+
+### Step 28-3. 後回しにした F-1 を戻す
+
+- [ ] 完了
+
+- Batch 17 で後回しにした F-1（props で渡した配列の `.map` を、mount ごとの供給元で描く）を戻す。
+- 前提は2つ。1つは、上の上限の見直しが済み、F-1 でシナリオの layout の契約付き binding が消えないこと。もう1つは、`SectionToc` の `handleClick` の DOM API（`getElementById`・`preventDefault`・`scrollIntoView`・`getComputedStyle`・`scrollTo` など）の扱いが、PR-B の Batch 20（Web/Next の標準 API）で決まっていること。
+- about と users/[id] の `SectionToc` の 18 件に、契約と Storybook のテストを書く。
+
+### Step 28-4. データの `.map` を代表の1件で描く（F-2。Batch 18 から移した）
+
+- [ ] 完了
+
+- 内容は Step 18-1・18-2 のとおり。Batch 18 の試行の差分（`batch18-f2.patch`、共有メモのフォルダー）を出発点にする。
+- 試行で出た binding 65 件の主な場所: `SectionToc.tsx`、`CharacterSheetEdit.tsx`、`VideoSection.tsx`、`ReviewCard.tsx`、`ParticipationRequestDialog.tsx`、`SessionRow.tsx`、`NotificationRow.tsx`、`PlayHistoryRow.tsx`、`ApplicationCard.tsx`、`ScenarioCard.tsx`、`tags-input.tsx`、`pagination.tsx`、`dropdown.tsx`、`modal.tsx` ほか。
+- 試行で増えた診断 166 件（`SURFACE_CALLBACK_UNKNOWN` +95、`SURFACE_UNRESOLVED_COMPONENT` +30、`SURFACE_CALLBACK_NAVIGATION_UNKNOWN` +21 など）は、Step 28-1 の上限の見直しのあとで測り直す。
+- Step 28-1 で layout から出る binding と合わせて結べる case の表を作り、契約とテストを書く。件数が多ければ、契約を書く Batch を分ける。
 
 ### Review Checkpoint: Batch 28
 
