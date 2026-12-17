@@ -10,6 +10,10 @@ export const navWrapper = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2.5',
+  // 文字を入力している間（キーボードが開いている間）は隠す。
+  // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため
+  'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus) &':
+    { display: 'none' },
   md: { display: 'none' },
 });
 

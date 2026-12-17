@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "bd3be5f23b82b610b200bf8e3c3ee6b49c1b7f93bdcc4ea0238f633cf5730062",
+    "fingerprint": "dfbcacbbe8d3a30e78ba60c73debc626acb150f94617df1a0bd20b5d3f626074",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2162,7 +2162,7 @@
       },
       {
         "path": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "hash": "d907a9ec00797a179018b361003a3b7dc31059785e88ec534434001b07cd7874"
+        "hash": "95631782316eb0c078d407b18675ba442a8a3930815b368b90ac3d6b1c6c280a"
       },
       {
         "path": "src/app/(main)/sessions/new/_components/SessionCreationSidebar.tsx",
@@ -2502,7 +2502,7 @@
       },
       {
         "path": "src/components/blocks/BottomNav/styles.ts",
-        "hash": "82be6e73a558200297394968ea7ba01b7dead0e534f90b186e00676faf0f4c2e"
+        "hash": "be2de828c36aa83b2e2dfb908278f08762894ef475c75f31174853978ec484d5"
       },
       {
         "path": "src/components/blocks/BrowsePanel/BrowseCompactRowContent.tsx",
@@ -107427,16 +107427,6 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 109,
-        "column": 29
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
         "line": 11,
         "column": 36
       }
@@ -107447,7 +107437,17 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 114,
+        "line": 110,
+        "column": 29
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
+        "line": 116,
         "column": 28
       }
     },
@@ -107457,7 +107457,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 119,
+        "line": 122,
         "column": 28
       }
     },
@@ -107467,7 +107467,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 126,
+        "line": 128,
         "column": 28
       }
     },
@@ -107477,7 +107477,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 148,
+        "line": 150,
         "column": 26
       }
     },
@@ -107487,7 +107487,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 155,
+        "line": 157,
         "column": 29
       }
     },
@@ -107507,7 +107507,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 160,
+        "line": 162,
         "column": 28
       }
     },
@@ -107517,7 +107517,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 167,
+        "line": 169,
         "column": 28
       }
     },
@@ -107527,7 +107527,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 173,
+        "line": 175,
         "column": 27
       }
     },
@@ -107537,7 +107537,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 202,
+        "line": 204,
         "column": 29
       }
     },
@@ -107547,7 +107547,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 214,
+        "line": 216,
         "column": 35
       }
     },
@@ -107557,7 +107557,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 222,
+        "line": 224,
         "column": 34
       }
     },
@@ -107567,7 +107567,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 249,
+        "line": 251,
         "column": 40
       }
     },
@@ -107577,18 +107577,8 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 259,
+        "line": 261,
         "column": 41
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 268,
-        "column": 40
       }
     },
     {
@@ -107607,7 +107597,17 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 273,
+        "line": 270,
+        "column": 40
+      }
+    },
+    {
+      "from": "module:src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
+        "line": 275,
         "column": 38
       }
     },
@@ -107617,7 +107617,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 279,
+        "line": 281,
         "column": 38
       }
     },
@@ -107627,7 +107627,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 284,
+        "line": 286,
         "column": 39
       }
     },
@@ -107637,7 +107637,7 @@
       "kind": "uses",
       "source": {
         "file": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/styles.ts",
-        "line": 290,
+        "line": 292,
         "column": 39
       }
     },
@@ -113137,7 +113137,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 244,
+        "line": 248,
         "column": 29
       }
     },
@@ -113157,7 +113157,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 149,
+        "line": 153,
         "column": 24
       }
     },
@@ -113167,17 +113167,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 16,
-        "column": 20
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 187,
+        "line": 191,
         "column": 25
       }
     },
@@ -113187,7 +113177,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 251,
+        "line": 20,
         "column": 20
       }
     },
@@ -113197,7 +113187,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 288,
+        "line": 255,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 292,
         "column": 34
       }
     },
@@ -113207,7 +113207,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 318,
+        "line": 322,
         "column": 31
       }
     },
@@ -113217,7 +113217,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 56,
+        "line": 60,
         "column": 26
       }
     },
@@ -113227,7 +113227,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 92,
+        "line": 96,
         "column": 23
       }
     },
@@ -113247,7 +113247,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 149,
+        "line": 153,
         "column": 24
       }
     },
@@ -113257,17 +113257,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 16,
-        "column": 20
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 187,
+        "line": 191,
         "column": 25
       }
     },
@@ -113277,7 +113267,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 251,
+        "line": 20,
         "column": 20
       }
     },
@@ -113287,7 +113277,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 288,
+        "line": 255,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 292,
         "column": 34
       }
     },
@@ -113297,7 +113297,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 318,
+        "line": 322,
         "column": 31
       }
     },
@@ -113307,7 +113307,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 56,
+        "line": 60,
         "column": 26
       }
     },
@@ -113317,7 +113317,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 92,
+        "line": 96,
         "column": 23
       }
     },
