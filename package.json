@@ -108,6 +108,7 @@
     "agentation": "^2.1.1",
     "cross-env": "^10.1.0",
     "discord-api-types": "^0.38.62",
+    "fflate": "^0.8.4",
     "jsdom": "^27.4.0",
     "kill-port": "^2.0.1",
     "lefthook": "^1.12.2",
