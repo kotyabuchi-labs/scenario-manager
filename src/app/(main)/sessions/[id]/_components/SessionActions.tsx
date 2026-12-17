@@ -105,7 +105,6 @@ export const SessionActions = ({
   const [openDialog, setOpenDialog] = useState<NonNullable<
     SessionActionDescriptor['dialog']
   > | null>(null);
-  const [isPointerDismissed, setIsPointerDismissed] = useState(false);
   const [isPhaseUpdatePending, startPhaseUpdateTransition] = useTransition();
   const [closeRecruitingError, setCloseRecruitingError] = useState<
     string | null
@@ -242,22 +241,14 @@ export const SessionActions = ({
 
     return (
       <div>
-        <Menu.Root
-          positioning={{ placement: 'bottom-end' }}
-          size="sm"
-          onPointerDownOutside={() => setIsPointerDismissed(true)}
-        >
+        <Menu.Root positioning={{ placement: 'bottom-end' }} size="sm">
           <Menu.Trigger asChild>
             <IconButton
               type="button"
               size="xs"
               variant="outline"
               status="secondary"
-              className={styles.sessionActions_menuTrigger}
               aria-label="セッションの操作"
-              data-pointer-dismissed={isPointerDismissed ? 'true' : undefined}
-              onKeyDown={() => setIsPointerDismissed(false)}
-              onBlur={() => setIsPointerDismissed(false)}
               disabled={isPhaseUpdatePending}
             >
               <DotsThreeVertical size={18} weight="bold" />

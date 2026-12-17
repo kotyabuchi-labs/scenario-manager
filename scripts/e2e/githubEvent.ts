@@ -6,6 +6,7 @@ import {
   githubDispatchRefSchema,
   githubEventContextSchema,
   githubEventPolicySchema,
+  githubMergeGroupSchema,
   githubPullRequestSchema,
   githubPushBootstrapApprovalSchema,
   githubPushSchema,
@@ -100,6 +101,29 @@ export const parseGithubEvent = (input: {
       before: push.before,
     };
   }
+  if (input.name === 'merge_group') {
+    const { merge_group: group, repository: groupRepository } =
+      githubMergeGroupSchema.parse(input.payload);
+    if (
+      group.head_ref !== eventRef ||
+      group.head_sha !== sha ||
+      groupRepository.full_name !== repository ||
+      !eventRef.startsWith(
+        `refs/heads/gh-readonly-queue/${group.base_ref.slice('refs/heads/'.length)}/`,
+      ) ||
+      isZero(group.base_sha) ||
+      group.base_sha.length !== sha.length
+    )
+      throw new Error(
+        'merge_groupイベントのref、repositoryまたはSHAが一致しません',
+      );
+    return {
+      ...common,
+      event: 'merge_group' as const,
+      head: group.head_sha,
+      base: group.base_sha,
+    };
+  }
   if (input.name === 'schedule') {
     schedulePayload.parse(input.payload);
     if (!githubBranchRefSchema.safeParse(eventRef).success)
@@ -154,14 +178,26 @@ export const resolveGithubEventPolicy = ({
       .trim();
     if (merge.split(/\s+/).length !== 1 || !merge)
       throw new Error('PRのmerge-baseを一意に確定できません');
+    // main を取り込んでいない PR でも、main 側の変更を PR の差分に混ぜないよう、
+    // 静的比較も PR の分岐点を比較元にする。
+    const forkPoint = assertGitCommit(root, gitOid(format, merge));
     return githubEventPolicySchema.parse({
       ...common,
-      staticBase: { kind: 'comparison', sha: base },
-      impactBase: assertGitCommit(root, gitOid(format, merge)),
+      staticBase: { kind: 'comparison', sha: forkPoint },
+      impactBase: forkPoint,
       execution: 'changed-plus-smoke',
     });
   }
   const full = { ...common, impactBase: null, execution: 'full-required' };
+  if (event.event === 'merge_group') {
+    // キューの組の親（main の先端）。組の中で増えた分だけを比較する。
+    const base = assertGitCommit(root, gitOid(format, event.base));
+    gitRead(root, ['merge-base', '--is-ancestor', base, head]);
+    return githubEventPolicySchema.parse({
+      ...full,
+      staticBase: { kind: 'comparison', sha: base },
+    });
+  }
   if (event.event !== 'push')
     return githubEventPolicySchema.parse({
       ...full,

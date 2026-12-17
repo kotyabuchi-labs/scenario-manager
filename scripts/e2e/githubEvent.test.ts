@@ -41,6 +41,23 @@ const pullRequest = (
     },
   });
 
+const mergeGroup = (base: string, head: string, pr = 42) => {
+  const ref = `refs/heads/gh-readonly-queue/main/pr-${pr}-${'b'.repeat(40)}`;
+  return parseGithubEvent({
+    name: 'merge_group',
+    context: { ...events.merge_group.context, sha: head, ref },
+    payload: {
+      ...events.merge_group.payload,
+      merge_group: {
+        ...events.merge_group.payload.merge_group,
+        head_sha: head,
+        head_ref: ref,
+        base_sha: base,
+      },
+    },
+  });
+};
+
 const push = (before: string, after: string, created = false) =>
   parseGithubEvent({
     name: 'push',
@@ -129,6 +146,63 @@ describe('GitHubイベントのJSON契約', () => {
       payload: { ...events.push.payload, before: '0'.repeat(40) },
     },
     {
+      name: 'merge_group',
+      ...events.merge_group,
+      context: { ...events.merge_group.context, sha: 'd'.repeat(40) },
+    },
+    {
+      name: 'merge_group',
+      ...events.merge_group,
+      context: {
+        ...events.merge_group.context,
+        ref: 'refs/heads/gh-readonly-queue/main/pr-41-'.concat('b'.repeat(40)),
+      },
+    },
+    {
+      name: 'merge_group',
+      ...events.merge_group,
+      context: {
+        ...events.merge_group.context,
+        repository: 'another/repository',
+      },
+    },
+    {
+      name: 'merge_group',
+      ...events.merge_group,
+      payload: {
+        ...events.merge_group.payload,
+        merge_group: {
+          ...events.merge_group.payload.merge_group,
+          base_ref: 'refs/heads/develop',
+        },
+      },
+    },
+    {
+      name: 'merge_group',
+      ...events.merge_group,
+      payload: {
+        ...events.merge_group.payload,
+        merge_group: {
+          ...events.merge_group.payload.merge_group,
+          base_sha: '0'.repeat(40),
+        },
+      },
+    },
+    {
+      name: 'merge_group',
+      context: {
+        ...events.merge_group.context,
+        ref: 'refs/heads/feature/pr-42',
+      },
+      payload: {
+        ...events.merge_group.payload,
+        merge_group: {
+          ...events.merge_group.payload.merge_group,
+          head_ref: 'refs/heads/feature/pr-42',
+        },
+      },
+    },
+    {
       name: 'schedule',
       ...events.schedule,
       context: { ...events.schedule.context, sha: undefined },
@@ -149,7 +223,7 @@ describe('GitHubイベントのJSON契約', () => {
 });
 
 describe('GitHubイベントを実Gitへ固定する', { timeout: 30_000 }, () => {
-  it('PRのイベントbaseと一意のmerge-baseを分離し、graft・replace・環境汚染を無効化する', () => {
+  it('PRはmainを取り込んでいなくても分岐点を比較元にし、graft・replace・環境汚染を無効化する', () => {
     const { root, git, write, commit } = createRepo();
     const mergeBase = commit('ancestor');
     const eventBase = commit('base branch');
@@ -176,7 +250,7 @@ describe('GitHubイベントを実Gitへ固定する', { timeout: 30_000 }, () =
     expect(policy).toMatchObject({
       event: 'pull_request',
       head,
-      staticBase: { kind: 'comparison', sha: eventBase },
+      staticBase: { kind: 'comparison', sha: mergeBase },
       impactBase: mergeBase,
       execution: 'changed-plus-smoke',
     });
@@ -264,6 +338,34 @@ describe('GitHubイベントを実Gitへ固定する', { timeout: 30_000 }, () =
     expect(() =>
       resolveGithubEventPolicy({ root, event: push(before, initial) }),
     ).toThrow('HEAD');
+  });
+
+  it('マージキューは組の親を比較元にして全件を流し、親が祖先でなければ拒否する', () => {
+    const { root, git, commit } = createRepo();
+    const initial = commit('initial');
+    const base = commit('main tip');
+    const head = commit('queue group');
+    expect(
+      resolveGithubEventPolicy({ root, event: mergeGroup(base, head) }),
+    ).toMatchObject({
+      event: 'merge_group',
+      head,
+      staticBase: { kind: 'comparison', sha: base },
+      impactBase: null,
+      execution: 'full-required',
+    });
+    git('checkout', '--quiet', '--detach', initial);
+    const unrelated = commit('not in queue');
+    git('checkout', '--quiet', '--detach', head);
+    expect(() =>
+      resolveGithubEventPolicy({ root, event: mergeGroup(unrelated, head) }),
+    ).toThrow();
+    expect(() =>
+      resolveGithubEventPolicy({
+        root,
+        event: mergeGroup('f'.repeat(40), head),
+      }),
+    ).toThrow();
   });
 
   it('壊れたpush before objectをmissingとして扱わない', () => {

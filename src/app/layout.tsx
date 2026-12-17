@@ -2,6 +2,7 @@ import Script from 'next/script';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { DevTools } from './_components/DevTools';
+import { InteractionModalityTracker } from './_components/InteractionModalityTracker';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { toneInitScript } from '@/components/blocks/ToneToggle';
@@ -40,6 +41,7 @@ export default function RootLayout({
             </NuqsAdapter>
           </QueryProvider>
         </JotaiProvider>
+        <InteractionModalityTracker />
         <DevTools />
       </body>
     </html>

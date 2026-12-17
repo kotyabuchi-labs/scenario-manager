@@ -204,7 +204,7 @@ export const urlStep_autoParseError = css({
   borderRadius: 'lg',
   fontSize: 'sm',
   lineHeight: 'normal',
-  _focus: { outline: 'focusRing', outlineOffset: '0.5' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   '& > svg': { flexShrink: '0' },
 });
 

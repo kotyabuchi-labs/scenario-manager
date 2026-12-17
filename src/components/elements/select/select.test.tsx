@@ -35,6 +35,22 @@ describe('Select', () => {
     });
   });
 
+  it('field のトリガーは、マウスで選んだ後に戻ってきたフォーカスでは地とリングを変えない', () => {
+    const trigger = selectRecipe.variants?.focusStyle?.field?.trigger;
+    expect(trigger).toMatchObject({
+      _focusVisible: { bg: 'bg.cardHover', outline: 'focusRing' },
+    });
+    expect(trigger).not.toHaveProperty('_focus');
+
+    const invalidEntry = Object.entries(trigger ?? {}).find(([selector]) =>
+      selector.includes('[data-invalid]'),
+    );
+    expect(invalidEntry?.[1]).toMatchObject({
+      _focusVisible: { outline: 'errorRing' },
+    });
+    expect(invalidEntry?.[1]).not.toHaveProperty('_focus');
+  });
+
   it('subtle で沈んだ面とホバー時の境界線を適用する', () => {
     render(<Select items={[]} variant="subtle" aria-label="並び順" />);
 

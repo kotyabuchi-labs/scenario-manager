@@ -49,18 +49,29 @@ const groupInvalidSelector =
 
 // 赤い地と赤いリングで示す。フォーカス中は地を白に戻し、リングは赤のまま残す（地の変化でフォーカスを示す）
 const invalidLook = { bg: 'bg.error', outline: 'errorRing' } as const;
+const invalidFocusLook = { bg: 'bg.cardHover', outline: 'errorRing' } as const;
 
 export const fieldInvalid = {
   [invalidSelector]: {
     ...invalidLook,
-    _focus: { bg: 'bg.cardHover', outline: 'errorRing' },
+    _focus: invalidFocusLook,
   },
 } as const;
 
+// ボタン型のトリガー（セレクトなど）。マウスで選んだ後に戻ってきたフォーカスでは地を変えない
+export const triggerInvalid = {
+  [invalidSelector]: {
+    ...invalidLook,
+    _focusVisible: invalidFocusLook,
+  },
+} as const;
+
+// 外枠の中にボタン（カレンダーを開くボタンなど）を含む部品がある。
+// focusVisibleWithin は中のテキスト入力欄なら操作の種類によらず一致し、ボタンはキーボード操作のときだけ一致する
 export const fieldGroupInvalid = {
   [groupInvalidSelector]: {
     ...invalidLook,
-    _focusWithin: { bg: 'bg.cardHover', outline: 'errorRing' },
+    _focusVisibleWithin: invalidFocusLook,
   },
 } as const;
 
@@ -72,5 +83,9 @@ export const fieldFocusStyles = {
 
 export const fieldGroupFocusStyles = {
   ring: fieldGroupInvalid,
-  field: { ...fieldSurface, _focusWithin: fieldFocus, ...fieldGroupInvalid },
+  field: {
+    ...fieldSurface,
+    _focusVisibleWithin: fieldFocus,
+    ...fieldGroupInvalid,
+  },
 } as const;
