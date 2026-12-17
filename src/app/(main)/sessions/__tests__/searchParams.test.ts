@@ -23,13 +23,13 @@ describe('出したスケジュールの URL パラメータ', () => {
 describe('募集一覧の状態 URL パラメータ', () => {
   const phases = publicSearchParamsParsers.phases;
 
-  it('旧状態を無視して募集一覧で扱う状態だけを返す', () => {
+  it('募集一覧で扱わない状態を捨て、扱う状態だけを返す', () => {
     expect(
       phases.parseServerSide('IN_PROGRESS,RECRUITING,COMPLETED,CANCELLED'),
     ).toEqual(['RECRUITING']);
   });
 
-  it('省略時と旧状態しかない場合は既定の2状態に戻る', () => {
+  it('省略時と、募集一覧で扱わない状態しかない場合は既定の2状態に戻る', () => {
     expect(phases.parseServerSide(undefined)).toEqual(DEFAULT_PUBLIC_PHASES);
     expect(phases.parseServerSide('IN_PROGRESS,COMPLETED')).toEqual(
       DEFAULT_PUBLIC_PHASES,

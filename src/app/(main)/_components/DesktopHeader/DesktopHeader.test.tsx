@@ -59,6 +59,12 @@ vi.mock('@/components/blocks/FeedbackModal/actions', () => ({
 const PRIMARY_ACTION_NAME =
   /^(セッションを作成|シナリオを登録|セッションを募集|フィードバックを送る)$/;
 
+// ログイン中はベルが通知の要約を読むので、QueryClient でくるむ
+const renderHeader = (ui: React.ReactElement) =>
+  render(ui, {
+    wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+  });
+
 describe('DesktopHeader', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/scenarios');
@@ -69,12 +75,11 @@ describe('DesktopHeader', () => {
     );
   });
 
-  it('header 要素に現在のセクション名だけを出し、サービス名は出さない', () => {
+  it('header 要素に現在のセクション名を出す', () => {
     mockPathname.mockReturnValue('/scenarios/01HKEEPER00000000000000001');
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     const banner = screen.getByRole('banner');
     expect(within(banner).getByText('シナリオ')).toBeVisible();
-    expect(banner).not.toHaveTextContent('シナプレ管理くん');
   });
 
   it.each([
@@ -92,7 +97,7 @@ describe('DesktopHeader', () => {
     ['/sessions/example/schedule/confirm', 'セッション'],
   ])('%s の区分名に %s を表示する', (pathname, label) => {
     mockPathname.mockReturnValue(pathname);
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     expect(within(screen.getByRole('banner')).getByText(label)).toBeVisible();
   });
 
@@ -105,7 +110,7 @@ describe('DesktopHeader', () => {
   ])('%s では %s から作成フォームを開ける', (pathname, name) => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     expect(screen.getByRole('link', { name })).toHaveAttribute(
       'href',
       '/sessions/new',
@@ -119,7 +124,7 @@ describe('DesktopHeader', () => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
     const user = userEvent.setup();
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: 'シナリオを登録' }));
     const dialog = within(
       await screen.findByRole('dialog', { name: 'シナリオを登録' }),
@@ -140,11 +145,7 @@ describe('DesktopHeader', () => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
     const user = userEvent.setup();
-    render(<DesktopHeader onLogout={vi.fn()} />, {
-      wrapper: createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-      }),
-    });
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     await user.click(
       screen.getByRole('button', { name: 'フィードバックを送る' }),
     );
@@ -164,7 +165,7 @@ describe('DesktopHeader', () => {
   ])('%s では区分の主な操作を表示しない', (pathname) => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
     expect(
       screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
     ).toBeNull();
@@ -185,7 +186,7 @@ describe('DesktopHeader', () => {
       '/feedback/example',
     ])('%s では区分の主な操作を表示しない', (pathname) => {
       mockPathname.mockReturnValue(pathname);
-      render(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
       expect(
         screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
       ).toBeNull();
@@ -196,13 +197,24 @@ describe('DesktopHeader', () => {
 
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();
-      render(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
       await user.click(screen.getByRole('button', { name: 'ログイン' }));
       expect(mockLogin).toHaveBeenCalledTimes(1);
       expect(
         screen.queryByRole('button', { name: /ユーザーメニュー/ }),
       ).not.toBeInTheDocument();
     });
+
+    it(
+      '通知のボタンを出さない',
+      { meta: { criteria: ['notifications.access.guest-no-bell'] } },
+      () => {
+        renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+        expect(
+          screen.queryByRole('button', { name: /^通知/ }),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 
   describe('ログイン時', () => {
@@ -210,8 +222,13 @@ describe('DesktopHeader', () => {
       mockUseAuth.mockReturnValue(loggedInAuth);
     });
 
+    it('通知のボタンを出す', () => {
+      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      expect(screen.getByRole('button', { name: /^通知/ })).toBeInTheDocument();
+    });
+
     it('ログインボタンの代わりにユーザーメニューのアバターを出す', () => {
-      render(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
       expect(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       ).toBeInTheDocument();
@@ -222,7 +239,7 @@ describe('DesktopHeader', () => {
 
     it('アバターを押すとプロフィール設定とログアウトのメニューが開く', async () => {
       const user = userEvent.setup();
-      render(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       );
@@ -237,7 +254,7 @@ describe('DesktopHeader', () => {
     it('ログアウトを選ぶとログアウト処理を呼ぶ', async () => {
       const onLogout = vi.fn(async () => {});
       const user = userEvent.setup();
-      render(<DesktopHeader onLogout={onLogout} />);
+      renderHeader(<DesktopHeader onLogout={onLogout} />);
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       );

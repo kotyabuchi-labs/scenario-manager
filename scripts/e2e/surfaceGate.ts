@@ -1,17 +1,11 @@
 import { isNil } from 'ramda';
 
-import {
-  baselineDigest,
-  baselineSchema,
-  checkBaseline,
-  serializeBaseline,
-} from './baseline';
+import { baselineSchema, checkBaseline, serializeBaseline } from './baseline';
 import { readSnapshotFile } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import {
-  buildSurfaceMigrationRecord,
   checkSurfaceMigration,
   checkSurfacePending,
   surfaceMigrationDigest,
@@ -70,7 +64,6 @@ type SurfaceGateInput = {
   revisions: SurfaceMigrationRevisions;
   artifacts: SurfaceV1Artifacts;
   bootstrapApproval?: string;
-  ledgerRebaselineApproval?: string | undefined;
   directory?: string;
   signal?: AbortSignal;
 };
@@ -206,25 +199,6 @@ const observeMigration = async (
   };
 };
 
-/** 書き込みは行わず、専用更新が保存できる初期移行候補だけを返す。 */
-export const prepareSurfaceMigration = async (input: SurfaceGateInput) => {
-  if (!isNil(input.revisions.eventPolicy))
-    throw new Error(
-      'UI初期移行の保存候補は明示baseのローカル更新でのみ作れます。',
-    );
-  if (!isNil(readSurfaceStateAtRevision(input.root, input.revisions.base)))
-    throw new Error('UI初期移行は既に記録されています。');
-  const origin = resolveMigrationOrigin(input);
-  const { expected, snapshotDigest } = await observeMigration(input, origin);
-  const migration = buildSurfaceMigrationRecord(expected);
-  const pending = expected.current.pending;
-  return {
-    pending,
-    migration,
-    receipt: migrationReceipt({ pending, migration }, origin, snapshotDigest),
-  };
-};
-
 const checkHistoricalMigration = async (
   input: SurfaceGateInput,
   origin: SurfaceMigrationOrigin,
@@ -264,24 +238,27 @@ const checkHistoricalMigration = async (
   return migrationReceipt(saved, origin, null, proof);
 };
 
-/** 初期移行または通常更新のUI不足を静的ゲートで検査する。 */
-export const checkSurfaceState = async ({
-  ledgerRebaselineApproval,
-  ...input
-}: SurfaceGateInput) => {
+/** 静的検査のUI証跡と、承認の照合に必要な追加診断を返す。 */
+export const checkSurfaceState = async (input: SurfaceGateInput) => {
   const { root, revisions, artifacts, state } = input;
   const base = readSurfaceStateAtRevision(root, revisions.base);
   if (isNil(base)) {
     const origin = resolveMigrationOrigin(input);
     if (origin.kind === 'approved-bootstrap-origin')
-      return checkHistoricalMigration(input, origin);
+      return {
+        receipt: await checkHistoricalMigration(input, origin),
+        addedDiagnostics: [],
+      };
     const { expected, readWorking, snapshotDigest } = await observeMigration(
       input,
       origin,
     );
     const saved = parseSurfaceArtifacts(readWorking);
     checkSurfaceMigration({ ...expected, saved });
-    return migrationReceipt(saved, origin, snapshotDigest);
+    return {
+      receipt: migrationReceipt(saved, origin, snapshotDigest),
+      addedDiagnostics: [],
+    };
   }
   inventorySchema.parse(
     parseArtifact(
@@ -292,26 +269,15 @@ export const checkSurfaceState = async ({
   if (base.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('移行時に固定したUI必須化の規則が変わっています。');
   const saved = parseSurfaceArtifacts((path) => readArtifact(root, path));
-  checkSurfacePending({
+  const addedDiagnostics = checkSurfacePending({
     base,
     head: saved,
     current: state.surfacePending,
-    rebaseline: {
-      base: revisions.base,
-      head: revisions.head,
-      readBaselineDigest: () =>
-        baselineDigest(
-          baselineSchema.parse(
-            parseArtifact(
-              readArtifact(root, artifacts.baseline),
-              artifacts.baseline,
-            ),
-          ),
-        ),
-      approval: ledgerRebaselineApproval,
-    },
+    ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
+      ? {}
+      : { allowDiagnostics: true }),
   });
-  return migrationReceipt(saved, null, null);
+  return { receipt: migrationReceipt(saved, null, null), addedDiagnostics };
 };
 
 type SurfaceGateReceipt = ReturnType<typeof migrationReceipt>;

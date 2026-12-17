@@ -1,7 +1,7 @@
 @@META {"title":"参加申請の管理（淡い緑・GM）","nav":"session"}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">セッション</p>
       <div style="flex-grow: 1"></div>
       <!-- 簡易通知: 押すと新しい通知を5件まで開く。未読の件数をバッジで出し、0件なら出さない。10件以上は「9+」 -->
@@ -47,7 +47,7 @@
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
-                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」のスケジュールを出してください</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
                   </span>
                   <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
@@ -99,7 +99,7 @@
         </a>
 
         <section aria-labelledby="sess-title" class="surface" style="padding: 20px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px">
-          <span style="align-self: flex-start; padding: 3px 10px; border-radius: 9px; background: #f3dde6; color: #7d2a4c; font-size: 12px; font-weight: 600">募集中</span>
+          <span style="align-self: flex-start; padding: 3px 10px; border-radius: 9px; background: #f4dee5; color: #7c2b50; font-size: 12px; font-weight: 600">募集中</span>
           <h2 id="sess-title" style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4">月蝕の灯台守 新規PL募集</h2>
           <span style="font-size: 13px; color: #3f4942">12月13日（日）14:00〜18:00</span>
           <div style="display: flex; flex-direction: column; gap: 6px">
@@ -160,14 +160,14 @@
 
               <sc-if value="{{a.isPending}}" hint-placeholder-val="{{ true }}">
                 <div style="display: flex; align-items: center; gap: 10px">
-                  <span style="flex-grow: 1; font-size: 13px; color: #8a2f3c">{{a.blockNote}}</span>
+                  <span style="flex-grow: 1; font-size: 13px; color: #812a37">{{a.blockNote}}</span>
                   <button type="button" class="ghost u-host" onClick="{{a.askReject}}" aria-label="{{a.name}}の申請を拒否する" style="height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">拒否する</span></button>
                   <button type="button" class="u-host on-dark" onClick="{{a.approve}}" aria-disabled="{{a.full}}" aria-label="{{a.name}}の申請を承認する" style="height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: {{a.approveBg}}; color: {{a.approveFg}}; font-size: 14px; font-weight: 600"><span class="u">承認する</span></button>
                 </div>
               </sc-if>
 
               <sc-if value="{{a.isApproved}}" hint-placeholder-val="{{ false }}">
-                <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; background: #d9eadf; color: #24513a; font-size: 13px; font-weight: 600">
+                <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; background: #d9eadf; color: #2c5840; font-size: 13px; font-weight: 600">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>承認済み
                 </span>
               </sc-if>
@@ -222,7 +222,7 @@ class Component extends DCLogic {
     };
   }
   renderVals() {
-    const accent = this.props.accent ?? '#151f18';
+    const accent = this.props.accent ?? '#26593b';
     const plMax = 3;
     const all = this.state.apps;
     const confirmed = all.filter((a) => a.status === 'CONFIRMED');

@@ -8,6 +8,12 @@ const repository = z
   .toLowerCase();
 const protectedRef = z.enum(['refs/heads/main', 'refs/heads/develop']);
 const pullRef = z.string().regex(/^refs\/pull\/[1-9]\d*\/merge$/);
+// マージキューが組ごとに作る一時ブランチ（gh-readonly-queue/<base>/pr-<番号>-<PRのhead>）。
+const mergeGroupRef = z
+  .string()
+  .regex(
+    /^refs\/heads\/gh-readonly-queue\/(main|develop)\/pr-[1-9]\d*-[0-9a-f]{40}(?:[0-9a-f]{24})?$/,
+  );
 const gitRef = z
   .string()
   .refine(
@@ -67,6 +73,16 @@ export const githubPushSchema = z.object({
   repository: repoPayload,
 });
 
+export const githubMergeGroupSchema = z.object({
+  merge_group: z.object({
+    head_sha: gitShaSchema,
+    head_ref: mergeGroupRef,
+    base_sha: gitShaSchema,
+    base_ref: protectedRef,
+  }),
+  repository: repoPayload,
+});
+
 const policyCommon = {
   schemaVersion: z.literal(1),
   repository,
@@ -94,6 +110,14 @@ export const githubEventPolicySchema = z
       event: z.literal('push'),
       eventRef: protectedRef,
       staticBase: z.discriminatedUnion('kind', [comparison, pushBootstrap]),
+      impactBase: z.null(),
+      execution: z.literal('full-required'),
+    }),
+    z.strictObject({
+      ...policyCommon,
+      event: z.literal('merge_group'),
+      eventRef: mergeGroupRef,
+      staticBase: comparison,
       impactBase: z.null(),
       execution: z.literal('full-required'),
     }),

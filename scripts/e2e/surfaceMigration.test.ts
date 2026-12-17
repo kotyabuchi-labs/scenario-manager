@@ -192,6 +192,33 @@ describe('移行後のUI不足', () => {
     ).toThrow(SurfacePendingSubsetError);
   });
 
+  it('増えた診断は既定で拒否し、allowDiagnostics を明示したときだけ返す', () => {
+    const input = migrationInput();
+    const migration = buildSurfaceMigrationRecord(input);
+    const base = { migration, pending: input.current.pending };
+    const next = pending(renderDiagnostic, unresolvedBinding);
+    const head = { migration, pending: next };
+    expect(() => checkSurfacePending({ base, head, current: next })).toThrow(
+      SurfacePendingSubsetError,
+    );
+    expect(() =>
+      checkSurfacePending({
+        base,
+        head,
+        current: next,
+        allowDiagnostics: false,
+      }),
+    ).toThrow(SurfacePendingSubsetError);
+    expect(
+      checkSurfacePending({
+        base,
+        head,
+        current: next,
+        allowDiagnostics: true,
+      }),
+    ).toEqual([unresolvedBinding]);
+  });
+
   it('UI不足を保存から消しても観測に残る場合と移行履歴変更を拒否する', () => {
     const input = migrationInput();
     const migration = buildSurfaceMigrationRecord(input);

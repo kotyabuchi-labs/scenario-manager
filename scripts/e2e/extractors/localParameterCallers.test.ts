@@ -1,0 +1,330 @@
+import { isNil } from 'ramda';
+import ts from 'typescript';
+import { describe, expect, it } from 'vitest';
+
+import { createSourceFixture } from '../fixtures/createSource';
+import { inlineFunction } from './callbackTruth';
+import {
+  collectInlineArguments,
+  collectLocalDirectCalls,
+  createLocalParameterCallers,
+} from './localParameterCallers';
+
+const helper = `
+function run(label: string, callback?: () => void) { callback?.(); }
+`;
+const directCall = `run('first', () => {})`;
+type FixtureFunction = Parameters<typeof collectLocalDirectCalls>[1];
+
+const setup = (source: string, extra: Record<string, string> = {}) => {
+  const context = createSourceFixture({
+    'src/entry.ts': source,
+    ...extra,
+  });
+  const entry = context.files.find(({ path }) => path === 'src/entry.ts');
+  if (isNil(entry)) throw new Error('補助関数のファイルがありません。');
+  const find = <T extends ts.Node>(match: (node: ts.Node) => node is T) => {
+    const visit = (node: ts.Node): T | undefined =>
+      match(node) ? node : ts.forEachChild(node, visit);
+    const found = visit(entry.sourceFile);
+    if (isNil(found)) throw new Error('fixtureの対象ノードがありません。');
+    return found;
+  };
+  const findRun = () =>
+    find(
+      (node): node is FixtureFunction =>
+        (ts.isFunctionDeclaration(node) &&
+          node.name?.text === 'run' &&
+          !isNil(node.body)) ||
+        (inlineFunction(node) &&
+          ts.isVariableDeclaration(node.parent) &&
+          ts.isIdentifier(node.parent.name) &&
+          node.parent.name.text === 'run'),
+    );
+  const { allForParameter, forCall } = createLocalParameterCallers(context);
+  return {
+    calls: () => collectLocalDirectCalls(context, findRun()),
+    inlineCalls: () => collectLocalDirectCalls(context, find(inlineFunction)),
+    callbacks: (position = 1) => {
+      const parameter = findRun().parameters[position];
+      if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+      return allForParameter(parameter);
+    },
+    firstParameter: () => allForParameter(find(ts.isParameter)),
+    callBindings: () => {
+      const call = find(
+        (node): node is ts.CallExpression =>
+          ts.isCallExpression(node) &&
+          ts.isIdentifier(node.expression) &&
+          node.expression.text === 'run',
+      );
+      return forCall(findRun(), call);
+    },
+  };
+};
+
+describe('同じファイルの直接呼び出し', () => {
+  it('補助関数のシンボルを参照する2か所の直接呼び出しを集める', () => {
+    const secondCall = `run('second', function () {})`;
+    const { calls, callbacks } = setup(`
+      ${helper}
+      function unrelated(run: () => void) { return run; }
+      ${directCall};
+      ${secondCall};
+    `);
+    expect(calls()?.map((call) => call.getText())).toEqual([
+      directCall,
+      secondCall,
+    ]);
+    expect(callbacks()?.map((callback) => callback.getText())).toEqual([
+      '() => {}',
+      'function () {}',
+    ]);
+  });
+
+  it.each([
+    ['宣言にexportがある', `export ${helper}`],
+    ['exportリストに含まれる', `${helper} export { run as invoke };`],
+    [
+      '値として渡される',
+      `${helper}
+       const items = { forEach(_callback: (label: string) => void) {} };
+       items.forEach(run);`,
+    ],
+  ])('%s補助関数の呼び出し元は確定しない', (_name, source) => {
+    const { calls, callbacks } = setup(`${source}\n${directCall};`);
+    expect(calls()).toBeUndefined();
+    expect(callbacks()).toBeUndefined();
+  });
+
+  const called = 'function run() {} run();';
+  it.each([
+    ['export付きの変数宣言', 'export const run = () => {}; run();'],
+    ['複数の宣言', `function run(): void; ${called}`],
+    ['呼び出し元がない宣言', 'function run() {}'],
+    ['.call による呼び出し', `${called} run.call(undefined);`],
+    ['.bind による束縛', `${called} run.bind(undefined);`],
+    ['タグ付きテンプレート', `${called} run\`\`;`],
+    ['new による呼び出し', `${called} new run();`],
+    ['省略記法での値渡し', `${called} const options = { run };`],
+  ])('%sがある場合は直接呼び出しに限定できない', (_name, source) => {
+    expect(setup(source).calls()).toBeUndefined();
+  });
+
+  it.each([
+    ['即時実行される関数', '(() => {})();'],
+    [
+      'オブジェクトのプロパティに入る関数',
+      'const obj = { run: () => {} }; obj.run();',
+    ],
+    ['let に代入される関数', 'let run = () => {}; run();'],
+    ['宣言名が分割代入の関数', 'const { run } = () => {}; run();'],
+  ])('%sの直接呼び出し元は確定しない', (_name, source) => {
+    expect(setup(source).inlineCalls()).toBeUndefined();
+  });
+
+  it('別ファイルが非公開の補助関数をimportしている場合は確定しない', () => {
+    const { calls, callbacks } = setup(`${helper}\n${directCall}; export {};`, {
+      'src/consumer.ts': `import { run as invoke } from './entry';`,
+    });
+    expect(calls()).toBeUndefined();
+    expect(callbacks()).toBeUndefined();
+  });
+
+  it('別ファイルからscriptの補助関数を直接呼ぶ場合は確定しない', () => {
+    const { calls } = setup(called, { 'src/consumer.ts': 'run();' });
+    expect(calls()).toBeUndefined();
+  });
+
+  it('関数式の内側の名前による再帰呼び出しも集める', () => {
+    const { calls, callbacks } = setup(`
+      const run = function repeat(callback: () => void) { repeat(callback); };
+      run(() => {});
+    `);
+    expect(calls()?.map((call) => call.getText())).toEqual([
+      'repeat(callback)',
+      'run(() => {})',
+    ]);
+    expect(callbacks(0)).toBeUndefined();
+  });
+
+  it('括弧付きのcalleeも直接呼び出しとして扱う', () => {
+    const call = `(run)('first', () => {});`;
+    const { calls, callbacks } = setup(`${helper}\n${call}`);
+    expect(calls()).toHaveLength(1);
+    expect(callbacks()?.map((callback) => callback.getText())).toEqual([
+      '() => {}',
+    ]);
+  });
+});
+
+describe('直接呼び出しの引数', () => {
+  it('指定位置のアロー関数と関数式を集める', () => {
+    const { calls } = setup(`
+      ${helper}
+      ${directCall};
+      run('second', function () {});
+    `);
+    const sites = calls();
+    if (isNil(sites)) throw new Error('直接呼び出しがありません。');
+    expect(collectInlineArguments(sites, 1)?.map((node) => node.kind)).toEqual([
+      ts.SyntaxKind.ArrowFunction,
+      ts.SyntaxKind.FunctionExpression,
+    ]);
+  });
+
+  it.each([
+    ['変数の識別子を渡す', `const named = () => {}; run('second', named);`],
+    [
+      '引数をそのまま渡す',
+      `function forward(next: () => void) { run('second', next); }`,
+    ],
+    ['指定位置の引数がない', `run('second');`],
+    [
+      'spread引数がある',
+      `const labels = ['second'] as const; run(...labels, () => {});`,
+    ],
+    [
+      'awaitの結果を渡す',
+      `async function second() { run('second', await (() => {})); }`,
+    ],
+  ])('1か所でも%s場合は引数を確定しない', (_name, source) => {
+    const { calls, callbacks } = setup(`${helper}\n${directCall};\n${source}`);
+    const sites = calls();
+    expect(sites).toHaveLength(2);
+    if (isNil(sites)) throw new Error('直接呼び出しがありません。');
+    expect(collectInlineArguments(sites, 1)).toBeUndefined();
+    expect(callbacks()).toBeUndefined();
+  });
+});
+
+describe('呼び出し元から確定できる引数の宣言', () => {
+  it.each([
+    [
+      '分割代入の引数',
+      `function run({ callback }: (() => void) & { callback?: () => void }) {}
+       run(() => {});`,
+    ],
+    [
+      'rest引数',
+      'function run(...callbacks: (() => void)[]) {} run(() => {});',
+    ],
+    [
+      'メソッドの引数',
+      `const runner = { run(callback: () => void) {} }; runner.run(() => {});`,
+    ],
+    [
+      '本体のない関数の引数',
+      'declare function run(callback: () => void): void; run(() => {});',
+    ],
+    [
+      'this引数',
+      'function run(this: void, callback: () => void) {} run(() => {});',
+    ],
+    [
+      'var で再宣言される引数',
+      `function run(callback: () => void) { var callback = () => {}; }
+       run(() => {});`,
+    ],
+  ])('%sは渡された関数に解決しない', (_name, source) => {
+    expect(setup(source).firstParameter()).toBeUndefined();
+  });
+
+  it('this引数を数えずにコールバックの位置を特定する', () => {
+    const { callbacks } = setup(`
+      function run(this: void, callback: () => void) { callback(); }
+      run(() => {});
+    `);
+    expect(callbacks()?.map((callback) => callback.getText())).toEqual([
+      '() => {}',
+    ]);
+  });
+
+  it('入れ子の同名引数への代入があっても外側の引数を解決する', () => {
+    const { callbacks } = setup(`
+      const f = () => {};
+      function run(label: string, callback: () => void) {
+        function inner(callback: () => void) { callback = f; }
+        callback();
+      }
+      ${directCall};
+    `);
+    expect(callbacks()?.map((callback) => callback.getText())).toEqual([
+      '() => {}',
+    ]);
+  });
+
+  it.each([
+    ['通常の代入', 'callback = f;'],
+    ['null合体代入', 'callback ??= f;'],
+    ['配列の分割代入', '[callback] = [f];'],
+    [
+      'オブジェクトの省略記法による分割代入',
+      '({ callback } = { callback: f });',
+    ],
+    ['入れ子の関数内での代入', 'function replace() { callback = f; }'],
+    ['後置インクリメント', 'callback++;'],
+  ])('%sで書き換わる引数は渡された関数に解決しない', (_name, write) => {
+    const { calls, callbacks } = setup(`
+      const f = () => {};
+      function run(label: string, callback?: () => void) {
+        ${write}
+        callback?.();
+      }
+      ${directCall};
+    `);
+    const sites = calls();
+    if (isNil(sites)) throw new Error('直接呼び出しがありません。');
+    expect(collectInlineArguments(sites, 1)).toHaveLength(1);
+    expect(callbacks()).toBeUndefined();
+  });
+});
+
+describe('forCall', () => {
+  it('その場の関数を引数に持たない直接呼び出しでは結び付けを作らない', () => {
+    const { callBindings } = setup(`
+      function run(callback: () => void) { callback(); }
+      const named = () => {};
+      run(named);
+    `);
+    expect(callBindings()).toBeUndefined();
+  });
+
+  it('公開された補助関数では、直接渡されたその場の関数を結び付けない', () => {
+    const { callBindings } = setup(`
+      export function run(callback: () => void) { callback(); }
+      run(() => {});
+    `);
+    expect(callBindings()).toBeUndefined();
+  });
+
+  it('thisを除いた引数位置でその場の関数を結び付ける', () => {
+    const { callBindings } = setup(`
+      function run(this: void, label: string, callback: () => void) { callback(); }
+      run('label', () => {});
+    `);
+    expect(
+      Array.from(callBindings() ?? [], ([symbol, callback]) => [
+        symbol.getName(),
+        callback.getText(),
+      ]),
+    ).toEqual([['callback', '() => {}']]);
+  });
+
+  it('同じ呼び出しでも書き込まれる引数には結び付けを作らない', () => {
+    const { callBindings } = setup(`
+      function run(stable: () => void, replaced: () => void) {
+        replaced = () => {};
+        stable();
+        replaced();
+      }
+      run(() => 1, () => 2);
+    `);
+    expect(
+      Array.from(callBindings() ?? [], ([symbol, callback]) => [
+        symbol.getName(),
+        callback.getText(),
+      ]),
+    ).toEqual([['stable', '() => 1']]);
+  });
+});

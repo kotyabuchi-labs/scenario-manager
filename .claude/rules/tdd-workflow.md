@@ -7,7 +7,7 @@
 ```
 ① /requirements → ② /mock-design → ③ 計画（Plan → /review-plan）
 → ④ Batch ごとに［criteria を1件ずつ: 受け入れテスト（Red）→ 内側の TDD → 受け入れテストが通る → 整える］→ Batch の締め
-→ ⑤ 最終確認 → ⑥ main の取り込み・push・PR
+→ ⑤ 最終確認 → ⑥ push・PR・マージキュー
 ```
 
 | 段 | すること | 担当 |
@@ -16,8 +16,8 @@
 | ② 画面モック | `/mock-design` で Artifact の画面モックを作り、承認をもらう。URL を要件定義書の「画面モック」に書く。モックで約束が増えたら①に戻る | 同上 |
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
-| ⑤ 最終確認 | 最終 Batch のコミットの前に `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
-| ⑥ PR | push の前に最新の main を取り込み、`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
+| ⑤ 最終確認 | 最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
+| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
 小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 
@@ -29,7 +29,8 @@
 
 1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
 2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程と参加申請しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
-3. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、最後の1回にまとめてユーザーに確認してから行う（`plan-mode.md` の「リモートの DB への適用は最後にまとめる」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
+3. page object（`e2e/pages/`）は、その画面を最初に使う Step で作る。画面ができる前の準備の Step で作ると、セレクタを推測で書くことになる
+4. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、最後の1回にまとめてユーザーに確認してから行う（`plan-mode.md` の「リモートの DB への適用は最後にまとめる」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
 
 ### DB のスキーマを変えるとき
 
@@ -43,13 +44,25 @@
 | `scripts/e2e/environmentCatalog.test.ts` | テーブル・列・制約・ポリシー・関数・トリガーの件数が変わるとき（件数を直書きしている） |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
 | `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
-| `scripts/e2e/postgrestForeignKeyNames.test.ts` | 名前をそろえた外部キー（`20261104162014`）のテーブルを消す・作り直すとき |
 
 マイグレーションを書いたら、次の順で確かめる。
 
 1. `pnpm e2e:environment:check` を流す。専用のローカル Supabase に migration と seed を流し、catalog を期待値と比べる（数分。品質ゲートの実行中は流さない）。終了時に表示される `workdir`（`test-results/environments/run-<ID>/`）の `catalog-check.json` にずれ、`catalog.json` に実際の値がある。ずれを読み、意図した変更だけであることを確かめてから、実際の値を期待値に写す。Postgres が整形した表記（CHECK の式など）は推測で書かず、`catalog.json` から写す
+   - 関数の `body` は、マイグレーションの `AS $$` と `$$;` の間の文字列そのもの。関数の本文を変えたら、実行を待たずにファイルから期待値に写す
 2. 型の生成物は手元で作る道具が無い（上の検査は終わると DB を消す）。`supabase gen types` が出す形（列の名前順・`Insert` の省略可・`Relationships`）に合わせて手で書き、リモートに適用するときに `/supabase-migrate` が生成し直した結果と比べる
 3. `pnpm typecheck` と `pnpm test:e2e-tools` を流す
+
+### テストを足すときに直すもの
+
+件数や case を直書きしている照合の道具があり、テストを足すと思わぬ場所が落ちる。テストを足す Step の対象ファイルに、当たるものを計画の時点で書く。
+
+| 直すもの | 当たるとき |
+|---------|-----------|
+| `scripts/e2e/integrationExpectations.test.ts`（必要条件の数）・`scripts/e2e/testClassification.test.ts`（検証済みの DB テストの数）・`scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイルや case を足すとき |
+| `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` | 通知の fixture で統合テストの case を足すとき |
+| `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |
+| `git grep <古いID>` で見つかる台帳の外の直書き（`scripts/e2e/scheduleCheckExpectations.ts` など） | 部品の置き場所を変えて surface の ID が変わるとき |
+| `pnpm typecheck` を流す | unit・component のテストに `meta.criteria` を書いたとき |
 
 ## criteria の1件のループ
 
@@ -63,6 +76,7 @@ criteria を1件選ぶ
 - **外側（受け入れテスト）** は criteria を満たしたかの判定で、criteria と結ぶ。層は criteria の kind で決まる（`/gen-test` の Step 2）。
 - **内側のテスト** は実装の設計を駆動するためのもので、criteria とは結ばない。実装の都合で分けたりまとめたりしてよい。
 - 外側の層が単体・コンポーネントのとき（操作の直後の表示、入力の上限など）は、受け入れテストがそのまま内側のテストになり、ループは1つで済む。
+- 3の「全体を整える」では、その criteria で足した定数・型・計算・文言が、既にほかのファイルに無いかを `git grep` で探し、あれば1か所にまとめる。内側の TDD の「整える」は、いま書いたテストと実装の範囲しか見ないので、別の criteria や Batch で足したファイルどうしの重複はここで拾う（2026-12 の通知で、種類の一覧と日数の計算が2か所ずつにでき、計画を終えるまで残った）。
 - 受け入れテストを書いた時点で、Storybook の層なら Story が、コンポーネントの層なら部品の import 先が要る。無ければ、その不在が Red になる（Story は内側の TDD で部品と一緒に作る。`react-rules.md` のとおり部品とページの Story は必須）。
 
 ## 内側の TDD の決まり
@@ -74,7 +88,8 @@ criteria を1件選ぶ
 3. **すべてのテストが通ったまま整える。** 重複・名前・責務の分け方を直す。整えている間は振る舞いを変えない。
 4. 1〜3を、受け入れテストが通るまで繰り返す。実行は対象のファイルだけ（コマンドは下の表）にして、1回を秒単位に保つ。外側が isolated・統合・Storybook のときは、それらは数分かかるので、内側の Red → Green のたびには流さない。内側のテストがそろったところで外側を流して確かめる。
 5. 次のテストの候補を思いついたら、メモにして今のテストを先に終わらせる。
-6. 検査・照合のコード（入力を拒否する決まりを並べたもの）は、テストが通ったあとで、決まりを1つずつ外してテストが落ちるかを確かめる。落ちなければ、その決まりの反例が別の決まりでも落ちていて、決まり自体を確かめていない。反例を、その決まりだけに当たる形に直す。
+6. 実装を壊して受け入れテストが落ちることを確かめたら、戻してから `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流し直す（壊した間の生成物が残ると、戻したあとのゲートが食い違いで止まる）。DB の関数を壊すときは、catalog の期待値の `body` も同じ書き換えで合わせ、終わったら両方を戻す。
+7. 検査・照合のコード（入力を拒否する決まりを並べたもの）は、テストが通ったあとで、決まりを1つずつ外してテストが落ちるかを確かめる。落ちなければ、その決まりの反例が別の決まりでも落ちていて、決まり自体を確かめていない。反例を、その決まりだけに当たる形に直す。
 
 対象のファイルだけを流すコマンドは、置き場所で違う。`pnpm vitest` は `vitest.config.ts` の対象（`src/` の unit・component）しか拾わず、ほかの場所のファイルを渡すと「No test files found」で止まる。
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ACTOR_ROLES,
   caseSchema,
   contractSchema,
   exceptionSchema,
@@ -112,6 +113,26 @@ describe('台帳schemaと参照整合', () => {
       actorBindings: [{ role: 'operator', actor: 'keeper' }],
     });
     expect(parts(parseLedger(ledger)).testCase.executions).toHaveLength(3);
+  });
+
+  it('一覧に無いroleの実行条件を読み込みで拒否する', () => {
+    const { execution } = parts(createLedgerFixture());
+    expect(() =>
+      executionSchema.parse({
+        ...execution,
+        actorBindings: [{ role: 'co-opeartor', actor: 'keeper' }],
+      }),
+    ).toThrow();
+  });
+
+  it.each(ACTOR_ROLES)('一覧のrole %s の実行条件を読み込める', (role) => {
+    const { execution } = parts(createLedgerFixture());
+    expect(
+      executionSchema.parse({
+        ...execution,
+        actorBindings: [{ role, actor: 'keeper' }],
+      }).actorBindings,
+    ).toEqual([{ role, actor: 'keeper' }]);
   });
 
   it('targetとaspectを個別checkの組として保持し、直積へ展開しない', () => {
@@ -416,7 +437,7 @@ describe('台帳schemaと参照整合', () => {
       project: 'integration',
       runtime: 'vitest-node' as const,
       variant: 'creator-only',
-      actorBindings: [{ role: 'operator', actor: 'creator' }],
+      actorBindings: [{ role: 'operator' as const, actor: 'creator' }],
     };
     requirement.aspect = aspect;
     requirement.layers = ['integration'];

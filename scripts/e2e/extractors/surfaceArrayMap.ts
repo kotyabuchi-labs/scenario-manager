@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
@@ -173,11 +174,21 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       return undefined;
     if (!method(member.name, ['Array', 'ReadonlyArray'])) return undefined;
     const receiver = member.expression;
-    if (!ts.isIdentifier(receiver)) return undefined;
-    const literal = receiverLiteral(receiver);
+    let unwrapped: ts.Expression = receiver;
+    while (
+      ts.isParenthesizedExpression(unwrapped) ||
+      ts.isAsExpression(unwrapped) ||
+      ts.isTypeAssertionExpression(unwrapped)
+    )
+      unwrapped = unwrapped.expression;
+    const literal = ts.isArrayLiteralExpression(unwrapped)
+      ? unwrapped
+      : ts.isIdentifier(receiver)
+        ? receiverLiteral(receiver)
+        : undefined;
     const callback = call.arguments[0];
     if (
-      !literal ||
+      isNil(literal) ||
       literal.elements.length > 16 ||
       !callback ||
       !ts.isArrowFunction(callback) ||
@@ -281,7 +292,11 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       keys.add(identity);
       items.push({ key: identity, bindings });
     }
-    return { body, items, receiver: receiver.text };
+    return {
+      body,
+      items,
+      receiver: ts.isIdentifier(receiver) ? receiver.text : '[]',
+    };
   };
   const read = (call: ts.CallExpression) => {
     if (!calls.has(call)) calls.set(call, prove(call) ?? null);

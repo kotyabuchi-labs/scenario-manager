@@ -7,6 +7,9 @@ import { diagnosticAnchorSchema, inventorySchema } from '../inventorySchema';
 import { createSourceIndex } from '../sourceIndex';
 import { extractDependencies } from './dependencies';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 const extract = (files: Record<string, string> = fixture) => {
   const context = createSourceFixture(files);
   return {
@@ -23,6 +26,35 @@ const hasEdge = (
   edges.some(
     (edge) => edge.from === from && edge.to === to && edge.kind === kind,
   );
+
+const trustedCallTypes = {
+  'lib.d.ts': `/// <reference no-default-lib="true"/>
+interface Event { preventDefault(): void; stopPropagation(): void }
+interface Element {}
+interface HTMLOrSVGElement { focus(): void; blur(): void }
+interface HTMLElement extends Element, HTMLOrSVGElement {}
+declare var HTMLElement: { prototype: HTMLElement; new (): HTMLElement };
+interface HTMLInputElement extends HTMLElement { value: string }
+declare var HTMLInputElement: { prototype: HTMLInputElement; new (): HTMLInputElement };
+interface SVGElement extends Element, HTMLOrSVGElement {}
+declare var SVGElement: { prototype: SVGElement; new (): SVGElement };
+interface SVGSVGElement extends SVGElement { viewBox: string }
+declare var SVGSVGElement: { prototype: SVGSVGElement; new (): SVGSVGElement };
+type Pick<T, K extends keyof T> = { [P in K]: T[P] };`,
+  'node_modules/@types/react/global.d.ts': `
+interface HTMLElement extends Element {}
+interface HTMLInputElement extends HTMLElement {}
+interface SVGElement extends Element {}
+interface SVGSVGElement extends SVGElement {}`,
+  'node_modules/@types/react/index.d.ts': `/// <reference path="global.d.ts" />
+export interface BaseSyntheticEvent { preventDefault(): void; stopPropagation(): void }
+export interface FormEvent extends BaseSyntheticEvent {}
+export interface RefObject<T> { current: T | null }
+export declare function useState<T>(initial: T | (() => T)): [T, (next: T | ((previous: T) => T)) => void];
+export declare function useOptimistic<S, A>(state: S, reducer: (state: S, action: A) => S): [S, (action: A) => void];
+export declare function useRef<T>(initial: T | null): RefObject<T>;
+export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => T): void;`,
+};
 
 describe('extractDependencies', () => {
   it('module・関数・依存先を保持し、全edgeの端点が実在する', () => {
@@ -239,6 +271,149 @@ describe('extractDependencies', () => {
     ).toEqual([]);
   });
 
+  it('非公開の補助関数に直接渡した関数の依存を記録する', () => {
+    const { result } = extract({
+      'src/actions.ts': `
+        'use server';
+        export async function save() {}
+        export async function discard() {}
+      `,
+      'src/entry.ts': `
+        import { save, discard } from './actions';
+        function run(callback: () => Promise<void>) { return callback(); }
+        export function first() { return run(() => save()); }
+        export function second() { return run(function () { return discard(); }); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const calls = result.edges.filter(({ kind }) => kind === 'calls');
+    expect(
+      calls.filter(({ from }) => from === 'function:src/entry.ts#run'),
+    ).toEqual([]);
+    expect(calls.map(({ to }) => to)).toEqual(
+      expect.arrayContaining([
+        'function:src/actions.ts#save',
+        'function:src/actions.ts#discard',
+      ]),
+    );
+  });
+
+  it.each([
+    ['識別子', "import { save } from './actions';", 'save'],
+    ['プロパティ参照', "import * as actions from './actions';", 'actions.save'],
+  ])('コールバックに%sで渡すActionの依存を記録する', (_name, imports, action) => {
+    const { result } = extract({
+      'src/actions.ts': `'use server'; export async function save() {}`,
+      'src/entry.ts': `
+        ${imports}
+        function run(callback: (action: typeof ${action}) => void) {
+          callback(${action});
+        }
+        export function first() { run(() => {}); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#run',
+        'module:src/actions.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+  });
+
+  it('公開された補助関数の引数呼び出しは未解決の依存として記録する', () => {
+    const { result } = extract({
+      'src/entry.ts': `
+        export function run(callback: () => void) { callback(); }
+        export function first() { run(() => {}); }
+      `,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#run',
+        'module:src/entry.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/entry.ts#first',
+        'function:src/entry.ts#run',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('オプショナル呼び出しの依存は渡した関数の本文から1回記録する', () => {
+    const { result } = extract({
+      'src/entry.ts': `
+        function save() {}
+        function run(callback?: () => void) { callback?.(); }
+        export function first() { run(() => save()); }
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const calls = result.edges.filter(({ kind }) => kind === 'calls');
+    expect(
+      calls.filter(({ to }) => to === 'function:src/entry.ts#save'),
+    ).toHaveLength(1);
+    expect(
+      calls.filter(({ from }) => from === 'function:src/entry.ts#run'),
+    ).toEqual([]);
+  });
+
+  it('フックの戻り値を分割代入した呼び出しをフック内のcallbackへ結ぶ', () => {
+    const { result } = extract({
+      'node_modules/@types/react/index.d.ts':
+        'export function useCallback<T>(callback: T, deps: readonly unknown[]): T;',
+      'src/useMessages.ts': `
+        import { useCallback } from 'react';
+        function send() {}
+        export function useMessages() {
+          const addMessage = useCallback(() => send(), []);
+          return { addMessage, clear: () => {} };
+        }
+      `,
+      'src/page.ts': `
+        import { useMessages } from './useMessages';
+        export function Page() {
+          const { addMessage: notify, clear } = useMessages();
+          notify();
+          clear();
+        }
+      `,
+    });
+    const callback =
+      'function:src/useMessages.ts#useMessages/callback:useCallback:addMessage';
+    expect(
+      hasEdge(result.edges, 'function:src/page.ts#Page', callback, 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        callback,
+        'function:src/useMessages.ts#send',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/page.ts#Page',
+        'function:src/useMessages.ts#useMessages/clear',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+  });
+
   it('repo内の除外generated sourceを外部library扱いせず未解決依存を残す', () => {
     const { result } = extract();
     expect(
@@ -303,6 +478,69 @@ describe('extractDependencies', () => {
       Object.fromEntries(Object.entries(fixture).reverse()),
     ).result;
     expect(JSON.stringify(second)).toBe(JSON.stringify(first));
+  });
+});
+
+describe('依存先を持たない呼出', () => {
+  it('Reactの状態の作成と更新、Reactと標準のイベント、HTMLとSVGのフォーカスを通す', () => {
+    const { result } = extract({
+      ...trustedCallTypes,
+      'src/entry.tsx': `
+import * as React from 'react';
+export function Widget(init: number) {
+  const [state, setX] = React.useState(() => init);
+  const [, addOptimistic] = React.useOptimistic(state, (s, a: number) => s + a);
+  const ref = React.useRef<HTMLInputElement>(null);
+  const svgRef = React.useRef<SVGSVGElement>(null);
+  const handle = (event: React.FormEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setX((prev) => prev + 1);
+    addOptimistic(1);
+    ref.current?.focus();
+    ref.current?.blur();
+    svgRef.current?.focus();
+  };
+  return <div><input ref={ref} onClick={handle} /><svg ref={svgRef} /></div>;
+}
+export function onNativeEvent(event: Event) {
+  event.preventDefault();
+  event.stopPropagation();
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind !== 'contains')).toEqual([]);
+  });
+
+  it('インストール済みのDOM型とReactの型が併合されたrefでfocusを通す', () => {
+    const declarations = [
+      'node_modules/typescript/lib/lib.es5.d.ts',
+      'node_modules/typescript/lib/lib.dom.d.ts',
+      'node_modules/@types/react/global.d.ts',
+      'node_modules/@types/react/index.d.ts',
+    ];
+    const { result } = extract({
+      ...Object.fromEntries(
+        declarations.map((path) => [
+          path,
+          readFileSync(join(process.cwd(), path), 'utf8'),
+        ]),
+      ),
+      'src/entry.tsx': `import { useRef } from 'react';
+export function Widget() {
+  const input = useRef<HTMLInputElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const div = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  input.current?.focus();
+  svg.current?.focus();
+  div.current?.focus();
+  section.current?.focus();
+  return <><input ref={input} /><svg ref={svg} /><div ref={div} /><section ref={section} /></>;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind !== 'contains')).toEqual([]);
   });
 });
 

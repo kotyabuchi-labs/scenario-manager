@@ -1,8 +1,7 @@
 id: field.notifications.type
 kind: Field
 name: type
-description: "public.notifications.type。値: FEEDBACK_STATUS_CHANGED,
-  FEEDBACK_COMMENT, FEEDBACK_MERGED"
+description: "public.notifications.type。値: APPLICATION_RECEIVED, APPLICATION_APPROVED, PARTICIPANT_ADDED, PARTICIPANT_WITHDRAWN, SCHEDULE_REQUESTED_ON_APPROVAL, DATE_CONFIRMED, SESSION_CANCELLED, CHARACTER_SHEET_REQUESTED, FEEDBACK_STATUS_CHANGED, FEEDBACK_COMMENT"
 parentId: entity.notifications
 properties:
   dataType: Database['public']['Enums']['notification_type']

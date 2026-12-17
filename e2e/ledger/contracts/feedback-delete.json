@@ -1,0 +1,141 @@
+[
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "投稿者が受付中（NEW）の投稿を消すと、投稿者の新規リクエストから投稿が読めなくなる。一覧の再検証を確認する。スクリーンショットの削除は、fixtureの投稿に画像が無いため観測しない。Action境界の観測とする。通知のfixtureでは、運営が状態を変えて受付中に戻し、公式のコメントを書いて投稿者に状態の通知とコメントの通知を作ったあと、投稿者が投稿を消すと、それらの通知がすべて消え、どの利用者のJWTからも通知が読めないことを確認する。",
+        "basis": [
+          "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:171",
+          "src/app/(main)/feedback/adapter.ts:498"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "delete-with-notices",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者本人だけが、受付中の投稿だけを消せる。投稿者は成功し、匿名はログイン要求、非参加者と運営は削除権限なし、投稿者でも受付中でない投稿は受付中のみ削除可能として拒否する。拒否時は投稿を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:171",
+          "src/app/(main)/feedback/adapter.ts:498"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "not-new",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "形の正しくないIDの削除を拒否し、投稿を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:171",
+          "src/app/(main)/feedback/adapter.ts:498"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "malformed-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

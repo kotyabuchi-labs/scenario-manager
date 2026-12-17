@@ -728,6 +728,47 @@
           "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
         }
       ]
+    },
+    {
+      "base": "4ec67f662ff05a078e287f52809c0ad5cb942dd3",
+      "policy": [
+        {
+          "deltaId": "2739b884ec1857e3c4c41c777df2428d65c4b8ebfc0e4202d2d82c8afe578b9b",
+          "reason": "セッション詳細の参加者の欄で、「申請管理」のリンクをキャラシの依頼のボタンと同じ並びに移したため、リンクの surface の ID が変わっただけ。新しい ID（surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd）に同じ契約と同じ確認（申請管理の画面へ移る）を付け替え、条件は減らしていない",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-round-trip"
+        },
+        {
+          "deltaId": "4bb521cdb28130a3bac7204909580ff89dc2ec4eefacf74c8049ca292d6c3157",
+          "reason": "セッション詳細の参加者の欄で、「申請管理」のリンクをキャラシの依頼のボタンと同じ並びに移したため、リンクの surface の ID が変わっただけ。新しい ID（surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd）に同じ契約と同じ確認（申請管理の画面へ移る）を付け替え、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/session-application-surfaces.json"
+        },
+        {
+          "deltaId": "5793cdba29be74cba9591d97e3cdc140a6f49122d0cdebaceb88d2cef340f0f3",
+          "reason": "取り下げのpersistに、通知のfixtureで取り下げでは通知を作らないことを確かめる変種を足した。既存の取り下げの観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-no-notice-on-cancel"
+        },
+        {
+          "deltaId": "7a69eca40243fc2263bfc661dfe9014a83f44f43dc52f2f16c899d1bbb5a33c4",
+          "reason": "日程の確定のpersistに、通知のfixtureで確定と組み直しのたびに確定した参加者に日程が確定した通知が1件ずつできることを確かめる2つの変種を足した。既存の確定の観測は変えず、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-date-confirmed"
+        },
+        {
+          "deltaId": "7ea54cc7db9ddfb82b5f156a86dbfbad1b9ee5c37e4d2ecebe814af3d1cd8c10",
+          "reason": "申請のpersistに、通知のfixtureで作成者への参加申請の通知（新規の申請と辞退後の再申請）と、作られた通知が未読で始まることを確かめる変種を足した。既存の申請の観測は変えず、通知の観測を文章に足しただけで、確かめる範囲は縮めていない。",
+          "reference": "e2e/ledger/scenarios/notifications-create.json#notifications-create-application-received"
+        },
+        {
+          "deltaId": "b3cdb80936d1d3f3f82215e4b8b72acf5c2a777c0d81ba9737eae07578823fe7",
+          "reason": "新しく足したセッション作成RPCの契約。SECURITY DEFINERのRPCはテーブルのRLSを評価しないため、日程のRPCの契約と同じくrlsを対象外とし、本人一致と匿名のEXECUTE拒否はauthorizationで検証する。",
+          "reference": "e2e/ledger/contracts/session-create.json"
+        },
+        {
+          "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
+          "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
+          "reference": "e2e/ledger/contracts/notifications-remind.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

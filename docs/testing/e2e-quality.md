@@ -45,12 +45,15 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 | イベント | 静的比較 | runtime |
 | --- | --- | --- |
-| PR → main/develop | eventのbase。変更影響は一意なmerge-base | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
-| push → main/develop | event.before | 全required＋全legacy-local |
+| PR → main/develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
+| merge_group（マージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local |
+| push → develop（mainはキューが検査したコミットがそのまま入るので流さない） | event.before | 全required＋全legacy-local |
 | schedule | default branchのイベントSHA自身 | 全required＋全legacy-local |
 | workflow_dispatch | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
 
 scheduleは日曜18:30 UTC（月曜03:30 JST）。欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。pushでbeforeがzeroまたはGit objectとして存在しないときは、静的診断の `historicalComparison` が `unavailable` になる。beforeが存在しても比較元にbaselineが未導入なら `baseline-not-introduced` と記録する。いずれもpush専用の外部承認 `E2E_LEDGER_BOOTSTRAP_APPROVAL` が必要で、event、repository、ref、before、head、現行baseline digestを実行ごとに照合する。破損・非commit・Git実行失敗を不存在扱いしない。
+
+merge_groupとpushで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
 
 初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回は全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。このPR承認をpushの別tupleへ流用しない。承認値の登録は本実装では行わない。
 
@@ -69,7 +72,7 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 失敗したworkflowを再実行するときはActionsの **Re-run all jobs** を選ぶ。失敗jobだけを再実行すると、新しいattemptに成功済みjobの成果物がないため照合できない。
 
-PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、main/developへのpushと定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
+PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、マージキュー・developへのpush・定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
 PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をmainへのマージ後の全件実行で初めて見つけることがある。不明な変更は従来どおり全件へ広げる。閉包後にowner境界で分け、app必須18とlegacy extras312を混同しない。全件時は非app必須37＋app必須18＋extras312、計367の物理登録になる。
 

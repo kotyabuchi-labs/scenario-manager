@@ -32,6 +32,83 @@ const inspect = (source: string) =>
 
 describe('固定配列の標準mapによるJSX', () => {
   it.each([
+    ['オブジェクト', "[{ id: 'a' }, { id: 'b' }]", '{ id }'],
+    ['スカラー', "['a', 'b']", 'id'],
+    ['型アサーション付き', "(['a', 'b'] as const)", 'id'],
+  ])('その場の%s配列からkeyごとの描画箇所を作る', (_name, source, param) => {
+    const result = inspect(`
+      const Item = () => <button onClick={save} />;
+      export default function Page() {
+        return <main>{${source}.map((${param}) => <Item key={id} />)}</main>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    const sites = new Map(result.sites.map((site) => [site.id, site]));
+    expect(
+      result.bindings.map(({ mountSiteIds: [id] }) => {
+        const site = sites.get(id ?? '');
+        return [site?.tag, site?.locator.at(-1)];
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        ['array:map:[]', 'key=a'],
+        ['array:map:[]', 'key=b'],
+      ]),
+    );
+  });
+
+  it('その場の配列と並べても変数の配列のsite IDは安定する', () => {
+    const sitesFor = (extra: string) =>
+      inspect(`
+        const ITEMS = ['a', 'b'] as const;
+        const Item = () => <button onClick={save} />;
+        export default function Page() {
+          return <main>{ITEMS.map((id) => <Item key={id} />)}${extra}</main>;
+        }
+      `).sites.filter(({ tag }) => tag === 'array:map:ITEMS');
+    const ids = sitesFor('').map(({ id }) => id);
+    expect(ids).toHaveLength(2);
+    const withLiteral = sitesFor("{['a', 'b'].map((id) => <Item key={id} />)}");
+    expect(withLiteral.map(({ id }) => id)).toEqual(ids);
+  });
+
+  it.each([
+    [
+      'オブジェクト要素へのプロパティアクセス',
+      "[{ id: 'a' }]",
+      '(item) => <Item key={item.id} />',
+    ],
+    ['配列要素のspread', "['a', ...['b']]", '(id) => <Item key={id} />'],
+    [
+      'オブジェクト要素のspread',
+      "[{ id: 'a', ...{ label: 'A' } }]",
+      '({ id }) => <Item key={id} />',
+    ],
+    ['重複key', "['a', 'a']", '(id) => <Item key={id} />'],
+    [
+      '17件の配列',
+      JSON.stringify(Array.from({ length: 17 }, (_, index) => String(index))),
+      '(id) => <Item key={id} />',
+    ],
+    ['ブロック本文', "['a']", '(id) => { return <Item key={id} />; }'],
+    ['引数から受け取った配列', 'items', '(id) => <Item key={id} />'],
+    ['関数から取得した配列', 'getItems()', '(id) => <Item key={id} />'],
+  ])('%sのmapを未解決の描画として報告する', (_name, source, callback) => {
+    const result = inspect(`
+      const Item = () => <button onClick={save} />;
+      declare function getItems(): string[];
+      export default function Page(items: string[]) {
+        return <main>{${source}.map(${callback})}</main>;
+      }
+    `);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+  });
+
+  it.each([
     ['primitive', "const ITEMS = ['save', 'reset'] as const;", 'name', 'name'],
     [
       'object',

@@ -1,8 +1,7 @@
-// lefthook の pre-push から呼ぶ。CI で落ちるまで気づけない2つを、push の前に確かめる。
-// 1. push するブランチに最新の origin/main が入っているか（ブランチ保護で必須）
-// 2. CI の E2E plan と同じ台帳の静的検査が通るか（台帳の更新忘れなど）
+// lefthook の pre-push から呼ぶ。CI で落ちるまで気づけない台帳の静的検査
+// （CI の E2E plan と同じ。台帳の更新忘れなど）を、push の前に確かめる。
+// main の取り込みはマージキューが代わりに検査するので求めない（docs/plans/done/merge-queue.md）。
 // 標準入力には git が「<local ref> <local sha> <remote ref> <remote sha>」を1行ずつ渡す。
-// lefthook は標準入力を1つのジョブにしか渡さないので、2つを1本にまとめている。
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 
@@ -40,7 +39,7 @@ const targets = readFileSync(0, 'utf8')
   );
 if (targets.length === 0) process.exit(0);
 
-// --- 1. 最新の origin/main が入っているか ---
+// 比較元（PR の分岐点）を決めるため、最新の origin/main を取得する
 try {
   execFileSync('git', ['fetch', '--quiet', 'origin', 'main'], {
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -50,27 +49,7 @@ try {
     'origin/main を取得できなかったため push を止めました。ネットワークを確かめてから push し直してください。\n',
   );
 }
-const behind = targets.filter(({ localSha }) => {
-  const { status } = spawnSync(
-    'git',
-    ['merge-base', '--is-ancestor', 'origin/main', localSha],
-    { stdio: 'ignore' },
-  );
-  if (status !== 0 && status !== 1)
-    stop(`${localSha} と origin/main の関係を確かめられませんでした。\n`);
-  return status === 1;
-});
-if (behind.length > 0) {
-  const refs = behind
-    .map(({ remoteRef }) => `  - ${remoteRef.slice(BRANCH_PREFIX.length)}`)
-    .join('\n');
-  stop(
-    `最新の origin/main が取り込まれていないため push を止めました。\n${refs}\n` +
-      'git merge origin/main で取り込み、テストを流し直してから push してください（rebase・force-push はしない）。\n',
-  );
-}
 
-// --- 2. 台帳の静的検査 ---
 const touchesLedger = targets.some(({ localSha }) =>
   git(['diff', '--name-only', `origin/main...${localSha}`])
     .split('\n')
@@ -89,9 +68,11 @@ if (targets.some(({ localSha }) => localSha !== head)) {
 
 process.stderr.write('台帳の静的検査を流しています（1〜2分）…\n');
 rmSync(REPORT_PATH, { force: true });
+// CI の PR と同じく、分岐点（merge-base）と比べる
+const forkPoint = git(['merge-base', 'origin/main', head]);
 const result = spawnSync(
   'pnpm',
-  ['-s', 'e2e:ledger:check', '--base', 'origin/main'],
+  ['-s', 'e2e:ledger:check', '--base', forkPoint],
   {
     encoding: 'utf8',
     shell: process.platform === 'win32',
@@ -108,10 +89,18 @@ const report = JSON.parse(readFileSync(REPORT_PATH, 'utf8'));
 const issues = [...(report.issues ?? []), ...(report.coreIssues ?? [])];
 
 // 承認値は GitHub の Variables に人が設定する関門なので、それだけなら警告にとどめる
-if (report.failure === APPROVAL_MISMATCH && issues.length === 0) {
+// 承認の依頼が証跡に無いときは、理由の分かる停止の表示に回す
+if (
+  report.failure === APPROVAL_MISMATCH &&
+  issues.length === 0 &&
+  report.approvalRequest
+) {
+  const { entry, core, surface } = report.approvalRequest;
   process.stderr.write(
-    '警告: 台帳の作り直しに承認値が要ります。push は通しますが、CI を通すには承認値を GitHub の Variables（E2E_LEDGER_REBASELINE_APPROVAL）に設定してください。\n' +
-      '作り方は docs/testing/e2e-surface.md の「保留一覧の作り直し」。この食い違いより後の検査は流れていないので、残りは CI で確かめます。\n',
+    `警告: 台帳の作り直しに承認が要ります（${report.reason}。追加は core ${core.length}件、surface ${surface.length}件）。\n` +
+      '管理者が次の entry を repo variable E2E_LEDGER_REBASELINE_APPROVAL の配列に足してください。\n' +
+      `${JSON.stringify(entry)}\n` +
+      'push は通します。承認後、残りの検査は CI で確かめます。\n',
   );
   process.exit(0);
 }

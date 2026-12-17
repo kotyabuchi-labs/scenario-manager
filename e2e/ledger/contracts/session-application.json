@@ -6,8 +6,10 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。通知のfixtureでは、申請者の申請でセッションの作成者に参加申請が届いた通知（APPLICATION_RECEIVED、操作した人は申請者）が1件でき、辞退した申請者の再申請でももう1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。作られた通知が未読で始まることも確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.application-received",
+          ".claude/requirements/requirements-notifications.md#notifications.create.unread-on-create",
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",
           "docs/plans/e2e-ledger-rollout.md#step-6-2-uiとintegrationの証拠を接続",
           "src/app/(main)/sessions/[id]/actions.ts:325",
@@ -67,6 +69,42 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-on-reapply",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unread-on-create",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
               }
             ]
           }
@@ -166,8 +204,9 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "所有fixture内の本人のPENDINGを複合キーで削除し、新規リクエストで消失を確認する。主催者と承認済み参加者の行、親のphaseと募集席を保持し、成功時だけ詳細path再検証を1回要求する。ブラウザーでは通常の取消後に両contextを再読込し、申請導線の復帰と管理一覧の該当カード消失を確認する。",
+        "expectation": "所有fixture内の本人のPENDINGを複合キーで削除し、新規リクエストで消失を確認する。主催者と承認済み参加者の行、親のphaseと募集席を保持し、成功時だけ詳細path再検証を1回要求する。ブラウザーでは通常の取消後に両contextを再読込し、申請導線の復帰と管理一覧の該当カード消失を確認する。通知のfixtureでは、承認前の申請の取り下げでどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
         "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",
           "docs/plans/e2e-ledger-rollout.md#step-6-2-uiとintegrationの証拠を接続",
           "src/app/(main)/sessions/[id]/actions.ts:401",
@@ -211,6 +250,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-cancel",
             "actorBindings": [
               {
                 "role": "operator",
@@ -299,6 +350,312 @@
               {
                 "role": "operator",
                 "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.application-approved",
+          ".claude/requirements/requirements-notifications.md#notifications.create.schedule-requested-on-approval",
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-confirmed",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-adjusting",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/applications/actions.ts:23",
+          "src/app/(main)/sessions/participantAdapter.ts:182"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "session-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。辞退後の提出済みスケジュールの削除はbest-effortで、fixtureに提出が無いため観測しない。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者に辞退の通知（PARTICIPANT_WITHDRAWN）が1件でき、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "basis": [
+          ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
+          ".claude/requirements/requirements-notifications.md#notifications.create.participant-withdrawn",
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-on-withdrawal",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-pending-withdrawal",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ActionはCookieから解決した本人の参加だけを辞退させ、他人を指す入力は無い。承認済みの本人は成功し、匿名はログイン要求、そのセッションに参加していない人は非参加で拒否する。拒否時は参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "空白だけの辞退理由と201文字の辞退理由を理由別に拒否し、参加行・親状態を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-8-1-withdrawfromsessionaction-の契約とテスト",
+          "src/app/(main)/sessions/[id]/actions.ts:364",
+          "src/app/(main)/sessions/participantAdapter.ts:324"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "empty-reason",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "reason-too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
               }
             ]
           }

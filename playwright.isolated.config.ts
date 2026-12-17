@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 import { DESKTOP_DEVICE, MOBILE_DEVICE } from './e2e/devices';
 import { ISOLATED_BASE_URL } from './e2e/isolatedRuntime';
+import { DESKTOP_ONLY_TAG, MOBILE_ONLY_TAG } from './e2e/projectTags';
 import { playwrightVerificationReporter } from './scripts/e2e/verificationContext';
 
 // --listはDB不要。実行時のfixtureが専用設定の欠落・所有不一致を拒否する。
@@ -33,8 +34,17 @@ export default defineConfig({
     actionTimeout: 10_000,
   },
   expect: { timeout: 10_000 },
+  // PC だけ・スマホだけのテストは、印の付いていない側の構成に登録しない
   projects: [
-    { name: 'chromium', use: { ...DESKTOP_DEVICE } },
-    { name: 'mobile-chrome', use: { ...MOBILE_DEVICE } },
+    {
+      name: 'chromium',
+      use: { ...DESKTOP_DEVICE },
+      grepInvert: new RegExp(MOBILE_ONLY_TAG),
+    },
+    {
+      name: 'mobile-chrome',
+      use: { ...MOBILE_DEVICE },
+      grepInvert: new RegExp(DESKTOP_ONLY_TAG),
+    },
   ],
 });

@@ -8,6 +8,7 @@ import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createSurfaceProps,
+  rootSuppliedProps,
   suppliedProps,
   suppliedValue,
 } from './surfaceProps';
@@ -328,8 +329,7 @@ export const extractSurfaces = ({
     const value = props.readProp(frame, unwrapExpression(input));
     if (isNil(value)) return typeIsNil(input);
     if (value.kind === 'absent') return true;
-    if (value.kind === 'unknown') return undefined;
-    return typeIsNil(value.expression);
+    return value.kind === 'bound' ? typeIsNil(value.expression) : undefined;
   };
 
   const renderCondition = (
@@ -861,7 +861,7 @@ export const extractSurfaces = ({
           diagnoseUnsupported(jsxAttributeName(attribute.name), attribute);
       }
       for (const [name, value] of supply.attributes) {
-        if (value.kind === 'absent') continue;
+        if (value.kind === 'absent' || value.kind === 'runtime-local') continue;
         // Dialogへ転送していても、供給されない終了コールバックはイベントを登録しない。
         if (
           (tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' ||
@@ -958,8 +958,7 @@ export const extractSurfaces = ({
       const declaredChildren = supply.hasChildren
         ? undefined
         : suppliedValue(supply, 'children');
-      const isLoadingDisabled =
-        loading.kind === 'absent' || (!isNil(loadingLiteral) && !isLoading);
+      const isLoadingDisabled = !isLoading;
       const rendersChildren =
         tag.rendersChildren || ('isButton' in tag && isLoadingDisabled);
       if (rendersChildren) {
@@ -1044,7 +1043,7 @@ export const extractSurfaces = ({
     visitComponent(
       node,
       { entry, frame, flow: [], components: new Set([node]) },
-      { attributes: new Map(), children: [], unknownSource: node },
+      rootSuppliedProps(entry, node),
       new Set(),
     );
   }

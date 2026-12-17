@@ -43,6 +43,20 @@ export const characterSheetSchema = z.object({
 /** キャラクターシートフォームの値型 */
 export type CharacterSheetValues = z.infer<typeof characterSheetSchema>;
 
+/**
+ * キャラシの登録を促した結果（RPC request_character_sheets の戻り値）。
+ * SENT: 依頼を送った / ALREADY_REQUESTED_TODAY: 今日はもう送った / NO_PENDING_PLAYERS: 未登録のプレイヤーがいない
+ */
+export const characterSheetRequestStatusSchema = z.enum([
+  'SENT',
+  'ALREADY_REQUESTED_TODAY',
+  'NO_PENDING_PLAYERS',
+]);
+
+export type CharacterSheetRequestStatus = z.infer<
+  typeof characterSheetRequestStatusSchema
+>;
+
 /** 参加申請のバリデーションスキーマ */
 export const participationRequestSchema = z.object({
   participantType: z.enum(['KEEPER', 'PLAYER', 'SPECTATOR']),

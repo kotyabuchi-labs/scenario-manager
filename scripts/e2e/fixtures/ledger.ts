@@ -7,7 +7,7 @@ export const createLedgerFixture = (): Ledger => {
     project,
     runtime: 'next-production' as const,
     variant: 'creator-only',
-    actorBindings: [{ role: 'operator', actor: 'creator' }],
+    actorBindings: [{ role: 'operator' as const, actor: 'creator' }],
   }));
   const target = 'action:src/app/schedule/actions.ts#confirm';
   return {

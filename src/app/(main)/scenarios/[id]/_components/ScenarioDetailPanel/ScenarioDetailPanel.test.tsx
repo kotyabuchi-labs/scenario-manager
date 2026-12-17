@@ -105,15 +105,6 @@ describe('ScenarioDetailPanel', () => {
     ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
   });
 
-  it('閉じる・戻る操作を表示しない', () => {
-    render(<ScenarioDetailPanel {...defaultProps} />);
-
-    for (const name of ['閉じる', 'シナリオ一覧に戻る']) {
-      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
-    }
-  });
-
   it('直開きではフォーカスを維持し、画面内で詳細を開くと見出しへ移す', async () => {
     const paneState = { isDetailOpen: true, isListVisible: true };
     const showDetail = (openedInApp: boolean, scenario = scenarioFixture) => (

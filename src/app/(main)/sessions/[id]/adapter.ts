@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { characterSheetRequestStatusSchema } from './schema';
+
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import {
@@ -23,7 +25,10 @@ import type {
   TimelineEvent,
   User,
 } from '../interface';
-import type { SessionBasicInfoValues } from './schema';
+import type {
+  CharacterSheetRequestStatus,
+  SessionBasicInfoValues,
+} from './schema';
 
 type SessionLinkType = Database['public']['Enums']['session_link_type'];
 
@@ -635,5 +640,34 @@ export const updateCharacterSheetUrl = async (
   } catch (e) {
     logger.error`updateCharacterSheetUrl 予期しないエラー: ${e}`;
     return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * 未登録の確定したプレイヤーに、キャラシの登録を依頼する通知を作る。
+ * 権限・1日1回・促す相手の有無は RPC が確かめる
+ */
+export const requestCharacterSheets = async (
+  sessionId: string,
+): Promise<Result<CharacterSheetRequestStatus>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase.rpc('request_character_sheets', {
+      p_session_id: sessionId,
+    });
+    if (error) {
+      // RPC の英語のメッセージは画面に出さず、ログにだけ残す
+      logger.error`キャラシの依頼RPCエラー: ${error.message}`;
+      return err(new Error('キャラシの登録を促せませんでした'));
+    }
+    const parsed = characterSheetRequestStatusSchema.safeParse(data);
+    if (!parsed.success) {
+      logger.error`キャラシの依頼RPCの戻り値が不正: ${data}`;
+      return err(new Error('キャラシの依頼の結果を読めませんでした'));
+    }
+    return ok(parsed.data);
+  } catch (e) {
+    logger.error`requestCharacterSheets 予期しないエラー: ${e}`;
+    return err(new Error('キャラシの登録を促せませんでした'));
   }
 };

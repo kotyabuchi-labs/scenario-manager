@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import type { SourceContext } from '../source';
@@ -9,7 +10,7 @@ const reactDeclarations = /\/node_modules\/(?:react|@types\/react)\//u;
 export const isDirectReactHook = (
   checker: ts.TypeChecker,
   expression: ts.Expression,
-  name: 'useCallback' | 'useEffect',
+  name: 'useCallback' | 'useEffect' | 'useEffectEvent',
 ) => {
   if (!ts.isIdentifier(expression)) return false;
   const symbol = checker.getSymbolAtLocation(expression);
@@ -43,6 +44,32 @@ export const isDirectReactHook = (
   return true;
 };
 
+/** 正規の React フックに直接渡した関数と、そのフックの export 名を返す。 */
+export const inlineReactCallback = (
+  checker: ts.TypeChecker,
+  call: ts.CallExpression,
+) => {
+  const [body] = call.arguments;
+  if (
+    !isNil(call.questionDotToken) ||
+    isNil(body) ||
+    (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body)) ||
+    call.arguments.some(ts.isSpreadElement)
+  )
+    return undefined;
+  if (
+    call.arguments.length === 2 &&
+    isDirectReactHook(checker, call.expression, 'useCallback')
+  )
+    return { hook: 'useCallback', body } as const;
+  if (
+    call.arguments.length === 1 &&
+    isDirectReactHook(checker, call.expression, 'useEffectEvent')
+  )
+    return { hook: 'useEffectEvent', body } as const;
+  return undefined;
+};
+
 type ScopedCallback = {
   id: string;
   name: string;
@@ -50,7 +77,7 @@ type ScopedCallback = {
   ownerId: string;
 };
 
-/** 正規ReactのuseCallbackが返す同じソース上の関数だけを追う。 */
+/** 正規の React フックが返す、その場で宣言した関数だけを追う。 */
 export const createReactMemoCallbacks = (
   { checker }: SourceContext,
   index: SourceIndex,
@@ -64,27 +91,20 @@ export const createReactMemoCallbacks = (
         !ts.isIdentifier(name) ||
         !ts.isVariableDeclarationList(parent) ||
         !(parent.flags & ts.NodeFlags.Const) ||
-        !initializer ||
-        !ts.isCallExpression(initializer) ||
-        initializer.questionDotToken ||
-        !ts.isIdentifier(initializer.expression) ||
-        initializer.arguments.length !== 2 ||
-        initializer.arguments.some(ts.isSpreadElement)
+        isNil(initializer) ||
+        !ts.isCallExpression(initializer)
       )
         return undefined;
-      const body = initializer.arguments[0];
-      if (!body || !(ts.isArrowFunction(body) || ts.isFunctionExpression(body)))
-        return undefined;
-      if (index.getFunction(body)) return undefined;
-      if (!isDirectReactHook(checker, initializer.expression, 'useCallback'))
+      const callback = inlineReactCallback(checker, initializer);
+      if (isNil(callback) || !isNil(index.getFunction(callback.body)))
         return undefined;
 
       const owner = index.enclosingFunction(declaration);
       if (owner?.node.body !== parent.parent.parent) return undefined;
       return {
-        id: `${owner.id}/callback:useCallback:${encodeURIComponent(name.text)}`,
+        id: `${owner.id}/callback:${callback.hook}:${encodeURIComponent(name.text)}`,
         name: name.text,
-        body,
+        body: callback.body,
         ownerId: owner.id,
       };
     };
@@ -92,15 +112,20 @@ export const createReactMemoCallbacks = (
     known.set(declaration, callback ?? null);
     return callback;
   };
-  const target = (call: ts.CallExpression) => {
+  const target = (
+    call: ts.CallExpression,
+    hookValue: ts.Expression | undefined,
+  ) => {
     if (call.questionDotToken || !ts.isIdentifier(call.expression))
       return undefined;
-    const symbol = checker.getSymbolAtLocation(call.expression);
+    const reference = hookValue ?? call.expression;
+    if (!ts.isIdentifier(reference)) return undefined;
+    const symbol = index.valueSymbol(reference);
     const declaration = symbol?.valueDeclaration;
     return symbol?.declarations?.length === 1 &&
-      declaration &&
+      !isNil(declaration) &&
       ts.isVariableDeclaration(declaration) &&
-      declaration.getEnd() < call.getStart()
+      declaration.getEnd() < reference.getStart()
       ? fromDeclaration(declaration)
       : undefined;
   };

@@ -23,7 +23,7 @@ describe.sequential('確定日程RPCの利用者JWTと原子性', () => {
       async (context) => {
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             const before = await seedIntegrationSchedule(fixture);
             const operator = fixture.actors[variant];
@@ -90,8 +90,8 @@ describe.sequential('確定日程RPCの利用者JWTと原子性', () => {
         await withIntegrationFixture(
           context,
           [
-            { role: 'operator', kind: operator },
-            { role: 'claimed-actor', kind: claimed },
+            { role: 'operator', actor: operator },
+            { role: 'claimed-actor', actor: claimed },
           ],
           async (fixture, evidence) => {
             const before = await seedIntegrationSchedule(fixture);
@@ -139,7 +139,7 @@ describe.sequential('確定日程RPCの利用者JWTと原子性', () => {
       async (context) => {
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind: operator }],
+          [{ role: 'operator', actor: operator }],
           async (fixture, evidence) => {
             const before = await seedIntegrationSchedule(fixture);
             const args = scheduleRpcArguments(

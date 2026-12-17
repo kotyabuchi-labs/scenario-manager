@@ -1,0 +1,13 @@
+id: field.notifications.feedback_status
+kind: Field
+name: feedback_status
+description: public.notifications.feedback_status
+parentId: entity.notifications
+properties:
+  dataType: Database['public']['Enums']['feedback_status'] | null
+  required: false
+  implementation:
+    - file: src/db/types.ts
+      confidence: 1
+      provenance: explicit
+  metadata: {}
