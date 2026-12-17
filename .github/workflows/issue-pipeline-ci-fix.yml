@@ -13,6 +13,9 @@ on:
   workflow_run:
     workflows: [Test]
     types: [completed]
+    # パイプラインのブランチの Test だけで起動する。ほかの PR・マージキュー・main の Test が終わるたびに
+    # 起動して、下の if でスキップされる空の実行が一覧に並ばないようにする。
+    branches: ['claude/pipeline-issue-**']
 
 permissions:
   contents: read

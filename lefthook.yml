@@ -56,9 +56,8 @@ post-checkout:
 
 pre-push:
   jobs:
-    # CI で落ちるまで気づけない2つを push の前に確かめる（scripts/pre-push-check.mjs）。
-    # 1. 最新の origin/main が入っているか（ブランチ保護で必須。古いまま push すると取り込みと CI の流し直しで二度手間になる）
-    # 2. 台帳の静的検査（CI の E2E plan と同じ。src・e2e・scripts/e2e・supabase を変えたブランチだけ。1〜2分）
+    # CI で落ちるまで気づけない台帳の静的検査を push の前に確かめる（scripts/pre-push-check.mjs）。
+    # CI の E2E plan と同じく PR の分岐点と比べる。src・e2e・scripts/e2e・supabase を変えたブランチだけ。1〜2分
     - name: pre-push-check
       run: node scripts/pre-push-check.mjs
       use_stdin: true
