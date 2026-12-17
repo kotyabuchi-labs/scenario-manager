@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
@@ -6,15 +7,18 @@ import fixture from '../fixtures/dependencies/graph.json';
 import { diagnosticAnchorSchema, inventorySchema } from '../inventorySchema';
 import { createSourceIndex } from '../sourceIndex';
 import { extractDependencies } from './dependencies';
+import { createProgramParameterCallers } from './localParameterCallers';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const extract = (files: Record<string, string> = fixture) => {
   const context = createSourceFixture(files);
+  const index = createSourceIndex(context);
   return {
     context,
-    result: extractDependencies(context, createSourceIndex(context)),
+    index,
+    result: extractDependencies(context, index),
   };
 };
 const hasEdge = (
@@ -57,6 +61,332 @@ export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => 
 };
 
 describe('extractDependencies', () => {
+  it('関数のobject戻り値のメンバーへ直接・分割代入・awaitのcalls辺を作る', () => {
+    const { result } = extract({
+      'src/factory.ts': `
+        export function createDraft() {
+          const revert = () => {};
+          return { revert, apply: () => {} };
+        }
+        export async function createAsyncDraft() { return { discard: () => {} }; }
+      `,
+      'src/page.ts': `
+        import { createDraft, createAsyncDraft } from './factory';
+        export function direct() { createDraft().revert(); }
+        export function destructured() { const { apply } = createDraft(); apply(); }
+        export function stored() { const draft = createDraft(); draft.apply(); }
+        export async function awaited() { const { discard } = await createAsyncDraft(); discard(); }
+      `,
+    });
+    for (const [caller, target] of [
+      ['direct', 'createDraft/revert'],
+      ['destructured', 'createDraft/apply'],
+      ['stored', 'createDraft/apply'],
+      ['awaited', 'createAsyncDraft/discard'],
+    ]) {
+      expect(
+        hasEdge(
+          result.edges,
+          `function:src/page.ts#${caller}`,
+          `function:src/factory.ts#${target}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it('factoryのメンバーがReactのuseCallbackで定義された関数でもcalls辺を作る', () => {
+    const { result } = extract({
+      'node_modules/react/index.d.ts':
+        'export function useCallback<T>(callback: T, deps: readonly unknown[]): T;',
+      'src/factory.ts': `
+        import { useCallback } from 'react';
+        function save() {}
+        export function createDraft() {
+          const revert = useCallback(() => save(), []);
+          return { revert };
+        }
+      `,
+      'src/page.ts': `import { createDraft } from './factory';
+        export function run() { createDraft().revert(); }`,
+    });
+    const callback =
+      'function:src/factory.ts#createDraft/callback:useCallback:revert';
+    expect(
+      hasEdge(result.edges, 'function:src/page.ts#run', callback, 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/factory.ts#save', 'calls'),
+    ).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it.each([
+    [
+      'if (true) return {}; return { revert: () => {} };',
+      'factory().revert();',
+      '',
+    ],
+    ['return { ...{}, revert: () => {} };', 'factory().revert();', ''],
+    ['return { ["revert"]: () => {} };', 'factory().revert();', ''],
+    [
+      'return { revert: () => {} };',
+      'let { revert } = factory(); revert();',
+      '',
+    ],
+    ['return { revert: () => {} };', 'factory().revert();', 'async'],
+  ])('確定できないobjectメンバーは呼び出し位置の診断を残す: %s', (body, usage, modifier) => {
+    const { result } = extract({
+      'src/page.ts': `${modifier} function factory() { ${body} }
+        export function run() { ${usage} }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.some(
+        ({ from, to, kind }) =>
+          kind === 'calls' &&
+          from === 'function:src/page.ts#run' &&
+          to.includes('factory/revert'),
+      ),
+    ).toBe(false);
+  });
+
+  it.each([
+    [
+      '型専用import',
+      `import type { save } from './actions';
+        export function factory() { return { revert: save }; }`,
+    ],
+    [
+      '戻り値の実装識別子の再代入',
+      `import { save } from './actions';
+        const revert = () => save();
+        revert = () => {};
+        export function factory() { return { revert }; }`,
+    ],
+    [
+      '実装識別子の循環',
+      `const first = second; const second = first;
+        export function factory() { return { revert: first }; }`,
+    ],
+  ])('%sのfactoryメンバーの呼び出しはcalls辺を増やさない', (_name, source) => {
+    const { result } = extract({
+      'src/actions.ts': 'export function save() {}',
+      'src/factory.ts': source,
+      'src/page.ts': `import { factory } from './factory';
+        export function run() { factory().revert(); }`,
+    });
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/page.ts#run' && kind === 'calls',
+        )
+        .map(({ to }) => to),
+    ).toEqual(['function:src/factory.ts#factory']);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'UNRESOLVED_CALL',
+        anchor: expect.objectContaining({
+          ownerId: 'function:src/page.ts#run',
+        }),
+      }),
+    ]);
+  });
+
+  it('propsの関数呼出を全JSX供給元のcalls辺にする', () => {
+    const { result } = extract({
+      'src/child.tsx': `
+        type Props = {
+          onLogout: () => void;
+          onOptimisticSave: (value: string) => void;
+          onChange: (value: { mine: boolean }) => void;
+          actions: { onSave: () => void };
+        };
+        export function Child({ onLogout, onOptimisticSave, onChange, actions }: Props) {
+          onLogout();
+          onOptimisticSave('saved');
+          const mine = true;
+          onChange({ mine });
+          actions.onSave();
+          return <div />;
+        }
+        export function Nested(props: { actions: Props['actions'] }) {
+          props.actions.onSave();
+          return <div />;
+        }
+      `,
+      'src/actions.ts': `
+        export function logout() {}
+        export function save(value: string) {}
+        export function change(value: { mine: boolean }) {}
+        export function commit() {}
+      `,
+      'src/first.tsx': `
+        import { Child, Nested } from './child';
+        import { logout, save, change, commit } from './actions';
+        export function First() {
+          return <><Child onLogout={logout} onOptimisticSave={save}
+            onChange={change} actions={{ onSave: commit }} />
+            <Nested actions={{ onSave: commit }} /></>;
+        }
+      `,
+      'src/second.tsx': `
+        import { Child } from './child';
+        const leave = () => {};
+        const update = (value: string) => {};
+        const filter = (value: { mine: boolean }) => {};
+        const commit = () => {};
+        export const Second = () => <Child onLogout={leave}
+          onOptimisticSave={update} onChange={filter} actions={{ onSave: commit }} />;
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/child.tsx#Child' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/actions.ts#change',
+      'function:src/actions.ts#commit',
+      'function:src/actions.ts#logout',
+      'function:src/actions.ts#save',
+      'function:src/second.tsx#commit',
+      'function:src/second.tsx#filter',
+      'function:src/second.tsx#leave',
+      'function:src/second.tsx#update',
+    ]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/child.tsx#Nested',
+        'function:src/actions.ts#commit',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('その場のpropsコールバックの関数ノードと本文のcalls辺を保持する', () => {
+    const { result } = extract({
+      'src/child.tsx': `export function Child({ onSave }: { onSave: () => void }) {
+        onSave();
+        return <div />;
+      }`,
+      'src/host.tsx': `import { Child } from './child';
+        function save() {}
+        export function Host() { return <Child onSave={() => save()} />; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const callback = result.edges.find(
+      ({ from, kind }) =>
+        from === 'function:src/child.tsx#Child' && kind === 'calls',
+    )?.to;
+    if (isNil(callback)) throw new Error('コールバックへの辺がありません。');
+    expect(
+      result.nodes.some(
+        ({ id, kind }) => id === callback && kind === 'function',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, 'function:src/host.tsx#Host', callback, 'contains'),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/host.tsx#save', 'calls'),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/host.tsx',
+        'function:src/host.tsx#save',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('信頼できる状態更新関数だけを受け取るprops呼出では診断とcalls辺を作らない', () => {
+    const { result } = extract({
+      ...trustedCallTypes,
+      'src/child.tsx': `
+        export function Child({ onChange }: { onChange: (next: number) => void }) {
+          const handleChange = () => onChange(1);
+          return <button onClick={handleChange} />;
+        }`,
+      'src/host.tsx': `import { useState } from 'react';
+        import { Child } from './child';
+        export function Host() {
+          const [value, setValue] = useState(0);
+          return <Child onChange={setValue} />;
+        }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/child.tsx#Child/handleChange' &&
+          kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('供給元が1つでも未解決なら既知のpropsコールバックの辺も作らない', () => {
+    const { result } = extract({
+      'src/child.tsx': `export function Child({ onSave }: { onSave: () => void }) {
+        onSave();
+        return <div />;
+      }`,
+      'src/host.tsx': `import { Child } from './child';
+        function save() {}
+        declare const unknownCallback: () => void;
+        export function Host() {
+          return <><Child onSave={() => save()} />
+            <Child onSave={unknownCallback} /></>;
+        }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/child.tsx#Child' && kind === 'calls',
+      ),
+    ).toEqual([]);
+    expect(result.nodes.some(({ id }) => id.includes('callback:prop:'))).toBe(
+      false,
+    );
+  });
+
+  it('省略されたpropsと供給元のない部品では辺も診断も作らない', () => {
+    const { result } = extract({
+      'src/child.tsx': `type Props = { onSave?: () => void };
+        export function Child({ onSave }: Props) {
+          onSave?.();
+          return <div />;
+        }
+        export function Unmounted({ onSave }: Props) {
+          onSave?.();
+          return <div />;
+        }`,
+      'src/host.tsx': `import { Child } from './child';
+        export function Host() { return <Child />; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(
+        ({ from }) =>
+          from === 'function:src/child.tsx#Child' ||
+          from === 'function:src/child.tsx#Unmounted',
+      ),
+    ).toEqual([]);
+  });
+
   it('module・関数・依存先を保持し、全edgeの端点が実在する', () => {
     const { context, result } = extract();
     expect(result.nodes.filter((node) => node.kind === 'module')).toHaveLength(
@@ -351,6 +681,204 @@ describe('extractDependencies', () => {
     ).toBe(true);
   });
 
+  it('別ファイルから渡されたすべての関数へのcalls辺を記録する', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/actions.ts': `export function save() {}`,
+      'src/first.ts': `import { run } from './run';
+        import { save as performSave } from './actions';
+        run(performSave);`,
+      'src/second.ts': `import { run as invoke } from './run';
+        const discard = () => {};
+        invoke(discard);`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/run.ts#run' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/actions.ts#save',
+      'function:src/second.ts#discard',
+    ]);
+  });
+
+  it('分割代入の引数から同じプロジェクトの関数へcalls辺を記録する', () => {
+    const { result } = extract({
+      'src/hook.ts': `export const useInput = ({ onChange }: { onChange: (value: string) => void }) => {
+        const handleChange = (value: string) => onChange(value);
+        return { handleChange };
+      };`,
+      'src/first.ts': `import { useInput } from './hook';
+        function save(value: string) {}
+        useInput({ onChange: save });`,
+      'src/second.ts': `import { useInput } from './hook';
+        function onChange(value: string) {}
+        useInput({ onChange });`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/hook.ts#useInput/handleChange' &&
+            kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/first.ts#save',
+      'function:src/second.ts#onChange',
+    ]);
+  });
+
+  it('別ファイルでその場に書いた関数の本文への依存も保持する', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run';
+        function save() {}
+        run(() => save());`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const callback = result.edges.find(
+      ({ from, kind }) =>
+        from === 'function:src/run.ts#run' && kind === 'calls',
+    )?.to;
+    if (isNil(callback)) throw new Error('コールバックへの辺がありません。');
+    expect(
+      result.nodes.some(
+        ({ id, kind }) => id === callback && kind === 'function',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/first.ts#save', 'calls'),
+    ).toBe(true);
+  });
+
+  it('1か所でも未解決の引数があると全供給元のcalls辺を作らない', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run'; function save() {} run(save);`,
+      'src/second.ts': `import { run } from './run'; declare const callback: () => void; run(callback);`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('抽出対象外のファイルからの供給があれば全供給元を未解決にする', () => {
+    const { context, index, result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/actions.ts': `export function save() {}`,
+      'src/first.ts': `import { run } from './run';
+        import { save } from './actions';
+        run(save);`,
+      'src/excluded.test.ts': `import { run } from './run';
+        import { save } from './actions';
+        run(save);`,
+    });
+    expect(
+      context.program
+        .getSourceFiles()
+        .some((file) => file.fileName.endsWith('/src/excluded.test.ts')),
+    ).toBe(true);
+    expect(
+      context.files.some(({ path }) => path === 'src/excluded.test.ts'),
+    ).toBe(false);
+    const parameter = index.functions.find(
+      ({ id }) => id === 'function:src/run.ts#run',
+    )?.node.parameters[0];
+    if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+    const values = createProgramParameterCallers(
+      context,
+      index,
+    ).allForParameter(parameter);
+    expect(values).toHaveLength(2);
+    expect(values?.some((value) => isNil(index.filePath(value)))).toBe(true);
+    expect(
+      result.diagnostics.map(({ code, anchor }) => [code, anchor?.ownerId]),
+    ).toEqual([['UNRESOLVED_CALL', 'function:src/run.ts#run']]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('constの関数を再代入した識別子で渡す場合は未解決にする', () => {
+    const { context, index, result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run';
+        const save = () => {};
+        save = () => {};
+        run(save);`,
+      'src/second.ts': `import { run } from './run'; run(() => {});`,
+    });
+    const parameter = index.functions.find(
+      ({ id }) => id === 'function:src/run.ts#run',
+    )?.node.parameters[0];
+    if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+    const values = createProgramParameterCallers(
+      context,
+      index,
+    ).allForParameter(parameter);
+    expect(values?.map((value) => value.getText()).sort()).toEqual([
+      '() => {}',
+      'save',
+    ]);
+    expect(
+      result.diagnostics.map(({ code, anchor }) => [code, anchor?.ownerId]),
+    ).toEqual([['UNRESOLVED_CALL', 'function:src/run.ts#run']]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('分割代入の既定値と省略されたoptional引数も考慮する', () => {
+    const { result } = extract({
+      'src/hook.ts': `
+        function fallback() {}
+        export function useFilter({ serialize = fallback, onCommit }: {
+          serialize?: () => void; onCommit?: () => void;
+        } = {}) {
+          serialize();
+          onCommit?.();
+        }`,
+      'src/first.ts': `import { useFilter } from './hook';
+        function save() {}
+        useFilter({ serialize: save, onCommit: save });`,
+      'src/second.ts': `import { useFilter } from './hook'; useFilter();`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/hook.ts#useFilter' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/first.ts#save',
+      'function:src/first.ts#save',
+      'function:src/hook.ts#fallback',
+    ]);
+  });
+
   it('オプショナル呼び出しの依存は渡した関数の本文から1回記録する', () => {
     const { result } = extract({
       'src/entry.ts': `
@@ -482,6 +1010,127 @@ describe('extractDependencies', () => {
 });
 
 describe('依存先を持たない呼出', () => {
+  const rhfTypes = `
+type Field = { onChange(value: string): void; onBlur(): void };
+export declare function Controller(props: { render: (value: { field: Field }) => unknown }): unknown;
+export declare function useController(): { field: Field };
+export declare function useForm(): {
+  register(name: string): unknown;
+  reset(): void;
+  handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => Promise<void>;
+};`;
+
+  it('RHFのfield、register、reset、送信関数を解決し、名前付き検証関数への辺を残す', () => {
+    const { result } = extract({
+      'node_modules/react-hook-form/index.d.ts': rhfTypes,
+      'src/entry.tsx': `
+import { Controller as Field, useForm, useController } from 'react-hook-form';
+function valid() {}
+function invalid() {}
+function saveAction() {}
+export async function run(event: unknown) {
+  const { register, reset, handleSubmit } = useForm();
+  register('amount');
+  reset();
+  const form = useForm();
+  form.register('amount');
+  form.reset();
+  const { field: controlled } = useController();
+  controlled.onChange('1');
+  controlled.onBlur();
+  const controller = useController();
+  controller.field.onChange('1');
+  controller.field.onBlur();
+  const send = handleSubmit(valid, invalid);
+  await send(event);
+  await handleSubmit(valid)(event);
+  await handleSubmit(() => saveAction())(event);
+  return <Field render={({field}) => {
+    field.onChange('1');
+    field.onBlur();
+    return null;
+  }} />;
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const name of ['valid', 'invalid']) {
+      expect(
+        hasEdge(
+          result.edges,
+          'function:src/entry.tsx#run',
+          `function:src/entry.tsx#${name}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+    expect(result.edges).toContainEqual(
+      expect.objectContaining({
+        kind: 'calls',
+        to: 'function:src/entry.tsx#saveAction',
+      }),
+    );
+  });
+
+  it('名前が同じ自作のRHF APIとfieldの操作は未解決のまま残す', () => {
+    const { result } = extract({
+      'node_modules/react-hook-form/index.d.ts': rhfTypes,
+      'src/entry.tsx': `
+import type {} from 'react-hook-form';
+type Field = { onChange(value: string): void; onBlur(): void };
+declare function Controller(props: { render: (value: { field: Field }) => unknown }): unknown;
+declare function useController(): { field: Field };
+declare function handleSubmit(fn: () => void): () => void;
+declare const custom: { field: Field };
+export function run() {
+  const { field } = useController();
+  field.onChange('1');
+  const { field: fake } = custom;
+  fake.onBlur();
+  const send = handleSubmit(() => {});
+  send();
+  return <Controller render={({field}) => {
+    field.onChange('1');
+    return null;
+  }} />;
+}`,
+    });
+    const lines = result.diagnostics
+      .filter(({ code }) => code === 'UNRESOLVED_CALL')
+      .map(({ source }) => {
+        if (isNil(source)) throw new Error('診断のソース位置がありません。');
+        return source.line;
+      });
+    expect(lines).toEqual(expect.arrayContaining([10, 12, 14, 16]));
+  });
+
+  it('標準タイマーへ渡した名前付き関数にcallsの辺を追加する', () => {
+    const { result } = extract({
+      'lib.d.ts': `/// <reference no-default-lib="true"/>
+declare function setTimeout(fn: () => void, delay: number): number;
+declare function setInterval(fn: () => void, delay: number): number;
+declare function clearTimeout(timer: number): void;
+declare function clearInterval(timer: number): void;`,
+      'src/entry.ts': `
+function execute() {}
+function repeat() {}
+export function run() {
+  clearTimeout(setTimeout(execute, 100));
+  clearInterval(setInterval(repeat, 100));
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const name of ['execute', 'repeat']) {
+      expect(
+        hasEdge(
+          result.edges,
+          'function:src/entry.ts#run',
+          `function:src/entry.ts#${name}`,
+          'calls',
+        ),
+      ).toBe(true);
+    }
+  });
+
   it('Reactの状態の作成と更新、Reactと標準のイベント、HTMLとSVGのフォーカスを通す', () => {
     const { result } = extract({
       ...trustedCallTypes,
@@ -700,5 +1349,130 @@ describe('依存抽出の実装由来と生成物境界', () => {
           item.code === 'UNRESOLVED_CALL',
       ),
     ).toHaveLength(3);
+  });
+});
+
+const contextReactTypes = `
+  export interface Context<T> { Provider: unknown; (props: { value: T }): unknown }
+  export function createContext<T>(value: T): Context<T>;
+  export function useContext<T>(context: Context<T>): T;
+  export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+`;
+
+describe('React Contextの呼出依存', () => {
+  const inspect = (source: string, extra: Record<string, string> = {}) =>
+    extract({
+      'node_modules/react/index.d.ts': contextReactTypes,
+      'src/context.tsx': source,
+      ...extra,
+    }).result;
+  const context = `
+    import { createContext, useContext, useCallback } from 'react';
+    const fallback = () => {};
+    export const Prompt = createContext(fallback);
+    export const useAuthPrompt = () => useContext(Prompt);
+    export function run() { const open = useAuthPrompt(); open(); }
+    function first() {}
+    function second() {}
+  `;
+  const called = (result: ReturnType<typeof inspect>) =>
+    result.edges
+      .filter(
+        ({ from, kind }) =>
+          from === 'function:src/context.tsx#run' && kind === 'calls',
+      )
+      .map(({ to }) => to);
+
+  it('既定値と2つのProviderに渡した関数をすべて呼出先にする', () => {
+    const result = inspect(`${context}
+      export const Root = () => <><Prompt value={first}/><Prompt.Provider value={second}/></>;
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(called(result)).toEqual(
+      expect.arrayContaining([
+        'function:src/context.tsx#fallback',
+        'function:src/context.tsx#first',
+        'function:src/context.tsx#second',
+      ]),
+    );
+  });
+
+  it('匿名の既定値とuseCallbackで作ったProviderの関数を登録する', () => {
+    const result = inspect(`
+      import { createContext, useContext, useCallback } from 'react';
+      const Prompt = createContext(() => {});
+      const useAuthPrompt = () => useContext(Prompt);
+      export function run() { const open = useAuthPrompt(); open(); }
+      export function Root() {
+        const open = useCallback(() => {}, []);
+        return <Prompt value={open}/>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(called(result)).toContain(
+      'function:src/context.tsx#Root/callback:useCallback:open',
+    );
+    const fallback = result.nodes.find(
+      ({ symbol }) => symbol === 'Prompt:default',
+    );
+    expect(fallback).toBeDefined();
+    expect(called(result)).toContain(fallback?.id);
+  });
+
+  it.each([
+    '!value',
+    'isNil(value)',
+  ])('nullをthrowで弾くフックのメンバーを解決する: %s', (guard) => {
+    const result = inspect(
+      `
+      import { createContext, useContext } from 'react';
+      import { isNil } from 'ramda';
+      const Auth = createContext<{ clear: () => void } | null>(null);
+      function useAuth() { const value = useContext(Auth); if (${guard}) throw 'missing'; return value; }
+      function clear() {}
+      const value = { clear };
+      export const Root = () => <Auth.Provider value={value}/>;
+      export function run() { const { clear: clearUser } = useAuth(); clearUser(); useAuth().clear(); }
+    `,
+      {
+        'node_modules/ramda/index.d.ts':
+          'export function isNil(value: unknown): boolean;',
+      },
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      called(result).filter((id) => id === 'function:src/context.tsx#clear'),
+    ).toHaveLength(2);
+  });
+
+  it.each([
+    'function receive(value: unknown) {} receive(Prompt);',
+    'const alias = Prompt;',
+    'declare const unknownValue: () => void; export const Second = () => <Prompt value={unknownValue}/>;',
+  ])('参照が逃げるかProviderが未解決なら辺を確定しない: %s', (extra) => {
+    const result = inspect(
+      `${context} export const Root = () => <Prompt value={first}/>; ${extra}`,
+    );
+    expect(
+      result.diagnostics.some(({ code }) => code === 'UNRESOLVED_CALL'),
+    ).toBe(true);
+    expect(called(result)).not.toContain('function:src/context.tsx#first');
+    expect(called(result)).not.toContain('function:src/context.tsx#fallback');
+  });
+
+  it('別パッケージのcreateContextを認定しない', () => {
+    const result = inspect(
+      context.replace(
+        "import { createContext, useContext, useCallback } from 'react';",
+        "import { createContext } from 'fake-react'; import { useContext, useCallback } from 'react';",
+      ),
+      {
+        'node_modules/fake-react/index.d.ts': contextReactTypes,
+      },
+    );
+    expect(
+      result.diagnostics.some(({ code }) => code === 'UNRESOLVED_CALL'),
+    ).toBe(true);
+    expect(called(result)).not.toContain('function:src/context.tsx#fallback');
   });
 });

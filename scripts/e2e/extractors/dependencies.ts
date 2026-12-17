@@ -2,12 +2,29 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
+import { readRhfFactory, readRhfInvocation } from './callbackFormSubmit';
+import { createComponentPropSuppliers } from './componentPropSuppliers';
 import { createDatabaseResolver } from './database';
-import { createDependencyProvenance } from './dependencyProvenance';
-import { createLocalParameterCallers } from './localParameterCallers';
+import {
+  createDependencyProvenance,
+  unwrapExpression,
+} from './dependencyProvenance';
+import { createFactoryReturnMember } from './factoryReturnMember';
+import { createHrefFunctionReader } from './hrefFunctions';
+import {
+  createLocalParameterCallers,
+  createProgramParameterCallers,
+  isProgramValueWritten,
+  typeOnlyAlias,
+} from './localParameterCallers';
+import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
-import { createReactMemoCallbacks } from './reactMemoCallbacks';
-import { createTrustedCalls } from './trustedCalls';
+import {
+  createReactMemoCallbacks,
+  inlineReactCallback,
+} from './reactMemoCallbacks';
+import { extractRoutes, matchHrefRoutes } from './routes';
+import { createTrustedCalls, timerKind } from './trustedCalls';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -16,7 +33,7 @@ import type {
   InventoryNode,
 } from '../inventorySchema';
 import type { SourceContext } from '../source';
-import type { SourceIndex } from '../sourceIndex';
+import type { FunctionRecord, SourceIndex } from '../sourceIndex';
 import type { EffectFunction } from './reactEffectLocals';
 import type { ScopedCallback } from './reactMemoCallbacks';
 
@@ -62,7 +79,23 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const factoryReturns = createFactoryReturnMember(
+    context,
+    index,
+    trustedCalls,
+  );
+  const hrefPaths = createHrefFunctionReader(context, index, {
+    allowUnion: true,
+  });
+  const pages = extractRoutes(context.files.map(({ path }) => path)).nodes;
+  const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
+  const programParameterCallers = createProgramParameterCallers(context, index);
+  const componentPropSuppliers = createComponentPropSuppliers(
+    context,
+    index,
+    trustedCalls,
+  );
   const database = createDatabaseResolver(context, index, provenance);
   const isZodConstruction = createZodConstructionReader(
     context,
@@ -81,6 +114,7 @@ export const extractDependencies = (
       invokedFunctions.set(scope.id, scope);
   };
   const edgesInFunction = new Map<string, InventoryEdge[]>();
+  const anonymousEdges = new WeakMap<ts.Node, InventoryEdge[]>();
   const addEdge = (
     from: string,
     to: string,
@@ -91,7 +125,15 @@ export const extractDependencies = (
     edges.set(JSON.stringify(edge), edge);
     if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return;
     const callback = memoCallbacks.owner(node) ?? effectLocals.owner(node);
-    if (!callback) return;
+    if (!callback) {
+      const fn = ts.findAncestor(node.parent, ts.isFunctionLike);
+      if (!isNil(fn) && isNil(index.getFunction(fn))) {
+        const recorded = anonymousEdges.get(fn) ?? [];
+        recorded.push(edge);
+        anonymousEdges.set(fn, recorded);
+      }
+      return;
+    }
     const ownEdges = edgesInFunction.get(callback.id) ?? [];
     ownEdges.push({ ...edge, from: callback.id });
     edgesInFunction.set(callback.id, ownEdges);
@@ -188,6 +230,260 @@ export const extractDependencies = (
     }
   };
 
+  /** 外部 API が実行する名前付き関数の calls 辺を保持する。 */
+  const recordCallbackCalls = (
+    call: ts.CallExpression,
+    callbacks: readonly ts.Expression[],
+  ) => {
+    const targets: FunctionRecord[] = [];
+    for (const argument of callbacks) {
+      const value = unwrapExpression(argument);
+      if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) continue;
+      if (!ts.isIdentifier(value) || trustedCalls.isReassigned(value))
+        return false;
+      const target = index.resolveFunction(value);
+      if (
+        isNil(target) ||
+        ts.isConstructorDeclaration(target.node) ||
+        isNil(index.filePath(target.node)) ||
+        index
+          .valueSymbol(value)
+          ?.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)
+      )
+        return false;
+      targets.push(target);
+    }
+    for (const target of targets)
+      addEdge(owner(call), target.id, 'calls', call);
+    return true;
+  };
+
+  /** 全Providerを解決してから、呼出先の辺を一括して登録する。 */
+  const recordContextCalls = (call: ts.CallExpression) => {
+    const reading = contexts.read(call.expression);
+    if (isNil(reading)) return undefined;
+    const { context: entry, member, rejectsNullish } = reading;
+    const values = [
+      entry.defaultValue,
+      ...entry.providers.map(({ value }) => value),
+    ];
+    const targets = new Set<string>();
+    const callbacks: ScopedCallback[] = [];
+    for (const [position, input] of values.entries()) {
+      if (isNil(input)) return false;
+      const initial = unwrapExpression(input);
+      if (
+        position === 0 &&
+        rejectsNullish &&
+        (initial.kind === ts.SyntaxKind.NullKeyword ||
+          (ts.isIdentifier(initial) &&
+            initial.text === 'undefined' &&
+            isNil(index.valueSymbol(initial)?.valueDeclaration)))
+      )
+        continue;
+      const selected = contexts.memberValue(input, member);
+      if (isNil(selected)) return false;
+      const value = unwrapExpression(selected);
+      if (
+        ts.isIdentifier(value) &&
+        (!contexts.isRuntimeReference(value) ||
+          trustedCalls.isReassigned(value))
+      )
+        return false;
+      const symbol = ts.isIdentifier(value)
+        ? index.valueSymbol(value)
+        : undefined;
+      const target = isNil(symbol)
+        ? index.resolveFunction(value)
+        : index.resolveSymbol(symbol);
+      if (!isNil(target) && !ts.isConstructorDeclaration(target.node)) {
+        targets.add(target.id);
+        continue;
+      }
+      const memo = ts.isIdentifier(value) ? trustedCalls.alias(value) : value;
+      const inline =
+        !isNil(memo) && ts.isCallExpression(memo)
+          ? inlineReactCallback(context.checker, memo)?.body
+          : undefined;
+      const scoped = isNil(inline)
+        ? undefined
+        : memoCallbacks.owner(inline.body);
+      if (!isNil(scoped)) {
+        callbacks.push(scoped);
+        targets.add(scoped.id);
+        continue;
+      }
+      const body = inline ?? value;
+      if (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body))
+        return false;
+      const registered = index.getFunction(body);
+      if (!isNil(registered)) {
+        targets.add(registered.id);
+        continue;
+      }
+      // 無名の既定値やvalueに直接書いた関数にも呼出先を与える。
+      const ownerId = owner(body.parent);
+      const name = `${entry.declaration.name.getText()}:${position === 0 ? 'default' : `provider:${position}`}${isNil(member) ? '' : `:${member}`}`;
+      const enclosing = index.enclosingFunction(body.parent);
+      const prefix = isNil(enclosing)
+        ? `function:${index.filePath(body)}#`
+        : `${enclosing.id}/`;
+      const callback = {
+        id: `${prefix}callback:context:${encodeURIComponent(entry.id)}:${encodeURIComponent(name)}`,
+        ownerId,
+        name,
+        body,
+      };
+      callbacks.push(callback);
+      targets.add(callback.id);
+    }
+    for (const callback of callbacks)
+      invokedFunctions.set(callback.id, callback);
+    for (const target of targets) addEdge(owner(call), target, 'calls', call);
+    return true;
+  };
+
+  /** その場で宣言されたコールバックに、既存のanchor方式で安定したIDを与える。 */
+  const inlineCallback = (
+    body: ts.ArrowFunction | ts.FunctionExpression,
+    kind: 'parameter' | 'prop' | 'factory',
+  ): ScopedCallback => {
+    const identity = anchor(
+      body,
+      kind === 'parameter'
+        ? 'PARAMETER_CALLBACK'
+        : kind === 'prop'
+          ? 'PROP_CALLBACK'
+          : 'FACTORY_CALLBACK',
+    );
+    const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
+    const enclosing = index.enclosingFunction(body.parent);
+    const prefix = isNil(enclosing)
+      ? `function:${index.filePath(body)}#`
+      : `${enclosing.id}/`;
+    return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
+  };
+
+  /** 全供給元を確定できた場合だけ、渡された関数への辺を登録する。 */
+  const recordParameterCalls = (
+    call: Call,
+    declaration: ts.ParameterDeclaration | ts.BindingElement,
+  ) => {
+    const values = programParameterCallers.allForParameter(
+      declaration,
+      ts.isCallExpression(call) && !isNil(call.questionDotToken),
+    );
+    if (isNil(values)) return false;
+    const targets = new Set<string>();
+    const callbacks: ScopedCallback[] = [];
+    for (const value of values) {
+      if (isNil(index.filePath(value))) return false;
+      if (ts.isIdentifier(value)) {
+        const symbol = index.valueSymbol(value);
+        if (isNil(symbol) || trustedCalls.isReassigned(value)) return false;
+        const target = index.resolveSymbol(symbol);
+        if (isNil(target)) return false;
+        if (
+          ts.isFunctionDeclaration(target.node) &&
+          !isNil(target.node.name) &&
+          trustedCalls.isReassigned(target.node.name)
+        )
+          return false;
+        targets.add(target.id);
+      } else {
+        const registered = index.getFunction(value);
+        if (!isNil(registered)) {
+          targets.add(registered.id);
+          continue;
+        }
+        const callback = inlineCallback(value, 'parameter');
+        callbacks.push(callback);
+        targets.add(callback.id);
+      }
+    }
+    for (const callback of callbacks)
+      invokedFunctions.set(callback.id, callback);
+    for (const target of targets) addEdge(owner(call), target, 'calls', call);
+    addReferenceEdges(owner(call), call, call.arguments ?? []);
+    return true;
+  };
+
+  /** JSXの全供給元が確定したprops呼出だけ、coreのcalls辺へ結ぶ。 */
+  const recordComponentPropCalls = (call: ts.CallExpression) => {
+    const suppliers = componentPropSuppliers.resolve(call);
+    if (isNil(suppliers)) return false;
+    for (const supplier of suppliers) {
+      if (supplier.kind === 'function') {
+        addEdge(owner(call), supplier.record.id, 'calls', call);
+        continue;
+      }
+      const registered = index.getFunction(supplier.body);
+      if (!isNil(registered)) {
+        addEdge(owner(call), registered.id, 'calls', call);
+        continue;
+      }
+      const callback =
+        memoCallbacks.owner(supplier.body.body) ??
+        inlineCallback(supplier.body, 'prop');
+      invokedFunctions.set(callback.id, callback);
+      addEdge(owner(call), callback.id, 'calls', call);
+    }
+    return true;
+  };
+
+  /** 戻り値のメンバーの実装を、その関数へのcalls辺として記録する。 */
+  const recordFactoryMemberCall = (call: ts.CallExpression) => {
+    const returned = factoryReturns.read(call.expression);
+    if (isNil(returned)) return false;
+    let value = unwrapExpression(returned.expression);
+    const seen = new Set<ts.Expression>();
+    while (ts.isIdentifier(value)) {
+      if (seen.has(value)) return false;
+      seen.add(value);
+      const symbol = index.valueSymbol(value);
+      if (
+        isNil(symbol) ||
+        typeOnlyAlias(context.checker, symbol) ||
+        isProgramValueWritten(context, symbol)
+      )
+        return false;
+      const target = index.resolveSymbol(symbol);
+      if (!isNil(target) && !ts.isConstructorDeclaration(target.node)) {
+        if (ts.isFunctionDeclaration(target.node) && !isNil(target.node.name)) {
+          const declaration = index.valueSymbol(target.node.name);
+          if (
+            !isNil(declaration) &&
+            isProgramValueWritten(context, declaration)
+          )
+            return false;
+        }
+        addEdge(owner(call), target.id, 'calls', call);
+        return true;
+      }
+      const alias = trustedCalls.alias(value);
+      if (isNil(alias)) return false;
+      value = unwrapExpression(alias);
+    }
+    const body = ts.isCallExpression(value)
+      ? inlineReactCallback(context.checker, value)?.body
+      : value;
+    if (
+      isNil(body) ||
+      (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body))
+    )
+      return false;
+    const registered = index.getFunction(body);
+    if (!isNil(registered)) {
+      addEdge(owner(call), registered.id, 'calls', call);
+      return true;
+    }
+    const callback =
+      memoCallbacks.owner(body.body) ?? inlineCallback(body, 'factory');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -215,6 +511,25 @@ export const extractDependencies = (
       if (call.arguments?.length)
         addReferenceEdges(owner(call), call, call.arguments);
       return;
+    }
+    if (
+      !isNil(declarationAtCall) &&
+      (ts.isParameter(declarationAtCall) ||
+        ts.isBindingElement(declarationAtCall)) &&
+      recordParameterCalls(call, declarationAtCall)
+    )
+      return;
+    if (ts.isCallExpression(call)) {
+      const resolved = recordContextCalls(call);
+      if (!isNil(resolved)) {
+        if (!resolved)
+          unresolved(
+            call,
+            'UNRESOLVED_CALL',
+            '呼出先の実装を単一の関数へ解決できません。',
+          );
+        return;
+      }
     }
     const hookValue =
       ts.isCallExpression(call) &&
@@ -247,9 +562,48 @@ export const extractDependencies = (
       return isNil(symbol) ? undefined : index.resolveSymbol(symbol);
     };
     const target = index.resolveFunction(call.expression) ?? hookTarget();
+    // href の値から得た route への辺と、関数自体の calls 辺を保持する。
+    const hrefArgument =
+      ts.isCallExpression(call) &&
+      trustedCalls.callKind(call.expression) === 'navigation'
+        ? call.arguments[0]
+        : undefined;
+    const paths = ts.isCallExpression(call)
+      ? hrefPaths(hrefArgument ?? call)
+      : undefined;
+    const routeTargets = isNil(paths)
+      ? undefined
+      : matchHrefRoutes(paths, pages);
+    if (!isNil(routeTargets)) {
+      for (const route of routeTargets)
+        addEdge(owner(call), route, 'uses', call);
+    }
     if (target) {
       addEdge(owner(call), target.id, 'calls', call);
       return;
+    }
+    if (!isNil(routeTargets)) return;
+    if (ts.isCallExpression(call)) {
+      if (recordFactoryMemberCall(call)) return;
+      const factory =
+        readRhfInvocation(call, trustedCalls) ??
+        readRhfFactory(call, trustedCalls);
+      if (!isNil(factory)) {
+        if (!recordCallbackCalls(call, factory.arguments))
+          unresolved(
+            call,
+            'UNRESOLVED_CALL',
+            '呼出先の実装を単一の関数へ解決できません。',
+          );
+        return;
+      }
+      const callback = call.arguments[0];
+      if (
+        timerKind(context, call) === 'schedule' &&
+        !isNil(callback) &&
+        recordCallbackCalls(call, [callback])
+      )
+        return;
     }
     const connection = database.resolve(call);
     if (connection) {
@@ -318,6 +672,7 @@ export const extractDependencies = (
       return;
     }
     if (ts.isCallExpression(call) && trustedCalls.trustedKind(call)) return;
+    if (ts.isCallExpression(call) && recordComponentPropCalls(call)) return;
     unresolved(
       call,
       'UNRESOLVED_CALL',
@@ -388,7 +743,13 @@ export const extractDependencies = (
     addEdge(moduleId(callback.body), callback.id, 'contains', callback.body);
     addEdge(callback.ownerId, callback.id, 'contains', callback.body);
     // 既存の所属からの依存を保持しつつ、実際に呼ばれたコールバックにも結ぶ。
-    for (const edge of edgesInFunction.get(callback.id) ?? [])
+    for (const edge of [
+      ...(edgesInFunction.get(callback.id) ?? []),
+      ...(anonymousEdges.get(callback.body) ?? []).map((edge) => ({
+        ...edge,
+        from: callback.id,
+      })),
+    ])
       edges.set(JSON.stringify(edge), edge);
   }
   return {

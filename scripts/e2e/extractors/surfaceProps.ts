@@ -2,11 +2,14 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { createProgramParameterCallers } from './localParameterCallers';
 import {
   createObjectSpreadReader,
+  type createStaticConstantReader,
   optionalObjectSpreadKeys,
 } from './surfaceObjectSpread';
 
+import type { SourceContext } from '../source';
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
 import type { SurfaceEntry } from '../surfaceSchema';
 import type { Opening } from './surfaceAdapters';
@@ -29,7 +32,12 @@ type RestBinding = { symbol: ts.Symbol; excluded: ReadonlySet<string> };
 type ReadSpread = (
   frame: Frame,
   expression: ts.Expression,
-) => ReadonlyMap<string, BoundValue> | undefined;
+) =>
+  | {
+      attributes: ReadonlyMap<string, BoundValue>;
+      unknownKeys?: boolean;
+    }
+  | undefined;
 type FrameProps = {
   owner: FunctionNode;
   supply: SuppliedProps;
@@ -38,6 +46,62 @@ type FrameProps = {
   bindings: Map<ts.Symbol, PropBinding>;
   localDestructuring?: ts.Identifier;
   unsafe: Map<ts.Symbol, ts.Node>;
+};
+const MAX_MEMBER_DEPTH = 32;
+
+/** 呼び出しで作るframeに、引数の評価元と元のmountを保持する。 */
+export const createCallFrames = (
+  context: SourceContext,
+  index: SourceIndex,
+) => {
+  const callers = createProgramParameterCallers(context, index);
+  const scopes = new WeakMap<
+    Frame,
+    { parent: Frame; values: ReadonlyMap<ts.Symbol, ts.Expression | undefined> }
+  >();
+  const forCall = (frame: Frame, fn: ts.Node, call: ts.CallExpression) => {
+    const values = callers.forCall(fn, call);
+    if (isNil(values)) return frame;
+    const next = { ...frame };
+    scopes.set(next, { parent: frame, values });
+    return next;
+  };
+  const mountFrame = (frame: Frame) => {
+    let current = frame;
+    for (
+      let scope = scopes.get(current);
+      !isNil(scope);
+      scope = scopes.get(current)
+    )
+      current = scope.parent;
+    return current;
+  };
+  const readParameter = (
+    frame: Frame,
+    expression: ts.Expression,
+  ): BoundExpression | undefined => {
+    if (!ts.isIdentifier(expression)) return undefined;
+    const symbol = index.valueSymbol(expression);
+    if (isNil(symbol)) return undefined;
+    for (
+      let scope = scopes.get(frame);
+      !isNil(scope);
+      scope = scopes.get(scope.parent)
+    ) {
+      if (!scope.values.has(symbol)) continue;
+      const value = scope.values.get(symbol);
+      // 未解決の供給でも、外側の同じ関数の引数を流用しない。
+      if (isNil(value)) return undefined;
+      return {
+        kind: 'bound',
+        expression: value,
+        frame: scope.parent,
+        source: index.location(value),
+      };
+    }
+    return undefined;
+  };
+  return { forCall, mountFrame, readParameter };
 };
 
 /** Nextがエラー境界の分割代入に渡すresetだけを供給する。 */
@@ -226,10 +290,48 @@ export const suppliedProps = (
     if (ts.isJsxSpreadAttribute(property)) {
       const forwarded = readSpread?.(frame, property.expression);
       if (!isNil(forwarded)) {
-        for (const [name, value] of forwarded) attributes.set(name, value);
+        if (forwarded.unknownKeys) {
+          // 構造的部分型では、型にないキーも実行時に存在し得る。
+          const previousKeys = new Set(attributes.keys());
+          const previousUnknown = !isNil(lastSpread);
+          attributes.clear();
+          lastSpread = property;
+          for (const [name, value] of forwarded.attributes) {
+            // 型はown propertyの存在を保証しないので、以前の値が残る可能性も保つ。
+            attributes.set(
+              name,
+              previousUnknown || previousKeys.has(name)
+                ? { kind: 'unknown', node: property }
+                : value,
+            );
+          }
+          continue;
+        }
+        for (const [name, value] of forwarded.attributes) {
+          if (
+            (value.kind === 'bound' || value.kind === 'unknown') &&
+            value.optional
+          ) {
+            // 条件付きの上書きは、前の供給値を残す可能性もある。
+            attributes.set(
+              name,
+              attributes.has(name) || !isNil(lastSpread)
+                ? { kind: 'unknown', node: property }
+                : value.kind === 'bound'
+                  ? {
+                      ...value,
+                      sourceNode:
+                        !isNil(value.sourceNode) &&
+                        ts.isJsxSpreadAttribute(value.sourceNode)
+                          ? value.sourceNode
+                          : property,
+                    }
+                  : value,
+            );
+          } else attributes.set(name, value);
+        }
         continue;
       }
-      // 一方が空の条件付きliteralは、HTML要素でもコンポーネントでも追加し得るキーだけを未確定にする。
       const optionalKeys = optionalObjectSpreadKeys(property.expression);
       if (isNil(optionalKeys)) {
         attributes.clear();
@@ -281,21 +383,75 @@ export const suppliedValue = (
         : { kind: 'unknown', node: child.expression };
     if (supply.hasChildren) return { kind: 'absent' };
   }
+  const attribute = supply.attributes.get(name);
+  // 存在が未確定の値を、常に供給される値として評価しない。
+  if (attribute?.kind === 'bound' && attribute.optional)
+    return {
+      kind: 'unknown',
+      node: attribute.sourceNode ?? attribute.expression,
+      optional: true,
+      ...(isNil(attribute.valueType) ? {} : { valueType: attribute.valueType }),
+    };
   return (
-    supply.attributes.get(name) ??
+    attribute ??
     (isNil(supply.unknownSource)
       ? { kind: 'absent' }
       : { kind: 'unknown', node: supply.unknownSource })
   );
 };
 
+/** objectを渡すpropsのメンバーも、その供給元frameだけから読み取る。 */
+export const readSuppliedMember = (
+  frame: Frame,
+  input: ts.Expression,
+  readProp: ReadProp,
+  readMember: (value: BoundExpression, key: string) => BoundValue | undefined,
+  depth = 0,
+): BoundValue | undefined => {
+  const expression = unwrapExpression(input);
+  if (
+    depth >= MAX_MEMBER_DEPTH ||
+    !ts.isPropertyAccessExpression(expression) ||
+    expression.questionDotToken
+  )
+    return undefined;
+  const receiver = expression.expression;
+  let value =
+    readProp(frame, receiver) ??
+    readSuppliedMember(frame, receiver, readProp, readMember, depth + 1);
+  if (isNil(value)) return undefined;
+  const seen = new Set<ts.Expression>();
+  while (value.kind === 'bound') {
+    if (seen.has(value.expression)) break;
+    seen.add(value.expression);
+    const relay: BoundValue | undefined =
+      readProp(value.frame, value.expression) ??
+      readSuppliedMember(
+        value.frame,
+        value.expression,
+        readProp,
+        readMember,
+        depth + 1,
+      );
+    if (!isNil(relay)) {
+      value = relay;
+      continue;
+    }
+    const member = readMember(value, expression.name.text);
+    if (!isNil(member)) return member;
+    break;
+  }
+  return { kind: 'unknown', node: input };
+};
+
 /** prop参照は第1引数の実symbolだけを読む。供給側のframeを保つ。 */
 export const createSurfaceProps = (
   checker: ts.TypeChecker,
   index: SourceIndex,
+  constants?: ReturnType<typeof createStaticConstantReader>,
 ) => {
   const frames = new WeakMap<Frame, FrameProps>();
-  const readObjectSpread = createObjectSpreadReader(checker, index);
+  const readObjectSpread = createObjectSpreadReader(checker, index, constants);
   const templates = new WeakMap<FunctionNode, Omit<FrameProps, 'supply'>>();
   const templateFor = (node: FunctionNode) => {
     const cached = templates.get(node);
@@ -390,8 +546,9 @@ export const createSurfaceProps = (
         property: { name: expression.name.text },
         symbol: state.object,
       };
+    // 省略記法で渡した引数も、値を供給するpropsの束縛に対応付ける。
     const symbol = ts.isIdentifier(expression)
-      ? checker.getSymbolAtLocation(expression)
+      ? index.valueSymbol(expression)
       : undefined;
     if (
       state.localDestructuring &&
@@ -410,6 +567,12 @@ export const createSurfaceProps = (
     const unsafe = state.unsafe.get(symbol);
     if (!isNil(unsafe)) return { kind: 'unknown', node: unsafe };
     const value = suppliedValue(state.supply, property.name);
+    if (
+      !isNil(property.initializer) &&
+      value.kind === 'unknown' &&
+      value.optional
+    )
+      return { kind: 'unknown', node: value.node };
     if (
       isNil(property.initializer) ||
       value.kind === 'unknown' ||
@@ -511,7 +674,7 @@ export const createSurfaceProps = (
     const state = frames.get(frame);
     if (isNil(state)) return undefined;
     const knownObject = readObjectSpread(frame, input, state.owner);
-    if (!isNil(knownObject)) return knownObject;
+    if (!isNil(knownObject)) return { attributes: knownObject };
     const { rest } = state;
     if (
       isNil(rest) ||
@@ -522,11 +685,13 @@ export const createSurfaceProps = (
       (state.supply.hasChildren && !rest.excluded.has('children'))
     )
       return undefined;
-    return new Map(
-      [...state.supply.attributes].filter(
-        ([key]) => key !== 'key' && !rest.excluded.has(key),
+    return {
+      attributes: new Map(
+        [...state.supply.attributes].filter(
+          ([key]) => key !== 'key' && !rest.excluded.has(key),
+        ),
       ),
-    );
+    };
   };
   return {
     register,

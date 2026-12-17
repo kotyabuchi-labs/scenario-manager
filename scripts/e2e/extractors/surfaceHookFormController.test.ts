@@ -10,8 +10,9 @@ const inspect = (source: string) =>
       'src/app/actions.ts': "'use server'; export async function save() {}",
       'node_modules/@ark-ui/react/switch.d.ts':
         'export declare const Switch: { Root: unknown; Control: unknown; Thumb: unknown; Label: unknown; HiddenInput: unknown };',
-      'node_modules/react-hook-form/index.d.ts':
-        'export declare function Controller(props: unknown): unknown;',
+      'node_modules/react-hook-form/index.d.ts': `type Field = { value: string; onChange(value: string): void; onBlur(): void };
+export declare function Controller(props: { name: string; control?: unknown; render: (value: { field: Field }) => unknown }): unknown;
+export declare function useController(): { field: Field };`,
     }),
   ).surfaceAnalysis;
 
@@ -51,6 +52,58 @@ describe('正規React Hook Form Controllerの描画', () => {
       kind: 'unresolved',
       targetIds: [],
     });
+  });
+
+  it.each([
+    `import { Controller as Field } from 'react-hook-form';
+      export default function Page() {
+        return <Field name="amount" render={({field: amount}) => (
+          <button onClick={() => { amount.onChange('1'); amount.onBlur(); }} />
+        )} />;
+      }`,
+    `import { useController } from 'react-hook-form';
+      export default function Page() {
+        const { field } = useController();
+        return <button onClick={() => { field.onChange('1'); field.onBlur(); }} />;
+      }`,
+  ])('RHFが供給するfieldの操作はlocalになる', (source) => {
+    const result = inspect(source);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'local',
+    });
+  });
+
+  it('自作オブジェクトのfieldにはRHFの操作を推定しない', () => {
+    const result = inspect(`
+      declare const custom: { field: { onChange(value: string): void } };
+      export default function Page() {
+        const { field } = custom;
+        return <button onClick={() => field.onChange('1')} />;
+      }
+    `);
+    expect(result.bindings[0]?.branches[0]?.resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+    });
+  });
+
+  it('自作useControllerの戻り値のfield.onChangeは未解決に残す', () => {
+    const result = inspect(`
+      function useController() {
+        return { field: { onChange(_value: string) {} } };
+      }
+      export default function Page() {
+        return <button onClick={() => useController().field.onChange('1')} />;
+      }
+    `);
+    expect(result.bindings[0]?.branches[0]?.resolution).toMatchObject({
+      kind: 'unresolved',
+      targetIds: [],
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
   });
 
   it.each([
@@ -126,7 +179,6 @@ describe('Ark Switchの描画と切り替え', () => {
 
   it.each([
     '{...unknown}',
-    '{...(inputId ? { onCheckedChange: unknown } : {})}',
     'asChild',
   ])('描画先や変更イベントを決められない %s は診断を残す', (attributes) => {
     const result = inspect(`
@@ -139,6 +191,24 @@ describe('Ark Switchの描画と切り替え', () => {
     expect(result.bindings).toEqual([]);
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+  });
+
+  it('条件付きのspreadで変更イベントを上書きしうるときは、callbackを未解決に残す', () => {
+    const result = inspect(`
+      import { Switch } from '@ark-ui/react/switch';
+      import { save } from './actions';
+      export default function Page() {
+        return <Switch.Root onCheckedChange={save} {...(inputId ? { onCheckedChange: unknown } : {})} />;
+      }
+    `);
+    expect(
+      result.bindings.map(({ branches }) =>
+        branches.map(({ resolution }) => resolution.kind),
+      ),
+    ).toEqual([['unresolved']]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
     ]);
   });
 });

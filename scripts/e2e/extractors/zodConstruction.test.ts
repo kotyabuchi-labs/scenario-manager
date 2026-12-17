@@ -1,7 +1,11 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { diagnosticSyntaxHash } from '../diagnosticAnchors';
+import {
+  createOmitIdentifier,
+  diagnosticSyntaxHash,
+} from '../diagnosticAnchors';
 import { createSourceFixture } from '../fixtures/createSource';
 import { createSourceIndex } from '../sourceIndex';
 import { extractDependencies } from './dependencies';
@@ -27,7 +31,8 @@ const extract = (body: string) => {
       export declare function string(): ZodType;
     `,
   });
-  return extractDependencies(source, createSourceIndex(source));
+  const index = createSourceIndex(source);
+  return { ...extractDependencies(source, index), source, index };
 };
 
 const unresolvedAt = (data: ReturnType<typeof extract>) =>
@@ -96,26 +101,29 @@ describe('Zodのスキーマ構築に続くメソッド', () => {
       const mapper = (value: string) => value;
       export const run = () => { ${action} };
     `);
-    const source = ts.createSourceFile(
-      'probe.ts',
-      `function run() { ${action} }`,
-      ts.ScriptTarget.ESNext,
-      true,
+    const schema = data.source.files.find(
+      ({ path }) => path === 'src/schema.ts',
     );
+    if (isNil(schema)) throw new Error('fixtureのスキーマがありません。');
     const findOptional = (node: ts.Node): ts.CallExpression | undefined =>
       ts.isCallExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&
       node.expression.name.text === 'optional'
         ? node
         : ts.forEachChild(node, findOptional);
-    const optional = findOptional(source);
-    if (!optional) throw new Error('fixtureのoptional呼び出しがありません。');
+    const optional = findOptional(schema.sourceFile);
+    if (isNil(optional))
+      throw new Error('fixtureのoptional呼び出しがありません。');
+    const syntaxHash = diagnosticSyntaxHash(
+      optional,
+      createOmitIdentifier(data.index),
+    );
     expect(data.diagnostics).toContainEqual(
       expect.objectContaining({
         code: 'UNRESOLVED_CALL',
         anchor: expect.objectContaining({
           ownerId: 'function:src/schema.ts#run',
-          syntaxHash: diagnosticSyntaxHash(optional),
+          syntaxHash,
         }),
       }),
     );

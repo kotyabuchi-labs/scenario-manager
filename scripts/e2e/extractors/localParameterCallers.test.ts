@@ -3,11 +3,14 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
+import { createSourceIndex } from '../sourceIndex';
 import { inlineFunction } from './callbackTruth';
 import {
   collectInlineArguments,
   collectLocalDirectCalls,
+  collectProgramDirectCalls,
   createLocalParameterCallers,
+  createProgramParameterCallers,
 } from './localParameterCallers';
 
 const helper = `
@@ -42,8 +45,21 @@ const setup = (source: string, extra: Record<string, string> = {}) => {
           node.parent.name.text === 'run'),
     );
   const { allForParameter, forCall } = createLocalParameterCallers(context);
+  const index = createSourceIndex(context);
+  const programCallers = createProgramParameterCallers(context, index);
   return {
+    index,
     calls: () => collectLocalDirectCalls(context, findRun()),
+    programCalls: () => collectProgramDirectCalls(context, findRun()),
+    programCallbacks: (allowAbsent = false) => {
+      const parameter = findRun().parameters[1];
+      if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+      const declaration = ts.isObjectBindingPattern(parameter.name)
+        ? parameter.name.elements[0]
+        : parameter;
+      if (isNil(declaration)) throw new Error('分割代入の要素がありません。');
+      return programCallers.allForParameter(declaration, allowAbsent);
+    },
     inlineCalls: () => collectLocalDirectCalls(context, find(inlineFunction)),
     callbacks: (position = 1) => {
       const parameter = findRun().parameters[position];
@@ -155,6 +171,211 @@ describe('同じファイルの直接呼び出し', () => {
     expect(callbacks()?.map((callback) => callback.getText())).toEqual([
       '() => {}',
     ]);
+  });
+});
+
+describe('program全体の直接呼び出し', () => {
+  const exported = `export ${helper}`;
+  const consumers = {
+    'src/first.ts': `import { run } from './entry';
+      type Run = typeof run;
+      run('first', () => {});`,
+    'src/barrel.ts': `export { run as invoke } from './entry';`,
+    'src/second.ts': `import { invoke as execute } from './barrel';
+      const named = () => {};
+      execute('second', named);`,
+  };
+
+  it('別ファイルのimport・再export・型参照を許し、全呼び出しを集める', () => {
+    const { programCalls, programCallbacks } = setup(exported, consumers);
+    expect(
+      programCalls()
+        ?.map((call) => call.getText())
+        .sort(),
+    ).toEqual(["execute('second', named)", "run('first', () => {})"]);
+    expect(
+      programCallbacks()
+        ?.map((callback) => callback.getText())
+        .sort(),
+    ).toEqual(['() => {}', 'named']);
+  });
+
+  it('namespaceの静的なメンバー呼び出しも同じ実宣言へ結ぶ', () => {
+    const { programCalls } = setup(exported, {
+      'src/first.ts': `import * as helpers from './entry';
+        helpers.run('first', () => {});`,
+      'src/barrel.ts': `export * as helpers from './entry';`,
+      'src/second.ts': `import { helpers } from './barrel';
+        helpers.run('second', () => {});`,
+    });
+    expect(
+      programCalls()
+        ?.map((call) => call.getText())
+        .sort(),
+    ).toEqual([
+      "helpers.run('first', () => {})",
+      "helpers.run('second', () => {})",
+    ]);
+  });
+
+  it.each([
+    ['値の代入', "import { run } from './entry'; const f = run;"],
+    [
+      '別名の値渡し',
+      "import { run as invoke } from './entry'; const box = { invoke };",
+    ],
+    [
+      '引数として渡す',
+      "import { run } from './entry'; declare function take(f: typeof run): void; take(run);",
+    ],
+    [
+      'namespaceの値渡し',
+      "import * as helpers from './entry'; const box = { helpers };",
+    ],
+    [
+      '型のみimportした識別子の直接呼び出し',
+      "import { type run } from './entry'; run('third', () => {});",
+    ],
+    [
+      '型のみimportしたnamespaceの直接呼び出し',
+      "import type * as helpers from './entry'; helpers.run('third', () => {});",
+    ],
+    ['動的import', "void import('./entry');"],
+    ['再export元の動的import', "void import('./barrel');"],
+    [
+      'next/dynamic',
+      "import dynamic from 'next/dynamic'; dynamic(() => import('./entry'));",
+    ],
+    [
+      'React.lazy',
+      "import { lazy } from 'react'; lazy(() => import('./entry'));",
+    ],
+  ])('%sがある場合はprogram全体の呼び出しを確定しない', (_name, source) => {
+    const { programCalls, programCallbacks } = setup(exported, {
+      ...consumers,
+      'src/unknown.ts': source,
+    });
+    expect(programCalls()).toBeUndefined();
+    expect(programCallbacks()).toBeUndefined();
+  });
+
+  it('動的importされたファイルの非公開関数も確定しない', () => {
+    const source = `${helper}\n${directCall}; export const marker = 1;`;
+    expect(setup(source).programCalls()).toHaveLength(1);
+    expect(
+      setup(source, {
+        'src/consumer.ts': "void import('./entry');",
+      }).programCalls(),
+    ).toBeUndefined();
+  });
+});
+
+describe('program全体の呼び出しから渡された引数', () => {
+  const exported = `export ${helper}`;
+  const first = {
+    'src/first.ts': `import { run } from './entry'; ${directCall};`,
+  };
+  const objectParameter = `
+    export function run(label: string, { callback }: { callback?: () => void }) {
+      callback?.();
+    }
+  `;
+  const firstObject = {
+    'src/first.ts': `import { run } from './entry'; run('first', { callback: () => {} });`,
+  };
+
+  it.each([
+    {
+      name: '型のみimportした関数',
+      source: "import { type save } from './actions'; run('second', save);",
+      targetKind: ts.SyntaxKind.FunctionDeclaration,
+    },
+    {
+      name: 'constructorを持つclass',
+      source: "class Save { constructor() {} } run('second', Save);",
+      targetKind: ts.SyntaxKind.Constructor,
+    },
+  ])('$nameを1か所でも渡すと全供給元を確定しない', ({ source, targetKind }) => {
+    const { index, programCalls, programCallbacks } = setup(exported, {
+      ...first,
+      'src/actions.ts': 'export function save() {}',
+      'src/second.ts': `import { run } from './entry'; ${source}`,
+    });
+    const calls = programCalls();
+    expect(calls).toHaveLength(2);
+    const value = calls?.find((call) =>
+      call.getSourceFile().fileName.endsWith('/src/second.ts'),
+    )?.arguments[1];
+    if (isNil(value)) throw new Error('供給元の引数がありません。');
+    const symbol = index.valueSymbol(value);
+    const target = isNil(symbol) ? undefined : index.resolveSymbol(symbol);
+    expect(target?.node.kind).toBe(targetKind);
+    expect(programCallbacks()).toBeUndefined();
+  });
+
+  it('関数でも識別子でもない値を1か所でも渡すと全供給元を確定しない', () => {
+    const { programCalls, programCallbacks } = setup(exported, {
+      ...first,
+      'src/second.ts': "import { run } from './entry'; run('second', 42);",
+    });
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks()).toBeUndefined();
+  });
+
+  it('1か所でもobject literal以外の分割代入元があると全供給元を確定しない', () => {
+    const { programCalls, programCallbacks } = setup(objectParameter, {
+      ...firstObject,
+      'src/second.ts': `import { run } from './entry';
+        const options = { callback: () => {} };
+        run('second', options);`,
+    });
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks(true)).toBeUndefined();
+  });
+
+  it('引数を省略できるのはoptional callとして読んだ場合だけ', () => {
+    const { programCalls, programCallbacks } = setup(exported, {
+      ...first,
+      'src/second.ts': "import { run } from './entry'; run('second');",
+    });
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks()).toBeUndefined();
+    expect(programCallbacks(true)?.map((value) => value.getText())).toEqual([
+      '() => {}',
+    ]);
+  });
+
+  it('対象位置の後ろにだけspread引数があっても供給元を確定しない', () => {
+    const { programCalls, programCallbacks } = setup(
+      `export function run(label: string, callback?: () => void, ...extra: string[]) { callback?.(); }`,
+      {
+        ...first,
+        'src/second.ts': `import { run } from './entry';
+          const extra = ['tail'] as const;
+          run('second', () => {}, ...extra);`,
+      },
+    );
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks()).toBeUndefined();
+  });
+
+  it('分割代入のobject引数自体が省略される場合はoptional callでも確定しない', () => {
+    const { programCalls, programCallbacks } = setup(objectParameter, {
+      ...firstObject,
+      'src/second.ts': "import { run } from './entry'; run('second');",
+    });
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks(true)).toBeUndefined();
+  });
+
+  it('全ての値が関数でも分割代入元に同じキーが重複すると確定しない', () => {
+    const { programCalls, programCallbacks } = setup(objectParameter, {
+      ...firstObject,
+      'src/second.ts': `import { run } from './entry';
+        run('second', { callback: () => {}, callback: function () {} });`,
+    });
+    expect(programCalls()).toHaveLength(2);
+    expect(programCallbacks()).toBeUndefined();
   });
 });
 

@@ -2,7 +2,11 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createCallbackAdapters } from './callbackAdapters';
-import { readTerminalFormSubmit } from './callbackFormSubmit';
+import {
+  readRhfFactory,
+  readRhfInvocation,
+  readTerminalFormSubmit,
+} from './callbackFormSubmit';
 import { finalizeCallbackResults } from './callbackResults';
 import {
   branch,
@@ -15,8 +19,17 @@ import {
   walkLogical,
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
-import { createLocalParameterCallers } from './localParameterCallers';
+import { createFactoryReturnMember } from './factoryReturnMember';
+import { createHrefFunctionReader } from './hrefFunctions';
+import {
+  createLocalParameterCallers,
+  readObjectLiteralMember,
+} from './localParameterCallers';
+import { createReactContextValues } from './reactContextValues';
 import { inlineReactCallback } from './reactMemoCallbacks';
+import { DYNAMIC_ROUTE_SEGMENT, matchHrefRoutes } from './routes';
+import { createCallFrames, readSuppliedMember } from './surfaceProps';
+import { createTrustedCalls, timerKind } from './trustedCalls';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -28,6 +41,8 @@ import type {
   CallbackResolutionInput,
   Candidate,
   Frame,
+  ReadLocalCondition,
+  ReadProp,
 } from './surfaceTypes';
 
 const MAX_DEPTH = 32;
@@ -38,13 +53,50 @@ export const resolveSurfaceCallbacks = ({
   context,
   index,
   candidates,
-  readProp,
-  readLocalCondition,
+  readProp: readMountProp,
+  readLocalCondition: readMountCondition,
   nodes,
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
   const adapters = createCallbackAdapters(context, index);
+  const trusted = createTrustedCalls(context, index, { surface: true });
+  const factoryReturns = createFactoryReturnMember(context, index, trusted);
+  const hrefPaths = createHrefFunctionReader(context, index);
+  const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
+  const callFrames = createCallFrames(context, index);
+  const readProp: ReadProp = (frame, expression) =>
+    readMountProp(callFrames.mountFrame(frame), expression);
+  const readCallbackMember: ReadProp = (frame, expression) =>
+    readSuppliedMember(frame, expression, readProp, (value, key) => {
+      const returned = factoryReturns.readMember(value.expression, key);
+      if (!isNil(returned))
+        return {
+          ...value,
+          expression: returned.expression,
+          frame: callFrames.forCall(value.frame, returned.fn, returned.call),
+        };
+      let object = unwrapExpression(value.expression);
+      const seen = new Set<ts.Expression>();
+      while (ts.isIdentifier(object)) {
+        if (
+          seen.has(object) ||
+          trusted.isReassigned(object) ||
+          trusted.hasPropertyWrite(object, key)
+        )
+          return undefined;
+        seen.add(object);
+        const alias = trusted.alias(object);
+        if (isNil(alias)) return undefined;
+        object = unwrapExpression(alias);
+      }
+      const member = readObjectLiteralMember(object, key);
+      return member?.kind === 'bound'
+        ? { ...value, expression: member.expression }
+        : undefined;
+    });
+  const readLocalCondition: ReadLocalCondition = (frame, expression) =>
+    readMountCondition?.(callFrames.mountFrame(frame), expression);
   const core = new Map(nodes.map((node) => [node.id, node]));
   const actions = new Map<string, string[]>();
   for (const edge of edges) {
@@ -57,7 +109,7 @@ export const resolveSurfaceCallbacks = ({
     if (kind !== 'page' || navigation === 'intercepted' || isNil(url)) continue;
     routes.set(url, [...(routes.get(url) ?? []), id]);
   }
-  const hashSyntax = createHashSyntax();
+  const hashSyntax = createHashSyntax(index);
   const isSegmentReference = (value: ts.Expression): boolean =>
     ts.isIdentifier(value) ||
     (ts.isPropertyAccessExpression(value) &&
@@ -79,7 +131,7 @@ export const resolveSurfaceCallbacks = ({
    * その位置だけが動的な区切り（[id]）のページ1つに対応づける。
    */
   const templateRoute = (template: ts.TemplateExpression) => {
-    const SLOT = '\u0000';
+    const SLOT = DYNAMIC_ROUTE_SEGMENT;
     const texts = [
       template.head.text,
       ...template.templateSpans.map(({ literal }) => literal.text),
@@ -97,22 +149,13 @@ export const resolveSurfaceCallbacks = ({
       pattern.some((part) => part.includes(SLOT) && part !== SLOT)
     )
       return undefined;
-    const matched = [...routes].filter(([url]) => {
-      const segments = url.split('/');
-      return (
-        segments.length === pattern.length &&
-        segments.every((segment, position) =>
-          pattern[position] === SLOT
-            ? /^\[[^.[\]]+\]$/u.test(segment)
-            : segment === pattern[position],
-        )
-      );
-    });
-    const ids = matched.length === 1 ? matched[0]?.[1] : undefined;
-    return ids?.length === 1 ? ids[0] : undefined;
+    return matchHrefRoutes([pattern.join('/')], nodes)?.[0];
   };
 
-  const analyze = (candidate: Candidate): Draft => {
+  const analyze = (
+    candidate: Candidate,
+    rhfRole: 'valid' | 'invalid' = 'valid',
+  ): Draft => {
     const { site } = candidate;
     const initial: Trace = {
       flow: [...candidate.renderFlow],
@@ -159,6 +202,7 @@ export const resolveSurfaceCallbacks = ({
     ): Handler | undefined => {
       let current = value;
       let previous = initialFrom;
+      let supplied = false;
       const seen = new Map<Frame, Set<ts.Node>>();
       for (let depth = 0; depth < MAX_DEPTH; depth++) {
         if (current.kind === 'runtime-local') return undefined;
@@ -182,10 +226,28 @@ export const resolveSurfaceCallbacks = ({
         }
         frameNodes.add(expression);
         seen.set(frame, frameNodes);
-        const prop = readProp(frame, expression);
+        const parameter = callFrames.readParameter(frame, expression);
+        if (!isNil(parameter)) {
+          supplied = true;
+          syntax(trace, expression);
+          current = parameter;
+          continue;
+        }
+        const directProp = readProp(frame, expression);
+        const prop = directProp ?? readCallbackMember(frame, expression);
+        if (isNil(directProp) && prop?.kind === 'unknown')
+          return { expression, frame, from: previous };
         if (prop?.kind === 'runtime-local') return undefined;
         if (!isNil(prop)) {
-          const name = adapters.propName(expression);
+          supplied = true;
+          const declaration = index.valueSymbol(expression)?.valueDeclaration;
+          const name =
+            adapters.propName(expression) ??
+            (!isNil(declaration) &&
+            ts.isParameter(declaration) &&
+            ts.isIdentifier(expression)
+              ? expression.text
+              : undefined);
           if (isNil(name)) {
             issue(trace, expression, 'SURFACE_CALLBACK_UNKNOWN');
             return undefined;
@@ -210,6 +272,33 @@ export const resolveSurfaceCallbacks = ({
           current = prop;
           continue;
         }
+        const reading = contexts.read(expression);
+        if (!isNil(reading)) {
+          const provider = frame.contextValues?.get(
+            reading.context.declaration,
+          );
+          const value = isNil(provider)
+            ? reading.context.providers.length === 0
+              ? reading.context.defaultValue
+              : undefined
+            : provider.value;
+          const resolved = isNil(value)
+            ? undefined
+            : contexts.memberValue(value, reading.member);
+          if (!isNil(resolved)) {
+            syntax(trace, expression);
+            current = {
+              ...current,
+              expression: resolved,
+              frame: provider?.frame ?? frame,
+            };
+            continue;
+          }
+          // 未解決のContextは既存の呼出位置で診断する。
+          return { expression, frame, from: previous };
+        }
+        if (supplied && adapters.isReassigned(expression))
+          return { expression, frame, from: previous };
         const alias = adapters.alias(expression);
         if (!isNil(alias)) {
           syntax(trace, expression);
@@ -224,9 +313,38 @@ export const resolveSurfaceCallbacks = ({
               : undefined;
           if (!isNil(returned) && !adapters.isReassigned(expression)) {
             syntax(trace, expression);
-            current = { ...current, expression: returned };
+            const call =
+              !isNil(binding) &&
+              ts.isBindingElement(binding) &&
+              ts.isVariableDeclaration(binding.parent.parent)
+                ? binding.parent.parent.initializer
+                : undefined;
+            const fn =
+              !isNil(call) && ts.isCallExpression(call)
+                ? index.resolveFunction(call.expression)?.node
+                : undefined;
+            const returnedFrame =
+              !isNil(fn) && !isNil(call) && ts.isCallExpression(call)
+                ? callFrames.forCall(frame, fn, call)
+                : frame;
+            current = {
+              ...current,
+              expression: returned,
+              frame: returnedFrame,
+            };
             continue;
           }
+        }
+        const returned = factoryReturns.read(expression);
+        if (!isNil(returned)) {
+          supplied = true;
+          syntax(trace, expression);
+          current = {
+            ...current,
+            expression: returned.expression,
+            frame: callFrames.forCall(frame, returned.fn, returned.call),
+          };
+          continue;
         }
         if (ts.isCallExpression(expression)) {
           const target =
@@ -238,6 +356,16 @@ export const resolveSurfaceCallbacks = ({
             continue;
           }
         }
+        if (
+          supplied &&
+          trusted.isTrustedPropCallback(
+            !isNil(occurrence) && ts.isCallExpression(occurrence)
+              ? occurrence
+              : undefined,
+            expression,
+          )
+        )
+          return undefined;
         return { expression, frame, from: previous };
       }
       if (current.kind === 'bound')
@@ -249,6 +377,7 @@ export const resolveSurfaceCallbacks = ({
       trace: Trace,
       href: ts.Expression,
       caller: SurfaceEndpoint,
+      frame: Frame,
     ) => {
       let value = href;
       while (ts.isParenthesizedExpression(value)) value = value.expression;
@@ -277,6 +406,35 @@ export const resolveSurfaceCallbacks = ({
         flow(trace, 'navigate-to', caller, nodeEndpoint(id), value);
         return;
       }
+      // 引数はこの mount の供給値だけをたどり、診断の anchor は元の href に保つ。
+      const resolveArgument = (input: ts.Expression) => {
+        let expression = input;
+        let argumentFrame = frame;
+        const seen = new Set<ts.Node>();
+        for (let depth = 0; depth < MAX_DEPTH; depth++) {
+          if (seen.has(expression)) break;
+          seen.add(expression);
+          const prop = readProp(argumentFrame, expression);
+          if (prop?.kind === 'bound') {
+            expression = unwrapExpression(prop.expression);
+            argumentFrame = prop.frame;
+            continue;
+          }
+          if (!isNil(prop) || adapters.isReassigned(expression)) break;
+          const alias = adapters.alias(expression);
+          if (isNil(alias)) break;
+          expression = unwrapExpression(alias);
+        }
+        return expression;
+      };
+      const paths = hrefPaths(value, resolveArgument);
+      const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
+      const target = targets?.length === 1 ? targets[0] : undefined;
+      if (!isNil(target)) {
+        trace.targets.add(target);
+        flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
+        return;
+      }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
     };
     const active = new Set<ts.Node>();
@@ -286,6 +444,7 @@ export const resolveSurfaceCallbacks = ({
       adapters,
     );
     let validation: Draft['branches'] | undefined;
+    let invokedRhf = false;
     const interpret = (trace: Trace, handler: Handler, occurrence: ts.Node) => {
       const { expression, frame, from } = handler;
       if (active.size >= MAX_DEPTH || trace.visits >= MAX_VISITS) {
@@ -389,17 +548,23 @@ export const resolveSurfaceCallbacks = ({
       const bindings = ts.isCallExpression(occurrence)
         ? localParameterCallers.forCall(fn, occurrence)
         : undefined;
+      const bodyFrame = ts.isCallExpression(occurrence)
+        ? callFrames.forCall(frame, fn, occurrence)
+        : frame;
       // props の供給は frame の同一性で管理するため、本文の間だけ引数を結ぶ。
       if (!isNil(bindings))
-        frame.parameterCallbacks = new Map([...(previous ?? []), ...bindings]);
+        bodyFrame.parameterCallbacks = new Map([
+          ...(previous ?? []),
+          ...bindings,
+        ]);
       active.add(fn);
       try {
-        walk(trace, fn.body, frame, target);
+        walk(trace, fn.body, bodyFrame, target);
       } finally {
         active.delete(fn);
         if (!isNil(bindings)) {
-          if (isNil(previous)) delete frame.parameterCallbacks;
-          else frame.parameterCallbacks = previous;
+          if (isNil(previous)) delete bodyFrame.parameterCallbacks;
+          else bodyFrame.parameterCallbacks = previous;
         }
       }
     };
@@ -438,6 +603,49 @@ export const resolveSurfaceCallbacks = ({
           return;
         }
       }
+      const factory = readRhfInvocation(call, adapters);
+      if (!isNil(factory)) {
+        if (unwrapExpression(call.expression) === factory)
+          for (const argument of factory.arguments)
+            walk(trace, argument, frame, owner);
+        for (const argument of call.arguments)
+          walk(trace, argument, frame, owner);
+        if (invokedRhf) {
+          issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+          return;
+        }
+        invokedRhf = true;
+        const handler = factory.arguments[rhfRole === 'valid' ? 0 : 1];
+        if (!isNil(handler)) {
+          const resolved = chase(
+            trace,
+            {
+              kind: 'bound',
+              expression: handler,
+              frame,
+              source: index.location(handler),
+            },
+            owner,
+            false,
+            handler,
+          );
+          if (!isNil(resolved)) interpret(trace, resolved, handler);
+        }
+        return;
+      }
+      // const に保存する送信関数は、戻り値が実際に呼ばれた箇所で追う。
+      if (
+        ts.isVariableDeclaration(call.parent) &&
+        call.parent.initializer === call &&
+        ts.isVariableDeclarationList(call.parent.parent) &&
+        (call.parent.parent.flags & ts.NodeFlags.Const) !== 0 &&
+        !isNil(readRhfFactory(call, adapters))
+      ) {
+        for (const argument of call.arguments)
+          walk(trace, argument, frame, owner);
+        return;
+      }
+      if (!isNil(contexts.readCall(call))) return;
       const callee = unwrapExpression(call.expression);
       const trusted = adapters.trustedKind(call);
       const isDomOperation = trusted === 'event' || trusted === 'focus';
@@ -500,6 +708,44 @@ export const resolveSurfaceCallbacks = ({
       }
       for (const argument of call.arguments)
         walk(trace, argument, frame, owner);
+      if (timerKind(context, call) === 'schedule') {
+        const argument = call.arguments[0];
+        const callback = isNil(argument)
+          ? undefined
+          : unwrapExpression(argument);
+        if (
+          isNil(callback) ||
+          (!inlineFunction(callback) && !ts.isIdentifier(callback)) ||
+          (ts.isIdentifier(callback) &&
+            (adapters.isReassigned(callback) ||
+              adapters.isTypeOnlyReference(callback) ||
+              !isNil(readProp(frame, callback))))
+        ) {
+          issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+          return;
+        }
+        const resolved = chase(
+          trace,
+          {
+            kind: 'bound',
+            expression: callback,
+            frame,
+            source: index.location(callback),
+          },
+          owner,
+          false,
+          call,
+        );
+        if (!isNil(resolved)) {
+          if (
+            inlineFunction(resolved.expression) ||
+            ts.isIdentifier(resolved.expression)
+          )
+            interpret(trace, resolved, call);
+          else issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+        }
+        return;
+      }
       if (trusted === 'pure') {
         // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
@@ -534,7 +780,7 @@ export const resolveSurfaceCallbacks = ({
         return;
       }
       if (kind === 'navigation' && !isNil(argument)) {
-        navigate(trace, argument, owner);
+        navigate(trace, argument, owner, frame);
         return;
       }
       if (!isNil(kind)) {
@@ -629,7 +875,7 @@ export const resolveSurfaceCallbacks = ({
       return { candidate, branches: [branch('handler', initial)] };
     const { expression, frame } = value;
     if (isNavigation) {
-      navigate(initial, expression, value.from);
+      navigate(initial, expression, value.from, frame);
       return { candidate, branches: [branch('handler', initial)] };
     }
     syntax(initial, expression);
@@ -674,8 +920,18 @@ export const resolveSurfaceCallbacks = ({
       };
     }
     interpret(initial, value, expression);
+    if (invokedRhf) {
+      const branches = [branch(rhfRole, initial)];
+      // 検証成功と失敗のそれぞれで、呼出後の処理も同じ frame から追う。
+      if (rhfRole === 'valid')
+        branches.push(...analyze(candidate, 'invalid').branches);
+      return { candidate, branches };
+    }
     return { candidate, branches: validation ?? [branch('handler', initial)] };
   };
 
-  return finalizeCallbackResults(index, candidates.map(analyze));
+  return finalizeCallbackResults(
+    index,
+    candidates.map((candidate) => analyze(candidate)),
+  );
 };

@@ -1,7 +1,9 @@
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
 import { buildInventory } from '../inventory';
+import { createStaticConstantReader } from './surfaceObjectSpread';
 
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,12 +14,16 @@ const arrayLibrary = readFileSync(
   'utf8',
 );
 
-const inspect = (source: string) =>
+const inspect = (source: string, files: Record<string, string> = {}) =>
   buildInventory(
     createSourceFixture({
       'lib.d.ts': arrayLibrary,
       'lib.es2015.core.d.ts': readFileSync(
         require.resolve('typescript/lib/lib.es2015.core.d.ts'),
+        'utf8',
+      ),
+      'lib.es2017.object.d.ts': readFileSync(
+        require.resolve('typescript/lib/lib.es2017.object.d.ts'),
         'utf8',
       ),
       'src/app/page.tsx': `
@@ -27,6 +33,7 @@ const inspect = (source: string) =>
       'src/app/actions.ts':
         "'use server'; export async function save() {} export async function reset() {}",
       'src/app/items.ts': "export const shared = ['save', 'reset'] as const;",
+      ...files,
     }),
   ).surfaceAnalysis;
 
@@ -74,11 +81,6 @@ describe('固定配列の標準mapによるJSX', () => {
   });
 
   it.each([
-    [
-      'オブジェクト要素へのプロパティアクセス',
-      "[{ id: 'a' }]",
-      '(item) => <Item key={item.id} />',
-    ],
     ['配列要素のspread', "['a', ...['b']]", '(id) => <Item key={id} />'],
     [
       'オブジェクト要素のspread',
@@ -215,11 +217,6 @@ describe('固定配列の標準mapによるJSX', () => {
       'ITEMS.map((name) => <button key={name} onClick={save}/>)',
     ],
     [
-      'importした配列',
-      "import { shared as ITEMS } from './items';",
-      'ITEMS.map((name) => <button key={name} onClick={save}/>)',
-    ],
-    [
       '配列の書き換え',
       "const ITEMS = ['save']; ITEMS[0] = 'reset';",
       'ITEMS.map((name) => <button key={name} onClick={save}/>)',
@@ -274,6 +271,454 @@ describe('固定配列の標準mapによるJSX', () => {
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_RENDER_VALUE',
     ]);
+  });
+});
+
+describe('importした固定データの描画', () => {
+  it('objectの行をkeyと供給元のhrefで描画し、定数名と別名の変更でもIDを保つ', () => {
+    const render = (name: string, alias: string) =>
+      inspect(
+        `
+        import { ${name} as ${alias} } from './items';
+        const FeatureCard = ({ feature: { href, title } }: {
+          feature: (typeof ${alias})[number]
+        }) =>
+          <a href={href}>{title}</a>;
+        export default function Page() {
+          return <main>{${alias}.map((feature) => (
+            <li key={feature.href}><FeatureCard feature={feature}/></li>
+          ))}</main>;
+        }
+        `,
+        {
+          'src/app/items.ts': `export const ${name} = [
+            { href: '/about', title: '説明' },
+            { href: '/help', title: 'ヘルプ' },
+          ] as const;`,
+          'src/app/about/page.tsx':
+            'export default function About() { return <main/>; }',
+          'src/app/help/page.tsx':
+            'export default function Help() { return <main/>; }',
+        },
+      );
+    const result = render('ABOUT_FEATURES', 'features');
+    const renamed = render('CARDS', 'renamed');
+    expect(result.diagnostics).toEqual([]);
+    expect(renamed.diagnostics).toEqual([]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual(
+      expect.arrayContaining([
+        { kind: 'resolved', targetIds: ['page:src/app/about/page.tsx'] },
+        { kind: 'resolved', targetIds: ['page:src/app/help/page.tsx'] },
+      ]),
+    );
+    expect(result.bindings).toHaveLength(2);
+    expect(result.sites.map(({ id }) => id)).toEqual(
+      renamed.sites.map(({ id }) => id),
+    );
+    expect(result.bindings.map(({ id }) => id)).toEqual(
+      renamed.bindings.map(({ id }) => id),
+    );
+    expect(result.sites.map(({ tag }) => tag)).toContain(
+      'array:map:@import:src/app/items.ts',
+    );
+  });
+
+  it('Object.valuesの行を読み、定数名と別名が変わってもIDを保つ', () => {
+    const render = (name: string, alias: string) =>
+      inspect(
+        `
+        import { ${name} as ${alias} } from './items';
+        export default function Page() {
+          return <main>{Object.values(${alias}).map(({ id }) =>
+            <button key={id} onClick={save}/>)}</main>;
+        }
+        `,
+        {
+          'src/app/items.ts': `export const ${name} = {
+          basic: { id: 'basic' }, detail: { id: 'detail' },
+        };`,
+          'src/app/sidebar.ts': `
+            import { ${name} as sections } from './items';
+            const { id } = sections.basic;
+            const values = Object.values(sections);
+            values[0]?.id;
+          `,
+        },
+      );
+    const result = render('creationSections', 'sections');
+    const renamed = render('renamedSections', 'renamed');
+    expect(result.diagnostics).toEqual([]);
+    expect(renamed.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#save'] },
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#save'] },
+    ]);
+    expect(result.sites.map(({ id }) => id)).toEqual(
+      renamed.sites.map(({ id }) => id),
+    );
+    expect(result.bindings.map(({ id }) => id)).toEqual(
+      renamed.bindings.map(({ id }) => id),
+    );
+    expect(result.sites.map(({ tag }) => tag)).toContain(
+      'array:values:@import:src/app/items.ts',
+    );
+  });
+
+  const mutableArray = "export const shared = ['save', 'reset'];";
+  const renderImported = (declaration: string, other = '') =>
+    inspect(
+      `
+      import { shared as ITEMS } from './items';
+      export default function Page() {
+        return <main>{ITEMS.map((name) =>
+          <button key={name} onClick={save}/>)}</main>;
+      }
+      `,
+      {
+        'src/app/items.ts': declaration,
+        'src/app/consumer.ts': `import { shared as values } from './items'; ${other}`,
+      },
+    );
+
+  it.each([
+    '',
+    "values.filter((name) => name === 'save');",
+    'values[0];',
+  ])('全参照が読み取りである可変型のconstを描画する %s', (other) => {
+    const result = renderImported(mutableArray, other);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+  });
+
+  it.each([
+    ['readonly string[]', true],
+    ['string[]', false],
+  ])('同じconstを引数型 %s に渡した場合を検証する', (parameterType, expected) => {
+    const result = renderImported(
+      mutableArray,
+      `declare function consume(items: ${parameterType}): void; consume(values);`,
+    );
+    expect(result.bindings).toHaveLength(expected ? 2 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it.each([
+    ['values;', true],
+    ['values[0];', true],
+    [
+      'declare function read(items: readonly string[]): void; read(values);',
+      true,
+    ],
+    ['declare function read(items: unknown): void; read(values);', false],
+    ["(values as string[]).push('x');", false],
+    ['values as string[];', false],
+    ['values satisfies readonly string[];', false],
+    ['(values);', false],
+    ['values!;', false],
+  ])('readonly型のscalar配列も参照 %s の読み取りを検証する', (use, expected) => {
+    const result = renderImported(
+      "export const shared: readonly string[] = ['save', 'reset'];",
+      use,
+    );
+    expect(result.bindings).toHaveLength(expected ? 2 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it('export文で公開された配列をimport元の実ファイルで区別する', () => {
+    const result = inspect(
+      `
+      import { shared as ITEMS } from './items';
+      import { shared as OTHER } from './other';
+      export default function Page() {
+        return <main>
+          {ITEMS.map((name) => <button key={name} onClick={save}/>)}
+          {OTHER.map((name) => <button key={name} onClick={reset}/>)}
+        </main>;
+      }
+      `,
+      {
+        'src/app/items.ts':
+          "const first = ['same']; export { first as shared };",
+        'src/app/other.ts': "export const shared = ['same'];",
+      },
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    expect(result.sites.map(({ tag }) => tag)).toEqual(
+      expect.arrayContaining([
+        'array:map:@import:src/app/items.ts',
+        'array:map:@import:src/app/other.ts',
+      ]),
+    );
+  });
+
+  it('同じimport元とkeyで衝突する描画は曖昧なまま報告する', () => {
+    const result = inspect(
+      `
+      import { first, second } from './items';
+      export default function Page() {
+        return <main>
+          {first.map((name) => <button key={name} onClick={save}/>)}
+          {second.map((name) => <button key={name} onClick={reset}/>)}
+        </main>;
+      }
+      `,
+      {
+        'src/app/items.ts':
+          "export const first = ['same']; export const second = ['same'];",
+      },
+    );
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_SITE_AMBIGUOUS',
+    );
+  });
+
+  it.each([
+    "values.push('other');",
+    'values.sort();',
+    'values.reverse();',
+    'values.splice(0, 1);',
+    "values[0] = 'other';",
+  ])('別ファイルで配列が変更され得る場合は未解決にする %s', (other) => {
+    const result = renderImported(mutableArray, other);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+  });
+
+  it.each([
+    "export let shared = ['save', 'reset'];",
+    "declare function value(): string; export const shared = ['save', value()];",
+  ])('読み取りだけでも静的なconstの条件を外れる配列は未解決にする %s', (declaration) => {
+    const result = renderImported(declaration);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+  });
+
+  it.each([
+    ['標準Object.values', '', true],
+    [
+      '要素アクセスで差し替えたObject.values',
+      "Object['values'] = () => [];",
+      false,
+    ],
+    [
+      '同じ型の別のObject',
+      'declare const fake: ObjectConstructor; const Object = fake;',
+      false,
+    ],
+  ])('%sのmapを検証する', (_name, setup, expected) => {
+    const result = inspect(
+      `
+      import { sections } from './items';
+      ${setup}
+      export default function Page() {
+        return <main>{Object.values(sections).map(({ id }) =>
+          <button key={id} onClick={save}/>)}</main>;
+      }
+      `,
+      {
+        'src/app/items.ts':
+          "export const sections = { basic: { id: 'basic' } } as const;",
+      },
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it.each([
+    ['静的な行', "'説明'", '', true],
+    ['動的な値', 'readLabel()', '', false],
+    [
+      '別のmapで行を変更',
+      "'説明'",
+      "rows.map((row) => row.label = '変更');",
+      false,
+    ],
+  ])('%sのobject配列を検証する', (_name, label, use, expected) => {
+    const result = inspect(
+      `
+      import { rows } from './items';
+      export default function Page() {
+        return <main>{rows.map((row) =>
+          <button key={row.id} onClick={save}>{row.label}</button>)}</main>;
+      }
+      `,
+      {
+        'src/app/items.ts': `declare function readLabel(): string;
+          export const rows = [{ id: 'first', label: ${label} }];`,
+        'src/app/consumer.ts': `import { rows } from './items'; ${use}`,
+      },
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  const renderRows = (declaration: string, use: string) =>
+    inspect(
+      `
+      import { rows } from './items';
+      export default function Page() {
+        return <main>{rows.map((row) =>
+          <button key={row.id} onClick={save}>{row.label}</button>)}</main>;
+      }
+      `,
+      {
+        'src/app/items.ts': declaration,
+        'src/app/consumer.tsx': `import { rows } from './items'; ${use}`,
+      },
+    );
+
+  it.each([
+    [
+      "const hit = rows.find((row) => row.id === 'first'); if (hit) hit.label;",
+      true,
+    ],
+    [
+      "const hit = rows.find((row) => row.id === 'first'); if (hit) hit.label = '変更';",
+      false,
+    ],
+    ["rows.filter((row) => row.id === 'first')[0].label;", true],
+    ["rows.filter((row) => row.id === 'first')[0].label = '変更';", false],
+    ['rows.slice().forEach((row) => row.label);', true],
+    ["rows.slice().forEach((row) => { row.label = '変更'; });", false],
+    ['rows.reduce((a, b) => b).label;', true],
+    ["rows.reduce((a, b) => b).label = 'x';", false],
+    ['rows.reduceRight((a, b) => b).label;', true],
+    ["rows.reduceRight((a, b) => b).label = 'x';", false],
+  ])('参照を返す配列メソッドの結果 %s を検証する', (use, expected) => {
+    const result = renderRows(
+      "export const rows = [{ id: 'first', label: '説明' }];",
+      use,
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it.each([
+    ['div', true],
+    ['Card', false],
+  ])('行のspreadを渡すJSX要素 %s を検証する', (tag, expected) => {
+    const result = renderRows(
+      "export const rows = [{ id: 'first', label: '説明' }];",
+      `
+      const Card = ({ label }: { label: string }) => <div>{label}</div>;
+      rows.map((row) => <${tag} {...row}/>);
+      `,
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it.each([
+    ['values[0].id;', true],
+    ["values[0].id = '変更';", false],
+    ['values.forEach((row) => row.id);', true],
+    ["values.forEach((row) => { row.id = '変更'; });", false],
+  ])('Object.valuesを保存したconstの利用 %s を検証する', (use, expected) => {
+    const result = inspect(
+      `
+      import { sections } from './items';
+      export default function Page() {
+        return <main>{Object.values(sections).map(({ id }) =>
+          <button key={id} onClick={save}/>)}</main>;
+      }
+      `,
+      {
+        'src/app/items.ts':
+          "export const sections = { basic: { id: 'basic' } };",
+        'src/app/consumer.ts': `
+          import { sections } from './items';
+          const values = Object.values(sections);
+          ${use}
+        `,
+      },
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it.each([
+    ['rows[0].label;', true],
+    ["rows[0].label = '変更';", false],
+    ['rows.map((row) => row.label);', true],
+    ["rows.map((row) => row.label = '変更');", false],
+  ])('readonly配列の行の利用 %s を検証する', (use, expected) => {
+    const result = renderRows(
+      "export const rows: readonly { id: string; label: string }[] = [{ id: 'first', label: '説明' }];",
+      use,
+    );
+    expect(result.bindings).toHaveLength(expected ? 1 : 0);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      expected ? [] : ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    );
+  });
+
+  it('配列とobjectの参照検査を別々にキャッシュする', () => {
+    const context = createSourceFixture({
+      'lib.d.ts': arrayLibrary,
+      'src/items.ts': "export const rows = ['first']; rows.map((row) => row);",
+    });
+    const source = context.files[0]?.sourceFile;
+    if (isNil(source)) throw new Error('fixtureのsourceがありません。');
+    const module = context.checker.getSymbolAtLocation(source);
+    if (isNil(module)) throw new Error('fixtureのmoduleがありません。');
+    const symbol = context.checker.getExportsOfModule(module)[0];
+    if (isNil(symbol)) throw new Error('fixtureのexportがありません。');
+    const reader = createStaticConstantReader(context);
+    expect(reader.onlyReadUses(symbol, true)).toBe(true);
+    expect(reader.onlyReadUses(symbol, false)).toBe(false);
+    const reversed = createStaticConstantReader(context);
+    expect(reversed.onlyReadUses(symbol, false)).toBe(false);
+    expect(reversed.onlyReadUses(symbol, true)).toBe(true);
+  });
+
+  it('関数の中のobject配列リテラルとプロパティkeyを描画する', () => {
+    const result = inspect(`
+      export default function Page() {
+        const rows = [{ id: 'first', label: '先頭' }, { id: 'last', label: '末尾' }];
+        return <main>{rows.map((row) =>
+          <button key={row.id} onClick={save}>{row.label}</button>)}</main>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    expect(result.sites.map(({ tag }) => tag)).toContain('array:map:rows');
+  });
+
+  it('その場のobject配列のプロパティkeyも従来の配列site名を使う', () => {
+    const result = inspect(`
+      export default function Page() {
+        return <main>{[{ id: 'first' }].map((row) =>
+          <button key={row.id} onClick={save}/>)}</main>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.sites.map(({ tag }) => tag)).toContain('array:map:[]');
   });
 });
 
