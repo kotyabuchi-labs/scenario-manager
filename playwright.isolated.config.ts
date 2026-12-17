@@ -20,6 +20,7 @@ export default defineConfig({
   outputDir: `test-results/isolated/${runId}/artifacts`,
   reporter: [
     ['list'],
+    ['./scripts/e2e/reporters/connectionFailures.ts'],
     ...playwrightVerificationReporter(
       './scripts/e2e/reporters/results.ts',
       'isolated',
