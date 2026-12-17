@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "f9820c6fd04be98e988494388bf14fbcf690e737c41f2cb75e422a907e60aa3b",
+    "fingerprint": "bd3be5f23b82b610b200bf8e3c3ee6b49c1b7f93bdcc4ea0238f633cf5730062",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2454,7 +2454,7 @@
       },
       {
         "path": "src/app/layout.tsx",
-        "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"
+        "hash": "fb3a26b57b73e86a065bafb191991aa1883f590e97633694bc0754c94584f0b2"
       },
       {
         "path": "src/app/manifest.ts",
@@ -15191,7 +15191,7 @@
       "kind": "function",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 22,
+        "line": 28,
         "column": 1
       },
       "symbol": "RootLayout",
@@ -112447,7 +112447,7 @@
       "kind": "contains",
       "source": {
         "file": "src/app/layout.tsx",
-        "line": 22,
+        "line": 28,
         "column": 1
       }
     },
@@ -145925,7 +145925,7 @@
         "tag": "function:src/app/_components/InteractionModalityTracker.tsx#InteractionModalityTracker",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 44,
+          "line": 50,
           "column": 9
         },
         "locator": [
@@ -150520,7 +150520,7 @@
         "tag": "function:src/components/providers/JotaiProvider.tsx#JotaiProvider",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 36,
+          "line": 42,
           "column": 9
         },
         "locator": [
@@ -157176,7 +157176,7 @@
         "tag": "function:src/app/_components/DevTools.tsx#DevTools",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 45,
+          "line": 51,
           "column": 9
         },
         "locator": [
@@ -211337,7 +211337,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/app/layout.tsx",
-          "line": 31,
+          "line": 37,
           "column": 9
         },
         "anchor": {
