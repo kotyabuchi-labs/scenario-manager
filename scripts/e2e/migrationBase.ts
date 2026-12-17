@@ -38,7 +38,7 @@ export const resolveMigrationBase = ({
   const isMergeOntoBase =
     parents.length === 2 && first === base && merged !== undefined;
   if (!isMergeOntoBase) {
-    // キューは「マージコミット・1組に PR 1件」で運用する（docs/plans/merge-queue.md）。
+    // キューは「マージコミット・1組に PR 1件」で運用する（docs/plans/done/merge-queue.md）。
     // それ以外の組では分岐点を決められないので、黙って比較元に戻さず止める。
     if (policy.event === 'merge_group')
       throw new Error(
