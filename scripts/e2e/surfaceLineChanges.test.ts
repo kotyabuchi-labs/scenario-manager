@@ -1,14 +1,22 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
+import { gitRead } from './gitObjects';
 import {
   captureSurfaceLineChanges,
   changedSurfaceTargets,
+  createFixedSurfaceLineChanges,
 } from './surfaceLineChanges';
+
+vi.mock('./gitObjects', async (original) => {
+  const actual = await original<typeof import('./gitObjects')>();
+  return { ...actual, gitRead: vi.fn(actual.gitRead) };
+});
 
 const roots: ReturnType<typeof createGithubEventGit>[] = [];
 afterEach(() => {
+  vi.mocked(gitRead).mockClear();
   for (const repo of roots.splice(0)) repo.cleanup();
 });
 
@@ -31,6 +39,51 @@ const fixture = () => {
 };
 
 describe('固定比較元のUI行差分', () => {
+  it('差分は行の照合が必要になるまで取得せず、その後は一度の取得結果を使う', () => {
+    const { root, base, site } = fixture();
+    const changes = createFixedSurfaceLineChanges(root, { base, head: base });
+    const diffCalls = () =>
+      vi.mocked(gitRead).mock.calls.filter(([, args]) => args[0] === 'diff');
+    changes.assertUnchanged();
+    expect(diffCalls()).toHaveLength(0);
+
+    expect(changes.isSiteChanged(site)).toBe(false);
+    expect(changes.isSiteChanged(site)).toBe(false);
+    changes.assertUnchanged();
+    expect(diffCalls()).toHaveLength(1);
+  });
+
+  it.each([
+    false,
+    true,
+  ])('取得後に固定入力を変えると差分を取り直さず拒否する（indexだけの変更=%s）', (indexOnly) => {
+    const { root, base, site, file, source, write, git } = fixture();
+    const changes = createFixedSurfaceLineChanges(root, { base, head: base });
+    expect(changes.isSiteChanged(site)).toBe(false);
+    const original = source.join('\n');
+    source[3] = '  >変更';
+    write(file, source.join('\n'));
+    if (indexOnly) {
+      git('add', file);
+      write(file, original);
+    }
+    expect(() => changes.assertUnchanged()).toThrow('UIの固定入力が変化');
+    expect(
+      vi.mocked(gitRead).mock.calls.filter(([, args]) => args[0] === 'diff'),
+    ).toHaveLength(1);
+  });
+
+  it('初回の行差分取得前に作業ファイルが変わった場合は取得せず拒否する', () => {
+    const { root, base, site, file, source, write } = fixture();
+    const changes = createFixedSurfaceLineChanges(root, { base, head: base });
+    source[3] = '  >変更';
+    write(file, source.join('\n'));
+    expect(() => changes.isSiteChanged(site)).toThrow('UIの固定入力が変化');
+    expect(
+      vi.mocked(gitRead).mock.calls.filter(([, args]) => args[0] === 'diff'),
+    ).toHaveLength(0);
+  });
+
   it('renameでパスだけが変わったsiteは変更扱いにしない', () => {
     const { root, git, commit, site, file, base } = fixture();
     const renamed = 'src/app/renamed page.tsx';

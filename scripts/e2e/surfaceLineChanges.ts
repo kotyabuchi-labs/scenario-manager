@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 
-import { gitRead } from './gitObjects';
+import { gitObjectFormat, gitRead, resolveGitCommit } from './gitObjects';
+import { readGitIndex } from './gitRecords';
+import { readWorkingFiles } from './gitWorkingFiles';
 
 import { createHash } from 'node:crypto';
 
@@ -107,6 +109,60 @@ export const captureSurfaceLineChanges = (
   };
 };
 
+/** 抽出前のHEAD・index・作業ファイルを固定し、行差分は初めて必要になった時に採取する。 */
+export const createFixedSurfaceLineChanges = (
+  root: string,
+  revisions: { base: string; head: string },
+) => {
+  const { base, head } = revisions;
+  const format = gitObjectFormat(root);
+  const readFingerprint = () => {
+    const revision = resolveGitCommit(root, 'HEAD');
+    if (revision !== head)
+      throw new Error('UI差分のHEADが固定HEADと一致しません。');
+    const index = readGitIndex(root, format);
+    const { workingFiles } = readWorkingFiles(
+      root,
+      format,
+      index,
+      [],
+      false,
+      (path) => path.startsWith('src/') || path === '.gitattributes',
+    );
+    if (
+      resolveGitCommit(root, 'HEAD') !== head ||
+      JSON.stringify(readGitIndex(root, format)) !== JSON.stringify(index)
+    )
+      throw new Error('UIの固定入力の採取中にHEADまたはindexが変化しました。');
+    return createHash('sha256')
+      .update(JSON.stringify([revision, index, workingFiles]))
+      .digest('hex');
+  };
+  const fingerprint = readFingerprint();
+  const assertUnchanged = () => {
+    if (readFingerprint() !== fingerprint)
+      throw new Error('検査中にUIの固定入力が変化しました。');
+  };
+  let changes: ReturnType<typeof captureSurfaceLineChanges> | undefined;
+  return {
+    base,
+    revision: head,
+    fingerprint,
+    assertUnchanged,
+    isSiteChanged: (site: SurfaceAnalysis['sites'][number]) => {
+      if (isNil(changes)) {
+        assertUnchanged();
+        const captured = captureSurfaceLineChanges(root, base);
+        if (captured.revision !== head)
+          throw new Error('UI差分のHEADが固定HEADと一致しません。');
+        assertUnchanged();
+        changes = captured;
+      }
+      return changes.isSiteChanged(site);
+    },
+  };
+};
+
 /** 現行 binding の site と mount の site を照合し、位置を証明できない不足は拒否する。 */
 export const changedSurfaceTargets = (
   analysis: SurfaceAnalysis,
@@ -130,3 +186,22 @@ export const changedSurfaceTargets = (
     return related.some((site) => !isNil(site) && current.isSiteChanged(site));
   };
 };
+
+/** 既に固定した差分を優先し、必要な場合にだけ比較元から採取する。 */
+export const createSurfaceTargetChangeCheck = ({
+  root,
+  base,
+  head,
+  analysis,
+  surfaceChanges,
+}: {
+  root: string;
+  base: string;
+  head?: string | undefined;
+  analysis: SurfaceAnalysis;
+  surfaceChanges?: ReturnType<typeof captureSurfaceLineChanges> | undefined;
+}) =>
+  changedSurfaceTargets(
+    analysis,
+    () => surfaceChanges ?? captureSurfaceLineChanges(root, base, head),
+  );

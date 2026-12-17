@@ -19,10 +19,7 @@ import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
 import { buildApprovalRequest } from './ledgerRebaseline';
 import { ARTIFACTS, collectStaticState } from './staticGate';
 import { readSurfaceStateAtRevision, SURFACE_ARTIFACTS } from './surfaceGate';
-import {
-  captureSurfaceLineChanges,
-  changedSurfaceTargets,
-} from './surfaceLineChanges';
+import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   assertSurfaceMigrationUnchanged,
   checkSurfacePending,
@@ -105,20 +102,18 @@ export const refreshLedger = async (
   });
   const initial = await captureWriterState(root, revisions);
   // 作り直しは比較元と、通常更新は固定HEADと比べる。ゲートの比較相手と揃える。
+  const comparisonBase =
+    mode === 'rebaseline' ? revisions.base : revisions.head;
   const coreCompared = baselineSchema.parse(
     parseArtifact(
-      readRevisionFile(
-        root,
-        mode === 'rebaseline' ? revisions.base : revisions.head,
-        ARTIFACTS.baseline,
-      ),
+      readRevisionFile(root, comparisonBase, ARTIFACTS.baseline),
       ARTIFACTS.baseline,
     ),
   );
-  const state = await collectStaticState(
-    root,
-    mode === 'rebaseline' ? revisions : { ...revisions, base: revisions.head },
-  );
+  const state = await collectStaticState(root, {
+    ...revisions,
+    base: comparisonBase,
+  });
   const coreIssues = checkBaseline({
     base: coreCompared,
     head: state.baseline,
@@ -148,6 +143,12 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
+  const isSiteChanged = createSurfaceTargetChangeCheck({
+    root,
+    base: comparisonBase,
+    analysis: state.inventory.surfaceAnalysis,
+    surfaceChanges: state.surfaceChanges,
+  });
   let approvalRequest: ReturnType<typeof buildApprovalRequest> | undefined;
   if (mode === 'rebaseline') {
     assertSurfaceMigrationUnchanged(history.migration, working.migration);
@@ -159,12 +160,7 @@ export const refreshLedger = async (
       head: { pending: state.surfacePending, migration: working.migration },
       current: state.surfacePending,
       allowDiagnostics: true,
-      isSiteChanged: changedSurfaceTargets(
-        state.inventory.surfaceAnalysis,
-        () =>
-          state.surfaceChanges ??
-          captureSurfaceLineChanges(root, revisions.base),
-      ),
+      isSiteChanged,
     });
     const core = coreIssues
       .filter(isNewSourceDiagnostic)
@@ -179,12 +175,8 @@ export const refreshLedger = async (
       base: history,
       head: { pending: state.surfacePending, migration: working.migration },
       current: state.surfacePending,
-      isSiteChanged: changedSurfaceTargets(
-        state.inventory.surfaceAnalysis,
-        () =>
-          state.surfaceChanges ??
-          captureSurfaceLineChanges(root, revisions.head),
-      ),
+      isUpdate: true,
+      isSiteChanged,
     });
   }
   const pending = serializeSurfacePending(state.surfacePending);

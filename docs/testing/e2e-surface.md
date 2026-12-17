@@ -85,7 +85,7 @@ UI の契約不足（`deficiency`）には、binding の site の要素の行に
 | ある | 変更されていない | 保存一覧が観測と一致すれば通る |
 | ある | 変更された | 契約待ちを解消する |
 
-固定比較元からの `git diff -U0 --find-renames` の現行側 hunk と、site の要素の開始行〜終了行が重なるかを確認する。削除だけの hunk は要素の内側に境界がある場合に変更とする。新規ファイルは変更扱いにする。site の行範囲を証明できない場合も契約・テストが必要。抽出の前後で HEAD・index・差分の一致を確認し、採取済みの差分で判定する。CI の証跡の再照合は固定 base と head のコミットを読む。変更された要素の不足は承認が一致しても通らない。
+固定比較元からの `git diff -U0 --find-renames` の現行側 hunk と、site の要素の開始行〜終了行が重なるかを確認する。削除だけの hunk は要素の内側に境界がある場合に変更とする。新規ファイルは変更扱いにする。site の行範囲を証明できない場合も契約・テストが必要。抽出の前後と検査の最後に HEAD・index・作業ファイルの内容の一致を確認する。行差分は契約不足の判定で必要になった時に一度だけ取得する。CI の証跡の再照合は固定 base と head のコミットを読む。変更された要素の不足は承認が一致しても通らない。
 
 ### 増えた集合と承認の形
 
@@ -123,6 +123,7 @@ E2E_LEDGER_REBASELINE_APPROVAL='[{"digest":"<出力の entry.digest>"}]' pnpm e2
 | `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 新しく書いた・直した要素の契約とテストを足す |
 | `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 変更した要素に残っている契約待ちを解消する |
 | `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 契約とテストを足すか、rebaseline の承認依頼に含まれるキーを管理者に確認してもらう |
+| `UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE` | update で行が変わっていない契約不足を追加しようとした。契約とテストを足すか、rebaseline と承認を使う |
 
 判定を変えるのは移行後の不足一覧の保守規則である。必須化する entry・観点・診断・選択の規則を示す `SURFACE_RULE_DIGEST` は従来の値を使う。
 

@@ -30,6 +30,8 @@ const DEFICIENCY_MESSAGES = {
   UI_SURFACE_NEW_DEFICIENCY_CHANGED: '行が変わった新しい契約不足',
   UI_SURFACE_EXISTING_DEFICIENCY_CHANGED: '行が変わった既存の契約待ち',
   UI_SURFACE_DEFICIENCY_UNAPPROVED: '承認の無い契約待ち',
+  UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE:
+    '契約が必要です（update では契約待ちを追加できません。追加するには rebaseline と承認が必要です）',
 } as const;
 
 type SurfaceDeficiencyReason = keyof typeof DEFICIENCY_MESSAGES;

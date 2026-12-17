@@ -16,10 +16,7 @@ import {
   readSurfaceMigrationHistoryAtRevision,
   readSurfaceStateAtRevision,
 } from './surfaceGate';
-import {
-  captureSurfaceLineChanges,
-  changedSurfaceTargets,
-} from './surfaceLineChanges';
+import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   checkSurfacePending,
   surfaceMigrationDigest,
@@ -128,9 +125,12 @@ export const assertSurfaceReceipt = ({
       head: saved,
       current: saved.pending,
       allowDiagnostics: true,
-      isSiteChanged: changedSurfaceTargets(current.surfaceAnalysis, () =>
-        captureSurfaceLineChanges(root, base, head),
-      ),
+      isSiteChanged: createSurfaceTargetChangeCheck({
+        root,
+        base,
+        head,
+        analysis: current.surfaceAnalysis,
+      }),
     });
     const previousCore = baselineSchema.parse(read(base, artifacts.baseline));
     const currentCore = baselineSchema.parse(read(head, artifacts.baseline));

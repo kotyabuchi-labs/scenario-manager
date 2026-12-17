@@ -425,6 +425,7 @@ describe('UI移行後の静的接続', () => {
             base,
             revision: head,
             fingerprint: digest,
+            assertUnchanged: vi.fn(),
             isSiteChanged,
           },
         },

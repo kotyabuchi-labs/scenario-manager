@@ -46,7 +46,7 @@ import { validateLedger } from './requirements';
 import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
-import { captureSurfaceLineChanges } from './surfaceLineChanges';
+import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
@@ -77,9 +77,7 @@ export const collectStaticState = async (
 ) => {
   const surfaceChanges = isNil(revisions)
     ? undefined
-    : captureSurfaceLineChanges(root, revisions.base);
-  if (!isNil(surfaceChanges) && surfaceChanges.revision !== revisions?.head)
-    throw new Error('UI差分のHEADが固定HEADと一致しません。');
+    : createFixedSurfaceLineChanges(root, revisions);
   const requirements = readRequirements(root);
   const testLinks = readCriteriaLinks(root);
   const inventory = buildInventory(...loadProductAndStorySources(root));
@@ -145,12 +143,7 @@ export const collectStaticState = async (
     ),
   });
   const legacy = await buildLegacy(root, reports);
-  if (
-    !isNil(revisions) &&
-    surfaceChanges?.fingerprint !==
-      captureSurfaceLineChanges(root, revisions.base).fingerprint
-  )
-    throw new Error('UIの抽出中に固定入力が変化しました。');
+  surfaceChanges?.assertUnchanged();
   return {
     ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,
@@ -558,12 +551,7 @@ export const checkStaticState = async ({
         : error;
     }
   }
-  if (
-    !isNil(state.surfaceChanges) &&
-    state.surfaceChanges.fingerprint !==
-      captureSurfaceLineChanges(root, revisions.base).fingerprint
-  )
-    throw new Error('静的検査中にUIの固定入力が変化しました。');
+  state.surfaceChanges?.assertUnchanged();
   return {
     ...surface.receipt,
     issues: isBootstrap

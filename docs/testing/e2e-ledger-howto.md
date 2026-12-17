@@ -426,6 +426,7 @@ it(
 | `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 行が変わった新しい契約不足 | 管理者の承認があっても通らない。手順1でその操作に契約・テストを足す |
 | `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 行が変わった既存の契約待ち | 手順1でその操作の契約待ちを解消する |
 | `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 行が変わっていない新しい契約待ちに承認が無い、または一致しない | 契約・テストを足すか、手順4で rebaseline し、その承認依頼を管理者に渡す |
+| `UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE` | update で行が変わっていない契約不足を追加しようとした | 契約・テストを足すか、手順4で rebaseline し、その承認依頼を管理者に渡す |
 | `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた保留があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |

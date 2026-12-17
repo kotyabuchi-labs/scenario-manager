@@ -182,6 +182,7 @@ export const checkSurfacePending = ({
   head,
   current,
   allowDiagnostics,
+  isUpdate,
   isSiteChanged,
 }: {
   base: SavedSurfaceState;
@@ -189,6 +190,8 @@ export const checkSurfacePending = ({
   current: SurfacePending;
   // 診断と、変更されていないsiteの契約待ちを承認候補にできる。
   allowDiagnostics?: boolean;
+  // updateの追加拒否では、rebaselineを案内する。
+  isUpdate?: boolean;
   isSiteChanged?: (target: string) => boolean;
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
@@ -210,7 +213,12 @@ export const checkSurfacePending = ({
       }
       if (isAdded && allowDiagnostics !== true) {
         if (!isNil(isSiteChanged))
-          reasons.set(item, 'UI_SURFACE_DEFICIENCY_UNAPPROVED');
+          reasons.set(
+            item,
+            isUpdate
+              ? 'UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE'
+              : 'UI_SURFACE_DEFICIENCY_UNAPPROVED',
+          );
         return true;
       }
       return isAdded && isNil(isSiteChanged);

@@ -313,6 +313,46 @@ describe('通常更新の保存境界', () => {
     expectNoWrites();
   });
 
+  it('通常更新で行の変わっていない契約不足を追加すると作り直しを案内する', async () => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    state.inventory.surfaceAnalysis.sites.push(site);
+    state.inventory.surfaceAnalysis.bindings.push(binding);
+    state.surfacePending = pending;
+    const prior = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(HEAD_FILES, prior);
+    setMigration(ARTIFACT_FILES, prior);
+    const isSiteChanged = vi.fn(() => false);
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      surfaceChanges: {
+        base: HEAD,
+        revision: HEAD,
+        fingerprint: DIGEST,
+        assertUnchanged: vi.fn(),
+        isSiteChanged,
+      },
+    });
+    vi.stubEnv(
+      'E2E_LEDGER_REBASELINE_APPROVAL',
+      JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: pending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    );
+    await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
+      '契約が必要です（update では契約待ちを追加できません。追加するには rebaseline と承認が必要です）',
+    );
+    expect(isSiteChanged).toHaveBeenCalledWith(site);
+    expectNoWrites();
+  });
+
   it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存する', async () => {
     setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
@@ -458,6 +498,7 @@ describe('通常更新の保存境界', () => {
         base: BASE,
         revision: HEAD,
         fingerprint: DIGEST,
+        assertUnchanged: vi.fn(),
         isSiteChanged,
       },
     });
