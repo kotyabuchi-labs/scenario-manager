@@ -226,6 +226,13 @@ const importIdentity = (context: SourceContext, input: ts.Expression) => {
       !safeQualifier(checker, symbol, declaration)
     )
       return undefined;
+    if (
+      moduleName === 'react' &&
+      members.length === 1 &&
+      members[0] === 'forwardRef' &&
+      !safeQualifier(checker, symbol, declaration)
+    )
+      return undefined;
     return {
       moduleName,
       packageName,
@@ -795,6 +802,70 @@ export const createSurfaceAdapters = (
     }
     return writtenProperties.get(symbol) ?? new Set<string>();
   };
+  const isLegacyButtonDeclaration = (declared: ts.VariableDeclaration) =>
+    index.filePath(declared) === REPO_BUTTON_PATH &&
+    ts.isIdentifier(declared.name) &&
+    declared.name.text === 'Button';
+  /** ReactのforwardRefに渡した、自作constの同期renderだけを取り出す。 */
+  const forwardRef = (opening: Opening) => {
+    const name = opening.tagName;
+    if (!ts.isIdentifier(name)) return undefined;
+    const checker = context.checker;
+    let symbol = checker.getSymbolAtLocation(name);
+    const seen = new Set<ts.Symbol>();
+    while (!isNil(symbol) && symbol.flags & ts.SymbolFlags.Alias) {
+      if (
+        seen.has(symbol) ||
+        symbol.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)
+      )
+        return undefined;
+      seen.add(symbol);
+      symbol = checker.getImmediateAliasedSymbol(symbol);
+    }
+    const declared = symbol?.valueDeclaration;
+    if (
+      isNil(symbol) ||
+      isNil(declared) ||
+      !ts.isVariableDeclaration(declared) ||
+      !ts.isIdentifier(declared.name) ||
+      !ts.isVariableDeclarationList(declared.parent) ||
+      !(declared.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declared.parent.parent) ||
+      !ts.isSourceFile(declared.parent.parent.parent) ||
+      [...propertyWrites(symbol)].some((name) => name !== 'displayName')
+    )
+      return undefined;
+    const path = index.filePath(declared);
+    const call = declared.initializer;
+    // 既存Buttonの操作とloading/asChildの判定、site IDは専用adapterで維持する。
+    if (
+      isNil(path) ||
+      isLegacyButtonDeclaration(declared) ||
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      !isNil(call.questionDotToken) ||
+      call.arguments.length !== 1
+    )
+      return undefined;
+    const factory = importIdentity(context, call.expression);
+    const render = call.arguments[0];
+    if (
+      factory?.moduleName !== 'react' ||
+      !['forwardRef', 'default.forwardRef'].includes(factory.name) ||
+      isNil(render) ||
+      (!ts.isArrowFunction(render) && !ts.isFunctionExpression(render)) ||
+      render.modifiers?.some(
+        (modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword,
+      ) ||
+      (ts.isFunctionExpression(render) && !isNil(render.asteriskToken))
+    )
+      return undefined;
+    return {
+      id: `export:${path}#${declared.name.text}`,
+      node: render,
+      isForwardRef: true,
+    };
+  };
   /** PandaCSS の styled で Ark の要素または要素名を包んだ部品を、その要素として扱う。 */
   const styledElementTag = (declared: ts.Declaration | undefined) => {
     if (
@@ -843,9 +914,7 @@ export const createSurfaceAdapters = (
     if (
       !isNil(declared) &&
       ts.isVariableDeclaration(declared) &&
-      index.filePath(declared) === REPO_BUTTON_PATH &&
-      ts.isIdentifier(declared.name) &&
-      declared.name.text === 'Button'
+      isLegacyButtonDeclaration(declared)
     ) {
       const known =
         buttons.get(declared) ?? isForwardedButton(context, declared);
@@ -898,6 +967,7 @@ export const createSurfaceAdapters = (
     if (
       imported?.moduleName === '@phosphor-icons/react/ssr' &&
       isDecorativePhosphorIcon(
+        checker,
         opening,
         imported.name,
         symbol?.declarations?.[0],
@@ -914,6 +984,27 @@ export const createSurfaceAdapters = (
       return {
         id: 'package:next/link#default',
         events: navigationEvents,
+        rendersChildren: true,
+      };
+    if (
+      !isNil(imported) &&
+      ['next/image', 'next/script'].includes(imported.moduleName) &&
+      imported.name === 'default'
+    )
+      return {
+        id: `package:${imported.moduleName}#default`,
+        events: [],
+        rendersChildren: false,
+        isPassiveNext: true,
+      };
+    if (
+      (imported?.moduleName === 'react-hook-form' &&
+        imported.name === 'FormProvider') ||
+      (imported?.moduleName === 'jotai' && imported.name === 'Provider')
+    )
+      return {
+        id: `package:${imported.moduleName}#${imported.name}`,
+        events: [],
         rendersChildren: true,
       };
     const element = arkElementName(imported);
@@ -934,6 +1025,7 @@ export const createSurfaceAdapters = (
   };
   return {
     tag,
+    forwardRef,
     intrinsicTag,
     portalChild,
     conditionalArkTag: (expression: ts.Expression) => {

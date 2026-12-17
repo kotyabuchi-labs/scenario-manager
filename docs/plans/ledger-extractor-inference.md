@@ -715,6 +715,13 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜6。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
 
+### Batch 25 の記録（2026-12-18、PR-C）
+
+- 試しの差分（共有メモの `batch25-forwardref.patch`）を、上限の見直しのあとに当てた。binding は 316 → 554（+238、消えたものは 0）。試しのとき（+201、−17）との差は、上限の見直しで中身が見えるようになった 5 つの layout にも forwardRef の部品が入っていたことと、上限で消えていた 17 件が消えなくなったこと。
+- UI の保留は 680 → 1228。契約待ち +235、callback が解決できない binding +215、描画の診断は差し引き +98（forwardRef の部品が解決でき、`SURFACE_UNRESOLVED_COMPONENT` が 94 件消えた）。`SURFACE_RENDER_LIMIT` と `SURFACE_COMPONENT_RECURSION` は増えていない。承認値の `#95 PR-C` を digest `4d425490…` に差し替えた。
+- レビューの指摘で直したもの: forwardRef の frame で「供給されていない prop は偽」とみなす規則が、文字だけの children（`<IconButton>保存</IconButton>`）にも当たり、children がある側の枝を黙って落としていた。文字だけの子は値が未確定として扱う。テンプレートのキャッシュを、通常の経路と forwardRef の経路で分けた。next/image・FormProvider・動的な見出しのテストを、それぞれの関心のファイルへ移した。直した後も binding と保留は変わらなかった（今のリポジトリには当たる使い方が無い）。
+- 見送ったもの: `surfaceProps.ts`（約 900 行）の分割。Batch 26 で同じファイルを触るので、そこでまとめて判断する。
+
 ### Review Checkpoint: Batch 25
 
 - [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過

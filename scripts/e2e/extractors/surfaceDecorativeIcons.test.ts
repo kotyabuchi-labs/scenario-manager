@@ -160,6 +160,43 @@ export default function Page() {
     expect(result.candidates.map(({ value }) => value.kind)).toEqual(['bound']);
   });
 
+  it('条件式・リテラルのunion・数値式の装飾属性を読む', () => {
+    const result = inspect(`
+      ${arrow}
+      declare const selected: boolean;
+      declare const weight: 'regular' | 'bold';
+      declare const width: number;
+      export default function Page() {
+        return <button onClick={save}>
+          <ArrowLeft aria-hidden color={selected ? 'red' : 'blue'}
+            weight={weight} size={width * 2} />
+        </button>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ value }) => value.kind)).toEqual(['bound']);
+  });
+
+  it.each([
+    ['条件式の片側が描画要素', "color={selected ? 'red' : <span />}"],
+    ['許可されないweightのunion', 'weight={weight}'],
+    ['数値sizeの代わりに未知の文字列', "size={width + 'px'}"],
+  ])('%sは未解決にする', (_name, attribute) => {
+    const result = inspect(`
+      ${arrow}
+      declare const selected: boolean;
+      declare const weight: 'regular' | 'invalid';
+      declare const width: number;
+      export default function Page() {
+        return <ArrowLeft aria-hidden ${attribute} />;
+      }
+    `);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+    expect(result.candidates).toEqual([]);
+  });
+
   it.each([
     '<ArrowLeft><button onClick={hidden} /></ArrowLeft>',
     '<ArrowLeft children={unknownChildren} />',

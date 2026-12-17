@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
+import { buildInventory } from '../inventory';
 import { createSourceIndex } from '../sourceIndex';
 import { extractRoutes } from './routes';
 import { productSurfaceRoots, storySurfaceRoots } from './surfaceRoots';
@@ -26,6 +27,75 @@ const bound = (candidate: Candidate | undefined) => {
     throw new Error('fixtureの値がありません。');
   return candidate.value;
 };
+
+const inspect = (page: string, files: Record<string, string> = {}) =>
+  buildInventory(
+    createSourceFixture({
+      'src/app/actions.ts':
+        "'use server'; export async function confirm() {}; export async function cancel() {}",
+      'src/app/page.tsx': `
+        import { confirm, cancel } from './actions';
+        ${page}
+      `,
+      ...files,
+    }),
+  ).surfaceAnalysis;
+
+describe('パッケージの描画部品', () => {
+  const packages = {
+    'node_modules/next/image.d.ts':
+      'declare function Image(props: unknown): unknown; export default Image;',
+    'node_modules/next/script.d.ts':
+      'declare function Script(props: unknown): unknown; export default Script;',
+    'node_modules/react-hook-form/index.d.ts':
+      'export declare function FormProvider(props: unknown): unknown;',
+    'node_modules/jotai/index.d.ts':
+      'export declare function Provider(props: unknown): unknown;',
+  };
+
+  it('描画のみの部品とProviderの子にある操作を読む', () => {
+    const result = inspect(
+      `
+        import Picture from 'next/image';
+        import Script from 'next/script';
+        import { FormProvider as Form } from 'react-hook-form';
+        import { Provider as Store } from 'jotai';
+        declare const methods: { register: () => void };
+        export default function Page() {
+          return <Form {...methods}><Store>
+            <Picture src="/image.png" alt="" />
+            <Script src="/script.js" />
+            <button id="save" onClick={confirm} />
+          </Store></Form>;
+        }
+      `,
+      packages,
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#confirm'] },
+    ]);
+  });
+
+  it.each([
+    ['next/image', 'onLoad'],
+    ['next/script', 'onReady'],
+  ])('%sの%sは診断を残す', (moduleName, event) => {
+    const result = inspect(
+      `
+        import Display from '${moduleName}';
+        export default function Page() { return <Display src="/file" ${event}={confirm} />; }
+      `,
+      packages,
+    );
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNSUPPORTED_EVENT',
+    ]);
+    expect(result.bindings).toEqual([]);
+  });
+});
 
 describe('描画箇所をentryとmountへ結び付ける', () => {
   it('siteのIDを維持し、イベント属性以外も含む要素全体の行範囲を記録する', () => {

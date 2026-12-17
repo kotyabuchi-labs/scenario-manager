@@ -15,6 +15,86 @@ const inspect = (page: string) =>
     }),
   ).surfaceAnalysis;
 
+const expectHandlers = (
+  result: ReturnType<typeof inspect>,
+  expected: readonly (readonly [string, string, string])[],
+) => {
+  expect(result.diagnostics).toEqual([]);
+  const sites = new Map(result.sites.map((site) => [site.id, site]));
+  const handlers = result.bindings.flatMap((binding) =>
+    binding.branches.map(({ resolution }) => [
+      sites.get(binding.mountSiteIds[0] ?? '')?.locator.at(-1),
+      sites.get(binding.siteId)?.tag,
+      resolution.kind === 'resolved' ? resolution.targetIds : resolution.kind,
+    ]),
+  );
+  expect(handlers).toHaveLength(expected.length);
+  expect(handlers).toEqual(
+    expect.arrayContaining(
+      expected.map(([mount, tag, action]) => [
+        `id=${mount}`,
+        tag,
+        [`action:src/app/actions.ts#${action}`],
+      ]),
+    ),
+  );
+};
+
+describe('mountごとに決まる見出し要素', () => {
+  const header = `
+    type Props = { level?: 'h1' | 'h2'; onClick: () => void; id: string };
+    const Header = ({ level: Title = 'h2', onClick }: Props) => <Title onClick={onClick} />;
+  `;
+
+  it('既定値とmountのリテラルからそれぞれの要素を読む', () => {
+    const result = inspect(`
+      ${header}
+      export default function Page() {
+        return <>
+          <Header id="default" onClick={confirm} />
+          <Header id="literal" level="h1" onClick={cancel} />
+        </>;
+      }
+    `);
+    expectHandlers(result, [
+      ['default', 'intrinsic:h2', 'confirm'],
+      ['literal', 'intrinsic:h1', 'cancel'],
+    ]);
+  });
+
+  it('供給値が型のunionだけなら描画要素を確定しない', () => {
+    const result = inspect(`
+      ${header}
+      declare const heading: 'h1' | 'h2';
+      export default function Page() {
+        return <Header id="unknown" level={heading} onClick={confirm} />;
+      }
+    `);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+    expect(result.bindings).toEqual([]);
+  });
+
+  it('供給元の条件がmountで決まる場合に限って要素を読む', () => {
+    const result = inspect(`
+      ${header}
+      const Panel = ({ compact, run }: { id: string; compact: boolean; run: () => void }) =>
+        <Header id="heading" level={compact ? 'h2' : 'h1'} onClick={run} />;
+      export default function Page() {
+        return <>
+          <Panel id="compact" compact={true} run={confirm} />
+          <Panel id="full" compact={false} run={cancel} />
+        </>;
+      }
+    `);
+    expectHandlers(result, [
+      ['compact', 'intrinsic:h2', 'confirm'],
+      ['full', 'intrinsic:h1', 'cancel'],
+    ]);
+  });
+});
+
 describe('ローカルconstで分割代入したpropsの描画と操作', () => {
   it('供給元frameから3種類のtone・fallback・操作を対応付ける', () => {
     const result = inspect(`
