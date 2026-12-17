@@ -1,0 +1,132 @@
+[
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#updateStatusAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "運営が新規の投稿の状態を対応中に変えると、投稿の状態が変わり、変えた運営を記録した状態の履歴が1行できる。運営の新規リクエストからの再取得、ほかの列の保持、一覧と詳細の再検証を確認する。履歴は後始末で日時の表記のまま消せることを、fixtureの後始末の完了で確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿の状態を運営が変えると、投稿者にだけ変わった後の状態を持つ状態の通知（FEEDBACK_STATUS_CHANGED）が1件でき、投票した人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
+        "basis": [
+          "docs/plans/notifications.md#step-15-1-updatestatusaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:122",
+          "src/app/(main)/feedback/adapter.ts:388",
+          "supabase/migrations/0030_feedback_status_history.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-status",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "運営だけが状態を変えられる。運営は成功し、匿名はログイン要求、投稿者と非参加者は管理者権限なしで拒否する。拒否時は投稿と履歴を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-15-1-updatestatusaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:122",
+          "src/app/(main)/feedback/adapter.ts:388",
+          "supabase/migrations/0030_feedback_status_history.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "知らない状態への変更を拒否し、投稿と履歴を保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-15-1-updatestatusaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:122",
+          "src/app/(main)/feedback/adapter.ts:388",
+          "supabase/migrations/0030_feedback_status_history.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unknown-status",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

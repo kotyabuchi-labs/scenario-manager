@@ -1,0 +1,136 @@
+[
+  {
+    "target": "api:src/app/api/notifications/summary/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "通知のfixtureで運営が状態を変えて投稿者あての通知を1件作ったあと、投稿者の新規リクエストでGETすると、HTTP 200とCache-Control: private, no-storeを返し、未読の件数1と、操作した人・フィードバックを埋め込んだその通知を新しい通知として返す。Action境界と同じ利用者Cookieでの観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
+          "src/app/api/notifications/summary/route.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインのGETは401とUnauthorizedを返す。投稿者あての通知があるとき、ほかの利用者のGETは未読の件数0と空の一覧を返し、他人あての通知を含めない。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
+          "src/app/api/notifications/summary/route.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "投稿者あての通知があるとき、anonの鍵での直接のSELECTは1件も返さず、ほかの利用者のJWTでその通知のIDを指定した直接のSELECTも、エラー無しで空を返す。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
+          "src/app/api/notifications/summary/route.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/notifications/summary/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "通知のfixtureで運営が状態を変えて投稿者あての通知を1件作ったあと、投稿者の新規リクエストでGETすると、HTTP 200とCache-Control: private, no-storeを返し、未読の件数1と、操作した人・フィードバックを埋め込んだその通知を新しい通知として返す。Action境界と同じ利用者Cookieでの観測とする。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
+          "src/app/api/notifications/summary/route.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

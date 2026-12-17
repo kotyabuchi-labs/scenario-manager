@@ -15,6 +15,7 @@ import type { Preview } from '@storybook/react';
 if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(auth)/logout/actions.ts'));
   sb.mock(import('../src/app/(main)/feedback/actions.ts'));
+  sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/import/actions.ts'));
@@ -48,7 +49,11 @@ const preview: Preview = {
         // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない
         createElement(
           StoryQueryProvider,
-          { key: context.id },
+          {
+            key: context.id,
+            // Story の parameters.queryData（StoryQueryData の形）
+            initialData: context.parameters.queryData,
+          },
           createElement(Story),
         ),
         process.env.NODE_ENV === 'development' &&

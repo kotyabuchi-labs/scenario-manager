@@ -1,0 +1,6 @@
+id: edge.uses.entity.notifications.entity.game.sessions
+kind: uses
+source: entity.notifications
+target: entity.game_sessions
+label: session_id
+properties: {}

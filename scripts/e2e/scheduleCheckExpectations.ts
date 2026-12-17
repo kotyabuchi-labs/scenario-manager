@@ -2,6 +2,11 @@ import { isNil } from 'ramda';
 
 import { bindDiscovery } from './discoveryBindings';
 import { discoverySchema } from './discoverySchema';
+import {
+  NOTIFICATION_INBOX_CASES,
+  NOTIFICATION_INBOX_FIXTURE,
+  notificationInboxCase,
+} from './notificationIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -24,7 +29,7 @@ const APPLICATION_ACTIONS = [
 const APPLICATION_RENDER_SURFACES = new Set([
   'surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82',
   'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
-  'surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3',
+  'surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd',
 ]);
 /** 日程の fixture で、表示だけを確かめる case の操作に使える立場。 */
 const READ_ONLY_OPERATORS = ['creator-only', 'keeper-only', 'confirmed-player'];
@@ -38,10 +43,59 @@ type ScheduleExpectation = {
   fixture:
     | 'schedule'
     | typeof APPLICATION_FIXTURE
-    | typeof FEEDBACK_VOTE_FIXTURE;
+    | typeof FEEDBACK_VOTE_FIXTURE
+    | typeof NOTIFICATION_INBOX_FIXTURE;
   operator: string;
   observer: string | undefined;
 };
+/** isolated の実行に割り当てた actor と variant が、fixture ごとの決まりに合うか。 */
+const hasExpectedIsolatedActors = ({
+  fixture,
+  caseId,
+  operator,
+  observer,
+  variant,
+  isReadOnly,
+}: {
+  fixture: ScheduleExpectation['fixture'];
+  caseId: string;
+  operator: string | undefined;
+  observer: string | undefined;
+  variant: string;
+  isReadOnly: boolean;
+}) => {
+  if (fixture === NOTIFICATION_INBOX_FIXTURE)
+    return (
+      operator === 'applicant' &&
+      isNil(observer) &&
+      variant === notificationInboxCase(caseId)?.variant
+    );
+  if (fixture === APPLICATION_FIXTURE)
+    return (
+      operator === 'applicant' &&
+      observer === 'creator-only' &&
+      variant === 'applicant'
+    );
+  if (fixture === FEEDBACK_VOTE_FIXTURE)
+    return operator === 'outsider' && isNil(observer) && variant === 'voter';
+  return (
+    (isReadOnly
+      ? READ_ONLY_OPERATORS.includes(operator ?? '')
+      : ['creator-only', 'keeper-only'].includes(operator ?? '')) &&
+    (isNil(observer) ||
+      (observer === 'confirmed-player' && operator !== observer)) &&
+    (caseId !== 'schedule-confirm-persist' || !isNil(observer))
+  );
+};
+
+/** case の ID から、使うべき fixture の種類を決める。 */
+const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
+  if (caseId === APPLICATION_CASE) return APPLICATION_FIXTURE;
+  if (caseId === FEEDBACK_VOTE_CASE) return FEEDBACK_VOTE_FIXTURE;
+  if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
+  return 'schedule';
+};
+
 /** isolatedの実登録と照合し、日程4条件と申請・投票の両projectを必須にする。 */
 export const createScheduleExpectations = (
   ledger: Ledger,
@@ -74,12 +128,7 @@ export const createScheduleExpectations = (
     );
   const expected: ScheduleExpectation[] = [];
   for (const item of cases.filter(({ status }) => status === 'implemented')) {
-    const fixture =
-      item.caseId === APPLICATION_CASE
-        ? APPLICATION_FIXTURE
-        : item.caseId === FEEDBACK_VOTE_CASE
-          ? FEEDBACK_VOTE_FIXTURE
-          : 'schedule';
+    const fixture = isolatedFixtureOf(item.caseId);
     if (item.fixture !== fixture)
       throw new Error('isolated caseのfixtureが一致しません。');
     if (
@@ -147,21 +196,14 @@ export const createScheduleExpectations = (
       const observer = execution.actorBindings.find(
         ({ role }) => role === 'observer',
       )?.actor;
-      const hasExpectedActors =
-        fixture === APPLICATION_FIXTURE
-          ? operator === 'applicant' &&
-            observer === 'creator-only' &&
-            execution.variant === 'applicant'
-          : fixture === FEEDBACK_VOTE_FIXTURE
-            ? operator === 'outsider' &&
-              isNil(observer) &&
-              execution.variant === 'voter'
-            : (isReadOnly
-                ? READ_ONLY_OPERATORS.includes(operator ?? '')
-                : ['creator-only', 'keeper-only'].includes(operator ?? '')) &&
-              (isNil(observer) ||
-                (observer === 'confirmed-player' && operator !== observer)) &&
-              (item.caseId !== 'schedule-confirm-persist' || !isNil(observer));
+      const hasExpectedActors = hasExpectedIsolatedActors({
+        fixture,
+        caseId: item.caseId,
+        operator,
+        observer,
+        variant: execution.variant,
+        isReadOnly,
+      });
       if (
         !hasExpectedActors ||
         execution.actorBindings.length !== (isNil(observer) ? 1 : 2) ||
@@ -243,6 +285,25 @@ export const createScheduleExpectations = (
       ).length !== 1
     )
       throw new Error('投票の必要2条件が不足しています。');
+    // 流す構成では1件、流さない構成（PC だけ・スマホだけ）では0件を必須にする
+    for (const [caseId, definition] of Object.entries(
+      NOTIFICATION_INBOX_CASES,
+    )) {
+      const { variant } = definition;
+      const projects: readonly string[] = definition.projects ?? PROJECTS;
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === NOTIFICATION_INBOX_FIXTURE &&
+            entry.test.project === project &&
+            entry.binding === 'main' &&
+            entry.variant === variant &&
+            entry.operator === 'applicant',
+        ).length !== (projects.includes(project) ? 1 : 0)
+      )
+        throw new Error('通知の受け手のcaseの必要条件が不足しています。');
+    }
   }
   return expected;
 };

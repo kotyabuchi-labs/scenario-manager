@@ -122,6 +122,9 @@ lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`sc
 ### PR を作ったら構成図を判断する
 PR の Artifacts タブのうち、画面の見比べ（Visual Diff）は CI（`pr-visual-diff.yml`）が push のたびに自動で付ける。構成図（Architecture）は自動では付かないので、PR を作ったら（`/build-feature` の流れでも、バグ修正や単発の PR でも）、データの流れ・層の分け方・3ファイル以上のつながり・CI や開発用の道具の流れが変わるかを確かめ、変わるなら `/pr-artifact` で付ける。変わらなければ付けない。
 
+### PR を作ったら Auto-fix をオンにする
+Claude Desktop の Auto-fix は、PR の CI の失敗・main との衝突・レビューのコメントをセッションに知らせ、直して push させる仕組みで、PR ごとにオンにする（プロジェクト全体の既定の設定は無い）。PR を作ったら（サブセッションが作るときも）、`ccd_pr` の `bind_pr` で PR を結び、`set_monitor` で Auto-fix をオンにする。自動モードの判定などでオンにできなかったときは、そのことと PR の番号をユーザーに伝え、そのセッションに「PR を Auto-fix して」とはっきり指示してもらってから、もう一度 `set_monitor` を呼ぶ（アプリの PR の表示には Auto-fix の切り替えが無い）。自動マージはオンにしない。
+
 ---
 
 ## 6. テスト

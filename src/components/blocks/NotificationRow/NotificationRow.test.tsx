@@ -1,0 +1,227 @@
+import { composeStories } from '@storybook/react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import * as stories from './NotificationRow.stories';
+
+const {
+  ApplicationReceived,
+  ApplicationApproved,
+  ParticipantAdded,
+  ParticipantWithdrawn,
+  ScheduleRequestedOnApproval,
+  DateConfirmed,
+  SessionCancelled,
+  CharacterSheetRequested,
+  ActorDeleted,
+  FeedbackStatusChanged,
+  FeedbackComment,
+  Read,
+} = composeStories(stories);
+
+/** 行の1行目（見出し）と2行目（補足）を読む。 */
+const readLines = () => {
+  const link = screen.getByRole('link');
+  const title = link.querySelector('[data-part="title"]')?.textContent;
+  const detail =
+    link.querySelector('[data-part="detail"]')?.textContent ?? null;
+  return { title, detail };
+};
+
+describe('通知の行の文言', () => {
+  it('参加申請が届いた通知は、1行目に「ゆずさんが「夜明けのない図書館」に参加を申請しました」を出す', () => {
+    render(<ApplicationReceived />);
+    expect(readLines().title).toBe(
+      'ゆずさんが「夜明けのない図書館」に参加を申請しました',
+    );
+  });
+
+  it('承認の通知は、1行目に「「夜明けのない図書館」への参加が承認されました」を出す', () => {
+    render(<ApplicationApproved />);
+    expect(readLines().title).toBe(
+      '「夜明けのない図書館」への参加が承認されました',
+    );
+  });
+
+  it(
+    '参加者に追加された通知は、1行目に「「夜明けのない図書館」の参加者に追加されました」を出す',
+    { meta: { criteria: ['notifications.display.participant-added'] } },
+    () => {
+      render(<ParticipantAdded />);
+      expect(readLines().title).toBe(
+        '「夜明けのない図書館」の参加者に追加されました',
+      );
+    },
+  );
+
+  it(
+    '辞退の通知は、1行目に「ゆずさんが「夜明けのない図書館」を辞退しました」を出す',
+    { meta: { criteria: ['notifications.display.participant-withdrawn'] } },
+    () => {
+      render(<ParticipantWithdrawn />);
+      expect(readLines().title).toBe(
+        'ゆずさんが「夜明けのない図書館」を辞退しました',
+      );
+    },
+  );
+
+  it(
+    '日程の調整中に承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」を出す',
+    {
+      meta: {
+        criteria: ['notifications.display.schedule-requested-on-approval'],
+      },
+    },
+    () => {
+      render(<ScheduleRequestedOnApproval />);
+      expect(readLines().title).toBe(
+        '「深海卓」への参加が承認されました。スケジュールを出してください',
+      );
+    },
+  );
+
+  it(
+    'キャラシの依頼の通知は、1行目に「「深海卓」のキャラシを登録してください」を出す',
+    { meta: { criteria: ['notifications.display.character-sheet-requested'] } },
+    () => {
+      render(<CharacterSheetRequested />);
+      expect(readLines().title).toBe('「深海卓」のキャラシを登録してください');
+    },
+  );
+
+  it(
+    '操作した人が退会した参加申請の通知は、1行目に「退会したユーザーが「夜明けのない図書館」に参加を申請しました」を出す',
+    { meta: { criteria: ['notifications.display.actor-deleted'] } },
+    () => {
+      render(<ActorDeleted />);
+      expect(readLines().title).toBe(
+        '退会したユーザーが「夜明けのない図書館」に参加を申請しました',
+      );
+    },
+  );
+
+  it('フィードバックの状態が変わった通知は、1行目に「「ダークモードに対応してほしい」が対応中になりました」を出す', () => {
+    render(<FeedbackStatusChanged />);
+    expect(readLines().title).toBe(
+      '「ダークモードに対応してほしい」が対応中になりました',
+    );
+  });
+
+  it(
+    '日程が決まった通知は、2行目に確定している日程の日時を出す',
+    { meta: { criteria: ['notifications.display.date-confirmed'] } },
+    () => {
+      render(<DateConfirmed />);
+      expect(readLines()).toEqual({
+        title: '「廃線ラストトレイン卓」の日程が決まりました',
+        detail: '12月5日（土） 13:00〜18:00',
+      });
+    },
+  );
+
+  it(
+    '中止の通知は、2行目を出さない',
+    { meta: { criteria: ['notifications.display.session-cancelled'] } },
+    () => {
+      render(<SessionCancelled />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」が中止になりました',
+        detail: null,
+      });
+    },
+  );
+
+  it(
+    '運営のコメントの通知は、2行目にコメントの本文を出す',
+    { meta: { criteria: ['notifications.display.feedback-comment'] } },
+    () => {
+      render(<FeedbackComment />);
+      expect(readLines()).toEqual({
+        title: '「スマホで募集を絞り込みたい」に運営がコメントしました',
+        detail: '次の更新で、募集一覧の絞り込みをスマホでも使えるようにします',
+      });
+    },
+  );
+});
+
+describe('通知の行の未読', () => {
+  it(
+    '未読の行には「未読」を出す',
+    { meta: { criteria: ['notifications.display.unread-label'] } },
+    () => {
+      render(<ApplicationReceived />);
+      expect(screen.getByRole('link')).toHaveTextContent('未読');
+    },
+  );
+
+  it(
+    '既読の行には「未読」を出さない',
+    { meta: { criteria: ['notifications.display.unread-label'] } },
+    () => {
+      render(<Read />);
+      expect(screen.getByRole('link')).not.toHaveTextContent('未読');
+    },
+  );
+});
+
+describe('通知の行の移る先', () => {
+  it(
+    '参加申請が届いた通知を押すと、そのセッションの参加申請の画面に移る',
+    { meta: { criteria: ['notifications.link.application-received'] } },
+    () => {
+      render(<ApplicationReceived />);
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-library/applications',
+      );
+    },
+  );
+
+  it(
+    'スケジュールの提出の依頼を押すと、そのセッションのスケジュールの提出の画面に移る',
+    { meta: { criteria: ['notifications.link.schedule-requested'] } },
+    () => {
+      render(<ScheduleRequestedOnApproval />);
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-deepsea/schedule/availability',
+      );
+    },
+  );
+
+  it(
+    'ほかのセッションの通知を押すと、そのセッションの詳細に移る',
+    { meta: { criteria: ['notifications.link.other-session'] } },
+    () => {
+      const cases = [
+        [ApplicationApproved, '/sessions/session-library'],
+        [ParticipantAdded, '/sessions/session-library'],
+        [ParticipantWithdrawn, '/sessions/session-library'],
+        [DateConfirmed, '/sessions/session-train'],
+        [SessionCancelled, '/sessions/session-deepsea'],
+        [CharacterSheetRequested, '/sessions/session-deepsea'],
+      ] as const;
+      for (const [Story, href] of cases) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute('href', href);
+        unmount();
+      }
+    },
+  );
+
+  it(
+    'フィードバックの通知を押すと、そのフィードバックの詳細に移る',
+    { meta: { criteria: ['notifications.link.feedback'] } },
+    () => {
+      const cases = [
+        [FeedbackStatusChanged, '/feedback/feedback-dark'],
+        [FeedbackComment, '/feedback/feedback-filter'],
+      ] as const;
+      for (const [Story, href] of cases) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute('href', href);
+        unmount();
+      }
+    },
+  );
+});

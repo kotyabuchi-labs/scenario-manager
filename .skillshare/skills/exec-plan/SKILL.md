@@ -108,7 +108,7 @@ TodoList の各タスクを上から順番に実行する。
 6. **TaskUpdate** で Batch タスクを `completed` に変更
 7. 次の Batch に進む
 
-**最終 Batch 完了後は閾値に関係なく `/review-diff` を必ず実行する。**
+**最終 Batch 完了後は閾値に関係なく `/review-diff` を必ず実行する。** その前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える。Batch ごとの `/review-diff` はその Batch の差分しか見ないので、別の Batch で足したファイルどうしの重複は拾えない（`tdd-workflow.md` の⑤）。
 
 ### Step 5: 完了報告
 

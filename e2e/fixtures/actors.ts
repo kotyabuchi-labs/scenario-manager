@@ -65,17 +65,18 @@ const prepareActorFactory = async (
       auth_user_id: authUserId,
       user_name: `e2e_${appUserId.toLowerCase()}`,
       nickname: `E2E ${kind}`,
-      role: 'MEMBER',
+      role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
     };
     const user = await admin
       .from('users')
       .insert(row)
-      .select('user_id, auth_user_id')
+      .select('user_id, auth_user_id, role')
       .single();
     if (
       !isNil(user.error) ||
       user.data?.user_id !== appUserId ||
-      user.data.auth_user_id !== authUserId
+      user.data.auth_user_id !== authUserId ||
+      user.data.role !== row.role
     )
       throw new Error('fixtureのアプリユーザー作成に失敗しました。');
     await journal.record(userResource);
@@ -148,7 +149,46 @@ export const createFeedbackVoteActors = async (
   };
 };
 
+/** 通知のcaseで、セッションとフィードバックの両方の出来事に関わる6人を作る。 */
+export const createNotificationActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create, anonymous } = await prepareActorFactory(connection, journal);
+  return {
+    'creator-only': await create('creator-only'),
+    'keeper-only': await create('keeper-only'),
+    applicant: await create('applicant'),
+    'confirmed-player': await create('confirmed-player'),
+    outsider: await create('outsider'),
+    moderator: await create('moderator'),
+    anonymous: anonymous(),
+  };
+};
+
+/** 通知の画面とベルのisolatedのcaseで、通知の受け手と、通知を作った相手の2人を作る。 */
+export const createNotificationInboxActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return {
+    applicant: await create('applicant'),
+    'keeper-only': await create('keeper-only'),
+  };
+};
+
 type FeedbackVoteActors = Awaited<ReturnType<typeof createFeedbackVoteActors>>;
 type CaseActors = Awaited<ReturnType<typeof createCaseActors>>;
 type ApplicationActors = Awaited<ReturnType<typeof createApplicationActors>>;
-export type { ApplicationActors, CaseActors, FeedbackVoteActors };
+type NotificationActors = Awaited<ReturnType<typeof createNotificationActors>>;
+type NotificationInboxActors = Awaited<
+  ReturnType<typeof createNotificationInboxActors>
+>;
+export type {
+  ApplicationActors,
+  CaseActors,
+  FeedbackVoteActors,
+  NotificationActors,
+  NotificationInboxActors,
+};

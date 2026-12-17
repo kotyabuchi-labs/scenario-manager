@@ -32,49 +32,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#updateStatusAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -131,20 +89,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -228,49 +172,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -936,6 +838,24 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
         "syntaxHash": "ed941af9d84712154d140dc533c87f1940f327fd09061db59a7175c736b67c3b",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
+        "syntaxHash": "37b4637b79ca0b46784e018030ec1218d224f0e9fba7c185eeb81d82c424ffb6",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx#NotificationViewFilter",
+        "syntaxHash": "9fbf01c36a409bdbc95fd245f745ac39bc6fcff445af4a26581c19782861bfbe",
         "occurrence": 0
       }
     },
@@ -2925,6 +2845,15 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
         "syntaxHash": "69b3b40673be1c988a9117f7e6e5c20ae07178b536f0aa815a9001cf91ec82a5",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+        "syntaxHash": "d38d5d0d5e8be309bfa79de470aa3022d0a5fe40e91c593bfb7eb99f2e0c6ff1",
         "occurrence": 0
       }
     },

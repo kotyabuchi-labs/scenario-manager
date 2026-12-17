@@ -169,20 +169,65 @@ export const FeedbackPriorities = {
   },
 } as const;
 
+/** 通知の種類。label は行に出す種類の言葉、category は通知の画面の絞り込みの区分（requirements-notifications.md §5.3） */
 export const NotificationTypes = {
+  APPLICATION_RECEIVED: {
+    value: 'APPLICATION_RECEIVED',
+    label: '参加申請',
+    category: 'session',
+  },
+  APPLICATION_APPROVED: {
+    value: 'APPLICATION_APPROVED',
+    label: '参加申請',
+    category: 'session',
+  },
+  PARTICIPANT_ADDED: {
+    value: 'PARTICIPANT_ADDED',
+    label: '参加者',
+    category: 'session',
+  },
+  PARTICIPANT_WITHDRAWN: {
+    value: 'PARTICIPANT_WITHDRAWN',
+    label: '辞退',
+    category: 'session',
+  },
+  SCHEDULE_REQUESTED_ON_APPROVAL: {
+    value: 'SCHEDULE_REQUESTED_ON_APPROVAL',
+    label: 'スケジュール',
+    category: 'session',
+  },
+  DATE_CONFIRMED: {
+    value: 'DATE_CONFIRMED',
+    label: '日程',
+    category: 'session',
+  },
+  SESSION_CANCELLED: {
+    value: 'SESSION_CANCELLED',
+    label: '中止',
+    category: 'session',
+  },
+  CHARACTER_SHEET_REQUESTED: {
+    value: 'CHARACTER_SHEET_REQUESTED',
+    label: 'キャラシ提出',
+    category: 'session',
+  },
   FEEDBACK_STATUS_CHANGED: {
     value: 'FEEDBACK_STATUS_CHANGED',
-    label: 'フィードバックのステータス変更',
+    label: 'フィードバック',
+    category: 'feedback',
   },
   FEEDBACK_COMMENT: {
     value: 'FEEDBACK_COMMENT',
-    label: 'フィードバックへのコメント',
+    label: 'フィードバック',
+    category: 'feedback',
   },
-  FEEDBACK_MERGED: {
-    value: 'FEEDBACK_MERGED',
-    label: 'フィードバックの統合',
-  },
-} as const;
+} as const satisfies {
+  [Type in Enums<'notification_type'>]: {
+    value: Type;
+    label: string;
+    category: 'session' | 'feedback';
+  };
+};
 
 export const SessionVisibilities = {
   PUBLIC: {

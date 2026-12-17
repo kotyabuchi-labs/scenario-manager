@@ -9,6 +9,12 @@ import {
   fixtureOwnerSchema,
   fixtureResourceKey,
 } from '../../e2e/fixtures/fixtureSchema';
+import { APPLICATION_RESOURCE_KINDS } from './evidence/applicationResources';
+import { checkNotificationInboxJournal } from './evidence/notificationInboxJournal';
+import {
+  NOTIFICATION_INBOX_FIXTURE,
+  NOTIFICATION_INBOX_ROLES,
+} from './notificationIsolatedPolicy';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -25,13 +31,6 @@ const APPLICATION_ROLES = [
   'outsider',
 ];
 const FEEDBACK_VOTE_ROLES = ['creator-only', 'outsider'];
-const APPLICATION_RESOURCE_KINDS = new Set([
-  'auth-user',
-  'users',
-  'scenarios',
-  'game_sessions',
-  'session_participants',
-]);
 const control = (values: { type: string }[]) =>
   values.some(({ type }) => ['skip', 'fixme', 'fail'].includes(type));
 
@@ -166,13 +165,18 @@ const checkFixture = (
   }
   const identities = actors.data.actors;
   const isFeedbackVote = expected.fixture === 'feedback-vote';
+  const isInbox = expected.fixture === NOTIFICATION_INBOX_FIXTURE;
   const roles =
     expected.fixture === 'session-application'
       ? APPLICATION_ROLES
       : isFeedbackVote
         ? FEEDBACK_VOTE_ROLES
-        : ROLES;
-  const actorKinds = isFeedbackVote ? roles : ['anonymous', ...roles];
+        : isInbox
+          ? NOTIFICATION_INBOX_ROLES
+          : ROLES;
+  // 投票と通知の受け手の fixture は匿名の actor を作らない。
+  const actorKinds =
+    isFeedbackVote || isInbox ? roles : ['anonymous', ...roles];
   if (
     identities.length !== actorKinds.length ||
     actorKinds.some(
@@ -211,8 +215,26 @@ const checkFixture = (
     ({ resource }) => resource.kind === 'game_sessions',
   );
   const creator = authenticated.find(({ kind }) => kind === 'creator-only');
+  if (isInbox) {
+    const recipient = authenticated.find(({ kind }) => kind === 'applicant');
+    const keeper = authenticated.find(({ kind }) => kind === 'keeper-only');
+    // actor が欠けたときは ACTOR_ROLES_MISMATCH で拒否済み。資源も照合できないので、そのことも示す。
+    if (isNil(recipient) || isNil(keeper))
+      add('NOTIFICATION_INBOX_RESOURCES_MISMATCH', subject);
+    else
+      checkNotificationInboxJournal(
+        {
+          recipient: recipient.appUserId,
+          keeper: keeper.appUserId,
+          resources: journal.resources,
+        },
+        (code) => add(code, subject),
+      );
+  }
+  // 通知の受け手の fixture はキーパーがセッションを作るので、作成者の照合は上で行う。
   if (
     !isFeedbackVote &&
+    !isInbox &&
     (sessions.length !== 1 ||
       sessions.some(
         ({ resource }) =>

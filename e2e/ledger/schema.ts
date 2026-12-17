@@ -21,7 +21,30 @@ export const runtimeSchema = z.enum([
   'vitest-node',
   'cloudflare-workers',
 ]);
-export const actorBindingSchema = z.strictObject({ role: id, actor: id });
+/**
+ * 実行条件で、利用者（actor）がテストの中で受け持つ役割。actor は fixture の利用者の種類
+ * （e2e/ledger/fixtures.json の actors。creator-only など）で、role はその利用者がこのテストで何をするか。
+ */
+export const ACTOR_ROLES = [
+  // 確かめる操作を行う利用者。ブラウザか利用者の JWT で、その人として操作する。
+  // integration と isolated の case には必ず1人いる
+  'operator',
+  // operator のほかに、同じテストの中で操作する利用者。operator の操作と続けて・同時に行う操作や、
+  // 前提を変える操作（GM が同じ日に2回目を促す、プレイヤーがキャラシを外す）をする
+  'co-operator',
+  // 操作せず、operator の操作の結果がこの利用者の画面にも出ることを確かめるために見る利用者
+  'observer',
+  // 操作も確認もせず、公開ページを開くだけの利用者（旧 app の表示の確認。未ログインなど）
+  'visitor',
+  // RPC の引数で「この利用者として操作する」と名乗られる利用者。実際に呼ぶ operator と違えば拒否されることを確かめる
+  'claimed-actor',
+] as const;
+export const actorRoleSchema = z.enum(ACTOR_ROLES);
+export type ActorRole = z.infer<typeof actorRoleSchema>;
+export const actorBindingSchema = z.strictObject({
+  role: actorRoleSchema,
+  actor: id,
+});
 export const executionSchema = z.strictObject({
   profile: id,
   project: z.string(),
@@ -72,7 +95,7 @@ export const caseSchema = z.strictObject({
   status: z.enum(['planned', 'implemented']),
   layer: layerSchema,
   fixture: id,
-  roles: z.array(id),
+  roles: z.array(actorRoleSchema),
   checks: z.array(checkSchema).min(1),
   executions: z.array(executionSchema).min(1),
   testBindings: z.array(id).min(1),

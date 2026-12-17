@@ -8,6 +8,7 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import { NotificationBellLink } from '@/components/blocks/NotificationBell';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { Avatar } from '@/components/elements/avatar';
@@ -128,6 +129,7 @@ export const GlobalHeader = () => {
                 セッションを作成
               </LinkButton>
             )}
+            <NotificationBellLink />
             {isNil(myPageHref) ? null : (
               <Link
                 href={myPageHref}

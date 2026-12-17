@@ -21,6 +21,13 @@
     "feedback.vote.sort.default",
     "feedback.vote.toggle.immediate",
     "feedback.vote.toggle.no-double-submit",
-    "feedback.vote.validation.invalid-id"
+    "feedback.vote.validation.invalid-id",
+    "notifications.access.no-content-edit",
+    "notifications.bell.panel-latest-five",
+    "notifications.create.no-self-notice",
+    "notifications.create.no-voter-notice",
+    "notifications.lifecycle.recipient-deleted",
+    "notifications.lifecycle.retention",
+    "notifications.lifecycle.target-deleted"
   ]
 }

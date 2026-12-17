@@ -1,9 +1,9 @@
 @@META {"title":"プロフィール設定（淡い緑）","nav":"settings"}
 @@CSS
-.err{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;color:#8a2f3c}
+.err{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;color:#812a37}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">設定</p>
       <div style="flex-grow: 1"></div>
       <!-- 簡易通知: 押すと新しい通知を5件まで開く。未読の件数をバッジで出し、0件なら出さない。10件以上は「9+」 -->
@@ -49,7 +49,7 @@
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
-                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」のスケジュールを出してください</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
                   </span>
                   <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
@@ -98,7 +98,7 @@
         <h2 style="margin: 0; padding: 0 6px; font-size: 24px; font-weight: 600">プロフィール設定</h2>
         <h3 id="pv-title" style="margin: 8px 0 0; padding: 0 6px; font-size: 13px; font-weight: 600; color: #5f6962">ほかの人からの見え方</h3>
         <article class="surface" style="padding: 22px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
-          <span role="img" aria-label="{{nickname}}のプロフィール画像" style="width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(150deg, #d9eadf, #b9cfc1); font-size: 32px; font-weight: 700; color: #24513a; display: flex; align-items: center; justify-content: center">{{initial}}</span>
+          <span role="img" aria-label="{{nickname}}のプロフィール画像" style="width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(150deg, #d9eadf, #b9cfc1); font-size: 32px; font-weight: 700; color: #2c5840; display: flex; align-items: center; justify-content: center">{{initial}}</span>
           <strong style="font-size: 19px; word-break: break-all">{{nicknameShown}}</strong>
           <span style="font-size: 13px; color: #5f6962">@{{userName}}</span>
           <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: #3f4942; text-align: left; white-space: pre-wrap; word-break: break-word">{{bioShown}}</p>
@@ -120,7 +120,7 @@
 
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
                   <div style="display: flex; flex-direction: column; gap: 8px">
-                    <label for="f-nick" style="font-size: 14px; font-weight: 500; color: #303d34">表示名 <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></label>
+                    <label for="f-nick" style="font-size: 14px; font-weight: 500; color: #303d34">表示名 <span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></label>
                     <input id="f-nick" class="field" type="text" value="{{nickname}}" onInput="{{typeNick}}" aria-invalid="{{nickInvalid}}" aria-describedby="nick-hint" style="height: 48px; padding: 0 16px; font-size: 15px">
                     <sc-if value="{{nickErr}}" hint-placeholder-val="{{ false }}">
                       <p id="nick-hint" class="err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>{{nickErr}}</p>
@@ -130,7 +130,7 @@
                     </sc-if>
                   </div>
                   <div style="display: flex; flex-direction: column; gap: 8px">
-                    <label for="f-id" style="font-size: 14px; font-weight: 500; color: #303d34">ユーザーID <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></label>
+                    <label for="f-id" style="font-size: 14px; font-weight: 500; color: #303d34">ユーザーID <span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></label>
                     <span style="position: relative; display: block">
                       <span aria-hidden="true" style="position: absolute; left: 16px; top: 14px; font-size: 15px; color: #5f6962">@</span>
                       <input id="f-id" class="field" type="text" value="{{userName}}" onInput="{{typeId}}" aria-invalid="{{idInvalid}}" aria-describedby="id-hint" style="height: 48px; padding: 0 16px 0 34px; font-size: 15px">
@@ -201,7 +201,7 @@ class Component extends DCLogic {
     this.state = { ...SAVED, saved: { ...SAVED }, justSaved: false };
   }
   renderVals() {
-    const accent = this.props.accent ?? '#151f18';
+    const accent = this.props.accent ?? '#26593b';
     const { nickname, userName, bio, saved } = this.state;
 
     const nickErr = nickname.trim() === '' ? '表示名を入力してください'
@@ -239,10 +239,10 @@ class Component extends DCLogic {
       idInvalid: idErr !== '' ? 'true' : 'false',
       bioLen: bio.length,
       bioInvalid: bioOver ? 'true' : 'false',
-      bioCountColor: bioOver ? '#8a2f3c' : '#5f6962',
+      bioCountColor: bioOver ? '#812a37' : '#5f6962',
       status,
-      statusColor: hasError ? '#8a2f3c' : '#3f4942',
-      statusDot: hasError ? '#8a2f3c' : dirty ? '#b08a3e' : this.state.justSaved ? '#3f7a57' : '#bec6c0',
+      statusColor: hasError ? '#812a37' : '#3f4942',
+      statusDot: hasError ? '#812a37' : dirty ? '#b08a3e' : this.state.justSaved ? '#3f7a57' : '#bec6c0',
       resetBlocked: dirty ? "false" : "true",
       saveBlocked: blocked ? 'true' : 'false',
       saveBg: blocked ? '#dfe4e0' : accent,

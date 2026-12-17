@@ -7362,6 +7362,57 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "パネルの「すべて既読にする」は、再読み込みのあとも既読のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"パネルの「すべて既読にする」は、再読み込みのあとも既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "73d5fce6ad3246590adc17cf6209482e03b8cecf005c209e05cd846a62807d3a",
+      "serialGroup": null,
+      "caseId": "notification-bell-mark-all-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dec6a6bb7ea816fe33216032361086b2a99d1cf8cc1ca8109f77f83a8319dd71",
+      "serialGroup": null,
+      "caseId": "notification-bell-count-on-navigation",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notifications.spec.ts",
+      "titlePath": [
+        "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notifications.spec.ts\",[\"通知の行を押して移ったあと、通知の画面を開き直しても既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
+      "serialGroup": null,
+      "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7495,6 +7546,40 @@
       "serialGroup": null,
       "caseId": "feedback-vote-round-trip",
       "variant": "voter",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/notification-bell.spec.ts\",[\"画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dec6a6bb7ea816fe33216032361086b2a99d1cf8cc1ca8109f77f83a8319dd71",
+      "serialGroup": null,
+      "caseId": "notification-bell-count-on-navigation",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/notifications.spec.ts",
+      "titlePath": [
+        "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/notifications.spec.ts\",[\"通知の行を押して移ったあと、通知の画面を開き直しても既読のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
+      "serialGroup": null,
+      "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
       "binding": "main"
     },
     {
@@ -7903,6 +7988,108 @@
       "serialGroup": null,
       "caseId": "storybook-input-ring-click",
       "variant": "ring-click",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notification-bell.spec.ts",
+      "titlePath": [
+        "スマホの幅ではベルから通知の画面へ移る（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"スマホの幅ではベルから通知の画面へ移る（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "963732e44dd3ba2ba8103d9293ad9eb8c5027c41c2de4bebc5dda80a177d9c61",
+      "serialGroup": null,
+      "caseId": "storybook-notification-bell-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notification-bell.spec.ts",
+      "titlePath": [
+        "ヘッダーの通知のパネルを1920pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"ヘッダーの通知のパネルを1920pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4eaf4c875045ceb0b0be088b16fdf930391591ad7716b836fa39b384d3009e79",
+      "serialGroup": null,
+      "caseId": "storybook-notification-bell-panel",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面で通知を既読にする操作を1920pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を1920pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "838f319ba88d23bd1426ee9d76a037869eac896d27d890845f5d60bde38acd3a",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-read",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面で通知を既読にする操作を390pxで確かめる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を390pxで確かめる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "838f319ba88d23bd1426ee9d76a037869eac896d27d890845f5d60bde38acd3a",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-read",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7ee4977ae78bb926a7b7644acb13bd2043539e344fd4d1cc2007b1cc7b96d006",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/notifications-page.spec.ts",
+      "titlePath": [
+        "通知の画面・未ログイン・読み込み中・エラーを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7ee4977ae78bb926a7b7644acb13bd2043539e344fd4d1cc2007b1cc7b96d006",
+      "serialGroup": null,
+      "caseId": "storybook-notifications-page",
+      "variant": "mobile",
       "binding": "main"
     },
     {
@@ -8889,6 +9076,91 @@
       "serialGroup": null,
       "caseId": "storybook-recruitment-multiple-dates",
       "variant": "dates-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/request-character-sheets.spec.ts",
+      "titlePath": [
+        "キャラシの登録を促すと、送ったことを画面の上部に出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"キャラシの登録を促すと、送ったことを画面の上部に出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ad91486771b8a5e4b1effff1dd2809bb43e1be1f4e33d95e737a8dc63567d110",
+      "serialGroup": null,
+      "caseId": "storybook-request-character-sheets-sent",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/request-character-sheets.spec.ts",
+      "titlePath": [
+        "キャラシの登録を促すボタンは GM と作成者にだけ出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"キャラシの登録を促すボタンは GM と作成者にだけ出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c9f12c2d2a08fbc427cba2136437af12b15a33a4e9c6382fd8ffb99a9c33caed",
+      "serialGroup": null,
+      "caseId": "storybook-request-character-sheets-visibility",
+      "variant": "roles-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/request-character-sheets.spec.ts",
+      "titlePath": [
+        "促す操作が失敗すると、画面の上部に送れなかったことを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"促す操作が失敗すると、画面の上部に送れなかったことを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "3814b4d27708fa9588643b3b999d2edfcdbcf36d177c40255eadf17f6a90a643",
+      "serialGroup": null,
+      "caseId": "storybook-request-character-sheets-error",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/request-character-sheets.spec.ts",
+      "titlePath": [
+        "同じ日の2回目に押すと、今日はもう送ったことを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"同じ日の2回目に押すと、今日はもう送ったことを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1058c3ad9ff775d973ff83252ddb6b73031dfbfa4e4707d5de1920ff343c8934",
+      "serialGroup": null,
+      "caseId": "storybook-request-character-sheets-once-per-day",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/request-character-sheets.spec.ts",
+      "titlePath": [
+        "未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える\"],0]",
+      "profile": "storybook",
+      "fingerprint": "cc307c7915cf5d05e7d2179f810ccac52888512c3c931d63595fce32ed80a193",
+      "serialGroup": null,
+      "caseId": "storybook-request-character-sheets-no-targets",
+      "variant": "manager-1920",
       "binding": "main"
     },
     {

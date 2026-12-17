@@ -1,0 +1,196 @@
+[
+  {
+    "target": "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "運営が状態を2回変えて投稿者あての通知を2件作ったあと、投稿者が古いほうの通知のIDで呼ぶと成功し、投稿者のJWTで読み直すとその通知だけが既読になり、新しいほうは未読のまま残る。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-2-1件を既読にする-action",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者あての通知があるとき、未ログインとほかの利用者がその通知のIDで呼ぶと失敗を返し、投稿者のJWTで読み直すと通知は未読のまま変わらない。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-2-1件を既読にする-action",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "UUIDでないIDで呼ぶと「無効な通知IDです」のerrを返し、投稿者あての通知は未読のまま変わらない。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-2-1件を既読にする-action",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "投稿者のJWTで通知を直接INSERTすると42501で拒否される。自分あての通知の種類・受け手・作成日時・操作した人を直接UPDATEするとそれぞれ42501で拒否され、読み直した通知は操作の前と同じ。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-2-1件を既読にする-action",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "申請者の申請と作成者の承認で、作成者に参加申請の通知、申請者に承認の通知を作り、運営の状態の変更で作成者にフィードバックの通知を作ったあと、作成者が種類feedbackで呼ぶと成功し、作成者のフィードバックの通知だけが既読になり、作成者の参加申請の通知と申請者の通知は操作の前と同じ。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-3-まとめて既読にする-action-と直接の作成書き換えを拒むこと",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者あての通知があるとき、未ログインで種類allを指定して呼ぶと「ログインが必要です」のerrを返し、投稿者の通知は未読のまま変わらない。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-3-まとめて既読にする-action-と直接の作成書き換えを拒むこと",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "知らない種類（scenario）で呼ぶと「無効な通知の種類です」のerrを返し、投稿者あての通知は未読のまま変わらない。",
+        "basis": [
+          "docs/plans/notifications.md#step-20-3-まとめて既読にする-action-と直接の作成書き換えを拒むこと",
+          "src/app/(main)/notifications/actions.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

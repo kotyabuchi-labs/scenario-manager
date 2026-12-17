@@ -26,6 +26,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
 台帳の書き換え方、criteria とテストの結び方、エラーコードごとの直し方は [台帳の作業手順](../../docs/testing/e2e-ledger-howto.md) を参照する。
+PC だけ・スマホだけの画面の isolated の test は、`e2e/projectTags.ts` の印で片方の構成だけに登録する（同じ手引きの「PC だけ・スマホだけの test」）。
 
 - 同じ PC の worktree 間で、`quality:changed` はコマンドの開始時（比較元の確認後、入力を固定する前）に、それ以外の固定ポートと Docker を使う実行（環境 lock の取得と Storybook の起動）はその直前に、到着順のキューに並ぶ。前段の vitest どうしも CPU を取り合うと時間切れになるため、`quality:changed` は前段から順番に流す。順番は process の終了まで持ち、段の合間に割り込まれない。`test:integration:local` などは並ぶ前にテストを収集するので、待っている間はその worktree を編集しない（INPUT_UNSTABLE になる）。仕組みは `docs/testing/e2e-environment.md` の「順番待ちキュー」。
 - `health` は `running`（実行中）、`waiting`（順番待ち）、`blocked`（環境 lock 待ち。`blocked.detail` に持ち主、`blocked.since` に待ち始めた時刻）、`stalled`（心拍の更新が3分を超えて途絶えた）、`owner-dead`（札の持ち主がいない）を返す。古い版が心拍を書かない場合は `stalled` と判定しない。
@@ -94,4 +95,6 @@ UIリデザインで**最も壊れるのがセレクタ**。次を守ると stal
 
 - **失敗を分類してから変更する**: 共通receiptのphase・required key・safe reportを確認し、実行不足、fixture不備、selectorのずれ、実装不具合を分ける。旧共有DBの成功で代替しない。
 - **失敗は `test-results/<test名>/error-context.md`（ARIAスナップショット）で原因分類**: 「データが無い」のか「セレクタがズレた」のか「実バグ」かを、スナップショット内の実要素で判別する。
+- **楽観的更新の失敗は、戻った表示まで待つ**: 失敗を確かめるテストは、エラーの表示を待ったあと、元に戻った表示も `findBy`（Playwright なら `expect(...).toHave…`）で待って確かめる。戻るのは保存の処理が終わったあとなので、すぐに `getBy` で見ると、ゲートの負荷の下でだけ落ちる。
+- **キューに並ぶ前に、入力を変える作業を済ませる**: ゲートや統合テストは順番待ちを含めて20分以上かかることがあり、その間は作業ツリーを編集できない。壊して確かめる作業・ドキュメントの更新など、同じ Batch で入力を変える作業を先にまとめてから流す。
 - **dev/prod 両モードで再現するか確認**: prod ビルド固有か切り分けるなら `pnpm test:e2e:dev` で同テストを回して比較する。

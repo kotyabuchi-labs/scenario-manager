@@ -1,11 +1,11 @@
 @@META {"title":"配布ページから読み込む（淡い緑）","nav":"scenario"}
 @@CSS
-.tagRead{background:#d9eadf;color:#24513a}
-.tagNeed{background:#f3dde6;color:#7d2a4c}
+.tagRead{background:#d9eadf;color:#2c5840}
+.tagNeed{background:#f4dee5;color:#7c2b50}
 .step[aria-current="step"]{background:#fafbfa;border-color:#dfe4e0}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p>
       <div style="flex-grow: 1"></div>
       <!-- 簡易通知: 押すと新しい通知を5件まで開く。未読の件数をバッジで出し、0件なら出さない。10件以上は「9+」 -->
@@ -51,7 +51,7 @@
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
-                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」のスケジュールを出してください</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
                   </span>
                   <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
@@ -116,8 +116,8 @@
         <section aria-labelledby="sites-title" class="surface" style="padding: 20px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px">
           <h3 id="sites-title" style="margin: 0; font-size: 15px; font-weight: 600">読み込めるサイト</h3>
           <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
-            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 10px; background: #f1e7d2; color: #6b4f1d; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">BOOTH</strong><span style="font-size: 12px; color: #5f6962">booth.pm の商品ページ</span></span></li>
-            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 10px; background: #dbe6ee; color: #2f4d63; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">T</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">TALTO</strong><span style="font-size: 12px; color: #5f6962">talto.cc のシナリオページ</span></span></li>
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 10px; background: #efe3cf; color: #634814; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">BOOTH</strong><span style="font-size: 12px; color: #5f6962">booth.pm の商品ページ</span></span></li>
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 10px; background: #dbe6ee; color: #325167; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">T</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">TALTO</strong><span style="font-size: 12px; color: #5f6962">talto.cc のシナリオページ</span></span></li>
           </ul>
           <p style="margin: 0; font-size: 13px; line-height: 1.7; color: #3f4942">ゲームシステムとハンドアウト形式は配布ページから判別できないため、読み込んだあとに自分で選びます。</p>
         </section>
@@ -131,7 +131,7 @@
             <section aria-labelledby="url-title" class="surface" style="width: 720px; box-sizing: border-box; padding: 36px 40px; border-radius: 30px; display: flex; flex-direction: column; gap: 22px">
               <div style="display: flex; flex-direction: column; gap: 8px">
                 <h1 id="url-title" style="margin: 0; font-size: 26px; font-weight: 700">配布ページの URL を貼ってください</h1>
-                <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">シナリオ名・作者・人数・時間・概要・サムネイルを読み取り、登録フォームに入れます。登録の前に内容を確かめられます。</p>
+                <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">シナリオ名・作者・人数・時間を読み取り、登録フォームに入れます。登録の前に内容を確かめられます。</p>
               </div>
               <div style="display: flex; flex-direction: column; gap: 8px">
                 <label for="f-url" style="font-size: 14px; font-weight: 500; color: #303d34">シナリオURL</label>
@@ -143,7 +143,7 @@
                   </button>
                 </div>
                 <sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}">
-                  <p id="url-hint" role="alert" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8a2f3c">
+                  <p id="url-hint" role="alert" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #812a37">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>
                     {{error}}
                   </p>
@@ -154,7 +154,7 @@
               </div>
               <div style="display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid #e6ebe8">
                 <span style="flex-grow: 1; font-size: 14px; color: #3f4942">配布ページがないシナリオは、手で入力して登録します。</span>
-                <a href="ScenarioNew.dc.html" class="ghost u-host" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">手で入力する</span></a>
+                <a href="ScenarioNew.dc.html" class="ghost u-host" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">手動で入力する場合はこちら</span></a>
               </div>
             </section>
           </div>
@@ -165,9 +165,9 @@
           <form aria-label="読み込んだ内容を確かめる" style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
             <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 32px 40px; display: flex; gap: 32px; align-items: flex-start">
               <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-                <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: #d9eadf; color: #24513a; font-size: 14px">
+                <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: #d9eadf; color: #2c5840; font-size: 14px">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
-                  <span style="flex-grow: 1"><strong style="font-weight: 600">6項目を読み込みました。</strong> 残りの{{needCount}}項目を選ぶと登録できます。</span>
+                  <span style="flex-grow: 1"><strong style="font-weight: 600">4項目を読み込みました。</strong> 残りの{{needCount}}項目を選ぶと登録できます。</span>
                 </div>
 
                 <section aria-labelledby="h-need" class="surface" style="padding: 24px 28px; border-radius: 26px; display: flex; flex-direction: column; gap: 18px">
@@ -231,10 +231,7 @@
                         </div>
                       </fieldset>
                     </div>
-                    <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px">
-                      <label for="r-desc" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #303d34">シナリオ概要<span class="tagRead" style="padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600">読み込み</span></label>
-                      <textarea id="r-desc" class="field" rows="3" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">嵐の夜、海辺の町に打ち上げられた古いラジオ。そこから流れるのは、十年前に沈んだ観測船の乗組員の声だった。</textarea>
-                    </div>
+                    
                   </div>
                 </section>
               </div>
@@ -243,11 +240,9 @@
               <aside style="flex: 0 0 320px; position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px">
                 <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 600; color: #5f6962">読み込んだページ</h2>
                 <article class="surface" style="border-radius: 26px; overflow: hidden; display: flex; flex-direction: column">
-                  <div aria-label="配布ページのサムネイル" role="img" style="height: 168px; margin: 8px 8px 0; border-radius: 20px; background: linear-gradient(160deg, #cddce3, #9fb6c2); display: flex; align-items: flex-end; padding: 14px; box-sizing: border-box">
-                    <span class="tagRead" style="padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 600">サムネイルも読み込み</span>
-                  </div>
+                  
                   <div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 8px">
-                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6b4f1d"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 6px; background: #f1e7d2; font-size: 10px; display: flex; align-items: center; justify-content: center">B</span>BOOTH</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #634814"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 6px; background: #efe3cf; font-size: 10px; display: flex; align-items: center; justify-content: center">B</span>BOOTH</span>
                     <strong style="font-size: 16px; line-height: 1.4">【CoC6版】深海より還る声【2〜3人用】</strong>
                     <span style="font-size: 12px; color: #5f6962; word-break: break-all">{{url}}</span>
                     <a href="#" class="u-host" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #303d34">
@@ -273,11 +268,11 @@
         <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
           <div style="flex: 1 1 0; display: flex; align-items: flex-start; justify-content: center; padding: 120px 40px 40px">
             <section role="status" aria-labelledby="done-title" class="surface" style="width: 560px; box-sizing: border-box; padding: 36px 40px; border-radius: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
-              <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 18px; background: #d9eadf; color: #24513a; display: flex; align-items: center; justify-content: center">
+              <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 18px; background: #d9eadf; color: #2c5840; display: flex; align-items: center; justify-content: center">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
               </span>
               <h1 id="done-title" style="margin: 0; font-size: 24px; font-weight: 700">シナリオを登録しました</h1>
-              <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">「深海より還る声」がシナリオ一覧に並びました。詳細ページからタグやレビューを足せます。</p>
+              <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">「深海より還る声」がシナリオ一覧に並びました。</p>
               <div style="display: flex; gap: 10px; padding-top: 6px">
                 <a href="DetailGreen.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600"><span class="u">シナリオを見る</span></a>
                 <button type="button" class="ghost u-host" onClick="{{again}}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">続けて読み込む</span></button>
@@ -295,7 +290,7 @@ class Component extends DCLogic {
     this.state = { step: 'url', url: 'https://booth.pm/ja/items/5123456', error: '', system: null, handout: null, tried: false };
   }
   renderVals() {
-    const accent = this.props.accent ?? '#151f18';
+    const accent = this.props.accent ?? '#26593b';
     const { step } = this.state;
     const order = ['url', 'review', 'done'];
     const at = order.indexOf(step);
@@ -369,7 +364,7 @@ class Component extends DCLogic {
       needCount: missing.length,
       blocked: blocked ? 'true' : 'false',
       submitNote,
-      noteColor: blocked && this.state.tried ? '#8a2f3c' : '#5f6962',
+      noteColor: blocked && this.state.tried ? '#812a37' : '#5f6962',
       submitBg: blocked ? '#dfe4e0' : accent,
       submitFg: blocked ? '#5f6962' : '#ffffff',
       submit: () => (blocked ? this.setState({ tried: true }) : this.setState({ step: 'done' })),

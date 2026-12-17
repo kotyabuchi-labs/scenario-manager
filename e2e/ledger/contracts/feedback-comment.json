@@ -1,0 +1,153 @@
+[
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "一般の利用者が1000文字のコメントを付けると公式ではないコメント、運営が付けると公式のコメントとして保存され、投稿のコメント数が1増える。投稿者の新規リクエストからの再取得、ほかの列の保持、詳細の再検証を確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿に運営が公式のコメントを書くと、投稿者にだけそのコメントを指す通知（FEEDBACK_COMMENT）が1件でき、投票した人とほかの利用者にはできないこと、運営でない利用者のコメントでは誰にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "basis": [
+          "docs/plans/notifications.md#step-16-1-createcommentaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:72",
+          "src/app/(main)/feedback/adapter.ts:355"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-official-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-unofficial-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ログインした利用者だけがコメントでき、公式かどうかは投稿した人の役割でサーバーが決める。一般の利用者のコメントは公式にならず、運営のコメントは公式になる。匿名はログイン要求で拒否し、投稿とコメントを保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-16-1-createcommentaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:72",
+          "src/app/(main)/feedback/adapter.ts:355"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "空白だけのコメントと1001文字のコメントを理由別に拒否し、投稿とコメントを保持して再検証を要求しない。",
+        "basis": [
+          "docs/plans/notifications.md#step-16-1-createcommentaction-の契約とテスト",
+          "src/app/(main)/feedback/actions.ts:72",
+          "src/app/(main)/feedback/adapter.ts:355"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "blank",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
