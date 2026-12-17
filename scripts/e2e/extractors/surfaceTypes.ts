@@ -37,9 +37,11 @@ type BoundValue =
       frame: Frame;
       source: SourceLocation;
       sourceNode?: ts.Node;
+      optional?: boolean;
+      valueType?: ts.Type;
     }
   | { kind: 'absent' }
-  | { kind: 'unknown'; node: ts.Node }
+  | { kind: 'unknown'; node: ts.Node; optional?: boolean; valueType?: ts.Type }
   | { kind: 'runtime-local'; name: 'reset' };
 type Candidate = {
   entry: SurfaceEntry;

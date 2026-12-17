@@ -5,6 +5,7 @@ import { unwrapExpression } from './dependencyProvenance';
 import { createProgramParameterCallers } from './localParameterCallers';
 import {
   createObjectSpreadReader,
+  type createStaticConstantReader,
   optionalObjectSpreadKeys,
 } from './surfaceObjectSpread';
 
@@ -31,7 +32,12 @@ type RestBinding = { symbol: ts.Symbol; excluded: ReadonlySet<string> };
 type ReadSpread = (
   frame: Frame,
   expression: ts.Expression,
-) => ReadonlyMap<string, BoundValue> | undefined;
+) =>
+  | {
+      attributes: ReadonlyMap<string, BoundValue>;
+      unknownKeys?: boolean;
+    }
+  | undefined;
 type FrameProps = {
   owner: FunctionNode;
   supply: SuppliedProps;
@@ -284,10 +290,48 @@ export const suppliedProps = (
     if (ts.isJsxSpreadAttribute(property)) {
       const forwarded = readSpread?.(frame, property.expression);
       if (!isNil(forwarded)) {
-        for (const [name, value] of forwarded) attributes.set(name, value);
+        if (forwarded.unknownKeys) {
+          // 構造的部分型では、型にないキーも実行時に存在し得る。
+          const previousKeys = new Set(attributes.keys());
+          const previousUnknown = !isNil(lastSpread);
+          attributes.clear();
+          lastSpread = property;
+          for (const [name, value] of forwarded.attributes) {
+            // 型はown propertyの存在を保証しないので、以前の値が残る可能性も保つ。
+            attributes.set(
+              name,
+              previousUnknown || previousKeys.has(name)
+                ? { kind: 'unknown', node: property }
+                : value,
+            );
+          }
+          continue;
+        }
+        for (const [name, value] of forwarded.attributes) {
+          if (
+            (value.kind === 'bound' || value.kind === 'unknown') &&
+            value.optional
+          ) {
+            // 条件付きの上書きは、前の供給値を残す可能性もある。
+            attributes.set(
+              name,
+              attributes.has(name) || !isNil(lastSpread)
+                ? { kind: 'unknown', node: property }
+                : value.kind === 'bound'
+                  ? {
+                      ...value,
+                      sourceNode:
+                        !isNil(value.sourceNode) &&
+                        ts.isJsxSpreadAttribute(value.sourceNode)
+                          ? value.sourceNode
+                          : property,
+                    }
+                  : value,
+            );
+          } else attributes.set(name, value);
+        }
         continue;
       }
-      // 一方が空の条件付きliteralは、HTML要素でもコンポーネントでも追加し得るキーだけを未確定にする。
       const optionalKeys = optionalObjectSpreadKeys(property.expression);
       if (isNil(optionalKeys)) {
         attributes.clear();
@@ -339,8 +383,17 @@ export const suppliedValue = (
         : { kind: 'unknown', node: child.expression };
     if (supply.hasChildren) return { kind: 'absent' };
   }
+  const attribute = supply.attributes.get(name);
+  // 存在が未確定の値を、常に供給される値として評価しない。
+  if (attribute?.kind === 'bound' && attribute.optional)
+    return {
+      kind: 'unknown',
+      node: attribute.sourceNode ?? attribute.expression,
+      optional: true,
+      ...(isNil(attribute.valueType) ? {} : { valueType: attribute.valueType }),
+    };
   return (
-    supply.attributes.get(name) ??
+    attribute ??
     (isNil(supply.unknownSource)
       ? { kind: 'absent' }
       : { kind: 'unknown', node: supply.unknownSource })
@@ -395,9 +448,10 @@ export const readSuppliedMember = (
 export const createSurfaceProps = (
   checker: ts.TypeChecker,
   index: SourceIndex,
+  constants?: ReturnType<typeof createStaticConstantReader>,
 ) => {
   const frames = new WeakMap<Frame, FrameProps>();
-  const readObjectSpread = createObjectSpreadReader(checker, index);
+  const readObjectSpread = createObjectSpreadReader(checker, index, constants);
   const templates = new WeakMap<FunctionNode, Omit<FrameProps, 'supply'>>();
   const templateFor = (node: FunctionNode) => {
     const cached = templates.get(node);
@@ -514,6 +568,12 @@ export const createSurfaceProps = (
     if (!isNil(unsafe)) return { kind: 'unknown', node: unsafe };
     const value = suppliedValue(state.supply, property.name);
     if (
+      !isNil(property.initializer) &&
+      value.kind === 'unknown' &&
+      value.optional
+    )
+      return { kind: 'unknown', node: value.node };
+    if (
       isNil(property.initializer) ||
       value.kind === 'unknown' ||
       value.kind === 'runtime-local'
@@ -614,7 +674,7 @@ export const createSurfaceProps = (
     const state = frames.get(frame);
     if (isNil(state)) return undefined;
     const knownObject = readObjectSpread(frame, input, state.owner);
-    if (!isNil(knownObject)) return knownObject;
+    if (!isNil(knownObject)) return { attributes: knownObject };
     const { rest } = state;
     if (
       isNil(rest) ||
@@ -625,11 +685,13 @@ export const createSurfaceProps = (
       (state.supply.hasChildren && !rest.excluded.has('children'))
     )
       return undefined;
-    return new Map(
-      [...state.supply.attributes].filter(
-        ([key]) => key !== 'key' && !rest.excluded.has(key),
+    return {
+      attributes: new Map(
+        [...state.supply.attributes].filter(
+          ([key]) => key !== 'key' && !rest.excluded.has(key),
+        ),
       ),
-    );
+    };
   };
   return {
     register,

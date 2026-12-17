@@ -449,7 +449,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 17-1. F-1 と spread
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceArrayMap.ts`、`surfaceProps.ts`、`surfaceObjectSpread.ts`、各テスト
 - 変更内容: props の配列の `.map` は、その mount の frame で渡された配列が Batch 16 の条件を満たすときだけ描く（mount ごと。供給元の和集合で site を作らない）。条件付き spread（`{...(cond ? {a} : {})}`）を optional な bound にする。データの object の spread（`{...viewModel}`）は、型のメンバーを unknown の値として bound にする。
@@ -460,17 +460,19 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 17-2. 台帳の書き直しと契約
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。結べる case の表を作ってから契約を書く。
 
+記録（2026-12-17）: 条件付きの spread・データの spread・Ark Switch の spread の扱いをまとめ、数値・文字列などの props は供給元を辿らないようにした（描画 site を持たないため。深さの上限は変えていない）。F-1（props で渡した配列の `.map`）は、ユーザーの判断で後回しにした。試したところ、(1) シナリオの layout が深さの上限 40 に早く届き、契約とテストが付いた binding 6 件が見えなくなった、(2) about と users/[id] の `SectionToc` の 18 件に契約が要った、(3) `handleClick` の DOM API（`scrollIntoView` など）が解けず保留が約 100 件増えた、ため。Codex が頼んでいない上限の扱い（上限で枝だけ止めて探索を続ける）を変え、打ち切られていた 5 つの layout の binding 78 件が表に出たので、その変更は戻した。上限に届くと entry 全体を打ち切る仕組みは、読める範囲を広げると別の場所が見えなくなりうるので、見直しを Issue 候補にした。
+
 ### Review Checkpoint: Batch 17
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 17 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 17 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: main を取り込み、増えた分を確かめて repo variable を差し替え・読み直してから push し、PR の CI（全件）が通る
 
 見込み: UI −15〜−18。新しい surface が出うる。
@@ -832,6 +834,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 14 | 49 | 251 | 1 | 259 | 49 | 9 | −99・0 / 0・0（死んだファイルの 11 件を含む） | 不要 |
 | Batch 15 | 49 | 216 | 1 | 259 | 39 | 9 | −35・−10 / 0・+2（`availability`・`confirm` の page の 2 件は同じ surface のまま、診断の場所が `WorkspaceLayoutFrame` から `backHref` を作る page へ移った） | `d486ba28…`（2 件の入れ替え） |
 | Batch 16 | 42 | 217 | 1 | 247 | 40 | 9 | main（#83・#101）を取り込んだあとの UI 311 から −15 / 0（import した固定の配列・object の 17 件が解け、`Object.values(定数)` の 3 件は書き換えが無いと示せず未解決に戻った。解けて現れた 9 件の surface（通知の種類と表示の切り替え、about の機能カードのリンク）には契約と既存テストの確認を足した） | 不要 |
+| Batch 17 | 42 | 217 | 1 | 249 | 40 | 9 | UI 296 から −16 / +17（増えた 16 件は `scenarios/searchQuery.ts` の解けない呼び出しで、深さの上限で打ち切られて見えていなかったもの。1 件はセッションの layout の打ち切りの場所が移ったもの。ユーザーが受け入れた） | `0a61fc8e…` |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

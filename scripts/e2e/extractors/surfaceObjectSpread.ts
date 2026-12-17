@@ -691,15 +691,15 @@ const plainKey = (property: ts.ObjectLiteralElementLike) => {
   const { name } = property;
   if (!ts.isIdentifier(name) && !ts.isStringLiteral(name)) return undefined;
   const key = name.text;
-  if (OPAQUE_KEYS.has(key) || /^on[A-Z]/u.test(key)) return undefined;
+  if (OPAQUE_KEYS.has(key)) return undefined;
   return key;
 };
 
 /**
- * インライン条件式の一方が空のobject literalのとき、他方が追加し得る通常のown propertyを返す。
- * キーだけを確定し、値の由来は確定しない。読めないキーが1つでもあれば全体を不明にする。
+ * インライン条件式の一方が空のobject literalのとき、他方のliteralを返す。
+ * 読めないキーが1つでもあれば全体を不明にする。
  */
-export const optionalObjectSpreadKeys = (input: ts.Expression) => {
+const optionalObjectLiteral = (input: ts.Expression) => {
   const expression = unwrap(input);
   if (!ts.isConditionalExpression(expression)) return undefined;
   const whenTrue = unwrap(expression.whenTrue);
@@ -719,7 +719,60 @@ export const optionalObjectSpreadKeys = (input: ts.Expression) => {
     if (isNil(key) || keys.includes(key)) return undefined;
     keys.push(key);
   }
-  return keys;
+  return { literal: populated, keys };
+};
+
+/** coreの供給元検査では、従来通り通常のキーだけを未確定にする。 */
+export const optionalObjectSpreadKeys = (input: ts.Expression) => {
+  const optional = optionalObjectLiteral(input);
+  if (isNil(optional)) return undefined;
+  return optional.keys.every((key) => !/^on[A-Z]/u.test(key))
+    ? optional.keys
+    : undefined;
+};
+
+/** データobjectの型のメンバーを未知値として供給し、型にないキーも許容する。 */
+export const readDataSpread = (
+  checker: ts.TypeChecker,
+  input: ts.Expression,
+) => {
+  if (!ts.isIdentifier(input)) return undefined;
+  const type = checker.getTypeAtLocation(input);
+  if (
+    (type.flags & ts.TypeFlags.Object) === 0 ||
+    type.getCallSignatures().length > 0 ||
+    type.getConstructSignatures().length > 0 ||
+    checker.getIndexInfosOfType(type).length > 0
+  )
+    return undefined;
+  const members = type.getProperties();
+  if (members.length === 0) return undefined;
+  const result = new Map<string, BoundValue>();
+  for (const member of members) {
+    if (
+      OPAQUE_KEYS.has(member.name) ||
+      isNil(member.declarations) ||
+      member.declarations.length === 0 ||
+      !member.declarations.every(
+        (declaration) =>
+          (ts.isPropertySignature(declaration) ||
+            ts.isPropertyAssignment(declaration) ||
+            ts.isShorthandPropertyAssignment(declaration)) &&
+          (ts.isIdentifier(declaration.name) ||
+            ts.isStringLiteral(declaration.name) ||
+            ts.isNumericLiteral(declaration.name)),
+      )
+    )
+      return undefined;
+    result.set(member.name, {
+      kind: 'unknown',
+      node: input.parent,
+      // 必須メンバーでも、型から列挙可能なown propertyかは分からない。
+      optional: true,
+      valueType: checker.getTypeOfSymbolAtLocation(member, input),
+    });
+  }
+  return { attributes: result, unknownKeys: true };
 };
 
 const enclosingFunction = (node: ts.Node) => {
@@ -857,12 +910,15 @@ export const createObjectSpreadReader = (
 
   return (frame: Frame, input: ts.Expression, owner?: FunctionNode) => {
     const expression = unwrap(input);
-    const literal = ts.isObjectLiteralExpression(expression)
-      ? expression
-      : ts.isIdentifier(expression)
-        ? ((isNil(owner) ? undefined : localLiteral(expression, owner)) ??
-          constants?.read(expression))
-        : undefined;
+    const optional = optionalObjectLiteral(expression);
+    const literal = !isNil(optional)
+      ? optional.literal
+      : ts.isObjectLiteralExpression(expression)
+        ? expression
+        : ts.isIdentifier(expression)
+          ? ((isNil(owner) ? undefined : localLiteral(expression, owner)) ??
+            constants?.read(expression))
+          : undefined;
     if (isNil(literal) || !ts.isObjectLiteralExpression(literal))
       return undefined;
     if (!literalFields.has(literal))
@@ -878,6 +934,12 @@ export const createObjectSpreadReader = (
           frame,
           source: index.location(source),
           sourceNode: source,
+          ...(!isNil(optional)
+            ? {
+                optional: true,
+                valueType: checker.getTypeAtLocation(value),
+              }
+            : {}),
         },
       ]),
     );

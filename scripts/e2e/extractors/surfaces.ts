@@ -8,8 +8,8 @@ import { changesBinding, createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
-  createObjectSpreadReader,
   createStaticConstantReader,
+  readDataSpread,
   staticObjectFields,
 } from './surfaceObjectSpread';
 import {
@@ -103,43 +103,14 @@ export const extractSurfaces = ({
   index,
   roots,
 }: SurfaceExtractionInput): SurfaceExtraction => {
-  const props = createSurfaceProps(context.checker, index);
   const constants = createStaticConstantReader(context);
-  const readImportedSpread = createObjectSpreadReader(
-    context.checker,
-    index,
-    constants,
-  );
+  const props = createSurfaceProps(context.checker, index, constants);
+  // mountの供給元から確定できる属性を優先し、解けないデータのspreadは型で分かるメンバーだけを未知値で補う。
   const readSpread: typeof props.readSpread = (frame, expression) =>
     props.readSpread(frame, expression) ??
-    (ts.isIdentifier(unwrapExpression(expression))
-      ? readImportedSpread(frame, expression)
-      : undefined);
+    readDataSpread(context.checker, expression);
   const adapters = createSurfaceAdapters(context, index);
   const contexts = createReactContextValues(context, index);
-  const readSwitchSpread: typeof props.readSpread = (frame, expression) => {
-    const known = readSpread(frame, expression);
-    if (!isNil(known)) return known;
-    const input = unwrapExpression(expression);
-    if (!ts.isConditionalExpression(input)) return undefined;
-    const enabled = unwrapExpression(input.whenTrue);
-    const disabled = unwrapExpression(input.whenFalse);
-    if (
-      !ts.isObjectLiteralExpression(enabled) ||
-      !ts.isObjectLiteralExpression(disabled) ||
-      enabled.properties.length !== 1 ||
-      disabled.properties.length !== 0
-    )
-      return undefined;
-    const field = enabled.properties[0];
-    // idsだけならonCheckedChangeや子要素の転送を上書きしない。
-    return !isNil(field) &&
-      ts.isPropertyAssignment(field) &&
-      ts.isIdentifier(field.name) &&
-      field.name.text === 'ids'
-      ? new Map([['ids', { kind: 'unknown', node: input }]])
-      : undefined;
-  };
   const readConditionalArkAlias = createConditionalArkAliasReader(
     context.checker,
     index,
@@ -480,6 +451,25 @@ export const extractSurfaces = ({
     return result;
   };
 
+  // 未知の供給値は、描画siteを持ち得ないと型から証明できる場合だけ終端にする。
+  const isPassiveValueType = (type: ts.Type): boolean => {
+    if ((type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0)
+      return false;
+    if (type.isUnion()) return type.types.every(isPassiveValueType);
+    return (
+      (type.flags &
+        (ts.TypeFlags.StringLike |
+          ts.TypeFlags.NumberLike |
+          ts.TypeFlags.BooleanLike |
+          ts.TypeFlags.BigIntLike |
+          ts.TypeFlags.ESSymbolLike |
+          ts.TypeFlags.Null |
+          ts.TypeFlags.Undefined |
+          ts.TypeFlags.Never)) !==
+        0 || type.getCallSignatures().length > 0
+    );
+  };
+
   let visits = 0;
   let isTruncated = false;
   const inspect = (
@@ -599,6 +589,13 @@ export const extractSurfaces = ({
     }
     const childValues = props.readChildren(state.frame, node);
     const value = props.readProp(state.frame, node);
+    // 数値・文字列などは描画siteを持たないので、供給元を辿らない（深さの上限を使い切らない）。
+    if (
+      isNil(childValues) &&
+      value?.kind === 'bound' &&
+      isPassiveValueType(context.checker.getTypeAtLocation(node))
+    )
+      return;
     if (!isNil(childValues) || value?.kind === 'bound') {
       const name = props.propName(state.frame, node) ?? 'unknown';
       const site = registerSite(state, node, `slot:${name}`, { kind: 'mount' });
@@ -608,7 +605,13 @@ export const extractSurfaces = ({
         inspectBound(bound, child, seen);
       return;
     }
-    if (value?.kind === 'absent') return;
+    if (
+      value?.kind === 'absent' ||
+      (value?.kind === 'unknown' &&
+        !isNil(value.valueType) &&
+        isPassiveValueType(value.valueType))
+    )
+      return;
     const initialized = constValue(node);
     if (!isNil(initialized)) {
       if (mayRender(initialized)) {
@@ -722,15 +725,13 @@ export const extractSurfaces = ({
       (typeof name === 'string' && /^[a-z][a-zA-Z0-9-]*$/u.test(name)
         ? adapters.intrinsicTag(name)
         : undefined);
-    const isArkSwitchRoot =
-      tag?.id === 'package:@ark-ui/react/switch#Switch.Root';
     const target = isNil(tag) ? component(opening) : undefined;
     const supply = suppliedProps(
       opening,
       children,
       state.frame,
       index,
-      isArkSwitchRoot ? readSwitchSpread : readSpread,
+      readSpread,
     );
     if (!isNil(tag)) {
       if ('drawerSlot' in tag) {

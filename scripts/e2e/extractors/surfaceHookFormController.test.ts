@@ -179,7 +179,6 @@ describe('Ark Switchの描画と切り替え', () => {
 
   it.each([
     '{...unknown}',
-    '{...(inputId ? { onCheckedChange: unknown } : {})}',
     'asChild',
   ])('描画先や変更イベントを決められない %s は診断を残す', (attributes) => {
     const result = inspect(`
@@ -192,6 +191,24 @@ describe('Ark Switchの描画と切り替え', () => {
     expect(result.bindings).toEqual([]);
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+  });
+
+  it('条件付きのspreadで変更イベントを上書きしうるときは、callbackを未解決に残す', () => {
+    const result = inspect(`
+      import { Switch } from '@ark-ui/react/switch';
+      import { save } from './actions';
+      export default function Page() {
+        return <Switch.Root onCheckedChange={save} {...(inputId ? { onCheckedChange: unknown } : {})} />;
+      }
+    `);
+    expect(
+      result.bindings.map(({ branches }) =>
+        branches.map(({ resolution }) => resolution.kind),
+      ),
+    ).toEqual([['unresolved']]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
     ]);
   });
 });

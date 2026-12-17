@@ -153,9 +153,7 @@ const Header = ({ level: Heading = 'h2', title, description, onClick }) =>
 export default function Page() {
   return <Header title='日程' onClick={save} {...(include ? { description } : {})} />;
 }`);
-    expect(result.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_UNRESOLVED_RENDER_VALUE',
-    ]);
+    expect(result.diagnostics).toEqual([]);
     expect(result.bindings).toHaveLength(1);
     expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
       kind: 'resolved',
@@ -182,6 +180,193 @@ export default function Page() { return <>
       kind: 'resolved',
       targetIds: ['action:src/app/actions.ts#save'],
     });
+  });
+
+  it('条件付きspreadのoptionalな値は常に存在する値として扱わない', () => {
+    const result = inspect(`
+      import { save } from './actions';
+      declare const include: boolean;
+      const Panel = ({ title = '既定の説明', onClick }: { title?: string; onClick: () => void }) =>
+        <div>{title
+          ? <button id="present" onClick={onClick}/>
+          : <button id="absent" onClick={onClick}/>}
+          <button id="always" onClick={onClick}/>
+        </div>;
+      export default function Page() {
+        return <Panel onClick={save} {...(include ? { title: '' } : {})}/>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=present',
+      'id=absent',
+      'id=always',
+    ]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual(
+      Array.from({ length: 3 }, () => ({
+        kind: 'resolved',
+        targetIds: ['action:src/app/actions.ts#save'],
+      })),
+    );
+  });
+
+  it('データobjectのspreadから型のメンバーだけを未知の値として供給する', () => {
+    const result = inspect(`
+      import { save } from './actions';
+      declare function load(): { title: string; href: string; count?: number };
+      const Panel = ({ title, href, count, onClick }: {
+        title: string; href: string; count?: number; onClick: () => void;
+      }) => <div>
+        <h2>{title}{count}</h2>
+        <a href={href}>詳細</a>
+        <button onClick={onClick}>保存</button>
+      </div>;
+      export default function Page() {
+        const viewModel = load();
+        return <Panel {...viewModel} onClick={save}/>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    const link = result.candidates.find(
+      ({ site }) => site.kind === 'interaction' && site.event === 'navigate',
+    );
+    if (link?.value.kind !== 'bound')
+      throw new Error('hrefの供給がありません。');
+    expect(result.readProp(link.value.frame, link.value.expression)?.kind).toBe(
+      'unknown',
+    );
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution.kind),
+    ).toEqual(expect.arrayContaining(['resolved', 'unresolved']));
+    expect(result.bindings).toHaveLength(2);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toContainEqual({
+      kind: 'resolved',
+      targetIds: ['action:src/app/actions.ts#save'],
+    });
+  });
+
+  it.each([
+    ['有限のobject', '{ title: string }', []],
+    [
+      'union型',
+      '{ title: string } | { title: string; count: number }',
+      ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    ],
+    [
+      'index signature',
+      '{ title: string; [key: string]: string }',
+      ['SURFACE_UNRESOLVED_RENDER_VALUE'],
+    ],
+  ])('%sのデータspreadでメンバーの範囲を検査する', (_name, type, expected) => {
+    const result = inspect(`
+      import { save } from './actions';
+      declare function load(): ${type};
+      const Panel = ({ title, onClick }: { title: string; onClick: () => void }) =>
+        <button onClick={onClick}>{title}</button>;
+      export default function Page() {
+        const data = load();
+        return <Panel onClick={save} {...data}/>;
+      }
+    `);
+    const candidate = result.candidates[0];
+    if (candidate?.value.kind !== 'bound')
+      throw new Error('onClickの属性がありません。');
+    expect(
+      result.readProp(candidate.value.frame, candidate.value.expression)?.kind,
+    ).toBe('unknown');
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(expected);
+  });
+
+  it('型にないキーも上書きできるので、spread前の属性を確定しない', () => {
+    const result = inspect(`
+      import { save } from './actions';
+      function load(): { title: string } {
+        const data = { title: '説明', onClick: () => {} };
+        return data;
+      }
+      const Panel = ({ onClick }: { onClick?: () => void; id?: string }) =>
+        <button onClick={onClick}/>;
+      export default function Page() {
+        const data = load();
+        return <>
+          <Panel onClick={save} {...data} id="before"/>
+          <Panel {...data} onClick={save} id="after"/>
+          <Panel {...data} id="only"/>
+        </>;
+      }
+    `);
+    expect(result.candidates).toHaveLength(3);
+    expect(
+      result.candidates.map(({ value }) =>
+        value.kind === 'bound'
+          ? result.readProp(value.frame, value.expression)?.kind
+          : value.kind,
+      ),
+    ).toEqual(['unknown', 'bound', 'unknown']);
+  });
+
+  it('データspreadより前の描画値が残る可能性を型だけで除外しない', () => {
+    const result = inspect(`
+      import { save } from './actions';
+      declare function load(): { description?: string };
+      const Note = ({ description }: { description?: unknown; id?: string }) =>
+        <div>{description}</div>;
+      export default function Page() {
+        const data = load();
+        return <>
+          <Note description={<button onClick={save}/>} {...data} id="before"/>
+          <Note {...data} id="only"/>
+        </>;
+      }
+    `);
+    expect(result.candidates).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+  });
+
+  it.each([
+    ['string', []],
+    ["'説明'", []],
+    ['number | null | undefined', []],
+    ['() => void', []],
+    ['object', ['SURFACE_UNRESOLVED_RENDER_VALUE']],
+    ['{}', ['SURFACE_UNRESOLVED_RENDER_VALUE']],
+    ['unknown', ['SURFACE_UNRESOLVED_RENDER_VALUE']],
+    ['string | object', ['SURFACE_UNRESOLVED_RENDER_VALUE']],
+  ])('データspreadのメンバー型%sから描画siteの可能性を検査する', (type, expected) => {
+    const result = inspect(`
+      declare function load(): { description: ${type} };
+      const Note = ({ description }: { description: ${type} }) =>
+        <div>{description}</div>;
+      export default function Page() {
+        const data = load();
+        return <Note {...data}/>;
+      }
+    `);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(expected);
+  });
+
+  it('条件付きspreadから受け取るcallbackの存在は未確定のままにする', () => {
+    const result = inspect(`
+      import { save } from './actions';
+      declare const include: boolean;
+      const Panel = ({ onClick }: { onClick?: () => void }) =>
+        <button onClick={onClick}/>;
+      export default function Page() {
+        return <Panel {...(include ? { onClick: save } : {})}/>;
+      }
+    `);
+    const candidate = result.candidates[0];
+    if (candidate?.value.kind !== 'bound')
+      throw new Error('onClickの属性がありません。');
+    expect(
+      result.readProp(candidate.value.frame, candidate.value.expression),
+    ).toMatchObject({ kind: 'unknown', optional: true });
   });
 
   it('条件付きの上書きはcallbackを未確定にし、後続spreadと属性を順番に適用する', () => {
