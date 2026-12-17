@@ -906,6 +906,12 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - 台帳の更新と品質ゲートは何度も流すので、1回で約 50 秒縮む効果は、#95 の残りの Batch の作業にもすぐ効く。
 - 別途対応にしなかった理由: 抽出の精度という #95 の目的とは別の関心事なので、PR を分けるとレビューはしやすい。ただし、残りの Batch で台帳の更新を何度も流すので、先に縮めるほうを選んだ。
 
+### 上限の見直しの結果（2026-12-18、PR-C）
+
+- 経路の式の数の条件（`active.size > MAX_RENDER_DEPTH`）を外し、entry の打ち切りは `visits` だけで決める。`MAX_RENDER_DEPTH` は部品の入れ子だけに使う。テストは、15 段の部品で `children` を受け渡しても、葉のボタンの操作を見つけること。
+- UI の保留は 298 → 680（+387、−5）。減ったのは `SURFACE_RENDER_LIMIT` の 5 件。増えたのは、契約待ち 105、描画の診断 177、callback が解決できない binding 105。打ち切られていた 5 つの layout（feedback・recruitments・scenarios/(browse)・sessions/(browse)・sessions/history）の中身が見えるようになり、中の未解決の箇所が entry ごとの保留として出た。消えた binding は 0 件。
+- 承認値に `#95 PR-C` の要素（digest `6d37be4b…`）を登録した。
+
 ### Review Checkpoint: Batch 28
 
 - [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過

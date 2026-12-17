@@ -479,7 +479,8 @@ export const extractSurfaces = ({
   ) => {
     if (isTruncated) return;
     const node = unwrapExpression(input);
-    if (++visits > MAX_RENDER_VISITS || active.size > MAX_RENDER_DEPTH) {
+    // 循環は active、部品の入れ子の暴走は components の段数が止めるので、経路の長さでは止めない。
+    if (++visits > MAX_RENDER_VISITS) {
       isTruncated = true;
       diagnose(
         state,

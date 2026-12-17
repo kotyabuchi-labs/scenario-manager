@@ -70,6 +70,29 @@ export default function Page() { return <L0 count={total} />; }`,
     );
   });
 
+  it('childrenを深く受け渡しても、循環でも部品の暴走でもなければ後ろの操作を見つける', () => {
+    // children を15段の部品で受け渡し、葉で描いてから、その後ろにボタンを置く。
+    const levels = Array.from({ length: 15 }, (_, i) => i);
+    const components = levels
+      .map((i) =>
+        i === levels.length - 1
+          ? `function L${i}({ children }: { children: React.ReactNode }) { return <div>{children}<button onClick={save} /></div>; }`
+          : `function L${i}({ children }: { children: React.ReactNode }) { return <div><L${i + 1}>{children}</L${i + 1}></div>; }`,
+      )
+      .join('\n');
+    const result = analyze({
+      [PAGE]: `declare const save: () => void; declare const note: React.ReactNode;
+${components}
+export default function Page() { return <L0>{note}</L0>; }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_RENDER_LIMIT',
+    );
+    expect(result.candidates.map((c) => bound(c).expression.getText())).toEqual(
+      ['save'],
+    );
+  });
+
   it('ReactのContext.Providerをnamed importと再exportから追い、子の操作を保持する', () => {
     const result = analyze({
       'node_modules/react/index.d.ts':
