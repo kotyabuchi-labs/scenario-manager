@@ -111,7 +111,7 @@ describe('閉じた関数へ渡されるDBクライアント', () => {
           item.code === 'UNRESOLVED_CALL' &&
           item.anchor?.ownerId === 'function:src/data.ts#load',
       ),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   });
 
   it('動的tableや別schemaの診断を連鎖でも保持する', () => {
@@ -168,9 +168,7 @@ describe('同じtableに対する可変クエリ', () => {
       };
       export const load = () => prepare(createClient('', ''), true).range(0, 10);
     `);
-    expect(
-      result.diagnostics.map(({ code, anchor }) => [code, anchor?.ownerId]),
-    ).toEqual([['UNRESOLVED_CALL', 'function:src/data.ts#load']]);
+    expect(result.diagnostics).toEqual([]);
     expect(result.edges).toContainEqual(
       expect.objectContaining({
         from: 'function:src/data.ts#prepare',
@@ -180,8 +178,25 @@ describe('同じtableに対する可変クエリ', () => {
     );
   });
 
+  it('別tableのbuilderを再代入しても両方のtable辺を残す', () => {
+    const result = extract(`
+      export const load = (flag: boolean) => {
+        const client = createClient('', '');
+        let query = client.from('session_rows').select('id');
+        if (flag) query = client.from('different').select('id');
+        return query.range(0, 10);
+      };
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(({ kind, to }) => kind === 'uses' && to.startsWith('table:'))
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual(['table:different', 'table:session_rows']);
+  });
+
   it.each([
-    ['別tableを再代入', "query = client.from('different').select('id');"],
     ['クエリを外部に渡す', 'opaque(query);'],
     ['チェーンの結果を別変数として保持', "const alias = query.order('id');"],
     ['外部へ渡すクロージャで変更', "opaque(() => query.order('id'));"],
@@ -208,7 +223,7 @@ describe('同じtableに対する可変クエリ', () => {
     ).toBe(true);
   });
 
-  it('ブラウザー用の共有クライアントを返す直接・間接factoryは除外する', () => {
+  it('ブラウザー用の共有クライアントでもbuilderの出所を認定する', () => {
     const result = extract(`
       import { createBrowserClient, createServerClient } from '@supabase/ssr';
       const singleton = () => createBrowserClient('', '');
@@ -239,11 +254,7 @@ describe('同じtableに対する可変クエリ', () => {
       result.diagnostics
         .filter(({ code }) => code === 'UNRESOLVED_CALL')
         .map(({ anchor }) => anchor?.ownerId),
-    ).toEqual([
-      'function:src/data.ts#browser',
-      'function:src/data.ts#direct',
-      'function:src/data.ts#injected',
-    ]);
+    ).toEqual([]);
     expect(
       result.edges.filter(
         ({ to, kind }) => to === 'table:session_rows' && kind === 'uses',
@@ -251,7 +262,7 @@ describe('同じtableに対する可変クエリ', () => {
     ).toHaveLength(5);
   });
 
-  it('クライアントの初回利用前の書き換えや、初期化前の参照を認定しない', () => {
+  it('SDK宣言のfromは認定し、初期化前のbuilder参照は認定しない', () => {
     const result = extract(`
       declare const alternate: SupabaseClient['from'];
       export const mutated = () => {
@@ -270,9 +281,6 @@ describe('同じtableに対する可変クエリ', () => {
       result.diagnostics
         .filter(({ code }) => code === 'UNRESOLVED_CALL')
         .map(({ anchor }) => anchor?.ownerId),
-    ).toEqual([
-      'function:src/data.ts#beforeInit',
-      'function:src/data.ts#mutated',
-    ]);
+    ).toEqual(['function:src/data.ts#beforeInit']);
   });
 });

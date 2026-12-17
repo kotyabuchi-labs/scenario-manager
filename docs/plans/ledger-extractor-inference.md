@@ -608,7 +608,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 22-1. 受け手の出所の証明
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/databaseBuilderOrigin.ts`（新設）、`databaseBuilderOrigin.test.ts`（新設）、`database.ts`、`databaseMutableBuilder.ts`
 - 変更内容: 決定事項の「Supabase の鎖のメソッド」。受け手の出所は、`.from`/`.rpc` の呼び出し、許した鎖、const・`let` の識別子（代入はすべて出所が証明できる式）、同じプロジェクトの関数のすべての return（深さ4、循環で止める）。`update`・`insert`・`upsert`・`delete` も鎖に含める。`Promise.all([q])` の要素・return・await を安全な使い方に含める。
@@ -619,17 +619,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 22-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。
 
 ### Review Checkpoint: Batch 22
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 22 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 22 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −38。
 
@@ -874,6 +874,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 16 | 42 | 217 | 1 | 247 | 40 | 9 | main（#83・#101）を取り込んだあとの UI 311 から −15 / 0（import した固定の配列・object の 17 件が解け、`Object.values(定数)` の 3 件は書き換えが無いと示せず未解決に戻った。解けて現れた 9 件の surface（通知の種類と表示の切り替え、about の機能カードのリンク）には契約と既存テストの確認を足した） | 不要 |
 | Batch 17 | 42 | 217 | 1 | 249 | 40 | 9 | UI 296 から −16 / +17（増えた 16 件は `scenarios/searchQuery.ts` の解けない呼び出しで、深さの上限で打ち切られて見えていなかったもの。1 件はセッションの layout の打ち切りの場所が移ったもの。ユーザーが受け入れた） | `0a61fc8e…` |
 | Batch 20 | 42 | 196 | 1 | 249 | 40 | 9 | −21・0 / 0・0（PR-B。Batch 18 を含まない d721619a からの数。R2 7・cookies 3・`nextUrl.clone` 1・`formData`/`json` 3・TanStack 2・ts-pattern 4・`preventDefault` 1。props で渡した `refetch`/`fetchNextPage` は残る） | 不要 |
+| Batch 22 | 42 | 158 | 1 | 249 | 40 | 9 | −38・0 / 0・0（`let` の鎖と自己代入・ローカル関数の return・`Promise.all`・`.update().eq()`。根の `.from` の client 不明の 8 件は Batch 24 で扱う） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
