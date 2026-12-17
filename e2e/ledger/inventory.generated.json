@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "5b013b075fa5245d56bafc7c22f0303d2ec1f6f94c18068aca5b9420bd588901",
+    "fingerprint": "a953f7df67955c431ea70a7441c3a108828f03c75222eaca4db2635bb6be1cd9",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -2502,7 +2502,7 @@
       },
       {
         "path": "src/components/blocks/BottomNav/styles.ts",
-        "hash": "f8773f62250d352d647fe79664dac515f7b31bc51d2ab0d9adb4fedcea80eb91"
+        "hash": "f31369ccc5c4e6924b67a5fc9690ecebcd95a070d77b5740a7d7f8fdb2ca6568"
       },
       {
         "path": "src/components/blocks/BrowsePanel/BrowseCompactRowContent.tsx",
@@ -3338,7 +3338,7 @@
       },
       {
         "path": "src/components/elements/modal/styles.ts",
-        "hash": "9f57e21a0448aa5df5a709b061dc689601f60a3ed70832964d46c6fd475085e6"
+        "hash": "46d87b1ea079ec2849b57f1bde5df29e3cfa0376257d64694c2eee9dd2ef2e71"
       },
       {
         "path": "src/components/elements/modal/useCoarsePointer.ts",
@@ -3346,7 +3346,7 @@
       },
       {
         "path": "src/components/elements/modal/useVisualViewportBox.ts",
-        "hash": "2adf17be6f871d71c82b5cab27dda39e780765d21324e94f4decfabd18ab1805"
+        "hash": "ad02b00a6008e6b69a940a57cbf5a6702cd6358f071324580b35cabd25829d49"
       },
       {
         "path": "src/components/elements/number-input/index.ts",
@@ -17640,11 +17640,33 @@
       "slots": []
     },
     {
-      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 47,
+        "column": 33
+      },
+      "symbol": "handleTransitionEnd",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
         "line": 26,
+        "column": 27
+      },
+      "symbol": "revealFocused",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 35,
         "column": 20
       },
       "symbol": "update",
@@ -58503,11 +58525,31 @@
     },
     {
       "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 47,
+        "column": 33
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 26,
+        "column": 27
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
       "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
       "kind": "calls",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 45,
+        "line": 56,
         "column": 5
       }
     },
@@ -58517,8 +58559,18 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 26,
+        "line": 35,
         "column": 20
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 52,
+        "column": 9
       }
     },
     {
@@ -113137,7 +113189,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 252,
+        "line": 261,
         "column": 29
       }
     },
@@ -113157,7 +113209,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 100,
+        "line": 109,
         "column": 23
       }
     },
@@ -113167,7 +113219,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 157,
+        "line": 166,
         "column": 24
       }
     },
@@ -113177,7 +113229,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 195,
+        "line": 204,
         "column": 25
       }
     },
@@ -113187,7 +113239,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 24,
+        "line": 268,
         "column": 20
       }
     },
@@ -113197,17 +113249,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 259,
-        "column": 20
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/css/cva.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 296,
+        "line": 305,
         "column": 34
       }
     },
@@ -113217,7 +113259,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 326,
+        "line": 33,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 335,
         "column": 31
       }
     },
@@ -113227,7 +113279,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 64,
+        "line": 73,
         "column": 26
       }
     },
@@ -113247,7 +113299,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 100,
+        "line": 109,
         "column": 23
       }
     },
@@ -113257,7 +113309,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 157,
+        "line": 166,
         "column": 24
       }
     },
@@ -113267,7 +113319,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 195,
+        "line": 204,
         "column": 25
       }
     },
@@ -113277,7 +113329,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 24,
+        "line": 268,
         "column": 20
       }
     },
@@ -113287,17 +113339,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 259,
-        "column": 20
-      }
-    },
-    {
-      "from": "module:src/components/blocks/BottomNav/styles.ts",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 296,
+        "line": 305,
         "column": 34
       }
     },
@@ -113307,7 +113349,17 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 326,
+        "line": 33,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/components/blocks/BottomNav/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/blocks/BottomNav/styles.ts",
+        "line": 335,
         "column": 31
       }
     },
@@ -113317,7 +113369,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/blocks/BottomNav/styles.ts",
-        "line": 64,
+        "line": 73,
         "column": 26
       }
     },
@@ -125437,7 +125489,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 114,
+        "line": 119,
         "column": 23
       }
     },
@@ -125447,7 +125499,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 123,
+        "line": 128,
         "column": 22
       }
     },
@@ -125457,17 +125509,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 129,
-        "column": 28
-      }
-    },
-    {
-      "from": "module:src/components/elements/modal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {
-        "file": "src/components/elements/modal/styles.ts",
-        "line": 184,
+        "line": 134,
         "column": 28
       }
     },
@@ -125478,6 +125520,16 @@
       "source": {
         "file": "src/components/elements/modal/styles.ts",
         "line": 189,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/components/elements/modal/styles.ts",
+        "line": 194,
         "column": 23
       }
     },
@@ -125487,7 +125539,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 198,
+        "line": 203,
         "column": 22
       }
     },
@@ -125497,7 +125549,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 212,
+        "line": 217,
         "column": 26
       }
     },
@@ -125507,7 +125559,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 217,
+        "line": 222,
         "column": 29
       }
     },
@@ -125517,7 +125569,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 231,
+        "line": 236,
         "column": 38
       }
     },
@@ -125537,7 +125589,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 137,
+        "line": 142,
         "column": 27
       }
     },
@@ -125547,7 +125599,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 159,
+        "line": 164,
         "column": 21
       }
     },
@@ -125567,7 +125619,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 44,
+        "line": 49,
         "column": 24
       }
     },
@@ -125587,7 +125639,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 137,
+        "line": 142,
         "column": 27
       }
     },
@@ -125597,7 +125649,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 159,
+        "line": 164,
         "column": 21
       }
     },
@@ -125617,7 +125669,7 @@
       "kind": "uses",
       "source": {
         "file": "src/components/elements/modal/styles.ts",
-        "line": 44,
+        "line": 49,
         "column": 24
       }
     },
@@ -125683,11 +125735,31 @@
     },
     {
       "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
-      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 47,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
         "line": 26,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 35,
         "column": 20
       }
     },
@@ -256890,10 +256962,28 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 47,
+          "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
           "line": 26,
+          "column": 27
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 35,
           "column": 20
         },
         "kind": "symbol"

@@ -25,6 +25,11 @@ export const positioner = cva({
     insetInline: '0',
     top: 'var(--visual-viewport-top, 0px)',
     h: 'var(--visual-viewport-height, 100dvh)',
+    // キーボードの開閉で見えている範囲が変わったら、一度に切り替えずになめらかに縮める・広げる
+    transitionProperty: '[top, height]',
+    transitionDuration: 'normal',
+    transitionTimingFunction: 'standardOut',
+    _motionReduce: { transitionProperty: '[none]' },
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

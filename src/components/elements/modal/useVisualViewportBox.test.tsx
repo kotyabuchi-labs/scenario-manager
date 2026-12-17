@@ -74,6 +74,27 @@ describe('useVisualViewportBox', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
   });
 
+  it('外枠が縮み終わったら、フォーカス中の欄をもう一度見える位置へ動かす', () => {
+    const positioner = document.createElement('div');
+    const content = document.createElement('div');
+    const field = document.createElement('input');
+    content.appendChild(field);
+    positioner.appendChild(content);
+    document.body.appendChild(positioner);
+    field.focus();
+    const scrollIntoView = vi.fn();
+    field.scrollIntoView = scrollIntoView;
+
+    const contentRef = { current: content };
+    renderHook(() => useVisualViewportBox(true, contentRef));
+    scrollIntoView.mockClear();
+    const end = new Event('transitionend', { bubbles: true });
+    Object.defineProperty(end, 'propertyName', { value: 'height' });
+    positioner.dispatchEvent(end);
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+
   it('ダイアログの外にフォーカスがあるときは動かさない', () => {
     const outside = document.createElement('input');
     document.body.appendChild(outside);

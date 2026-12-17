@@ -23,6 +23,15 @@ export const useVisualViewportBox = (
     if (!enabled || isNil(viewport)) return;
 
     let frame = 0;
+    const revealFocused = () => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        contentRef.current?.contains(active)
+      ) {
+        active.scrollIntoView({ block: 'nearest' });
+      }
+    };
     const update = () => {
       const { offsetTop: top, height } = viewport;
       // 位置も高さも変わらないスクロールでは描画し直さない
@@ -31,24 +40,28 @@ export const useVisualViewportBox = (
       );
       // 外枠の大きさが変わってから、フォーカス中の欄を見える位置へ動かす
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const active = document.activeElement;
-        if (
-          active instanceof HTMLElement &&
-          contentRef.current?.contains(active)
-        ) {
-          active.scrollIntoView({ block: 'nearest' });
-        }
-      });
+      frame = requestAnimationFrame(revealFocused);
+    };
+    // 外枠はなめらかに縮むので、縮み終わった大きさでもう一度動かす。
+    // 開いた直後は中身がまだ描画されていないことがあるので、外枠を決め打ちせず document で受ける
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      if (
+        event.propertyName === 'height' &&
+        event.target === contentRef.current?.parentElement
+      ) {
+        revealFocused();
+      }
     };
 
     update();
     viewport.addEventListener('resize', update);
     viewport.addEventListener('scroll', update);
+    document.addEventListener('transitionend', handleTransitionEnd);
     return () => {
       cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', update);
       viewport.removeEventListener('scroll', update);
+      document.removeEventListener('transitionend', handleTransitionEnd);
     };
   }, [enabled, contentRef]);
 
