@@ -2,6 +2,11 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import {
+  createStaticConstantReader,
+  standardMethod,
+  staticObjectFields,
+} from './surfaceObjectSpread';
 
 import type { SourceContext } from '../source';
 
@@ -27,7 +32,8 @@ const isDirectMap = (receiver: ts.Expression) => {
   );
 };
 
-const changesBinding = (
+/** 描画中に項目またはそのメンバーを書き換えていないことを調べる。 */
+export const changesBinding = (
   checker: ts.TypeChecker,
   body: ts.Node,
   symbols: ReadonlySet<ts.Symbol>,
@@ -38,7 +44,7 @@ const changesBinding = (
       const symbol = ts.isShorthandPropertyAssignment(parent)
         ? checker.getShorthandAssignmentValueSymbol(parent)
         : checker.getSymbolAtLocation(node);
-      return symbol !== undefined && symbols.has(symbol);
+      return !isNil(symbol) && symbols.has(symbol);
     }
     return ts.forEachChild(node, containsBinding) === true;
   };
@@ -53,38 +59,34 @@ const changesBinding = (
             (node.operator === ts.SyntaxKind.PlusPlusToken ||
               node.operator === ts.SyntaxKind.MinusMinusToken)
           ? node.operand
-          : ts.isForOfStatement(node) || ts.isForInStatement(node)
-            ? node.initializer
-            : undefined;
+          : ts.isDeleteExpression(node)
+            ? node.expression
+            : ts.isForOfStatement(node) || ts.isForInStatement(node)
+              ? node.initializer
+              : undefined;
     return (
-      (target !== undefined && containsBinding(target)) ||
+      (!isNil(target) && containsBinding(target)) ||
       ts.forEachChild(node, visit) === true
     );
   };
   return visit(body);
 };
 
-/** 同じファイルから直接参照する固定データだけを、標準mapのJSXへ結び付ける。 */
-export const createArrayMapReader = ({ checker, program }: SourceContext) => {
-  const method = (name: ts.Node, owners: readonly string[]) => {
-    const nodes = checker.getSymbolAtLocation(name)?.declarations;
-    return (
-      nodes?.length &&
-      nodes.every(
-        (item) =>
-          program.isSourceFileDefaultLibrary(item.getSourceFile()) &&
-          ts.isMethodSignature(item) &&
-          ts.isInterfaceDeclaration(item.parent) &&
-          owners.includes(item.parent.name.text),
-      )
-    );
-  };
+/** 証明済みの固定データを標準mapのJSXへ結び付ける。 */
+export const createArrayMapReader = (
+  context: SourceContext,
+  constants = createStaticConstantReader(context),
+) => {
+  const { checker, program } = context;
+  const method = (name: ts.Node, owners: readonly string[]) =>
+    standardMethod(context, name, owners);
   const calls = new WeakMap<
     ts.CallExpression,
     {
       body: ts.JsxElement | ts.JsxSelfClosingElement;
       items: Item[];
       receiver: string;
+      operation: 'map' | 'values';
     } | null
   >();
   const receiverLiteral = (input: ts.Identifier) => {
@@ -107,61 +109,10 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       return undefined;
     const literal = unwrapExpression(declaration.initializer);
     if (!ts.isArrayLiteralExpression(literal)) return undefined;
-    const onlyScalarItems = literal.elements.every(part);
-    const otherMapDoesNotReceiveArray = (node: ts.Identifier) => {
-      if (!onlyScalarItems || !isDirectMap(node)) return false;
-      const other = node.parent.parent;
-      if (!ts.isCallExpression(other) || other.arguments.length !== 1)
-        return false;
-      const callback = other.arguments[0];
-      return (
-        callback !== undefined &&
-        ts.isArrowFunction(callback) &&
-        !callback.modifiers?.length &&
-        callback.parameters.length <= 1 &&
-        callback.parameters.every(
-          (parameter) =>
-            ts.isIdentifier(parameter.name) && !parameter.dotDotDotToken,
-        )
-      );
-    };
-    const changesOrEscapes = (node: ts.Node): true | undefined => {
-      if (
-        ts.isIdentifier(node) &&
-        node !== declaration.name &&
-        node !== input
-      ) {
-        const parent = node.parent;
-        const reference = ts.isShorthandPropertyAssignment(parent)
-          ? checker.getShorthandAssignmentValueSymbol(parent)
-          : ts.isExportSpecifier(parent)
-            ? checker.getExportSpecifierLocalTargetSymbol(parent)
-            : checker.getSymbolAtLocation(node);
-        if (reference === symbol && !otherMapDoesNotReceiveArray(node))
-          return true;
-        if (
-          node.text === 'Array' &&
-          !ts.isTypeReferenceNode(parent) &&
-          reference?.declarations?.some((item) =>
-            program.isSourceFileDefaultLibrary(item.getSourceFile()),
-          )
-        ) {
-          const base =
-            ts.isPropertyAccessExpression(parent) && parent.name === node
-              ? parent
-              : node;
-          const use = base.parent;
-          if (
-            !ts.isPropertyAccessExpression(use) ||
-            use.expression !== base ||
-            use.name.text === 'prototype'
-          )
-            return true;
-        }
-      }
-      return ts.forEachChild(node, changesOrEscapes);
-    };
-    return changesOrEscapes(input.getSourceFile()) ? undefined : literal;
+    return constants.safeArrayMethods(input.getSourceFile()) &&
+      constants.onlyReadUses(symbol, true)
+      ? literal
+      : undefined;
   };
 
   const prove = (call: ts.CallExpression) => {
@@ -181,15 +132,46 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       ts.isTypeAssertionExpression(unwrapped)
     )
       unwrapped = unwrapped.expression;
+    const imported = ts.isIdentifier(unwrapped)
+      ? constants.read(unwrapped)
+      : undefined;
+    const valuesArgument = ts.isCallExpression(unwrapped)
+      ? unwrapped.arguments[0]
+      : undefined;
+    const valuesInput =
+      !isNil(valuesArgument) &&
+      ts.isIdentifier(valuesArgument) &&
+      constants.objectValuesCall(valuesArgument)
+        ? constants.read(valuesArgument)
+        : undefined;
     const literal = ts.isArrayLiteralExpression(unwrapped)
       ? unwrapped
-      : ts.isIdentifier(receiver)
-        ? receiverLiteral(receiver)
+      : !isNil(imported) && ts.isArrayLiteralExpression(imported)
+        ? imported
+        : ts.isIdentifier(receiver)
+          ? receiverLiteral(receiver)
+          : undefined;
+    const valuesFields =
+      !isNil(valuesInput) && ts.isObjectLiteralExpression(valuesInput)
+        ? staticObjectFields(valuesInput)
         : undefined;
+    const rows =
+      literal?.elements ??
+      (isNil(valuesFields)
+        ? undefined
+        : Object.values(Object.fromEntries(valuesFields)));
+    const importedLiteral = imported ?? valuesInput;
+    const importedFile = isNil(importedLiteral)
+      ? undefined
+      : context.files.find(
+          ({ sourceFile }) => sourceFile === importedLiteral.getSourceFile(),
+        )?.path;
     const callback = call.arguments[0];
     if (
-      isNil(literal) ||
-      literal.elements.length > 16 ||
+      isNil(rows) ||
+      rows.length > 16 ||
+      (!isNil(importedLiteral) && isNil(importedFile)) ||
+      (!isNil(importedLiteral) && !constants.safeArrayMethods()) ||
       !callback ||
       !ts.isArrowFunction(callback) ||
       callback.modifiers?.length ||
@@ -218,14 +200,24 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       !ts.isJsxAttribute(keyAttribute) ||
       !keyAttribute.initializer ||
       !ts.isJsxExpression(keyAttribute.initializer) ||
-      !keyAttribute.initializer.expression ||
-      !ts.isIdentifier(keyAttribute.initializer.expression)
+      !keyAttribute.initializer.expression
     )
       return undefined;
-    const keySymbol = checker.getSymbolAtLocation(
-      keyAttribute.initializer.expression,
-    );
-    if (!keySymbol) return undefined;
+    const keyExpression = keyAttribute.initializer.expression;
+    const keyProperty =
+      ts.isPropertyAccessExpression(keyExpression) &&
+      !keyExpression.questionDotToken &&
+      ts.isIdentifier(keyExpression.expression)
+        ? keyExpression.name.text
+        : undefined;
+    const keyRoot = ts.isIdentifier(keyExpression)
+      ? keyExpression
+      : !isNil(keyProperty) && ts.isPropertyAccessExpression(keyExpression)
+        ? keyExpression.expression
+        : undefined;
+    if (isNil(keyRoot)) return undefined;
+    const keySymbol = checker.getSymbolAtLocation(keyRoot);
+    if (isNil(keySymbol)) return undefined;
 
     const pattern = parameter.name;
     const names = new Map<string, ts.Symbol>();
@@ -255,36 +247,30 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
       return undefined;
     const items: Item[] = [];
     const keys = new Set<string>();
-    for (const row of literal.elements) {
+    for (const row of rows) {
       const bindings = new Map<ts.Symbol, ts.Expression>();
+      if (!constants.staticValue(row)) return undefined;
+      const value = unwrapExpression(row);
+      const fields = ts.isObjectLiteralExpression(value)
+        ? staticObjectFields(value)
+        : undefined;
       if (ts.isIdentifier(pattern)) {
-        const value = part(row);
-        if (!value) return undefined;
+        if (isNil(keyProperty) ? isNil(part(value)) : isNil(fields))
+          return undefined;
         bindings.set(keySymbol, value);
       } else {
-        if (!ts.isObjectLiteralExpression(row)) return undefined;
-        const fields = new Map<string, ts.Expression>();
-        for (const field of row.properties) {
-          if (
-            !ts.isPropertyAssignment(field) ||
-            !ts.isIdentifier(field.name) ||
-            field.name.text === '__proto__' ||
-            fields.has(field.name.text)
-          )
-            return undefined;
-          const value = part(field.initializer);
-          if (!value) return undefined;
-          fields.set(field.name.text, value);
-        }
+        if (isNil(fields) || !isNil(keyProperty)) return undefined;
         for (const [name, symbol] of names) {
           const value = fields.get(name);
-          if (!value) return undefined;
+          if (isNil(value)) return undefined;
           bindings.set(symbol, value);
         }
       }
-      const value = bindings.get(keySymbol);
-      const key = value && part(value);
-      if (!key) return undefined;
+      const keyValue = isNil(keyProperty)
+        ? bindings.get(keySymbol)
+        : fields?.get(keyProperty);
+      const key = isNil(keyValue) ? undefined : part(keyValue);
+      if (isNil(key)) return undefined;
       const identity = ts.isNumericLiteral(key)
         ? String(Number(key.text))
         : key.text;
@@ -295,7 +281,12 @@ export const createArrayMapReader = ({ checker, program }: SourceContext) => {
     return {
       body,
       items,
-      receiver: ts.isIdentifier(receiver) ? receiver.text : '[]',
+      receiver: !isNil(importedFile)
+        ? `@import:${importedFile}`
+        : ts.isIdentifier(receiver)
+          ? receiver.text
+          : '[]',
+      operation: isNil(valuesFields) ? ('map' as const) : ('values' as const),
     };
   };
   const read = (call: ts.CallExpression) => {

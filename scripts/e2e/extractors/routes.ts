@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import type { InventoryDiagnostic, InventoryNode } from '../inventorySchema';
 
 const APP_PREFIX = 'src/app/';
@@ -154,6 +156,36 @@ export const extractRoutes = (files: readonly string[]): RouteExtraction => {
     });
   }
   return { nodes, diagnostics };
+};
+
+export const DYNAMIC_ROUTE_SEGMENT = '\u0000';
+
+/** 評価した pathname ごとに、一意な直接ページが存在する場合だけ辺の端点を返す。 */
+export const matchHrefRoutes = (
+  paths: readonly string[],
+  nodes: readonly InventoryNode[],
+) => {
+  const targets = new Set<string>();
+  for (const path of paths) {
+    const pattern = path.split('/');
+    const matched = nodes.filter(({ kind, navigation, url }) => {
+      if (kind !== 'page' || navigation === 'intercepted' || isNil(url))
+        return false;
+      const segments = url.split('/');
+      return (
+        segments.length === pattern.length &&
+        segments.every((segment, position) =>
+          pattern[position] === DYNAMIC_ROUTE_SEGMENT
+            ? /^\[[^.[\]]+\]$/u.test(segment)
+            : segment === pattern[position],
+        )
+      );
+    });
+    const target = matched.length === 1 ? matched[0] : undefined;
+    if (isNil(target)) return undefined;
+    targets.add(target.id);
+  }
+  return [...targets];
 };
 
 export type { RouteExtraction };

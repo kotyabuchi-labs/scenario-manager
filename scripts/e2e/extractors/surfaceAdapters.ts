@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { contextValueAttribute } from './reactContextValues';
 import { createChildSlotVerifier } from './surfaceChildForwarding';
 import {
   createStaticPandaClassVerifier,
@@ -868,7 +869,7 @@ export const createSurfaceAdapters = (
         isStyledLinkButton: true,
       };
     const provider = contextProvider(opening);
-    if (!isNil(provider))
+    if (!isNil(provider) && !isNil(contextValueAttribute(opening)))
       return {
         id: provider,
         events: [],

@@ -66,6 +66,13 @@ for (const { variant, viewport } of devices) {
           ).toBeVisible();
           await expect(group.getByRole('link').first()).toBeVisible();
         }
+        // 「未読だけ」に戻すと、既読だけの日のまとまりが消える
+        await views
+          .getByRole('button', { name: '未読だけ', exact: true })
+          .click();
+        await expect(
+          main.getByRole('region', { name: '昨日', exact: true }),
+        ).toHaveCount(0);
         await expect
           .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
           .toBeLessThanOrEqual(viewport.width);
@@ -204,6 +211,15 @@ for (const { variant, viewport } of devices) {
         await categories.getByRole('button', { name: /^セッション/ }).click();
         await expect(unreadRows.first()).toBeVisible();
         await expect(markAll).toBeEnabled();
+        // 「すべて」に戻すと、種類の絞り込みが外れる
+        const allCategories = categories.getByRole('button', {
+          name: /^すべて/,
+        });
+        await allCategories.click();
+        await expect(allCategories).toHaveAttribute('aria-pressed', 'true');
+        await expect(
+          categories.getByRole('button', { name: /^セッション/ }),
+        ).toHaveAttribute('aria-pressed', 'false');
       });
 
       await test.step('未読が無いと押せない', async () => {

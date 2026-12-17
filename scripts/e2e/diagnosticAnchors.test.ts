@@ -6,9 +6,12 @@ import {
   createDiagnosticAnchors,
   diagnosticSyntaxHash,
 } from './diagnosticAnchors';
+import { createHashSyntax } from './extractors/callbackTruth';
 import { createSourceFixture } from './fixtures/createSource';
 import { diagnosticAnchorSchema } from './inventorySchema';
 import { createSourceIndex } from './sourceIndex';
+
+import type { SourceContext } from './source';
 
 const expression = (text: string) => {
   const source = ts.createSourceFile(
@@ -23,6 +26,18 @@ const expression = (text: string) => {
   return statement.expression;
 };
 const hash = (text: string) => diagnosticSyntaxHash(expression(text));
+
+const SAMPLE_PATH = 'src/sample.tsx';
+
+const hashLastStatement = (context: SourceContext) => {
+  const sample = context.files.find(({ path }) => path === SAMPLE_PATH);
+  const statement = sample?.sourceFile.statements.at(-1);
+  if (isNil(statement)) throw new Error('ハッシュ化する文を指定してください。');
+  return createHashSyntax(createSourceIndex(context))(statement);
+};
+
+const programHash = (text: string, files: Record<string, string> = {}) =>
+  hashLastStatement(createSourceFixture({ ...files, [SAMPLE_PATH]: text }));
 
 const callFixture = (text: string) => {
   const context = createSourceFixture({ 'src/sample.ts': text });
@@ -109,6 +124,164 @@ describe('diagnosticSyntaxHash', () => {
   });
 });
 
+describe('自作の値の識別子を抜いた構文ハッシュ', () => {
+  it.each([
+    [
+      'const',
+      'const before = 1; observe(before);',
+      'const after = 1; observe(after);',
+    ],
+    [
+      '関数宣言',
+      'function before() { before(); }',
+      'function after() { after(); }',
+    ],
+    [
+      'JSXの部品',
+      'const Before = () => null; <Before></Before>;',
+      'const After = () => null; <After></After>;',
+    ],
+    [
+      '引数',
+      'observe((before: number) => before);',
+      'observe((after: number) => after);',
+    ],
+    [
+      'ローカル変数',
+      'observe(() => { const before = 1; return before; });',
+      'observe(() => { const after = 1; return after; });',
+    ],
+    [
+      '分割代入の別名',
+      'observe(({ item: before }: { item: number }) => before);',
+      'observe(({ item: after }: { item: number }) => after);',
+    ],
+  ])('%sの名前を変更してもハッシュを維持する', (_label, before, after) => {
+    expect(programHash(after)).toBe(programHash(before));
+  });
+
+  it('importした自作のconstと別名の変更でハッシュを維持する', () => {
+    const imported = (name: string) =>
+      programHash(`import { ${name} } from './values'; observe(${name});`, {
+        'src/values.ts': `export const ${name} = 1;`,
+      });
+    expect(imported('after')).toBe(imported('before'));
+
+    const alias = (name: string) =>
+      programHash(`import { value as ${name} } from './values';`, {
+        'src/values.ts': 'export const value = 1;',
+      });
+    expect(alias('after')).toBe(alias('before'));
+  });
+
+  it.each([
+    ['プロパティアクセス', 'const a = { foo: 1, bar: 1 };', 'a.foo;', 'a.bar;'],
+    ['オブジェクトのキー', '', 'observe({ foo: 1 });', 'observe({ bar: 1 });'],
+    [
+      'オブジェクトの省略記法',
+      'const onSave = 1; const onClose = 1;',
+      'observe({ onSave });',
+      'observe({ onClose });',
+    ],
+    [
+      '分割代入の省略記法',
+      'type Props = { onSave: number; onClose: number };',
+      'observe(({ onSave }: Props) => onSave);',
+      'observe(({ onClose }: Props) => onClose);',
+    ],
+    [
+      'JSXの属性',
+      'const Panel = (_props: { onSave?: number; onClose?: number }) => null;',
+      '<Panel onSave={1} />;',
+      '<Panel onClose={1} />;',
+    ],
+    [
+      '型の参照',
+      'const before = 1; const after = 1;',
+      'observe<typeof before>();',
+      'observe<typeof after>();',
+    ],
+    [
+      'implementsの型名',
+      `namespace Before { export interface Item {} }
+       namespace After { export interface Item {} }`,
+      'class Panel implements Before.Item {}',
+      'class Panel implements After.Item {}',
+    ],
+    [
+      '配列のメソッド',
+      'const values = [1, 2];',
+      'values.map(Boolean);',
+      'values.filter(Boolean);',
+    ],
+    ['文字列', '', "observe('before');", "observe('after');"],
+    ['シンボルのない参照', '', 'observe(before);', 'observe(after);'],
+    [
+      '引数の数',
+      'const value = 1;',
+      'observe(value);',
+      'observe(value, value);',
+    ],
+    [
+      '呼び出しの入れ子',
+      'const value = 1;',
+      'observe(value);',
+      'observe(observe(value));',
+    ],
+  ])('%sの変更でハッシュが変わる', (_label, prefix, before, after) => {
+    expect(programHash(`${prefix}\n${after}`)).not.toBe(
+      programHash(`${prefix}\n${before}`),
+    );
+  });
+
+  it('ReactとNext.jsのimport名を保持する', () => {
+    const files = {
+      'node_modules/react/index.d.ts': `
+        export declare function useState(): unknown;
+        export declare function useReducer(): unknown;
+      `,
+      'node_modules/next/link.d.ts': 'export default function Link(): unknown;',
+    };
+    const hook = (name: string) =>
+      programHash(`import { ${name} } from 'react'; ${name}();`, files);
+    expect(hook('useState')).not.toBe(hook('useReducer'));
+
+    const tag = (name: string) =>
+      programHash(`import Link from 'next/link'; <${name} />;`, files);
+    expect(tag('Link')).not.toBe(tag('a'));
+  });
+
+  it('styled-systemのファイルが抽出対象に含まれていてもimport名を保持する', () => {
+    const generatedPath = 'styled-system/css.ts';
+    const inspect = (name: string) => {
+      const context = createSourceFixture({
+        [SAMPLE_PATH]: `import { css as ${name} } from '../styled-system/css'; ${name}();`,
+        [generatedPath]: 'export const css = () => "";',
+      });
+      const sourceFile = context.program.getSourceFile(
+        `${context.root}/${generatedPath}`,
+      );
+      if (isNil(sourceFile)) throw new Error('生成物のfixtureがありません。');
+      return hashLastStatement({
+        ...context,
+        files: [...context.files, { path: generatedPath, sourceFile }],
+      });
+    };
+    expect(inspect('css')).not.toBe(inspect('renamedCss'));
+  });
+
+  it('宣言の一部が抽出対象外にあるシンボルの名前を保持する', () => {
+    const inspect = (name: string) =>
+      programHash(
+        `declare function ${name}(value: number): void; ${name}(1);`,
+        {
+          'lib.d.ts': `declare function ${name}(value: string): void;`,
+        },
+      );
+    expect(inspect('after')).not.toBe(inspect('before'));
+  });
+});
+
 describe('createDiagnosticAnchors', () => {
   it('同じnode/codeの再通知は同一anchorで、別の同一構文だけoccurrenceを増やす', () => {
     const { first, second, anchor } = callFixture(`
@@ -123,6 +296,23 @@ describe('createDiagnosticAnchors', () => {
     });
     expect(original.ownerId).toBe('function:src/sample.ts#run');
     expect(diagnosticAnchorSchema.parse(original)).toEqual(original);
+  });
+
+  it('値の名前だけが違う同じ形の式に同じハッシュと別の連番を付ける', () => {
+    const { first, second, anchor } = callFixture(`
+      export function run() {
+        const first = 1;
+        const second = 2;
+        missing(first);
+        missing(second);
+      }
+    `);
+    const original = anchor(first, 'UNRESOLVED_CALL');
+    expect(original.occurrence).toBe(0);
+    expect(anchor(second, 'UNRESOLVED_CALL')).toEqual({
+      ...original,
+      occurrence: 1,
+    });
   });
 
   it('未登録の匿名関数を越えて最寄りの安定関数IDを所有者にする', () => {

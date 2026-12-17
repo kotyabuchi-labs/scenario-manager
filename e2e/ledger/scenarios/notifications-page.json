@@ -50,6 +50,16 @@
             "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:2f58d71ef66587a539273c272ae83f4380c18b823364e56dc6094aab712b49c0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:31a4f7791b4f425ea73d54cab8f7dad2e844bfe97c7485941d76b74d144b02c2",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
@@ -81,6 +91,21 @@
         "checks": [
           {
             "target": "surface:d2f8c45d9cfc33758dc6b3dc789b6f56dbbc16b2bf994b60db7b25f12b2f10ed",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:10eab3c211de4b43ef7033b2afebfb152a74e484c0a6463532acf433b189902d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:712f528d9ca40eec54134c88af3709abbd6c2fb6a985fb0a8749598e376947a4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e6aabe42d0c80deff4126485fc6ac0bc407000be08294967bcf793ed699daf5e",
             "aspect": "render",
             "layer": "storybook"
           }

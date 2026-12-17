@@ -62,6 +62,7 @@ const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
  * 送信処理を走らせる handleSubmit は別に扱う。
  */
 const RHF_STATE_METHODS = [
+  'register',
   'reset',
   'resetField',
   'setError',
@@ -95,6 +96,53 @@ const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
  * 取得処理を直接呼ぶ fetchQuery などは queryFn を走らせうるので含めない。
  */
 const QUERY_CACHE_METHODS = ['invalidateQueries'];
+
+/** 標準 lib のタイマー宣言を確認する。Node のグローバル型との併合も許す。 */
+export const timerKind = (context: SourceContext, call: ts.CallExpression) => {
+  const value = unwrapExpression(call.expression);
+  if (ts.isOptionalChain(call) || call.arguments.some(ts.isSpreadElement))
+    return undefined;
+  const isDefault = (node: ts.Node) =>
+    context.program.isSourceFileDefaultLibrary(node.getSourceFile());
+  if (!ts.isIdentifier(value)) {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !ts.isIdentifier(value.expression) ||
+      value.expression.text !== 'window'
+    )
+      return undefined;
+    const receiver = context.checker.getSymbolAtLocation(value.expression);
+    if (
+      !receiver?.declarations?.length ||
+      !receiver.declarations.every(isDefault)
+    )
+      return undefined;
+  }
+  const name = ts.isIdentifier(value) ? value.text : propertyName(value);
+  if (
+    isNil(name) ||
+    !['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'].includes(
+      name,
+    )
+  )
+    return undefined;
+  const symbol = context.checker.getSymbolAtLocation(
+    ts.isPropertyAccessExpression(value) ? value.name : value,
+  );
+  const origins = symbol?.declarations ?? [];
+  if (
+    !origins.some(isDefault) ||
+    !origins.every(
+      (node) =>
+        isDefault(node) ||
+        /\/node_modules\/(?:@types\/node\/(?:web-globals\/)?timers|@cloudflare\/workers-types\/(?:\d{4}-\d{2}-\d{2}\/|experimental\/)?index)\.d\.ts$/u.test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ),
+    )
+  )
+    return undefined;
+  return name === 'setTimeout' || name === 'setInterval' ? 'schedule' : 'clear';
+};
 
 /** 正規の import と実宣言に基づき、確かめる必要のない呼び出しを判定する。 */
 export const createTrustedCalls = (
@@ -322,6 +370,35 @@ export const createTrustedCalls = (
       origins.length > 0 &&
       origins.every((node) =>
         packages[moduleName].test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ),
+      )
+    );
+  };
+  /** Reactのmemoを名前付き・namespace・default importの実宣言で照合する。 */
+  const isReactMemo = (value: ts.Expression) => {
+    if (isPackageExport(value, 'react', 'memo')) return true;
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      !isNil(value.questionDotToken) ||
+      value.name.text !== 'memo' ||
+      !ts.isIdentifier(value.expression)
+    )
+      return false;
+    const binding = rawDeclaration(value.expression);
+    if (
+      isNil(binding) ||
+      !ts.isImportClause(binding) ||
+      binding.isTypeOnly ||
+      !ts.isStringLiteral(binding.parent.moduleSpecifier) ||
+      binding.parent.moduleSpecifier.text !== 'react'
+    )
+      return false;
+    const origins = declarations(value.name);
+    return (
+      origins.length > 0 &&
+      origins.every((node) =>
+        packages.react.test(
           node.getSourceFile().fileName.replaceAll('\\', '/'),
         ),
       )
@@ -648,6 +725,116 @@ export const createTrustedCalls = (
       !hasPropertyWrite(value.expression, value.name.text)
     );
   };
+  /** Controller の render に直接渡された field の供給元を確認する。 */
+  const isControllerField = (field: ts.Expression) => {
+    if (!ts.isIdentifier(field) || isReassigned(field)) return false;
+    const binding = rawDeclaration(field);
+    if (
+      isNil(binding) ||
+      !ts.isBindingElement(binding) ||
+      binding.initializer ||
+      binding.dotDotDotToken ||
+      !ts.isObjectBindingPattern(binding.parent) ||
+      staticName(binding.propertyName ?? binding.name) !== 'field'
+    )
+      return false;
+    const parameter = binding.parent.parent;
+    if (!ts.isParameter(parameter) || parameter.initializer) return false;
+    const render = parameter.parent;
+    if (
+      (!ts.isArrowFunction(render) && !ts.isFunctionExpression(render)) ||
+      render.parameters[0] !== parameter ||
+      !ts.isJsxExpression(render.parent)
+    )
+      return false;
+    const attribute = render.parent.parent;
+    if (
+      !ts.isJsxAttribute(attribute) ||
+      !ts.isIdentifier(attribute.name) ||
+      attribute.name.text !== 'render'
+    )
+      return false;
+    const opening = attribute.parent.parent;
+    return (
+      (ts.isJsxOpeningElement(opening) ||
+        ts.isJsxSelfClosingElement(opening)) &&
+      attribute.parent.properties.every(
+        (prop) =>
+          ts.isJsxAttribute(prop) &&
+          (prop === attribute || staticName(prop.name) !== 'render'),
+      ) &&
+      !ts.isJsxNamespacedName(opening.tagName) &&
+      isPackageExport(opening.tagName, 'react-hook-form', 'Controller')
+    );
+  };
+
+  const isUseControllerField = (field: ts.Expression) => {
+    const binding = bindingInfo(field);
+    if (!isNil(binding))
+      return (
+        ts.isObjectBindingPattern(binding.binding.parent) &&
+        staticName(binding.binding.propertyName ?? binding.binding.name) ===
+          'field' &&
+        !isReassigned(field) &&
+        callsPackageExport(
+          binding.initialized,
+          'react-hook-form',
+          'useController',
+        ) &&
+        !hasPropertyWrite(binding.initialized, 'field')
+      );
+    return (
+      ts.isPropertyAccessExpression(field) &&
+      !field.questionDotToken &&
+      field.name.text === 'field' &&
+      callsPackageExport(
+        field.expression,
+        'react-hook-form',
+        'useController',
+      ) &&
+      !hasPropertyWrite(field.expression, 'field')
+    );
+  };
+
+  const isRhfFieldCall = (value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      !['onChange', 'onBlur'].includes(value.name.text)
+    )
+      return false;
+    const field = followAliases(value.expression);
+    return (
+      !isNil(field) &&
+      (isControllerField(field) || isUseControllerField(field)) &&
+      !hasPropertyWrite(value.expression, value.name.text)
+    );
+  };
+
+  const isRouterRefresh = (value: ts.Expression) => {
+    const binding = bindingInfo(value);
+    if (!isNil(binding))
+      return (
+        ts.isObjectBindingPattern(binding.binding.parent) &&
+        staticName(binding.binding.propertyName ?? binding.binding.name) ===
+          'refresh' &&
+        !isReassigned(value) &&
+        callsPackageExport(
+          binding.initialized,
+          'next/navigation',
+          'useRouter',
+        ) &&
+        !hasPropertyWrite(binding.initialized, 'refresh')
+      );
+    return (
+      ts.isPropertyAccessExpression(value) &&
+      !value.questionDotToken &&
+      value.name.text === 'refresh' &&
+      callsPackageExport(value.expression, 'next/navigation', 'useRouter') &&
+      !hasPropertyWrite(value.expression, value.name.text)
+    );
+  };
+
   /**
    * その場の値の計算だけで、Action の呼出や遷移につながらない呼出か。
    * 関数を受け取る引数は、その場で書いた関数に限り呼び元が中身をたどる。
@@ -700,6 +887,12 @@ export const createTrustedCalls = (
       return call.arguments.every(isStateArgument) && !isReassigned(value)
         ? 'local-state'
         : undefined;
+    if (
+      isRhfFieldCall(value) ||
+      isRouterRefresh(value) ||
+      timerKind(context, call) === 'clear'
+    )
+      return 'local-state';
     if (isQueryCacheCall(value)) return 'query-cache';
     if (isEventCall(value)) return 'event';
     const receiver = focusReceiver(value);
@@ -843,6 +1036,23 @@ export const createTrustedCalls = (
     if (surface && isJotaiSetter(value)) return 'local-state';
     return classifyTrustedCall(call, value);
   };
+  /** JSXから渡された状態更新関数の実装由来と、呼び出し側の引数を検査する。 */
+  const isTrustedPropCallback = (
+    call: ts.CallExpression | undefined,
+    input: ts.Expression,
+  ) => {
+    const value = followAliases(input);
+    if (isNil(value) || isReassigned(input) || isReassigned(value))
+      return false;
+    const setter = tupleSetter(value);
+    const stateUpdate =
+      isStateSetter(value) ||
+      (!isNil(setter) && callsPackageExport(setter, 'react', 'useReducer'));
+    return (
+      (stateUpdate && (isNil(call) || call.arguments.every(isStateArgument))) ||
+      (!isNil(call) && (isRhfStateMethod(value) || isRhfFieldCall(value)))
+    );
+  };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
     if (isNil(value)) return undefined;
@@ -888,9 +1098,12 @@ export const createTrustedCalls = (
     declarations,
     hasPropertyWrite,
     importOrigin,
+    isPackageExport,
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
+    isReactMemo,
+    isTrustedPropCallback,
     rawDeclaration,
     sole,
     staticName,
