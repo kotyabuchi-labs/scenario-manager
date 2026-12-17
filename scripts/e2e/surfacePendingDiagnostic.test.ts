@@ -53,6 +53,29 @@ const deficiency = {
 } satisfies SurfacePendingItem;
 
 describe('UI不足の安全な診断', () => {
+  it.each([
+    ['UI_SURFACE_NEW_DEFICIENCY_CHANGED', '行が変わった新しい契約不足'],
+    ['UI_SURFACE_EXISTING_DEFICIENCY_CHANGED', '行が変わった既存の契約待ち'],
+    ['UI_SURFACE_DEFICIENCY_UNAPPROVED', '承認の無い契約待ち'],
+  ] as const)('%s を固定した理由として公開する', (code, message) => {
+    const error = new SurfacePendingSubsetError(
+      [deficiency],
+      new Map([[deficiency, code]]),
+    );
+    expect(error.message).toBe(message);
+    error.message = 'private-message';
+    expect(buildSurfacePendingDiagnostic(error, [binding]).details).toEqual([
+      {
+        entry: entry.id,
+        site: siteId,
+        code,
+        target: surfaceId,
+        aspect: 'render',
+      },
+    ]);
+    expect(error.deficiencyMessage).toBe(message);
+  });
+
   it('種類別の固定コードと識別子だけを返す', () => {
     const error = new SurfacePendingSubsetError([
       deficiency,

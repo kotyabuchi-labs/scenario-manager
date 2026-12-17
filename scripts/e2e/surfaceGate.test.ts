@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
+import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { readSnapshotFile } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
@@ -400,6 +401,39 @@ describe('承認済みUI初期移行の履歴再生', () => {
 });
 
 describe('UI移行後の静的接続', () => {
+  it('抽出時に固定した行差分で新しい契約待ちを承認候補にする', async () => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    const saved = migrated();
+    save(
+      { ...saved, pending: { schemaVersion: 1, items: [] } },
+      historicalArtifacts,
+    );
+    historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));
+    save({ ...saved, pending }, workingArtifacts);
+    const current = structuredClone(inventory);
+    current.surfaceAnalysis.sites.push(site);
+    current.surfaceAnalysis.bindings.push(binding);
+    const isSiteChanged = vi.fn(() => false);
+    await expect(
+      checkSurfaceState({
+        ...input,
+        state: {
+          ...input.state,
+          inventory: current,
+          surfacePending: pending,
+          surfaceChanges: {
+            base,
+            revision: head,
+            fingerprint: digest,
+            isSiteChanged,
+          },
+        },
+      }),
+    ).resolves.toMatchObject({ addedDiagnostics: pending.items });
+    expect(isSiteChanged).toHaveBeenCalledWith(site);
+    expect(gitRead).not.toHaveBeenCalled();
+  });
+
   it('通常更新は初回再観測をせず、履歴と現在不足を照合する', async () => {
     const saved = migrated();
     save(saved, historicalArtifacts);

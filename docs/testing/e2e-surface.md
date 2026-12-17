@@ -13,7 +13,7 @@ inventory v2は、従来のroute・Action・関数・RPCのgraphを保持し、`
 | `resolution` | 既存targetへ解決、ローカル処理、省略、外部遷移、未解決のいずれか |
 | `diagnostic` | 静的に確定できなかった処理。入口・mount経路と構文の証拠を残す |
 
-productとStorybookは別のTypeScript Programで解析する。Storyのmockを製品のActionに置き換えたり、Storybookだけの操作をproductの契約として数えたりしない。行番号は表示用であり、空行の追加だけで別の操作にはしない。同じ構造で区別できないsiteは診断に残す。
+productとStorybookは別のTypeScript Programで解析する。Storyのmockを製品のActionに置き換えたり、Storybookだけの操作をproductの契約として数えたりしない。行番号は安定 ID から分離する。site の `source.startLine`・`source.endLine` は要素全体の範囲で、契約待ちの変更判定にも使う。空行の追加だけで別の操作にはしない。同じ構造で区別できないsiteは診断に残す。
 
 直接のalias、props、単純wrapper、標準のbind、確認済みのReact/RHF等の書き方を扱う。receiverの書換え、動的callback、未知のcomponentやspreadなど、確定できない経路は未解決として残す。任意のJavaScriptの実行結果を静的解析だけで再現する仕組みではない。
 
@@ -56,7 +56,7 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 2. 通常の `pnpm e2e:ledger:update` で生成物を更新する。実際のスクリプト引数は `package.json` を参照する。
 3. `pnpm quality:changed --base <比較元>` を実行し、静的台帳とrunnerのreceiptを確認する。
 
-通常更新ではtrusted HEADのUI不足より増えたキー、解消済みキーの再追加、移行史の変更を拒否する。静的検査では比較元の履歴・現行の再観測・保存内容を独立に照合する。全requiredへ実行範囲を広げても、この静的エラーを免除しない。
+通常更新ではtrusted HEADのUI不足より増えたキー、契約待ちの site の行変更、移行史の変更を拒否する。静的検査では比較元の履歴・現行の再観測・保存内容を独立に照合する。全requiredへ実行範囲を広げても、この静的エラーを免除しない。
 
 ### 名前を変えたときに保留のキーが変わるか
 
@@ -74,11 +74,22 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 
 ## 台帳の作り直し
 
-画面刷新や抽出器の変更で、解析器が確定できない診断が入れ替わる場合は、比較元と比べて**増えた**診断の集合を管理者が承認する。入れ替えてよいのは診断（core の source-diagnostic と、UI の deficiency 以外の項目）だけで、契約不足（`deficiency`）は増やせない。
+画面刷新や抽出器の変更で、解析器が確定できない診断や、既存の UI に新たに見つかった契約不足が増える場合は、比較元と比べて**増えた**保留の集合を管理者が承認する。
+
+UI の契約不足（`deficiency`）には、binding の site の要素の行によって次の規則を適用する。
+
+| 比較元の契約不足 | site の要素の行 | 扱い |
+| --- | --- | --- |
+| 無い | 変更されていない | 契約待ちとして rebaseline し、追加キーの digest が承認されれば通る |
+| 無い | 変更された | 契約・テストが必要 |
+| ある | 変更されていない | 保存一覧が観測と一致すれば通る |
+| ある | 変更された | 契約待ちを解消する |
+
+固定比較元からの `git diff -U0 --find-renames` の現行側 hunk と、site の要素の開始行〜終了行が重なるかを確認する。削除だけの hunk は要素の内側に境界がある場合に変更とする。新規ファイルは変更扱いにする。site の行範囲を証明できない場合も契約・テストが必要。抽出の前後で HEAD・index・差分の一致を確認し、採取済みの差分で判定する。CI の証跡の再照合は固定 base と head のコミットを読む。変更された要素の不足は承認が一致しても通らない。
 
 ### 増えた集合と承認の形
 
-- 増えた集合: core は、比較元の `pending-baseline.json` に無く、現在の観測にある source-diagnostic のキー。UI は、比較元の `surface-pending.json` に無く、現在の観測にある deficiency 以外のキー。
+- 増えた集合: core は、比較元の `pending-baseline.json` に無く、現在の観測にある source-diagnostic のキー。UI は、比較元の `surface-pending.json` に無く、現在の観測にある診断と、行が変わっていない site の契約待ちのキー。
 - 承認は Actions のリポジトリ変数 `E2E_LEDGER_REBASELINE_APPROVAL` に、次の配列で設定する。1 PR に1要素で、複数の PR を同時に並べられる。`note` は PR 番号などのメモで、照合には使わない。
 
 ```json
@@ -96,7 +107,7 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 3. 管理者が、その `entry`（`note` に PR 番号を書く）を変数の配列に足し、対象の実行を再実行する。CI は planner・各 shard・aggregate で同じ変数を使う。エージェントは `gh variable set` を実行しない。
 4. PR をマージし、取り込み後の main の push の実行が通ったら、その要素を配列から消す。最後の要素を消すときは、空配列を残さず変数を削除する。
 
-ローカルでは、比較元の完全な SHA を指定して候補を書き出し、差分を確かめてコミットする。書き出しは、比較元に無い契約不足があれば保存せずに止まり、増えた項目があれば出力に `approvalRequest` を返す。
+ローカルでは、比較元の完全な SHA を指定して候補を書き出し、差分を確かめてコミットする。書き出しは、行が変わった site の契約不足があれば保存せずに止まり、増えた項目があれば出力に `approvalRequest` を返す。
 
 ```bash
 pnpm e2e:ledger:rebaseline --base <比較元コミットの完全なSHA>
@@ -105,7 +116,15 @@ E2E_LEDGER_REBASELINE_APPROVAL='[{"digest":"<出力の entry.digest>"}]' pnpm e2
 
 ### 承認があっても拒否するもの
 
-比較元に無い `deficiency` キーの追加、`surface-migration.json` の変更、保存した一覧と現在の観測の食い違い（`MISSING_BASELINE_ITEM`・`STALE_BASELINE_ITEM`・保存 UI 不足の不一致）。`pnpm e2e:ledger:update` は、診断であっても増えたキーを書き出さずに止まる（書き出しは上の `rebaseline` を使う）。初期移行と bootstrap には承認を使わず、それぞれ既存の検査を適用する。
+行が変わった site の契約不足、`surface-migration.json` の変更、保存した一覧と現在の観測の食い違い（`MISSING_BASELINE_ITEM`・`STALE_BASELINE_ITEM`・保存 UI 不足の不一致）。`pnpm e2e:ledger:update` は、増えたキーを書き出さずに止まる（書き出しは上の `rebaseline` を使う）。初期移行と bootstrap には承認を使わず、それぞれ既存の検査を適用する。
+
+| 公開診断 | 直し方 |
+| --- | --- |
+| `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 新しく書いた・直した要素の契約とテストを足す |
+| `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 変更した要素に残っている契約待ちを解消する |
+| `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 契約とテストを足すか、rebaseline の承認依頼に含まれるキーを管理者に確認してもらう |
+
+判定を変えるのは移行後の不足一覧の保守規則である。必須化する entry・観点・診断・選択の規則を示す `SURFACE_RULE_DIGEST` は従来の値を使う。
 
 ### 変数の形を切り替えたときの順番
 

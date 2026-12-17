@@ -1,7 +1,11 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+
 import { createHash } from 'node:crypto';
+
+import type { SurfacePendingItem } from './surfaceMigrationSchema';
 
 const approvalEntrySchema = z.strictObject({
   digest: z.string().regex(/^[a-f0-9]{64}$/u),
@@ -58,12 +62,37 @@ export const buildApprovalRequest = (
 
 /** 失敗の理由と、管理者に提示できる承認依頼を保持する。 */
 export class LedgerRebaselineApprovalError extends Error {
+  readonly #surfacePendingError: SurfacePendingSubsetError | undefined;
+
   constructor(
     readonly reason: ApprovalFailureReason,
     readonly request: ApprovalRequest,
+    surfaceItems: readonly SurfacePendingItem[] = [],
   ) {
-    super(LEDGER_REBASELINE_APPROVAL_MISMATCH);
+    const deficiencies = surfaceItems.filter(
+      ({ category }) => category === 'deficiency',
+    );
+    const pendingError = deficiencies.length
+      ? new SurfacePendingSubsetError(
+          deficiencies,
+          new Map(
+            deficiencies.map(
+              (item) => [item, 'UI_SURFACE_DEFICIENCY_UNAPPROVED'] as const,
+            ),
+          ),
+        )
+      : undefined;
+    super(
+      isNil(pendingError)
+        ? LEDGER_REBASELINE_APPROVAL_MISMATCH
+        : `${LEDGER_REBASELINE_APPROVAL_MISMATCH}: ${pendingError.message}`,
+    );
     this.name = 'LedgerRebaselineApprovalError';
+    this.#surfacePendingError = pendingError;
+  }
+
+  get surfacePendingError() {
+    return this.#surfacePendingError;
   }
 }
 
@@ -71,25 +100,26 @@ export class LedgerRebaselineApprovalError extends Error {
 export const verifyLedgerRebaselineApproval = (
   additions: PendingAdditions,
   raw: string | undefined,
+  surfaceItems: readonly SurfacePendingItem[] = [],
 ) => {
   if (!additions.core.length && !additions.surface.length) return;
   const request = buildApprovalRequest(additions);
   if (isNil(raw) || !raw.trim())
-    throw new LedgerRebaselineApprovalError('missing', request);
+    throw new LedgerRebaselineApprovalError('missing', request, surfaceItems);
 
   let value: unknown;
   try {
     value = JSON.parse(raw);
   } catch {
-    throw new LedgerRebaselineApprovalError('invalid', request);
+    throw new LedgerRebaselineApprovalError('invalid', request, surfaceItems);
   }
   const approved = approvalSchema.safeParse(value);
   if (!approved.success)
-    throw new LedgerRebaselineApprovalError('invalid', request);
+    throw new LedgerRebaselineApprovalError('invalid', request, surfaceItems);
 
   const digests = new Set(approved.data.map(({ digest }) => digest));
   if (!digests.size)
-    throw new LedgerRebaselineApprovalError('missing', request);
+    throw new LedgerRebaselineApprovalError('missing', request, surfaceItems);
   if (!digests.has(request.entry.digest))
-    throw new LedgerRebaselineApprovalError('unmatched', request);
+    throw new LedgerRebaselineApprovalError('unmatched', request, surfaceItems);
 };

@@ -345,11 +345,11 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 ## 手順4: 画面を作り直したとき
 
-画面の構造が変わると `surface` の ID と診断が入れ替わる。契約不足が増えると `UI_SURFACE_PENDING_ADDED`・`NEW_PENDING_ITEM` で、診断だけが増えると `LEDGER_REBASELINE_APPROVAL_MISMATCH` で止まる。次の順に進める。
+画面の構造や抽出器が変わると `surface` の ID と診断が入れ替わる。UI の契約不足は、その binding の site の要素の行が比較元から変わったかで扱いが決まる。変更された要素は `UI_SURFACE_PENDING_ADDED` で止まり、変更されていない要素の新しい不足は管理者の承認が必要になる。core の新しい契約不足は `NEW_PENDING_ITEM` で止まる。次の順に進める。
 
-1. **契約の不足を先に解消する。** 新しい `surface` と移った page・Action に、手順1で契約とテストを足す。不足の追加は、管理者の承認があっても通らない。`surface` の ID が変わったときは、`git grep <古いID>` で台帳の外（`scripts/e2e/scheduleCheckExpectations.ts` など、照合の道具に直書きした ID）も探して付け替える。残ると、ゲートの選択の段が `SELECTION_VERIFICATION_FAILED` で止まり、原因は `failure.log` にだけ出る。
+1. **変更した要素の契約の不足を解消する。** 新しく書いた・直した UI と移った page・Action に、手順1で契約とテストを足す。比較元に載っている契約待ちでも、site の要素の行を変えたら解消が必要。`surface` の ID が変わったときは、`git grep <古いID>` で台帳の外（`scripts/e2e/scheduleCheckExpectations.ts` など、照合の道具に直書きした ID）も探して付け替える。残ると、ゲートの選択の段が `SELECTION_VERIFICATION_FAILED` で止まり、原因は `failure.log` にだけ出る。
 2. **解析で追える書き方に寄せる。** 未解決の診断（`SURFACE_CALLBACK_UNKNOWN` など）は、値の供給元や分岐を静的に確定できる書き方に直すか、抽出器を広げる。
-3. **保留一覧を作り直す。** 残った診断の入れ替わりだけを、管理者の承認で受け入れる。
+3. **保留一覧を作り直す。** 残った診断の入れ替わりと、行が変わっていない site に新たに見つかった契約不足を、管理者の承認で受け入れる。行差分は固定比較元からの rename を追った `git diff -U0` と、site の要素の開始行〜終了行の重なりで判定する。同じファイルの別の場所の編集は、契約待ちの解消を要求しない。新規ファイルの要素には契約が必要。
 
 ```bash
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
@@ -423,8 +423,10 @@ it(
 | `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
 | `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
 | `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
-| `UI_SURFACE_PENDING_ADDED` | UI の契約不足が比較元より増えた | 手順4 |
-| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた診断があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
+| `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 行が変わった新しい契約不足 | 管理者の承認があっても通らない。手順1でその操作に契約・テストを足す |
+| `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 行が変わった既存の契約待ち | 手順1でその操作の契約待ちを解消する |
+| `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 行が変わっていない新しい契約待ちに承認が無い、または一致しない | 契約・テストを足すか、手順4で rebaseline し、その承認依頼を管理者に渡す |
+| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた保留があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |
 | `ALL_DEFAULT_ASPECTS_EXEMPT` | 最低限の観点を全部対象外にした | 1つ以上を実際に確かめる |

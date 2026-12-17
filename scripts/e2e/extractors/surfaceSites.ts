@@ -1,9 +1,10 @@
+import ts from 'typescript';
+
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createSurfaceLocator } from './surfaceLocator';
 
 import { createHash } from 'node:crypto';
 
-import type ts from 'typescript';
 import type { SourceIndex } from '../sourceIndex';
 import type {
   SurfaceDiagnostic,
@@ -63,12 +64,18 @@ export const createSurfaceSites = (
       .update(JSON.stringify([ownerId, tag, path, details]))
       .digest('hex');
     const id = `surface-site:${digest}`;
+    const element = ts.isJsxOpeningElement(node) ? node.parent : node;
+    const startLine = index.location(element).line;
+    const endLine =
+      element
+        .getSourceFile()
+        .getLineAndCharacterOfPosition(element.getEnd() - 1).line + 1;
     const site: SurfaceSite = {
       id,
       ownerId,
       tag,
       locator: path,
-      source: index.location(position),
+      source: { ...index.location(position), startLine, endLine },
       ...details,
     };
     const existing = sites.get(id) ?? {

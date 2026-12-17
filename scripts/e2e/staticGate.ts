@@ -47,6 +47,7 @@ import { validateLedger } from './requirements';
 import { loadSource } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
+import { captureSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
@@ -71,7 +72,15 @@ const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
-export const collectStaticState = async (root: string) => {
+export const collectStaticState = async (
+  root: string,
+  revisions?: { base: string; head: string },
+) => {
+  const surfaceChanges = isNil(revisions)
+    ? undefined
+    : captureSurfaceLineChanges(root, revisions.base);
+  if (!isNil(surfaceChanges) && surfaceChanges.revision !== revisions?.head)
+    throw new Error('UI差分のHEADが固定HEADと一致しません。');
   const requirements = readRequirements(root);
   const testLinks = readCriteriaLinks(root);
   const inventory = buildInventory(
@@ -140,7 +149,14 @@ export const collectStaticState = async (root: string) => {
     ),
   });
   const legacy = await buildLegacy(root, reports);
+  if (
+    !isNil(revisions) &&
+    surfaceChanges?.fingerprint !==
+      captureSurfaceLineChanges(root, revisions.base).fingerprint
+  )
+    throw new Error('UIの抽出中に固定入力が変化しました。');
   return {
+    ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,
     ledger,
     criteriaState: { requirements, testLinks, caseLinks },
@@ -194,6 +210,12 @@ export const checkStaticState = async ({
         (staticBase.kind === 'push-bootstrap' ? policy.head : staticBase.sha))
   )
     throw new Error('静的比較のbase/headがGitHubイベントと一致しません');
+  if (
+    !isNil(state.surfaceChanges) &&
+    (state.surfaceChanges.base !== revisions.base ||
+      state.surfaceChanges.revision !== revisions.head)
+  )
+    throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
   for (const [file, expected] of [
     [ARTIFACTS.inventory, serializeInventory(state.inventory)],
@@ -532,6 +554,7 @@ export const checkStaticState = async ({
       verifyLedgerRebaselineApproval(
         { core, surface: surface.addedDiagnostics.map(surfacePendingKey) },
         ledgerRebaselineApproval,
+        surface.addedDiagnostics,
       );
     } catch (error) {
       throw issues.length > core.length
@@ -539,6 +562,12 @@ export const checkStaticState = async ({
         : error;
     }
   }
+  if (
+    !isNil(state.surfaceChanges) &&
+    state.surfaceChanges.fingerprint !==
+      captureSurfaceLineChanges(root, revisions.base).fingerprint
+  )
+    throw new Error('静的検査中にUIの固定入力が変化しました。');
   return {
     ...surface.receipt,
     issues: isBootstrap

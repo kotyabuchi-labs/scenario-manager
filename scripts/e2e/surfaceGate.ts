@@ -6,6 +6,10 @@ import { serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import {
+  captureSurfaceLineChanges,
+  changedSurfaceTargets,
+} from './surfaceLineChanges';
+import {
   checkSurfaceMigration,
   checkSurfacePending,
   surfaceMigrationDigest,
@@ -56,6 +60,7 @@ type SurfaceState = {
   inventory: Inventory;
   baseline: PendingBaseline;
   surfacePending: SurfacePending;
+  surfaceChanges?: ReturnType<typeof captureSurfaceLineChanges>;
 };
 
 type SurfaceGateInput = {
@@ -273,6 +278,16 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
     base,
     head: saved,
     current: state.surfacePending,
+    isSiteChanged: changedSurfaceTargets(
+      state.inventory.surfaceAnalysis,
+      () =>
+        state.surfaceChanges ??
+        captureSurfaceLineChanges(
+          root,
+          revisions.base,
+          isNil(revisions.eventPolicy) ? undefined : revisions.head,
+        ),
+    ),
     ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
       ? {}
       : { allowDiagnostics: true }),

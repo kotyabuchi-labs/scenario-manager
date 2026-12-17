@@ -17,6 +17,10 @@ import {
   readSurfaceStateAtRevision,
 } from './surfaceGate';
 import {
+  captureSurfaceLineChanges,
+  changedSurfaceTargets,
+} from './surfaceLineChanges';
+import {
   checkSurfacePending,
   surfaceMigrationDigest,
   surfacePendingDigest,
@@ -124,6 +128,9 @@ export const assertSurfaceReceipt = ({
       head: saved,
       current: saved.pending,
       allowDiagnostics: true,
+      isSiteChanged: changedSurfaceTargets(current.surfaceAnalysis, () =>
+        captureSurfaceLineChanges(root, base, head),
+      ),
     });
     const previousCore = baselineSchema.parse(read(base, artifacts.baseline));
     const currentCore = baselineSchema.parse(read(head, artifacts.baseline));
@@ -142,6 +149,7 @@ export const assertSurfaceReceipt = ({
         surface: addedDiagnostics.map(surfacePendingKey),
       },
       ledgerRebaselineApproval,
+      addedDiagnostics,
     );
     return;
   }

@@ -17,6 +17,7 @@ import type {
   SurfacePending,
   SurfacePendingItem,
 } from './surfaceMigrationSchema';
+import type { SurfaceDeficiencyReason } from './surfacePendingDiagnostic';
 
 const digest = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -175,25 +176,48 @@ export const assertSurfaceMigrationUnchanged = (
     throw new Error('既存のUI初期移行記録は変更できません。');
 };
 
-/** 移行履歴と保存済みの観測を照合し、明示された比較経路では追加診断を返す。 */
+/** 移行履歴と保存済みの観測を照合し、承認対象になる追加保留を返す。 */
 export const checkSurfacePending = ({
   base,
   head,
   current,
   allowDiagnostics,
+  isSiteChanged,
 }: {
   base: SavedSurfaceState;
   head: SavedSurfaceState;
   current: SurfacePending;
+  // 診断と、変更されていないsiteの契約待ちを承認候補にできる。
   allowDiagnostics?: boolean;
+  isSiteChanged?: (target: string) => boolean;
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
   const { added } = comparePending(base.pending, current);
-  const rejected =
-    allowDiagnostics === true
-      ? added.filter(({ category }) => category === 'deficiency')
-      : added;
-  if (rejected.length) throw new SurfacePendingSubsetError(rejected);
+  const addedKeys = new Set(added.map(surfacePendingKey));
+  const reasons = new Map<SurfacePendingItem, SurfaceDeficiencyReason>();
+  const rejected = normalizePending(current).items.filter((item) => {
+    const isAdded = addedKeys.has(surfacePendingKey(item));
+    if (item.category === 'deficiency') {
+      // 初期移行の履歴検査では従来の集合制約を維持する。
+      if (!isNil(isSiteChanged) && isSiteChanged(item.deficiency.target)) {
+        reasons.set(
+          item,
+          isAdded
+            ? 'UI_SURFACE_NEW_DEFICIENCY_CHANGED'
+            : 'UI_SURFACE_EXISTING_DEFICIENCY_CHANGED',
+        );
+        return true;
+      }
+      if (isAdded && allowDiagnostics !== true) {
+        if (!isNil(isSiteChanged))
+          reasons.set(item, 'UI_SURFACE_DEFICIENCY_UNAPPROVED');
+        return true;
+      }
+      return isAdded && isNil(isSiteChanged);
+    }
+    return isAdded && allowDiagnostics !== true;
+  });
+  if (rejected.length) throw new SurfacePendingSubsetError(rejected, reasons);
   assertSavedPending(head.pending, current);
   return added;
 };

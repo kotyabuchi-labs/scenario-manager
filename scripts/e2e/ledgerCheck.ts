@@ -41,7 +41,7 @@ export const runLedgerCheck = async (
       env,
       ...(args[1] ? { base: args[1] } : {}),
     });
-    state = await collectStaticState(root);
+    state = await collectStaticState(root, revisions);
     result = await checkStaticState({
       root,
       state,

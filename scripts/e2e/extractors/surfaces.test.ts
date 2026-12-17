@@ -28,6 +28,25 @@ const bound = (candidate: Candidate | undefined) => {
 };
 
 describe('描画箇所をentryとmountへ結び付ける', () => {
+  it('siteのIDを維持し、イベント属性以外も含む要素全体の行範囲を記録する', () => {
+    const source = [
+      'export default function Page() { return (',
+      '<button',
+      '  onClick={() => {}}',
+      '  >保存',
+      '</button>',
+      '); }',
+    ].join('\n');
+    const first = analyze({ [PAGE]: source }).candidates[0]?.site;
+    const shifted = analyze({ [PAGE]: `\n${source}` }).candidates[0]?.site;
+    expect(first?.source).toMatchObject({ line: 3, startLine: 2, endLine: 5 });
+    expect(shifted?.source).toMatchObject({
+      line: 4,
+      startLine: 3,
+      endLine: 6,
+    });
+    expect(shifted?.id).toBe(first?.id);
+  });
   it('数値のpropsは描画siteを持たないので、深い受け渡しでも出どころを辿らず後ろの操作を見つける', () => {
     // 数値の count を15段の部品で受け渡し、葉で表示してから、その後ろにボタンを置く。
     const levels = Array.from({ length: 15 }, (_, i) => i);

@@ -56,7 +56,7 @@ export const prepareChangedVerification = async (input: {
   let result: Awaited<ReturnType<typeof checkStaticState>>;
   try {
     input.onPhase?.('static-ledger');
-    state = await collectStaticState(root);
+    state = await collectStaticState(root, revisions);
     result = await checkStaticState({
       root,
       state,

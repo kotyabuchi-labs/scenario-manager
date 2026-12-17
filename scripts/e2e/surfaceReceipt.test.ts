@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, baselineSchema, pendingKey } from './baseline';
 import { inventoryFixture } from './fixtures/selection';
-import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceLedgerFixture,
+} from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
@@ -207,6 +210,56 @@ describe('移行済みbaseのCI静的証跡', () => {
         ledgerRebaselineApproval: approval(currentCore.items.map(pendingKey)),
       }),
     ).not.toThrow();
+  });
+
+  it('承認済み契約待ちも固定コミットのsite行差分を再照合する', () => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    save(base, fixture);
+    put(base, artifacts.inventory, inventory);
+    put(base, artifacts.baseline, baseline);
+    const current = inventoryFixture();
+    current.nodes.push({
+      id: binding.entry.id,
+      kind: 'page',
+      source: { file: site.source.file, line: 1, column: 1 },
+      slots: [],
+    });
+    current.surfaceAnalysis.sites.push(site);
+    current.surfaceAnalysis.bindings.push(binding);
+    put(head, artifacts.inventory, current);
+    save(head, { ...fixture, pending });
+    const changed = {
+      ...input,
+      report: {
+        ...report,
+        surfacePendingDigest: surfacePendingDigest(pending),
+      },
+      ledgerRebaselineApproval: JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: pending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    };
+    let patch = '';
+    vi.mocked(gitRead).mockImplementation((_root, args) =>
+      Buffer.from(args[0] === 'ls-tree' ? `${site.source.file}\0` : patch),
+    );
+    expect(() => assertSurfaceReceipt(changed)).not.toThrow();
+    patch = [
+      `:100644 100644 1234567 2345678 M\0${site.source.file}\0\0`,
+      `diff --git a/${site.source.file} b/${site.source.file}\n`,
+      '@@ -4 +4 @@\n-旧\n+新\n',
+    ].join('');
+    expect(() => assertSurfaceReceipt(changed)).toThrow(
+      '行が変わった新しい契約不足',
+    );
+    expect(gitRead).toHaveBeenCalledWith(
+      root,
+      expect.arrayContaining(['diff', '-U0', base, head]),
+    );
   });
 
   it('push-bootstrapでは一致する作り直し承認があっても診断を追加できない', () => {
