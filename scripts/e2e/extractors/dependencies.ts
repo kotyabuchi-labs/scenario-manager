@@ -9,7 +9,10 @@ import {
   unwrapExpression,
 } from './dependencyProvenance';
 import { createHrefFunctionReader } from './hrefFunctions';
-import { createLocalParameterCallers } from './localParameterCallers';
+import {
+  createLocalParameterCallers,
+  createProgramParameterCallers,
+} from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
 import {
@@ -78,6 +81,7 @@ export const extractDependencies = (
   const pages = extractRoutes(context.files.map(({ path }) => path)).nodes;
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
+  const programParameterCallers = createProgramParameterCallers(context, index);
   const database = createDatabaseResolver(context, index, provenance);
   const isZodConstruction = createZodConstructionReader(
     context,
@@ -325,6 +329,56 @@ export const extractDependencies = (
     return true;
   };
 
+  /** 全供給元を確定できた場合だけ、渡された関数への辺を登録する。 */
+  const recordParameterCalls = (
+    call: Call,
+    declaration: ts.ParameterDeclaration | ts.BindingElement,
+  ) => {
+    const values = programParameterCallers.allForParameter(
+      declaration,
+      ts.isCallExpression(call) && !isNil(call.questionDotToken),
+    );
+    if (isNil(values)) return false;
+    const targets = new Set<string>();
+    const callbacks: ScopedCallback[] = [];
+    for (const value of values) {
+      if (isNil(index.filePath(value))) return false;
+      if (ts.isIdentifier(value)) {
+        const symbol = index.valueSymbol(value);
+        if (isNil(symbol) || trustedCalls.isReassigned(value)) return false;
+        const target = index.resolveSymbol(symbol);
+        if (isNil(target)) return false;
+        if (
+          ts.isFunctionDeclaration(target.node) &&
+          !isNil(target.node.name) &&
+          trustedCalls.isReassigned(target.node.name)
+        )
+          return false;
+        targets.add(target.id);
+      } else {
+        const registered = index.getFunction(value);
+        if (!isNil(registered)) {
+          targets.add(registered.id);
+          continue;
+        }
+        const identity = anchor(value, 'PARAMETER_CALLBACK');
+        const name = `callback:parameter:${identity.syntaxHash}:${identity.occurrence}`;
+        const enclosing = index.enclosingFunction(value.parent);
+        const prefix = isNil(enclosing)
+          ? `function:${index.filePath(value)}#`
+          : `${enclosing.id}/`;
+        const id = `${prefix}${name}`;
+        callbacks.push({ id, name, body: value, ownerId: identity.ownerId });
+        targets.add(id);
+      }
+    }
+    for (const callback of callbacks)
+      invokedFunctions.set(callback.id, callback);
+    for (const target of targets) addEdge(owner(call), target, 'calls', call);
+    addReferenceEdges(owner(call), call, call.arguments ?? []);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -353,6 +407,13 @@ export const extractDependencies = (
         addReferenceEdges(owner(call), call, call.arguments);
       return;
     }
+    if (
+      !isNil(declarationAtCall) &&
+      (ts.isParameter(declarationAtCall) ||
+        ts.isBindingElement(declarationAtCall)) &&
+      recordParameterCalls(call, declarationAtCall)
+    )
+      return;
     if (ts.isCallExpression(call)) {
       const resolved = recordContextCalls(call);
       if (!isNil(resolved)) {

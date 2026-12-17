@@ -24,6 +24,7 @@ import { createLocalParameterCallers } from './localParameterCallers';
 import { createReactContextValues } from './reactContextValues';
 import { inlineReactCallback } from './reactMemoCallbacks';
 import { DYNAMIC_ROUTE_SEGMENT, matchHrefRoutes } from './routes';
+import { createCallFrames } from './surfaceProps';
 import { timerKind } from './trustedCalls';
 
 import type { FunctionNode } from '../sourceIndex';
@@ -36,6 +37,8 @@ import type {
   CallbackResolutionInput,
   Candidate,
   Frame,
+  ReadLocalCondition,
+  ReadProp,
 } from './surfaceTypes';
 
 const MAX_DEPTH = 32;
@@ -46,8 +49,8 @@ export const resolveSurfaceCallbacks = ({
   context,
   index,
   candidates,
-  readProp,
-  readLocalCondition,
+  readProp: readMountProp,
+  readLocalCondition: readMountCondition,
   nodes,
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
@@ -55,6 +58,11 @@ export const resolveSurfaceCallbacks = ({
   const hrefPaths = createHrefFunctionReader(context, index);
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
+  const callFrames = createCallFrames(context, index);
+  const readProp: ReadProp = (frame, expression) =>
+    readMountProp(callFrames.mountFrame(frame), expression);
+  const readLocalCondition: ReadLocalCondition = (frame, expression) =>
+    readMountCondition?.(callFrames.mountFrame(frame), expression);
   const core = new Map(nodes.map((node) => [node.id, node]));
   const actions = new Map<string, string[]>();
   for (const edge of edges) {
@@ -183,6 +191,12 @@ export const resolveSurfaceCallbacks = ({
         }
         frameNodes.add(expression);
         seen.set(frame, frameNodes);
+        const parameter = callFrames.readParameter(frame, expression);
+        if (!isNil(parameter)) {
+          syntax(trace, expression);
+          current = parameter;
+          continue;
+        }
         const prop = readProp(frame, expression);
         if (prop?.kind === 'runtime-local') return undefined;
         if (!isNil(prop)) {
@@ -250,7 +264,25 @@ export const resolveSurfaceCallbacks = ({
               : undefined;
           if (!isNil(returned) && !adapters.isReassigned(expression)) {
             syntax(trace, expression);
-            current = { ...current, expression: returned };
+            const call =
+              !isNil(binding) &&
+              ts.isBindingElement(binding) &&
+              ts.isVariableDeclaration(binding.parent.parent)
+                ? binding.parent.parent.initializer
+                : undefined;
+            const fn =
+              !isNil(call) && ts.isCallExpression(call)
+                ? index.resolveFunction(call.expression)?.node
+                : undefined;
+            const returnedFrame =
+              !isNil(fn) && !isNil(call) && ts.isCallExpression(call)
+                ? callFrames.forCall(frame, fn, call)
+                : frame;
+            current = {
+              ...current,
+              expression: returned,
+              frame: returnedFrame,
+            };
             continue;
           }
         }
@@ -446,17 +478,23 @@ export const resolveSurfaceCallbacks = ({
       const bindings = ts.isCallExpression(occurrence)
         ? localParameterCallers.forCall(fn, occurrence)
         : undefined;
+      const bodyFrame = ts.isCallExpression(occurrence)
+        ? callFrames.forCall(frame, fn, occurrence)
+        : frame;
       // props の供給は frame の同一性で管理するため、本文の間だけ引数を結ぶ。
       if (!isNil(bindings))
-        frame.parameterCallbacks = new Map([...(previous ?? []), ...bindings]);
+        bodyFrame.parameterCallbacks = new Map([
+          ...(previous ?? []),
+          ...bindings,
+        ]);
       active.add(fn);
       try {
-        walk(trace, fn.body, frame, target);
+        walk(trace, fn.body, bodyFrame, target);
       } finally {
         active.delete(fn);
         if (!isNil(bindings)) {
-          if (isNil(previous)) delete frame.parameterCallbacks;
-          else frame.parameterCallbacks = previous;
+          if (isNil(previous)) delete bodyFrame.parameterCallbacks;
+          else bodyFrame.parameterCallbacks = previous;
         }
       }
     };

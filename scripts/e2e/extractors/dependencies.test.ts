@@ -7,15 +7,18 @@ import fixture from '../fixtures/dependencies/graph.json';
 import { diagnosticAnchorSchema, inventorySchema } from '../inventorySchema';
 import { createSourceIndex } from '../sourceIndex';
 import { extractDependencies } from './dependencies';
+import { createProgramParameterCallers } from './localParameterCallers';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const extract = (files: Record<string, string> = fixture) => {
   const context = createSourceFixture(files);
+  const index = createSourceIndex(context);
   return {
     context,
-    result: extractDependencies(context, createSourceIndex(context)),
+    index,
+    result: extractDependencies(context, index),
   };
 };
 const hasEdge = (
@@ -350,6 +353,204 @@ describe('extractDependencies', () => {
         'calls',
       ),
     ).toBe(true);
+  });
+
+  it('別ファイルから渡されたすべての関数へのcalls辺を記録する', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/actions.ts': `export function save() {}`,
+      'src/first.ts': `import { run } from './run';
+        import { save as performSave } from './actions';
+        run(performSave);`,
+      'src/second.ts': `import { run as invoke } from './run';
+        const discard = () => {};
+        invoke(discard);`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/run.ts#run' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/actions.ts#save',
+      'function:src/second.ts#discard',
+    ]);
+  });
+
+  it('分割代入の引数から同じプロジェクトの関数へcalls辺を記録する', () => {
+    const { result } = extract({
+      'src/hook.ts': `export const useInput = ({ onChange }: { onChange: (value: string) => void }) => {
+        const handleChange = (value: string) => onChange(value);
+        return { handleChange };
+      };`,
+      'src/first.ts': `import { useInput } from './hook';
+        function save(value: string) {}
+        useInput({ onChange: save });`,
+      'src/second.ts': `import { useInput } from './hook';
+        function onChange(value: string) {}
+        useInput({ onChange });`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/hook.ts#useInput/handleChange' &&
+            kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/first.ts#save',
+      'function:src/second.ts#onChange',
+    ]);
+  });
+
+  it('別ファイルでその場に書いた関数の本文への依存も保持する', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run';
+        function save() {}
+        run(() => save());`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    const callback = result.edges.find(
+      ({ from, kind }) =>
+        from === 'function:src/run.ts#run' && kind === 'calls',
+    )?.to;
+    if (isNil(callback)) throw new Error('コールバックへの辺がありません。');
+    expect(
+      result.nodes.some(
+        ({ id, kind }) => id === callback && kind === 'function',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(result.edges, callback, 'function:src/first.ts#save', 'calls'),
+    ).toBe(true);
+  });
+
+  it('1か所でも未解決の引数があると全供給元のcalls辺を作らない', () => {
+    const { result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run'; function save() {} run(save);`,
+      'src/second.ts': `import { run } from './run'; declare const callback: () => void; run(callback);`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('抽出対象外のファイルからの供給があれば全供給元を未解決にする', () => {
+    const { context, index, result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/actions.ts': `export function save() {}`,
+      'src/first.ts': `import { run } from './run';
+        import { save } from './actions';
+        run(save);`,
+      'src/excluded.test.ts': `import { run } from './run';
+        import { save } from './actions';
+        run(save);`,
+    });
+    expect(
+      context.program
+        .getSourceFiles()
+        .some((file) => file.fileName.endsWith('/src/excluded.test.ts')),
+    ).toBe(true);
+    expect(
+      context.files.some(({ path }) => path === 'src/excluded.test.ts'),
+    ).toBe(false);
+    const parameter = index.functions.find(
+      ({ id }) => id === 'function:src/run.ts#run',
+    )?.node.parameters[0];
+    if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+    const values = createProgramParameterCallers(
+      context,
+      index,
+    ).allForParameter(parameter);
+    expect(values).toHaveLength(2);
+    expect(values?.some((value) => isNil(index.filePath(value)))).toBe(true);
+    expect(
+      result.diagnostics.map(({ code, anchor }) => [code, anchor?.ownerId]),
+    ).toEqual([['UNRESOLVED_CALL', 'function:src/run.ts#run']]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('constの関数を再代入した識別子で渡す場合は未解決にする', () => {
+    const { context, index, result } = extract({
+      'src/run.ts': `export function run(callback: () => void) { callback(); }`,
+      'src/first.ts': `import { run } from './run';
+        const save = () => {};
+        save = () => {};
+        run(save);`,
+      'src/second.ts': `import { run } from './run'; run(() => {});`,
+    });
+    const parameter = index.functions.find(
+      ({ id }) => id === 'function:src/run.ts#run',
+    )?.node.parameters[0];
+    if (isNil(parameter)) throw new Error('補助関数の引数がありません。');
+    const values = createProgramParameterCallers(
+      context,
+      index,
+    ).allForParameter(parameter);
+    expect(values?.map((value) => value.getText()).sort()).toEqual([
+      '() => {}',
+      'save',
+    ]);
+    expect(
+      result.diagnostics.map(({ code, anchor }) => [code, anchor?.ownerId]),
+    ).toEqual([['UNRESOLVED_CALL', 'function:src/run.ts#run']]);
+    expect(
+      result.edges.filter(
+        ({ from, kind }) =>
+          from === 'function:src/run.ts#run' && kind === 'calls',
+      ),
+    ).toEqual([]);
+  });
+
+  it('分割代入の既定値と省略されたoptional引数も考慮する', () => {
+    const { result } = extract({
+      'src/hook.ts': `
+        function fallback() {}
+        export function useFilter({ serialize = fallback, onCommit }: {
+          serialize?: () => void; onCommit?: () => void;
+        } = {}) {
+          serialize();
+          onCommit?.();
+        }`,
+      'src/first.ts': `import { useFilter } from './hook';
+        function save() {}
+        useFilter({ serialize: save, onCommit: save });`,
+      'src/second.ts': `import { useFilter } from './hook'; useFilter();`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          ({ from, kind }) =>
+            from === 'function:src/hook.ts#useFilter' && kind === 'calls',
+        )
+        .map(({ to }) => to)
+        .sort(),
+    ).toEqual([
+      'function:src/first.ts#save',
+      'function:src/first.ts#save',
+      'function:src/hook.ts#fallback',
+    ]);
   });
 
   it('オプショナル呼び出しの依存は渡した関数の本文から1回記録する', () => {

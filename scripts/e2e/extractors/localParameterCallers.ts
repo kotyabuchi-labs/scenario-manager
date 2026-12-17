@@ -6,6 +6,7 @@ import { collectDirectCalls, directCallOf } from './localDirectCalls';
 import { isWritten } from './writeTargets';
 
 import type { SourceContext } from '../source';
+import type { SourceIndex } from '../sourceIndex';
 
 type InlineFunction = ts.ArrowFunction | ts.FunctionExpression;
 type LocalFunction = ts.FunctionDeclaration | InlineFunction;
@@ -171,7 +172,6 @@ export const collectInlineArguments = (
 };
 
 const createCallerLookup = (context: SourceContext) => {
-  const { checker } = context;
   const directCalls = new WeakMap<
     LocalFunction,
     ReturnType<typeof collectLocalDirectCalls>
@@ -181,42 +181,8 @@ const createCallerLookup = (context: SourceContext) => {
       directCalls.set(fn, collectLocalDirectCalls(context, fn));
     return directCalls.get(fn);
   };
-  const readParameter = (parameter: ts.ParameterDeclaration) => {
-    const { name, parent: fn } = parameter;
-    if (
-      !ts.isIdentifier(name) ||
-      name.text === 'this' ||
-      !isNil(parameter.dotDotDotToken) ||
-      (!ts.isFunctionDeclaration(fn) && !inlineFunction(fn)) ||
-      isNil(fn.body)
-    )
-      return undefined;
-
-    const first = fn.parameters[0];
-    // TypeScript の this 引数は呼び出し時の引数に含まれない。
-    const offset =
-      !isNil(first) && ts.isIdentifier(first.name) && first.name.text === 'this'
-        ? 1
-        : 0;
-    const position = fn.parameters.indexOf(parameter) - offset;
-
-    const symbol = checker.getSymbolAtLocation(name);
-    // var などが同じ束縛を再宣言できるため、引数だけで定義された symbol を使う。
-    if (isNil(symbol) || symbol.declarations?.length !== 1) return undefined;
-    const hasWrite = (node: ts.Node): true | undefined => {
-      if (
-        (ts.isIdentifier(node) || ts.isShorthandPropertyAssignment(node)) &&
-        isWritten(node)
-      ) {
-        const reference = ts.isShorthandPropertyAssignment(node)
-          ? checker.getShorthandAssignmentValueSymbol(node)
-          : checker.getSymbolAtLocation(node);
-        if (reference === symbol) return true;
-      }
-      return ts.forEachChild(node, hasWrite);
-    };
-    return hasWrite(fn) ? undefined : { fn, position, symbol };
-  };
+  const readParameter = (parameter: ts.ParameterDeclaration) =>
+    readProgramParameter(context, parameter);
   const parameters = new WeakMap<
     ts.ParameterDeclaration,
     ReturnType<typeof readParameter>
@@ -268,4 +234,415 @@ export const createLocalParameterCallers = (context: SourceContext) => {
   const lookup = createCallerLookup(context);
   parameterCallers.set(context, lookup);
   return lookup;
+};
+
+type ProgramReferences = {
+  calls: Map<ts.Symbol, ts.CallExpression[]>;
+  rejected: Set<ts.Symbol>;
+  dynamicFiles: Set<ts.SourceFile>;
+  written: Set<ts.Symbol>;
+};
+
+const programReferences = new WeakMap<ts.Program, ProgramReferences>();
+
+const typePosition = (node: ts.Node) => {
+  for (let parent = node.parent; !isNil(parent); parent = parent.parent) {
+    if (ts.isTypeNode(parent) && !ts.isExpressionWithTypeArguments(parent))
+      return true;
+    if (!ts.isQualifiedName(parent)) return false;
+  }
+  return false;
+};
+
+const typeOnlyAlias = (
+  checker: ts.TypeChecker,
+  input: ts.Symbol | undefined,
+) => {
+  const seen = new Set<ts.Symbol>();
+  for (let symbol = input; !isNil(symbol) && !seen.has(symbol); ) {
+    seen.add(symbol);
+    if (symbol.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration))
+      return true;
+    symbol =
+      (symbol.flags & ts.SymbolFlags.Alias) !== 0
+        ? checker.getImmediateAliasedSymbol(symbol)
+        : undefined;
+  }
+  return false;
+};
+
+/** 別名を実宣言に戻し、program 内の参照を一度だけ検査する。 */
+const referencesForProgram = (context: SourceContext) => {
+  const { checker, program } = context;
+  const cached = programReferences.get(program);
+  if (!isNil(cached)) return cached;
+  const calls = new Map<ts.Symbol, ts.CallExpression[]>();
+  const rejected = new Set<ts.Symbol>();
+  const dynamicFiles = new Set<ts.SourceFile>();
+  const written = new Set<ts.Symbol>();
+  const files = projectFiles(program);
+  const sources = new Set(files);
+  const projectModule = (symbol: ts.Symbol) =>
+    symbol.declarations?.some(
+      (node) => ts.isSourceFile(node) && sources.has(node),
+    );
+  const functionBinding = (symbol: ts.Symbol) =>
+    symbol.declarations?.some(
+      (node) =>
+        sources.has(node.getSourceFile()) &&
+        (ts.isFunctionDeclaration(node) ||
+          ts.isFunctionExpression(node) ||
+          (ts.isVariableDeclaration(node) &&
+            !isNil(node.initializer) &&
+            inlineFunction(skipParentheses(node.initializer)))),
+    );
+  const resolve = (symbol: ts.Symbol | undefined) =>
+    !isNil(symbol) && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+      ? checker.getAliasedSymbol(symbol)
+      : symbol;
+  const rejectedModules = new Set<ts.Symbol>();
+  const rejectModule = (symbol: ts.Symbol | undefined) => {
+    if (isNil(symbol) || !projectModule(symbol) || rejectedModules.has(symbol))
+      return;
+    rejectedModules.add(symbol);
+    for (const declaration of symbol.declarations ?? [])
+      if (ts.isSourceFile(declaration)) dynamicFiles.add(declaration);
+    for (const exported of checker.getExportsOfModule(symbol)) {
+      const target = resolve(exported);
+      if (isNil(target)) continue;
+      rejected.add(target);
+      if (projectModule(target)) rejectModule(target);
+    }
+  };
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
+    ) {
+      const specifier = node.arguments[0];
+      if (!isNil(specifier))
+        rejectModule(checker.getSymbolAtLocation(specifier));
+    }
+    if (ts.isIdentifier(node)) {
+      const parent = node.parent;
+      const reference = ts.isShorthandPropertyAssignment(parent)
+        ? checker.getShorthandAssignmentValueSymbol(parent)
+        : checker.getSymbolAtLocation(node);
+      const symbol = resolve(reference);
+      if (
+        !isNil(symbol) &&
+        (projectModule(symbol) || functionBinding(symbol)) &&
+        !ts.isImportSpecifier(parent) &&
+        !ts.isImportClause(parent) &&
+        !ts.isNamespaceImport(parent) &&
+        !ts.isNamespaceExport(parent) &&
+        !ts.isExportSpecifier(parent) &&
+        !typePosition(node) &&
+        !(ts.isExportAssignment(parent) && !parent.isExportEquals) &&
+        !symbol.declarations?.some(
+          (declaration) =>
+            (ts.isVariableDeclaration(declaration) ||
+              ts.isFunctionDeclaration(declaration) ||
+              ts.isFunctionExpression(declaration)) &&
+            declaration.name === node,
+        )
+      ) {
+        // namespace 自体の値渡しでは、公開関数の呼び出しを列挙できない。
+        if (projectModule(symbol)) {
+          const receiver =
+            ts.isPropertyAccessExpression(parent) && parent.name === node
+              ? parent
+              : node;
+          const member = receiver.parent;
+          if (
+            !ts.isPropertyAccessExpression(member) ||
+            member.expression !== receiver ||
+            typeOnlyAlias(checker, reference)
+          )
+            rejectModule(symbol);
+        } else {
+          const callee =
+            ts.isPropertyAccessExpression(parent) && parent.name === node
+              ? parent
+              : node;
+          if (
+            isWritten(callee) ||
+            (ts.isShorthandPropertyAssignment(parent) && isWritten(parent))
+          )
+            written.add(symbol);
+          const call = directCallOf(outermostParentheses(callee));
+          if (isNil(call) || typeOnlyAlias(checker, reference))
+            rejected.add(symbol);
+          else {
+            const sites = calls.get(symbol) ?? [];
+            sites.push(call);
+            calls.set(symbol, sites);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  for (const file of files) visit(file);
+  const result = { calls, rejected, dynamicFiles, written };
+  programReferences.set(program, result);
+  return result;
+};
+
+/** 全ファイルで直接呼び出される関数だけを受け入れる。 */
+export const collectProgramDirectCalls = (
+  context: SourceContext,
+  fn: LocalFunction,
+): readonly ts.CallExpression[] | undefined => {
+  const parent = outermostParentheses(fn).parent;
+  const declaration = ts.isFunctionDeclaration(fn)
+    ? fn
+    : ts.isVariableDeclaration(parent) &&
+        ts.isVariableDeclarationList(parent.parent) &&
+        (parent.parent.flags & ts.NodeFlags.Const) !== 0
+      ? parent
+      : undefined;
+  if (
+    isNil(declaration) ||
+    isNil(declaration.name) ||
+    !ts.isIdentifier(declaration.name)
+  )
+    return undefined;
+  const symbol = context.checker.getSymbolAtLocation(declaration.name);
+  if (isNil(symbol) || symbol.declarations?.length !== 1) return undefined;
+  const { calls, rejected, dynamicFiles } = referencesForProgram(context);
+  if (rejected.has(symbol) || dynamicFiles.has(fn.getSourceFile()))
+    return undefined;
+  const inner =
+    ts.isFunctionExpression(fn) && !isNil(fn.name)
+      ? context.checker.getSymbolAtLocation(fn.name)
+      : undefined;
+  if (!isNil(inner) && rejected.has(inner)) return undefined;
+  const sites = [
+    ...(calls.get(symbol) ?? []),
+    ...(isNil(inner) ? [] : (calls.get(inner) ?? [])),
+  ];
+  return sites.length > 0 ? sites : undefined;
+};
+
+type ParameterBinding = ts.ParameterDeclaration | ts.BindingElement;
+
+/** 位置引数と object literal の一段の分割代入を対応付ける。 */
+const readProgramParameter = (
+  context: SourceContext,
+  declaration: ParameterBinding,
+) => {
+  const { checker } = context;
+  const parameter = ts.isParameter(declaration)
+    ? declaration
+    : ts.isObjectBindingPattern(declaration.parent) &&
+        ts.isParameter(declaration.parent.parent)
+      ? declaration.parent.parent
+      : undefined;
+  if (isNil(parameter) || !isNil(parameter.dotDotDotToken)) return undefined;
+  const fn = parameter.parent;
+  if ((!ts.isFunctionDeclaration(fn) && !inlineFunction(fn)) || isNil(fn.body))
+    return undefined;
+  const { name } = declaration;
+  if (
+    !ts.isIdentifier(name) ||
+    name.text === 'this' ||
+    !isNil(declaration.dotDotDotToken)
+  )
+    return undefined;
+  const symbol = checker.getSymbolAtLocation(name);
+  // var などが同じ束縛を再宣言できるため、引数だけで定義された symbol を使う。
+  if (isNil(symbol) || symbol.declarations?.length !== 1) return undefined;
+  const key = ts.isBindingElement(declaration)
+    ? (declaration.propertyName ?? name)
+    : undefined;
+  if (!isNil(key) && !ts.isIdentifier(key) && !ts.isStringLiteralLike(key))
+    return undefined;
+  const first = fn.parameters[0];
+  // TypeScript の this 引数は呼び出し時の引数に含まれない。
+  const offset =
+    !isNil(first) && ts.isIdentifier(first.name) && first.name.text === 'this'
+      ? 1
+      : 0;
+  const position = fn.parameters.indexOf(parameter) - offset;
+  const hasWrite = (node: ts.Node): true | undefined => {
+    if (
+      (ts.isIdentifier(node) || ts.isShorthandPropertyAssignment(node)) &&
+      isWritten(node)
+    ) {
+      const reference = ts.isShorthandPropertyAssignment(node)
+        ? checker.getShorthandAssignmentValueSymbol(node)
+        : checker.getSymbolAtLocation(node);
+      if (reference === symbol) return true;
+    }
+    return ts.forEachChild(node, hasWrite);
+  };
+  if (hasWrite(fn)) return undefined;
+  return {
+    fn,
+    symbol,
+    position,
+    key: key?.text,
+    parameterDefault: parameter.initializer,
+    memberDefault: ts.isBindingElement(declaration)
+      ? declaration.initializer
+      : undefined,
+  };
+};
+
+type ArgumentReading =
+  | { kind: 'bound'; expression: ts.Expression }
+  | { kind: 'absent' };
+
+const argumentExpression = (
+  call: ts.CallExpression,
+  binding: NonNullable<ReturnType<typeof readProgramParameter>>,
+  useDefaults: boolean,
+): ArgumentReading | undefined => {
+  if (call.arguments.some(ts.isSpreadElement)) return undefined;
+  const { position, key } = binding;
+  const bound = (value: ts.Expression | undefined): ArgumentReading =>
+    isNil(value)
+      ? { kind: 'absent' }
+      : { kind: 'bound', expression: skipParentheses(value) };
+  const argument =
+    call.arguments[position] ??
+    (useDefaults ? binding.parameterDefault : undefined);
+  if (isNil(key)) return bound(argument);
+  if (isNil(argument)) return undefined;
+  const expression = skipParentheses(argument);
+  if (!ts.isObjectLiteralExpression(expression)) return undefined;
+  let value: ts.Expression | undefined;
+  for (const property of expression.properties) {
+    if (
+      ts.isSpreadAssignment(property) ||
+      ts.isComputedPropertyName(property.name)
+    )
+      return undefined;
+    if (
+      ts.isPropertyAssignment(property) &&
+      (ts.isIdentifier(property.name) ||
+        ts.isStringLiteralLike(property.name)) &&
+      property.name.text === '__proto__'
+    )
+      return undefined;
+    if (
+      (!ts.isIdentifier(property.name) &&
+        !ts.isStringLiteralLike(property.name)) ||
+      property.name.text !== key
+    )
+      continue;
+    if (!isNil(value)) return undefined;
+    if (
+      ts.isShorthandPropertyAssignment(property) &&
+      isNil(property.objectAssignmentInitializer)
+    )
+      value = property.name;
+    else if (ts.isPropertyAssignment(property)) value = property.initializer;
+    else return undefined;
+  }
+  return bound(value ?? (useDefaults ? binding.memberDefault : undefined));
+};
+
+/** program をまたぐ呼び出しの引数を、供給された式のまま返す。 */
+export const createProgramParameterCallers = (
+  context: SourceContext,
+  index: SourceIndex,
+) => {
+  const cache = new WeakMap<
+    LocalFunction,
+    readonly ts.CallExpression[] | undefined
+  >();
+  const callsFor = (fn: LocalFunction) => {
+    if (!cache.has(fn)) {
+      const calls = collectProgramDirectCalls(context, fn);
+      // 同一ファイル内だけの解析には従来の補助を使う。
+      cache.set(
+        fn,
+        calls?.some((call) => call.getSourceFile() !== fn.getSourceFile())
+          ? calls
+          : undefined,
+      );
+    }
+    return cache.get(fn);
+  };
+  const parameters = new WeakMap<
+    ParameterBinding,
+    ReturnType<typeof readProgramParameter>
+  >();
+  const bindingFor = (declaration: ParameterBinding) => {
+    if (!parameters.has(declaration))
+      parameters.set(declaration, readProgramParameter(context, declaration));
+    return parameters.get(declaration);
+  };
+  return {
+    allForParameter: (declaration: ParameterBinding, allowAbsent = false) => {
+      const binding = bindingFor(declaration);
+      if (isNil(binding)) return undefined;
+      const calls = callsFor(binding.fn);
+      if (isNil(calls)) return undefined;
+      const values: (InlineFunction | ts.Identifier)[] = [];
+      for (const call of calls) {
+        const reading = argumentExpression(call, binding, true);
+        if (isNil(reading)) return undefined;
+        if (reading.kind === 'absent') {
+          if (!allowAbsent) return undefined;
+          continue;
+        }
+        const value = reading.expression;
+        if (inlineFunction(value)) {
+          values.push(value);
+          continue;
+        }
+        if (!ts.isIdentifier(value)) return undefined;
+        const symbol = index.valueSymbol(value);
+        const target = isNil(symbol) ? undefined : index.resolveSymbol(symbol);
+        if (
+          isNil(target) ||
+          ts.isConstructorDeclaration(target.node) ||
+          typeOnlyAlias(context.checker, symbol)
+        )
+          return undefined;
+        if (ts.isFunctionDeclaration(target.node) && !isNil(target.node.name)) {
+          const declaration = context.checker.getSymbolAtLocation(
+            target.node.name,
+          );
+          if (
+            !isNil(declaration) &&
+            referencesForProgram(context).written.has(declaration)
+          )
+            return undefined;
+        }
+        values.push(value);
+      }
+      return values;
+    },
+    forCall: (fn: ts.Node, call: ts.CallExpression) => {
+      if (
+        (!ts.isFunctionDeclaration(fn) && !inlineFunction(fn)) ||
+        !callsFor(fn)?.includes(call)
+      )
+        return undefined;
+      const values = new Map<ts.Symbol, ts.Expression | undefined>();
+      for (const parameter of fn.parameters) {
+        const declarations = ts.isObjectBindingPattern(parameter.name)
+          ? parameter.name.elements
+          : [parameter];
+        for (const declaration of declarations) {
+          const binding = bindingFor(declaration);
+          if (isNil(binding)) continue;
+          const reading = argumentExpression(call, binding, false);
+          values.set(
+            binding.symbol,
+            reading?.kind === 'bound' &&
+              (inlineFunction(reading.expression) ||
+                ts.isIdentifier(reading.expression))
+              ? reading.expression
+              : undefined,
+          );
+        }
+      }
+      return values.size > 0 ? values : undefined;
+    },
+  };
 };

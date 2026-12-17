@@ -2,11 +2,13 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { createProgramParameterCallers } from './localParameterCallers';
 import {
   createObjectSpreadReader,
   optionalObjectSpreadKeys,
 } from './surfaceObjectSpread';
 
+import type { SourceContext } from '../source';
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
 import type { SurfaceEntry } from '../surfaceSchema';
 import type { Opening } from './surfaceAdapters';
@@ -38,6 +40,61 @@ type FrameProps = {
   bindings: Map<ts.Symbol, PropBinding>;
   localDestructuring?: ts.Identifier;
   unsafe: Map<ts.Symbol, ts.Node>;
+};
+
+/** 呼び出しで作るframeに、引数の評価元と元のmountを保持する。 */
+export const createCallFrames = (
+  context: SourceContext,
+  index: SourceIndex,
+) => {
+  const callers = createProgramParameterCallers(context, index);
+  const scopes = new WeakMap<
+    Frame,
+    { parent: Frame; values: ReadonlyMap<ts.Symbol, ts.Expression | undefined> }
+  >();
+  const forCall = (frame: Frame, fn: ts.Node, call: ts.CallExpression) => {
+    const values = callers.forCall(fn, call);
+    if (isNil(values)) return frame;
+    const next = { ...frame };
+    scopes.set(next, { parent: frame, values });
+    return next;
+  };
+  const mountFrame = (frame: Frame) => {
+    let current = frame;
+    for (
+      let scope = scopes.get(current);
+      !isNil(scope);
+      scope = scopes.get(current)
+    )
+      current = scope.parent;
+    return current;
+  };
+  const readParameter = (
+    frame: Frame,
+    expression: ts.Expression,
+  ): BoundExpression | undefined => {
+    if (!ts.isIdentifier(expression)) return undefined;
+    const symbol = index.valueSymbol(expression);
+    if (isNil(symbol)) return undefined;
+    for (
+      let scope = scopes.get(frame);
+      !isNil(scope);
+      scope = scopes.get(scope.parent)
+    ) {
+      if (!scope.values.has(symbol)) continue;
+      const value = scope.values.get(symbol);
+      // 未解決の供給でも、外側の同じ関数の引数を流用しない。
+      if (isNil(value)) return undefined;
+      return {
+        kind: 'bound',
+        expression: value,
+        frame: scope.parent,
+        source: index.location(value),
+      };
+    }
+    return undefined;
+  };
+  return { forCall, mountFrame, readParameter };
 };
 
 /** Nextがエラー境界の分割代入に渡すresetだけを供給する。 */
@@ -390,8 +447,9 @@ export const createSurfaceProps = (
         property: { name: expression.name.text },
         symbol: state.object,
       };
+    // 省略記法で渡した引数も、値を供給するpropsの束縛に対応付ける。
     const symbol = ts.isIdentifier(expression)
-      ? checker.getSymbolAtLocation(expression)
+      ? index.valueSymbol(expression)
       : undefined;
     if (
       state.localDestructuring &&

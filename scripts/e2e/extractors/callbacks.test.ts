@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -8,6 +9,7 @@ import {
   createSurfaceCallbackFixture as setup,
 } from '../fixtures/surfaceCallbacks';
 import { extractRoutes } from './routes';
+import { createCallFrames } from './surfaceProps';
 import { productSurfaceRoots } from './surfaceRoots';
 import { extractSurfaces } from './surfaces';
 
@@ -304,6 +306,173 @@ describe('非公開の補助関数に渡すコールバック', () => {
     expect(other.map(({ branches }) => branches[0]?.resolution)).toEqual([
       { kind: 'resolved', targetIds: [SAVE] },
     ]);
+  });
+});
+
+describe('別ファイルの関数に渡すコールバック', () => {
+  const inspect = (page: string, extra: Record<string, string>) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'src/app/settings/page.tsx': page,
+      ...extra,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const surfaces = extractSurfaces({ context, index, roots });
+    expect(surfaces.diagnostics).toEqual([]);
+    return {
+      surfaces,
+      callbacks: resolve(surfaces.candidates, surfaces.readProp),
+    };
+  };
+
+  it('直接呼び出す補助関数は供給された識別子だけに到達する', () => {
+    const { callbacks } = inspect(
+      `import { run } from '../../run'; import { save, invalid } from '../../actions';
+        export default function Page() {
+          return <><button id="save" onClick={() => run(save)} />
+            <button id="invalid" onClick={() => run(invalid)} /></>;
+        }`,
+      {
+        'src/run.ts': `export function run(callback: () => Promise<void>) { return callback(); }`,
+      },
+    );
+    expect(callbacks.diagnostics).toEqual([]);
+    expect(
+      callbacks.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+      { kind: 'resolved', targetIds: [INVALID] },
+    ]);
+  });
+
+  it('フックが返すハンドラーは呼び出し元とmountごとの供給だけを使う', () => {
+    const { surfaces, callbacks } = inspect(
+      `import { Search } from '../../Search'; import { Other } from '../../Other';
+        import { save, invalid } from '../../actions';
+        declare const external: (value: string) => void;
+        export default function Page() {
+          return <><Search key="first" onChange={save} />
+            <Search key="second" onChange={invalid} />
+            <Other key="other" />
+            <Search key="unknown" onChange={external} /></>;
+        }`,
+      {
+        'src/useSearchCompletion.ts': `
+          export const useSearchCompletion = ({ onChange }: { onChange: (value: string) => void }) => {
+            const handleChange = (input: { value: string }) => onChange(input.value);
+            return { handleChange };
+          };`,
+        'src/Search.tsx': `import { useSearchCompletion } from './useSearchCompletion';
+          export function Search({ onChange }: { onChange: (value: string) => void }) {
+            const { handleChange } = useSearchCompletion({ onChange });
+            return <button onClick={() => handleChange({ value: 'text' })} />;
+          }`,
+        'src/Other.tsx': `import { useSearchCompletion } from './useSearchCompletion';
+          import { invalid } from './actions';
+          export function Other() {
+            const { handleChange } = useSearchCompletion({ onChange: invalid });
+            return <button onClick={() => handleChange({ value: 'text' })} />;
+          }`,
+      },
+    );
+    const targetsByMount = new Map(
+      callbacks.bindings.map(({ mountSiteIds, branches }) => {
+        const locators = surfaces.sites
+          .filter(({ id }) => mountSiteIds.includes(id))
+          .flatMap(({ locator }) => locator);
+        const key = locators.find((part) =>
+          ['key=first', 'key=second', 'key=other', 'key=unknown'].includes(
+            part,
+          ),
+        );
+        return [key, branches[0]?.resolution];
+      }),
+    );
+    expect(callbacks.bindings).toHaveLength(4);
+    expect(targetsByMount.get('key=first')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+    expect(targetsByMount.get('key=second')).toEqual({
+      kind: 'resolved',
+      targetIds: [INVALID],
+    });
+    expect(targetsByMount.get('key=other')).toEqual({
+      kind: 'resolved',
+      targetIds: [INVALID],
+    });
+    expect(targetsByMount.get('key=unknown')).toEqual({
+      kind: 'unresolved',
+      targetIds: [],
+      diagnostics: expect.any(Array),
+    });
+    expect(callbacks.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+});
+
+describe('呼び出しごとのframe', () => {
+  const setupFrames = () => {
+    const { context, index } = setup('const observed = [];', {
+      'src/run.ts': `export function run(callback?: () => void) { callback?.(); }`,
+      'src/consumer.ts': `import { run } from './run';
+        function save() {}
+        run(save);
+        run();`,
+    });
+    const fn = index.functions.find(
+      ({ id }) => id === 'function:src/run.ts#run',
+    )?.node;
+    const consumer = context.files.find(
+      ({ path }) => path === 'src/consumer.ts',
+    )?.sourceFile;
+    if (isNil(fn) || !ts.isBlock(fn.body) || isNil(consumer))
+      throw new Error('呼び出しframeのfixtureがありません。');
+    const statement = fn.body.statements[0];
+    if (
+      isNil(statement) ||
+      !ts.isExpressionStatement(statement) ||
+      !ts.isCallExpression(statement.expression)
+    )
+      throw new Error('コールバックの呼び出しがありません。');
+    const [supplied, missing] = consumer.statements.flatMap((item) =>
+      ts.isExpressionStatement(item) && ts.isCallExpression(item.expression)
+        ? [item.expression]
+        : [],
+    );
+    if (isNil(supplied) || isNil(missing))
+      throw new Error('供給元の呼び出しがありません。');
+    const mount: Frame = {
+      ownerId: 'module:src/consumer.ts',
+      mountSiteIds: ['mount'],
+    };
+    const frames = createCallFrames(context, index);
+    const outer = frames.forCall(mount, fn, supplied);
+    const inner = frames.forCall(outer, fn, missing);
+    expect(outer).not.toBe(mount);
+    expect(inner).not.toBe(outer);
+    return {
+      frames,
+      mount,
+      outer,
+      inner,
+      reference: statement.expression.expression,
+    };
+  };
+
+  it('内側の供給が未解決なら外側の同じ引数の値を流用しない', () => {
+    const { frames, mount, outer, inner, reference } = setupFrames();
+    const value = frames.readParameter(outer, reference);
+    expect(value?.expression.getText()).toBe('save');
+    expect(value?.frame).toBe(mount);
+    expect(frames.readParameter(inner, reference)).toBeUndefined();
+  });
+
+  it('入れ子の呼び出しframeから元のmountのframeまで遡る', () => {
+    const { frames, mount, outer, inner } = setupFrames();
+    expect(frames.mountFrame(outer)).toBe(mount);
+    expect(frames.mountFrame(inner)).toBe(mount);
   });
 });
 

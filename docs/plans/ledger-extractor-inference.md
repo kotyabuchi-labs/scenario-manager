@@ -297,7 +297,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 13-1. program 全体の参照の検査
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/localParameterCallers.ts`、`localParameterCallers.test.ts`
 - 変更内容: (a) 参照の検査に program 全体版を足す。参照がすべて直接の呼び出しと import/export・型の位置のときだけ、全ファイルの呼び出し一覧を返す。(b) 引数の取り出しは、その場の関数に加えて、同じプロジェクトの解決できる関数の識別子も受ける。
@@ -305,7 +305,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 13-2. core と UI から使う
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `dependencies.ts`、`callbacks.ts`、`surfaceProps.ts`、各テスト
 - 変更内容: core は引数の識別子の呼び出しを、全呼び出し元が渡した関数への辺にする。UI はフックや関数の本文に入るときに引数を frame に結ぶ（Batch 8 と同じく呼び出しごと）。
@@ -317,17 +317,19 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 13-3. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。
 
+残した検討（レビュー B、必須なし）: 指定子が解決できない `import(p)` と `require()` は動的な読み込みとして見ないので、全呼び出し元が見えている前提が崩れうる（今の src に無い）。`localParameterCallers.ts` の分割と、program 全体の解析を context で共有する件は Batch 18 の整理で扱う。
+
 ### Review Checkpoint: Batch 13
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 13 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 13 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −27、UI −2。
 
@@ -820,6 +822,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 10 | 49 | 371 | 1 | 259 | 49 | 13 | −19・−10 / 0・0（props で受けた RHF の13件は Batch 14、ConfirmDialog の `onConfirm` は Batch 15。タイマーの宣言に `@cloudflare/workers-types` も許した） | 不要 |
 | Batch 11 | 49 | 357 | 1 | 259 | 49 | 13 | −14・0 / 0・+12（page から layout の Provider を使う `useAuthPrompt` の 12 件は、同じ surface のまま診断の場所が変わってキーが入れ替わった） | `07a87272…`（12 件の入れ替え） |
 | Batch 12 | 49 | 357 | 1 | 259 | 49 | 9 | 0・−4 / 0・0（core の D の 5 件は props で受けた関数で Batch 14。`buildFeedbackIndexHref` は条件式の return、`SessionDetailBackLink` は union の引数で残る） | 不要 |
+| Batch 13 | 49 | 350 | 1 | 259 | 49 | 9 | −7・0 / 0・+17（`useSearchCompletion` と `useDiscordAuth` の 17 件は同じ surface・所有関数のまま bindingDigest だけが変わった。UI の 2 件はフックの戻り値のメンバーで Batch 15） | `c423207d…`（17 件の入れ替え） |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
