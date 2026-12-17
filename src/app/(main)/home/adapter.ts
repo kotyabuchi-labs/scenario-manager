@@ -93,7 +93,7 @@ export const getUpcomingSessions = async (
       .select(
         `
         game_session_id, session_name, session_phase, schedule_date,
-        scheduled_at, created_by_id, keeper_id,
+        created_by_id, keeper_id,
         scenario:scenarios(system:scenario_systems(name, color)),
         schedule_blocks:game_schedule_time_blocks(start_at, end_at)
         `,
@@ -108,7 +108,6 @@ export const getUpcomingSessions = async (
     const sessions = data.flatMap((session) => {
       const schedule = getUpcomingSessionSchedule(
         session.schedule_date,
-        session.scheduled_at,
         session.schedule_blocks.map(({ start_at, end_at }) => ({
           startAt: start_at,
           endAt: end_at,

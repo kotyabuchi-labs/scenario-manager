@@ -101,19 +101,6 @@ describe('SideMenu', () => {
       ).not.toBeInTheDocument();
       expect(screen.getAllByRole('link')).toHaveLength(6);
     });
-
-    it('開閉トグルとユーザー情報・ログインボタンを持たない', () => {
-      render(<SideMenu />);
-      expect(
-        screen.queryByRole('button', { name: /サイドメニュー/ }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('button', { name: 'ログイン' }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('link', { name: /プロフィール/ }),
-      ).not.toBeInTheDocument();
-    });
   });
 
   describe('アクティブ状態', () => {

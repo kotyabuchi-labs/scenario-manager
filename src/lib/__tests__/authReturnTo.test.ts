@@ -4,8 +4,8 @@ import { normalizeAuthReturnTo } from '../authReturnTo';
 
 describe('normalizeAuthReturnTo', () => {
   it('アプリ内のページと検索条件を維持する', () => {
-    expect(normalizeAuthReturnTo('/sessions?tab=upcoming')).toBe(
-      '/sessions?tab=upcoming',
+    expect(normalizeAuthReturnTo('/sessions/history?roles=player')).toBe(
+      '/sessions/history?roles=player',
     );
     expect(normalizeAuthReturnTo('/scenarios/scn_01#reviews')).toBe(
       '/scenarios/scn_01#reviews',

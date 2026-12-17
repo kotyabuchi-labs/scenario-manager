@@ -94,30 +94,6 @@
                 "actor": "creator-only"
               }
             ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "legacy-history-url",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "legacy-history-url",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
           }
         ],
         "testBindings": ["main"]

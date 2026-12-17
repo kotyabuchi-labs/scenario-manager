@@ -18,6 +18,14 @@
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
+## 比較元（移行記録の `base`）
+
+移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` に書く「比較元」は、**PR の分岐点**（`git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、main を取り込んでいなくても main 側の変更が PR の差分に混ざらない。
+
+- main を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
+- マージキューと main への push は、PR を main の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
+- 同じ分岐点から出た2つの PR がどちらも記録を書くと、同じ `base` の記録が2つになる（`DUPLICATE_MIGRATION_BASE`、または `migrations.json` の衝突）。後から入れる方が main を取り込み、新しい分岐点で書き直す。
+
 ## 値の一覧
 
 ### profile（`profiles.json`）
@@ -196,6 +204,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容を確かめる case の test へ移す（下の「旧 test を case へ移す」の B） |
 | 旧 test の名前・場所だけ変える（本文は同じ） | `REMOVED_LEGACY` と `NEW_LEGACY` | `migrations.json` の `legacy` に `{ "from": 旧key, "to": 新key, "reason" }`。本文も変えると `CHANGED_LEGACY` |
 | `legacy-execution.json` に無い app の test がある | `UNKNOWN_ENTRY` | 行を足す（手順1の5） |
+| 確かめる機能を削除したので、case に結んだ app の test を消す | `REMOVED_EXECUTION_ENTRY` | 下の「機能を削除して app の test を外す」 |
 
 ### 旧 test を case へ移す
 
@@ -258,6 +267,22 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 - 比較元で `deferred-live` だった行にしか使えない。指紋が合わない、`rebaseline` で skip などの実行状態まで変えた、`retire` した行が実行台帳に残っている、といった記録は `UNUSED_DEFERRED_LIVE_MIGRATION` になる。
 - 外部へ出ずに確かめられるなら（リンク先の URL だけを見る、など）、`rebaseline` より case への `replacement` を選ぶ。実例は `e2e/auth/scenario-new-banner.spec.ts` の `import-link`。
 
+### 機能を削除して app の test を外す
+
+確かめていた機能そのものを削除したときは、`legacy-execution.json` の `registered`・`replacement` の行を消し、`migrations.json` の比較元の行の `appRetire` に記録を書く。記録の無い削除は `REMOVED_EXECUTION_ENTRY` で止まる。
+
+```jsonc
+"appRetire": [
+  // key と fingerprint は、比較元の legacy-execution.json の行をそのまま写す
+  { "key": "<行のkey>", "fingerprint": "<比較元の行の指紋>", "reason": "どの機能を削除したか" }
+]
+```
+
+- 対象は比較元で `registered`・`replacement` だった行に限る。`local` などの旧 test は、これまでどおり case へ移す（上の「旧 test を case へ移す」）。`deferred-live` は「延期した旧 test を直す・消す」の `retire` を使う。
+- `replacement` の行は、置き換え先の test を消すときに、その置き換え先を指す行をすべて記録する（置き換え先が消えると `REPLACEMENT_TARGET_MISMATCH` になる）。
+- 比較元に同じ指紋の行が無い、行や登録がまだ残っている記録は `UNUSED_APP_RETIRE_MIGRATION`、同じ key の重複は `DUPLICATE_APP_RETIRE_MIGRATION` になる。
+- 契約・case から外した分は、手順3の `policy` にも理由を書く。
+
 ### `disposition` の意味
 
 | 値 | 意味 |
@@ -293,7 +318,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 ## 手順4: 画面を作り直したとき
 
-画面の構造が変わると `surface` の ID と診断が入れ替わり、`UI_SURFACE_PENDING_ADDED` で止まる。次の順に進める。
+画面の構造が変わると `surface` の ID と診断が入れ替わる。契約不足が増えると `UI_SURFACE_PENDING_ADDED`・`NEW_PENDING_ITEM` で、診断だけが増えると `LEDGER_REBASELINE_APPROVAL_MISMATCH` で止まる。次の順に進める。
 
 1. **契約の不足を先に解消する。** 新しい `surface` と移った page・Action に、手順1で契約とテストを足す。不足の追加は、管理者の承認があっても通らない。
 2. **解析で追える書き方に寄せる。** 未解決の診断（`SURFACE_CALLBACK_UNKNOWN` など）は、値の供給元や分岐を静的に確定できる書き方に直すか、抽出器を広げる。
@@ -303,7 +328,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 ```
 
-コミットしたあと、承認値（`base`・`head`・`pendingDigest`・`baselineDigest`）を `E2E_LEDGER_REBASELINE_APPROVAL` に入れて検査する。手順と承認値の作り方は [UI操作の抽出](e2e-surface.md) の「保留一覧の作り直し」。
+書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や main の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
 
 ## criteria とテストを結ぶ
 
@@ -362,7 +387,7 @@ it(
 | --- | --- | --- |
 | `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
-| `NEW_PENDING_ITEM` | core の不足が比較元より増えた | 増えた入口に契約とテストを足す |
+| `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
 | `INVALID_BASE_REQUIREMENTS` | 比較元の要件定義書を読めないか、書式・ID・参照などに問題がある | 比較元が意図したコミットか確かめる。そのコミットに問題があれば、要件定義書の検査が通るよう比較元側で直す |
 | `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta.criteria` の書き方を直す |
@@ -370,8 +395,8 @@ it(
 | `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
 | `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
 | `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
-| `UI_SURFACE_PENDING_ADDED` | UI の不足・診断が比較元より増えた | 手順4 |
-| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 承認値が対象と一致しない | 承認値を作り直す |
+| `UI_SURFACE_PENDING_ADDED` | UI の契約不足が比較元より増えた | 手順4 |
+| `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた診断があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |
 | `ALL_DEFAULT_ASPECTS_EXEMPT` | 最低限の観点を全部対象外にした | 1つ以上を実際に確かめる |
@@ -388,6 +413,8 @@ it(
 | `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
+| `REMOVED_EXECUTION_ENTRY` | 比較元にあった実行先の行が消えた | 機能を削除したなら手順2の「機能を削除して app の test を外す」。それ以外は行を戻す |
+| `UNUSED_APP_RETIRE_MIGRATION`・`DUPLICATE_APP_RETIRE_MIGRATION` | 外した app の実行先の記録が合わない・重複 | 手順2の「機能を削除して app の test を外す」 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
 

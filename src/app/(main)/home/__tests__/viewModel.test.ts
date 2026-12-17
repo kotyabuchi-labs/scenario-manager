@@ -37,19 +37,13 @@ vi.mock('../../scenarios/adapter', () => ({
   withScenarioFavorites: vi.fn(),
 }));
 
-const session = {
-  gameSessionId: 'session-1',
-  sessionName: '定例卓',
-  scheduleDate: '2026-12-01',
-  scheduledAt: '2026-11-30T15:30:00',
-};
+const session = { gameSessionId: 'session-1', sessionName: '定例卓' };
 
 describe('getNextSessionView', () => {
-  it('日付だけの日程を、同日のJSTに当たる旧形式のUTC時刻で補う', () => {
+  it('確定枠の開始を、JSTの日付と時刻で表示する', () => {
     const schedule = getUpcomingSessionSchedule(
-      session.scheduleDate,
-      session.scheduledAt,
-      [],
+      null,
+      [{ startAt: '2026-11-30T15:30:00Z', endAt: '2026-11-30T18:00:00Z' }],
       '2026-11-30',
     );
     expect(getNextSessionView({ ...session, schedule }, '2026-11-30')).toEqual({
@@ -61,10 +55,9 @@ describe('getNextSessionView', () => {
     });
   });
 
-  it('日程に含まれる開始時刻を候補時刻より優先する', () => {
+  it('確定枠を読めないときは、日程の要約の開始時刻を使う', () => {
     const schedule = getUpcomingSessionSchedule(
       '2026-12-01T19:00:00',
-      session.scheduledAt,
       [],
       '2026-12-01',
     );
@@ -73,13 +66,8 @@ describe('getNextSessionView', () => {
     ).toMatchObject({ daysUntil: 0, dateTime: '2026-12-01T19:00+09:00' });
   });
 
-  it('候補時刻のJST日付が異なる場合は日付だけを返す', () => {
-    const schedule = getUpcomingSessionSchedule(
-      session.scheduleDate,
-      '2026-11-30T13:00:00Z',
-      [],
-      '2026-11-30',
-    );
+  it('開始時刻の無い日程は日付だけを返す', () => {
+    const schedule = getUpcomingSessionSchedule('2026-12-01', [], '2026-11-30');
     expect(
       getNextSessionView({ ...session, schedule }, '2026-12-02'),
     ).toMatchObject({

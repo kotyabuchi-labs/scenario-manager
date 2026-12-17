@@ -90,7 +90,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "ログイン済みでセッション一覧の「過去のセッション」から /sessions/history を開くと、ページが履歴の一覧と概要の取得を先読みし、「過去のセッション」の見出しを表示して概要 API が応答する（ページ自体は描画内容を持たない）。 作成者の個人のセッション一覧には参加予定と日程調整が表示され、履歴への導線から履歴を開いて一覧へ戻れる。旧履歴URLはフィルターを保ったまま履歴へ移る。",
+        "expectation": "ログイン済みでセッション一覧の「過去のセッション」から /sessions/history を開くと、ページが履歴の一覧と概要の取得を先読みし、「過去のセッション」の見出しを表示して概要 API が応答する（ページ自体は描画内容を持たない）。 作成者の個人のセッション一覧には参加予定と日程調整が表示され、履歴への導線から履歴を開いて一覧へ戻れる。",
         "basis": [
           "e2e/auth/fixed-routes.spec.ts",
           "src/app/(main)/sessions/history/page.tsx",
@@ -186,30 +186,6 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "history-round-trip",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "legacy-history-url",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "legacy-history-url",
             "actorBindings": [
               {
                 "role": "operator",

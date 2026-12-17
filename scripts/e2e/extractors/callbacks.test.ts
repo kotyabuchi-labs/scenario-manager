@@ -7,8 +7,305 @@ import {
   SETTINGS,
   createSurfaceCallbackFixture as setup,
 } from '../fixtures/surfaceCallbacks';
+import { extractRoutes } from './routes';
+import { productSurfaceRoots } from './surfaceRoots';
+import { extractSurfaces } from './surfaces';
 
 import type { Frame } from './surfaceTypes';
+
+describe('エラー境界のreset', () => {
+  const inspect = (files: Record<string, string>) => {
+    const { context, index, resolve } = setup('const observed = [];', files);
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, readProp } = extractSurfaces({ context, index, roots });
+    return resolve(candidates, readProp);
+  };
+
+  it.each([
+    ['error', '{ reset }', 'reset'],
+    ['global-error', '{ reset: retry }', 'retry'],
+  ])('%sのresetを直接指定しても子に渡してもlocalになる', (route, param, retry) => {
+    const { bindings, diagnostics } = inspect({
+      [`src/app/${route}.tsx`]: `
+        'use client';
+        const RouteError = ({ onRetry }: { onRetry: () => void }) =>
+          <button onClick={onRetry} />;
+        export default (${param}: { reset: () => void }) =>
+          <><button onClick={${retry}} /><RouteError onRetry={${retry}} /></>;
+      `,
+    });
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'local' },
+      { kind: 'local' },
+    ]);
+    expect(bindings[0]?.branches[0]?.flow.map(({ kind }) => kind)).toEqual([
+      'render',
+    ]);
+    expect(
+      bindings[1]?.branches[0]?.flow
+        .filter(({ kind }) => kind === 'invoke-prop')
+        .map(({ to }) => to),
+    ).toEqual([expect.objectContaining({ kind: 'prop', name: 'onRetry' })]);
+  });
+
+  it.each([
+    [
+      'pageルートのreset',
+      'page',
+      `export default ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;`,
+    ],
+    [
+      'エラー境界のresetを供給されていない子のreset',
+      'error',
+      `const RouteError = ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;
+      export default ({ reset: routeReset, onRetry }: { reset: () => void; onRetry: () => void }) =>
+        <RouteError reset={onRetry} />;`,
+    ],
+    [
+      'エラー境界のerrorの呼び出し',
+      'error',
+      `export default ({ error }: { error: () => void }) =>
+        <button onClick={() => error()} />;`,
+    ],
+  ])('%sを未解決として報告する', (_name, route, source) => {
+    const { bindings, diagnostics } = inspect({
+      [`src/app/${route}.tsx`]: source,
+    });
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('エラー境界の構成にかかわらず通常ページの操作のdigestは安定する', () => {
+    const page = {
+      'src/app/page.tsx': `import { save } from '../actions';
+        export default () => <button onClick={save} />;`,
+    };
+    const { bindings } = inspect(page);
+    expect(bindings).toHaveLength(1);
+    const [original] = bindings;
+    expect(original?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
+    const withBoundary = inspect({
+      ...page,
+      'src/app/error.tsx': `export default ({ reset }: { reset: () => void }) =>
+        <button onClick={reset} />;`,
+    }).bindings.find(({ entry }) => entry.id === 'page:src/app/page.tsx');
+    expect(withBoundary?.bindingDigest).toBe(original?.bindingDigest);
+  });
+});
+
+describe('フックが返すonClickハンドラー', () => {
+  const inspect = (source: string, extra: Record<string, string> = {}) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'node_modules/react/index.d.ts': `
+        export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+        export function useEffectEvent<T>(callback: T): T;
+      `,
+      'node_modules/other-package/index.d.ts': `
+        export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+        export function useEffectEvent<T>(callback: T): T;
+      `,
+      'src/app/settings/page.tsx': source,
+      ...extra,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, readProp } = extractSurfaces({ context, index, roots });
+    return resolve(candidates, readProp);
+  };
+
+  it.each([
+    ['useCallback', 'useCallback(() => save(), [])'],
+    ['useEffectEvent', 'useEffectEvent(function () { return save(); })'],
+  ])('Reactの%sに直接渡した関数からActionに到達する', (hook, call) => {
+    const { bindings, diagnostics } = inspect(`
+      'use client';
+      import { ${hook} } from 'react';
+      import { save } from '../../actions';
+      export default function Page() {
+        const handleSave = ${call};
+        return <button onClick={handleSave}>保存</button>;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+
+  it('別ファイルのフックから分割代入で受け取ったハンドラーをActionに解決する', () => {
+    const { bindings, diagnostics } = inspect(
+      `
+        'use client';
+        import { useSave } from '../../useSave';
+        export default function Page() {
+          const { handleSave: onSave } = useSave();
+          return <button onClick={onSave}>保存</button>;
+        }
+      `,
+      {
+        'src/useSave.ts': `
+          import { useCallback } from 'react';
+          import { save } from './actions';
+          export function useSave() {
+            const handleSave = useCallback(() => save(), []);
+            return { handleSave };
+          }
+        `,
+      },
+    );
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+
+  it.each([
+    ['識別子を渡した', 'useCallback', 'react', 'handler, []'],
+    ['importした関数を渡した', 'useEffectEvent', 'react', 'save'],
+    ['別パッケージの', 'useCallback', 'other-package', '() => save(), []'],
+    ['別パッケージの', 'useEffectEvent', 'other-package', '() => save()'],
+  ])('%s%sからハンドラーを確定しない', (_name, hook, module, args) => {
+    const { bindings, diagnostics } = inspect(`
+      'use client';
+      import { ${hook} } from '${module}';
+      import { save } from '../../actions';
+      export default function Page() {
+        const handler = () => save();
+        const handleSave = ${hook}(${args});
+        return <button onClick={handleSave}>保存</button>;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+});
+
+describe('非公開の補助関数に渡すコールバック', () => {
+  const inspect = (source: string) => {
+    const { context, index, resolve } = setup('const observed = [];', {
+      'src/app/settings/page.tsx': source,
+    });
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const { candidates, diagnostics, readProp } = extractSurfaces({
+      context,
+      index,
+      roots,
+    });
+    expect(diagnostics).toEqual([]);
+    return resolve(candidates, readProp);
+  };
+
+  it('各操作で渡したコールバックのActionだけに解決する', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function run(callback: () => Promise<void>) { return callback(); }
+      const handleSave = () => run(() => save());
+      const handleInvalid = () => run(function () { return invalid(); });
+      export default function Page() {
+        return (
+          <>
+            <button id="save" onClick={handleSave} />
+            <button id="invalid" onClick={handleInvalid} />
+          </>
+        );
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+      { kind: 'resolved', targetIds: [INVALID] },
+    ]);
+  });
+
+  it('識別子で渡した呼び出しが混ざると、その分だけ未解決として残る', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      function run(callback: () => Promise<void>) { return callback(); }
+      export default function Page() {
+        return <button onClick={() => { run(() => save()); run(save); }} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [SAVE], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('コールバックの引数と本文で呼ぶActionの両方に到達する', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save, invalid } from '../../actions';
+      function run(callback: (pending: Promise<void>) => Promise<void>) {
+        return callback(save());
+      }
+      export default function Page() {
+        return <button onClick={() => run(() => invalid())} />;
+      }
+    `);
+    expect(diagnostics).toEqual([]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [INVALID, SAVE] },
+    ]);
+  });
+
+  it('公開された補助関数には呼び出し元のコールバックを結ばない', () => {
+    const { bindings, diagnostics } = inspect(`
+      import { save } from '../../actions';
+      export function run(callback: () => Promise<void>) { return callback(); }
+      export default function Page() {
+        return <button onClick={() => run(() => save())} />;
+      }
+    `);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('補助関数の引数を結んでいる間も、コンポーネントのprops経由のActionを解決できる', () => {
+    const { bindings } = inspect(`
+      import { save } from '../../actions';
+      function run(callback: () => void) { callback(); }
+      function Other({ onSave }: { onSave: () => void }) {
+        return <button onClick={() => run(() => onSave())} />;
+      }
+      export default function Page() {
+        return <><button onClick={() => run(() => {})} /><Other onSave={save} /></>;
+      }
+    `);
+    const page = bindings.filter(
+      ({ mountSiteIds }) => mountSiteIds.length === 0,
+    );
+    expect(page.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'local' },
+    ]);
+    const other = bindings.filter(
+      ({ mountSiteIds }) => mountSiteIds.length > 0,
+    );
+    expect(other.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [SAVE] },
+    ]);
+  });
+});
 
 describe('操作callbackの静的追跡', () => {
   it('正規のAction export、import alias、const alias、組み込みbindを同じ実体へ解決する', () => {

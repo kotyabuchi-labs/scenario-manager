@@ -8,6 +8,7 @@ import {
 } from './surfaceObjectSpread';
 
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
+import type { SurfaceEntry } from '../surfaceSchema';
 import type { Opening } from './surfaceAdapters';
 import type {
   BoundValue,
@@ -37,6 +38,32 @@ type FrameProps = {
   bindings: Map<ts.Symbol, PropBinding>;
   localDestructuring?: ts.Identifier;
   unsafe: Map<ts.Symbol, ts.Node>;
+};
+
+/** Nextがエラー境界の分割代入に渡すresetだけを供給する。 */
+export const rootSuppliedProps = (
+  entry: SurfaceEntry,
+  node: FunctionNode,
+): SuppliedProps => {
+  const attributes = new Map<string, BoundValue>();
+  const pattern = node.parameters[0]?.name;
+  if (
+    entry.kind === 'product' &&
+    (entry.id.startsWith('error:') || entry.id.startsWith('global-error:')) &&
+    !isNil(pattern) &&
+    ts.isObjectBindingPattern(pattern) &&
+    pattern.elements.some((item) => {
+      if (!ts.isIdentifier(item.name) || !isNil(item.dotDotDotToken))
+        return false;
+      const property = item.propertyName ?? item.name;
+      return (
+        (ts.isIdentifier(property) || ts.isStringLiteralLike(property)) &&
+        property.text === 'reset'
+      );
+    })
+  )
+    attributes.set('reset', { kind: 'runtime-local', name: 'reset' });
+  return { attributes, children: [], unknownSource: node };
 };
 
 /** 参照渡しではなく、その場で読み取る単一のconst分割代入だけを取り出す。 */
@@ -383,7 +410,12 @@ export const createSurfaceProps = (
     const unsafe = state.unsafe.get(symbol);
     if (!isNil(unsafe)) return { kind: 'unknown', node: unsafe };
     const value = suppliedValue(state.supply, property.name);
-    if (isNil(property.initializer) || value.kind === 'unknown') return value;
+    if (
+      isNil(property.initializer) ||
+      value.kind === 'unknown' ||
+      value.kind === 'runtime-local'
+    )
+      return value;
     if (value.kind === 'bound') {
       const supplied = unwrapExpression(value.expression);
       const isUndefined =

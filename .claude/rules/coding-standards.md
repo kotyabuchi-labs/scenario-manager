@@ -120,6 +120,9 @@ main のルールセットは「最新の main を取り込んでいること」
 
 lefthook の pre-push（`scripts/pre-push-check.mjs`）も、push するブランチに origin/main が入っているかを確かめ、入っていなければ push を止める。あわせて、`src`・`e2e`・`scripts/e2e`・`supabase` を変えたブランチでは、CI の E2E plan と同じ台帳の静的検査（`pnpm e2e:ledger:check --base origin/main`、1〜2分）を流し、台帳の更新忘れなどを push の前に止める（承認値の食い違いだけのときは警告にとどめる）。フックは手順2の確認と台帳の検査を代わりに行うだけなので、手順3〜4（検査の流し直し・承認値の作り直し）は自分で行う。
 
+### PR を作ったら構成図を判断する
+PR の Artifacts タブのうち、画面の見比べ（Visual Diff）は CI（`pr-visual-diff.yml`）が push のたびに自動で付ける。構成図（Architecture）は自動では付かないので、PR を作ったら（`/build-feature` の流れでも、バグ修正や単発の PR でも）、データの流れ・層の分け方・3ファイル以上のつながり・CI や開発用の道具の流れが変わるかを確かめ、変わるなら `/pr-artifact` で付ける。変わらなければ付けない。
+
 ---
 
 ## 6. テスト

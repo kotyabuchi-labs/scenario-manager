@@ -75,7 +75,9 @@ afterEach(() => {
   }
 });
 
-describe('ステージ済み台帳の軽量検査', () => {
+// 1件で一時リポジトリの作成と検査にgitを20回以上起動する。Windowsでは起動が重く、
+// 負荷が重なると既定の5秒を超えるため、gitを起動するテストと同じ上限にする。
+describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
   it('UI移行の片方欠落とindexだけの壊れた移行schemaを拒否する', () => {
     const { root, git, writeJson } = createRepository();
     const fixture = surfaceLedgerFixture();
