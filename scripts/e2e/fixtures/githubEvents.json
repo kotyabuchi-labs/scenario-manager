@@ -47,5 +47,21 @@
       "repository": "example/project"
     },
     "payload": { "ref": "reviewed" }
+  },
+  "merge_group": {
+    "context": {
+      "sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "ref": "refs/heads/gh-readonly-queue/main/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "repository": "example/project"
+    },
+    "payload": {
+      "merge_group": {
+        "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "head_ref": "refs/heads/gh-readonly-queue/main/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "base_ref": "refs/heads/main"
+      },
+      "repository": { "full_name": "example/project" }
+    }
   }
 }

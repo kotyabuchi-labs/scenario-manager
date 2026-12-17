@@ -41,6 +41,7 @@ import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
 } from './loadImpactRules';
+import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
 import { loadSource } from './source';
@@ -268,6 +269,11 @@ export const checkStaticState = async ({
   if (!isBaselineMissing && isNil(eventLegacyText))
     throw new Error('baseのlegacy目録が欠落しています');
 
+  // キューの組の head は前もって分からないので、PR 用の初回承認（base・head を書く）を使えない。
+  if (policy?.event === 'merge_group' && isBaselineMissing)
+    throw new Error(
+      'マージキューの比較元にbaselineがありません。初回導入はキューを通さずに行ってください',
+    );
   const isBootstrap = isPushBootstrap || isBaselineMissing;
   if (isNil(baseText)) {
     // PRとローカル初回導入にも、固定した比較元・HEAD・baselineの承認が必要。
@@ -342,6 +348,13 @@ export const checkStaticState = async ({
     : migrationsSchema.parse(
         parseArtifact(baseMigrationText, ARTIFACTS.migrations),
       );
+  // キューと main push では、PR の分岐点で書いた記録を引く（migrationBase.ts）。
+  const migrationBase = resolveMigrationBase({
+    root,
+    base: revisions.base,
+    head: revisions.head,
+    policy,
+  });
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
     if (bases.has(entry.base))
@@ -352,7 +365,7 @@ export const checkStaticState = async ({
       });
     bases.add(entry.base);
     if (
-      entry.base !== revisions.base &&
+      entry.base !== migrationBase &&
       !previousMigrations.entries.some(
         (old) => serialize(old) === serialize(entry),
       )
@@ -376,7 +389,7 @@ export const checkStaticState = async ({
       });
   }
   const migration = migrations.entries.find(
-    (entry) => entry.base === revisions.base,
+    (entry) => entry.base === migrationBase,
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
   const policyDeltas = [
@@ -418,6 +431,8 @@ export const checkStaticState = async ({
     const baseLegacy = legacyManifestSchema.parse(
       parseArtifact(baseLegacyText, ARTIFACTS.legacy),
     );
+    // 旧テスト実行台帳は比較元の状態そのものを読む。移行記録を引く比較元
+    // （migrationBase、PR の分岐点）とは役割が違うので分けている。
     const comparisonSha = historyBase ?? revisions.base;
     const previousExecution = readRevisionFile(
       root,
@@ -489,7 +504,7 @@ export const checkStaticState = async ({
       const moveIssues = checkAppLegacyMoves({
         base: baseLegacy,
         current: state.legacy,
-        comparisonSha,
+        comparisonSha: historyBase ?? migrationBase,
         migrations,
         execution,
       });
