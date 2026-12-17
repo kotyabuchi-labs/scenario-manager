@@ -34,6 +34,17 @@ test.describe('スモークテスト', () => {
       ).toBeVisible();
       await expect(page.getByText(/© 2026.*シナプレ管理くん/)).toBeVisible();
       await expect(page.locator('footer')).toHaveCount(0);
+      const features = page.getByRole('region', { name: 'できること' });
+      for (const [name, href] of [
+        ['シナリオを探す', '/scenarios'],
+        ['セッションを募集する', '/recruitments'],
+        ['日程を合わせる', '/sessions'],
+        ['遊んだ記録を残す', '/sessions/history'],
+      ] as const)
+        await expect(features.getByRole('link', { name })).toHaveAttribute(
+          'href',
+          href,
+        );
     },
   );
 

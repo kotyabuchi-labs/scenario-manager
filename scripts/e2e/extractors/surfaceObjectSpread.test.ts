@@ -8,12 +8,13 @@ import { extractRoutes } from './routes';
 import { productSurfaceRoots } from './surfaceRoots';
 import { extractSurfaces } from './surfaces';
 
-const inspect = (page: string) => {
+const inspect = (page: string, files: Record<string, string> = {}) => {
   const context = createSourceFixture({
     'src/app/page.tsx': page,
     'src/app/about/page.tsx':
       'export default function About() { return <main/>; }',
     'src/app/actions.ts': "'use server'; export async function save() {}",
+    ...files,
   });
   const index = createSourceIndex(context);
   const routes = extractRoutes(context.files.map(({ path }) => path));
@@ -36,6 +37,84 @@ const inspect = (page: string) => {
 };
 
 describe('静的なオブジェクトliteralから供給される描画属性', () => {
+  it('importした見出しobjectのspreadからリテラルと遷移先を読む', () => {
+    const render = (name: string, alias: string) =>
+      inspect(
+        `
+        import { ${name} as ${alias} } from './heading';
+        const Panel = ({ title, description, href }) =>
+          <h2>{title}<a href={href}>{description}</a></h2>;
+        export default function Page() {
+          return <Panel {...${alias}}/>;
+        }
+        `,
+        {
+          'src/app/heading.ts': `export const ${name} = {
+            title: '募集', description: '参加するセッションを見つける', href: '/about',
+          };`,
+        },
+      );
+    const result = render('RECRUITMENT_PAGE_HEADING', 'heading');
+    const renamed = render('HEADING', 'attributes');
+    expect(result.diagnostics).toEqual([]);
+    expect(renamed.diagnostics).toEqual([]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['page:src/app/about/page.tsx'] },
+    ]);
+    expect(result.bindings.map(({ siteId }) => siteId)).toEqual(
+      renamed.bindings.map(({ siteId }) => siteId),
+    );
+    expect(result.bindings.map(({ id }) => id)).toEqual(
+      renamed.bindings.map(({ id }) => id),
+    );
+  });
+
+  it.each([
+    ['読み取りだけ', 'heading.href;', true],
+    ['書き換え', "heading.href = '/elsewhere';", false],
+  ])('別ファイルでの%sを含むobjectのspreadを検証する', (_name, use, expected) => {
+    const result = inspect(
+      `
+      import { heading } from './heading';
+      export default function Page() { return <a {...heading}/>; }
+      `,
+      {
+        'src/app/heading.ts': "export const heading = { href: '/about' };",
+        'src/app/change.ts': `import { heading } from './heading'; ${use}`,
+      },
+    );
+    expect(result.candidates.some(({ value }) => value.kind === 'bound')).toBe(
+      expected,
+    );
+    expect(
+      result.candidates.some(({ value }) => value.kind === 'unknown'),
+    ).toBe(!expected);
+  });
+
+  it.each([
+    ["'/about'", true],
+    ['readHref()', false],
+  ])('importしたobjectの値が静的かを検証する %s', (href, expected) => {
+    const result = inspect(
+      `
+      import { heading } from './heading';
+      export default function Page() { return <a {...heading}/>; }
+      `,
+      {
+        'src/app/heading.ts': `declare function readHref(): string;
+          export const heading = { href: ${href} } as const;`,
+      },
+    );
+    expect(result.candidates.some(({ value }) => value.kind === 'bound')).toBe(
+      expected,
+    );
+    expect(
+      result.candidates.some(({ value }) => value.kind === 'unknown'),
+    ).toBe(!expected);
+  });
+
   it('属性とspreadの順番で上書きし、未知spreadのないキーだけを確定する', () => {
     const result = inspect(`
 declare const unknown: object;

@@ -418,7 +418,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 16-1. import した const の配列の `.map`
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/surfaceArrayMap.ts`、`surfaces.ts`、`surfaceObjectSpread.ts`、`surfaceArrayMap.test.ts`、`surfaceObjectSpread.test.ts`
 - 変更内容: 受け手の `getAliasedSymbol` の先が、同じプロジェクトの export const の配列リテラルで、型が readonly（`as const`）か、program 全体の参照がすべて読み取り（`.map`・`.filter` などの非破壊のメソッド、要素の読み取り、引数として readonly の型へ渡す）のとき扱う。行が object なら `key={item.prop}` を許す。`Object.values(importedConst)`、import した const object の spread（`{...RECRUITMENT_PAGE_HEADING}`）、関数の中の配列リテラル（静的な要素だけ）も同じ。site の名前は決定事項のとおり。
@@ -429,17 +429,19 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 16-2. 台帳の書き直しと新しい surface の契約
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜6。`added` の surface ごとに結べる case の表を作り、`render` の観点の契約と case の結び付きを書く。
 
+記録（2026-12-17）: 書き換えの見落としを2回差し戻した（`find`・`filter`・`slice`・`reduce` の戻り値、`Object.values` を保存した値、行のメンバーの書き換え、`as` を通した参照、部品への行の spread、`Object['values']` の代入）。`Object.defineProperty`・`Object.assign` で組み込みを差し替える書き方は対象外にした。設計の推奨（`createStaticConstantReader` の分割、引数の上限・行数の上限の名前、Phosphor の package ID の文字列の二重定義）は Batch 18 の整理で見る。
+
 ### Review Checkpoint: Batch 16
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 16 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 16 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: UI −32（動的な値を含む関数の中の配列 5件は Batch 18）。新しい surface が出る。
 
@@ -829,6 +831,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 13 | 49 | 350 | 1 | 259 | 49 | 9 | −7・0 / 0・+17（`useSearchCompletion` と `useDiscordAuth` の 17 件は同じ surface・所有関数のまま bindingDigest だけが変わった。UI の 2 件はフックの戻り値のメンバーで Batch 15） | `c423207d…`（17 件の入れ替え） |
 | Batch 14 | 49 | 251 | 1 | 259 | 49 | 9 | −99・0 / 0・0（死んだファイルの 11 件を含む） | 不要 |
 | Batch 15 | 49 | 216 | 1 | 259 | 39 | 9 | −35・−10 / 0・+2（`availability`・`confirm` の page の 2 件は同じ surface のまま、診断の場所が `WorkspaceLayoutFrame` から `backHref` を作る page へ移った） | `d486ba28…`（2 件の入れ替え） |
+| Batch 16 | 42 | 217 | 1 | 247 | 40 | 9 | main（#83・#101）を取り込んだあとの UI 311 から −15 / 0（import した固定の配列・object の 17 件が解け、`Object.values(定数)` の 3 件は書き換えが無いと示せず未解決に戻った。解けて現れた 9 件の surface（通知の種類と表示の切り替え、about の機能カードのリンク）には契約と既存テストの確認を足した） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

@@ -4,9 +4,14 @@ import ts from 'typescript';
 import { unwrapExpression } from './dependencyProvenance';
 import { createReactContextValues } from './reactContextValues';
 import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
-import { createArrayMapReader } from './surfaceArrayMap';
+import { changesBinding, createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
+import {
+  createObjectSpreadReader,
+  createStaticConstantReader,
+  staticObjectFields,
+} from './surfaceObjectSpread';
 import {
   createSurfaceProps,
   rootSuppliedProps,
@@ -99,10 +104,21 @@ export const extractSurfaces = ({
   roots,
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const props = createSurfaceProps(context.checker, index);
+  const constants = createStaticConstantReader(context);
+  const readImportedSpread = createObjectSpreadReader(
+    context.checker,
+    index,
+    constants,
+  );
+  const readSpread: typeof props.readSpread = (frame, expression) =>
+    props.readSpread(frame, expression) ??
+    (ts.isIdentifier(unwrapExpression(expression))
+      ? readImportedSpread(frame, expression)
+      : undefined);
   const adapters = createSurfaceAdapters(context, index);
   const contexts = createReactContextValues(context, index);
   const readSwitchSpread: typeof props.readSpread = (frame, expression) => {
-    const known = props.readSpread(frame, expression);
+    const known = readSpread(frame, expression);
     if (!isNil(known)) return known;
     const input = unwrapExpression(expression);
     if (!ts.isConditionalExpression(input)) return undefined;
@@ -129,11 +145,37 @@ export const extractSurfaces = ({
     index,
   );
   const candidates = new Map<string, Candidate>();
-  const arrayMap = createArrayMapReader(context);
-  const readArrayItem = (frame: Frame, node: ts.Expression) => {
-    if (!frame.arrayItem || !ts.isIdentifier(node)) return undefined;
-    const symbol = context.checker.getSymbolAtLocation(node);
-    return isNil(symbol) ? undefined : frame.arrayItem.get(symbol);
+  const arrayMap = createArrayMapReader(context, constants);
+  const readArrayItem = (
+    frame: Frame,
+    input: ts.Expression,
+  ): ts.Expression | undefined => {
+    if (isNil(frame.arrayItem)) return undefined;
+    const node = unwrapExpression(input);
+    if (ts.isIdentifier(node)) {
+      const symbol = index.valueSymbol(node);
+      return isNil(symbol) ? undefined : frame.arrayItem.get(symbol);
+    }
+    if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
+      const supplied = readArrayItem(frame, node.expression);
+      const object = isNil(supplied) ? undefined : unwrapExpression(supplied);
+      if (!isNil(object) && ts.isObjectLiteralExpression(object))
+        return staticObjectFields(object)?.get(node.name.text);
+    }
+    return undefined;
+  };
+  const readProp: SurfaceExtraction['readProp'] = (frame, expression) => {
+    const supplied = props.readProp(frame, expression);
+    if (!isNil(supplied)) return supplied;
+    const item = readArrayItem(frame, expression);
+    return isNil(item)
+      ? undefined
+      : {
+          kind: 'bound',
+          expression: item,
+          frame,
+          source: index.location(item),
+        };
   };
   // ハンドルを引いて閉じる操作はRootの開閉として届く。目印以外を置くと操作の受け手が増えるので認めない。
   const holdsOnlyGrabberIndicators = (children: readonly ts.JsxChild[]) =>
@@ -528,7 +570,7 @@ export const extractSurfaces = ({
           const site = registerSite(
             state,
             node,
-            `array:map:${map.receiver}`,
+            `array:${map.operation}:${map.receiver}`,
             { kind: 'mount' },
             node,
             [`key=${key}`],
@@ -538,7 +580,9 @@ export const extractSurfaces = ({
             ...(child.frame.arraySites ?? []),
             {
               location: `array:${JSON.stringify([
-                map.receiver,
+                map.operation === 'map'
+                  ? map.receiver
+                  : `values:${map.receiver}`,
                 ...site.locator.slice(0, -1),
               ])}`,
               root: map.body,
@@ -616,7 +660,28 @@ export const extractSurfaces = ({
   ) => {
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const children = ts.isJsxElement(node) ? node.children : [];
-    const knownTag = adapters.tag(opening);
+    const itemTag = ts.isIdentifier(opening.tagName)
+      ? readArrayItem(parentState.frame, opening.tagName)
+      : undefined;
+    // 固定配列で供給されたアイコンにも既存の装飾用部品の検証を適用する。
+    const fixedTag =
+      !isNil(itemTag) &&
+      ts.isIdentifier(itemTag) &&
+      ts.isJsxSelfClosingElement(opening)
+        ? adapters.tag(
+            ts.factory.updateJsxSelfClosingElement(
+              opening,
+              itemTag,
+              opening.typeArguments,
+              opening.attributes,
+            ),
+          )
+        : undefined;
+    const knownTag =
+      adapters.tag(opening) ??
+      (fixedTag?.id.startsWith('package:@phosphor-icons/react/ssr#')
+        ? fixedTag
+        : undefined);
     const provider = contexts.provider(opening);
     const alias = isNil(knownTag)
       ? readConditionalArkAlias(opening)
@@ -665,7 +730,7 @@ export const extractSurfaces = ({
       children,
       state.frame,
       index,
-      isArkSwitchRoot ? readSwitchSpread : props.readSpread,
+      isArkSwitchRoot ? readSwitchSpread : readSpread,
     );
     if (!isNil(tag)) {
       if ('drawerSlot' in tag) {
@@ -1041,6 +1106,50 @@ export const extractSurfaces = ({
       throw new Error('描画コンポーネントの所有sourceが不明です。');
     const frame = { ...visit.frame, ownerId };
     props.register(frame, node, supply);
+    // このmountで固定配列の行が渡された分割代入だけを展開する。
+    const pattern = node.parameters[0]?.name;
+    if (!isNil(pattern) && ts.isObjectBindingPattern(pattern)) {
+      const bindings = new Map(frame.arrayItem);
+      for (const property of pattern.elements) {
+        const key = property.propertyName;
+        if (
+          isNil(key) ||
+          !ts.isIdentifier(key) ||
+          !ts.isObjectBindingPattern(property.name) ||
+          !isNil(property.initializer) ||
+          !isNil(property.dotDotDotToken)
+        )
+          continue;
+        const value = suppliedValue(supply, key.text);
+        if (value.kind !== 'bound') continue;
+        const row = readArrayItem(value.frame, value.expression);
+        if (isNil(row) || !ts.isObjectLiteralExpression(row)) continue;
+        const fields = staticObjectFields(row);
+        if (isNil(fields)) continue;
+        const members = new Map<ts.Symbol, ts.Expression>();
+        for (const member of property.name.elements) {
+          const name = member.propertyName ?? member.name;
+          if (
+            !ts.isIdentifier(name) ||
+            !ts.isIdentifier(member.name) ||
+            !isNil(member.initializer) ||
+            !isNil(member.dotDotDotToken)
+          )
+            break;
+          const symbol = index.valueSymbol(member.name);
+          const expression = fields.get(name.text);
+          if (isNil(symbol) || isNil(expression)) break;
+          members.set(symbol, expression);
+        }
+        if (
+          members.size === property.name.elements.length &&
+          !changesBinding(context.checker, node.body, new Set(members.keys()))
+        )
+          for (const [symbol, expression] of members)
+            bindings.set(symbol, expression);
+      }
+      if (bindings.size > 0) frame.arrayItem = bindings;
+    }
     for (const expression of functionReturns(node.body, (condition) =>
       renderCondition(condition, frame),
     ))
@@ -1075,7 +1184,7 @@ export const extractSurfaces = ({
         !frame.mountSiteIds.some((id) => ambiguous.has(id)),
     ),
     diagnostics,
-    readProp: props.readProp,
+    readProp,
     readLocalCondition,
   };
 };
