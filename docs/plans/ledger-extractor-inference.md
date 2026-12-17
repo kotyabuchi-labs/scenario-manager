@@ -692,6 +692,10 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 # PR-C: 部品の読み取りとその他
 
+進める順番（2026-12-18 ユーザーの決定）: 読める範囲を広げる Batch は、どれも深さの上限で別の場所の binding が消える（Batch 17・18・25 で確かめた）。そのため、Batch 28-1 のうち上限の見直しを最初に行う。そのあと、Batch 25 を全部入れる。Batch 25 の試行の差分は、共有メモのフォルダーの `batch25-forwardref.patch` に残してある。試行では、新しい binding が 201 件出た。内訳は、シナリオ作成 +47、セッション作成 +53、取り込み +21、セッション詳細 +33 など。見えるようになった binding は、Batch 29 で足す「契約待ち」の保留として入れる（2026-12-18 ユーザーの決定。抽出器の精度を上げて洗い出すことを先にし、契約とテストを書く作業はそのあとにする）。契約とテストは、別の Issue にせず、#95 の続きとして、件数の多い画面から書く。契約待ちが 0 件になったら #95 を閉じる。新しい fixture が要るもの（#105・#106 を含む）も、その中で fixture から作る。Batch 26 と、28 の残り（28-4 の F-2、28-1 の SITE_AMBIGUOUS）は、その後に進める。Batch 27 と 28-3 は、PR-B のマージ後に進める。
+
+順番: 29（契約待ちのルール）→ 30（Program を1つにする）→ 28-1（上限）→ 25 → 画面ごとの契約とテスト → 26 → 28-4 → 28-1（SITE_AMBIGUOUS）→（PR-B のマージ後）27・28-3
+
 ## Batch 25: 自作の forwardRef 部品・phosphor・next/image・Provider・Heading
 
 ### Step 25-1. 部品の本体を読む
@@ -833,6 +837,75 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 試行で増えた診断 166 件（`SURFACE_CALLBACK_UNKNOWN` +95、`SURFACE_UNRESOLVED_COMPONENT` +30、`SURFACE_CALLBACK_NAVIGATION_UNKNOWN` +21 など）は、Step 28-1 の上限の見直しのあとで測り直す。
 - Step 28-1 で layout から出る binding と合わせて結べる case の表を作り、契約とテストを書く。件数が多ければ、契約を書く Batch を分ける。
 
+### 計測の記録（2026-12-18）
+
+上限を見直す前後で、抽出の時間の内訳を測った。あわせて、product と story の `ts.Program` を1つにまとめられるかも調べた。計測は使い捨ての worktree で、一時的な計測のコードを入れて行った。計測のコードはコミットしていない。同じ PC でほかのセッションの Codex とテストが同時に動いていたので、時間の絶対値には ±30% ほどのぶれがある。比べるときは、段ごとの比と、2回の値の幅で見る。
+
+**時間の内訳**（`pnpm e2e:inventory` 1回の値。2回測った範囲を書く。単位は秒）
+
+| 段 | 見直す前 | 見直した後 |
+|---|---:|---:|
+| `ts.Program` の作成（product） | 24〜34 | 24〜25 |
+| `ts.Program` の作成（story） | 30 | 25 |
+| 型チェッカーの準備（`getTypeChecker`、product・story それぞれ） | 約 1 | 約 1 |
+| core の action の抽出 | 0.1〜0.2 | 0.1 |
+| core の依存の抽出 | 31〜33 | 29〜30 |
+| surface の描画の探索（product） | 2.1〜2.2 | 2.6〜2.8 |
+| surface の callback の解決（product） | 0.6〜0.7 | 0.8〜0.9 |
+| surface の描画の探索（story） | 20〜22 | 21 |
+| story の依存の抽出 | 8〜10 | 8〜10 |
+| 全体（`e2e:inventory`） | 137〜153 | 128〜132 |
+| `pnpm e2e:ledger:update` 全体 | 177 | （測っていない。差は抽出の分だけ） |
+
+- surface の描画の探索で entry ごとにかかる時間は、174 件の合計で 4〜5 秒だった。story の描画の段（約 20 秒）の大半は、entry の探索の外にある。最初に型を引くときの型チェッカーの計算が、ここに入る（後述の Program を1つにする案で 1.5〜3 秒に縮んだことから分かる）。
+- entry ごとの時間で上位に来るのは、最初のほうの entry（about の page など）だった。`visits` が 78 回でも 400 ms かかる。これも型チェッカーの初回の計算による。
+
+**entry ごとの探索の量**
+
+| | 見直す前 | 見直した後 |
+|---|---:|---:|
+| 打ち切られた entry | 5（feedback・recruitments・scenarios/(browse)・sessions/(browse)・sessions/history の layout） | 0 |
+| `visits` の最大／95 パーセンタイル／中央値 | 1,606 / 387 / 13 | 1,752 / 567 / 13 |
+| 経路の式の数（`active.size`）の最大 | 41（上限で停止） | 66 |
+| 部品の入れ子（`components.size`）の最大 | 14 | 19 |
+
+打ち切られていた 5 つの layout は、どれも `visits` が 110〜166 回、部品の入れ子が 11〜14 段で止まっていた。経路の式の数（41）だけで止まっていたことになる。見直したあと、この 5 つは `visits` が 730〜1,752 回、経路の式の数が 52〜66、部品の入れ子が 13〜19 段で、0.1〜0.6 秒で終わる。
+
+**上限の値と理由**
+
+- 経路の式の数の上限（`active.size > 40`）は外した。止める理由が別の仕組みで足りているため。
+  - 循環は、`active.has(node)` が止める。
+  - 部品の入れ子の暴走は、`components.size >= MAX_RENDER_DEPTH` が止める。
+  - 探索の量の爆発は、`visits > MAX_RENDER_VISITS` が止める。
+  - 経路の式の数は、`children` や props を数段受け渡すだけで 40 に届く。そのため、ループしていない正当な経路で、entry 全体を打ち切っていた。
+- 深さを、部品の入れ子と値をさかのぼる段数で分けて数えるべきかについて: 分けるべきだと判断した。部品の入れ子だけを `MAX_RENDER_DEPTH` で数える形にした。値をさかのぼる段数は、循環の検出だけで止める。
+- `MAX_RENDER_DEPTH = 40` は、部品の入れ子にだけ使い、値は変えない。観測した最大は 19 段なので、約 2 倍の余裕がある。
+- `MAX_RENDER_VISITS = 8_000` も変えない。観測した最大は 1,752 回なので、約 4.5 倍の余裕がある。上限で entry 全体を打ち切る挙動も残す。8,000 回に届く entry は、探索が爆発している疑いが強く、部分的な結果を残すより、全体を保留にして気づけるほうがよいため。
+- この 2 つの値は、入れたとき（2026-11-06 の `2292605c`）に根拠が書かれていなかった。今回の観測値と余裕の倍率を、ここに根拠として残す。
+
+**product と story の Program を1つにまとめる調査**
+
+2つの Program の違いは、入口のファイル（rootNames）だけだった。tsconfig と compilerOptions は同じ。product は `isSourceEntry`、story は `isStorySourceEntry` に当たる `src/` のファイルを入口にしている。story の Program は、story からたどれる product のファイルを含む。
+
+| 案 | inventory | 全体 | story の Program の作成 | story の描画の探索 | story の依存の抽出 |
+|---|---|---:|---:|---:|---:|
+| 今（2つ作る） | 基準 | 128〜132 | 25 | 21 | 8〜10 |
+| 案2: 2つ目に `oldProgram` を渡す | 一致 | 163〜190 | 27〜35 | 27〜40 | 12〜18 |
+| 案3: 同じ CompilerHost で構文木を共有する | 一致 | 118〜193 | 21〜43 | 19〜31 | 8〜11 |
+| 案1: 入口を合わせた Program を1つ作り、context ごとに範囲を絞る | **一致** | **80〜85** | 0（作らない） | **3.1〜3.3** | **4.8** |
+
+- 案2・3 は縮まなかった。
+  - 案2: TypeScript は、rootNames が違うと、前の Program の構造を使い回さない。
+  - 案3: 構文木を使い回しても、Program の作成は縮まなかった。作成の 25 秒の大半は構文解析ではなく、ファイルの読み込みの検査（`createFileAccess`）とモジュールの解決だと考えられる。ここは、別に調べる余地がある。
+- 案1 は、全体が約 4 割縮む。縮む先は、Program の作成（約 25 秒）だけではない。型チェッカーを共有するので、story の描画の段（21 → 3 秒）と、story の依存の抽出（9 → 5 秒）も縮む。product の段で計算した型を、story の段がそのまま使えるため。core の依存の抽出（約 29 秒）は先に走るので縮まない。ここは、型を引く量そのものの費用である。
+- 案1 を最初にそのまま試すと、inventory が変わった。`UNRESOLVED_CALL` が 86 件増え、callback のノードが 51 件消えた。原因は、抽出器のうち3か所が `program.getSourceFiles()` で Program の全ファイルを見ていることだった（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）。story のファイルが混ざり、たとえば「全ファイルの呼び出し元」に story の中のモックの呼び出しが入って、呼び出し先が1つに決まらなくなった。型の併合・グローバルの宣言・モジュールの解決の混ざりは見つからなかった（manifest の `source.files` は、入口からたどったファイルに絞ると1件も変わらなかった）。
+- context ごとに「`getSourceFiles()` が自分の入口からたどれるファイルだけを返す」ようにすると、inventory は2回とも1バイトも変わらなかった。たどる範囲は、各ファイルの import・`/// <reference path>`・型参照の指示を、Program の解決結果で順にたどって作った。試しでは、内部の API（`getResolvedModuleFromModuleSpecifier`・`getResolvedTypeReferenceDirectiveFromTypeReferenceDirective`。TypeScript 5.9.3 で実行時にはあるが、型定義には公開されていない）を使った。実装するときは、公開 API で同じことができるかを先に確かめる。
+- 置き場所: #95 の計画に、Batch 29 のあとの Batch 30 として入れる（2026-12-18 ユーザーの決定）。理由は3つ。
+  - 変更は `source.ts` と、全ファイルを見る3か所に閉じている。inventory が1バイトも変わらないことで、正しさを確かめられる。
+  - 「context が見てよいファイルの範囲」をはっきりさせること自体が、抽出器の正しさの改善になる。今は、Program の範囲に暗黙に頼っている。
+  - 台帳の更新と品質ゲートは何度も流すので、1回で約 50 秒縮む効果は、#95 の残りの Batch の作業にもすぐ効く。
+- 別途対応にしなかった理由: 抽出の精度という #95 の目的とは別の関心事なので、PR を分けるとレビューはしやすい。ただし、残りの Batch で台帳の更新を何度も流すので、先に縮めるほうを選んだ。
+
 ### Review Checkpoint: Batch 28
 
 - [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
@@ -845,6 +918,50 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 見込み: UI −28〜−33。
 
 ---
+
+## Batch 29: 契約待ちの保留（PR-C の先頭で行う）
+
+### Step 29-1. 見え方が変わっただけの surface を契約待ちにする
+
+- [ ] 完了
+
+- 対象ファイル: `scripts/e2e/ledgerRefresh.ts`、`scripts/e2e/surfaceMigration.ts`、`scripts/e2e/staticGate.ts`、`scripts/e2e/surfacePendingDiagnostic.ts`、各テスト、`docs/testing/e2e-ledger-howto.md`・`docs/testing/e2e-surface.md`
+- 背景: 今は、比較元に無い契約不足（deficiency）を、承認があっても足せない。そのため、抽出器が読めるようになって前からある操作が見えると、契約とテストを書くまで抽出器の変更を入れられない（PR-C で約 370 件）。
+- 変更内容: 契約不足の要否を、その binding の site の要素の行が比較元から変わったかで分ける。
+  - 変わっていない: コードは同じで見え方だけが変わったので、「契約待ち」の保留として足せる。足すときは今の承認値の digest に入れる（承認が無ければ止める）。
+  - 変わった: 新しく書いた・直した UI なので、契約が要る。比較元にすでにある契約待ちでも、その行を変えた PR では止める（触った場所から片付けさせる）。
+  - 行が変わったかは、`git diff -U0 <比較元>` の hunk と、site の要素の範囲が重なるかで決める。ファイル単位にはしない（共有の部品を少し直すだけで、全画面の契約を求めないため）。
+  - `SURFACE_RULE_DIGEST` が変わるなら、正規の移行の記録で変える。
+- 受け入れ基準:
+  - site の行が変わっていない新しい契約不足は、承認つきで rebaseline でき、ゲートも通る。承認が無ければ止まる。
+  - site の行を変えた新しい契約不足は、承認があっても止まる。
+  - 比較元にある契約待ちの site の行を変えると、承認があっても止まる。行が変わらなければ通る。
+  - 反例は1つの条件だけに当たる形で書く。
+
+### Review Checkpoint: Batch 29
+
+- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 29 開始時の HEAD>` 通過
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] レビュー通過後にコミット作成
+
+## Batch 30: product と story の Program を1つにする（PR-C）
+
+Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた `ts.Program` と型チェッカーを1つだけ作り、product と story の context は、それぞれ自分の入口からたどれるファイルだけを見る。inventory は1バイトも変えない。
+
+### Step 30-1. 1つの Program から2つの context を作る
+- [ ] `scripts/e2e/source.ts`: product と story の入口を合わせた rootNames で Program を1回だけ作り、型チェッカーも共有する。
+- [ ] context ごとに、入口から import・`/// <reference path>`・型参照の指示をたどったファイルの集合を作る。`indexedFiles`・manifest（contents）・診断・`getSourceFiles()` を、この集合で絞る。たどるときは、公開 API（`ts.resolveModuleName` と同じ CompilerHost・モジュール解決のキャッシュ）で解決する。試しで使った内部 API は使わない。
+- [ ] 全ファイルを見ていた3か所（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）は、context の絞った一覧を使う。Program から直接 `getSourceFiles()` を呼ばない。
+- [ ] テスト: story からしか import されないファイルの呼び出しが、product の context の「全ファイルの呼び出し元」に入らないこと（反例は1つの条件だけに当てる）。
+- [ ] 確かめ: 変更の前後で `pnpm e2e:inventory` の出力が1バイトも変わらないこと。時間を2回測って、この Batch の記録に書く。
+
+### Review Checkpoint: Batch 30
+- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`
+- [ ] inventory の一致（生成物に差分が出ないこと）
+- [ ] `/review-diff`
+- [ ] コミット
 
 ## 保留の件数の記録
 
