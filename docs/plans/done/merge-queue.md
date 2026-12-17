@@ -95,7 +95,7 @@ GitHub のマージキューに切り替え、次の形にする。
 
 ### Step 2-1. main push の CI・pre-push・規約
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.github/workflows/test.yml`, `.github/workflows/deploy-cloudflare.yml`, `scripts/pre-push-check.mjs`, `lefthook.yml`, `.claude/rules/coding-standards.md`, `.claude/rules/tdd-workflow.md`
 - 変更内容:

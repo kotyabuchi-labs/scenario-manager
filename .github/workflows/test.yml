@@ -3,11 +3,12 @@ name: Test
 on:
   pull_request:
     branches: [main, develop, feat/ui-local-test-prerequisite]
-  # マージキュー（docs/plans/merge-queue.md）。組の親と PR をマージしたコミットを全件で検査する。
+  # マージキュー（docs/plans/done/merge-queue.md）。組の親と PR をマージしたコミットを全件で検査する。
+  # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
   merge_group:
     types: [checks_requested]
   push:
-    branches: [main, develop]
+    branches: [develop]
   schedule:
     - cron: '30 18 * * 0'
   workflow_dispatch:
