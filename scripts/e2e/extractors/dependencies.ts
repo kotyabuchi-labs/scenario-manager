@@ -408,6 +408,37 @@ export const extractDependencies = (
     return true;
   };
 
+  /** 全呼び出し元が Panda の生成した recipe の export を渡す引数の呼出を、生成 module への uses の辺にする。 */
+  const recordGeneratedRecipeCalls = (
+    call: Call,
+    declaration: ts.ParameterDeclaration | ts.BindingElement,
+  ) => {
+    if (!ts.isCallExpression(call) || !isNil(call.questionDotToken))
+      return false;
+    const values =
+      programParameterCallers.boundArgumentsForParameter(declaration);
+    if (isNil(values) || values.length === 0) return false;
+    const origins: ts.Declaration[] = [];
+    for (const value of values) {
+      if (!ts.isIdentifier(value)) return false;
+      const declarations = provenance.declarations(value);
+      if (
+        declarations.length === 0 ||
+        !declarations.every((origin) =>
+          provenance
+            .generatedPath(origin)
+            ?.startsWith('styled-system/recipes/'),
+        )
+      )
+        return false;
+      origins.push(...declarations);
+    }
+    for (const origin of origins)
+      addEdge(owner(call), moduleId(origin), 'uses', call);
+    addReferenceEdges(owner(call), call, call.arguments);
+    return true;
+  };
+
   /** JSXの全供給元が確定したprops呼出だけ、coreのcalls辺へ結ぶ。 */
   const recordComponentPropCalls = (call: ts.CallExpression) => {
     const suppliers = componentPropSuppliers.resolve(call);
@@ -516,7 +547,8 @@ export const extractDependencies = (
       !isNil(declarationAtCall) &&
       (ts.isParameter(declarationAtCall) ||
         ts.isBindingElement(declarationAtCall)) &&
-      recordParameterCalls(call, declarationAtCall)
+      (recordParameterCalls(call, declarationAtCall) ||
+        recordGeneratedRecipeCalls(call, declarationAtCall))
     )
       return;
     if (ts.isCallExpression(call)) {

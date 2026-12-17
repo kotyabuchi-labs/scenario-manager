@@ -681,6 +681,20 @@ export const createProgramParameterCallers = (
       }
       return values;
     },
+    /** 全呼び出し元が渡した式を、関数かどうかを問わずそのまま返す。省略した呼び出し元があれば返さない。 */
+    boundArgumentsForParameter: (declaration: ParameterBinding) => {
+      const binding = bindingFor(declaration);
+      if (isNil(binding)) return undefined;
+      const calls = callsFor(binding.fn);
+      if (isNil(calls)) return undefined;
+      const values: ts.Expression[] = [];
+      for (const call of calls) {
+        const reading = argumentExpression(call, binding, true);
+        if (reading?.kind !== 'bound') return undefined;
+        values.push(reading.expression);
+      }
+      return values;
+    },
     forCall: (fn: ts.Node, call: ts.CallExpression) => {
       if (
         (!ts.isFunctionDeclaration(fn) && !inlineFunction(fn)) ||

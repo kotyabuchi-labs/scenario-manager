@@ -1826,15 +1826,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/lib/create-style-context.tsx#createStyleContext/withProvider",
-        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/lib/getSessionActionData.ts#getSessionActionData",
         "syntaxHash": "0e46dc5d57780529b3aa0151a1b41670435e1832e58abb70eac805ef28723f4b",
         "occurrence": 0

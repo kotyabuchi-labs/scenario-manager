@@ -32757,6 +32757,16 @@
       "slots": []
     },
     {
+      "id": "module:styled-system/recipes/combobox.d.ts",
+      "kind": "module",
+      "source": {
+        "file": "styled-system/recipes/combobox.d.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:styled-system/recipes/date-block.d.ts",
       "kind": "module",
       "source": {
@@ -32797,10 +32807,30 @@
       "slots": []
     },
     {
+      "id": "module:styled-system/recipes/menu.d.ts",
+      "kind": "module",
+      "source": {
+        "file": "styled-system/recipes/menu.d.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:styled-system/recipes/number-input.d.ts",
       "kind": "module",
       "source": {
         "file": "styled-system/recipes/number-input.d.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:styled-system/recipes/select.d.ts",
+      "kind": "module",
+      "source": {
+        "file": "styled-system/recipes/select.d.ts",
         "line": 1,
         "column": 1
       },
@@ -130858,6 +130888,36 @@
       }
     },
     {
+      "from": "module:src/lib/create-style-context.tsx",
+      "to": "module:styled-system/recipes/combobox.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/lib/create-style-context.tsx",
+        "line": 51,
+        "column": 22
+      }
+    },
+    {
+      "from": "module:src/lib/create-style-context.tsx",
+      "to": "module:styled-system/recipes/menu.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/lib/create-style-context.tsx",
+        "line": 51,
+        "column": 22
+      }
+    },
+    {
+      "from": "module:src/lib/create-style-context.tsx",
+      "to": "module:styled-system/recipes/select.d.ts",
+      "kind": "uses",
+      "source": {
+        "file": "src/lib/create-style-context.tsx",
+        "line": 51,
+        "column": 22
+      }
+    },
+    {
       "from": "module:src/lib/formatters.ts",
       "to": "function:src/lib/formatters.ts#ceilToHours",
       "kind": "contains",
@@ -138846,21 +138906,6 @@
       "anchor": {
         "ownerId": "function:src/instrumentation.ts#register",
         "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/lib/create-style-context.tsx",
-        "line": 51,
-        "column": 22
-      },
-      "anchor": {
-        "ownerId": "function:src/lib/create-style-context.tsx#createStyleContext/withProvider",
-        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       }
     },
@@ -269272,6 +269317,15 @@
         "kind": "symbol"
       },
       {
+        "id": "module:styled-system/recipes/combobox.d.ts",
+        "source": {
+          "file": "styled-system/recipes/combobox.d.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:styled-system/recipes/date-block.d.ts",
         "source": {
           "file": "styled-system/recipes/date-block.d.ts",
@@ -269308,9 +269362,27 @@
         "kind": "symbol"
       },
       {
+        "id": "module:styled-system/recipes/menu.d.ts",
+        "source": {
+          "file": "styled-system/recipes/menu.d.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "module:styled-system/recipes/number-input.d.ts",
         "source": {
           "file": "styled-system/recipes/number-input.d.ts",
+          "line": 1,
+          "column": 1
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "module:styled-system/recipes/select.d.ts",
+        "source": {
+          "file": "styled-system/recipes/select.d.ts",
           "line": 1,
           "column": 1
         },

@@ -637,7 +637,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 23-1. 戻り値のメンバーと recipe の引数
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `dependencies.ts`、`factoryReturnMember.ts`、`dependencies.test.ts`
 - 変更内容: `const { withProvider, withContext } = createStyleContext(recipe)` の部品の呼び出しを、`factoryReturnMember` で `createStyleContext/withProvider` などの関数への辺にする。`recipe(variantProps)` は、全呼び出し元（Batch 13）が `@/styled-system/recipes` の生成物の export を渡すとき、生成 module への uses の辺にして許す。
@@ -646,19 +646,21 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - core の辺: module → `function:src/lib/create-style-context.tsx#createStyleContext/withProvider` の calls の辺。recipe の生成 module への uses の辺。
   - 反例: await しない async の戻り値・return が2つ・`let`・パッケージから import した同名の `createStyleContext` は未解決。
 
+- 記録（2026-12-18）: 部品の呼び出しの 30 件は PR-A（Batch 15 の `factoryReturnMember`）で解けていて、この Batch の対象は `recipe(variantProps)` の 1 件だけだった。Codex の利用上限のため、Claude が直接 TDD で実装した。呼び出し元が渡す値がすべて `styled-system/recipes/` の生成物の export のとき、生成 module への uses の辺にする（`recordGeneratedRecipeCalls`）。forwardRef のその場の callback の中の呼び出しなので、辺の出どころは既存の辺と同じく module になる。
+
 ### Step 23-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。
 
 ### Review Checkpoint: Batch 23
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 23 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 23 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −31。
 
@@ -875,6 +877,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 17 | 42 | 217 | 1 | 249 | 40 | 9 | UI 296 から −16 / +17（増えた 16 件は `scenarios/searchQuery.ts` の解けない呼び出しで、深さの上限で打ち切られて見えていなかったもの。1 件はセッションの layout の打ち切りの場所が移ったもの。ユーザーが受け入れた） | `0a61fc8e…` |
 | Batch 20 | 42 | 196 | 1 | 249 | 40 | 9 | −21・0 / 0・0（PR-B。Batch 18 を含まない d721619a からの数。R2 7・cookies 3・`nextUrl.clone` 1・`formData`/`json` 3・TanStack 2・ts-pattern 4・`preventDefault` 1。props で渡した `refetch`/`fetchNextPage` は残る） | 不要 |
 | Batch 22 | 42 | 158 | 1 | 249 | 40 | 9 | −38・0 / 0・0（`let` の鎖と自己代入・ローカル関数の return・`Promise.all`・`.update().eq()`。根の `.from` の client 不明の 8 件は Batch 24 で扱う） | 不要 |
+| Batch 23 | 42 | 157 | 1 | 249 | 40 | 9 | −1・0 / 0・0（`recipe(variantProps)`。生成した recipe の module への uses の辺を3本足した） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

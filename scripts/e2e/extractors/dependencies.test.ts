@@ -1738,6 +1738,65 @@ describe('依存抽出の実装由来と生成物境界', () => {
       ),
     ).toHaveLength(3);
   });
+
+  const recipeFiles = (supplied: string) => ({
+    ...fixture,
+    ...boundaries,
+    'styled-system/recipes/index.d.ts': `export { button } from './button';`,
+    'styled-system/recipes/button.d.ts': `export declare const button: { (props?: Record<string, unknown>): Record<string, string>; variantKeys: string[] };`,
+    'src/style.ts': `type Recipe = (props?: Record<string, unknown>) => Record<string, string>;
+export const create = (recipe: Recipe) => {
+  const inner = (props: Record<string, unknown>) => recipe(props);
+  return inner;
+};`,
+    'src/first.ts': `import { button } from '../styled-system/recipes';
+import { create } from './style';
+export const first = create(button);`,
+    'src/second.ts': supplied,
+  });
+  const styleDiagnostics = (files: Record<string, string>) =>
+    extract(files)
+      .result.diagnostics.filter((item) => item.source?.file === 'src/style.ts')
+      .map((item) => item.code);
+
+  it('全呼び出し元が生成したrecipeを渡す引数の呼出を、生成moduleへのusesの辺にする', () => {
+    const { result } = extract(
+      recipeFiles(`import { button } from '../styled-system/recipes';
+import { create } from './style';
+export const second = create(button);`),
+    );
+    expect(
+      result.diagnostics.filter((item) => item.source?.file === 'src/style.ts'),
+    ).toEqual([]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/style.ts#create/inner',
+        'module:styled-system/recipes/button.d.ts',
+        'uses',
+      ),
+    ).toBe(true);
+  });
+
+  it('生成物でない値を渡す呼び出し元があれば未解決に残す', () => {
+    expect(
+      styleDiagnostics(
+        recipeFiles(`import { create } from './style';
+declare const own: (props?: Record<string, unknown>) => Record<string, string>;
+export const second = create(own);`),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('recipes以外の生成物を渡す呼び出し元があれば未解決に残す', () => {
+    expect(
+      styleDiagnostics(
+        recipeFiles(`import { css } from '../styled-system/css';
+import { create } from './style';
+export const second = create(css);`),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
 });
 
 const contextReactTypes = `
