@@ -152,6 +152,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       '生成した Vitest 設定が一時リポジトリの db-test-files.json とテストを読む。',
   },
   {
+    file: 'scripts/e2e/storybookTestServer.test.ts',
+    reason:
+      'リポジトリの test-results に一時の Playwright 設定を書き、@playwright/test を解決して子プロセスで起動する。',
+  },
+  {
     file: 'scripts/e2e/storybookVerificationCli.test.ts',
     reason: 'node_modules の Vite・Storybook CLI とパッケージの情報を読む。',
   },
