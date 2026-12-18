@@ -34,7 +34,6 @@ const exits = (statement: ts.Statement): boolean =>
     exits(statement.thenStatement) &&
     exits(statement.elseStatement));
 
-/** 関数自身の全 return を集める。値を返さない return も失敗として扱う。 */
 /** 条件式は、両側を別々の return と同じに扱う。 */
 const branches = (expression: ts.Expression): ts.Expression[] => {
   const value = unwrapExpression(expression);
@@ -43,6 +42,7 @@ const branches = (expression: ts.Expression): ts.Expression[] => {
     : [value];
 };
 
+/** 関数自身の全 return を集める。値を返さない return も失敗として扱う。 */
 const returns = (body: ts.ConciseBody) => {
   if (!ts.isBlock(body)) return branches(body);
   if (!exits(body)) return [];
@@ -175,17 +175,7 @@ export const createHrefFunctionReader = (
       return isNil(argument) ? expression : usage(argument);
     };
 
-    const literalValues = (value: Value, allowSegment: boolean) => {
-      const { expression } = substitute(value);
-      if (ts.isStringLiteralLike(expression) || ts.isNumericLiteral(expression))
-        return [expression.text];
-      const used = usage(value);
-      return (
-        typeValues(expression, allowSegment) ??
-        (used === expression ? undefined : typeValues(used, allowSegment))
-      );
-    };
-    // どちらの場所の型も、その場所で取りうる値を覆うので、決まった方を使う。
+    /** 式の型が取りうる値。決まらなければ undefined。 */
     const typeValues = (expression: ts.Expression, allowSegment: boolean) => {
       const type = checker.getTypeAtLocation(expression);
       const parts = type.isUnion() ? type.types : [type];
@@ -204,6 +194,18 @@ export const createHrefFunctionReader = (
       )
         return [DYNAMIC_ROUTE_SEGMENT];
       return undefined;
+    };
+
+    // 別名をたどった先と使う場所の型は、どちらもその場所で取りうる値を覆うので、決まった方を使う。
+    const literalValues = (value: Value, allowSegment: boolean) => {
+      const { expression } = substitute(value);
+      if (ts.isStringLiteralLike(expression) || ts.isNumericLiteral(expression))
+        return [expression.text];
+      const used = usage(value);
+      return (
+        typeValues(expression, allowSegment) ??
+        (used === expression ? undefined : typeValues(used, allowSegment))
+      );
     };
 
     const templatePaths = (template: ts.TemplateExpression, value: Value) => {

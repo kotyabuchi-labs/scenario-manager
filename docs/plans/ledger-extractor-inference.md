@@ -868,17 +868,24 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 27-3. 台帳の書き直しと契約
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。結べる case の表を作ってから契約を書く。
 
+### Batch 27 の記録（2026-12-18、PR-D）
+
+- Batch 27 の開始時（c46ea84e）と比べ、binding は 899 → 1056（+157、消えたものは 0）。binding が減った entry は無く、`SURFACE_RENDER_LIMIT` は 0 のまま。
+- core の保留は UNRESOLVED_CALL 128 → 99。UI は、診断が UNSUPPORTED_EVENT −115・BUTTON_SLOT −13・RECURSION −5・NAVIGATION_UNKNOWN −4 消え、足したイベントと新しく見えた site で契約待ち 584 → 716（+132）、CALLBACK_UNKNOWN +101。
+- 新しい surface の契約とテストは、PR-C と同じく、このあとの画面ごとの PR で書く（2026-12-18 ユーザーの決定: 抽出器の精度を先に上げ、契約待ちが 0 件になったら #95 を閉じる）。増えた契約待ちは承認値の `#95 PR-D` で通す。
+- 0c392f00 はコミットの前に `/review-diff` を通していなかったので、あとからレビューした（評価 A、推奨 2 件を直した）。
+
 ### Review Checkpoint: Batch 27
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 27 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 27 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −30、UI −40〜−44。新しい surface が出うる。
 
