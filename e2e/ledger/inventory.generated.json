@@ -20656,6 +20656,12 @@
       "source": {"file": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx", "line": 58, "column": 20}
     },
     {
+      "from": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
+      "to": "page:src/app/(main)/feedback/page.tsx",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx", "line": 58, "column": 20}
+    },
+    {
       "from": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetailHeader.tsx#FeedbackDetailHeader",
       "to": "function:src/app/(main)/feedback/helpers.ts#getCategoryLabel",
       "kind": "calls",
@@ -20866,6 +20872,12 @@
       "source": {"file": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx", "line": 99, "column": 34}
     },
     {
+      "from": "function:src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx#FeedbackCompactList",
+      "to": "page:src/app/(main)/feedback/page.tsx",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx", "line": 81, "column": 21}
+    },
+    {
       "from": "function:src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactRow.tsx#FeedbackCompactRow",
       "to": "function:src/app/(main)/feedback/feedbackSearchUrl.ts#buildFeedbackDetailHref",
       "kind": "calls",
@@ -20935,6 +20947,12 @@
       "from": "function:src/app/(main)/feedback/_components/FeedbackShell.tsx#FeedbackShell/getListUrl",
       "to": "function:src/app/(main)/feedback/feedbackSearchUrl.ts#buildFeedbackIndexHref",
       "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/_components/FeedbackShell.tsx", "line": 26, "column": 31}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/_components/FeedbackShell.tsx#FeedbackShell/getListUrl",
+      "to": "page:src/app/(main)/feedback/page.tsx",
+      "kind": "uses",
       "source": {"file": "src/app/(main)/feedback/_components/FeedbackShell.tsx", "line": 26, "column": 31}
     },
     {
@@ -136213,25 +136231,37 @@
                 },
                 "from": {"kind": "site", "siteId": "surface-site:e64637e3dc1cf9283a9f38c80d0081de8cf4f8ee86dab7f6a3598bea9e0d59a7"},
                 "to": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/(browse)/page.tsx"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/history/page.tsx"}
               }
             ],
             "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-                    "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-                    "occurrence": 0
-                  }
-                }
+              "kind": "resolved",
+              "targetIds": [
+                "page:src/app/(main)/recruitments/page.tsx",
+                "page:src/app/(main)/sessions/(browse)/page.tsx",
+                "page:src/app/(main)/sessions/history/page.tsx"
               ]
             }
           }
         ],
-        "bindingDigest": "80881a402b8033a14705e938e48e8c0e03f3af7eb0d2a8e0d207b2b508964843"
+        "bindingDigest": "13379abc0b05a00afbcf889b7dcb3d6cdad5a1a22ecedfdb2789bab003741c8f"
       },
       {
         "id": "surface:2b93cf1a6a23031cb8e6be501d6fcd1cbb8f0a42465b391dff4c841437dc4ca9",
@@ -161772,25 +161802,18 @@
                 "source": {"file": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx", "line": 71, "column": 21, "startLine": 71, "endLine": 74},
                 "from": {"kind": "site", "siteId": "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"},
                 "to": {"kind": "site", "siteId": "surface-site:6a7d1a2f123e283d873a74a295d7e701390f6920c2d2139bd4309de5cf6b3297"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx", "line": 58, "column": 20},
+                "from": {"kind": "site", "siteId": "surface-site:6a7d1a2f123e283d873a74a295d7e701390f6920c2d2139bd4309de5cf6b3297"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/feedback/page.tsx"}
               }
             ],
-            "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
-                    "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-                    "occurrence": 0
-                  }
-                }
-              ]
-            }
+            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/feedback/page.tsx"]}
           }
         ],
-        "bindingDigest": "c5ea83f805977fedf4c47ca382c2041120c297b72bf370092040a9f441366c27"
+        "bindingDigest": "97d3777866ebbfac3e5fa604e0a5a5c92674154ff1bc51e81974e261673c12dc"
       },
       {
         "id": "surface:5a53ed6206c7dec6a4e574b659d04bcd23afcc4cb24e977d96215b805dcdd214",
@@ -184712,25 +184735,18 @@
                 },
                 "from": {"kind": "site", "siteId": "surface-site:6a5fc0bdb0681215ad92735693238167c1430b7e423ea7e3f81cd22e71ac6f30"},
                 "to": {"kind": "site", "siteId": "surface-site:263157a40aa7d74d7271a22be5e11ec3fb64e21d335197b1a259c38160e69830"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx", "line": 81, "column": 21},
+                "from": {"kind": "site", "siteId": "surface-site:263157a40aa7d74d7271a22be5e11ec3fb64e21d335197b1a259c38160e69830"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/feedback/page.tsx"}
               }
             ],
-            "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx#FeedbackCompactList",
-                    "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-                    "occurrence": 0
-                  }
-                }
-              ]
-            }
+            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/feedback/page.tsx"]}
           }
         ],
-        "bindingDigest": "8dd435353a020d90da0d523103cc19a29b65cb1ee165c01fd5d025ef71108679"
+        "bindingDigest": "3b8d8da2bae24872b652be71211af161439ac9adff7b55b49e6cbaa5378b6ad0"
       },
       {
         "id": "surface:7eb0bdc798db982394239120a3c1bc16093925e00a57c65f25f2c8779c3d9002",
@@ -240806,25 +240822,37 @@
                 },
                 "from": {"kind": "site", "siteId": "surface-site:ec5235b0eb8fcf2995f7a01573a0407f62a26e6c9050650a846f15a25ef524f3"},
                 "to": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/(browse)/page.tsx"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
+                "from": {"kind": "site", "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/history/page.tsx"}
               }
             ],
             "resolution": {
-              "kind": "unresolved",
-              "targetIds": [],
-              "diagnostics": [
-                {
-                  "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-                  "anchor": {
-                    "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-                    "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-                    "occurrence": 0
-                  }
-                }
+              "kind": "resolved",
+              "targetIds": [
+                "page:src/app/(main)/recruitments/page.tsx",
+                "page:src/app/(main)/sessions/(browse)/page.tsx",
+                "page:src/app/(main)/sessions/history/page.tsx"
               ]
             }
           }
         ],
-        "bindingDigest": "565991074a5df960d6b88ce2da1164edd746f14f339ca1385287f3dc04523d31"
+        "bindingDigest": "29128d2c268910a9a412cd52f8fc31670eef2957e2ef5d1db7314bdbe5dcb675"
       },
       {
         "id": "surface:da3d0890da88aa6ca649e2224ce6372be9ed35446863c2f5595e8f6f49d97058",
@@ -263928,23 +263956,6 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx", "line": 58, "column": 20},
-        "anchor": {
-          "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx#FeedbackDetail",
-          "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-          "occurrence": 0
-        },
-        "entry": {"kind": "product", "id": "page:src/app/(main)/feedback/[id]/page.tsx"},
-        "mountSiteIds": [
-          "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
-          "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
-          "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d"
-        ],
-        "siteId": "surface-site:6a7d1a2f123e283d873a74a295d7e701390f6920c2d2139bd4309de5cf6b3297"
-      },
-      {
-        "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-        "message": "遷移先のpathnameと直接routeを一意に確定できません。",
         "source": {"file": "src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx", "line": 35, "column": 21},
         "anchor": {
           "ownerId": "function:src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx#MergedFeedbacks",
@@ -264007,34 +264018,6 @@
           "surface-site:9b431b0527de502297e8f8d3990331212c7809896323c4fc0480bbc0f244bebc"
         ],
         "siteId": "surface-site:57d1afa6138442d997c1383f57b47b4452318497b982fbcc2b309f15621ee05f"
-      },
-      {
-        "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-        "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx", "line": 81, "column": 21},
-        "anchor": {
-          "ownerId": "function:src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx#FeedbackCompactList",
-          "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-          "occurrence": 0
-        },
-        "entry": {"kind": "product", "id": "layout:src/app/(main)/feedback/layout.tsx"},
-        "mountSiteIds": [
-          "surface-site:cf29f6cdb9eb73af016ce0f63767098d1f22eb6753bcc06c4a9931bf19726844",
-          "surface-site:71956d90dc81620b3002b25044887e7a199dc7842a3dad26eaa4c8e7597a3670",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:fe31089897883f38bea33b2fc2517de1f44f09a848b4584e4d1ae989a7e64168",
-          "surface-site:00619818374bbedf6372117968d57994db2c94d6b26c4b989fa80dd160551cbe",
-          "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569",
-          "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc",
-          "surface-site:c2a42b4421631ac33e4dd62b52578e5a3af6f8c8a62aecfde3ea7035b2594949",
-          "surface-site:a0d2cfdfca48e48dfc45745cef83450087c251e137d4c292b6678b0d5d3c280a",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:d734fa81ccb4d501c141ab465f60e53cb9d48d0c5ee90785c880d2b2e407df07",
-          "surface-site:6a5fc0bdb0681215ad92735693238167c1430b7e423ea7e3f81cd22e71ac6f30"
-        ],
-        "siteId": "surface-site:263157a40aa7d74d7271a22be5e11ec3fb64e21d335197b1a259c38160e69830"
       },
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
@@ -264517,47 +264500,6 @@
           "surface-site:1d265de3caacd2d1d66c8af8ed0800add0dbbdc3d93deae26aaadb75f36bfe2e"
         ],
         "siteId": "surface-site:5a96159d712d237fc774ab4baa16c7dc2639031fea260bef02802f6677b85df3"
-      },
-      {
-        "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-        "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
-        "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-          "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-          "occurrence": 0
-        },
-        "entry": {"kind": "product", "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"},
-        "mountSiteIds": [
-          "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
-          "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
-          "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
-          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:89d90feb4819f8efcf466e04489e855ebf81e39d1d144af791e984bfdd018f41",
-          "surface-site:ec5235b0eb8fcf2995f7a01573a0407f62a26e6c9050650a846f15a25ef524f3"
-        ],
-        "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"
-      },
-      {
-        "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-        "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx", "line": 35, "column": 15},
-        "anchor": {
-          "ownerId": "function:src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx#SessionDetailBackLink",
-          "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-          "occurrence": 0
-        },
-        "entry": {"kind": "product", "id": "page:src/app/(main)/sessions/history/[id]/page.tsx"},
-        "mountSiteIds": [
-          "surface-site:04493b2786090e7328760d656ee2eff51982f014661921d0e2424f6da9ecff46",
-          "surface-site:99e77c3a98b6efebc64d24c925e1096f3a1e7a800ec05dd0e303dce2fdc17b69",
-          "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
-          "surface-site:f7036214e364b253c3d353503c3c055389a952cb86833d3394df68a9c7862cea",
-          "surface-site:89d90feb4819f8efcf466e04489e855ebf81e39d1d144af791e984bfdd018f41",
-          "surface-site:e64637e3dc1cf9283a9f38c80d0081de8cf4f8ee86dab7f6a3598bea9e0d59a7"
-        ],
-        "siteId": "surface-site:e39631c5500c36a5e7a66dea44079cd3bb5babd98da589b1a6e4bb2f93331d98"
       },
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",

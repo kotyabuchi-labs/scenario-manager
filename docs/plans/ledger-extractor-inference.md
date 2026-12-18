@@ -851,6 +851,14 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 描画の循環の判定を「祖先に同じ部品がいるか」から「同じ JSX の場所を、同じ直近の mount から描画し直すか」に変えた。外から渡した slot の中に同じ部品を入れ子にする形（BrowsePanel の中の BrowsePanel、その中の ScrollArea）は循環にしない。式の循環（`active`）は部品の中へ入るときに空から始め、部品をまたぐ循環は上の組と深さの上限で止める。RECURSION 5 → 0。
 - 結果: 見えるようになった Link の site（契約待ち +15。遷移先が変数や式の 6 件は NAVIGATION_UNKNOWN、onClick の 2 件は CALLBACK_UNKNOWN）と、再帰の誤判定で止まっていた ActivityTimeline の Tabs（契約待ち +1、Ark の Tabs.List・Tabs.Content の UNRESOLVED_COMPONENT +2）。
 
+#### Step 27-2 の記録 その3: 遷移先の条件式と union（2026-12-18、PR-D）
+
+- 遷移先を返す関数の条件式の return は、両側を別々の return と同じに読む（`buildFeedbackIndexHref` は両側とも `/feedback`）。片側が不明なら今までどおり保留する。
+- UI でも、遷移先の候補がそれぞれちょうど1つのページに当たるときは、すべてを遷移先にする（上限は core と同じ 8）。照合（`matchHrefRoutes`）は、1つでも当たらない候補があれば何も返さない。
+- 引数を別名（const の初期化子）までたどると、使う場所での型の絞り込み（`if (isNil(listPath)) return null` など）が消える。たどった先の型で決まらないときは、使う場所の型で評価する（`SessionDetailBackLink` の `buildSessionListHref(listPath, search)` は3つの一覧へ）。`as` は外して読むので、絞り込まれていない値は解かない。
+- 結果: NAVIGATION_UNKNOWN 60 → 56。増加は 0。
+- DayPicker（`ScheduleCalendar` の 2 件）は解かない。`components` に渡した自作の部品を、ライブラリが自分の props で描画するため、`onSelect` を足すだけでは中の操作を見落としたまま解けたことになる。「解けない保留」の表に書いた。
+
 ### Step 27-3. 台帳の書き直しと契約
 
 - [ ] 完了
@@ -1095,6 +1103,7 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Step 27-1 | 42 | 99 | 0 | 403 | 544 | 54 | −30・0 / 0・0（PR-D。UI の列は PR-C を経た値で、Step 27-1 では変わらない。const object のメソッド・`bind`・`Promise` の executor・jotai の write・動的 import・CSS の副作用 import・返した関数・複数の Effect と useCallback の局所関数） | 不要 |
 | Step 27-2（イベント） | 42 | 99 | 0 | 288 | 645 | 54 | 0・−115 / 0・+217（UNSUPPORTED_EVENT が消え、足したイベントの site が契約待ち +116・CALLBACK_UNKNOWN +101 として増えた。既存の契約待ちは消えていない） | PR-D の承認値（push の前に足す） |
 | Step 27-2（asChild・循環） | 42 | 99 | 0 | 272 | 647 | 60 | 0・−18 / 0・+26（BUTTON_SLOT −13・RECURSION −5。見えるようになった Link と Tabs の site が契約待ち +16、NAVIGATION_UNKNOWN +6・CALLBACK_UNKNOWN +2・UNRESOLVED_COMPONENT +2） | PR-D の承認値（push の前に足す） |
+| Step 27-2（遷移先） | 42 | 99 | 0 | 272 | 647 | 56 | 0・−4 / 0・0（条件式の return の 2 件、union の引数の 2 件） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
@@ -1106,6 +1115,7 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 |---|---|---|
 | 実行時のデータ・URL で決まる遷移先 | `feedback.screenshotUrl`・`distribution.url`、`resolveSessionDetailReturnTo`・`heading.backHref` | 値が DB や URL から来る |
 | 書き換えられる値 | `let removeScrollListener`、`applyPatchRef.current` | 静的には値が決まらない。製品のコードを直せば消える |
+| ライブラリが中で描画する自作の部品 | react-day-picker の `DayPicker` の `components`（`ScheduleCalendar`） | ライブラリが自分の props で部品を描画する。中の操作を読むには、ライブラリごとの描画の約束を書いた読み取りが要る |
 
 ## Batch 31: 生成物の目録を小さくする（PR-C）
 

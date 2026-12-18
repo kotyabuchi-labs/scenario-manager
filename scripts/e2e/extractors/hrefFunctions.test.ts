@@ -59,7 +59,7 @@ const observed = [listHref('/sessions', search), detailHref('applications', id, 
     ]);
   });
 
-  it('Link と router の遷移を実在する直接ページに結び、union は UI で保留する', () => {
+  it('Link と router の遷移を実在する直接ページに結び、union は各候補のページへ結ぶ', () => {
     const { candidate, resolve } = setup(
       `
 import { useRouter } from 'next/navigation';
@@ -81,11 +81,10 @@ const observed = [listHref('/sessions', search), () => router.push(detailHref('a
     expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
       { kind: 'resolved', targetIds: [SESSIONS] },
       { kind: 'resolved', targetIds: [APPLICATIONS] },
-      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+      { kind: 'resolved', targetIds: [HISTORY, SESSIONS] },
       { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
     ]);
     expect(diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_CALLBACK_NAVIGATION_UNKNOWN',
       'SURFACE_CALLBACK_NAVIGATION_UNKNOWN',
     ]);
     expect(bindings[1]?.branches[0]?.flow).toEqual(
@@ -96,6 +95,30 @@ const observed = [listHref('/sessions', search), () => router.push(detailHref('a
         }),
       ]),
     );
+  });
+
+  it('別名をたどって型が決まらない引数は、使う場所で絞り込んだ型で評価する', () => {
+    const { candidate, resolve } = setup(
+      `
+import { listHref } from './hrefs';
+declare function pick(): '/sessions' | '/sessions/history' | undefined;
+declare const search: string;
+const path = pick();
+if (path === undefined) throw new Error('一覧ではありません。');
+const loose = pick();
+const observed = [listHref(path, search), listHref(loose as '/sessions', search)];`,
+      helpers,
+      pages,
+    );
+    const { bindings } = resolve([
+      candidate(0, { event: 'navigate' }),
+      candidate(1, { event: 'navigate' }),
+    ]);
+    expect(bindings.map(({ branches }) => branches[0]?.resolution)).toEqual([
+      { kind: 'resolved', targetIds: [HISTORY, SESSIONS] },
+      // as は外して読むので、絞り込まれていない値は解かない。
+      { kind: 'unresolved', targetIds: [], diagnostics: expect.any(Array) },
+    ]);
   });
 
   it('同じ union 型の引数も mount ごとに渡されたリテラルで評価する', () => {
@@ -163,6 +186,29 @@ const observed = [same(), different()];`);
     ]);
   });
 
+  it('条件式の return は、両側を別々の return と同じに読む', () => {
+    const { context, index, find } = setup(`
+declare const choice: boolean;
+declare const search: string;
+const same = (q: string) => (q ? (\`/sessions?\${q}\` as const) : '/sessions');
+const different = () => (choice ? '/sessions' : choice ? '/sessions/history' : '/sessions');
+const opaque = () => (choice ? '/sessions' : search);
+const observed = [same(search), different(), opaque()];`);
+    const observed = find(ts.isArrayLiteralExpression);
+    const ui = createHrefFunctionReader(context, index);
+    const core = createHrefFunctionReader(context, index, { allowUnion: true });
+    expect(observed.elements.map((value) => ui(value))).toEqual([
+      ['/sessions'],
+      undefined,
+      undefined,
+    ]);
+    expect(observed.elements.map((value) => core(value))).toEqual([
+      ['/sessions'],
+      ['/sessions', '/sessions/history'],
+      undefined,
+    ]);
+  });
+
   it.each([
     [
       '値なし return を含む関数',
@@ -182,7 +228,7 @@ const observed = [href()];`);
     expect(observed.elements.map((value) => core(value))).toEqual([undefined]);
   });
 
-  it('再帰・循環・let・再代入・変数や条件式の return・不明な query を保留する', () => {
+  it('再帰・循環・let・再代入・変数や片側が不明な条件式の return・不明な query を保留する', () => {
     const { candidate, resolve } = setup(
       `
 import { feedbackHref } from './hrefs';
@@ -195,7 +241,7 @@ let mutable = () => '/sessions';
 function reassigned() { return '/sessions'; }
 reassigned = () => '/sessions/history';
 const variable = () => { const path = '/sessions'; return path; };
-const conditional = () => choose ? '/sessions' : '/sessions/history';
+const conditional = () => choose ? '/sessions' : search;
 const mixed = () => { if (choose) return '/sessions'; return search; };
 const fallthrough = () => { if (choose) return '/sessions'; };
 const partial = (id: string) => \`/sessions/pre-\${id}/applications\`;
