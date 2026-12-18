@@ -114,5 +114,9 @@
   {
     "id": "recruitment-list-operation-stories",
     "actors": []
+  },
+  {
+    "id": "scenario-new-form-stories",
+    "actors": []
   }
 ]
