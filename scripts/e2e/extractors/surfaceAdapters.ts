@@ -27,13 +27,43 @@ import type { SurfaceEvent } from '../surfaceSchema';
 
 const REPO_BUTTON_PATH = 'src/components/elements/button/button.tsx';
 
-type EventProp = { name: string; event: SurfaceEvent };
+/**
+ * supplementary: 中身の分からない spread だけから来うるときは操作にしない補助のイベント。
+ * 未知の spread から来うる未対応のイベントは、もともと診断も操作も作っていない。
+ */
+type EventProp = { name: string; event: SurfaceEvent; supplementary?: true };
 type Opening = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
 
+const clickCaptureEvent: EventProp = {
+  name: 'onClickCapture',
+  event: 'click-capture',
+  supplementary: true,
+};
+// Ark の Dialog と Drawer は、閉じる動きが終わったあとに onExitComplete を呼ぶ。
+const exitCompleteEvent: EventProp = {
+  name: 'onExitComplete',
+  event: 'exit-complete',
+  supplementary: true,
+};
 const intrinsicEvents: readonly EventProp[] = [
   { name: 'onClick', event: 'click' },
   { name: 'onChange', event: 'change' },
   { name: 'onSelect', event: 'select' },
+  clickCaptureEvent,
+  { name: 'onDoubleClick', event: 'double-click', supplementary: true },
+  { name: 'onMouseDown', event: 'mouse-down', supplementary: true },
+  { name: 'onMouseLeave', event: 'mouse-leave', supplementary: true },
+  { name: 'onKeyDown', event: 'key-down', supplementary: true },
+  { name: 'onKeyUp', event: 'key-up', supplementary: true },
+  { name: 'onBlur', event: 'blur', supplementary: true },
+  { name: 'onScroll', event: 'scroll', supplementary: true },
+  {
+    name: 'onCompositionStart',
+    event: 'composition-start',
+    supplementary: true,
+  },
+  { name: 'onCompositionEnd', event: 'composition-end', supplementary: true },
+  { name: 'onError', event: 'error', supplementary: true },
 ];
 const formEvents: readonly EventProp[] = [
   { name: 'onSubmit', event: 'submit' },
@@ -42,8 +72,17 @@ const formEvents: readonly EventProp[] = [
 const navigationEvents: readonly EventProp[] = [
   { name: 'href', event: 'navigate' },
 ];
+// next/link はクリックのあと、クライアントの遷移の直前に onNavigate を呼ぶ。
+const nextLinkEvents: readonly EventProp[] = [
+  ...navigationEvents,
+  { name: 'onClick', event: 'click', supplementary: true },
+  { name: 'onNavigate', event: 'before-navigate', supplementary: true },
+];
 const arkEvents = new Map<string, readonly EventProp[]>([
-  ['Dialog.Root', [{ name: 'onOpenChange', event: 'open-change' }]],
+  [
+    'Dialog.Root',
+    [{ name: 'onOpenChange', event: 'open-change' }, exitCompleteEvent],
+  ],
   [
     'Combobox.Root',
     [
@@ -64,7 +103,7 @@ const arkEvents = new Map<string, readonly EventProp[]>([
   ['ToggleGroup.Root', [{ name: 'onValueChange', event: 'change' }]],
   ['ToggleGroup.Item', [{ name: 'onClick', event: 'click' }]],
   ['RadioGroup.Root', [{ name: 'onValueChange', event: 'change' }]],
-  ['RadioGroup.Item', [{ name: 'onClick', event: 'click' }]],
+  ['RadioGroup.Item', [{ name: 'onClick', event: 'click' }, clickCaptureEvent]],
   ['RadioGroup.ItemHiddenInput', [{ name: 'onChange', event: 'change' }]],
   ['NumberInput.Root', [{ name: 'onValueChange', event: 'change' }]],
   ['NumberInput.Input', intrinsicEvents],
@@ -929,7 +968,10 @@ export const createSurfaceAdapters = (
       id: `package:@ark-ui/react/drawer#${imported.name}`,
       events:
         imported.name === 'Drawer.Root'
-          ? [{ name: 'onOpenChange', event: 'open-change' } satisfies EventProp]
+          ? ([
+              { name: 'onOpenChange', event: 'open-change' },
+              exitCompleteEvent,
+            ] satisfies EventProp[])
           : [],
       rendersChildren: true,
       drawerSlot: imported.name,
@@ -1307,7 +1349,7 @@ export const createSurfaceAdapters = (
     if (imported?.moduleName === 'next/link' && imported.name === 'default')
       return {
         id: 'package:next/link#default',
-        events: navigationEvents,
+        events: nextLinkEvents,
         rendersChildren: true,
       };
     if (
@@ -1367,5 +1409,5 @@ export const createSurfaceAdapters = (
   };
 };
 
-export { functionReturns };
+export { exitCompleteEvent, functionReturns };
 export type { EventProp, Opening };

@@ -701,24 +701,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
-        "syntaxHash": "4e7fdecbb6f6e8dae20abd3ad8db72891b4c5b2de08ee7d44a9003882f037ee9",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx#RecruitmentDetailRoute",
-        "syntaxHash": "c1281ed97754ffda8224eef646b6f5556c8e452a3f01ac3a2ebd1275307d91bd",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx#RecruitmentFilters",
         "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
@@ -746,15 +728,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx#ScenarioDetailActions/onToggle",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview.tsx#ScenarioDetailPanelPreview",
         "syntaxHash": "298c82800b5cc1c5fc9efb5fcbf137206f151429d5353a4f75d228459532bd50",
         "occurrence": 0
@@ -767,24 +740,6 @@
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview.tsx#ScenarioDetailPanelPreview",
         "syntaxHash": "6d98682402bdbcd94c4e43a7474d74fa7e510b8c59654e8e7c88e6906ce5da14",
         "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailView.tsx#ScenarioDetailView",
-        "syntaxHash": "c1281ed97754ffda8224eef646b6f5556c8e452a3f01ac3a2ebd1275307d91bd",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailView.tsx#ScenarioDetailView",
-        "syntaxHash": "c1281ed97754ffda8224eef646b6f5556c8e452a3f01ac3a2ebd1275307d91bd",
-        "occurrence": 1
       }
     },
     {
@@ -989,24 +944,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportPageContent.tsx#ImportPageContent",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/listQuery.ts#scenarioListQueryOptions",
-        "syntaxHash": "76cad6f4a87a607a0a6b1a5eb8d0893ebee99dd1cb233f8616ec68f3c3800249",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/listQuery.ts#updateScenarioFavoriteInLists",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
@@ -1187,24 +1124,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#calendarAvailabilityQueryOptions",
-        "syntaxHash": "9f87d0133db9fa6a8242c8ef2dbbd8b73a3fd6ba709355c7667bf519247618e6",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#calendarQueryOptions",
-        "syntaxHash": "4eb419a6fe895c86b7ed03a5585aa5b74d85d80dfafeea23a003feb19de4d310",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/listQueries.ts#fetchSessionData",
         "syntaxHash": "b5884066289eada4f949a6a5c23c6538ce3a55713a0d6014d01cd7d098b69d21",
         "occurrence": 0
@@ -1214,62 +1133,8 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#historyListQueryOptions",
-        "syntaxHash": "f886b9de43a91a3e31f434c2249efb3a010a8c6453bad45e00add3c4b612787a",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#historyOverviewQueryOptions",
-        "syntaxHash": "e9c99e54813d136eaf602be2b5e6c86a978b61e768dda73a5aa6e093427fd334",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#nextUpcomingSessionQueryOptions",
-        "syntaxHash": "af5abed594035203de326bbf431008e860a37422fbcfa37e8949afd18cb901b6",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#publicListQueryOptions",
-        "syntaxHash": "8ceceb952e3ed2b704959336c3916bd94446202f951d15d2b3d87cf392601ed5",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/listQueries.ts#upcomingListQueryOptions",
-        "syntaxHash": "a967a06c4475ba58157d84fb3a769fe7752efae89d552ac858ae9f1af7d84ef6",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberListItem.tsx#MemberListItem",
         "syntaxHash": "702fc9bc15120f1e01eebe7b557b33410f53ba002e8ad327e91cb6edd20501d4",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx#ScenarioSearchModal",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       }
     },
@@ -1305,15 +1170,6 @@
       "code": "UNRESOLVED_CALL",
       "anchor": {
         "ownerId": "function:src/components/blocks/ConfirmDialog/ConfirmDialog.tsx#ConfirmDialog/handleCriticalSubmit",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
         "occurrence": 0
       }
@@ -1467,15 +1323,6 @@
       "code": "UNRESOLVED_CALL",
       "anchor": {
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 0
       }
@@ -1487,15 +1334,6 @@
         "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 1
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
-        "syntaxHash": "c3368885590a6a6c718becb8005ac2e4dc3b606a8ce56d203036537b5b8a841a",
-        "occurrence": 0
       }
     },
     {
@@ -1620,15 +1458,6 @@
       "code": "UNRESOLVED_CALL",
       "anchor": {
         "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 0
       }
@@ -1646,107 +1475,8 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/instrumentation.ts#register",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/lib/image.ts#canvasToBlob",
-        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/lib/image.ts#canvasToBlob",
-        "syntaxHash": "1cddb5f50b0464baee04b8b78c39c50549bdc944c92d2f1e73329be772614e40",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/lib/image.ts#loadImage",
-        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/lib/image.ts#loadImage",
-        "syntaxHash": "7ca17402411359cae1149b2b9216622531a417a42708433092e3088c8ce96512",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/lib/scenario-fetcher/index.ts#parseBooth",
-        "syntaxHash": "0c3ef3d2b5b6a728f46b5ef14fc82b50d9f75e6b889abb9a6e61dacea2b58e02",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "module:src/components/elements/input/input.tsx",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "module:src/store/systemMessage.ts",
-        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "module:src/store/systemMessage.ts",
-        "syntaxHash": "1d9525788761cd513b231a24272e40b15a08d5d4ac0b4eacc38c563627b58f8a",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "module:src/store/systemMessage.ts",
-        "syntaxHash": "4871265d31aaf547c7dc7379a4af937b8053916aea91d399fa19873626d7a4c0",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "module:src/store/systemMessage.ts",
-        "syntaxHash": "f6b61dae0deadc6d797b33fa21a0a34d56f1e63078d8e4460e49da345c26126e",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_IMPORT",
-      "anchor": {
-        "ownerId": "module:src/app/layout.tsx",
-        "syntaxHash": "0802fedb8e6892b3b4f4f4a3e12a2841d310de12017d2e3b338d571cab9b5425",
         "occurrence": 0
       }
     }

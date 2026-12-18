@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
+import { sideEffectAssetPath } from '../source';
 import { readRhfFactory, readRhfInvocation } from './callbackFormSubmit';
 import { createComponentPropSuppliers } from './componentPropSuppliers';
 import { createDatabaseResolver } from './database';
@@ -27,6 +28,7 @@ import {
 import { extractRoutes, matchHrefRoutes } from './routes';
 import { isArrayOrTupleType, standardMethod } from './standardLibrary';
 import { createTrustedCalls, timerKind } from './trustedCalls';
+import { createValueCallTargets } from './valueCallTargets';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -111,7 +113,12 @@ export const extractDependencies = (
     trustedCalls,
   );
   const memoCallbacks = createReactMemoCallbacks(context, index);
-  const effectLocals = createReactEffectLocals(context, index);
+  const effectLocals = createReactEffectLocals(
+    context,
+    index,
+    memoCallbacks.owner,
+  );
+  const valueTargets = createValueCallTargets(context, index);
   const invokedFunctions = new Map<string, ScopedCallback>();
   const recordEffect = (fn: EffectFunction) => {
     for (
@@ -262,6 +269,11 @@ export const extractDependencies = (
     kind: 'imports' | 'exports',
   ) => {
     const target = provenance.declarations(specifier).find(ts.isSourceFile);
+    const asset =
+      ts.isImportDeclaration(node) && !isNil(index.filePath(node))
+        ? sideEffectAssetPath(node, index.filePath(node) ?? '')
+        : undefined;
+    if (!isNil(asset) && context.assetFiles.has(asset)) return;
     if (
       target &&
       (index.filePath(target) || provenance.generatedPath(target))
@@ -583,6 +595,29 @@ export const extractDependencies = (
     return true;
   };
 
+  /** const objectのメソッド・`.bind`・動的importの分割代入・返した関数への辺を記録する。 */
+  const recordValueCall = (call: ts.CallExpression) => {
+    // `.bind` は関数を作るだけなので、束ねた元の関数を使う辺にする。
+    const bound = valueTargets.boundFunction(call);
+    if (!isNil(bound)) {
+      addEdge(owner(call), bound.id, 'uses', call);
+      addReferenceEdges(owner(call), call, call.arguments);
+      return true;
+    }
+    const target = valueTargets.callTarget(call);
+    if (isNil(target)) return false;
+    if (target.kind === 'function') {
+      addEdge(owner(call), target.record.id, 'calls', call);
+      return true;
+    }
+    const callback =
+      memoCallbacks.owner(target.body.body) ??
+      inlineCallback(target.body, 'factory');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -683,6 +718,7 @@ export const extractDependencies = (
       return;
     }
     if (!isNil(routeTargets)) return;
+    if (ts.isCallExpression(call) && recordValueCall(call)) return;
     if (recordCachedCall(call)) return;
     if (ts.isCallExpression(call)) {
       if (recordFactoryMemberCall(call)) return;

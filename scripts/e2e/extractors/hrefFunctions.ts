@@ -34,16 +34,24 @@ const exits = (statement: ts.Statement): boolean =>
     exits(statement.thenStatement) &&
     exits(statement.elseStatement));
 
+/** 条件式は、両側を別々の return と同じに扱う。 */
+const branches = (expression: ts.Expression): ts.Expression[] => {
+  const value = unwrapExpression(expression);
+  return ts.isConditionalExpression(value)
+    ? [...branches(value.whenTrue), ...branches(value.whenFalse)]
+    : [value];
+};
+
 /** 関数自身の全 return を集める。値を返さない return も失敗として扱う。 */
 const returns = (body: ts.ConciseBody) => {
-  if (!ts.isBlock(body)) return [body];
+  if (!ts.isBlock(body)) return branches(body);
   if (!exits(body)) return [];
   const expressions: ts.Expression[] = [];
   let hasEmptyReturn = false;
   const visit = (node: ts.Node) => {
     if (ts.isReturnStatement(node)) {
       if (isNil(node.expression)) hasEmptyReturn = true;
-      else expressions.push(node.expression);
+      else expressions.push(...branches(node.expression));
     } else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
   };
   visit(body);
@@ -154,11 +162,21 @@ export const createHrefFunctionReader = (
     };
     const typeOf = (value: Value) =>
       checker.getTypeAtLocation(substitute(value).expression);
+    /** 呼び出し側の別名をたどる前の式。使う場所での型の絞り込みが残る。 */
+    const usage = (value: Value): ts.Expression => {
+      const expression = unwrapExpression(value.expression);
+      const declaration =
+        !isNil(value.bindings) && ts.isIdentifier(expression)
+          ? declarationOf(expression)
+          : undefined;
+      const argument = isNil(declaration)
+        ? undefined
+        : value.bindings?.get(declaration);
+      return isNil(argument) ? expression : usage(argument);
+    };
 
-    const literalValues = (value: Value, allowSegment: boolean) => {
-      const { expression } = substitute(value);
-      if (ts.isStringLiteralLike(expression) || ts.isNumericLiteral(expression))
-        return [expression.text];
+    /** 式の型が取りうる値。決まらなければ undefined。 */
+    const typeValues = (expression: ts.Expression, allowSegment: boolean) => {
       const type = checker.getTypeAtLocation(expression);
       const parts = type.isUnion() ? type.types : [type];
       if (
@@ -176,6 +194,18 @@ export const createHrefFunctionReader = (
       )
         return [DYNAMIC_ROUTE_SEGMENT];
       return undefined;
+    };
+
+    // 別名をたどった先と使う場所の型は、どちらもその場所で取りうる値を覆うので、決まった方を使う。
+    const literalValues = (value: Value, allowSegment: boolean) => {
+      const { expression } = substitute(value);
+      if (ts.isStringLiteralLike(expression) || ts.isNumericLiteral(expression))
+        return [expression.text];
+      const used = usage(value);
+      return (
+        typeValues(expression, allowSegment) ??
+        (used === expression ? undefined : typeValues(used, allowSegment))
+      );
     };
 
     const templatePaths = (template: ts.TemplateExpression, value: Value) => {

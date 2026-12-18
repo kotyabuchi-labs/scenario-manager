@@ -1329,7 +1329,73 @@ export const createTrustedCalls = (
       const dom = domKind(call, unwrapExpression(call.expression));
       if (!isNil(dom)) return dom;
     }
+    if (isPromiseSettler(value) || isAtomWriteAccess(call, value))
+      return 'local-state';
     return isPureCall(call, value) ? 'pure' : undefined;
+  };
+  /** 関数式の引数で、書き換えの無いもの。 */
+  const inlineParameter = (value: ts.Expression) => {
+    if (!ts.isIdentifier(value)) return undefined;
+    const parameter = rawDeclaration(value);
+    if (
+      isNil(parameter) ||
+      !ts.isParameter(parameter) ||
+      !ts.isIdentifier(parameter.name) ||
+      !(
+        ts.isArrowFunction(parameter.parent) ||
+        ts.isFunctionExpression(parameter.parent)
+      ) ||
+      // this 引数は位置を1つずらすので、引数の役割を位置で決められない。
+      parameter.parent.parameters.some(
+        (item) => ts.isIdentifier(item.name) && item.name.text === 'this',
+      ) ||
+      isProjectReassigned(parameter)
+    )
+      return undefined;
+    let argument: ts.Node = parameter.parent;
+    while (ts.isParenthesizedExpression(argument.parent))
+      argument = argument.parent;
+    return {
+      position: parameter.parent.parameters.indexOf(parameter),
+      fn: parameter.parent,
+      argument,
+    };
+  };
+  /** 標準 lib の `new Promise(executor)` の executor が受けた resolve・reject。 */
+  const isPromiseSettler = (value: ts.Expression) => {
+    const parameter = inlineParameter(value);
+    if (isNil(parameter) || parameter.position > 1) return false;
+    const construction = parameter.argument.parent;
+    if (
+      !ts.isNewExpression(construction) ||
+      construction.arguments?.[0] !== parameter.argument
+    )
+      return false;
+    const created = unwrapExpression(construction.expression);
+    const origins = ts.isIdentifier(created) ? declarations(created) : [];
+    return (
+      origins.length > 0 &&
+      origins.every(isDefaultLibrary) &&
+      ts.isIdentifier(created) &&
+      created.text === 'Promise'
+    );
+  };
+  /** jotai の `atom(null, write)` の write が受けた get・set で、同じプロジェクトの primitive atom を扱う呼び出し。 */
+  const isAtomWriteAccess = (call: ts.CallExpression, value: ts.Expression) => {
+    const parameter = inlineParameter(value);
+    if (isNil(parameter) || parameter.position > 1) return false;
+    const atom = parameter.argument.parent;
+    const [target, ...values] = call.arguments;
+    return (
+      ts.isCallExpression(atom) &&
+      atom.arguments[1] === parameter.argument &&
+      callsPackageExport(atom, 'jotai', 'atom') &&
+      !isNil(target) &&
+      isPrimitiveAtom(target) &&
+      (parameter.position === 0
+        ? values.length === 0
+        : values.length === 1 && values.every(isStateArgument))
+    );
   };
   // 型エラーになる import 先からの再代入も、抽出時には宣言元に結び付ける。
   let reassignedDeclarations: Set<ts.Declaration> | undefined;

@@ -20,6 +20,21 @@ const posix = (value: string) => value.replaceAll('\\', '/');
 const normalizeText = (value: string) => value.replace(/\r\n?/g, '\n');
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
+
+/** 名前を受けずにimportした相対パスのCSSの、ルートからのパス。 */
+export const sideEffectAssetPath = (statement: ts.Statement, file: string) => {
+  if (
+    !ts.isImportDeclaration(statement) ||
+    statement.importClause !== undefined ||
+    !ts.isStringLiteral(statement.moduleSpecifier)
+  )
+    return undefined;
+  const specifier = statement.moduleSpecifier.text;
+  if (!specifier.startsWith('.') || !specifier.endsWith('.css'))
+    return undefined;
+  const asset = path.posix.join(path.posix.dirname(file), specifier);
+  return asset.startsWith('../') ? undefined : asset;
+};
 const hash = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 const isInside = (root: string, file: string) => {
@@ -416,6 +431,21 @@ const loadContexts = <Mode extends EntryMode>(
     diagnostics.sort((left, right) =>
       compare(JSON.stringify(left), JSON.stringify(right)),
     );
+    // 副作用のためにimportしたCSSは型の解決に現れないので、Gitにある実ファイルだけを中身ごと記録する。
+    const assetFiles = new Set<string>();
+    for (const { sourceFile } of files) {
+      for (const statement of sourceFile.statements) {
+        const asset = sideEffectAssetPath(
+          statement,
+          relative(sourceFile.fileName),
+        );
+        if (asset === undefined || !gitFileSet.has(asset)) continue;
+        const text = system.readFile(path.join(root, asset));
+        if (text === undefined) continue;
+        contents.set(asset, normalizeText(text));
+        assetFiles.add(asset);
+      }
+    }
     return {
       root,
       program,
@@ -423,6 +453,8 @@ const loadContexts = <Mode extends EntryMode>(
       files,
       /** そのcontextが見てよいプロジェクトのファイル（既定のlibと外部パッケージを除く）。 */
       projectFiles: scopedFiles.filter(isProjectSourceFile(program)),
+      /** 副作用のためにimportした、Gitにある同じプロジェクトのCSS。 */
+      assetFiles: assetFiles as ReadonlySet<string>,
       manifest: createManifest(contents),
       diagnostics,
     };

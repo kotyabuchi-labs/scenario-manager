@@ -234,7 +234,7 @@ describe('Arkの部位とcreateStyleContext', () => {
             <ToggleGroup.Item onClick={save} />
           </ToggleGroup.Root>
           <RadioGroup.Root onValueChange={save}>
-            <RadioGroup.Item onClick={save}>
+            <RadioGroup.Item onClick={save} onClickCapture={save}>
               <RadioGroup.ItemControl />
               <RadioGroup.ItemText>選択肢</RadioGroup.ItemText>
               <RadioGroup.ItemHiddenInput onChange={save} />
@@ -263,6 +263,10 @@ describe('Arkの部位とcreateStyleContext', () => {
       resolved('package:@ark-ui/react/toggle-group#ToggleGroup.Item', 'click'),
       resolved('package:@ark-ui/react/radio-group#RadioGroup.Root', 'change'),
       resolved('package:@ark-ui/react/radio-group#RadioGroup.Item', 'click'),
+      resolved(
+        'package:@ark-ui/react/radio-group#RadioGroup.Item',
+        'click-capture',
+      ),
       resolved(
         'package:@ark-ui/react/radio-group#RadioGroup.ItemHiddenInput',
         'change',

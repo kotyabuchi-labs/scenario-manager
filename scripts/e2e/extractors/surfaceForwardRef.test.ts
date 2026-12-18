@@ -73,6 +73,59 @@ describe('ReactのforwardRefの描画', () => {
     ]);
   });
 
+  it.each([
+    [
+      'restを渡さない外枠',
+      true,
+      '() => {}',
+      '<div onMouseDown={focusInner}><input {...rest} ref={ref} /></div>',
+    ],
+    [
+      'restを渡す同じ要素',
+      false,
+      '() => {}',
+      '<input onMouseDown={focusInner} {...rest} ref={ref} />',
+    ],
+    [
+      'propsを読むhandler',
+      false,
+      '() => label',
+      '<div onMouseDown={focusInner}><input {...rest} ref={ref} /></div>',
+    ],
+    [
+      '外から渡す操作のイベント',
+      false,
+      '() => {}',
+      '<div onClick={focusInner}><input {...rest} ref={ref} /></div>',
+    ],
+  ])('部品の中の補助の操作が%sにあると、中をたどる=%s', (_name, traced, handler, body) => {
+    const result = inspect(
+      `
+        import { Input as Field } from './fields';
+        export default function Page() { return <Field id="first" onChange={confirm} />; }
+      `,
+      {
+        'src/app/fields.tsx': `
+          import { forwardRef } from 'react';
+          type Props = { onChange: () => void; id: string; label?: string };
+          export const Input = forwardRef<Props>(({ label, ...rest }, ref) => {
+            const focusInner = ${handler};
+            return ${body};
+          });
+        `,
+      },
+    );
+    expect(
+      result.bindings.some(({ branches }) =>
+        branches.some(
+          ({ resolution }) =>
+            resolution.kind === 'resolved' &&
+            resolution.targetIds.includes('action:src/app/actions.ts#confirm'),
+        ),
+      ),
+    ).toBe(traced);
+  });
+
   it('Textareaのprops全体の転送と直接参照を読む', () => {
     const result = inspect(`
       import { forwardRef } from 'react';

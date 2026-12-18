@@ -791,7 +791,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
-- [ ] 区切り: PR-B のマージ後に main を取り込み、PR-C を draft で開いて push し、PR の CI（全件）が通る
+- [x] 区切り: PR-B のマージ後に main を取り込み、PR-C を draft で開いて push し、PR の CI（全件）が通る
 
 見込み: UI −11。新しい surface が出る。
 
@@ -799,7 +799,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 27-1. core
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `dependencies.ts`、`trustedCalls.ts`、`dependencies.test.ts`
 - 変更内容: 同じファイルの const object のメソッド（object がプロパティへの書き込みの無い const の object literal）、Server Action の `.bind`、`new Promise((resolve, reject) => …)` の引数、jotai の write の `get`・`set`（Batch 6 の条件の atom）、effect・useCallback の中のローカル関数、関数が返した関数（return が1つの関数式）、動的 import、import した object のメソッド、`globals.css` の副作用 import。
@@ -809,9 +809,20 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - core の辺: const object のメソッド・`.bind` の元の Action・返した関数・動的 import の module への辺。
   - 反例: 書き込みのある object、`let` の関数、return が2つは未解決。
 
+#### Step 27-1 の記録（2026-12-18、PR-D）
+
+- 呼び出し先の推論を `valueCallTargets.ts` に分けた（const object literal のメソッド、標準 lib の `Function.prototype.bind`、`const { f } = await import('固定の指定子')`、同期の関数が1つだけ返す関数式）。`bind` は元の関数への uses の辺と参照にし、呼び出しの辺にはしない。
+- `trustedCalls.ts`: 標準 lib の `new Promise` の executor の `resolve`・`reject`、jotai の `atom(read, write)` の write の `get`・`set`（Batch 6 の条件の atom）を local-state にした。
+- `reactEffectLocals.ts`: 本文に useEffect が複数あるときは `callback:useEffect:<順番>` の ID で分け、useCallback の本文も根にした。根の中の無名の関数（`register(() => …)` など）から呼んだ局所関数も、同じ根のときだけ結ぶ。この辺は「その根の中のどこかから（遅れて呼ぶ形も含めて）呼ぶ」の意味になる。
+- const object のメソッドは、object の参照がすべて `X.name` の読み取りのときだけ解く（関数に渡す・添字で書く形は未解決）。そのため参照の索引（`referencesForProgram`）に object literal の const を足した。`this` 引数のある executor・write は、引数の位置で役割を決められないので未解決に残す。
+- 名前を受けない `import './x.css'` は、ルートの中の版管理されたファイルなら assets として扱い、診断しない。
+- `require()` は製品のコード（`src/`）に無いので、扱いを足していない。
+- 結果: core の UNRESOLVED_CALL 128 → 99、UNRESOLVED_IMPORT 1 → 0。増加は 0 なので承認値は不要。UI は変化なし。
+- 残したもの: フックの引数の object から props へ2段で中継する関数（`useScenarioFavorite`）、Story だけの部品（`ScenarioDetailPanelPreview`）、条件付きで作る関数（`stopOverlay?.()`）、引数で受けた関数（`useMonthGesture` の `shift`）。
+
 ### Step 27-2. UI
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `callbacks.ts`、`surfaces.ts`、`surfaceLinkButton.ts`、各テスト
 - 変更内容: `onClickCapture`・`onScroll`・`onBlur`・`onKeyDown`・`onKeyUp`・`onComposition*`・`onMouseDown`・`onError` を対応するイベントに足す。Modal の rootProps の object の `onExitComplete` を Ark Dialog のイベントとして読む。`<Button asChild><Link href>` を Link の遷移として読む。RECURSION は、祖先に同じ部品がいても props が違えば再帰と見なさない（深さで止める）。DayPicker・`React.lazy` の部品、effect の中のローカルの描画関数。
@@ -824,19 +835,57 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - 消える診断: UI 約40〜44。
   - 既存の surface の ID が変わらない。本物の再帰は今のまま診断する。
 
+#### Step 27-2 の記録 その1: イベント（2026-12-18、PR-D）
+
+- HTML 要素の `onClickCapture`・`onDoubleClick`・`onMouseDown`・`onMouseLeave`・`onKeyDown`・`onKeyUp`・`onBlur`・`onScroll`・`onCompositionStart`・`onCompositionEnd`・`onError`、Ark の `RadioGroup.Item` の `onClickCapture`、`Dialog.Root`・`Drawer.Root` の `onExitComplete`、next/link の `onClick`・`onNavigate` を操作の site にした。イベントの名前は既存の `open-change` に合わせてハイフンで区切る（`double-click`・`mouse-down`・`key-down` など）。
+- 足したイベントは「補助」の印を持つ。書かれておらず、中身の分からない spread からしか来えないときは site を作らない（未対応だったころも診断も site も作っていない。書いてあれば、後ろに spread があっても site にする）。
+- forwardRef の部品の中の補助の handler（Input の外枠の `onMouseDown` など）は、同じ要素へ props を spread せず、handler が props を読まないときだけ、外から渡す値の転送を妨げないとみなす。主のイベント（`onClick` など）の包みは今までどおり転送とみなさない。
+- 供給されない `onExitComplete` を site にしない扱いは、名前ではなくイベントの表の定義（Dialog・Drawer の Root だけが持つ）で判定する。
+- 結果: UNSUPPORTED_EVENT 117 → 2、render-diagnostic 403 → 288。契約待ち 584 → 700（+116）、CALLBACK_UNKNOWN 544 → 645（+101）。増えたのはすべて足したイベントの site で、既存の契約待ちは1件も消えていない（binding の ID は変わらない）。計画の「新しい surface が出うる」に当たり、PR-D の承認値に入れる。
+- 残る UNSUPPORTED_EVENT 2 件は、Ark の Select へ渡す `onBlur={field.onBlur}`（`ImportRequiredSection`・`BasicSection`）。Select の Root の onBlur は表に無い。
+- 増えた CALLBACK_UNKNOWN の主なもの: Input の外枠の `innerRef.current?.focus()`（37。`setRefs` の中で `current` に書き込むので、DOM の focus とはみなさない既存の判定）、Input の `onKeyDown` を渡す呼び出し元の解けない処理（ScenarioSearchModal の `querySelectorAll`・`scrollIntoView`、ParticipantsSection の `append`）、RadioGroup の `item.onClickCapture`（14）、TwoPaneShell の `useListReturnPosition` の戻り値（5）。
+
+#### Step 27-2 の記録 その2: Button の asChild と描画の循環（2026-12-18、PR-D）
+
+- `<Button asChild>` は、`loading` を渡さず、子が next/link の1要素だけのとき、その Link をそのまま描画するとみなす（Button の実装は `loading` のときだけ子のクリックを止める）。中身の分からない spread は、後ろの `as` の検査で止まる。BUTTON_SLOT 14 → 1。残る1件は `<a target="_blank">` を子にする `ImportSourceAside` で、Link 以外の Slot は既存のテストの決めどおり確定しない。
+- 描画の循環の判定を「祖先に同じ部品がいるか」から「同じ JSX の場所を、同じ直近の mount から描画し直すか」に変えた。外から渡した slot の中に同じ部品を入れ子にする形（BrowsePanel の中の BrowsePanel、その中の ScrollArea）は循環にしない。式の循環（`active`）は部品の中へ入るときに空から始め、部品をまたぐ循環は上の組と深さの上限で止める。RECURSION 5 → 0。
+- 結果: 見えるようになった Link の site（契約待ち +15。遷移先が変数や式の 6 件は NAVIGATION_UNKNOWN、onClick の 2 件は CALLBACK_UNKNOWN）と、再帰の誤判定で止まっていた ActivityTimeline の Tabs（契約待ち +1、Ark の Tabs.List・Tabs.Content の UNRESOLVED_COMPONENT +2）。
+
+#### Step 27-2 の記録 その3: 遷移先の条件式と union（2026-12-18、PR-D）
+
+- 遷移先を返す関数の条件式の return は、両側を別々の return と同じに読む（`buildFeedbackIndexHref` は両側とも `/feedback`）。片側が不明なら今までどおり保留する。
+- UI でも、遷移先の候補がそれぞれちょうど1つのページに当たるときは、すべてを遷移先にする（上限は core と同じ 8）。照合（`matchHrefRoutes`）は、1つでも当たらない候補があれば何も返さない。
+- 引数を別名（const の初期化子）までたどると、使う場所での型の絞り込み（`if (isNil(listPath)) return null` など）が消える。たどった先の型で決まらないときは、使う場所の型で評価する（`SessionDetailBackLink` の `buildSessionListHref(listPath, search)` は3つの一覧へ）。`as` は外して読むので、絞り込まれていない値は解かない。
+- 結果: NAVIGATION_UNKNOWN 60 → 56。増加は 0。
+- DayPicker（`ScheduleCalendar` の 2 件）は解かない。`components` に渡した自作の部品を、ライブラリが自分の props で描画するため、`onSelect` を足すだけでは中の操作を見落としたまま解けたことになる。「解けない保留」の表に書いた。
+
+#### Step 27-2 の締め（2026-12-18、PR-D）
+
+- `React.lazy` は `DevTools` の Agentation の1か所だけで、行き先は中を読めない外部パッケージの開発用の部品なので解かない（解いても保留は減らない）。
+- 一般の `cloneElement` は製品のコード（`src/` のテストと Story を除く）に無い。asChild で `<Link>` 以外を子にする形は `ImportSourceAside` の `<a target="_blank">` の1件で、既存のテストが `<span>` を子にする形を確定しないと決めているので、そのまま残す。
+- 棚卸しのときの「effect の中の描画関数 1件」は、今の保留に当たるものが無かった。effect のすぐ後ろにある描画の診断は `AuthPromptProvider` の `<AuthPromptContext value>` の1件だけで、これは #105（`<Context value>`）で扱う。
+- 受け入れ基準の「消える診断: UI 約40〜44」に対し、診断は UNSUPPORTED_EVENT −115・BUTTON_SLOT −13・RECURSION −5・NAVIGATION_UNKNOWN −4 が消えた。既存の surface の ID は変わっていない（既存の契約待ちは1件も消えていない）。本物の再帰（自分を描画する部品、互いに描画し合う部品）は今のまま診断する。
+
 ### Step 27-3. 台帳の書き直しと契約
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。結べる case の表を作ってから契約を書く。
 
+### Batch 27 の記録（2026-12-18、PR-D）
+
+- Batch 27 の開始時（c46ea84e）と比べ、binding は 899 → 1056（+157、消えたものは 0）。binding が減った entry は無く、`SURFACE_RENDER_LIMIT` は 0 のまま。
+- core の保留は UNRESOLVED_CALL 128 → 99。UI は、診断が UNSUPPORTED_EVENT −115・BUTTON_SLOT −13・RECURSION −5・NAVIGATION_UNKNOWN −4 消え、足したイベントと新しく見えた site で契約待ち 584 → 716（+132）、CALLBACK_UNKNOWN +101。
+- 新しい surface の契約とテストは、PR-C と同じく、このあとの画面ごとの PR で書く（2026-12-18 ユーザーの決定: 抽出器の精度を先に上げ、契約待ちが 0 件になったら #95 を閉じる）。増えた契約待ちは承認値の `#95 PR-D` で通す。
+- 0c392f00 はコミットの前に `/review-diff` を通していなかったので、あとからレビューした（評価 A、推奨 2 件を直した）。
+
 ### Review Checkpoint: Batch 27
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 27 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 27 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −30、UI −40〜−44。新しい surface が出うる。
 
@@ -879,11 +928,13 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-3. 後回しにした F-1 を戻す
 
-- [ ] 完了
+- [x] 完了
 
 - Batch 17 で後回しにした F-1（props で渡した配列の `.map` を、mount ごとの供給元で描く）を戻す。
 - 前提は2つ。1つは、上の上限の見直しが済み、F-1 でシナリオの layout の契約付き binding が消えないこと。もう1つは、`SectionToc` の `handleClick` の DOM API（`getElementById`・`preventDefault`・`scrollIntoView`・`getComputedStyle`・`scrollTo` など）の扱いが、PR-B の Batch 20（Web/Next の標準 API）で決まっていること。
 - about と users/[id] の `SectionToc` の 18 件に、契約と Storybook のテストを書く。
+
+- 記録（2026-12-18、PR-D）: F-1 は見送った（ユーザーの決定）。Step 28-4 の F-2（データの `.map` を代表の1件で描く）で、about と users/[id] の `SectionToc` はすでに台帳に出ていて（目次の binding 22 件、うち契約待ち 18 件）、この Step の目的は F-2 で満たした。F-1 を入れると、`SectionToc.stories` の Vertical・Horizontal の click と navigate（契約付きの 4 件）の ID が項目ごとの ID に変わり、契約待ちも項目の数だけ増える。目次の 18 件の契約とテストは、画面ごとの PR で書く。
 
 ### Step 28-4. データの `.map` を代表の1件で描く（F-2。Batch 18 から移した）
 
@@ -984,7 +1035,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - [x] `/review-diff` 実行（PR-C の最終）
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
-- [ ] PR の締めの手順（PR-C）
+- [x] PR の締めの手順（PR-C）
 
 見込み: UI −28〜−33。
 
@@ -1065,6 +1116,10 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
 | Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
 | Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
+| Step 27-1 | 42 | 99 | 0 | 403 | 544 | 54 | −30・0 / 0・0（PR-D。UI の列は PR-C を経た値で、Step 27-1 では変わらない。const object のメソッド・`bind`・`Promise` の executor・jotai の write・動的 import・CSS の副作用 import・返した関数・複数の Effect と useCallback の局所関数） | 不要 |
+| Step 27-2（イベント） | 42 | 99 | 0 | 288 | 645 | 54 | 0・−115 / 0・+217（UNSUPPORTED_EVENT が消え、足したイベントの site が契約待ち +116・CALLBACK_UNKNOWN +101 として増えた。既存の契約待ちは消えていない） | PR-D の承認値（push の前に足す） |
+| Step 27-2（asChild・循環） | 42 | 99 | 0 | 272 | 647 | 60 | 0・−18 / 0・+26（BUTTON_SLOT −13・RECURSION −5。見えるようになった Link と Tabs の site が契約待ち +16、NAVIGATION_UNKNOWN +6・CALLBACK_UNKNOWN +2・UNRESOLVED_COMPONENT +2） | PR-D の承認値（push の前に足す） |
+| Step 27-2（遷移先） | 42 | 99 | 0 | 272 | 647 | 56 | 0・−4 / 0・0（条件式の return の 2 件、union の引数の 2 件） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
@@ -1076,6 +1131,9 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 |---|---|---|
 | 実行時のデータ・URL で決まる遷移先 | `feedback.screenshotUrl`・`distribution.url`、`resolveSessionDetailReturnTo`・`heading.backHref` | 値が DB や URL から来る |
 | 書き換えられる値 | `let removeScrollListener`、`applyPatchRef.current` | 静的には値が決まらない。製品のコードを直せば消える |
+| 外部パッケージの部品を返す `React.lazy` | `DevTools` の Agentation | 行き先が中を読めない外部パッケージの部品で、開発のときだけ描画する |
+| asChild で `<Link>` 以外を子にする Slot | `ImportSourceAside` の `<a target="_blank">` | Slot が属性を合成した子の振る舞いを、要素の種類ごとに決める読み取りが要る。今は Link だけを読む |
+| ライブラリが中で描画する自作の部品 | react-day-picker の `DayPicker` の `components`（`ScheduleCalendar`） | ライブラリが自分の props で部品を描画する。中の操作を読むには、ライブラリごとの描画の約束を書いた読み取りが要る |
 
 ## Batch 31: 生成物の目録を小さくする（PR-C）
 

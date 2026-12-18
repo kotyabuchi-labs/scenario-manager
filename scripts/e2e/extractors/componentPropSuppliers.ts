@@ -13,6 +13,7 @@ import {
 import { inlineReactCallback } from './reactMemoCallbacks';
 import { createSurfaceProps, suppliedProps } from './surfaceProps';
 import { createTrustedCalls } from './trustedCalls';
+import { createValueCallTargets } from './valueCallTargets';
 
 import type { SourceContext } from '../source';
 import type { FunctionRecord, SourceIndex } from '../sourceIndex';
@@ -78,6 +79,7 @@ export const createComponentPropSuppliers = (
 ) => {
   const { checker } = context;
   const props = createSurfaceProps(checker, index);
+  const valueTargets = createValueCallTargets(context, index);
   const sitesByFunction = new WeakMap<
     ComponentFunction,
     readonly Opening[] | undefined
@@ -311,6 +313,12 @@ export const createComponentPropSuppliers = (
           targets.push({ kind: 'inline', body: memo.body });
           return true;
         }
+      }
+      // `.bind` で束ねた関数は、束ねた元の関数を呼ぶ。
+      const bound = valueTargets.boundValue(value);
+      if (!isNil(bound)) {
+        targets.push({ kind: 'function', record: bound });
+        return true;
       }
       return trusted.isTrustedPropCallback(call, value);
     };

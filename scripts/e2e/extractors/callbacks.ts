@@ -61,7 +61,10 @@ export const resolveSurfaceCallbacks = ({
   const adapters = createCallbackAdapters(context, index);
   const trusted = createTrustedCalls(context, index, { surface: true });
   const factoryReturns = createFactoryReturnMember(context, index, trusted);
-  const hrefPaths = createHrefFunctionReader(context, index);
+  // 候補がそれぞれちょうど1つのページに当たるときだけ、すべてを遷移先にする。
+  const hrefPaths = createHrefFunctionReader(context, index, {
+    allowUnion: true,
+  });
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const callFrames = createCallFrames(context, index);
@@ -429,10 +432,11 @@ export const resolveSurfaceCallbacks = ({
       };
       const paths = hrefPaths(value, resolveArgument);
       const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
-      const target = targets?.length === 1 ? targets[0] : undefined;
-      if (!isNil(target)) {
-        trace.targets.add(target);
-        flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
+      if (!isNil(targets) && targets.length > 0) {
+        for (const target of targets) {
+          trace.targets.add(target);
+          flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
+        }
         return;
       }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');

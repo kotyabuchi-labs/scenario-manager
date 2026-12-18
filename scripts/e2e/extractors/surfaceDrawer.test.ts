@@ -149,7 +149,7 @@ describe('実Ark Drawerの描画境界', () => {
     });
   });
 
-  it('確定したasChildで一つのdivに転送し、終了とドラッグの診断を維持する', () => {
+  it('確定したasChildで一つのdivに転送し、終了を追跡してドラッグの診断を維持する', () => {
     const result = inspect(`
       import { Drawer } from '@ark-ui/react/drawer';
       import { save, toggle } from './actions';
@@ -161,15 +161,20 @@ describe('実Ark Drawerの描画境界', () => {
           </Drawer.Content>
         </Drawer.Root>;
       }`);
-    expect(result.diagnostics.map(({ code }) => code).sort()).toEqual([
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_COMPONENT',
-      'SURFACE_UNSUPPORTED_EVENT',
     ]);
-    expect(result.bindings).toHaveLength(1);
-    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
-      kind: 'resolved',
-      targetIds: ['action:src/app/actions.ts#toggle'],
-    });
+    expect(
+      result.bindings
+        .map(({ branches }) => branches[0]?.resolution)
+        .map((resolution) =>
+          resolution?.kind === 'resolved' ? resolution.targetIds : [],
+        )
+        .sort(),
+    ).toEqual([
+      ['action:src/app/actions.ts#save'],
+      ['action:src/app/actions.ts#toggle'],
+    ]);
   });
 
   it.each([

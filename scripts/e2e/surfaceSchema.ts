@@ -19,6 +19,19 @@ export const surfaceEventSchema = z.enum([
   'open-change',
   'select',
   'navigate',
+  'click-capture',
+  'double-click',
+  'mouse-down',
+  'mouse-leave',
+  'key-down',
+  'key-up',
+  'blur',
+  'scroll',
+  'composition-start',
+  'composition-end',
+  'error',
+  'exit-complete',
+  'before-navigate',
 ]);
 
 const siteFields = {
