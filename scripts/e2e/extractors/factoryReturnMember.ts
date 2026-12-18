@@ -8,6 +8,7 @@ import {
   skipParentheses,
   typeOnlyAlias,
 } from './localParameterCallers';
+import { createReactCacheReader } from './reactCache';
 import { createTrustedCalls } from './trustedCalls';
 
 import type { SourceContext } from '../source';
@@ -18,6 +19,7 @@ export const createFactoryReturnMember = (
   context: SourceContext,
   index: SourceIndex,
   trusted = createTrustedCalls(context, index),
+  reactCache = createReactCacheReader(context, index, trusted),
 ) => {
   const { checker } = context;
   const readMember = (input: ts.Expression, key: string) => {
@@ -61,7 +63,9 @@ export const createFactoryReturnMember = (
       isProgramValueWritten(context, symbol)
     )
       return undefined;
-    const fn = index.resolveSymbol(symbol)?.node;
+    // react の cache(fn) で包んだ const なら、包んだ関数の戻り値を読む。
+    const fn =
+      index.resolveSymbol(symbol)?.node ?? reactCache.read(reference)?.fn;
     if (
       isNil(fn) ||
       (!ts.isFunctionDeclaration(fn) &&

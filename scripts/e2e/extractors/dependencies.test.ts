@@ -31,6 +31,492 @@ const hasEdge = (
     (edge) => edge.from === from && edge.to === to && edge.kind === kind,
   );
 
+describe('Zodの検証時の呼出依存', () => {
+  it('入れ子のschemaと構築関数で保存されたcallbackからcalls辺を追加する', () => {
+    const { result } = extract({
+      'node_modules/zod/index.d.ts':
+        "export * as z from './v4/classic/schemas';",
+      'node_modules/zod/v4/classic/schemas.d.ts': `
+        export * as coerce from './coerce';
+        export interface _ZodType {
+          transform(callback: (value: string) => string): ZodType;
+          refine(callback: (value: string) => boolean): ZodType;
+          pipe(other: ZodType): ZodType;
+          or(other: ZodType): ZodType;
+          min(n: number): ZodType;
+          safeParse(input: unknown): unknown;
+          parse(input: unknown): unknown;
+        }
+        export interface ZodType extends _ZodType {}
+        export interface ZodObject<T> extends ZodType {
+          shape: T;
+          extend<U>(shape: U): ZodObject<T & U>;
+        }
+        export function string(): ZodType;
+        export function array(schema: ZodType): ZodType;
+        export function union(schemas: [ZodType, ZodType]): ZodType;
+        export function object<T>(shape: T): ZodObject<T>;
+      `,
+      'node_modules/zod/v4/classic/coerce.d.ts': `
+        import type { ZodType } from './schemas';
+        export function number(): ZodType;
+      `,
+      'src/schema.ts': `
+        import { z } from 'zod';
+        export const named = (value: string) => value;
+        export const check = (value: string) => value !== '';
+        const nested = z.string().transform(named);
+        const viaFactory = (min: number) => z.string()
+          .min(min).refine((value) => check(value));
+        const base = z.object({
+          named: z.array(z.union([z.string(), nested])),
+          inline: viaFactory(1),
+          coerced: z.coerce.number().min(1),
+        });
+        export const schema = base.extend({
+          extended: z.string().or(nested).pipe(nested),
+        });
+      `,
+      'src/action.ts': `
+        import { schema as form } from './schema';
+        export const submit = (value: unknown) => form.safeParse(value);
+        export const parse = (value: unknown) => form.parse(value);
+        export const field = (value: unknown) => form.shape.extended.safeParse(value);
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const owner of ['submit', 'parse']) {
+      for (const callback of ['named', 'check']) {
+        expect(
+          hasEdge(
+            result.edges,
+            `function:src/action.ts#${owner}`,
+            `function:src/schema.ts#${callback}`,
+            'calls',
+          ),
+        ).toBe(true);
+      }
+    }
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/action.ts#field',
+        'function:src/schema.ts#named',
+        'calls',
+      ),
+    ).toBe(true);
+    // 匿名callback内の呼出は従来どおり所属moduleへ帰属する。
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/schema.ts',
+        'function:src/schema.ts#check',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/schema.ts',
+        'function:src/schema.ts#viaFactory',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('Zodの検証時に実行するparamsの関数', () => {
+  const paramsFiles = (schemaSource: string) => ({
+    'node_modules/zod/index.d.ts': "export * as z from './v4/classic/schemas';",
+    'node_modules/zod/v4/classic/schemas.d.ts': `
+      type Params = string | { error?: () => string; message?: string };
+      export interface _ZodType {
+        refine(callback: (value: string) => boolean, params?: Params): ZodType;
+        min(n: number, params?: Params): ZodType;
+        safeParse(input: unknown): unknown;
+      }
+      export interface ZodType extends _ZodType {}
+      export function string(): ZodType;
+      export function object<T>(shape: T, params?: Params): ZodType;
+      export function array(schema: ZodType, params?: Params): ZodType;
+      export function union(schemas: [ZodType, ZodType], params?: Params): ZodType;
+    `,
+    'src/schema.ts': `
+      import { z } from 'zod';
+      export const helper = () => 'エラー';
+      ${schemaSource}
+    `,
+    'src/action.ts': `
+      import { schema } from './schema';
+      export const submit = (value: unknown) => schema.safeParse(value);
+    `,
+  });
+  const actionDiagnostics = (schemaSource: string) =>
+    extract(paramsFiles(schemaSource))
+      .result.diagnostics.filter(
+        (diagnostic) => diagnostic.source?.file === 'src/action.ts',
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('文字列のparamsだけならsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.string().min(1, 'エラー').refine((value) => value !== '', 'エラー');",
+      ),
+    ).toEqual([]);
+  });
+
+  it('minのparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.string().min(1, { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('refineの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.string().refine((value) => value !== '', { error: () => helper() });",
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('object・array・unionの文字列のparamsならsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.union([z.object({ a: z.array(z.string(), 'エラー') }, 'エラー'), z.string()], 'エラー');",
+      ),
+    ).toEqual([]);
+  });
+
+  it('objectの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.object({ a: z.string() }, { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('arrayの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.array(z.string(), { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('unionの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.union([z.string(), z.string()], { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('変数で渡したparamsが省略できる関数のプロパティを持てばsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'const params: { error?: () => string } = { error: () => helper() }; export const schema = z.string().min(1, params);',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('変数で渡したparamsが関数のプロパティを持たなければsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "const params: { message?: string } = { message: 'エラー' }; export const schema = z.string().min(1, params);",
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('Zodの検証でたどるschemaの書き方', () => {
+  const zodFiles = (
+    schemaSource: string,
+    actionSource = "import { schema } from './schema'; export const submit = (value: unknown) => schema.safeParse(value);",
+  ) => ({
+    'node_modules/zod/index.d.ts': "export * as z from './v4/classic/schemas';",
+    'node_modules/zod/v4/classic/schemas.d.ts': `
+      type Params = string | { error?: () => string; message?: string };
+      export interface $ZodCheck<T> { _check: T }
+      export interface _ZodType {
+        transform(callback: (value: string) => string): ZodType;
+        refine(callback: (value: string) => unknown, params?: Params): ZodType;
+        min(n: number, params?: Params): ZodType;
+        check(...checks: ($ZodCheck<unknown> | ((value: unknown) => void))[]): ZodType;
+        length(n: number, params?: Params): ZodType;
+        positive(params?: Params): ZodType;
+        datetime(params?: Params): ZodType;
+        safeParse(input: unknown): unknown;
+      }
+      export interface ZodType extends _ZodType {}
+      export interface ZodObject<T> extends ZodType {
+        shape: T;
+        extend<U>(shape: U): ZodObject<T & U>;
+      }
+      export function string(): ZodType;
+      export function number(): ZodType;
+      export function uuid(params?: Params): ZodType;
+      export function object<T>(shape: T): ZodObject<T>;
+      export function refine<T>(fn: (value: T) => unknown, params?: Params): $ZodCheck<T>;
+    `,
+    'src/schema.ts': `
+      import { z } from 'zod';
+      export const named = (value: string) => value;
+      export const check = (value: unknown) => value !== '';
+      export const helper = () => 'エラー';
+      ${schemaSource}
+    `,
+    'src/action.ts': actionSource,
+  });
+  const read = (schemaSource: string, actionSource?: string) => {
+    const { result } = extract(zodFiles(schemaSource, actionSource));
+    return {
+      codes: result.diagnostics
+        .filter((diagnostic) => diagnostic.source?.file === 'src/action.ts')
+        .map((diagnostic) => diagnostic.code),
+      callsTo: (name: string) =>
+        hasEdge(
+          result.edges,
+          'function:src/action.ts#submit',
+          `function:src/schema.ts#${name}`,
+          'calls',
+        ),
+    };
+  };
+
+  it('uuid・length・positive・datetimeだけのschemaはsafeParseを解決する', () => {
+    expect(
+      read(
+        'export const schema = z.object({ id: z.uuid(), code: z.string().length(26).datetime({ message: "x" }), count: z.number().positive() });',
+      ).codes,
+    ).toEqual([]);
+  });
+
+  it('const のobjectの展開の中のcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const page = { name: z.string().transform(named) }; export const schema = z.object({ ...page });',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('展開のあとに続くキーの中のcallbackへもcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const page = { size: z.number() }; export const schema = z.object({ ...page, name: z.string().transform(named) });',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('構築の式に直接つないだsafeParseでもcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'export const unused = 0;',
+      "import { z } from 'zod'; import { check } from './schema'; export const submit = (value: unknown) => z.string().refine((item) => check(item)).safeParse(value);",
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('callbackの中で値として渡した自作の関数へもcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const apply = (fn: (value: unknown) => boolean, value: unknown) => fn(value); export const schema = z.string().refine((value) => apply(check, value));',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('三項で選ぶparamsに関数があればsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'declare const strict: boolean; export const schema = z.string().min(1, strict ? { error: () => helper() } : "x");',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('展開する値がletならsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'let page = { name: z.string().transform(named) }; export const schema = z.object({ ...page });',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('checkに渡したz.refineのcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'export const schema = z.object({ a: z.string() }).check(z.refine((value) => check(value), { message: "x" }));',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('checkにz.refineでない自作の関数を渡せばsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'const own = (value: unknown) => { check(value); }; export const schema = z.object({ a: z.string() }).check(own);',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('checkのz.refineのparamsに関数があればsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'export const schema = z.object({ a: z.string() }).check(z.refine((value) => check(value), { error: () => helper() }));',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('extendに証明済みのschemaのshapeを渡せばその中のcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const other = z.object({ name: z.string().transform(named) }); export const schema = z.object({ a: z.string() }).extend(other.shape);',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('extendに証明できないshapeを渡せばsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'declare const other: { shape: { name: ReturnType<typeof z.string> } }; export const schema = z.object({ a: z.string() }).extend(other.shape);',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
+describe('auth-jsの購読の解除', () => {
+  const listenFiles = (subscription: string) => ({
+    'node_modules/@supabase/auth-js/index.d.ts': `
+      ${subscription}
+      export default class GoTrueClient {
+        onAuthStateChange(callback: (event: string) => void): { data: { subscription: Subscription } };
+      }`,
+    'src/listen.ts': `
+      import GoTrueClient from '@supabase/auth-js';
+      declare const auth: GoTrueClient;
+      export const listen = () => {
+        const {
+          data: { subscription },
+        } = auth.onAuthStateChange(() => {});
+        return () => {
+          subscription.unsubscribe();
+        };
+      };`,
+  });
+  const unsubscribeCodes = (subscription: string) =>
+    extract(listenFiles(subscription))
+      .result.diagnostics.filter(
+        (diagnostic) =>
+          diagnostic.source?.file === 'src/listen.ts' &&
+          diagnostic.source.line === 9,
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('onAuthStateChangeの戻り値の購読のunsubscribeは診断を出さない', () => {
+    expect(
+      unsubscribeCodes(
+        'export interface Subscription { unsubscribe: () => void }',
+      ),
+    ).toEqual([]);
+  });
+
+  it('auth-jsのSubscriptionでないunsubscribeは未解決に残す', () => {
+    expect(
+      unsubscribeCodes(
+        'export type Subscription = { unsubscribe: () => void };',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
+describe('reactのcacheで包んだ関数の呼び出し', () => {
+  const cacheFiles = (wrapped: string, react = 'react') => ({
+    'node_modules/@types/react/index.d.ts':
+      'export declare function cache<T extends Function>(fn: T): T;',
+    'node_modules/other-cache/index.d.ts':
+      'export declare function cache<T extends Function>(fn: T): T;',
+    'src/auth.ts': `
+      import { cache } from '${react}';
+      ${wrapped}
+    `,
+    'src/page.ts': `
+      import { getAuth } from './auth';
+      export const Page = async () => {
+        await getAuth('id');
+      };
+    `,
+  });
+  const callCodes = (files: Record<string, string>) =>
+    extract(files)
+      .result.diagnostics.filter(
+        (diagnostic) => diagnostic.source?.file === 'src/page.ts',
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('cacheで包んだその場の関数への辺を張る', () => {
+    const { result } = extract(
+      cacheFiles(
+        'export const getAuth = cache(async (id: string) => ({ id }));',
+      ),
+    );
+    const wrapped = result.nodes.find(
+      (node) =>
+        node.kind === 'function' &&
+        node.id.startsWith('function:src/auth.ts#') &&
+        node.id !== 'function:src/auth.ts#getAuth',
+    );
+    expect(
+      result.diagnostics.filter(({ source }) => source?.file === 'src/page.ts'),
+    ).toEqual([]);
+    expect(
+      result.edges.some(
+        (edge) =>
+          edge.from === 'function:src/page.ts#Page' &&
+          edge.to === wrapped?.id &&
+          edge.kind === 'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('cacheで包んだ同じプロジェクトの関数への辺を張る', () => {
+    const { result } = extract(
+      cacheFiles(`
+        const load = async (id: string) => ({ id });
+        export const getAuth = cache(load);
+      `),
+    );
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/page.ts#Page',
+        'function:src/auth.ts#load',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('reactでない同名のcacheは未解決に残す', () => {
+    expect(
+      callCodes(
+        cacheFiles(
+          'export const getAuth = cache(async (id: string) => ({ id }));',
+          'other-cache',
+        ),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('letで受けたcacheの関数は未解決に残す', () => {
+    expect(
+      callCodes(
+        cacheFiles(
+          'export let getAuth = cache(async (id: string) => ({ id }));',
+        ),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
 const trustedCallTypes = {
   'lib.d.ts': `/// <reference no-default-lib="true"/>
 interface Event { preventDefault(): void; stopPropagation(): void }
@@ -59,6 +545,394 @@ export declare function useOptimistic<S, A>(state: S, reducer: (state: S, action
 export declare function useRef<T>(initial: T | null): RefObject<T>;
 export declare function useImperativeHandle<T>(ref: RefObject<T>, create: () => T): void;`,
 };
+
+const externalTypes = {
+  'lib.d.ts': `/// <reference no-default-lib="true"/>
+interface Body {
+  arrayBuffer(): object; blob(): object; formData(): object; json(): unknown; text(): string;
+}
+interface Request extends Body {}
+interface Response extends Body {}
+declare var Request: { new (): Request };
+declare var Response: { new (): Response };`,
+  'node_modules/ts-pattern/index.d.ts': `
+export interface Match {
+  with(pattern: string, handler: () => number): Match;
+  when(predicate: () => boolean, handler: () => number): Match;
+  otherwise(handler: () => number): number;
+  exhaustive(): number;
+  run(): number;
+}
+export function match(value: string): Match;`,
+  'node_modules/@tanstack/react-query/index.d.ts': `
+export class QueryClient {
+  cancelQueries(filters: object): void;
+  setQueriesData(filters: object, updater: number | ((data: number) => number)): void;
+  fetchQuery(filters: object): void;
+}
+export interface QueryResult { refetch(): void; fetchNextPage(): void }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `
+declare abstract class R2Bucket {
+  put(key: string, value: string): void;
+  get(key: string): object;
+  delete(key: string): void;
+  head(key: string): object;
+  list(): object;
+}`,
+  'node_modules/@opennextjs/cloudflare/index.d.ts': `
+export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
+  'node_modules/ramda/index.d.ts':
+    'export function isNil(value: unknown): boolean;',
+  'node_modules/next/server.d.ts': `
+export class RequestCookies { getAll(): object; set(name: string, value: string): void }
+export class ResponseCookies { set(name: string, value: string): void }
+export class NextURL { clone(): NextURL }
+export class NextRequest extends Request { cookies: RequestCookies; nextUrl: NextURL }
+export class NextResponse extends Response { cookies: ResponseCookies }`,
+  'node_modules/next/dist/client/link.d.ts': `
+type OnNavigateEventHandler = (event: { preventDefault: () => void }) => void;
+export interface LinkProps { onNavigate: OnNavigateEventHandler }`,
+};
+
+const mergedFetchLibrary = {
+  ...externalTypes,
+  'lib.d.ts': `${externalTypes['lib.d.ts']}
+interface Promise<T> { then<U>(onfulfilled: (value: T) => U): Promise<U> }
+declare var onmessage: unknown;
+declare function fetch(url: string): Promise<Response>;`,
+  'node_modules/undici-types/index.d.ts': `
+export class Request { formData(): object }
+export class Response { json(): unknown }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `${externalTypes['node_modules/@cloudflare/workers-types/index.d.ts']}
+declare abstract class Body { formData(): object; json<T>(): T }`,
+  'node_modules/@types/node/web-globals/fetch.d.ts': `
+import type * as undici from 'undici-types';
+type NodeRequest = typeof globalThis extends { onmessage: unknown } ? {} : undici.Request;
+type NodeResponse = typeof globalThis extends { onmessage: unknown } ? {} : undici.Response;
+declare global {
+  interface Request extends NodeRequest {}
+  interface Response extends NodeResponse {}
+}`,
+};
+
+const domLibrary = {
+  ...externalTypes,
+  'lib.d.ts': `${externalTypes['lib.d.ts']}
+interface Node { contains(node: Node): boolean }
+interface ParentNode { querySelector(selector: string): Element; querySelectorAll(selector: string): object }
+interface NonElementParentNode { getElementById(id: string): HTMLElement }
+interface Document extends Node, ParentNode, NonElementParentNode {}
+interface Element extends Node, ParentNode {
+  getAttribute(name: string): string; hasAttribute(name: string): boolean;
+  getBoundingClientRect(): { top: number }; closest(selector: string): Element;
+  matches(selector: string): boolean; scrollIntoView(options?: object): void;
+  scrollTo(options: object): void; scrollBy(x: number, y: number): void;
+  addEventListener(type: string, callback: () => void): void;
+}
+interface HTMLOrSVGElement { focus(options?: object): void; blur(): void }
+interface HTMLElement extends Element, HTMLOrSVGElement { click(): void }
+interface Location { assign(url: string): void }
+interface Window { getComputedStyle(el: Element): object; location: Location; scrollTo(x: number, y: number): void }
+declare var document: Document;
+declare var window: Window;
+declare function getComputedStyle(el: Element): object;`,
+};
+
+describe('実宣言で確認できる外部の呼出', () => {
+  it('NodeのFetch型が併合されていても標準Bodyの実宣言を通す', () => {
+    const { result } = extract({
+      ...mergedFetchLibrary,
+      'src/entry.ts': `
+import type { NextRequest } from 'next/server';
+export async function run(request: NextRequest, fetcher: typeof fetch) {
+  request.formData();
+  const response = await fetcher('/');
+  response.json();
+}`,
+    });
+    // fetcher自身の供給元は不明なまま、formDataとjsonだけを解く。
+    expect(
+      result.diagnostics.map(({ source, code }) => [source?.line, code]),
+    ).toEqual([[5, 'UNRESOLVED_CALL']]);
+  });
+
+  it('標準DOMの読み取りとスクロール・フォーカスを通す', () => {
+    const { result } = extract({
+      ...domLibrary,
+      'src/entry.ts': `
+export function run(id: string, root: HTMLElement) {
+  const el = document.getElementById(id);
+  document.querySelector('a'); document.querySelectorAll('a');
+  el.getAttribute('tabindex'); el.hasAttribute('tabindex'); el.getBoundingClientRect();
+  getComputedStyle(el); window.getComputedStyle(el);
+  el.closest('a'); el.matches('a'); el.contains(root);
+  el.focus({ preventScroll: true }); el.blur(); el.scrollIntoView({ behavior: 'smooth' });
+  root.scrollTo({ top: 0 }); root.scrollBy(0, 1); window.scrollTo(0, 1);
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind === 'calls')).toEqual([]);
+  });
+
+  // 標準 lib だけに宣言がある呼び出し（click など）は、core では前から外部の実装として扱う（dependencyProvenance.ts）。
+  // 許可リストで残す反例は UI 側（callbackPureCalls.test.ts）で確かめる。
+  it('自作のscrollIntoViewは未解決に残す', () => {
+    const { result } = extract({
+      ...domLibrary,
+      'src/entry.ts': `declare class CustomElement { scrollIntoView(options: object): void }
+export function run(el: CustomElement) { el.scrollIntoView({}); }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+  });
+
+  it('別ファイルのenvプロパティへの書き込みがあればR2を未解決に残す', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+type Env = { BUCKET: R2Bucket };
+export function run() {
+  const { env } = getCloudflareContext();
+  const bucket = (env as Env).BUCKET;
+  bucket.put('key', 'value');
+}`,
+      'src/mutate.ts': `import { getCloudflareContext } from '@opennextjs/cloudflare';
+export function change(bucket: R2Bucket) { const { env } = getCloudflareContext(); env.BUCKET = bucket; }`,
+    });
+    expect(
+      result.diagnostics.map(({ source, code }) => [
+        source?.file,
+        source?.line,
+        code,
+      ]),
+    ).toEqual([['src/entry.ts', 7, 'UNRESOLVED_CALL']]);
+  });
+
+  it('ts-pattern・QueryClient・標準のBodyとNextの型の呼出には辺も診断も足さない', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { match } from 'ts-pattern';
+import type { QueryClient } from '@tanstack/react-query';
+import type { NextRequest, NextResponse } from 'next/server';
+import type { LinkProps } from 'next/dist/client/link';
+export function run(value: string, client: QueryClient, request: NextRequest, response: NextResponse) {
+  match(value).with('a', () => 1).when(() => true, () => 2).exhaustive();
+  match(value).with('a', () => 1).otherwise(() => 2);
+  match(value).with('a', () => 1).run();
+  client.cancelQueries({});
+  client.setQueriesData({}, data => data + 1);
+  client.setQueriesData({}, 1);
+  request.formData();
+  response.json(); response.arrayBuffer(); response.blob(); response.text();
+  request.cookies.getAll(); request.cookies.set('a', 'b'); response.cookies.set('a', 'b');
+  request.nextUrl.clone();
+}
+export const onNavigate: LinkProps['onNavigate'] = event => event.preventDefault();`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.edges.filter(({ kind }) => kind === 'calls')).toEqual([]);
+  });
+
+  it('envからローカル関数とconstを経たR2バケットを通し、関数への辺を保つ', () => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isNil } from 'ramda';
+type Env = { BUCKET: R2Bucket };
+const getBucket = () => {
+  const { env } = getCloudflareContext();
+  const bucket = (env as Env).BUCKET;
+  if (isNil(bucket)) throw 'missing';
+  return bucket;
+};
+export function run() {
+  const bucket = getBucket();
+  bucket.put('key', 'value'); bucket.delete('key'); bucket.get('key');
+  getBucket().head('key'); getBucket().list();
+  (getCloudflareContext().env as Env).BUCKET.put('key', 'value');
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.edges.filter(({ kind }) => kind === 'calls').map(({ to }) => to),
+    ).toEqual([
+      'function:src/entry.ts#getBucket',
+      'function:src/entry.ts#getBucket',
+      'function:src/entry.ts#getBucket',
+    ]);
+  });
+
+  it.each([
+    [
+      '自作match',
+      `import { match } from './fake';`,
+      '',
+      `match('a').with('a', () => 1).run();`,
+    ],
+    [
+      '名前付きhandler',
+      `import { match } from 'ts-pattern'; declare const handler: () => number;`,
+      '',
+      `match('a').with('a', () => 1).with('b', handler);`,
+    ],
+    [
+      'optional chain',
+      `import { match } from 'ts-pattern';`,
+      '',
+      `match('a').with('a', () => 1)?.run();`,
+    ],
+    [
+      'spread',
+      `import { match } from 'ts-pattern';`,
+      '',
+      `match('a').with('a', () => 1).run(...([] as []));`,
+    ],
+    [
+      '自作QueryClient',
+      `declare class QueryClient { cancelQueries(filters: object): void }`,
+      'client: QueryClient',
+      `client.cancelQueries({});`,
+    ],
+    [
+      '名前付きupdater',
+      `import type { QueryClient } from '@tanstack/react-query'; declare const updater: (data: number) => number;`,
+      'client: QueryClient',
+      `client.setQueriesData({}, updater);`,
+    ],
+    [
+      '取得を実行するQueryClient',
+      `import type { QueryClient } from '@tanstack/react-query';`,
+      'client: QueryClient',
+      `client.fetchQuery({});`,
+    ],
+    [
+      'refetch',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.refetch();`,
+    ],
+    [
+      'fetchNextPage',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.fetchNextPage();`,
+    ],
+    ['供給元が不明なfetcher', '', 'fetcher: () => void', `fetcher();`],
+    [
+      '自作Body',
+      `declare class Body { formData(): object }`,
+      'request: Body',
+      `request.formData();`,
+    ],
+    [
+      '自作cookies',
+      `declare class RequestCookies { set(name: string, value: string): void }`,
+      'request: { cookies: RequestCookies }',
+      `request.cookies.set('a', 'b');`,
+    ],
+  ])('%sを未解決に残す', (_case, declaration, parameters, operation) => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/fake.ts': `import { match as realMatch } from 'ts-pattern'; export function match(value: string) { return realMatch(value); }`,
+      'src/entry.ts': `${declaration}
+export function run(${parameters}) {
+  ${operation}
+}`,
+    });
+    expect(
+      result.diagnostics.filter(
+        ({ source, code }) =>
+          source?.file === 'src/entry.ts' && code === 'UNRESOLVED_CALL',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it.each([
+    ['引数のバケット', '', 'supplied'],
+    [
+      '再代入したバケット',
+      'let bucket = getBucket(); bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '自作getCloudflareContext',
+      'const { env } = fakeContext(); const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '出所が不明なreturn',
+      'const chooseBucket = () => { if (flag) return getBucket(); return supplied; };',
+      'chooseBucket()',
+    ],
+    [
+      'envの書き換え',
+      'const { env } = getCloudflareContext(); env.BUCKET = supplied; const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      'バケットのメソッドの書き換え',
+      'const bucket = getBucket(); bucket.put = supplied.put;',
+      'bucket',
+    ],
+    ['anyを経た値', 'const bucket = getBucket() as any as R2Bucket;', 'bucket'],
+    [
+      'unknownを経た値',
+      'const bucket = getBucket() as unknown as R2Bucket;',
+      'bucket',
+    ],
+    [
+      'unknownを経たenv',
+      'const { env } = getCloudflareContext(); const bucket = (env as unknown as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '直接取得したenvの書き換え',
+      'getCloudflareContext().env.BUCKET = supplied; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '別の分割代入で取得したenvの書き換え',
+      'const { env: anotherEnv } = getCloudflareContext(); anotherEnv.BUCKET = supplied; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'envを引数で渡す',
+      'const { env } = getCloudflareContext(); consume(env); const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'contextを引数で渡す',
+      'consume(getCloudflareContext()); const bucket = getBucket();',
+      'bucket',
+    ],
+  ])('%sのR2メソッドを未解決に残す', (_case, declaration, receiver) => {
+    const { result } = extract({
+      ...externalTypes,
+      'src/fake.ts': `import { getCloudflareContext as realContext } from '@opennextjs/cloudflare'; export function getCloudflareContext() { return realContext(); }`,
+      'src/entry.ts': `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { getCloudflareContext as fakeContext } from './fake';
+type Env = { BUCKET: R2Bucket }; declare function consume(value: object): void;
+const getBucket = () => { const { env } = getCloudflareContext(); return (env as Env).BUCKET; };
+export function run(supplied: R2Bucket, flag: boolean) {
+  ${declaration}
+  ${receiver}.put('key', 'value');
+}`,
+    });
+    expect(
+      result.diagnostics.filter(
+        ({ source, code }) =>
+          source?.file === 'src/entry.ts' &&
+          source.line === 8 &&
+          code === 'UNRESOLVED_CALL',
+      ),
+    ).toHaveLength(1);
+  });
+});
 
 describe('extractDependencies', () => {
   it('データ配列のmapで呼ぶ関数要素の実装が不明なら未解決を保持する', () => {
@@ -1418,6 +2292,65 @@ describe('依存抽出の実装由来と生成物境界', () => {
           item.code === 'UNRESOLVED_CALL',
       ),
     ).toHaveLength(3);
+  });
+
+  const recipeFiles = (supplied: string) => ({
+    ...fixture,
+    ...boundaries,
+    'styled-system/recipes/index.d.ts': `export { button } from './button';`,
+    'styled-system/recipes/button.d.ts': `export declare const button: { (props?: Record<string, unknown>): Record<string, string>; variantKeys: string[] };`,
+    'src/style.ts': `type Recipe = (props?: Record<string, unknown>) => Record<string, string>;
+export const create = (recipe: Recipe) => {
+  const inner = (props: Record<string, unknown>) => recipe(props);
+  return inner;
+};`,
+    'src/first.ts': `import { button } from '../styled-system/recipes';
+import { create } from './style';
+export const first = create(button);`,
+    'src/second.ts': supplied,
+  });
+  const styleDiagnostics = (files: Record<string, string>) =>
+    extract(files)
+      .result.diagnostics.filter((item) => item.source?.file === 'src/style.ts')
+      .map((item) => item.code);
+
+  it('全呼び出し元が生成したrecipeを渡す引数の呼出を、生成moduleへのusesの辺にする', () => {
+    const { result } = extract(
+      recipeFiles(`import { button } from '../styled-system/recipes';
+import { create } from './style';
+export const second = create(button);`),
+    );
+    expect(
+      result.diagnostics.filter((item) => item.source?.file === 'src/style.ts'),
+    ).toEqual([]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/style.ts#create/inner',
+        'module:styled-system/recipes/button.d.ts',
+        'uses',
+      ),
+    ).toBe(true);
+  });
+
+  it('生成物でない値を渡す呼び出し元があれば未解決に残す', () => {
+    expect(
+      styleDiagnostics(
+        recipeFiles(`import { create } from './style';
+declare const own: (props?: Record<string, unknown>) => Record<string, string>;
+export const second = create(own);`),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('recipes以外の生成物を渡す呼び出し元があれば未解決に残す', () => {
+    expect(
+      styleDiagnostics(
+        recipeFiles(`import { css } from '../styled-system/css';
+import { create } from './style';
+export const second = create(css);`),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
   });
 });
 

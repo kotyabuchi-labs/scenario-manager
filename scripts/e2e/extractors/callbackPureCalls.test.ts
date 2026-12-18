@@ -83,6 +83,406 @@ const resolutionOf = (source: string, extra: Record<string, string> = {}) => {
   return bindings[0]?.branches[0]?.resolution;
 };
 
+const externalLibrary = {
+  'lib.d.ts': `${library['lib.d.ts']}
+interface Body { formData(): FormData; json(): unknown; arrayBuffer(): object; blob(): object; text(): string }
+interface Request extends Body {}
+interface Response extends Body {}
+declare var Request: { new (): Request };
+declare var Response: { new (): Response };`,
+  'node_modules/ts-pattern/index.d.ts': `
+export interface Match {
+  with(pattern: string, handler: () => void): Match;
+  when(predicate: () => boolean, handler: () => void): Match;
+  otherwise(handler: () => void): void;
+  exhaustive(): void;
+  run(): void;
+}
+export function match(value: string): Match;`,
+  'node_modules/@tanstack/react-query/index.d.ts': `
+export class QueryClient {
+  cancelQueries(filters: object): void;
+  setQueriesData(filters: object, updater: number | ((data: number) => number)): void;
+  fetchQuery(filters: object): void;
+}
+export interface QueryResult { refetch(): void; fetchNextPage(): void }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `
+declare abstract class R2Bucket {
+  put(key: string, value: string): void;
+  get(key: string): object;
+  delete(key: string): void;
+}`,
+  'node_modules/@opennextjs/cloudflare/index.d.ts': `
+export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
+  'node_modules/next/server.d.ts': `
+export class RequestCookies { getAll(): object; set(name: string, value: string): void }
+export class ResponseCookies { set(name: string, value: string): void }
+export class NextURL { clone(): NextURL }
+export class NextRequest extends Request { cookies: RequestCookies; nextUrl: NextURL }
+export class NextResponse extends Response { cookies: ResponseCookies }`,
+  'node_modules/next/dist/client/link.d.ts': `
+type OnNavigateEventHandler = (event: { preventDefault: () => void }) => void;
+export interface LinkProps { onNavigate: OnNavigateEventHandler }`,
+};
+
+const mergedFetchLibrary = {
+  ...externalLibrary,
+  'lib.d.ts': `${externalLibrary['lib.d.ts']}
+interface Promise<T> { then<U>(onfulfilled: (value: T) => U): Promise<U> }
+declare var onmessage: unknown;
+declare function fetch(url: string): Promise<Response>;`,
+  'node_modules/undici-types/index.d.ts': `
+export class Request { formData(): object }
+export class Response { json(): unknown }`,
+  'node_modules/@cloudflare/workers-types/index.d.ts': `${externalLibrary['node_modules/@cloudflare/workers-types/index.d.ts']}
+declare abstract class Body { formData(): object; json<T>(): T }`,
+  'node_modules/@types/node/web-globals/fetch.d.ts': `
+import type * as undici from 'undici-types';
+type NodeRequest = typeof globalThis extends { onmessage: unknown } ? {} : undici.Request;
+type NodeResponse = typeof globalThis extends { onmessage: unknown } ? {} : undici.Response;
+declare global {
+  interface Request extends NodeRequest {}
+  interface Response extends NodeResponse {}
+}`,
+};
+
+const domLibrary = {
+  ...externalLibrary,
+  'lib.d.ts': `${externalLibrary['lib.d.ts']}
+interface Node { contains(node: Node): boolean }
+interface ParentNode { querySelector(selector: string): Element; querySelectorAll(selector: string): object }
+interface NonElementParentNode { getElementById(id: string): HTMLElement }
+interface Document extends Node, ParentNode, NonElementParentNode {}
+interface Element extends Node, ParentNode {
+  getAttribute(name: string): string; hasAttribute(name: string): boolean;
+  getBoundingClientRect(): { top: number }; closest(selector: string): Element;
+  matches(selector: string): boolean; scrollIntoView(options?: object): void;
+  scrollTo(options: object): void; scrollBy(x: number, y: number): void;
+  addEventListener(type: string, callback: () => void): void;
+}
+interface HTMLOrSVGElement { focus(options?: object): void; blur(): void }
+interface HTMLElement extends Element, HTMLOrSVGElement { click(): void }
+interface Location { assign(url: string): void }
+interface Window { getComputedStyle(el: Element): object; location: Location; scrollTo(x: number, y: number): void }
+declare var document: Document;
+declare var window: Window;
+declare function getComputedStyle(el: Element): object;`,
+};
+
+describe('実宣言で確認できる外部の呼出', () => {
+  it('NodeのFetch型が併合されたNextRequestとfetcherの戻り値を通す', () => {
+    const resolution = resolutionOf(
+      `
+import type { NextRequest } from 'next/server';
+declare const fetcher: typeof fetch;
+const response = await fetcher('/');
+const handler = (request: NextRequest) => { request.formData(); response.json(); };
+const observed = [handler];`,
+      mergedFetchLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it('標準DOMの読み取りとスクロール・フォーカスを通す', () => {
+    const resolution = resolutionOf(
+      `
+const handler = (id: string, root: HTMLElement) => {
+  const el = document.getElementById(id);
+  document.querySelector('a'); document.querySelectorAll('a');
+  el.getAttribute('tabindex'); el.hasAttribute('tabindex'); el.getBoundingClientRect();
+  getComputedStyle(el); window.getComputedStyle(el);
+  el.closest('a'); el.matches('a'); el.contains(root);
+  el.focus({ preventScroll: true }); el.blur(); el.scrollIntoView({ behavior: 'smooth' });
+  root.scrollTo({ top: 0 }); root.scrollBy(0, 1); window.scrollTo(0, 1);
+};
+const observed = [handler];`,
+      domLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    ['HTMLElementのclick', '', 'el: HTMLElement', 'el.click();'],
+    [
+      '自作のscrollIntoView',
+      'declare class CustomElement { scrollIntoView(options: object): void }',
+      'el: CustomElement',
+      'el.scrollIntoView({});',
+    ],
+    [
+      'addEventListener',
+      '',
+      'el: HTMLElement',
+      "el.addEventListener('click', () => {});",
+    ],
+    ['location.assign', '', '', "window.location.assign('/');"],
+  ])('%sは未解決に残す', (_case, declaration, parameters, operation) => {
+    const resolution = resolutionOf(
+      `${declaration}
+const handler = (${parameters}) => { ${operation} };
+const observed = [handler];`,
+      domLibrary,
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('別ファイルのenvプロパティへの書き込みがあればR2を未解決に残す', () => {
+    const resolution = resolutionOf(
+      `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+type Env = { BUCKET: R2Bucket };
+const { env } = getCloudflareContext();
+const bucket = (env as Env).BUCKET;
+const handler = () => bucket.put('key', 'value');
+const observed = [handler];`,
+      {
+        ...externalLibrary,
+        'src/mutate.ts': `import { getCloudflareContext } from '@opennextjs/cloudflare';
+export function change(bucket: R2Bucket) { const { env } = getCloudflareContext(); env.BUCKET = bucket; }`,
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
+  it('ts-patternの鎖に渡したその場の関数のActionを追う', () => {
+    const resolution = resolutionOf(
+      `
+import { match } from 'ts-pattern';
+import { save } from './actions';
+const handler = (value: string) => {
+  match(value).with('a', () => { void save(); }).when(() => true, function () {}).exhaustive();
+  match(value).with('a', () => {}).otherwise(() => {});
+  match(value).with('a', () => {}).run();
+};
+const observed = [handler];`,
+      externalLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('setQueriesDataに渡したその場のupdaterのActionを追う', () => {
+    const resolution = resolutionOf(
+      `
+import type { QueryClient } from '@tanstack/react-query';
+import { save } from './actions';
+declare const client: QueryClient;
+const handler = () => {
+  client.setQueriesData({}, data => { void save(); return data; });
+};
+const observed = [handler];`,
+      externalLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('QueryClient・標準のBodyとNextの型の呼出をlocalとして扱う', () => {
+    const resolution = resolutionOf(
+      `
+import type { QueryClient } from '@tanstack/react-query';
+import type { NextRequest, NextResponse } from 'next/server';
+import type { LinkProps } from 'next/dist/client/link';
+declare const client: QueryClient;
+declare const request: NextRequest;
+declare const response: NextResponse;
+const handler: LinkProps['onNavigate'] = event => {
+  client.cancelQueries({}); client.setQueriesData({}, data => data + 1); client.setQueriesData({}, 1);
+  request.formData(); response.json(); response.arrayBuffer(); response.blob(); response.text();
+  request.cookies.getAll(); request.cookies.set('a', 'b'); response.cookies.set('a', 'b');
+  request.nextUrl.clone(); event.preventDefault();
+};
+const observed = [handler];`,
+      externalLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it('envからローカル関数とconstを経たR2バケットの呼出をlocalとして扱う', () => {
+    const resolution = resolutionOf(
+      `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isNil } from 'ramda';
+type Env = { BUCKET: R2Bucket };
+const getBucket = () => {
+  const { env } = getCloudflareContext();
+  const bucket = (env as Env).BUCKET;
+  if (isNil(bucket)) throw 'missing';
+  return bucket;
+};
+const handler = () => {
+  const bucket = getBucket();
+  bucket.put('key', 'value'); bucket.delete('key'); bucket.get('key');
+  getBucket().put('key', 'value');
+  (getCloudflareContext().env as Env).BUCKET.put('key', 'value');
+};
+const observed = [handler];`,
+      externalLibrary,
+    );
+    expect(resolution).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    [
+      '自作match',
+      `import { match } from './fake';`,
+      '',
+      `match('a').with('a', () => {}).run();`,
+    ],
+    [
+      '名前付きhandler',
+      `import { match } from 'ts-pattern'; declare const named: () => void;`,
+      '',
+      `match('a').with('a', () => {}).with('b', named);`,
+    ],
+    [
+      '自作QueryClient',
+      `declare class QueryClient { cancelQueries(filters: object): void }`,
+      'client: QueryClient',
+      `client.cancelQueries({});`,
+    ],
+    [
+      '名前付きupdater',
+      `import type { QueryClient } from '@tanstack/react-query'; declare const updater: (data: number) => number;`,
+      'client: QueryClient',
+      `client.setQueriesData({}, updater);`,
+    ],
+    [
+      '取得を実行するQueryClient',
+      `import type { QueryClient } from '@tanstack/react-query';`,
+      'client: QueryClient',
+      `client.fetchQuery({});`,
+    ],
+    [
+      'refetch',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.refetch();`,
+    ],
+    [
+      'fetchNextPage',
+      `import type { QueryResult } from '@tanstack/react-query';`,
+      'query: QueryResult',
+      `query.fetchNextPage();`,
+    ],
+    ['供給元が不明なfetcher', '', 'fetcher: () => void', `fetcher();`],
+    [
+      '自作Body',
+      `export {}; declare class Body { formData(): object }`,
+      'request: Body',
+      `request.formData();`,
+    ],
+    [
+      '自作cookies',
+      `declare class RequestCookies { set(name: string, value: string): void }`,
+      'request: { cookies: RequestCookies }',
+      `request.cookies.set('a', 'b');`,
+    ],
+  ])('%sを未解決に残す', (_case, declaration, parameters, operation) => {
+    const resolution = resolutionOf(
+      `${declaration}
+const handler = (${parameters}) => { ${operation} };
+const observed = [handler];`,
+      {
+        ...externalLibrary,
+        'src/fake.ts': `import { match as realMatch } from 'ts-pattern'; export function match(value: string) { return realMatch(value); }`,
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      diagnostics: expect.arrayContaining([
+        expect.objectContaining({ code: 'SURFACE_CALLBACK_UNKNOWN' }),
+      ]),
+    });
+  });
+
+  it.each([
+    ['引数のバケット', '', 'supplied'],
+    [
+      '再代入したバケット',
+      'let bucket = getBucket(); bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '自作getCloudflareContext',
+      'const { env } = fakeContext(); const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '出所が不明なreturn',
+      'const chooseBucket = () => { if (flag) return getBucket(); return other; }; const bucket = chooseBucket();',
+      'bucket',
+    ],
+    [
+      'envの書き換え',
+      'const { env } = getCloudflareContext(); env.BUCKET = other; const bucket = (env as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      'バケットのメソッドの書き換え',
+      'const bucket = getBucket(); bucket.put = other.put;',
+      'bucket',
+    ],
+    ['anyを経た値', 'const bucket = getBucket() as any as R2Bucket;', 'bucket'],
+    [
+      'unknownを経た値',
+      'const bucket = getBucket() as unknown as R2Bucket;',
+      'bucket',
+    ],
+    [
+      'unknownを経たenv',
+      'const { env } = getCloudflareContext(); const bucket = (env as unknown as Env).BUCKET;',
+      'bucket',
+    ],
+    [
+      '直接取得したenvの書き換え',
+      'getCloudflareContext().env.BUCKET = other; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      '別の分割代入で取得したenvの書き換え',
+      'const { env: anotherEnv } = getCloudflareContext(); anotherEnv.BUCKET = other; const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'envを引数で渡す',
+      'const { env } = getCloudflareContext(); consume(env); const bucket = getBucket();',
+      'bucket',
+    ],
+    [
+      'contextを引数で渡す',
+      'consume(getCloudflareContext()); const bucket = getBucket();',
+      'bucket',
+    ],
+  ])('%sのR2メソッドを未解決に残す', (_case, declaration, receiver) => {
+    const resolution = resolutionOf(
+      `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { getCloudflareContext as fakeContext } from './fake';
+type Env = { BUCKET: R2Bucket };
+declare const other: R2Bucket;
+declare const flag: boolean;
+declare function consume(value: object): void;
+const getBucket = () => { const { env } = getCloudflareContext(); return (env as Env).BUCKET; };
+${declaration}
+const handler = (supplied: R2Bucket) => { ${receiver}.put('key', 'value'); };
+const observed = [handler];`,
+      {
+        ...externalLibrary,
+        'src/fake.ts': `import { getCloudflareContext as realContext } from '@opennextjs/cloudflare'; export function getCloudflareContext() { return realContext(); }`,
+      },
+    );
+    expect(resolution).toMatchObject({
+      kind: 'unresolved',
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+});
+
 describe('値を計算するだけの呼出', () => {
   it('標準の値の計算・ramdaの判定・フォームの状態の変更を、到達先のない処理として通す', () => {
     const resolution = resolutionOf(`

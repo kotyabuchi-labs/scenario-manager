@@ -71,6 +71,7 @@ E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts
 | ほかの PR への影響 | PR-A がマージされると全診断のキーが入れ替わるので、開いている PR（#83 など）は main を取り込んで `pnpm e2e:ledger:rebaseline --base origin/main` で生成物を作り直し、承認を取り直す。この手順を PR-A の本文に書き、通知のセッションに伝える | 取り込んだ PR の台帳が古いキーのままだと、保存物と観測の食い違いで止まる |
 | 変えないもの | `SURFACE_RULE_DIGEST`（`surfaceProjection.ts`）、inventory の `extractorVersion`、`surface-migration.json`、生成物の手での編集 | 規則の digest が変わると `checkSurfaceState` が止まる。移行記録の変更は承認があっても拒否される |
 | 実装の担い手 | 各 Batch を Codex ハーネス（`.claude/rules/codex-harness.md`）で実装する。台帳の書き直し（`e2e:ledger:update`・`rebaseline`）・入れ替えの証明・契約・件数の記録・承認の依頼・push と CI の確認はオーケストレータが行う | 要件定義書の無い開発用ツールの変更で、受け入れ基準（テスト）を具体的に書ける |
+| DOM の標準 API（Batch 20） | `lib.dom.d.ts` の宣言はメソッドごとの許可リストで扱う。読むだけのもの（`getElementById`・`querySelector(All)`・`getAttribute`・`getBoundingClientRect`・`getComputedStyle`・`closest` など）は `pure`、スクロールとフォーカス（`scrollIntoView`・`scrollTo`・`scrollBy`・`focus`・`blur`）は `focus`。`click`・`submit`・`requestSubmit`・`dispatchEvent`・`add/removeEventListener`・`setAttribute`・`location`/`history` のメソッド・`window.open` は許さない | 読み取りとスクロールは project の関数へ届かない。許さないものは、イベントを起こして project の handler を呼びうるか、遷移する。core では標準 lib だけに宣言がある呼び出しを `dependencyProvenance.ts` が前から外部の実装として扱うので、許さない側は UI だけに効く（Issue の候補） |
 
 ### 名前の変更の比較
 
@@ -130,9 +131,10 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
    console.log(JSON.stringify({core:t(c),ui:t(u)},null,1))"
    ```
 
-4. surface の ID の変化を確かめる（前の計画の手順4のスクリプト）。`removed` があれば原因を直す。`added` があれば、決定事項の「新しい surface と契約」に従って、結べる case の表を作ってから契約を書く。
-5. 増えた項目が1件でもあれば、一覧と digest をユーザーに見せて承認を取る（Batch 9 以降の比較元の HEAD は新しいキーなので、入れ替えは含まれない）。
-6. `git diff --stat e2e/ledger` で生成物の差分を確かめる。生成物は手で編集しない。
+4. inventory を Batch の前後で比べ、`SURFACE_RENDER_LIMIT` で打ち切られた entry の一覧と、entry ごとの binding の数を並べる。新しく上限に当たった entry が出たり、entry の binding が減ったりしたら、作業を止める（上限に当たると entry 全体の binding が見えなくなり、契約付きの binding が黙って消える）。
+5. surface の ID の変化を確かめる（前の計画の手順4のスクリプト）。`removed` があれば原因を直す。`added` があれば、決定事項の「新しい surface と契約」に従って、結べる case の表を作ってから契約を書く。
+6. 増えた項目が1件でもあれば、一覧と digest をユーザーに見せて承認を取る（Batch 9 以降の比較元の HEAD は新しいキーなので、入れ替えは含まれない）。
+7. `git diff --stat e2e/ledger` で生成物の差分を確かめる。生成物は手で編集しない。
 
 ## PR の締めの手順（各 PR の最後の Batch のコミットの後）
 
@@ -169,7 +171,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 対象ファイル: `docs/testing/e2e-surface.md`（一時スクリプトはスクラッチ）
 - 変更内容:
   - 入れ替えの証明（決定事項）を Batch 9 開始時の HEAD と比べて流し、(1) 旧キーの集合が保存済みの非 deficiency と一致、(2) 旧 → 新が全単射、(3) コードごとの件数が同じ、(4) `occurrence` が1以上の件数の前後（決定事項の「連番の見張り」）を確かめる。
-  - 手順1〜6。増えた集合の digest と証明の結果をユーザーに見せて承認を取る。
+  - 手順1〜7。増えた集合の digest と証明の結果をユーザーに見せて承認を取る。
   - `docs/testing/e2e-surface.md` に、保留のキーが自作の値の名前を含まないこと、プロパティ名・所有関数・部品の名前と同じファイルの配列の名前を変えるとキーや surface の ID が変わることを書く。
 
 ### Review Checkpoint: Batch 9
@@ -213,7 +215,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 10
 
@@ -246,7 +248,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。新しい surface が出たら、結べる case の表を作る。
+- 手順1〜7。新しい surface が出たら、結べる case の表を作る。
 
 ### Review Checkpoint: Batch 11
 
@@ -280,7 +282,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 12
 
@@ -319,7 +321,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 残した検討（レビュー B、必須なし）: 指定子が解決できない `import(p)` と `require()` は動的な読み込みとして見ないので、全呼び出し元が見えている前提が崩れうる（今の src に無い）。`localParameterCallers.ts` の分割と、program 全体の解析を context で共有する件は Batch 18 の整理で扱う。
 
@@ -357,7 +359,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 レビューの指摘を受けて足したこと: JSX の使用箇所が 0 件でも、module の default export（App Router の page・layout・error や動的な読み込み）はフレームワークが props を渡すので未解決にする。残した検討: Slot（`asChild`）・`cloneElement` で注入される props、`resolve` のキャッシュは Batch 18 の整理で扱う。
 
@@ -399,7 +401,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。新しい surface が出たら、結べる case の表を作る。
+- 手順1〜7。新しい surface が出たら、結べる case の表を作る。
 
 後回しにしたもの（2026-12-17 ユーザーの決定）: render 関数の props（`RecruitmentApplyCard` の `renderLayout`）を mount の frame でたどると、募集詳細の page の本体が見えて契約の無い binding が 8 件出た（申請のフォーム、確認のダイアログ、戻るリンクなど）。page に結べる case が無いので、この読み取りを外して Issue 候補にした。戻すときの形: JSX の供給元から render 関数（同じプロジェクトの同期の関数）を特定し、呼び出しの実引数（optional・spread なし）を仮引数（rest・既定値なし、本文で書き換えない）に結んだ frame で return を描く。
 
@@ -431,7 +433,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。`added` の surface ごとに結べる case の表を作り、`render` の観点の契約と case の結び付きを書く。
+- 手順1〜7。`added` の surface ごとに結べる case の表を作り、`render` の観点の契約と case の結び付きを書く。
 
 記録（2026-12-17）: 書き換えの見落としを2回差し戻した（`find`・`filter`・`slice`・`reduce` の戻り値、`Object.values` を保存した値、行のメンバーの書き換え、`as` を通した参照、部品への行の spread、`Object['values']` の代入）。`Object.defineProperty`・`Object.assign` で組み込みを差し替える書き方は対象外にした。設計の推奨（`createStaticConstantReader` の分割、引数の上限・行数の上限の名前、Phosphor の package ID の文字列の二重定義）は Batch 18 の整理で見る。
 
@@ -462,7 +464,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [x] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 記録（2026-12-17）: 条件付きの spread・データの spread・Ark Switch の spread の扱いをまとめ、数値・文字列などの props は供給元を辿らないようにした（描画 site を持たないため。深さの上限は変えていない）。F-1（props で渡した配列の `.map`）は、ユーザーの判断で後回しにした。試したところ、(1) シナリオの layout が深さの上限 40 に早く届き、契約とテストが付いた binding 6 件が見えなくなった、(2) about と users/[id] の `SectionToc` の 18 件に契約が要った、(3) `handleClick` の DOM API（`scrollIntoView` など）が解けず保留が約 100 件増えた、ため。Codex が頼んでいない上限の扱い（上限で枝だけ止めて探索を続ける）を変え、打ち切られていた 5 つの layout の binding 78 件が表に出たので、その変更は戻した。上限に届くと entry 全体を打ち切る仕組みは、読める範囲を広げると別の場所が見えなくなりうるので、見直しを Issue 候補にした。
 
@@ -494,7 +496,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。結べる case の表を作ってから契約を書く。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 記録（2026-12-17）: Step 18-1 を Codex で実装して測ったところ、新しい binding が 65 件（page・layout 約 50 件、storybook 約 15 件）出た。消えた binding は 0 件。診断は 92 件消え 166 件増え、保留は差し引き 74 件増える。行の中まで解析が入り、解けない callback（+95）・部品（+30）などが表に出るため。65 件の契約とテストは、Batch 28 で上限を見直して layout から出る binding と同じ作業なので、F-2 は Batch 28 の Step 28-4 に移した（ユーザーの判断）。コードは入れていない。差分は共有メモのフォルダー（`side-session-notes/local_6ec1e44d-…/batch18-f2.patch`）に残した。Step 18-1・18-2 は未完了のまま Batch 28 で扱う。
 
@@ -517,7 +519,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 19-1. zod の構築と検証
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/zodConstruction.ts`、`dependencies.ts`、`zodConstruction.test.ts`、`dependencies.test.ts`
 - 変更内容: interface 名の判定を `/^_?Zod/` に（実宣言が zod の classic のファイルにあることは保つ）。`.or`・`.extend` を modifiers に。証明済みの const の schema の識別子を受け手として許す（`dateSchema.optional()`）。`.shape.Y.unwrap()`。`superRefine`・`refine` にその場で渡した関数の引数の `addIssue`（宣言が zod の RefinementCtx）。`safeParse`・`parse` は決定事項の条件で許す。
@@ -526,19 +528,22 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - core の辺: `safeParse` の呼び出し元から、schema の callback が呼ぶ自作の関数への calls の辺。
   - 反例: 自作の `safeParse` メソッド・`let` の schema・未解決の callback を含む schema は未解決。
 
+- 記録（2026-12-18）: `safeParse`・`parse` を zod の外部実装として黙って許すのをやめ、schema の中の検証時の callback をすべてたどれるときだけ許して calls の辺を足す形にした。最初の実装では、黙って許していた 9 件が診断として新しく出た。ユーザーの判断（B）で、この Batch の中で読み方を足して減らした（`uuid`・`length`・`positive`・`datetime`、`.check(z.refine(cb, params))`、`z.object` の中の const の object の展開と展開に続くキー、`.extend(X.shape)`）。新しく出た診断は 0 件になった。実際に辺が落ちていた `availability`・`confirm` の `isThirtyMinuteBoundary`、`api/sessions` の `list` は、診断ではなく calls の辺として見えるようになった。params の中の関数（`.min(1, { error: () => f() })`、`refine` の第2引数、三項）、構築の式に直接つないだ `safeParse`、callback の中で値として渡した自作の関数も、たどるか診断に残すようにした（レビューの必須 2 件と推奨 1 件）。Codex は初回と差し戻し 1 回のあと利用上限で止まり、続きは Claude が直接 TDD で実装した。
+- 残した課題（Issue の候補）: `parseAsync`・`safeParseAsync`・`decode` は今も外部実装として黙って許している。`createZodConstructionReader` が約 600 行の 1 つの閉包になっている。書き込みの索引を program 全体で 2 回作っている。
+
 ### Step 19-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 19
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 19 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 19 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −15〜−17。
 
@@ -546,27 +551,29 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 20-1. 許可リストを広げる
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `trustedCalls.ts`、`scripts/e2e/extractors/cloudflareBindings.ts`（新設）、`dependencies.test.ts`、`callbackPureCalls.test.ts`
 - 変更内容: 最初に、副作用のある外部の呼び出しを既存の `callKind` で表せるかを確かめる（決定事項の「到達先を持たない外部の入出力」）。ts-pattern は根が `match` の鎖で、関数の引数はその場の関数だけ。TanStack の `cancelQueries` を `QUERY_CACHE_METHODS` に、`setQueriesData` はその場の updater のとき。R2 は宣言が `@cloudflare/workers-types` の `R2Bucket` で、受け手が `getCloudflareContext()` の `env` のプロパティ（`as` を外す、ローカル関数の return と const をたどる）。Next の `request.cookies`・`response.json`・`e.touches` などで、宣言が `next`・標準 lib の型にあるもの。
 - 受け入れ基準:
   - 消える診断: core 約25〜28。足す辺: なし（どれも project の関数を呼び返すのはその場の関数だけで、中は囲む関数で見ている）。
   - 反例: 各パッケージの自作の同名、名前で渡した handler、引数で受けた R2Bucket、`fetchQuery` は未解決。
+- 決めたこと（DOM の標準 API）: `lib.dom.d.ts` の宣言は、メソッドごとの許可リストで扱う。読むだけのもの（`getElementById`・`querySelector(All)`・`getAttribute`・`hasAttribute`・`getBoundingClientRect`・`getComputedStyle`・`closest`・`matches`・`contains`）は `pure`、スクロールとフォーカス（`scrollIntoView`・`scrollTo`・`scrollBy`・`focus`・`blur`）は `focus`、next/link の `onNavigate` の `preventDefault` は `event`。`click`・`submit`・`requestSubmit`・`dispatchEvent`・`add/removeEventListener`・`setAttribute`・`location`/`history` のメソッド・`window.open` は許さない（UI の側で未解決に残す）。PR-C の Step 28-3（SectionToc の `handleClick`）はこの決定を前提にする。
+- 分かったこと: core では、宣言が標準 lib だけにある呼び出し（`click` など）を `dependencyProvenance.ts` が前から外部の実装として扱っており、許可リストより先に通る。そのため上の「許さない」は UI の側だけに効く。`dependencyProvenance.ts` を絞ると Array・Date などの保留が増えるので、この PR では変えず、Issue の候補として残す。
 
 ### Step 20-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 20
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 20 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 20 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −25〜−28。
 
@@ -574,7 +581,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 21-1. Discord の OAuth を外部への遷移として扱う
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `trustedCalls.ts`、`callbacks.ts`、`scripts/e2e/extractors/callbackExternalAuth.test.ts`（新設）、`dependencies.ts`
 - 変更内容: 決定事項の「外部の認証の SDK」。`Storage` の `setItem`・`getItem`・`removeItem`（宣言が標準 lib の `Storage`）は `local-state`。core の `subscription.unsubscribe()`（宣言が auth-js）も許す。
@@ -585,26 +592,32 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 21-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 21
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 21 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 21 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: PR-A のマージ後に main を取り込み、PR-B を draft で開いて push し、PR の CI（全件）が通る
 
 見込み: UI −15、core −1。
+
+記録（2026-12-18）: Codex の利用上限（12/19 13:56 まで）のため、Claude が直接 TDD で実装した。見込みどおり UI −15・core −1 で、binding の消失・新しい surface・増えた保留は無い。
+- 実装は `trustedCalls.ts` の分類に新しい種類 `external-navigation` を足し、`callbacks.ts` がその種類で外部への遷移の印を付ける形にした。core の `unsubscribe` も同じ分類で許すので、`dependencies.ts` は変えていない。
+- `window.open` は、引数が「const の分割代入で受けた `await signInWithOAuth(…)` の結果の `data.url`」のときだけ許す（決定事項の「DOM の標準 API」の `window.open` を許さない方針の例外）。実物の `window` は `Window & typeof globalThis` で、標準 lib のグローバル関数 `open` にも解決されるので、同じ名前のものだけ許した。
+- Storage は、受け手が標準 lib の宣言した `sessionStorage`・`localStorage` のときだけ許す（`Storage` 型の自作のオブジェクトは許さない。レビューの指摘を Red から直した）。
+- 残した課題（Issue の候補）: 標準 lib の照合（`isLibraryInterfaceCall` と `domKind`）と、直接の `X.name(…)` の前置き条件が判定ごとに重複している。`unsubscribe` の反例が1件だけ。
 
 ## Batch 22: Supabase の鎖のメソッド
 
 ### Step 22-1. 受け手の出所の証明
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/databaseBuilderOrigin.ts`（新設）、`databaseBuilderOrigin.test.ts`（新設）、`database.ts`、`databaseMutableBuilder.ts`
 - 変更内容: 決定事項の「Supabase の鎖のメソッド」。受け手の出所は、`.from`/`.rpc` の呼び出し、許した鎖、const・`let` の識別子（代入はすべて出所が証明できる式）、同じプロジェクトの関数のすべての return（深さ4、循環で止める）。`update`・`insert`・`upsert`・`delete` も鎖に含める。`Promise.all([q])` の要素・return・await を安全な使い方に含める。
@@ -615,17 +628,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 22-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 22
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 22 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 22 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −38。
 
@@ -633,7 +646,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 23-1. 戻り値のメンバーと recipe の引数
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `dependencies.ts`、`factoryReturnMember.ts`、`dependencies.test.ts`
 - 変更内容: `const { withProvider, withContext } = createStyleContext(recipe)` の部品の呼び出しを、`factoryReturnMember` で `createStyleContext/withProvider` などの関数への辺にする。`recipe(variantProps)` は、全呼び出し元（Batch 13）が `@/styled-system/recipes` の生成物の export を渡すとき、生成 module への uses の辺にして許す。
@@ -642,19 +655,21 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - core の辺: module → `function:src/lib/create-style-context.tsx#createStyleContext/withProvider` の calls の辺。recipe の生成 module への uses の辺。
   - 反例: await しない async の戻り値・return が2つ・`let`・パッケージから import した同名の `createStyleContext` は未解決。
 
+- 記録（2026-12-18）: 部品の呼び出しの 30 件は PR-A（Batch 15 の `factoryReturnMember`）で解けていて、この Batch の対象は `recipe(variantProps)` の 1 件だけだった。Codex の利用上限のため、Claude が直接 TDD で実装した。呼び出し元が渡す値がすべて `styled-system/recipes/` の生成物の export のとき、生成 module への uses の辺にする（`recordGeneratedRecipeCalls`）。forwardRef のその場の callback の中の呼び出しなので、辺の出どころは既存の辺と同じく module になる。
+
 ### Step 23-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。
+- 手順1〜7。
 
 ### Review Checkpoint: Batch 23
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 23 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 23 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −31。
 
@@ -662,7 +677,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 24-1. client の出所を広げる
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `databaseParameters.ts`、`database.ts`、`databaseParameters.test.ts`、`dependencies.ts`
 - 変更内容: `client.auth.<m>()`（宣言が auth-js）を client の読み取りとして許す。export した関数の引数を Batch 13 の program 全体の呼び出し元でたどる。`const { supabase } = await getFeedbackAuth()` を、react の `cache(fn)`（`isPackageExport('react','cache')`）を素通しして、`factoryReturnMember` の await の形でたどる。`cache()` で包んだ関数の呼び出し（core 4）は、包んだ関数への calls の辺にする。
@@ -673,20 +688,27 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 24-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
-- 手順1〜6。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 ### Review Checkpoint: Batch 24
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 24 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行（PR-B の最終）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 24 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（PR-B の最終）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] PR の締めの手順（PR-B）
 
 見込み: core −10〜−12。PR-B の合計見込み（減る側）: core −120〜−130、UI −15。
+
+記録（2026-12-18）: Codex の利用上限のため、Claude が直接 TDD で実装した。core −12（client 不明の `.from` 8・`cache()` の呼び出し 4）で、新しい診断・消えた辺（`unresolved` を除く）・binding の変化は無い。
+- `cache(fn)` の読み取りは `reactCache.ts` に置き、`dependencies.ts`（calls の辺）と `factoryReturnMember`（返したメンバーの読み取り）で同じ読み取り器を共有する。その場の関数は索引に無いので、`inlineCallback`（新しい種類 `cache`）で ID を付けた。getFeedbackAuth・getDashboardUser の中の関数の node が2つ増え、中の呼び出しの辺も足された。
+- `cache` の関数の return で client を持ち出すことは、全呼び出し元が const の分割代入で受け、受けた client を読むだけのときに限って許す（`databaseParameters.ts` の `isCachedReturn`）。`canOnlyUseClient` の持ち主は、索引に無いその場の関数も含めた「いちばん近い関数」にした（そのため `sourceIndex.ts` の `isFunction` を export した。`resolveNode` は変えていない）。
+- export した関数の引数は、同じファイルで閉じていなければ `boundArgumentsForParameter` の program 全体の呼び出し元で確かめる。
+- 残した課題（Issue の候補）: `isCachedReturn` が長い。受け手の default・入れ子・別名の反例が無い。`canOnlyUseClient` の `readOnly` が循環の途中の `false` も保存する（既存の振る舞い）。
+
 
 ---
 
@@ -715,7 +737,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
+- 手順1〜7。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
 
 ### Batch 25 の記録（2026-12-18、PR-C）
 
@@ -751,7 +773,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 ### Batch 26 の記録（2026-12-18、PR-C）
 
@@ -781,6 +803,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `dependencies.ts`、`trustedCalls.ts`、`dependencies.test.ts`
 - 変更内容: 同じファイルの const object のメソッド（object がプロパティへの書き込みの無い const の object literal）、Server Action の `.bind`、`new Promise((resolve, reject) => …)` の引数、jotai の write の `get`・`set`（Batch 6 の条件の atom）、effect・useCallback の中のローカル関数、関数が返した関数（return が1つの関数式）、動的 import、import した object のメソッド、`globals.css` の副作用 import。
+  - PR-A から移したもの: 動的 import・`require` の扱いを確かめる。`import()` の指定子が固定の文字列なら、その module への辺を張る。`require()` も、指定子が固定の文字列で、同じプロジェクトの module を指すときだけ扱う。それ以外の形は、「解けない保留」の表に理由を書き足す。
 - 受け入れ基準:
   - 消える診断: core 約30。
   - core の辺: const object のメソッド・`.bind` の元の Action・返した関数・動的 import の module への辺。
@@ -792,6 +815,11 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `callbacks.ts`、`surfaces.ts`、`surfaceLinkButton.ts`、各テスト
 - 変更内容: `onClickCapture`・`onScroll`・`onBlur`・`onKeyDown`・`onKeyUp`・`onComposition*`・`onMouseDown`・`onError` を対応するイベントに足す。Modal の rootProps の object の `onExitComplete` を Ark Dialog のイベントとして読む。`<Button asChild><Link href>` を Link の遷移として読む。RECURSION は、祖先に同じ部品がいても props が違えば再帰と見なさない（深さで止める）。DayPicker・`React.lazy` の部品、effect の中のローカルの描画関数。
+  - PR-A から移したもの:
+    - 条件式の return で作る遷移先: `buildFeedbackIndexHref` は、条件の両側が固定の href なら、遷移先の候補を2つにする。
+    - union の引数で作る遷移先: `SessionDetailBackLink` の引数が union のときも、各候補が固定なら、同じように候補を並べる。
+    - 一般の `cloneElement` と Slot（`asChild` で `<Link>` 以外を渡す形）: 描画先を静的に決められるかを確かめる。決められなければ、「解けない保留」の表に理由を書き足す。
+  - 関連: Issue #105（layout の外枠と `<Context value>`）と #106（募集詳細と `renderLayout`）は、テストの側の作業として起票した。この2件は Batch 27 では扱わない。
 - 受け入れ基準:
   - 消える診断: UI 約40〜44。
   - 既存の surface の ID が変わらない。本物の再帰は今のまま診断する。
@@ -800,7 +828,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。結べる case の表を作ってから契約を書く。
+- 手順1〜7。結べる case の表を作ってから契約を書く。
 
 ### Review Checkpoint: Batch 27
 
@@ -820,6 +848,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 対象ファイル: `surfaceSites.ts`、`surfaces.ts`、各テスト
 - 変更内容: SITE_AMBIGUOUS（兄弟の同じ部品・別の分岐の同じ部品）の site が、今 surface の ID を持っているか（契約から参照されているか）を最初に確かめる。持っていなければ、衝突した site にだけ兄弟の順番か分岐の位置を locator に足す（衝突しない site の ID は変えない）。持っていれば、止めてユーザーに相談する。RENDER_LIMIT は、同じ描画の結果を覚えて訪問を減らす。覚えるキーには site の ID を決める入力（entry・`mountSiteIds`・frame の値）を含める。上限の値は上げない。
+- 上限の見直しの前後で、どの product の entry からも描かれない部品と、たどられない Action の一覧をスクラッチのスクリプトで作って比べる（上限で見えなくなっていたものが、見直しで現れたかを確かめる）。台帳の診断として出す形は #103 で扱う。層をまたぐ依存の検査は #104 で扱い、この計画の外とする。
 - Batch 17 で分かったこと（2026-12-17）:
   - 5 つの layout（`feedback`・`recruitments`・`scenarios/(browse)`・`sessions/(browse)`・`sessions/history`）は、訪問数（8,000）ではなく深さ（`MAX_RENDER_DEPTH` = 40）で打ち切られている。訪問数は 52〜154 件。
   - 深さは、部品の入れ子と、値の出どころをさかのぼる経路を、同じ `active` の数で数えている。そのため、ループしていない正当な深い経路（layout → `TwoPaneShell` → … → `Badge` → `Pill` → `children` → props の供給元）でも上限に届く。
@@ -846,7 +875,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - [ ] 完了
 
-- 手順1〜6。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
+- 手順1〜7。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 ### Step 28-3. 後回しにした F-1 を戻す
 
@@ -1030,6 +1059,12 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Batch 15 | 49 | 216 | 1 | 259 | 39 | 9 | −35・−10 / 0・+2（`availability`・`confirm` の page の 2 件は同じ surface のまま、診断の場所が `WorkspaceLayoutFrame` から `backHref` を作る page へ移った） | `d486ba28…`（2 件の入れ替え） |
 | Batch 16 | 42 | 217 | 1 | 247 | 40 | 9 | main（#83・#101）を取り込んだあとの UI 311 から −15 / 0（import した固定の配列・object の 17 件が解け、`Object.values(定数)` の 3 件は書き換えが無いと示せず未解決に戻った。解けて現れた 9 件の surface（通知の種類と表示の切り替え、about の機能カードのリンク）には契約と既存テストの確認を足した） | 不要 |
 | Batch 17 | 42 | 217 | 1 | 249 | 40 | 9 | UI 296 から −16 / +17（増えた 16 件は `scenarios/searchQuery.ts` の解けない呼び出しで、深さの上限で打ち切られて見えていなかったもの。1 件はセッションの layout の打ち切りの場所が移ったもの。ユーザーが受け入れた） | `0a61fc8e…` |
+| Batch 20 | 42 | 196 | 1 | 249 | 40 | 9 | −21・0 / 0・0（PR-B。Batch 18 を含まない d721619a からの数。R2 7・cookies 3・`nextUrl.clone` 1・`formData`/`json` 3・TanStack 2・ts-pattern 4・`preventDefault` 1。props で渡した `refetch`/`fetchNextPage` は残る） | 不要 |
+| Batch 22 | 42 | 158 | 1 | 249 | 40 | 9 | −38・0 / 0・0（`let` の鎖と自己代入・ローカル関数の return・`Promise.all`・`.update().eq()`。根の `.from` の client 不明の 8 件は Batch 24 で扱う） | 不要 |
+| Batch 23 | 42 | 157 | 1 | 249 | 40 | 9 | −1・0 / 0・0（`recipe(variantProps)`。生成した recipe の module への uses の辺を3本足した） | 不要 |
+| Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
+| Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
+| Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

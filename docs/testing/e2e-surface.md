@@ -24,8 +24,12 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 - `error.tsx`・`global-error.tsx` の `reset`、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
 - 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
 - 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。
+- zod の検証（`safeParse`・`parse` など）は、schema の組み立てをたどれて、`refine`・`superRefine`・`transform` などに渡した callback をたどれるときだけ許し、callback への辺を張る（`zodConstruction.ts`）。`parseAsync`・`safeParseAsync`・`decode` はまだ確かめずに許している。
+- Supabase のクエリビルダーの鎖（`select`・`eq`・`update` など）は、受け手が `.from`・`.rpc` から始まると証明できるときだけ許す（`databaseBuilderOrigin.ts`）。`.from` の client は、引数で受けた client でも、全呼び出し元が実クライアントを渡すなら解決する。呼び出し元は、export した関数なら program 全体から集める。client の使い方は、メソッドの呼び出し、同じプロジェクトの関数へそのまま渡すこと、auth-js の `client.auth.<メソッド>()` の呼び出しに限る（`databaseParameters.ts`）。
+- react の `cache(fn)` で包んだ const の呼び出しは、包んだ関数への辺にする（`reactCache.ts`）。包んだ関数が単一の return の object literal で client を返し、全呼び出し元が const の分割代入で受けて読むだけなら、受けた client の `.from` も解決する。
+- 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。
 
-まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品、Supabase のクエリビルダー、zod などのパッケージ、外部の認証の SDK。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
+まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
 
 ## 抽出とテストの証拠は別
 

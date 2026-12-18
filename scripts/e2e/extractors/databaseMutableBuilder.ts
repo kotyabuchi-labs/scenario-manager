@@ -1,137 +1,149 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import type { SourceContext } from '../source';
-import type { FunctionNode, SourceIndex } from '../sourceIndex';
+import type { SourceIndex } from '../sourceIndex';
 
-/** 初期化後、同じSDKクエリを自分自身へ戻すだけの局所変数を証明する。 */
+type ProveOrigin = (
+  expression: ts.Expression,
+  assumed?: ts.VariableDeclaration,
+) => boolean;
+
+/** 初期化子とすべての代入がSDKクエリ由来で、安全に使われる変数を証明する。 */
 export const createMutableBuilderReader = (
-  { checker }: SourceContext,
+  context: SourceContext,
   index: SourceIndex,
   isFluentMethod: (call: ts.CallExpression) => boolean,
-  hasKnownTable: (expr: ts.Expression) => boolean,
+  isTransparentWrapper: (expression: ts.Expression) => boolean,
 ) => {
-  const known = new WeakMap<ts.VariableDeclaration, boolean>();
-  const symbolAtUse = (node: ts.Identifier) =>
-    ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
-      ? checker.getShorthandAssignmentValueSymbol(node.parent)
-      : checker.getSymbolAtLocation(node);
-
-  const extension = (base: ts.Node): ts.CallExpression | undefined => {
-    let current = base;
-    let tail: ts.CallExpression | undefined;
-    while (
-      ts.isPropertyAccessExpression(current.parent) &&
-      current.parent.expression === current &&
-      ts.isCallExpression(current.parent.parent) &&
-      current.parent.parent.expression === current.parent &&
-      isFluentMethod(current.parent.parent)
-    ) {
-      tail = current.parent.parent;
-      current = tail;
+  const { checker, program } = context;
+  const isPromiseAll = (array: ts.ArrayLiteralExpression) => {
+    const call = array.parent;
+    if (
+      !ts.isCallExpression(call) ||
+      ts.isOptionalChain(call) ||
+      call.arguments.length !== 1 ||
+      call.arguments[0] !== array ||
+      array.elements.some(ts.isSpreadElement) ||
+      !ts.isPropertyAccessExpression(call.expression) ||
+      !ts.isIdentifier(call.expression.expression) ||
+      call.expression.expression.text !== 'Promise' ||
+      call.expression.name.text !== 'all'
+    )
+      return false;
+    const declaration = checker.getResolvedSignature(call)?.declaration;
+    const origins =
+      checker.getSymbolAtLocation(call.expression.name)?.declarations ?? [];
+    const receiver =
+      checker.getSymbolAtLocation(call.expression.expression)?.declarations ??
+      [];
+    const isDefaultLibrary = (node: ts.Node) =>
+      program.isSourceFileDefaultLibrary(node.getSourceFile());
+    return (
+      !isNil(declaration) &&
+      isDefaultLibrary(declaration) &&
+      origins.length > 0 &&
+      origins.every(isDefaultLibrary) &&
+      receiver.length > 0 &&
+      receiver.every(isDefaultLibrary)
+    );
+  };
+  const extension = (base: ts.Identifier): ts.Expression => {
+    let current: ts.Expression = base;
+    for (;;) {
+      const parent = current.parent;
+      if (
+        ts.isPropertyAccessExpression(parent) &&
+        parent.expression === current &&
+        ts.isCallExpression(parent.parent) &&
+        parent.parent.expression === parent &&
+        isFluentMethod(parent.parent)
+      ) {
+        current = parent.parent;
+      } else if (
+        (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent)) &&
+        isTransparentWrapper(parent)
+      ) {
+        current = parent;
+      } else return current;
     }
-    return tail;
   };
 
-  const inspect = (
-    body: ts.Block,
-    owner: FunctionNode,
-    declaration: ts.VariableDeclaration,
-    symbol: ts.Symbol,
-  ) => {
-    const receiver = (node: ts.Expression): ts.Expression => {
-      let root = node;
-      while (
-        ts.isCallExpression(root) &&
-        ts.isPropertyAccessExpression(root.expression) &&
-        isFluentMethod(root)
-      )
-        root = root.expression.expression;
-      return root;
+  return (reference: ts.Identifier, prove: ProveOrigin) => {
+    const symbol = index.valueSymbol(reference);
+    const declaration = symbol?.valueDeclaration;
+    if (
+      isNil(symbol) ||
+      isNil(declaration) ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isVariableDeclarationList(declaration.parent) ||
+      (declaration.parent.flags & ts.NodeFlags.Let) === 0 ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      isNil(declaration.initializer)
+    )
+      return false;
+    const body = declaration.parent.parent.parent;
+    if (!ts.isBlock(body) && !ts.isSourceFile(body)) return false;
+    const isInSameScope = (node: ts.Node) => {
+      for (
+        let current: ts.Node | undefined = node;
+        !isNil(current);
+        current = current.parent
+      ) {
+        if (current === body) return true;
+        if (ts.isFunctionLike(current)) return false;
+      }
+      return false;
     };
-    const isSameAssignment = (node: ts.Node): node is ts.BinaryExpression => {
-      if (
-        !ts.isBinaryExpression(node) ||
-        node.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
-        !ts.isIdentifier(node.left) ||
-        symbolAtUse(node.left) !== symbol ||
-        !ts.isExpressionStatement(node.parent) ||
-        !ts.isCallExpression(node.right)
-      )
-        return false;
-      const root = receiver(node.right);
-      return (
-        root !== node.right &&
-        ts.isIdentifier(root) &&
-        symbolAtUse(root) === symbol
-      );
-    };
-    const isSafeUse = (reference: ts.Identifier) => {
-      if (
-        reference.getStart() <= declaration.getEnd() ||
-        index.enclosingFunction(reference)?.node !== owner
-      )
-        return false;
-      if (
-        isSameAssignment(reference.parent) &&
-        reference.parent.left === reference
-      )
-        return true;
-      const tail = extension(reference);
-      const end = tail ?? reference;
-      const use = end.parent;
-      if (ts.isAwaitExpression(use) && use.expression === end) return true;
-      if (!tail) return false;
-      return (
-        (isSameAssignment(use) && use.right === tail) ||
-        (ts.isReturnStatement(use) && use.expression === tail) ||
-        (ts.isExpressionStatement(use) && use.expression === tail)
-      );
-    };
+    if (
+      !isInSameScope(reference) ||
+      reference.getStart() <= declaration.getEnd() ||
+      reference.end > body.end ||
+      !prove(declaration.initializer)
+    )
+      return false;
+    const isAssignmentToBuilder = (
+      node: ts.Node,
+    ): node is ts.BinaryExpression =>
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isExpressionStatement(node.parent) &&
+      ts.isIdentifier(node.left) &&
+      index.valueSymbol(node.left) === symbol;
 
+    const isSafeUse = (useReference: ts.Identifier) => {
+      if (
+        useReference.getStart() <= declaration.getEnd() ||
+        !isInSameScope(useReference)
+      )
+        return false;
+      if (
+        isAssignmentToBuilder(useReference.parent) &&
+        useReference.parent.left === useReference
+      )
+        return prove(useReference.parent.right, declaration);
+      const end = extension(useReference);
+      const use = end.parent;
+      return (
+        (ts.isAwaitExpression(use) && use.expression === end) ||
+        (ts.isReturnStatement(use) && use.expression === end) ||
+        (ts.isArrayLiteralExpression(use) && isPromiseAll(use)) ||
+        (isAssignmentToBuilder(use) && use.right === end) ||
+        (end !== useReference &&
+          ts.isExpressionStatement(use) &&
+          use.expression === end)
+      );
+    };
     const unsafe = (node: ts.Node): true | undefined => {
       if (
         ts.isIdentifier(node) &&
         node !== declaration.name &&
-        symbolAtUse(node) === symbol &&
+        index.valueSymbol(node) === symbol &&
         !isSafeUse(node)
       )
         return true;
       return ts.forEachChild(node, unsafe);
     };
     return !unsafe(body);
-  };
-
-  return (reference: ts.Identifier) => {
-    const symbol = symbolAtUse(reference);
-    const decl = symbol?.valueDeclaration;
-    if (
-      !symbol ||
-      !decl ||
-      !ts.isVariableDeclaration(decl) ||
-      !ts.isVariableDeclarationList(decl.parent) ||
-      !(decl.parent.flags & ts.NodeFlags.Let) ||
-      decl.parent.declarations.length !== 1 ||
-      !ts.isVariableStatement(decl.parent.parent) ||
-      !ts.isBlock(decl.parent.parent.parent) ||
-      !decl.initializer ||
-      !ts.isCallExpression(decl.initializer)
-    )
-      return false;
-    const body = decl.parent.parent.parent;
-    const owner = index.enclosingFunction(decl)?.node;
-    if (
-      !owner ||
-      index.enclosingFunction(reference)?.node !== owner ||
-      reference.getStart() <= decl.getEnd() ||
-      reference.end > body.end
-    )
-      return false;
-    const previous = known.get(decl);
-    if (previous !== undefined) return previous;
-    known.set(decl, false);
-    if (!hasKnownTable(decl.initializer) || !inspect(body, owner, decl, symbol))
-      return false;
-    known.set(decl, true);
-    return true;
   };
 };
