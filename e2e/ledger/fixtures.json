@@ -110,5 +110,9 @@
   {
     "id": "session-new-form-stories",
     "actors": []
+  },
+  {
+    "id": "sessions-browse-stories",
+    "actors": []
   }
 ]
