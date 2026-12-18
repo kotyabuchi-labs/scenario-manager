@@ -97,10 +97,11 @@ export const extractDependencies = (
     trustedCalls,
   );
   const database = createDatabaseResolver(context, index, provenance);
-  const isZodConstruction = createZodConstructionReader(
+  const zod = createZodConstructionReader(
     context,
     index,
     provenance,
+    trustedCalls,
   );
   const memoCallbacks = createReactMemoCallbacks(context, index);
   const effectLocals = createReactEffectLocals(context, index);
@@ -689,7 +690,23 @@ export const extractDependencies = (
       }
     }
     if (database.isKnownQueryBuilder(call)) return;
-    if (ts.isCallExpression(call) && isZodConstruction(call)) return;
+    if (ts.isCallExpression(call)) {
+      const targets = zod.read(call);
+      if (!isNil(targets)) {
+        for (const target of targets)
+          addEdge(owner(call), target.id, 'calls', call);
+        return;
+      }
+      // 検証は保存されたcallbackを実行するため、外部実装の由来だけでは証明できない。
+      if (zod.isValidation(call)) {
+        unresolved(
+          call,
+          'UNRESOLVED_CALL',
+          '呼出先の実装を単一の関数へ解決できません。',
+        );
+        return;
+      }
+    }
     if (provenance.externalImplementation(call.expression)) {
       const reference = ts.isPropertyAccessExpression(call.expression)
         ? call.expression.name

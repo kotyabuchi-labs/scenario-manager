@@ -519,7 +519,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 19-1. zod の構築と検証
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/extractors/zodConstruction.ts`、`dependencies.ts`、`zodConstruction.test.ts`、`dependencies.test.ts`
 - 変更内容: interface 名の判定を `/^_?Zod/` に（実宣言が zod の classic のファイルにあることは保つ）。`.or`・`.extend` を modifiers に。証明済みの const の schema の識別子を受け手として許す（`dateSchema.optional()`）。`.shape.Y.unwrap()`。`superRefine`・`refine` にその場で渡した関数の引数の `addIssue`（宣言が zod の RefinementCtx）。`safeParse`・`parse` は決定事項の条件で許す。
@@ -528,19 +528,22 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - core の辺: `safeParse` の呼び出し元から、schema の callback が呼ぶ自作の関数への calls の辺。
   - 反例: 自作の `safeParse` メソッド・`let` の schema・未解決の callback を含む schema は未解決。
 
+- 記録（2026-12-18）: `safeParse`・`parse` を zod の外部実装として黙って許すのをやめ、schema の中の検証時の callback をすべてたどれるときだけ許して calls の辺を足す形にした。最初の実装では、黙って許していた 9 件が診断として新しく出た。ユーザーの判断（B）で、この Batch の中で読み方を足して減らした（`uuid`・`length`・`positive`・`datetime`、`.check(z.refine(cb, params))`、`z.object` の中の const の object の展開と展開に続くキー、`.extend(X.shape)`）。新しく出た診断は 0 件になった。実際に辺が落ちていた `availability`・`confirm` の `isThirtyMinuteBoundary`、`api/sessions` の `list` は、診断ではなく calls の辺として見えるようになった。params の中の関数（`.min(1, { error: () => f() })`、`refine` の第2引数、三項）、構築の式に直接つないだ `safeParse`、callback の中で値として渡した自作の関数も、たどるか診断に残すようにした（レビューの必須 2 件と推奨 1 件）。Codex は初回と差し戻し 1 回のあと利用上限で止まり、続きは Claude が直接 TDD で実装した。
+- 残した課題（Issue の候補）: `parseAsync`・`safeParseAsync`・`decode` は今も外部実装として黙って許している。`createZodConstructionReader` が約 600 行の 1 つの閉包になっている。書き込みの索引を program 全体で 2 回作っている。
+
 ### Step 19-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。
 
 ### Review Checkpoint: Batch 19
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 19 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 19 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: core −15〜−17。
 
@@ -878,6 +881,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 20 | 42 | 196 | 1 | 249 | 40 | 9 | −21・0 / 0・0（PR-B。Batch 18 を含まない d721619a からの数。R2 7・cookies 3・`nextUrl.clone` 1・`formData`/`json` 3・TanStack 2・ts-pattern 4・`preventDefault` 1。props で渡した `refetch`/`fetchNextPage` は残る） | 不要 |
 | Batch 22 | 42 | 158 | 1 | 249 | 40 | 9 | −38・0 / 0・0（`let` の鎖と自己代入・ローカル関数の return・`Promise.all`・`.update().eq()`。根の `.from` の client 不明の 8 件は Batch 24 で扱う） | 不要 |
 | Batch 23 | 42 | 157 | 1 | 249 | 40 | 9 | −1・0 / 0・0（`recipe(variantProps)`。生成した recipe の module への uses の辺を3本足した） | 不要 |
+| Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

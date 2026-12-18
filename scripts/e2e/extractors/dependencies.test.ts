@@ -31,6 +31,308 @@ const hasEdge = (
     (edge) => edge.from === from && edge.to === to && edge.kind === kind,
   );
 
+describe('Zodの検証時の呼出依存', () => {
+  it('入れ子のschemaと構築関数で保存されたcallbackからcalls辺を追加する', () => {
+    const { result } = extract({
+      'node_modules/zod/index.d.ts':
+        "export * as z from './v4/classic/schemas';",
+      'node_modules/zod/v4/classic/schemas.d.ts': `
+        export * as coerce from './coerce';
+        export interface _ZodType {
+          transform(callback: (value: string) => string): ZodType;
+          refine(callback: (value: string) => boolean): ZodType;
+          pipe(other: ZodType): ZodType;
+          or(other: ZodType): ZodType;
+          min(n: number): ZodType;
+          safeParse(input: unknown): unknown;
+          parse(input: unknown): unknown;
+        }
+        export interface ZodType extends _ZodType {}
+        export interface ZodObject<T> extends ZodType {
+          shape: T;
+          extend<U>(shape: U): ZodObject<T & U>;
+        }
+        export function string(): ZodType;
+        export function array(schema: ZodType): ZodType;
+        export function union(schemas: [ZodType, ZodType]): ZodType;
+        export function object<T>(shape: T): ZodObject<T>;
+      `,
+      'node_modules/zod/v4/classic/coerce.d.ts': `
+        import type { ZodType } from './schemas';
+        export function number(): ZodType;
+      `,
+      'src/schema.ts': `
+        import { z } from 'zod';
+        export const named = (value: string) => value;
+        export const check = (value: string) => value !== '';
+        const nested = z.string().transform(named);
+        const viaFactory = (min: number) => z.string()
+          .min(min).refine((value) => check(value));
+        const base = z.object({
+          named: z.array(z.union([z.string(), nested])),
+          inline: viaFactory(1),
+          coerced: z.coerce.number().min(1),
+        });
+        export const schema = base.extend({
+          extended: z.string().or(nested).pipe(nested),
+        });
+      `,
+      'src/action.ts': `
+        import { schema as form } from './schema';
+        export const submit = (value: unknown) => form.safeParse(value);
+        export const parse = (value: unknown) => form.parse(value);
+        export const field = (value: unknown) => form.shape.extended.safeParse(value);
+      `,
+    });
+    expect(result.diagnostics).toEqual([]);
+    for (const owner of ['submit', 'parse']) {
+      for (const callback of ['named', 'check']) {
+        expect(
+          hasEdge(
+            result.edges,
+            `function:src/action.ts#${owner}`,
+            `function:src/schema.ts#${callback}`,
+            'calls',
+          ),
+        ).toBe(true);
+      }
+    }
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/action.ts#field',
+        'function:src/schema.ts#named',
+        'calls',
+      ),
+    ).toBe(true);
+    // 匿名callback内の呼出は従来どおり所属moduleへ帰属する。
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/schema.ts',
+        'function:src/schema.ts#check',
+        'calls',
+      ),
+    ).toBe(true);
+    expect(
+      hasEdge(
+        result.edges,
+        'module:src/schema.ts',
+        'function:src/schema.ts#viaFactory',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('Zodの検証時に実行するparamsの関数', () => {
+  const paramsFiles = (schemaSource: string) => ({
+    'node_modules/zod/index.d.ts': "export * as z from './v4/classic/schemas';",
+    'node_modules/zod/v4/classic/schemas.d.ts': `
+      type Params = string | { error?: () => string };
+      export interface _ZodType {
+        refine(callback: (value: string) => boolean, params?: Params): ZodType;
+        min(n: number, params?: Params): ZodType;
+        safeParse(input: unknown): unknown;
+      }
+      export interface ZodType extends _ZodType {}
+      export function string(): ZodType;
+    `,
+    'src/schema.ts': `
+      import { z } from 'zod';
+      export const helper = () => 'エラー';
+      ${schemaSource}
+    `,
+    'src/action.ts': `
+      import { schema } from './schema';
+      export const submit = (value: unknown) => schema.safeParse(value);
+    `,
+  });
+  const actionDiagnostics = (schemaSource: string) =>
+    extract(paramsFiles(schemaSource))
+      .result.diagnostics.filter(
+        (diagnostic) => diagnostic.source?.file === 'src/action.ts',
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('文字列のparamsだけならsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.string().min(1, 'エラー').refine((value) => value !== '', 'エラー');",
+      ),
+    ).toEqual([]);
+  });
+
+  it('minのparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.string().min(1, { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('refineの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.string().refine((value) => value !== '', { error: () => helper() });",
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
+describe('Zodの検証でたどるschemaの書き方', () => {
+  const zodFiles = (
+    schemaSource: string,
+    actionSource = "import { schema } from './schema'; export const submit = (value: unknown) => schema.safeParse(value);",
+  ) => ({
+    'node_modules/zod/index.d.ts': "export * as z from './v4/classic/schemas';",
+    'node_modules/zod/v4/classic/schemas.d.ts': `
+      type Params = string | { error?: () => string; message?: string };
+      export interface $ZodCheck<T> { _check: T }
+      export interface _ZodType {
+        transform(callback: (value: string) => string): ZodType;
+        refine(callback: (value: string) => unknown, params?: Params): ZodType;
+        min(n: number, params?: Params): ZodType;
+        check(...checks: ($ZodCheck<unknown> | ((value: unknown) => void))[]): ZodType;
+        length(n: number, params?: Params): ZodType;
+        positive(params?: Params): ZodType;
+        datetime(params?: Params): ZodType;
+        safeParse(input: unknown): unknown;
+      }
+      export interface ZodType extends _ZodType {}
+      export interface ZodObject<T> extends ZodType {
+        shape: T;
+        extend<U>(shape: U): ZodObject<T & U>;
+      }
+      export function string(): ZodType;
+      export function number(): ZodType;
+      export function uuid(params?: Params): ZodType;
+      export function object<T>(shape: T): ZodObject<T>;
+      export function refine<T>(fn: (value: T) => unknown, params?: Params): $ZodCheck<T>;
+    `,
+    'src/schema.ts': `
+      import { z } from 'zod';
+      export const named = (value: string) => value;
+      export const check = (value: unknown) => value !== '';
+      export const helper = () => 'エラー';
+      ${schemaSource}
+    `,
+    'src/action.ts': actionSource,
+  });
+  const read = (schemaSource: string, actionSource?: string) => {
+    const { result } = extract(zodFiles(schemaSource, actionSource));
+    return {
+      codes: result.diagnostics
+        .filter((diagnostic) => diagnostic.source?.file === 'src/action.ts')
+        .map((diagnostic) => diagnostic.code),
+      callsTo: (name: string) =>
+        hasEdge(
+          result.edges,
+          'function:src/action.ts#submit',
+          `function:src/schema.ts#${name}`,
+          'calls',
+        ),
+    };
+  };
+
+  it('uuid・length・positive・datetimeだけのschemaはsafeParseを解決する', () => {
+    expect(
+      read(
+        'export const schema = z.object({ id: z.uuid(), code: z.string().length(26).datetime({ message: "x" }), count: z.number().positive() });',
+      ).codes,
+    ).toEqual([]);
+  });
+
+  it('const のobjectの展開の中のcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const page = { name: z.string().transform(named) }; export const schema = z.object({ ...page });',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('展開のあとに続くキーの中のcallbackへもcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const page = { size: z.number() }; export const schema = z.object({ ...page, name: z.string().transform(named) });',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('構築の式に直接つないだsafeParseでもcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'export const unused = 0;',
+      "import { z } from 'zod'; import { check } from './schema'; export const submit = (value: unknown) => z.string().refine((item) => check(item)).safeParse(value);",
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('callbackの中で値として渡した自作の関数へもcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const apply = (fn: (value: unknown) => boolean, value: unknown) => fn(value); export const schema = z.string().refine((value) => apply(check, value));',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('三項で選ぶparamsに関数があればsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'declare const strict: boolean; export const schema = z.string().min(1, strict ? { error: () => helper() } : "x");',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('展開する値がletならsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'let page = { name: z.string().transform(named) }; export const schema = z.object({ ...page });',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('checkに渡したz.refineのcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'export const schema = z.object({ a: z.string() }).check(z.refine((value) => check(value), { message: "x" }));',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('check')).toBe(true);
+  });
+
+  it('checkにz.refineでない自作の関数を渡せばsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'const own = (value: unknown) => { check(value); }; export const schema = z.object({ a: z.string() }).check(own);',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('checkのz.refineのparamsに関数があればsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'export const schema = z.object({ a: z.string() }).check(z.refine((value) => check(value), { error: () => helper() }));',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('extendに証明済みのschemaのshapeを渡せばその中のcallbackへcalls辺を張る', () => {
+    const { codes, callsTo } = read(
+      'const other = z.object({ name: z.string().transform(named) }); export const schema = z.object({ a: z.string() }).extend(other.shape);',
+    );
+    expect(codes).toEqual([]);
+    expect(callsTo('named')).toBe(true);
+  });
+
+  it('extendに証明できないshapeを渡せばsafeParseを未解決に残す', () => {
+    expect(
+      read(
+        'declare const other: { shape: { name: ReturnType<typeof z.string> } }; export const schema = z.object({ a: z.string() }).extend(other.shape);',
+      ).codes,
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
 const trustedCallTypes = {
   'lib.d.ts': `/// <reference no-default-lib="true"/>
 interface Event { preventDefault(): void; stopPropagation(): void }

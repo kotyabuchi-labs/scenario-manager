@@ -42418,16 +42418,6 @@
       }
     },
     {
-      "from": "function:src/app/(main)/scenarios/import/_components/schema.ts#optionalNumberString",
-      "to": "module:src/app/(main)/scenarios/import/_components/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/_components/schema.ts",
-        "line": 22,
-        "column": 3
-      }
-    },
-    {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "kind": "calls",
@@ -42575,26 +42565,6 @@
         "file": "src/app/(main)/scenarios/import/actions.ts",
         "line": 185,
         "column": 10
-      }
-    },
-    {
-      "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
-      "to": "module:src/app/(main)/scenarios/import/_components/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/actions.ts",
-        "line": 104,
-        "column": 18
-      }
-    },
-    {
-      "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
-      "to": "module:src/app/(main)/scenarios/import/actions.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/actions.ts",
-        "line": 104,
-        "column": 18
       }
     },
     {
@@ -43058,16 +43028,6 @@
       }
     },
     {
-      "from": "function:src/app/(main)/scenarios/new/_components/schema.ts#optionalNumberString",
-      "to": "module:src/app/(main)/scenarios/new/_components/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/_components/schema.ts",
-        "line": 42,
-        "column": 3
-      }
-    },
-    {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "kind": "calls",
@@ -43105,6 +43065,16 @@
         "file": "src/app/(main)/scenarios/new/actions.ts",
         "line": 49,
         "column": 28
+      }
+    },
+    {
+      "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+      "to": "function:src/app/(main)/scenarios/new/_components/schema.ts#parseOptionalNumber",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/scenarios/new/actions.ts",
+        "line": 41,
+        "column": 18
       }
     },
     {
@@ -43245,26 +43215,6 @@
         "file": "src/app/(main)/scenarios/new/actions.ts",
         "line": 135,
         "column": 10
-      }
-    },
-    {
-      "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-      "to": "module:src/app/(main)/scenarios/new/_components/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/actions.ts",
-        "line": 41,
-        "column": 18
-      }
-    },
-    {
-      "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-      "to": "module:src/app/(main)/scenarios/new/actions.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/actions.ts",
-        "line": 41,
-        "column": 18
       }
     },
     {
@@ -49179,6 +49129,16 @@
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/availability/schema.ts#isThirtyMinuteBoundary",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/availability/actions.ts",
+        "line": 77,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
       "to": "function:src/app/(main)/sessions/[id]/scheduleFlowGuards.ts#canSubmitAvailabilityInCurrentPhase",
       "kind": "calls",
       "source": {
@@ -49815,6 +49775,26 @@
         "file": "src/app/(main)/sessions/[id]/schedule/confirm/actions.ts",
         "line": 62,
         "column": 26
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/confirm/schema.ts#hasNoOverlap",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/confirm/actions.ts",
+        "line": 55,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+      "to": "function:src/app/(main)/sessions/[id]/schedule/confirm/schema.ts#isThirtyMinuteBoundary",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/[id]/schedule/confirm/actions.ts",
+        "line": 55,
+        "column": 20
       }
     },
     {
@@ -54219,6 +54199,16 @@
     },
     {
       "from": "function:src/app/(main)/sessions/new/actions.ts#createSessionAction",
+      "to": "function:src/app/(main)/sessions/new/schema.ts#isValidDateTime",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/(main)/sessions/new/actions.ts",
+        "line": 57,
+        "column": 18
+      }
+    },
+    {
+      "from": "function:src/app/(main)/sessions/new/actions.ts#createSessionAction",
       "to": "function:src/app/(main)/sessions/revalidateSession.ts#revalidateSession",
       "kind": "calls",
       "source": {
@@ -56248,6 +56238,16 @@
       }
     },
     {
+      "from": "function:src/app/api/sessions/history/route.ts#GET",
+      "to": "function:src/app/api/sessions/schema.ts#list",
+      "kind": "calls",
+      "source": {
+        "file": "src/app/api/sessions/history/route.ts",
+        "line": 13,
+        "column": 18
+      }
+    },
+    {
       "from": "function:src/app/api/sessions/search/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "kind": "calls",
@@ -56259,18 +56259,8 @@
     },
     {
       "from": "function:src/app/api/sessions/search/route.ts#GET",
-      "to": "module:src/app/api/sessions/search/route.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/api/sessions/search/route.ts",
-        "line": 11,
-        "column": 18
-      }
-    },
-    {
-      "from": "function:src/app/api/sessions/search/route.ts#GET",
-      "to": "module:src/app/api/sessions/search/schema.ts",
-      "kind": "unresolved",
+      "to": "function:src/app/api/sessions/search/schema.ts#splitList",
+      "kind": "calls",
       "source": {
         "file": "src/app/api/sessions/search/route.ts",
         "line": 11,
@@ -57235,26 +57225,6 @@
         "file": "src/components/blocks/FeedbackModal/actions.ts",
         "line": 137,
         "column": 10
-      }
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/actions.ts",
-        "line": 53,
-        "column": 18
-      }
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/actions.ts",
-        "line": 53,
-        "column": 18
       }
     },
     {
@@ -76779,16 +76749,6 @@
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-      "to": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-        "line": 51,
-        "column": 3
-      }
-    },
-    {
-      "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
       "to": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyPending.tsx",
       "kind": "imports",
       "source": {
@@ -76835,16 +76795,6 @@
         "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
         "line": 12,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-      "to": "module:src/app/(main)/sessions/[id]/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-        "line": 51,
-        "column": 3
       }
     },
     {
@@ -79113,16 +79063,6 @@
       "kind": "unresolved",
       "source": {
         "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-        "line": 105,
-        "column": 10
-      }
-    },
-    {
-      "from": "module:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
         "line": 91,
         "column": 7
       }
@@ -79145,16 +79085,6 @@
         "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
         "line": 10,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-      "to": "module:src/app/(main)/recruitments/_components/RecruitmentFilters/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-        "line": 105,
-        "column": 10
       }
     },
     {
@@ -91099,16 +91029,6 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-      "to": "module:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-        "line": 38,
-        "column": 3
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
       "to": "module:src/app/(main)/sessions/[id]/_components/participantTypeOptions.ts",
       "kind": "imports",
       "source": {
@@ -91145,16 +91065,6 @@
         "file": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
         "line": 10,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-      "to": "module:src/app/(main)/sessions/[id]/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-        "line": 38,
-        "column": 3
       }
     },
     {
@@ -96059,16 +95969,6 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
-      "to": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
-        "line": 28,
-        "column": 7
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
       "to": "module:src/lib/availability/timeBlockUtils.ts",
       "kind": "imports",
       "source": {
@@ -100075,16 +99975,6 @@
         "file": "src/app/(main)/sessions/[id]/scheduleFlowGuards.ts",
         "line": 5,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/app/(main)/sessions/[id]/schema.ts",
-      "to": "module:src/app/(main)/sessions/[id]/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schema.ts",
-        "line": 34,
-        "column": 8
       }
     },
     {
@@ -114078,26 +113968,6 @@
       }
     },
     {
-      "from": "module:src/app/api/sessions/search/schema.ts",
-      "to": "module:src/app/api/sessions/search/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/api/sessions/search/schema.ts",
-        "line": 30,
-        "column": 15
-      }
-    },
-    {
-      "from": "module:src/app/api/sessions/search/schema.ts",
-      "to": "module:src/app/api/sessions/search/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/app/api/sessions/search/schema.ts",
-        "line": 31,
-        "column": 13
-      }
-    },
-    {
       "from": "module:src/app/api/sessions/upcoming/route.ts",
       "to": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "contains",
@@ -116529,16 +116399,6 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-        "line": 350,
-        "column": 19
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "module:src/components/blocks/FeedbackModal/ScreenshotField.tsx",
       "kind": "imports",
       "source": {
@@ -116565,16 +116425,6 @@
         "file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
         "line": 34,
         "column": 1
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-        "line": 350,
-        "column": 19
       }
     },
     {
@@ -116915,26 +116765,6 @@
         "file": "src/components/blocks/FeedbackModal/schema.ts",
         "line": 68,
         "column": 23
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/schema.ts",
-        "line": 45,
-        "column": 7
-      }
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "kind": "unresolved",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/schema.ts",
-        "line": 52,
-        "column": 7
       }
     },
     {
@@ -137069,21 +136899,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-        "line": 51,
-        "column": 3
-      },
-      "anchor": {
-        "ownerId": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
-        "syntaxHash": "b390b2e7ea3462623080463326f4849b6cc3d311c56e66eefe63b52c3c476522",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx",
         "line": 34,
         "column": 16
@@ -137091,21 +136906,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx#RecruitmentDetailRoute",
         "syntaxHash": "c1281ed97754ffda8224eef646b6f5556c8e452a3f01ac3a2ebd1275307d91bd",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
-        "line": 105,
-        "column": 10
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx#RecruitmentFilters",
-        "syntaxHash": "f372ab6b0e81e8f95c02309aedc84ce37982693528df3933026b965a52c881b4",
         "occurrence": 0
       }
     },
@@ -137579,36 +137379,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/scenarios/import/_components/schema.ts",
-        "line": 22,
-        "column": 3
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/schema.ts#optionalNumberString",
-        "syntaxHash": "3582321b1c9c2156d45c9fedfe9f43aa20978625d2637ada35cc93c27d117b26",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/import/actions.ts",
-        "line": 104,
-        "column": 18
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
-        "syntaxHash": "f372ab6b0e81e8f95c02309aedc84ce37982693528df3933026b965a52c881b4",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/scenarios/listQuery.ts",
         "line": 109,
         "column": 15
@@ -137639,51 +137409,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/(main)/scenarios/new/_components/schema.ts",
-        "line": 42,
-        "column": 3
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/schema.ts#optionalNumberString",
-        "syntaxHash": "0aea5f3e8b7166886bf689065632e154c3cf01d94b2c79b41ad747fc98822465",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/scenarios/new/actions.ts",
-        "line": 41,
-        "column": 18
-      },
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "syntaxHash": "f372ab6b0e81e8f95c02309aedc84ce37982693528df3933026b965a52c881b4",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-        "line": 38,
-        "column": 3
-      },
-      "anchor": {
-        "ownerId": "module:src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx",
-        "syntaxHash": "b390b2e7ea3462623080463326f4849b6cc3d311c56e66eefe63b52c3c476522",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx",
         "line": 63,
         "column": 28
@@ -137691,36 +137416,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx#ApplicationCard/run",
         "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
-        "line": 28,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "module:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/schema.ts",
-        "syntaxHash": "a9a89624ed0b8e567bdc8900185d8a4346b0bee041e1d4658325d6897050094d",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/(main)/sessions/[id]/schema.ts",
-        "line": 34,
-        "column": 8
-      },
-      "anchor": {
-        "ownerId": "module:src/app/(main)/sessions/[id]/schema.ts",
-        "syntaxHash": "1b4fdaf75939349b888d5d3359a0911e3006efef491135afab0ee0cb39791401",
         "occurrence": 0
       }
     },
@@ -138164,51 +137859,6 @@
       "message": "呼出先の実装を単一の関数へ解決できません。",
       "severity": "warning",
       "source": {
-        "file": "src/app/api/sessions/search/route.ts",
-        "line": 11,
-        "column": 18
-      },
-      "anchor": {
-        "ownerId": "function:src/app/api/sessions/search/route.ts#GET",
-        "syntaxHash": "0079660a1f2d8ea1c7fe88dde14b6ff77400aa1109874570e39ed75f93260b52",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/api/sessions/search/schema.ts",
-        "line": 30,
-        "column": 15
-      },
-      "anchor": {
-        "ownerId": "module:src/app/api/sessions/search/schema.ts",
-        "syntaxHash": "99bf3c6208f8dbe34baf15d9c8a3ddaf061499428de5ee8fb8f66068d46b2e09",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/app/api/sessions/search/schema.ts",
-        "line": 31,
-        "column": 13
-      },
-      "anchor": {
-        "ownerId": "module:src/app/api/sessions/search/schema.ts",
-        "syntaxHash": "99bf3c6208f8dbe34baf15d9c8a3ddaf061499428de5ee8fb8f66068d46b2e09",
-        "occurrence": 1
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
         "file": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx",
         "line": 126,
         "column": 53
@@ -138261,66 +137911,6 @@
       "anchor": {
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-        "line": 350,
-        "column": 19
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "syntaxHash": "d0abcd84398bc2d79ba1007bcaf486748457baab386bc142f30e63612819592c",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/actions.ts",
-        "line": 53,
-        "column": 18
-      },
-      "anchor": {
-        "ownerId": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-        "syntaxHash": "0378780cb082b599b329787e9d80211bcd6859bba753211853b369efa09a250b",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/schema.ts",
-        "line": 45,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "module:src/components/blocks/FeedbackModal/schema.ts",
-        "syntaxHash": "84918b9e51ece376c4771215fc28687cbf243806df27d1e9660ac6bd2369432b",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {
-        "file": "src/components/blocks/FeedbackModal/schema.ts",
-        "line": 52,
-        "column": 7
-      },
-      "anchor": {
-        "ownerId": "module:src/components/blocks/FeedbackModal/schema.ts",
-        "syntaxHash": "b49cc1def4b0ad9d33b4407e20fced5d734c0ddaa3244b7f69eaf27780067295",
         "occurrence": 0
       }
     },
