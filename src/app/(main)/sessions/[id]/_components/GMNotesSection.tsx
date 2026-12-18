@@ -105,6 +105,7 @@ export const GMNotesSection = ({
         >
           <Textarea
             rows={6}
+            aria-label="GMメモ"
             placeholder="メモを入力..."
             {...register('memo')}
           />

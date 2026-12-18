@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "d99d90e023ab73f44f252589c94e9abaf19ab15d31aa8996238eb29e292f2f21",
+    "fingerprint": "bc7eac7e7267831f95948109baef34c64fb2bdd1c19cf860d6dbcf68b58b28be",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -623,10 +623,10 @@
         "path": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx",
         "hash": "d6f2e0eb691caf4aa3d70d6cedc8f650e59885d75ec1d05283c32dfbbc430029"
       },
-      {"path": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "hash": "66b11532aa24527b3d096e690f8bf7d9a57fd788a4801599056ed8f0a8dcbc9d"},
+      {"path": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "hash": "cc675c1cf4aba72a867cf7ccda365823fa0d29cb50fbe60cffa3379947368896"},
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-        "hash": "5cd8cf6ffbf2b1aded9b565e2cd507749c1bf8230a742c6877f7587789d827ca"
+        "hash": "d6a01b93d8e6cc1d45394829d098ef1abcf94eb2e7af21040cc4fbef579caf84"
       },
       {
         "path": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx",
@@ -26605,7 +26605,7 @@
       "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx#CharacterSheetEdit",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 135, "column": 22}
+      "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 136, "column": 22}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
@@ -87525,10 +87525,10 @@
         "tag": "intrinsic:a",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-          "line": 126,
+          "line": 127,
           "column": 11,
-          "startLine": 125,
-          "endLine": 132
+          "startLine": 126,
+          "endLine": 133
         },
         "locator": ["render", "intrinsic:div", "when:true"],
         "kind": "interaction",
@@ -89919,7 +89919,7 @@
         "id": "surface-site:39de7dcdb942784ed9f18526365dcd01a1f07aeda1fc490b0962062711d5facc",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
         "tag": "function:src/components/elements/field-error/field-error.tsx#FieldError",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 111, "column": 11, "startLine": 111, "endLine": 111},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 112, "column": 11, "startLine": 112, "endLine": 112},
         "locator": ["render", "intrinsic:section", "when:true", "intrinsic:form"],
         "kind": "mount"
       },
@@ -92011,7 +92011,7 @@
         "id": "surface-site:4bd71226dd1afb24efa22864ffd2911d0edc4a81072620496729f4d1d452f365",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
         "tag": "export:src/components/elements/textarea/textarea.tsx#Textarea",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 106, "column": 11, "startLine": 106, "endLine": 110},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 106, "column": 11, "startLine": 106, "endLine": 111},
         "locator": ["render", "intrinsic:section", "when:true", "intrinsic:form"],
         "kind": "mount"
       },
@@ -93735,10 +93735,10 @@
         "tag": "export:src/components/elements/button/button.tsx#Button",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-          "line": 100,
+          "line": 101,
           "column": 13,
-          "startLine": 95,
-          "endLine": 104
+          "startLine": 96,
+          "endLine": 105
         },
         "locator": ["render", "intrinsic:form", "intrinsic:div"],
         "kind": "interaction",
@@ -94314,7 +94314,7 @@
           "line": 79,
           "column": 9,
           "startLine": 78,
-          "endLine": 115
+          "endLine": 116
         },
         "locator": ["render"],
         "kind": "interaction",
@@ -97731,7 +97731,7 @@
         "id": "surface-site:83d4d24734ef1da4bd71659134befa194abbc133f3b0289f1f0d18146ab33637",
         "ownerId": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Failed/render",
         "tag": "function:src/app/(main)/sessions/error.tsx#ErrorPage",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 183, "column": 5, "startLine": 183, "endLine": 186},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 219, "column": 5, "startLine": 219, "endLine": 222},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -98436,10 +98436,10 @@
         "tag": "function:src/components/elements/field-error/field-error.tsx#FieldError",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-          "line": 90,
+          "line": 91,
           "column": 9,
-          "startLine": 90,
-          "endLine": 90
+          "startLine": 91,
+          "endLine": 91
         },
         "locator": ["render", "intrinsic:form"],
         "kind": "mount"
@@ -103025,10 +103025,10 @@
         "tag": "export:src/components/elements/button/button.tsx#Button",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-          "line": 157,
+          "line": 158,
           "column": 11,
-          "startLine": 152,
-          "endLine": 160
+          "startLine": 153,
+          "endLine": 161
         },
         "locator": ["render", "intrinsic:div", "when:false"],
         "kind": "interaction",
@@ -105994,10 +105994,10 @@
         "tag": "export:src/components/elements/icon-button/icon-button.tsx#IconButton",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-          "line": 141,
+          "line": 142,
           "column": 9,
-          "startLine": 141,
-          "endLine": 150
+          "startLine": 142,
+          "endLine": 151
         },
         "locator": ["render", "intrinsic:div", "when:true"],
         "kind": "mount"
@@ -106654,7 +106654,7 @@
         "id": "surface-site:d6527816a9f69f782ece1ff55d3afbf602f77dce96a730fdc8459764bc30e765",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
         "tag": "intrinsic:form",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 103, "column": 11, "startLine": 102, "endLine": 141},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 103, "column": 11, "startLine": 102, "endLine": 142},
         "locator": ["render", "intrinsic:section", "when:true"],
         "kind": "interaction",
         "event": "submit"
@@ -108032,7 +108032,7 @@
         "id": "surface-site:e2e15babc07341ac7379e4fde60bf8b0d74ebde0ca5ef77cc56aa59e0aab2c97",
         "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
         "tag": "export:src/components/elements/button/button.tsx#Button",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 127, "column": 15, "startLine": 121, "endLine": 130},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 128, "column": 15, "startLine": 122, "endLine": 131},
         "locator": ["render", "intrinsic:section", "when:true", "intrinsic:form", "intrinsic:div"],
         "kind": "interaction",
         "event": "click"
@@ -109232,7 +109232,7 @@
         "id": "surface-site:ee2b03b91334d2a5c7a39b1593ad5ece4b362cb3d5b4e01dde43422469e70f54",
         "ownerId": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Loading/render",
         "tag": "function:src/app/(main)/sessions/[id]/_components/SessionDetailSkeleton.tsx#SessionDetailSkeleton",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 100, "column": 17, "startLine": 100, "endLine": 100},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 103, "column": 17, "startLine": 103, "endLine": 103},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -109638,7 +109638,7 @@
           "line": 83,
           "column": 11,
           "startLine": 83,
-          "endLine": 88
+          "endLine": 89
         },
         "locator": ["render", "intrinsic:form", "intrinsic:div"],
         "kind": "mount"
@@ -113781,7 +113781,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 103, "column": 11, "startLine": 102, "endLine": 141},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 103, "column": 11, "startLine": 102, "endLine": 142},
                 "from": {"kind": "site", "siteId": "surface-site:50ce16fef3b081cb3904abc6dc32fbd6bb14a9abfd4d265f4eaaae6b018fca58"},
                 "to": {"kind": "site", "siteId": "surface-site:d6527816a9f69f782ece1ff55d3afbf602f77dce96a730fdc8459764bc30e765"}
               },
@@ -114983,10 +114983,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 141,
+                  "line": 142,
                   "column": 9,
-                  "startLine": 141,
-                  "endLine": 150
+                  "startLine": 142,
+                  "endLine": 151
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:cea19f41c1751f3e04ff462e9326fa6d4f6a459d697af9b6bcb5e90d3b1ddbe0"}
@@ -114999,7 +114999,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 147, "column": 20},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 148, "column": 20},
                 "from": {"kind": "site", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"},
                 "to": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"}
               }
@@ -120908,7 +120908,7 @@
                   "line": 79,
                   "column": 9,
                   "startLine": 78,
-                  "endLine": 115
+                  "endLine": 116
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:60eb26869c8b67b67e447aff4cd2082dbdceb79ad848d59ee3655097c39d6802"}
@@ -121105,7 +121105,7 @@
                   "line": 83,
                   "column": 11,
                   "startLine": 83,
-                  "endLine": 88
+                  "endLine": 89
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:f3116202d0a3b1765cb2efe83eca2f0ba85e46e96b4fbf9659ee50c3c6701466"}
@@ -125434,7 +125434,7 @@
             "flow": [
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 183, "column": 5, "startLine": 183, "endLine": 186},
+                "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 219, "column": 5, "startLine": 219, "endLine": 222},
                 "from": {"kind": "node", "nodeId": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Failed"},
                 "to": {"kind": "site", "siteId": "surface-site:83d4d24734ef1da4bd71659134befa194abbc133f3b0289f1f0d18146ab33637"}
               },
@@ -125482,7 +125482,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 185, "column": 7},
+                "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 221, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:53635468568fd6625d94073d510adb7cc189706354dcdf6f634355ea42870833"},
                 "to": {"kind": "prop", "ownerId": "function:src/app/(main)/sessions/error.tsx#ErrorPage", "name": "reset"}
               }
@@ -127537,17 +127537,17 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 157,
+                  "line": 158,
                   "column": 11,
-                  "startLine": 152,
-                  "endLine": 160
+                  "startLine": 153,
+                  "endLine": 161
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 157, "column": 20},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 158, "column": 20},
                 "from": {"kind": "site", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"},
                 "to": {"kind": "handler", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"}
               }
@@ -129645,7 +129645,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 106, "column": 11, "startLine": 106, "endLine": 110},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 106, "column": 11, "startLine": 106, "endLine": 111},
                 "from": {"kind": "site", "siteId": "surface-site:50ce16fef3b081cb3904abc6dc32fbd6bb14a9abfd4d265f4eaaae6b018fca58"},
                 "to": {"kind": "site", "siteId": "surface-site:4bd71226dd1afb24efa22864ffd2911d0edc4a81072620496729f4d1d452f365"}
               },
@@ -130081,10 +130081,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 141,
+                  "line": 142,
                   "column": 9,
-                  "startLine": 141,
-                  "endLine": 150
+                  "startLine": 142,
+                  "endLine": 151
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:cea19f41c1751f3e04ff462e9326fa6d4f6a459d697af9b6bcb5e90d3b1ddbe0"}
@@ -130097,7 +130097,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 147, "column": 20},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 148, "column": 20},
                 "from": {"kind": "site", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"},
                 "to": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"}
               }
@@ -139180,10 +139180,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 100,
+                  "line": 101,
                   "column": 13,
-                  "startLine": 95,
-                  "endLine": 104
+                  "startLine": 96,
+                  "endLine": 105
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:5aee4b976e9504d9ef6294bee729b1f082ff5bbe2913b3c6f0d40203b2aaab13"}
@@ -141023,17 +141023,17 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 157,
+                  "line": 158,
                   "column": 11,
-                  "startLine": 152,
-                  "endLine": 160
+                  "startLine": 153,
+                  "endLine": 161
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 157, "column": 20},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 158, "column": 20},
                 "from": {"kind": "site", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"},
                 "to": {"kind": "handler", "siteId": "surface-site:b5322adbbaa623ecb7f866785000d85326cd0777e6dff594ab4a784bfe00eb35"}
               }
@@ -141922,7 +141922,7 @@
                   "line": 79,
                   "column": 9,
                   "startLine": 78,
-                  "endLine": 115
+                  "endLine": 116
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:60eb26869c8b67b67e447aff4cd2082dbdceb79ad848d59ee3655097c39d6802"}
@@ -142885,7 +142885,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 127, "column": 15, "startLine": 121, "endLine": 130},
+                "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 128, "column": 15, "startLine": 122, "endLine": 131},
                 "from": {"kind": "site", "siteId": "surface-site:50ce16fef3b081cb3904abc6dc32fbd6bb14a9abfd4d265f4eaaae6b018fca58"},
                 "to": {"kind": "site", "siteId": "surface-site:e2e15babc07341ac7379e4fde60bf8b0d74ebde0ca5ef77cc56aa59e0aab2c97"}
               },
@@ -165183,10 +165183,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 126,
+                  "line": 127,
                   "column": 11,
-                  "startLine": 125,
-                  "endLine": 132
+                  "startLine": 126,
+                  "endLine": 133
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:249d821ef28b446852b3a99034750cc5ef058041284c82cbcb41e077c7a169d3"}
@@ -176118,10 +176118,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 126,
+                  "line": 127,
                   "column": 11,
-                  "startLine": 125,
-                  "endLine": 132
+                  "startLine": 126,
+                  "endLine": 133
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:249d821ef28b446852b3a99034750cc5ef058041284c82cbcb41e077c7a169d3"}
@@ -208383,10 +208383,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx",
-                  "line": 100,
+                  "line": 101,
                   "column": 13,
-                  "startLine": 95,
-                  "endLine": 104
+                  "startLine": 96,
+                  "endLine": 105
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:5aee4b976e9504d9ef6294bee729b1f082ff5bbe2913b3c6f0d40203b2aaab13"}
@@ -227052,7 +227052,7 @@
                   "line": 83,
                   "column": 11,
                   "startLine": 83,
-                  "endLine": 88
+                  "endLine": 89
                 },
                 "from": {"kind": "site", "siteId": "surface-site:b09d9179e5390b0fd234b85e99a1f9af4462a86ba891865abf23844b01eeb449"},
                 "to": {"kind": "site", "siteId": "surface-site:f3116202d0a3b1765cb2efe83eca2f0ba85e46e96b4fbf9659ee50c3c6701466"}
@@ -247328,7 +247328,7 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 126, "column": 17},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 127, "column": 17},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx#CharacterSheetEdit",
           "syntaxHash": "0a37229479d21b3e048998b69e20a6b0354b4cb2eec5ba1ffc45a528b0a5c35c",
@@ -247354,7 +247354,7 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 126, "column": 17},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 127, "column": 17},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx#CharacterSheetEdit",
           "syntaxHash": "0a37229479d21b3e048998b69e20a6b0354b4cb2eec5ba1ffc45a528b0a5c35c",
@@ -254810,7 +254810,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 185, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 221, "column": 14},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Failed/render",
           "syntaxHash": "b4434304122a0fc8dd9eea55eee69aabfd36fb0f229aa33000ecd50361efedf1",
@@ -255074,7 +255074,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 109, "column": 13},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx", "line": 110, "column": 13},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
           "syntaxHash": "b08ec0c4d0296aa9bf648967f33d9f6d4d58eade4ace3ec263219f867da1240c",
@@ -255096,7 +255096,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 87, "column": 13},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 88, "column": 13},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx#CharacterSheetEdit",
           "syntaxHash": "421ed9234b8e1caca57bd901d2385118dccf18a5ebd569028dcf1b883832e427",
@@ -255123,7 +255123,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 87, "column": 13},
+        "source": {"file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx", "line": 88, "column": 13},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/CharacterSheetEdit.tsx#CharacterSheetEdit",
           "syntaxHash": "421ed9234b8e1caca57bd901d2385118dccf18a5ebd569028dcf1b883832e427",
@@ -278500,7 +278500,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 104, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 107, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -278512,7 +278512,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 107, "column": 39},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 110, "column": 39},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -278524,7 +278524,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 108, "column": 33},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 111, "column": 33},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -278536,7 +278536,19 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 110, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 113, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          "syntaxHash": "cdd83b7a6511d099bf106b0bdac75171920afcd849579e9c360c5822db7d3da4",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsParticipantWithoutSheet"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 127, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "9a5bbed719665c09fcef55efb5efec696cca0e7f1200f96011161f0eadc26473",
@@ -278548,7 +278560,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 114, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 131, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "7a3e8b47560c762fc51017fec4be0b00c7e808d0509a70fa81da85e03405a0ad",
@@ -278560,11 +278572,35 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 125, "column": 31},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 143, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          "syntaxHash": "5ddb3e07b27bc46f9dcf8b70f9a26bc17e3b2ad571fc5553bf99e1197c8bae58",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CloseRecruitingFailed"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 153, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
           "occurrence": 3
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CancelApplicationFailed"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 161, "column": 31},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 4
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Empty"},
         "mountSiteIds": []
@@ -278572,11 +278608,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 126, "column": 37},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 162, "column": 37},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 4
+          "occurrence": 5
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Preparation"},
         "mountSiteIds": []
@@ -278584,11 +278620,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 128, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 164, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 5
+          "occurrence": 6
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MultipleDates"},
         "mountSiteIds": []
@@ -278596,11 +278632,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 131, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 167, "column": 36},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 6
+          "occurrence": 7
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#InProgress"},
         "mountSiteIds": []
@@ -278608,11 +278644,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 132, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 168, "column": 35},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 7
+          "occurrence": 8
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Completed"},
         "mountSiteIds": []
@@ -278620,11 +278656,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 133, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 169, "column": 35},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 8
+          "occurrence": 9
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Cancelled"},
         "mountSiteIds": []
@@ -278632,11 +278668,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 137, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 173, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 9
+          "occurrence": 10
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileParticipant"},
         "mountSiteIds": []
@@ -278644,11 +278680,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 142, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 178, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 10
+          "occurrence": 11
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileGuest"},
         "mountSiteIds": []
@@ -278656,11 +278692,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 147, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 183, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 11
+          "occurrence": 12
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobilePending"},
         "mountSiteIds": []
@@ -278668,11 +278704,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 152, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 188, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 12
+          "occurrence": 13
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileEmpty"},
         "mountSiteIds": []
@@ -278680,11 +278716,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 157, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 193, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 13
+          "occurrence": 14
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobilePreparation"},
         "mountSiteIds": []
@@ -278692,11 +278728,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 162, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 198, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 14
+          "occurrence": 15
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileMultipleDates"},
         "mountSiteIds": []
@@ -278704,11 +278740,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 167, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 203, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 15
+          "occurrence": 16
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileInProgress"},
         "mountSiteIds": []
@@ -278716,11 +278752,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 172, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 208, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 16
+          "occurrence": 17
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileCompleted"},
         "mountSiteIds": []
@@ -278728,11 +278764,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 177, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 213, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 17
+          "occurrence": 18
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileCancelled"},
         "mountSiteIds": []
@@ -278740,11 +278776,11 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 191, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 227, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 18
+          "occurrence": 19
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileFailed"},
         "mountSiteIds": []
@@ -278752,7 +278788,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 69, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 72, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "61636fdc5f2dfcb133e8e6f906927b5ad958b97860bcfb2f3a3679c5193d17ea",
@@ -278764,7 +278800,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 93, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 96, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "syntaxHash": "c0fb3f0993cd27904f2caf65571de14eaed8ac65627745b1ba4327f33b687ce8",
@@ -290209,23 +290245,33 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CancelApplicationFailed/beforeEach",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 155, "column": 15},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CloseRecruitingFailed/beforeEach",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 145, "column": 15},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Default/play",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 71, "column": 9},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 74, "column": 9},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Failed/render",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 182, "column": 11},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 218, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Loading/render",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 100, "column": 11},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 103, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#meta/render",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 39, "column": 11},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 42, "column": 11},
         "kind": "symbol"
       },
       {
@@ -304273,127 +304319,142 @@
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsGuest",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 108, "column": 33},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 111, "column": 33},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsParticipant",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 107, "column": 39},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 110, "column": 39},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsParticipantWithoutSheet",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 113, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsPending",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 114, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 131, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#AsVisitor",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 110, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 127, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CancelApplicationFailed",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 153, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Cancelled",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 133, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 169, "column": 35},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#CloseRecruitingFailed",
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 143, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Completed",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 132, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 168, "column": 35},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 69, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 72, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Empty",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 125, "column": 31},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 161, "column": 31},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Failed",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 182, "column": 11},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 218, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#InProgress",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 131, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 167, "column": 36},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 100, "column": 11},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 103, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 93, "column": 14},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 96, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileCancelled",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 177, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 213, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileCompleted",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 172, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 208, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileEmpty",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 152, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 188, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileFailed",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 191, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 227, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileGuest",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 142, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 178, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileInProgress",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 167, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 203, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileLoading",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 104, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 107, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileMultipleDates",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 162, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 198, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobileParticipant",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 137, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 173, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobilePending",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 147, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 183, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MobilePreparation",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 157, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 193, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#MultipleDates",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 128, "column": 3},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 164, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx#Preparation",
-        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 126, "column": 37},
+        "source": {"file": "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx", "line": 162, "column": 37},
         "kind": "entry"
       },
       {

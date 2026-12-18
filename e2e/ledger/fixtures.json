@@ -96,6 +96,10 @@
     "actors": []
   },
   {
+    "id": "session-detail-operation-stories",
+    "actors": []
+  },
+  {
     "id": "page-primary-action-stories",
     "actors": []
   },
