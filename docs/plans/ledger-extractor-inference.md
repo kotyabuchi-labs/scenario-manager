@@ -724,7 +724,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 25-1. 部品の本体を読む
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceAdapters.ts`、`surfaces.ts`、`surfaceDecorativeIcons.ts`、`scripts/e2e/extractors/surfaceForwardRef.test.ts`（新設）
 - 変更内容: `react` の `forwardRef` の render を部品の本体として読む（Button の特別扱いを一般化）。phosphor の `isDecorativeProp` に条件式・リテラルの union・数値の式を足す。`next/image`・`next/script` は描画だけの部品（`on*` があれば診断）。RHF の `FormProvider`・jotai の `Provider` は子を描くだけ。`Heading` の既定値と、その mount で渡されたリテラルを読む（UI は union の和集合をとらない）。
@@ -748,11 +748,11 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Review Checkpoint: Batch 25
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 25 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 25 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: UI −70〜−73。新しい surface が多く出る。部品の中が見えて増えうる。
 
@@ -760,7 +760,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 26-1. Ark の部位とスタイル付きの部位
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceAdapters.ts`、`scripts/e2e/extractors/surfaceStyleContext.test.ts`（新設）
 - 変更内容: ToggleGroup・RadioGroup・NumberInput・Select の部位と `ark.div` を `arkSlots`・events に足す。createStyleContext の `withProvider`/`withContext` で包んだ部品を、`src/lib/create-style-context.tsx` の実際の形（`Object.fromEntries(entries.filter(...))` で作った props の spread を含む）を確かめたうえで、第1引数の Ark の部品として扱う。テストの fixture は実際のファイルの形を写す。
@@ -786,11 +786,11 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Review Checkpoint: Batch 26
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 26 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 26 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: PR-B のマージ後に main を取り込み、PR-C を draft で開いて push し、PR の CI（全件）が通る
 
 見込み: UI −11。新しい surface が出る。
@@ -844,7 +844,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-1. 調べてから決める
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceSites.ts`、`surfaces.ts`、各テスト
 - 変更内容: SITE_AMBIGUOUS（兄弟の同じ部品・別の分岐の同じ部品）の site が、今 surface の ID を持っているか（契約から参照されているか）を最初に確かめる。持っていなければ、衝突した site にだけ兄弟の順番か分岐の位置を locator に足す（衝突しない site の ID は変えない）。持っていれば、止めてユーザーに相談する。RENDER_LIMIT は、同じ描画の結果を覚えて訪問を減らす。覚えるキーには site の ID を決める入力（entry・`mountSiteIds`・frame の値）を含める。上限の値は上げない。
@@ -887,7 +887,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-4. データの `.map` を代表の1件で描く（F-2。Batch 18 から移した）
 
-- [ ] 完了
+- [x] 完了
 
 - 内容は Step 18-1・18-2 のとおり。Batch 18 の試行の差分（`batch18-f2.patch`、共有メモのフォルダー）を出発点にする。
 - 試行で出た binding 65 件の主な場所: `SectionToc.tsx`、`CharacterSheetEdit.tsx`、`VideoSection.tsx`、`ReviewCard.tsx`、`ParticipationRequestDialog.tsx`、`SessionRow.tsx`、`NotificationRow.tsx`、`PlayHistoryRow.tsx`、`ApplicationCard.tsx`、`ScenarioCard.tsx`、`tags-input.tsx`、`pagination.tsx`、`dropdown.tsx`、`modal.tsx` ほか。
@@ -979,11 +979,11 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Review Checkpoint: Batch 28
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 28 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行（PR-C の最終）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 28 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（PR-C の最終）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] PR の締めの手順（PR-C）
 
 見込み: UI −28〜−33。
@@ -994,7 +994,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 29-1. 見え方が変わっただけの surface を契約待ちにする
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/e2e/ledgerRefresh.ts`、`scripts/e2e/surfaceMigration.ts`、`scripts/e2e/staticGate.ts`、`scripts/e2e/surfacePendingDiagnostic.ts`、各テスト、`docs/testing/e2e-ledger-howto.md`・`docs/testing/e2e-surface.md`
 - 背景: 今は、比較元に無い契約不足（deficiency）を、承認があっても足せない。そのため、抽出器が読めるようになって前からある操作が見えると、契約とテストを書くまで抽出器の変更を入れられない（PR-C で約 370 件）。
@@ -1011,22 +1011,22 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Review Checkpoint: Batch 29
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 29 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 29 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 30: product と story の Program を1つにする（PR-C）
 
 Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた `ts.Program` と型チェッカーを1つだけ作り、product と story の context は、それぞれ自分の入口からたどれるファイルだけを見る。inventory は1バイトも変えない。
 
 ### Step 30-1. 1つの Program から2つの context を作る
-- [ ] `scripts/e2e/source.ts`: product と story の入口を合わせた rootNames で Program を1回だけ作り、型チェッカーも共有する。
-- [ ] context ごとに、入口から import・`/// <reference path>`・型参照の指示をたどったファイルの集合を作る。`indexedFiles`・manifest（contents）・診断・`getSourceFiles()` を、この集合で絞る。たどるときは、公開 API（`ts.resolveModuleName` と同じ CompilerHost・モジュール解決のキャッシュ）で解決する。試しで使った内部 API は使わない。
-- [ ] 全ファイルを見ていた3か所（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）は、context の絞った一覧を使う。Program から直接 `getSourceFiles()` を呼ばない。
-- [ ] テスト: story からしか import されないファイルの呼び出しが、product の context の「全ファイルの呼び出し元」に入らないこと（反例は1つの条件だけに当てる）。
-- [ ] 確かめ: 変更の前後で `pnpm e2e:inventory` の出力が1バイトも変わらないこと。時間を2回測って、この Batch の記録に書く。
+- [x] `scripts/e2e/source.ts`: product と story の入口を合わせた rootNames で Program を1回だけ作り、型チェッカーも共有する。
+- [x] context ごとに、入口から import・`/// <reference path>`・型参照の指示をたどったファイルの集合を作る。`indexedFiles`・manifest（contents）・診断・`getSourceFiles()` を、この集合で絞る。たどるときは、公開 API（`ts.resolveModuleName` と同じ CompilerHost・モジュール解決のキャッシュ）で解決する。試しで使った内部 API は使わない。
+- [x] 全ファイルを見ていた3か所（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）は、context の絞った一覧を使う。Program から直接 `getSourceFiles()` を呼ばない。
+- [x] テスト: story からしか import されないファイルの呼び出しが、product の context の「全ファイルの呼び出し元」に入らないこと（反例は1つの条件だけに当てる）。
+- [x] 確かめ: 変更の前後で `pnpm e2e:inventory` の出力が1バイトも変わらないこと。時間を2回測って、この Batch の記録に書く。
 
 ### Batch 30 の記録（2026-12-18）
 
@@ -1038,10 +1038,10 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 - 確かめ: `pnpm e2e:ledger:update` で生成物の差分は 0 件。時間は 177 秒から 78〜88 秒（3回）。
 
 ### Review Checkpoint: Batch 30
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`
-- [ ] inventory の一致（生成物に差分が出ないこと）
-- [ ] `/review-diff`
-- [ ] コミット
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`
+- [x] inventory の一致（生成物に差分が出ないこと）
+- [x] `/review-diff`
+- [x] コミット
 
 ## 保留の件数の記録
 
@@ -1160,6 +1160,28 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
 
+
+## PR-C の区切り（2026-12-18）
+
+ユーザーの判断で、PR-C（#107）はここで区切って main に入れる。
+
+PR-C で終えたもの:
+
+- Batch 25（25-1）: forwardRef などで包んだ部品の中をたどる
+- Batch 26（26-1）: Ark の部位と `createStyleContext` で包んだ部品をたどる
+- Batch 28（28-1・28-4・上限の見直し）: 同じ ID になった描画の site の区別、データ配列の `.map` を代表の1件で描く、経路の式の数で探索を打ち切らない
+- Batch 29（29-1）: 変えていない行の UI 不足を、承認つきで契約待ちにする
+- Batch 30（30-1）: product と story の Program を1つにする
+- Batch 31: 生成物の目録を小さくする
+- Batch 32: site の区別を探索の前に構文から決める
+- 結果: 曖昧の診断 0 件、契約のある binding 169 件の ID は変わらない。契約待ちは PR-B を取り込んで 1,608 件。
+
+次の PR（PR-D 以降、main から新しいブランチで）に回すもの:
+
+- Batch 27（その他の推論で解けるもの）
+- Step 28-3（後回しにした F-1 を戻す。前提の上限の見直しと PR-B の Batch 20 は済んでいる）
+- 各 Batch の「台帳の書き直しと契約」（25-2・26-2・27-3・28-2）の契約の部分。台帳の書き直しは PR-C の各 Batch で済み、見えるようになった binding は契約待ちに入っている。契約とテストは画面ごとに PR を分け、件数の多い画面から書く。契約待ちが 0 件になったら #95 を閉じる。
+- Batch 26 の区切りと Batch 28 の「PR の締めの手順（PR-C）」は、PR-C のマージで終わる。PR-D の最初にチェックする。
 ## ファイル一覧
 
 ### 新規ファイル
