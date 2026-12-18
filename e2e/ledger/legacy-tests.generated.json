@@ -9266,6 +9266,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/recruitment-list-operations.spec.ts",
+      "titlePath": [
+        "スマホの募集一覧で絞り込みシートを開き、条件を変えて結果を見る・閉じることができる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-list-operations.spec.ts\",[\"スマホの募集一覧で絞り込みシートを開き、条件を変えて結果を見る・閉じることができる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "187e4d1e718e7b3e5a1cb21874a85d6250fc5f60539ffebdd41f5c66b2d98989",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-list-sheet-operations",
+      "variant": "sheet-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-list-operations.spec.ts",
+      "titlePath": [
+        "募集一覧の常設の絞り込み・並び替え・条件の解除・もっと見る・再試行を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-list-operations.spec.ts\",[\"募集一覧の常設の絞り込み・並び替え・条件の解除・もっと見る・再試行を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "13930c8b9ec7da856ad40a880c34cf660d4653da035cd6c9eee040a0bce1140a",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-list-panel-operations",
+      "variant": "panel-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-list-operations.spec.ts",
+      "titlePath": [
+        "募集詳細の左の縮めた一覧で絞り込み・行のリンク・もっと見る・再試行を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-list-operations.spec.ts\",[\"募集詳細の左の縮めた一覧で絞り込み・行のリンク・もっと見る・再試行を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8ce23ff3abee34cd9c38a4be5ddf4d883b9d1061c10a81bcb7f8f8188243a38a",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-compact-list-operations",
+      "variant": "compact-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/request-character-sheets.spec.ts",
       "titlePath": [
         "キャラシの登録を促すと、送ったことを画面の上部に出す"

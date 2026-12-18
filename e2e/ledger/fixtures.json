@@ -112,6 +112,10 @@
     "actors": []
   },
   {
+    "id": "recruitment-list-operation-stories",
+    "actors": []
+  },
+  {
     "id": "scenarios-browse-stories",
     "actors": []
   },

@@ -1,0 +1,223 @@
+[
+  {
+    "scenarioId": "recruitment-list-operation-stories",
+    "title": "募集一覧と縮めた一覧の絞り込みと操作",
+    "cases": [
+      {
+        "caseId": "storybook-recruitment-list-panel-operations",
+        "title": "募集一覧の常設の絞り込み・並び替え・条件の解除・もっと見る・再試行を操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-list-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ad51ade77de2e381e66003784547ed3efdb20f8db903e8178fdd7188d04e15f4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c6afab16eb6bed17dee3c6893a9fd14c296423cb7737f6e0fecee2116944fd06",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:95e434154a959b03afd08e2470ce027e90670fccedf6180084e7f8db00a2b360",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ff56c9c6762a582bf6288f69ae3d600f8267a7f165269e3b7116450fcc7ade91",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f19ceb5aa2302f4f3a8c8462a1882dfd12bb265d787fad1b6d2c61e5bb460caa",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:690d104b4c59267ecb5e7ea073380de764905b8a5896b68c510992b4629f67be",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c512bf3e8c706ca8db3018d3bf8cf9d03c3cf23c57ff1ac7af07660f3f7aea1e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:78fecb698ef52e125e690c0ed904dd9416f4392a4d9769057b10ea2a94f37aa6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a3c703a7436d7be1772274d645881ea0de3a0aca12ebeb5ae1ba2f3bf88fbc62",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e5b24fb9b8f4aebab62e84d24ce4430351c834ca9f0a67ad26494561f838bfe2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b531282505903bf276c2e4b8a61c9d46bec52001fb54830379984787315209fd",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-list-sheet-operations",
+        "title": "スマホの募集一覧で絞り込みシートを開き、条件を変えて結果を見る・閉じることができる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-list-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:8e7feec951de76c498aab6841fefbd9622b9798c5a03b460a6fc916f297fe47d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:620c49609b805e66a84283e041af44e6ddb41a276050b573e91a9f8f53ce2ed2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1ab8a9eacb469b7c2e4384f5a887727e3c9c16224876a83a0ff266d5221f0812",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9991c00d832a7e3fabe4da08376544d1bb833eab075b9bf18df0d0f72eb00a93",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:93b35fac5e157db27a04cfa9e4b4e21f17d45c7c4ea791dfc2a4a513708ff7e5",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:589ff5b7ff4d1a8ab18931f267dab114157d17015d921c7d4ea174f6e5b73165",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a822f04468492fecb5079e38c0feec974925936a16c3e45ab9ddaeaec6ded30e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-compact-list-operations",
+        "title": "募集詳細の左の縮めた一覧で絞り込み・行のリンク・もっと見る・再試行を操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-list-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:2b93cf1a6a23031cb8e6be501d6fcd1cbb8f0a42465b391dff4c841437dc4ca9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4480fb8e4ab2e12e97bf00347ff063f93daf1e2a32900d846bebf7e1073ba019",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9527e15bf38c4cc2ff6808c149d60952cd46d10f9c08c17bcca717693cd1afe4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fbec5a00afa83ae40bd6d3f210775ba182ccb6a09022de7442a5564da84f7591",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f3082219036fe210cf1977c8b8b4fe7b69394d411ddf4d15aeb7ed805ee8c5af",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:25ef96e74939f982d4290d6d86318e3f21291af0d9c5596513cfd991452e5aab",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:684e3034fb689b9d188e83cf81e478944ae0d0b4cc3dcffca2816426fbf67d8d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3e75f024f3d23fa499adb6eb9c8bac3ac287df471344fd7430a3c5b6664590e3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5a04ccb75fa465ee8d1fda42817219f97c00b0da66fae84f2a24abb82aad5ed6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0a432e2d1b143499f4a49ed83be369f17edb46c9b5b40ced15fa3b6637a6cfba",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

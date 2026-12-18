@@ -83996,7 +83996,7 @@
         "id": "surface-site:02f7c431fbeb8029499aeede42818cbf7c14553397f937ce1ee49be420f66e91",
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Failed/render",
         "tag": "function:src/app/(main)/recruitments/error.tsx#ErrorPage",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 91, "column": 5, "startLine": 91, "endLine": 94},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 104, "column": 5, "startLine": 104, "endLine": 107},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -87762,7 +87762,7 @@
         "id": "surface-site:26b99fafac219cc86bedfdbb34b6dd329ae8bb2841d97afbf816a8f4f98d88f6",
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Loading/render",
         "tag": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailSkeleton.tsx#RecruitmentDetailSkeleton",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 81, "column": 17, "startLine": 81, "endLine": 81},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 94, "column": 17, "startLine": 94, "endLine": 94},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -230997,7 +230997,7 @@
             "flow": [
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 91, "column": 5, "startLine": 91, "endLine": 94},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 104, "column": 5, "startLine": 104, "endLine": 107},
                 "from": {"kind": "node", "nodeId": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Failed"},
                 "to": {"kind": "site", "siteId": "surface-site:02f7c431fbeb8029499aeede42818cbf7c14553397f937ce1ee49be420f66e91"}
               },
@@ -231045,7 +231045,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 93, "column": 7},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 106, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:53635468568fd6625d94073d510adb7cc189706354dcdf6f634355ea42870833"},
                 "to": {"kind": "prop", "ownerId": "function:src/app/(main)/recruitments/error.tsx#ErrorPage", "name": "reset"}
               }
@@ -241735,7 +241735,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 93, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 106, "column": 14},
         "anchor": {
           "ownerId": "function:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Failed/render",
           "syntaxHash": "b4434304122a0fc8dd9eea55eee69aabfd36fb0f229aa33000ecd50361efedf1",
@@ -264089,7 +264089,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 53, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 57, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
@@ -264101,7 +264101,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 54, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 58, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
@@ -264113,7 +264113,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 58, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 62, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "439a27b6de3f688164a4b5a8970a4c0f826a8f51b6e7249d745058d24d548c82",
@@ -264125,7 +264125,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 62, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 66, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "216924a7c246a7bb36d4df96f22a563d6963711f68c395526f7a7338c1dcdb2b",
@@ -264137,7 +264137,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 66, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 70, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "1f8b066e3e22f9cbd3e2384b5bec040d03ee88b533672acf14397315ec03cf5c",
@@ -264149,7 +264149,31 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 85, "column": 3},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 83, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          "syntaxHash": "a543bbb7c15ab27e6dde4a6d9e6f72eec5e11b91bb1eee2e45b95322c895b0d1",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#ListHasMore"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 87, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          "syntaxHash": "030871e1ae026797dc66b4fca98a20c554747069a5f1037c8aa489d0f47bd020",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#ListRetryRecovers"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 98, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -264161,7 +264185,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 51, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 54, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
@@ -264173,7 +264197,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 52, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 55, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
@@ -264185,7 +264209,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 56, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 59, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "79a466ac1c19d50fc08738798de60e5d826e98458a4a04373c0498da22e56e81",
@@ -264197,7 +264221,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 60, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 63, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "41ab9a325760f570cc527c7b421d2903fdd1f04f2f2e563a542f53ba5c9f70ed",
@@ -264209,7 +264233,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 67, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 70, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "a9a6c45b07cd01e23da80a9eb72befc17ff7cb1cfda9e4ffa9634abd36c177d5",
@@ -264221,7 +264245,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 71, "column": 31},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 74, "column": 31},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -264233,7 +264257,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 72, "column": 33},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 75, "column": 33},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -264245,13 +264269,37 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 73, "column": 32},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 76, "column": 32},
         "anchor": {
           "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
           "occurrence": 2
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Failed"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 77, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          "syntaxHash": "58ca0ed144e90d05ada924d12c7098db8d8e9dc353e9d1623c8176b489ac77fa",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#HasMore"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 81, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          "syntaxHash": "702401bc1d88e41683d90cc9e8c7e6c89c608ed3917107577f56bd1e61186964",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#RetryRecovers"},
         "mountSiteIds": []
       },
       {
@@ -278339,12 +278387,12 @@
       },
       {
         "id": "function:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Failed/render",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 90, "column": 11},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 103, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Loading/render",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 81, "column": 11},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 94, "column": 11},
         "kind": "symbol"
       },
       {
@@ -292499,82 +292547,102 @@
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 53, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 57, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Failed",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 90, "column": 11},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 103, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Guest",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 58, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 81, "column": 11},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#LoadingMobile",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 85, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 54, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#MultipleDates",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 66, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Pending",
         "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 62, "column": 14},
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#ListHasMore",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 83, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#ListRetryRecovers",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 87, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Loading",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 94, "column": 11},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#LoadingMobile",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 98, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Mobile",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 58, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#MultipleDates",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 70, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx#Pending",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx", "line": 66, "column": 14},
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 51, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 54, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#DetailOpen",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 60, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 63, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Empty",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 71, "column": 31},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 74, "column": 31},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Failed",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 73, "column": 32},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 76, "column": 32},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#HasMore",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 77, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 72, "column": 33},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 75, "column": 33},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 52, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 55, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#RetryRecovers",
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 81, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#SignedIn",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 67, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 70, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx#WithActiveFilters",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 56, "column": 14},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx", "line": 59, "column": 14},
         "kind": "entry"
       },
       {

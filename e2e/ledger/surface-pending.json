@@ -130,20 +130,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:0a432e2d1b143499f4a49ed83be369f17edb46c9b5b40ced15fa3b6637a6cfba",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:0b65eefbcd76a160bec8e27b0d5225e65351a3cb3877de2648f1801b58147069",
         "aspect": "contract",
         "layer": null,
@@ -327,20 +313,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:19e1f31bb3f801e6fe81e6b95e4f84cc7a00cd251b4a1cc66da1463eed46c5b7",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:1ab8a9eacb469b7c2e4384f5a887727e3c9c16224876a83a0ff266d5221f0812",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -550,35 +522,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:25ef96e74939f982d4290d6d86318e3f21291af0d9c5596513cfd991452e5aab",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:266d06ec3c2f5b8e654357f2fc208577fd34ae65c74b751343f42a516a3e020e",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:2b93cf1a6a23031cb8e6be501d6fcd1cbb8f0a42465b391dff4c841437dc4ca9",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -788,20 +732,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:3e75f024f3d23fa499adb6eb9c8bac3ac287df471344fd7430a3c5b6664590e3",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:3f70e9ed6819a41d00a6dd866fd7f67e2d193d94b06e5066f7ded294177e416d",
         "aspect": "contract",
         "layer": null,
@@ -873,20 +803,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:441467da87831af5e6dfb898861e1c91597298b20cbc834e124634cce7ca61de",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:4480fb8e4ab2e12e97bf00347ff063f93daf1e2a32900d846bebf7e1073ba019",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -1096,20 +1012,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:589ff5b7ff4d1a8ab18931f267dab114157d17015d921c7d4ea174f6e5b73165",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:5956bdae94b7ff4daa73e0ea9c76b4c080737c43369693b9018811e698a7303b",
         "aspect": "contract",
         "layer": null,
@@ -1139,20 +1041,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:59ea0266e6be5a296bd2cff39b2de5f73796a5329471527a40bee81d68644e72",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:5a04ccb75fa465ee8d1fda42817219f97c00b0da66fae84f2a24abb82aad5ed6",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -1264,20 +1152,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:620c49609b805e66a84283e041af44e6ddb41a276050b573e91a9f8f53ce2ed2",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:63764fa7e613de25c0edaa8f22edef035d224d2906debb086ef4e606617ce6f5",
         "aspect": "contract",
         "layer": null,
@@ -1292,49 +1166,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:684e3034fb689b9d188e83cf81e478944ae0d0b4cc3dcffca2816426fbf67d8d",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:68507cae63b8cd292512d470c3dd23ab4f72a7a48a9c07f32dacb3bcc9573974",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:690d104b4c59267ecb5e7ea073380de764905b8a5896b68c510992b4629f67be",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -1475,20 +1307,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:7639e3960a7a553189f967ff7438758c702e78f10a8f89db7dd50dbfc20bdb34",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:78fecb698ef52e125e690c0ed904dd9416f4392a4d9769057b10ea2a94f37aa6",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -1824,20 +1642,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:8e7feec951de76c498aab6841fefbd9622b9798c5a03b460a6fc916f297fe47d",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:8ee0b47cb2b6fa6982123b97c9e4bce842d38804b62331aca84fa26c6373183b",
         "aspect": "contract",
         "layer": null,
@@ -1922,20 +1726,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:93b35fac5e157db27a04cfa9e4b4e21f17d45c7c4ea791dfc2a4a513708ff7e5",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:9518f39124183cf68f0785e9cd3df204b3e6f31366bd1fa50662b434dc1f441f",
         "aspect": "contract",
         "layer": null,
@@ -1950,35 +1740,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:9527e15bf38c4cc2ff6808c149d60952cd46d10f9c08c17bcca717693cd1afe4",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:9593285ca02c321dd3d1f0d08e2344e5ca26cf233ef656256ed7fbbb5f588523",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:95e434154a959b03afd08e2470ce027e90670fccedf6180084e7f8db00a2b360",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -2063,20 +1825,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:9892d680f447fa643bf562801069b15fb365b5204e88931198a2322afa55c01e",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:9991c00d832a7e3fabe4da08376544d1bb833eab075b9bf18df0d0f72eb00a93",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -2216,34 +1964,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:a3c703a7436d7be1772274d645881ea0de3a0aca12ebeb5ae1ba2f3bf88fbc62",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:a4f78036aef316f2c8aa6393f29ca922cf9edad08ec142c182e354077be4d44b",
         "aspect": "contract",
         "layer": null,
@@ -2287,20 +2007,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:a70e3e527a077ea4e7204874d6fd60dfb280ebef7abad8f13b63f7aa29520856",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:a822f04468492fecb5079e38c0feec974925936a16c3e45ab9ddaeaec6ded30e",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -2440,20 +2146,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:ad51ade77de2e381e66003784547ed3efdb20f8db903e8178fdd7188d04e15f4",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:ae0aee48e12cbb3b931bb118853d40b3bcfef4f564e332ccacad17cef375bb86",
         "aspect": "contract",
         "layer": null,
@@ -2525,20 +2217,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:b0a27df3be9d8ec23ff32fe269d20232361bfb6bab16285ba01a38e411eb05c8",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:b531282505903bf276c2e4b8a61c9d46bec52001fb54830379984787315209fd",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -2762,20 +2440,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:c512bf3e8c706ca8db3018d3bf8cf9d03c3cf23c57ff1ac7af07660f3f7aea1e",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:c568dd424f2720f7aef2ea462cd74f34e397bc8f62ef2db1c73f51875fabfffc",
         "aspect": "contract",
         "layer": null,
@@ -2791,20 +2455,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "surface:c616737ec708921f383eb6b8067a4c32f05e40809df5ff26abe0292b6bcb8c0c",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:c6afab16eb6bed17dee3c6893a9fd14c296423cb7737f6e0fecee2116944fd06",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -3294,20 +2944,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:e5b24fb9b8f4aebab62e84d24ce4430351c834ca9f0a67ad26494561f838bfe2",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:e5d5993a1e37ace7a2a3c72fd56ad165453f616417aed849921385f222dd127e",
         "aspect": "contract",
         "layer": null,
@@ -3476,35 +3112,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:f19ceb5aa2302f4f3a8c8462a1882dfd12bb265d787fad1b6d2c61e5bb460caa",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:f282ba1aea9adc24791d2ea58f8e0fa0add7a9193a9eed5e3e3d36e749c8e07d",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:f3082219036fe210cf1977c8b8b4fe7b69394d411ddf4d15aeb7ed805ee8c5af",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -3658,20 +3266,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:fbec5a00afa83ae40bd6d3f210775ba182ccb6a09022de7442a5564da84f7591",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af",
         "aspect": "contract",
         "layer": null,
@@ -3728,35 +3322,7 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:fefef9f8e93d01bf5671993c08103b2f1e5a8e7d9dae76aac6b6fc974a3fdd7a",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "surface:ff56c9c6762a582bf6288f69ae3d600f8267a7f165269e3b7116450fcc7ade91",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
