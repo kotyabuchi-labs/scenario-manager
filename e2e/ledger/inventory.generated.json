@@ -264837,151 +264837,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 102, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "a4a0b9b7764b035b1c8ccd6a43c22a92cde19067fda46029081aba829e4d5127",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoSessions"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 106, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "20cf5df7187d422ee21328137168b1d4e7c30ad873f3cb1b7925658383439215",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LongContent"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 110, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "55668ef5d521544e82511a3b36afda0f3445bc77189a0645f6a5e2ea6651aae2",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LoggedOut"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
         "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 114, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "9057c82faac58b92b03a101cb7333fd0b2a7d742d97c9ff9b46a7ef1f13f1340",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Played"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 119, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "48872372f286274a49f2509e91c7a01d8cd1c259ddfdd3e55cb8060b5d3a6ba9",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#WithoutAside"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 135, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "a79c1db4ba3d468e6dcce74fd0c0b26ecb6889e804019f0bdb59645042d37e6f",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Mobile"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 138, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 1
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoImage"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 143, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 2
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoReviews"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 148, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 3
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoSessions"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 153, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 4
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLongContent"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 158, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 5
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoggedOut"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 163, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 6
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobilePlayed"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 87, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
@@ -264993,7 +264849,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 88, "column": 14},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 115, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           "syntaxHash": "f626dd1fc6fe672e70a0ba83a6a5a0411c1a3a3df560b5ae68732e74ed4f5601",
@@ -265005,7 +264861,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 91, "column": 3},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 118, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -265017,7 +264873,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 94, "column": 14},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 121, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           "syntaxHash": "c830fee6733de94c8924d5ba1283c1c3a153528a8d83a3048a4deb53784c56d2",
@@ -265029,13 +264885,193 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 98, "column": 14},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 125, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           "syntaxHash": "e7135529aef06f9ea10ee7b001b41aa1e5b24f9ef87e582d5436b16665e82a1a",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoReviews"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 129, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "a4a0b9b7764b035b1c8ccd6a43c22a92cde19067fda46029081aba829e4d5127",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoSessions"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 133, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "20cf5df7187d422ee21328137168b1d4e7c30ad873f3cb1b7925658383439215",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LongContent"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 137, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "55668ef5d521544e82511a3b36afda0f3445bc77189a0645f6a5e2ea6651aae2",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LoggedOut"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 141, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "9057c82faac58b92b03a101cb7333fd0b2a7d742d97c9ff9b46a7ef1f13f1340",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Played"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 146, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "48872372f286274a49f2509e91c7a01d8cd1c259ddfdd3e55cb8060b5d3a6ba9",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#WithoutAside"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 163, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "f8e55fde49c4276e560cfdae29063f9a408af313a5e021c5b543bb3358276a50",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListHasMore"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 168, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "c597ffa8710bc46c8374cb115f2582f42c3c5873d0bf1c095760e84fabaf9f6a",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListFetchFailed"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 173, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "1a961636f84621603be2dd3dbe8ed2caf4dd8ba8cae5521a39a1c5a49cbb870c",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListGuestPersonalCategory"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 179, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "a79c1db4ba3d468e6dcce74fd0c0b26ecb6889e804019f0bdb59645042d37e6f",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Mobile"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 182, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 1
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoImage"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 187, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 2
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoReviews"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 192, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 3
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoSessions"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 197, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 4
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLongContent"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 202, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 5
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoggedOut"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 207, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 6
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobilePlayed"},
         "mountSiteIds": []
       },
       {
@@ -278503,7 +278539,12 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#ScenarioDetailPagePreview",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 25, "column": 35},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 34, "column": 35},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#ScenarioDetailPagePreview/onRetry",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 62, "column": 26},
         "kind": "symbol"
       },
       {
@@ -292700,88 +292741,103 @@
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListFetchFailed",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 168, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListGuestPersonalCategory",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 173, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#CompactListHasMore",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 163, "column": 14},
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 87, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 88, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LoggedOut",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 110, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LongContent",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 106, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 135, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoading",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 91, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoggedOut",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 158, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLongContent",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 153, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoImage",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 138, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoReviews",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 143, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoSessions",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 148, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobilePlayed",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 163, "column": 3},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoImage",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 94, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoReviews",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 98, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoSessions",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 102, "column": 14},
-        "kind": "entry"
-      },
-      {
-        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Played",
         "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 114, "column": 14},
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Loading",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 115, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LoggedOut",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 137, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#LongContent",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 133, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Mobile",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 179, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoading",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 118, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLoggedOut",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 202, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileLongContent",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 197, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoImage",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 182, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoReviews",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 187, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobileNoSessions",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 192, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#MobilePlayed",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 207, "column": 3},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoImage",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 121, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoReviews",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 125, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#NoSessions",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 129, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#Played",
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 141, "column": 14},
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx#WithoutAside",
-        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 119, "column": 14},
+        "source": {"file": "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx", "line": 146, "column": 14},
         "kind": "entry"
       },
       {

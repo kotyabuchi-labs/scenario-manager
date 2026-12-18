@@ -481,3 +481,48 @@ test(
     await expect(fav).not.toBeChecked();
   },
 );
+
+test(
+  '2ペインのシナリオの縮めた一覧の続きあり・取得の失敗・未ログインの状態で、もっと見る・再試行・ログインの案内を操作できる',
+  {
+    tag: [
+      '@case:storybook-scenarios-compact-states',
+      '@variant:two-pane-states-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const list = page.getByRole('region', {
+      name: 'シナリオ一覧',
+      exact: true,
+    });
+    const rows = list.getByRole('listitem').getByRole('link');
+
+    await test.step('続きのある縮めた一覧の「もっと見る」で、続きの行が出る', async () => {
+      await openStory(page, 'pages-scenarios-詳細--compact-list-has-more');
+      await expect(rows).toHaveCount(3);
+      await list.getByRole('button', { name: 'もっと見る' }).click();
+      await expect(rows).toHaveCount(6);
+    });
+
+    await test.step('取得に失敗した縮めた一覧の「再試行」で、一覧が出る', async () => {
+      await openStory(page, 'pages-scenarios-詳細--compact-list-fetch-failed');
+      const alert = list.getByRole('alert').filter({
+        hasText: 'シナリオの取得に失敗しました',
+      });
+      await expect(alert).toBeVisible();
+      await alert.getByRole('button', { name: '再試行' }).click();
+      await expect(alert).toHaveCount(0);
+      await expect(rows).toHaveCount(6);
+    });
+
+    await test.step('未ログインで個人の分類を指定した空の縮めた一覧の「ログイン」で、ログインを案内する', async () => {
+      await openStory(
+        page,
+        'pages-scenarios-詳細--compact-list-guest-personal-category',
+      );
+      await list.getByRole('button', { name: 'ログイン', exact: true }).click();
+      await expect(authPrompt(page)).toBeVisible();
+    });
+  },
+);

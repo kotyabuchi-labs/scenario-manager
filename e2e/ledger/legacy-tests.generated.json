@@ -9472,6 +9472,23 @@
     {
       "file": ".storybook/tests/scenarios-browse.spec.ts",
       "titlePath": [
+        "2ペインのシナリオの縮めた一覧の続きあり・取得の失敗・未ログインの状態で、もっと見る・再試行・ログインの案内を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"2ペインのシナリオの縮めた一覧の続きあり・取得の失敗・未ログインの状態で、もっと見る・再試行・ログインの案内を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9bce9cdf75bd10fe0302ae282d1ae969d9c5c9670338171816abbc52b16b9200",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-compact-states",
+      "variant": "two-pane-states-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
         "シナリオ一覧で、並び替え・もっと見る・絞り込み・カードのリンクとお気に入りを操作できる"
       ],
       "project": "",

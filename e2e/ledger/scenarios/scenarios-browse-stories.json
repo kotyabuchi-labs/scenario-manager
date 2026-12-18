@@ -437,6 +437,41 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenarios-compact-states",
+        "title": "2ペインのシナリオの縮めた一覧の続きあり・取得の失敗・未ログインの状態で、もっと見る・再試行・ログインの案内を操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenarios-browse-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:881450b2dfec668abcfa341913af30f15ea9768342e55f72b03fca6b1fd7204a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:dab451a0ac7bbd2e3c62a4e232820d868879019c9a960c160839e9e73d67fd77",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:73e4004b6dade776ca7dfd238c3bd069917d5bfd220f0056459bee73b29b00ec",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-states-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }
