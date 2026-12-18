@@ -1,5 +1,5 @@
 import { isNil } from 'ramda';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, mocked, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
@@ -20,6 +20,9 @@ import contentMeta, {
   Preparation as PreparationContent,
 } from './_components/SessionDetailContent.stories';
 import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
+import { cancelApplicationAction, updateSessionPhaseAction } from './actions';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -106,6 +109,20 @@ export const MobileLoading: Story = {
 };
 export const AsParticipant: Story = { ...ParticipantContent, name: '参加者' };
 export const AsGuest: Story = { ...GuestContent, name: 'ゲスト' };
+/** キャラクターシートを登録していない参加者。「登録」から URL を入れられる。 */
+export const AsParticipantWithoutSheet: Story = {
+  name: '参加者（キャラシ未提出）',
+  args: {
+    ...ParticipantContent.args,
+    session: {
+      ...meta.args.session,
+      ...ParticipantContent.args?.session,
+      participants: (ParticipantContent.args?.session?.participants ?? []).map(
+        (participant) => ({ ...participant, characterSheetUrl: null }),
+      ),
+    },
+  },
+};
 /** ログイン済みで、まだ参加していない人。参加申請のダイアログを開ける。 */
 export const AsVisitor: Story = {
   name: '未参加',
@@ -120,6 +137,25 @@ export const AsPending: Story = {
     timeline: (AsParticipant.args?.timeline ?? []).filter(
       ({ type }) => type !== 'approved',
     ),
+  },
+};
+/** 募集の締め切りが失敗する主催者。閉じて開き直すとエラーが消える。 */
+export const CloseRecruitingFailed: Story = {
+  name: '募集の締め切りに失敗',
+  beforeEach: () => {
+    mocked(updateSessionPhaseAction).mockResolvedValueOnce(
+      err(new Error('募集の締め切りに失敗しました')),
+    );
+  },
+};
+/** 申請の取り消しが失敗する承認待ちの人。閉じて開き直すとエラーが消える。 */
+export const CancelApplicationFailed: Story = {
+  ...AsPending,
+  name: '申請の取り消しに失敗',
+  beforeEach: () => {
+    mocked(cancelApplicationAction).mockResolvedValueOnce(
+      err(new Error('申請の取り消しに失敗しました')),
+    );
   },
 };
 export const Empty: Story = { ...EmptyContent, name: '空' };

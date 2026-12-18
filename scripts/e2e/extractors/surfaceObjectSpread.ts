@@ -760,7 +760,7 @@ const enclosingFunction = (node: ts.Node) => {
   return parent;
 };
 
-const spreadUse = (node: ts.Identifier) => {
+export const spreadUse = (node: ts.Identifier) => {
   let expression: ts.Node = node;
   while (
     isTransparent(expression.parent) &&

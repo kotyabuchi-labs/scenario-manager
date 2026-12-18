@@ -82,6 +82,7 @@ export const CharacterSheetEdit = ({
         <div className={styles.participants_csEditInputRow}>
           <Input
             type="url"
+            aria-label="キャラクターシートURL"
             placeholder="https://..."
             size="xs"
             {...register('url')}

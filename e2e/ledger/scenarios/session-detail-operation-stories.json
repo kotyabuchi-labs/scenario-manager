@@ -1,0 +1,393 @@
+[
+  {
+    "scenarioId": "session-detail-operation-stories",
+    "title": "セッション詳細の入力と操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-detail-complete",
+        "title": "主催者は開催中のセッションを完了にでき、完了の確認と完了後の案内をそれぞれの方法で閉じられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d389b74330505a091c572344fdc29bd1e1f803444df8c46fefa5deca5a9f6836",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2e0a5d9ed67c8c1d0f447ec3fd0b7141ba7bac350f842b4573e96eef791039b9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2ec03266ffc3b76d550981e55c4c46f155ffd85a209730978fe77fb1d920b7cb",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9726213a99deb28925f0241969b0a9c1824eef05785ba0d6ee33ea4fde6c1b40",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:62fa1deb416d2ae56993ac62b038fdb1a73d69b584b28ac4444aa809e54f5f84",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c3539530a8771cba75121fba47754198617edcc4fe3a251aa8aa288dee1d9826",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:34710d5fb7797771a8f5c9a90e136a9d99f46a7ec72748fdb31cfcdd577d9ab4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0431f3107b4ac26427bdb8d6af89928b5e01a37d6fcd49cf1ab310002af7a2dd",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-basic-info-inputs",
+        "title": "主催者は基本情報の編集で入力欄を変え、シナリオを名前・ID・システムで探して選べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ad204d52be1b5d3039c69938e942f98ee3e6575b0098bd5b3d286f9d4c51ccb6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c3c12df7e5c3ee48aab04cd1f0423ad6845f8117c390a82e224b8bac51a22691",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7d97ee498b8d6d87b01cbdb68a56a655084d6635a5faf0230631dae68a4a2a00",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:955179fdc4a67faa481b1b5d7db89832bf4d8a3605568638855e4b31075e03eb",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:25c2c067084b8bd1c74f5366bc67bb2ce22a8f5eb93171060aa623d4be3dc42a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6a85b10198e051b21f1769f16ff9cb9e1d2f6d656857d3e48bd0de947a3a4fe8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:751fd4bb3919c2abf286207c345ab19b01d410a658dd492fa435d0c4243eaaf4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:079654db3e9a88e373bc324c722848e7861d04c3218b1b235b7e3f89481dc68f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fdada68376fdc2cc2385d16eaad4a8e981edac2b995a0774ad0b7d95a35fd70b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:68aa509b25763de6803cf54e54932506af70b2c7fac86818c1e4c300ff26c2d7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cd5e2192d420de239736f0cc7740758a7f61246302a70cf8920a446ebf5009b2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:32c766855cd5169d0ad1ea2abba3404432225e31312ed3b16e47a028abbdc505",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3dbd7aa026d64236b9e6d2c535b281febd87fba2f19f6686623e3caa450cb823",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:643dde7e84b732d64188a2f1761d49dd8cbd1f686548f05e333397ab9efb3250",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:be808e02f4be3278f366115ae51f2bf598ca6203099f6132ca3c72f1fa774692",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:968dad98f34fbd279412905941cf06d0fa95d28b9dc471363a97d41e609c0e51",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-manager-tools",
+        "title": "主催者はリンクの開く先・編集・削除の確認、GMメモ、目次、他の参加者のキャラシを扱える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:00a990d839b9f0a122a623c01619b5685014b816397ab0becbb437c41eb268ed",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:03f6f38368e0d688b233393b6b5e399c268ec94072975bb7b0a50f766ec0bf83",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:138ce9b17f7e8bd368b93c3227ecaca48b35b6b8265afd9cbce7c4b70257e59e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e7a6d7922997492a561dcdb474952f20bf4af3d4673ed325821d86bc634cc03d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7eb0c749a05fc7155d7c9c532101529c211df91179480f6fc3715988383170f6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:767c2becb3b6c23be01ef2646af823368d9a3998aba40c8c75e40134a6ac528f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:23895e24ebaa772938ded659aa01fcd0767ff2528bc964e45061d153eafb5d4f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:79a3cab3e5893e020ee6587e891f925862d7a73bd2e2464152c53bd3a1248202",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d4746c4ed86ce764c28ed4f57cb647a2ad5f4ea163ca8fe4cbcebb4e9702e13e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7cc7d1102b4977721e90c7bb2574016b2a56bda4b75f136b3db094237a8b1c3d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-character-sheet",
+        "title": "参加者は自分のキャラシのURLを開き、編集してキャンセル・保存できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:8146e061ea2f3217a1ee210c8431c39804e08bfb4bbd8e956ff254e313d1cdc6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:24304db3e8950026b9d48ceb9d26c49e3322318cedf355c478068049a7320f98",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:11af8fa4cf15276b22df8540739a9d4aa5fb1a90fbbf4fc247463e3c4645120a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bbdbd7db9bba140d5dada311dd1280bd00ae91606c4ba8aec49ef205fd80bb38",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:406f407cfb37a4a101371be8b9ab5274ad307d868a3923f6158d9fe6f0d0a44a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-character-sheet-register",
+        "title": "キャラシ未提出の参加者は「登録」からURLの入力を始められる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:3ec82d5595f6f29a7a8dbb1447f68ce008a7c51d94bcc698a3020723a65b6ff5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-without-sheet-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-toc-mobile",
+        "title": "スマホの主催者は目次のダイアログから節へ移ると、ダイアログが閉じる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:edc507b11359e525a05201b9dae21693e09d2b298fe2b2b77328ee033b764618",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c21f022501adbe4b2bfabdd32714e81ff7eb934f3613eb375180b87ba6418706",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:698fd42d7ebd6b3c6c3e0a822454f28519d9a8382c9fc5238230bb420abfda0b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-close-recruiting-error",
+        "title": "募集の締め切りの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ee84c74cfeef366b1c6aca3ad634a3b56097f36bd9386adc46044e9c2f5f2fa5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "close-recruiting-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-cancel-application-error",
+        "title": "申請の取り消しの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:47a8b915f7d7c73baf2d0c3389bf54977f4e1642bfd87fb096bb277f2d47a50a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "cancel-application-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]
