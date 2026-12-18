@@ -10131,6 +10131,142 @@
       "caseId": "storybook-session-scenario-search-filters",
       "variant": "smart-filters",
       "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "カレンダー表示で取得に失敗した月・出したスケジュール・日程未定の組を、それぞれの再試行で取り直せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"カレンダー表示で取得に失敗した月・出したスケジュール・日程未定の組を、それぞれの再試行で取り直せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "fe14d880897aafaea83a3e4f8e1a166b3d614807604b2b6acbbdc1220a08a122",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-calendar-retry",
+      "variant": "calendar-retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "カレンダー表示で重ねる切り替え・月の送り・日と月の一覧のリンクを操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"カレンダー表示で重ねる切り替え・月の送り・日と月の一覧のリンクを操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1e3c85739e2ae788925b5ca94d9cdefcf680efbd59f9dc1e42e085bc858fe062",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-calendar",
+      "variant": "calendar-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "スマホのカレンダー表示で、日ごとの一覧の項目は詳細へのリンク"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"スマホのカレンダー表示で、日ごとの一覧の項目は詳細へのリンク\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a8fcc545ec2b375c537aab7745d9d9c4f8d0b634905b281bdda9b1266f650315",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-agenda",
+      "variant": "calendar-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "スマホの絞り込みシートを開閉し、中で表示の切り替え・履歴・次の開催・小さなカレンダーを操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"スマホの絞り込みシートを開閉し、中で表示の切り替え・履歴・次の開催・小さなカレンダーを操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "29778fed9e6a8d7ce47f185658ee1656d519fb1d71f297df9dc89d2d8416bbca",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-filter-sheet",
+      "variant": "default-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "セッション一覧で左の列・予定のセクション・並び替え・表示形式を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"セッション一覧で左の列・予定のセクション・並び替え・表示形式を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6aa457e8d6309f37905f30c28b2c5dbf7a79bf2c0d75cae9267858dad0ce3ec9",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-list",
+      "variant": "default-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "一覧の取得に失敗したセクションは再試行で取り直し、日程未定の組も続きを読み込める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"一覧の取得に失敗したセクションは再試行で取り直し、日程未定の組も続きを読み込める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "64909deccbed436da422f7977d260ffd392e67679b2eaee0a4aca18c5c36f6ae",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-retry",
+      "variant": "retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "参加予定が空のときは公開卓を探すリンクを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"参加予定が空のときは公開卓を探すリンクを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c6c90e9518d0a1ff61e6204a5b7a6d8ae846f82ddef940a47bc8e6de09ee2906",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-empty",
+      "variant": "empty-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/sessions-browse.spec.ts",
+      "titlePath": [
+        "詳細を開いた縮めた一覧で、取得の失敗を再試行し、続きの読み込み・表示の切り替えができる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"詳細を開いた縮めた一覧で、取得の失敗を再試行し、続きの読み込み・表示の切り替えができる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e31f06bc4d0ede04c06c3c26b0736ef62eeb807bdd5accc0e565e6ad21471b5c",
+      "serialGroup": null,
+      "caseId": "storybook-sessions-browse-compact-retry",
+      "variant": "detail-open-retry-1920",
+      "binding": "main"
     }
   ],
   "setups": [
