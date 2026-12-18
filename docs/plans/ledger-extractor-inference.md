@@ -822,7 +822,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 27-2. UI
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `callbacks.ts`、`surfaces.ts`、`surfaceLinkButton.ts`、各テスト
 - 変更内容: `onClickCapture`・`onScroll`・`onBlur`・`onKeyDown`・`onKeyUp`・`onComposition*`・`onMouseDown`・`onError` を対応するイベントに足す。Modal の rootProps の object の `onExitComplete` を Ark Dialog のイベントとして読む。`<Button asChild><Link href>` を Link の遷移として読む。RECURSION は、祖先に同じ部品がいても props が違えば再帰と見なさない（深さで止める）。DayPicker・`React.lazy` の部品、effect の中のローカルの描画関数。
@@ -858,6 +858,13 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 引数を別名（const の初期化子）までたどると、使う場所での型の絞り込み（`if (isNil(listPath)) return null` など）が消える。たどった先の型で決まらないときは、使う場所の型で評価する（`SessionDetailBackLink` の `buildSessionListHref(listPath, search)` は3つの一覧へ）。`as` は外して読むので、絞り込まれていない値は解かない。
 - 結果: NAVIGATION_UNKNOWN 60 → 56。増加は 0。
 - DayPicker（`ScheduleCalendar` の 2 件）は解かない。`components` に渡した自作の部品を、ライブラリが自分の props で描画するため、`onSelect` を足すだけでは中の操作を見落としたまま解けたことになる。「解けない保留」の表に書いた。
+
+#### Step 27-2 の締め（2026-12-18、PR-D）
+
+- `React.lazy` は `DevTools` の Agentation の1か所だけで、行き先は中を読めない外部パッケージの開発用の部品なので解かない（解いても保留は減らない）。
+- 一般の `cloneElement` は製品のコード（`src/` のテストと Story を除く）に無い。asChild で `<Link>` 以外を子にする形は `ImportSourceAside` の `<a target="_blank">` の1件で、既存のテストが `<span>` を子にする形を確定しないと決めているので、そのまま残す。
+- 棚卸しのときの「effect の中の描画関数 1件」は、今の保留に当たるものが無かった。effect のすぐ後ろにある描画の診断は `AuthPromptProvider` の `<AuthPromptContext value>` の1件だけで、これは #105（`<Context value>`）で扱う。
+- 受け入れ基準の「消える診断: UI 約40〜44」に対し、診断は UNSUPPORTED_EVENT −115・BUTTON_SLOT −13・RECURSION −5・NAVIGATION_UNKNOWN −4 が消えた。既存の surface の ID は変わっていない（既存の契約待ちは1件も消えていない）。本物の再帰（自分を描画する部品、互いに描画し合う部品）は今のまま診断する。
 
 ### Step 27-3. 台帳の書き直しと契約
 
@@ -1115,6 +1122,8 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 |---|---|---|
 | 実行時のデータ・URL で決まる遷移先 | `feedback.screenshotUrl`・`distribution.url`、`resolveSessionDetailReturnTo`・`heading.backHref` | 値が DB や URL から来る |
 | 書き換えられる値 | `let removeScrollListener`、`applyPatchRef.current` | 静的には値が決まらない。製品のコードを直せば消える |
+| 外部パッケージの部品を返す `React.lazy` | `DevTools` の Agentation | 行き先が中を読めない外部パッケージの部品で、開発のときだけ描画する |
+| asChild で `<Link>` 以外を子にする Slot | `ImportSourceAside` の `<a target="_blank">` | Slot が属性を合成した子の振る舞いを、要素の種類ごとに決める読み取りが要る。今は Link だけを読む |
 | ライブラリが中で描画する自作の部品 | react-day-picker の `DayPicker` の `components`（`ScheduleCalendar`） | ライブラリが自分の props で部品を描画する。中の操作を読むには、ライブラリごとの描画の約束を書いた読み取りが要る |
 
 ## Batch 31: 生成物の目録を小さくする（PR-C）
