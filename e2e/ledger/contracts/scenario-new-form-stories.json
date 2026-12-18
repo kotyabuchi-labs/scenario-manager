@@ -1,0 +1,418 @@
+[
+  {
+    "target": "surface:38d3e901ea5d3e6c12a04c22911cb87e359b0972a8a0dcdb6737d40ca6669c3b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで案内の「一覧に戻る」のリンクの行き先がシナリオ一覧（/scenarios）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで案内の「URLから読み込む」のリンクの行き先がシナリオの取り込み（/scenarios/import）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7e3da90e34c2b6b21e571192614b11a02ed8930b635a5a5a8ccec06e2c3c9e51",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで送信バーの「キャンセル」のリンクの行き先がシナリオ一覧（/scenarios）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioSubmitBar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで目次の「プレイ条件」の項目が、プレイ条件の節へのリンク（#play）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:078ee7275669d7dd9b275f4ff076044d0276b6fb7f94440b1faa45dd2f24194c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで目次の「プレイ条件」の項目を押すと、その項目が今いる節（aria-current=location）になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「シナリオ名」に入力すると、一覧のプレビューの見出しが入力した名前になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:08aeb8fa3413055a268f9167319e8e7c8d2254b12a1ed5de3514320cce1ae9d0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「ゲームシステム」で選んだシステムの名前が、一覧のプレビューに出る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:84a46c6372b49e6a81d72691d0aa8357e2294381c97714ae0b37754f498cf9d6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「ハンドアウト形式」で選んだ形式が選ばれた状態になり、必須の3項目がそろうと登録ボタンの説明が入力済みになって押せる状態になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/HandoutTypeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:88d7705ab7d8427103eaf21b1d2c1b7cfbf5d7f92e439d9b6006337633cd70ee",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「作者名」に入力した値が欄に入る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fbb1b09e78b4dd5c94c65e5ecbcfe9bc931ff4bb7d41da1b3ef9ad5ae1a44436",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「シナリオ概要」に入力すると、欄の下の文字数が入力した文字数になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/OverviewSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f673a6175f6f733fed709cd1aa05c908269a4bba5d5ffb130b791c088be33ab4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyでタグのチップを押すと選ばれた状態（aria-pressed=true）になり、一覧のプレビューにそのタグが出る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/TagToggleField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:480f216a387ef28852fae4a1067585bb5cbb6bd21a5e6096236cb9b5122b29f9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」の外枠の左端（リンクのアイコンの位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0cc2706a056b67858fb7fd38eb5090bc228495d07ef2feea7b29128f7e01a2da",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」が空のうちは読み込みの案内が出ず、読み込める配布ページのURLを入力すると案内が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」に BOOTH のURLを入力すると出る案内の「URLから読み込む」のリンクの行き先が、そのURLを付けた取り込み（/scenarios/import?url=…）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0b0ca6d817ef9506cd2335663151d216aea47a49606ee80c0bf63c225f6005c7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyでサムネイル画像を選んだあと「サムネイル画像を外す」を押すと、プレビューが消えて「画像を選ぶ」のボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/ScenarioThumbnailField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:621e9893fc0153b9400b439fec20ecae5c183165d4b3d0b7de3ef15185cf15f8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "入力済みのシナリオ登録の送信中Storyで、フォームを送信すると登録ボタンが「登録中」になり押せなくなる（aria-disabled=true）。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
