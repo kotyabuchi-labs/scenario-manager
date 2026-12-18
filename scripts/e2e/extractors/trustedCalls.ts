@@ -69,6 +69,8 @@ const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
  * フォームの値・エラーの状態を変えるだけの react-hook-form のメソッド。
  * 送信処理を走らせる handleSubmit は別に扱う。
  */
+/** 入力欄に渡す属性の object を返す react-hook-form のメソッド。 */
+const RHF_REGISTER_METHODS = ['register'];
 const RHF_STATE_METHODS = [
   'register',
   'reset',
@@ -1095,13 +1097,14 @@ export const createTrustedCalls = (
   const isPureConstruction = (node: ts.NewExpression) =>
     isPureLibrarySignature(node) &&
     (node.arguments ?? []).every(isPlainArgument);
-  const isRhfStateMethod = (value: ts.Expression) => {
+  /** useForm の戻り値から取り出した、names のどれかのメソッドか。 */
+  const isUseFormMethod = (value: ts.Expression, names: readonly string[]) => {
     const binding = bindingInfo(value);
     if (!isNil(binding)) {
       const pattern = binding.binding.parent;
       return (
         ts.isObjectBindingPattern(pattern) &&
-        RHF_STATE_METHODS.includes(
+        names.includes(
           staticName(binding.binding.propertyName ?? binding.binding.name) ??
             '',
         ) &&
@@ -1115,10 +1118,21 @@ export const createTrustedCalls = (
       ? alias(value.expression)
       : undefined;
     return (
-      RHF_STATE_METHODS.includes(value.name.text) &&
+      names.includes(value.name.text) &&
       !isNil(receiver) &&
       callsPackageExport(receiver, 'react-hook-form', 'useForm') &&
       !hasPropertyWrite(value.expression, value.name.text)
+    );
+  };
+  const isRhfStateMethod = (value: ts.Expression) =>
+    isUseFormMethod(value, RHF_STATE_METHODS);
+  /** useForm の register を、そのまま呼んだ式か。 */
+  const isRhfRegisterCall = (value: ts.Expression) => {
+    const call = unwrapExpression(value);
+    return (
+      ts.isCallExpression(call) &&
+      isNil(call.questionDotToken) &&
+      isUseFormMethod(call.expression, RHF_REGISTER_METHODS)
     );
   };
   /** Controller の render に直接渡された field の供給元を確認する。 */
@@ -1618,6 +1632,7 @@ export const createTrustedCalls = (
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
+    isRhfRegisterCall,
     isReactMemo,
     isTrustedPropCallback,
     rawDeclaration,

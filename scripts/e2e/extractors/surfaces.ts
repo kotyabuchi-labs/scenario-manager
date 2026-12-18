@@ -10,6 +10,7 @@ import {
 } from './surfaceAdapters';
 import { changesBinding, createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
+import { createHookFormRegisterReader } from './surfaceHookFormRegister';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createStaticConstantReader,
@@ -120,9 +121,12 @@ export const extractSurfaces = ({
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const constants = createStaticConstantReader(context);
   const props = createSurfaceProps(context.checker, index, constants);
-  // mountの供給元から確定できる属性を優先し、解けないデータのspreadは型で分かるメンバーだけを未知値で補う。
+  const readHookFormRegister = createHookFormRegisterReader(context, index);
+  // mountの供給元から確定できる属性を優先し、react-hook-form の register の結果は返るキーだけで読み、
+  // 解けないデータのspreadは型で分かるメンバーだけを未知値で補う。
   const readSpread: typeof props.readSpread = (frame, expression) =>
     props.readSpread(frame, expression) ??
+    readHookFormRegister(expression) ??
     readDataSpread(context.checker, expression);
   const adapters = createSurfaceAdapters(context, index);
   const contexts = createReactContextValues(context, index);
