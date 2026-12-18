@@ -928,11 +928,13 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-3. 後回しにした F-1 を戻す
 
-- [ ] 完了
+- [x] 完了
 
 - Batch 17 で後回しにした F-1（props で渡した配列の `.map` を、mount ごとの供給元で描く）を戻す。
 - 前提は2つ。1つは、上の上限の見直しが済み、F-1 でシナリオの layout の契約付き binding が消えないこと。もう1つは、`SectionToc` の `handleClick` の DOM API（`getElementById`・`preventDefault`・`scrollIntoView`・`getComputedStyle`・`scrollTo` など）の扱いが、PR-B の Batch 20（Web/Next の標準 API）で決まっていること。
 - about と users/[id] の `SectionToc` の 18 件に、契約と Storybook のテストを書く。
+
+- 記録（2026-12-18、PR-D）: F-1 は見送った（ユーザーの決定）。Step 28-4 の F-2（データの `.map` を代表の1件で描く）で、about と users/[id] の `SectionToc` はすでに台帳に出ていて（目次の binding 22 件、うち契約待ち 18 件）、この Step の目的は F-2 で満たした。F-1 を入れると、`SectionToc.stories` の Vertical・Horizontal の click と navigate（契約付きの 4 件）の ID が項目ごとの ID に変わり、契約待ちも項目の数だけ増える。目次の 18 件の契約とテストは、画面ごとの PR で書く。
 
 ### Step 28-4. データの `.map` を代表の1件で描く（F-2。Batch 18 から移した）
 
