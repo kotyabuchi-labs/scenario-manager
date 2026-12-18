@@ -2,7 +2,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import {
   SCHEDULE_EVIDENCE_TEST_COUNT,
@@ -14,7 +13,7 @@ import { loadLedger } from './ledger';
 import * as requirements from './requirements';
 import { validateLedger } from './requirements';
 import { prepareScheduleCheck } from './scheduleCheck';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { projectSurfaceGraph, withSurfaceNodes } from './surfaceProjection';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
@@ -87,8 +86,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   );
 
   const sourceInventory = buildInventory(
-    loadSource(fixture.root),
-    loadStorySurfaceContext(fixture.root),
+    ...loadProductAndStorySources(fixture.root),
   );
   const value = scheduleEvidenceFixture();
   const confirm = value.ledger.scenarios

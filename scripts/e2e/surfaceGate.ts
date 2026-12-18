@@ -5,6 +5,7 @@ import { readSnapshotFile } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
+import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   checkSurfaceMigration,
   checkSurfacePending,
@@ -38,6 +39,7 @@ import { join } from 'node:path';
 
 import type { PendingBaseline } from './baseline';
 import type { Inventory } from './inventorySchema';
+import type { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import type { SavedSurfaceState } from './surfaceMigration';
 import type { SurfaceMigrationHistoryProof } from './surfaceMigrationHistory';
 import type {
@@ -56,6 +58,7 @@ type SurfaceState = {
   inventory: Inventory;
   baseline: PendingBaseline;
   surfacePending: SurfacePending;
+  surfaceChanges?: ReturnType<typeof createFixedSurfaceLineChanges>;
 };
 
 type SurfaceGateInput = {
@@ -273,6 +276,13 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
     base,
     head: saved,
     current: state.surfacePending,
+    isSiteChanged: createSurfaceTargetChangeCheck({
+      root,
+      base: revisions.base,
+      head: isNil(revisions.eventPolicy) ? undefined : revisions.head,
+      analysis: state.inventory.surfaceAnalysis,
+      surfaceChanges: state.surfaceChanges,
+    }),
     ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
       ? {}
       : { allowDiagnostics: true }),

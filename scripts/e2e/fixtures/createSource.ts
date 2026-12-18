@@ -1,5 +1,6 @@
 import ts from 'typescript';
 
+import { isProjectSourceFile } from '../source';
 import { isSourceEntry } from '../sourceFiles';
 
 import { createHash } from 'node:crypto';
@@ -78,6 +79,7 @@ export const createSourceFixture = (
     program,
     checker: program.getTypeChecker(),
     files,
+    projectFiles: program.getSourceFiles().filter(isProjectSourceFile(program)),
     manifest: {
       files: manifestFiles,
       fingerprint: hash(JSON.stringify(manifestFiles)),

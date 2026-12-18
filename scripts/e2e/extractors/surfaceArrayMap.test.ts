@@ -94,8 +94,6 @@ describe('固定配列の標準mapによるJSX', () => {
       '(id) => <Item key={id} />',
     ],
     ['ブロック本文', "['a']", '(id) => { return <Item key={id} />; }'],
-    ['引数から受け取った配列', 'items', '(id) => <Item key={id} />'],
-    ['関数から取得した配列', 'getItems()', '(id) => <Item key={id} />'],
   ])('%sのmapを未解決の描画として報告する', (_name, source, callback) => {
     const result = inspect(`
       const Item = () => <button onClick={save} />;
@@ -271,6 +269,239 @@ describe('固定配列の標準mapによるJSX', () => {
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_RENDER_VALUE',
     ]);
+  });
+});
+
+describe('データ配列の標準mapによる代表描画', () => {
+  const scenarioType =
+    'type Scenario = { id: string; slug: string; title: string };';
+  const linkFiles = {
+    'lib.es2015.collection.d.ts': readFileSync(
+      require.resolve('typescript/lib/lib.es2015.collection.d.ts'),
+      'utf8',
+    ),
+    'node_modules/next/link.d.ts':
+      'export default function Link(props: { href: string }): unknown;',
+    'src/app/scenarios/[id]/page.tsx':
+      'export default function ScenarioPage() { return <main/>; }',
+  };
+  const render = (setup: string, expression: string) =>
+    inspect(
+      `
+      import Link from 'next/link';
+      ${scenarioType}
+      ${setup}
+      export default function Page() {
+        return <main>{${expression}}</main>;
+      }
+      `,
+      linkFiles,
+    );
+  const link =
+    '(s: Scenario) => <Link key={s.id} href={`/scenarios/${s.id}`}>{s.title}</Link>';
+
+  it.each([
+    'Scenario[]',
+    'readonly Scenario[]',
+  ])('%sのLinkを1件だけ描画する', (type) => {
+    const result = render(
+      `declare const scenarios: ${type};`,
+      `scenarios.map(${link})`,
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: ['page:src/app/scenarios/[id]/page.tsx'],
+    });
+    expect(
+      result.sites.filter(({ tag }) => tag === 'array:map:@item[*]'),
+    ).toEqual([
+      expect.objectContaining({
+        locator: expect.arrayContaining(['key=.id']),
+      }),
+    ]);
+    expect(
+      result.sites.filter(({ tag }) => tag === 'package:next/link#default'),
+    ).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      'callbackが識別子',
+      `declare const scenarios: Scenario[]; const renderRow = ${link};`,
+      'scenarios.map(renderRow)',
+    ],
+    // Mapにも配列と同じmapのシグネチャを渡し、受け手の型だけを変える。
+    [
+      'Map',
+      "declare const scenarios: Map<string, Scenario> & Pick<Scenario[], 'map'>;",
+      `scenarios.map(${link})`,
+    ],
+    [
+      '独自のmap',
+      'declare const scenarios: { map<T>(callback: (s: Scenario) => T): T[] };',
+      `scenarios.map(${link})`,
+    ],
+  ])('%sでは描画値を未解決のままにする', (_name, setup, expression) => {
+    const result = render(setup, expression);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+  });
+
+  it('配列と要素の名前の変更でsiteとbindingのIDを変えない', () => {
+    const original = render(
+      'declare const scenarios: Scenario[];',
+      `scenarios.map(${link})`,
+    );
+    const renamed = render(
+      'declare const records: Scenario[];',
+      'records.map((row: Scenario) => <Link key={row.id} href={`/scenarios/${row.id}`}>{row.title}</Link>)',
+    );
+    expect(original.diagnostics).toEqual([]);
+    expect(renamed.diagnostics).toEqual([]);
+    expect(original.sites.map(({ id }) => id)).toEqual(
+      renamed.sites.map(({ id }) => id),
+    );
+    expect(original.bindings.map(({ id }) => id)).toEqual(
+      renamed.bindings.map(({ id }) => id),
+    );
+  });
+
+  it('同じ親の下のmapをkeyのプロパティの道筋で区別する', () => {
+    const result = inspect(`
+      declare const items: { id: string; slug: string }[];
+      export default function Page() {
+        return <main>
+          {items.map((row) => <button key={row.id} onClick={save}/>)}
+          {items.map((row) => <button key={row.slug} onClick={reset}/>)}
+        </main>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    expect(
+      result.sites
+        .filter(({ tag }) => tag === 'array:map:@item[*]')
+        .map(({ locator }) => locator.at(-1)),
+    ).toEqual(expect.arrayContaining(['key=.id', 'key=.slug']));
+  });
+
+  it('mountごとに関数式の本文を1件描画する', () => {
+    const result = inspect(`
+      declare function load(): readonly { id: string }[];
+      const Rows = ({ action }: { action: () => void }) => (
+        <main>{load().map(function (row) { return <button key={row.id} onClick={action}/>; })}</main>
+      );
+      export default function Page() {
+        return <><Rows key="save" action={save}/><Rows key="reset" action={reset}/></>;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(2);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual(
+      expect.arrayContaining([
+        { kind: 'resolved', targetIds: ['action:src/app/actions.ts#save'] },
+        { kind: 'resolved', targetIds: ['action:src/app/actions.ts#reset'] },
+      ]),
+    );
+  });
+
+  it('propsのデータ配列もそのmountで1件描画する', () => {
+    const result = inspect(`
+      const Rows = ({ items }: { items: readonly { id: string }[] }) => (
+        <main>{items.map((row) => <button key={row.id} onClick={save}/>)}</main>
+      );
+      declare const data: readonly { id: string }[];
+      export default function Page() { return <Rows items={data}/>; }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.sites.map(({ tag }) => tag)).toContain('array:map:@item[*]');
+  });
+
+  it('keyの書き方が違っても、keyの道筋が同じmapは同じ組で区別する', () => {
+    const result = inspect(`
+      declare const first: { id: string }[];
+      declare const second: { id: string }[];
+      export default function Page() {
+        return <main>
+          {first.map((row) => <button key={row.id} onClick={save}/>)}
+          {second.map((item) => <button key={item.id} onClick={reset}/>)}
+        </main>;
+      }
+    `);
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_SITE_AMBIGUOUS',
+    );
+  });
+
+  it('同じ親とkeyの道筋で衝突するmapは、順番で区別する', () => {
+    const result = inspect(`
+      declare const first: { id: string }[];
+      declare const second: { id: string }[];
+      export default function Page() {
+        return <main>
+          {first.map((row) => <button key={row.id} onClick={save}/>)}
+          {second.map((row) => <button key={row.id} onClick={reset}/>)}
+        </main>;
+      }
+    `);
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_SITE_AMBIGUOUS',
+    );
+  });
+
+  it('動的な値を含む配列では要素のhrefを固定値として供給しない', () => {
+    const result = render(
+      `declare function readTitle(): string;
+      const rows = [
+        { id: 'a', href: '/scenarios/a', title: readTitle() },
+        { id: 'b', href: '/scenarios/b', title: readTitle() },
+      ];`,
+      'rows.map((row) => <Link key={row.id} href={row.href}>{row.title}</Link>)',
+    );
+    expect(result.bindings).toHaveLength(1);
+    expect(result.bindings[0]?.branches[0]?.resolution).toMatchObject({
+      kind: 'unresolved',
+    });
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    );
+  });
+
+  it('固定配列の隣にデータ配列を足しても既存のsiteとbindingのIDを保つ', () => {
+    const withData = (extra: string) =>
+      inspect(`
+        const fixed = ['a', 'b'] as const;
+        declare const data: { id: string }[];
+        export default function Page() {
+          return <main>
+            {fixed.map((id) => <button key={id} onClick={save}/>)}
+            ${extra}
+          </main>;
+        }
+      `);
+    const original = withData('');
+    const added = withData(
+      '{data.map((row) => <button key={row.id} onClick={reset}/>)}',
+    );
+    expect(original.diagnostics).toEqual([]);
+    expect(added.diagnostics).toEqual([]);
+    expect(original.bindings).toHaveLength(2);
+    expect(added.bindings).toHaveLength(3);
+    expect(added.sites.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(original.sites.map(({ id }) => id)),
+    );
+    expect(added.bindings.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(original.bindings.map(({ id }) => id)),
+    );
   });
 });
 
@@ -461,7 +692,7 @@ describe('importした固定データの描画', () => {
     );
   });
 
-  it('同じimport元とkeyで衝突する描画は曖昧なまま報告する', () => {
+  it('同じimport元とkeyで衝突する描画は、順番で区別する', () => {
     const result = inspect(
       `
       import { first, second } from './items';
@@ -477,8 +708,8 @@ describe('importした固定データの描画', () => {
           "export const first = ['same']; export const second = ['same'];",
       },
     );
-    expect(result.bindings).toEqual([]);
-    expect(result.diagnostics.map(({ code }) => code)).toContain(
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
       'SURFACE_SITE_AMBIGUOUS',
     );
   });
@@ -497,15 +728,21 @@ describe('importした固定データの描画', () => {
     ]);
   });
 
-  it.each([
-    "export let shared = ['save', 'reset'];",
-    "declare function value(): string; export const shared = ['save', value()];",
-  ])('読み取りだけでも静的なconstの条件を外れる配列は未解決にする %s', (declaration) => {
-    const result = renderImported(declaration);
+  it('読み取りだけでも固定配列がletで宣言されていれば未解決にする', () => {
+    const result = renderImported("export let shared = ['save', 'reset'];");
     expect(result.bindings).toEqual([]);
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_RENDER_VALUE',
     ]);
+  });
+
+  it('実行時の値を含む配列は代表の1件で描画する', () => {
+    const result = renderImported(
+      "declare function value(): string; export const shared = ['save', value()];",
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.sites.map(({ tag }) => tag)).toContain('array:map:@item[*]');
   });
 
   it.each([
@@ -543,7 +780,7 @@ describe('importした固定データの描画', () => {
 
   it.each([
     ['静的な行', "'説明'", '', true],
-    ['動的な値', 'readLabel()', '', false],
+    ['動的な値', 'readLabel()', '', true],
     [
       '別のmapで行を変更',
       "'説明'",

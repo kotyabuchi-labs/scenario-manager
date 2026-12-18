@@ -19,6 +19,7 @@ import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
 import { buildApprovalRequest } from './ledgerRebaseline';
 import { ARTIFACTS, collectStaticState } from './staticGate';
 import { readSurfaceStateAtRevision, SURFACE_ARTIFACTS } from './surfaceGate';
+import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   assertSurfaceMigrationUnchanged,
   checkSurfacePending,
@@ -101,23 +102,24 @@ export const refreshLedger = async (
   });
   const initial = await captureWriterState(root, revisions);
   // 作り直しは比較元と、通常更新は固定HEADと比べる。ゲートの比較相手と揃える。
+  const comparisonBase =
+    mode === 'rebaseline' ? revisions.base : revisions.head;
   const coreCompared = baselineSchema.parse(
     parseArtifact(
-      readRevisionFile(
-        root,
-        mode === 'rebaseline' ? revisions.base : revisions.head,
-        ARTIFACTS.baseline,
-      ),
+      readRevisionFile(root, comparisonBase, ARTIFACTS.baseline),
       ARTIFACTS.baseline,
     ),
   );
-  const state = await collectStaticState(root);
+  const state = await collectStaticState(root, {
+    ...revisions,
+    base: comparisonBase,
+  });
   const coreIssues = checkBaseline({
     base: coreCompared,
     head: state.baseline,
     current: state.baseline.items,
   });
-  // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
+  // coreの作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
   const issues =
     mode === 'rebaseline'
       ? coreIssues.filter((issue) => !isNewSourceDiagnostic(issue))
@@ -141,24 +143,25 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
+  const isSiteChanged = createSurfaceTargetChangeCheck({
+    root,
+    base: comparisonBase,
+    analysis: state.inventory.surfaceAnalysis,
+    surfaceChanges: state.surfaceChanges,
+  });
   let approvalRequest: ReturnType<typeof buildApprovalRequest> | undefined;
   if (mode === 'rebaseline') {
     assertSurfaceMigrationUnchanged(history.migration, working.migration);
-    // 作り直しでも、比較元に無い契約不足は保存しない（ゲートも承認があっても拒否する）。
     const compared = readSurfaceStateAtRevision(root, revisions.base);
     if (isNil(compared))
       throw new Error('作り直しの比較元にUI移行履歴がありません。');
-    const known = new Set(compared.pending.items.map(surfacePendingKey));
-    const added = state.surfacePending.items.filter(
-      (item) => !known.has(surfacePendingKey(item)),
-    );
-    const addedDeficiencies = added.filter(
-      (item) => item.category === 'deficiency',
-    );
-    if (addedDeficiencies.length)
-      throw new Error(
-        `作り直しで契約不足を増やせません: ${addedDeficiencies.length}件`,
-      );
+    const added = checkSurfacePending({
+      base: compared,
+      head: { pending: state.surfacePending, migration: working.migration },
+      current: state.surfacePending,
+      allowDiagnostics: true,
+      isSiteChanged,
+    });
     const core = coreIssues
       .filter(isNewSourceDiagnostic)
       .map(({ subject }) => subject);
@@ -172,6 +175,8 @@ export const refreshLedger = async (
       base: history,
       head: { pending: state.surfacePending, migration: working.migration },
       current: state.surfacePending,
+      isUpdate: true,
+      isSiteChanged,
     });
   }
   const pending = serializeSurfacePending(state.surfacePending);

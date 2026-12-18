@@ -37,7 +37,9 @@ vi.mock('./requirements', () => ({ validateLedger: mocks.validate }));
 vi.mock('./inventory', () => ({
   buildInventory: vi.fn(() => inventoryFixture()),
 }));
-vi.mock('./source', () => ({ loadSource: vi.fn(() => ({})) }));
+vi.mock('./source', () => ({
+  loadProductAndStorySources: vi.fn(() => [{}, {}]),
+}));
 vi.mock('./scheduleCheckExpectations', () => ({
   createScheduleExpectations: mocks.schedule,
 }));

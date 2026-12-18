@@ -78,23 +78,19 @@ const isTypePosition = (node: ts.Node) => {
 };
 
 const buildLookup = (context: SourceContext, index: SourceIndex) => {
-  const { checker, program } = context;
+  const { checker } = context;
   const trusted = createTrustedCalls(context, index);
   const candidates = new Map<ts.Symbol, ContextValues>();
   const occurrences = new Map<string, number>();
   const rejected = new Set<ts.Symbol>();
   const byOpening = new Map<Opening, ContextValues>();
   const files = new Set(context.files.map(({ sourceFile }) => sourceFile));
-  const projectFiles = program
-    .getSourceFiles()
-    .filter(
-      (file) =>
-        !program.isSourceFileDefaultLibrary(file) &&
-        !program.isSourceFileFromExternalLibrary(file) &&
-        !file.fileName.replaceAll('\\', '/').includes('/node_modules/') &&
-        (files.has(file) ||
-          !/\.(?:stories|story)\.[jt]sx?$/u.test(file.fileName)),
-    );
+  const projectFiles = context.projectFiles.filter(
+    (file) =>
+      !file.fileName.replaceAll('\\', '/').includes('/node_modules/') &&
+      (files.has(file) ||
+        !/\.(?:stories|story)\.[jt]sx?$/u.test(file.fileName)),
+  );
   const identify = (input: ts.Symbol | undefined, runtime = false) => {
     const seen = new Set<ts.Symbol>();
     let symbol = input;

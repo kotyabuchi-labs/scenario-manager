@@ -14,7 +14,10 @@ import { createGithubEventGit } from './fixtures/githubEventGit';
 import events from './fixtures/githubEvents.json';
 import { createLedgerFixture } from './fixtures/ledger';
 import { inventoryFixture } from './fixtures/selection';
-import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceLedgerFixture,
+} from './fixtures/surfaceLedger';
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
 import { serializeInventory } from './inventory';
 import {
@@ -30,7 +33,10 @@ import {
   SURFACE_MIGRATION_INTRODUCTION,
   SURFACE_MIGRATION_V1_ORIGIN,
 } from './surfaceMigrationHistory';
-import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+import {
+  buildSurfacePendingDiagnostic,
+  SurfacePendingSubsetError,
+} from './surfacePendingDiagnostic';
 import * as trustedRevision from './trustedRevision';
 
 const roots: ReturnType<typeof createGithubEventGit>[] = [];
@@ -796,30 +802,133 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     ]);
   });
 
-  it('作り直し承認が一致しても追加されたUI契約不足は拒否する', async () => {
-    const { check, state, saveSurface, approval } = createDiagnosticPush(false);
-    const deficiency = {
-      category: 'deficiency',
-      deficiency: {
-        target: `surface:${'b'.repeat(64)}`,
-        aspect: 'contract',
-        layer: null,
-        caseId: null,
-        variant: null,
-        actorBindings: null,
-        profile: null,
-        project: null,
-        runtime: null,
-      },
-    } satisfies StaticState['surfacePending']['items'][number];
-    state.surfacePending.items.push(deficiency);
+  it.each([
+    { isExisting: false, edit: 'none', expected: 'pass' },
+    { isExisting: false, edit: 'outside', expected: 'pass' },
+    {
+      isExisting: false,
+      edit: 'inside',
+      expected: 'UI_SURFACE_NEW_DEFICIENCY_CHANGED',
+    },
+    { isExisting: true, edit: 'none', expected: 'pass' },
+    { isExisting: true, edit: 'outside', expected: 'pass' },
+    {
+      isExisting: true,
+      edit: 'inside',
+      expected: 'UI_SURFACE_EXISTING_DEFICIENCY_CHANGED',
+    },
+    {
+      isExisting: false,
+      edit: 'new-file',
+      expected: 'UI_SURFACE_NEW_DEFICIENCY_CHANGED',
+    },
+  ])('UI契約待ち（既存=$isExisting、変更=$edit）', async ({
+    isExisting,
+    edit,
+    expected,
+  }) => {
+    const { root, state, save, write, commit } = createFixture();
+    const { site, binding, deficiency, pending } = surfaceDeficiencyFixture();
+    const { migration } = surfaceLedgerFixture();
+    const file = site.source.file;
+    const source = [
+      'export default function Page() { return (',
+      '<button',
+      '  onClick={() => {}}',
+      '  >保存',
+      '</button>',
+      '); }',
+    ];
+    const saveSurface = () => {
+      save(state);
+      write(
+        SURFACE_ARTIFACTS.pending,
+        serializeSurfacePending(state.surfacePending),
+      );
+      write(SURFACE_ARTIFACTS.migration, JSON.stringify(migration));
+    };
+    const page = {
+      id: binding.entry.id,
+      kind: 'page' as const,
+      source: { file, line: 1, column: 1 },
+      slots: [],
+    };
+    if (edit !== 'new-file') state.inventory.nodes.push(page);
+    if (isExisting) {
+      state.inventory.surfaceAnalysis.sites.push(site);
+      state.inventory.surfaceAnalysis.bindings.push(binding);
+      state.surfacePending = pending;
+    }
+    if (edit !== 'new-file') write(file, source.join('\n'));
     saveSurface();
-    await expect(check(approval)).rejects.toThrow(
-      expect.objectContaining({
-        name: SurfacePendingSubsetError.name,
-        items: [deficiency],
-      }),
-    );
+    const base = commit('比較元のUI');
+
+    if (edit === 'new-file') state.inventory.nodes.push(page);
+    if (!isExisting) {
+      state.inventory.surfaceAnalysis.sites.push(site);
+      state.inventory.surfaceAnalysis.bindings.push(binding);
+      state.surfacePending = pending;
+    }
+    if (edit === 'inside') source[3] = '  >変更';
+    if (edit === 'outside') source[0] += ' // コメント';
+    write(file, source.join('\n'));
+    saveSurface();
+    const head = commit('現在のUI');
+    const additions = {
+      core: [],
+      surface: isExisting ? [] : [surfacePendingKey(deficiency)],
+    };
+    const entry = { digest: pendingAdditionsDigest(additions), note: '' };
+    const approval = JSON.stringify([entry]);
+    const actual =
+      await vi.importActual<typeof import('./surfaceGate')>('./surfaceGate');
+    const check = (ledgerRebaselineApproval?: string) => {
+      vi.mocked(checkSurfaceState).mockImplementationOnce(
+        actual.checkSurfaceState,
+      );
+      return checkStaticState({
+        root,
+        state,
+        revisions: resolvePush(root, base, head),
+        ledgerRebaselineApproval,
+      });
+    };
+
+    if (expected === 'pass') {
+      await expect(check(approval)).resolves.toMatchObject({ issues: [] });
+      if (isExisting) {
+        await expect(check()).resolves.toMatchObject({ issues: [] });
+      } else {
+        await expect(check()).rejects.toMatchObject({
+          reason: 'missing',
+          request: { entry, ...additions },
+          surfacePendingError: expect.objectContaining({
+            name: SurfacePendingSubsetError.name,
+          }),
+        });
+        await expect(
+          check(JSON.stringify([{ digest: '0'.repeat(64) }])),
+        ).rejects.toMatchObject({
+          reason: 'unmatched',
+          request: { entry, ...additions },
+        });
+      }
+    } else {
+      const error = await check(approval).catch((error: unknown) => error);
+      expect(error).toBeInstanceOf(SurfacePendingSubsetError);
+      if (!(error instanceof SurfacePendingSubsetError))
+        throw new Error('UI不足の診断がありません');
+      expect(error.items).toEqual([deficiency]);
+      expect(buildSurfacePendingDiagnostic(error, [binding]).details).toEqual([
+        {
+          entry: binding.entry.id,
+          site: site.id,
+          code: expected,
+          target: binding.id,
+          aspect: 'contract',
+        },
+      ]);
+    }
   });
 
   it('作り直し承認が一致してもUI移行記録の変更を拒否する', async () => {

@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baselineDigest } from './baseline';
 import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import { impactFixture } from './fixtures/selection';
-import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceLedgerFixture,
+} from './fixtures/surfaceLedger';
 import { writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import {
@@ -13,6 +16,7 @@ import {
 } from './ledgerRebaseline';
 import { checkStaticState, collectStaticState } from './staticGate';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
+import { surfacePendingKey } from './surfaceMigration';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { resolveRevisions } from './trustedRevision';
 
@@ -218,6 +222,44 @@ describe('単独の静的台帳CLI', () => {
       expect(output).not.toContain(approvedEntry.digest);
       expect(output).not.toContain(approvedEntry.note);
     }
+  });
+
+  it('承認の無い契約待ちは承認依頼と専用のUI診断を残す', async () => {
+    const { site, binding, deficiency } = surfaceDeficiencyFixture();
+    const additions = { core: [], surface: [surfacePendingKey(deficiency)] };
+    const digest = pendingAdditionsDigest(additions);
+    const state = await collectStaticState(root);
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      inventory: {
+        ...state.inventory,
+        surfaceAnalysis: {
+          ...state.inventory.surfaceAnalysis,
+          sites: [site],
+          bindings: [binding],
+        },
+      },
+    });
+    vi.mocked(checkStaticState).mockImplementationOnce(async () => {
+      verifyLedgerRebaselineApproval(additions, undefined, [deficiency]);
+      throw new Error('未承認のfixtureが承認されました');
+    });
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    await expect(check()).rejects.toThrow('承認の無い契約待ち');
+    expect(savedReport()).toMatchObject({
+      failure: 'LEDGER_REBASELINE_APPROVAL_MISMATCH',
+      reason: 'missing',
+      approvalRequest: { entry: { digest, note: '' }, ...additions },
+      details: [
+        {
+          entry: binding.entry.id,
+          site: site.id,
+          code: 'UI_SURFACE_DEFICIENCY_UNAPPROVED',
+          target: binding.id,
+          aspect: 'contract',
+        },
+      ],
+    });
   });
 
   it('UI側の失敗でも、先に見つけたcore側の不一致を証跡に残す', async () => {

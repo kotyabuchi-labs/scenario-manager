@@ -4,7 +4,6 @@ import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { captureInputs, compareInputs } from './fingerprint';
 import { createIntegrationExpectations } from './integrationExpectations';
 import { buildInventory } from './inventory';
@@ -19,7 +18,7 @@ import { verifyLegacyOrigins } from './legacyOrigin';
 import { createLegacySelection } from './legacySelection';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { withSurfaceNodes } from './surfaceProjection';
 import { createVerificationPlan } from './verificationPlan';
 
@@ -94,7 +93,7 @@ export const prepareVerificationDetails = async (root: string) => {
   const bindings = bindDiscovery(ledger, discoveries);
   const validation = validateLedger({
     inventory: withSurfaceNodes(
-      buildInventory(loadSource(root), loadStorySurfaceContext(root)),
+      buildInventory(...loadProductAndStorySources(root)),
     ),
     ledger,
     registrations: bindings.registrations,

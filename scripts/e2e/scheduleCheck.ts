@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 
 import { discover } from './discover';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
@@ -10,7 +9,7 @@ import { validateLedger } from './requirements';
 import { runIsolatedCheck } from './runIsolatedCheck';
 import { validateScheduleCheckEvidence } from './scheduleCheckEvidence';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { withSurfaceNodes } from './surfaceProjection';
 
 import { resolve } from 'node:path';
@@ -65,7 +64,7 @@ export const prepareScheduleCheck = async (root: string) => {
   const bindings = bindDiscovery(scoped, [discovery]);
   const validation = validateLedger({
     inventory: withSurfaceNodes(
-      buildInventory(loadSource(root), loadStorySurfaceContext(root)),
+      buildInventory(...loadProductAndStorySources(root)),
     ),
     ledger: scoped,
     registrations: bindings.registrations,

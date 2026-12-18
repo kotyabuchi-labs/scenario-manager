@@ -26,14 +26,46 @@ const PUBLIC_DIAGNOSTIC_CODES = [
   'SURFACE_UNSUPPORTED_EVENT',
 ] as const;
 
-/** 比較元にない正規化済み項目を、公開用メッセージとは別に保持する。 */
+const DEFICIENCY_MESSAGES = {
+  UI_SURFACE_NEW_DEFICIENCY_CHANGED: '行が変わった新しい契約不足',
+  UI_SURFACE_EXISTING_DEFICIENCY_CHANGED: '行が変わった既存の契約待ち',
+  UI_SURFACE_DEFICIENCY_UNAPPROVED: '承認の無い契約待ち',
+  UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE:
+    '契約が必要です（update では契約待ちを追加できません。追加するには rebaseline と承認が必要です）',
+} as const;
+
+type SurfaceDeficiencyReason = keyof typeof DEFICIENCY_MESSAGES;
+
+/** 拒否した正規化済み項目を、公開用メッセージとは別に保持する。 */
 export class SurfacePendingSubsetError extends Error {
   readonly #items: readonly SurfacePendingItem[];
+  readonly #reasons: ReadonlyMap<SurfacePendingItem, SurfaceDeficiencyReason>;
+  readonly #deficiencyMessage: string;
 
-  constructor(items: readonly SurfacePendingItem[]) {
-    super('比較元に存在しないUI不足は追加できません。');
+  constructor(
+    items: readonly SurfacePendingItem[],
+    reasons: ReadonlyMap<
+      SurfacePendingItem,
+      SurfaceDeficiencyReason
+    > = new Map(),
+  ) {
+    const messages = [...new Set(reasons.values())].map(
+      (reason) => DEFICIENCY_MESSAGES[reason],
+    );
+    const deficiencyMessage = messages.join('、');
+    super(deficiencyMessage || '比較元に存在しないUI不足は追加できません。');
     this.name = 'SurfacePendingSubsetError';
     this.#items = items;
+    this.#reasons = reasons;
+    this.#deficiencyMessage = deficiencyMessage;
+  }
+
+  get deficiencyMessage() {
+    return this.#deficiencyMessage;
+  }
+
+  reasonFor(item: SurfacePendingItem) {
+    return this.#reasons.get(item);
   }
 
   get items() {
@@ -63,7 +95,7 @@ export const buildSurfacePendingDiagnostic = (
       return {
         entry: safeIdentifier(binding?.entry.id),
         site: safeIdentifier(binding?.siteId),
-        code: 'UI_SURFACE_DEFICIENCY' as const,
+        code: error.reasonFor(item) ?? ('UI_SURFACE_DEFICIENCY' as const),
         target: safeIdentifier(target),
         aspect,
       };
@@ -98,3 +130,5 @@ export const buildSurfacePendingDiagnostic = (
     },
   };
 };
+
+export type { SurfaceDeficiencyReason };

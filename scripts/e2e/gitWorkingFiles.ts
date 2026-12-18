@@ -147,6 +147,7 @@ export const readWorkingFiles = (
   index: readonly GitIndexEntry[],
   runtimeInputPaths: readonly string[],
   retainContents = true,
+  includePath: (path: string) => boolean = () => true,
 ) => {
   const untracked = gitTokens(
     gitRead(root, ['ls-files', '--others', '--exclude-standard', '-z', '--']),
@@ -158,7 +159,7 @@ export const readWorkingFiles = (
   if (runtimePaths.some(isPrivateGitPath))
     throw new Error('公開対象外のpathが実行入力に含まれています');
   const paths = [...new Set([...gitPaths, ...runtimePaths])]
-    .filter((path) => !isPrivateGitPath(path))
+    .filter((path) => !isPrivateGitPath(path) && includePath(path))
     .sort();
   for (const path of paths) assertGitPath(path);
   assertUniqueGitPaths(paths);

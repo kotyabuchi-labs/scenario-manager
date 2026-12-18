@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from '../fixtures/createSource';
+import { buildInventory } from '../inventory';
 import { createSourceIndex } from '../sourceIndex';
 import { extractRoutes } from './routes';
 import { productSurfaceRoots, storySurfaceRoots } from './surfaceRoots';
@@ -27,7 +28,95 @@ const bound = (candidate: Candidate | undefined) => {
   return candidate.value;
 };
 
+const inspect = (page: string, files: Record<string, string> = {}) =>
+  buildInventory(
+    createSourceFixture({
+      'src/app/actions.ts':
+        "'use server'; export async function confirm() {}; export async function cancel() {}",
+      'src/app/page.tsx': `
+        import { confirm, cancel } from './actions';
+        ${page}
+      `,
+      ...files,
+    }),
+  ).surfaceAnalysis;
+
+describe('パッケージの描画部品', () => {
+  const packages = {
+    'node_modules/next/image.d.ts':
+      'declare function Image(props: unknown): unknown; export default Image;',
+    'node_modules/next/script.d.ts':
+      'declare function Script(props: unknown): unknown; export default Script;',
+    'node_modules/react-hook-form/index.d.ts':
+      'export declare function FormProvider(props: unknown): unknown;',
+    'node_modules/jotai/index.d.ts':
+      'export declare function Provider(props: unknown): unknown;',
+  };
+
+  it('描画のみの部品とProviderの子にある操作を読む', () => {
+    const result = inspect(
+      `
+        import Picture from 'next/image';
+        import Script from 'next/script';
+        import { FormProvider as Form } from 'react-hook-form';
+        import { Provider as Store } from 'jotai';
+        declare const methods: { register: () => void };
+        export default function Page() {
+          return <Form {...methods}><Store>
+            <Picture src="/image.png" alt="" />
+            <Script src="/script.js" />
+            <button id="save" onClick={confirm} />
+          </Store></Form>;
+        }
+      `,
+      packages,
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#confirm'] },
+    ]);
+  });
+
+  it.each([
+    ['next/image', 'onLoad'],
+    ['next/script', 'onReady'],
+  ])('%sの%sは診断を残す', (moduleName, event) => {
+    const result = inspect(
+      `
+        import Display from '${moduleName}';
+        export default function Page() { return <Display src="/file" ${event}={confirm} />; }
+      `,
+      packages,
+    );
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNSUPPORTED_EVENT',
+    ]);
+    expect(result.bindings).toEqual([]);
+  });
+});
+
 describe('描画箇所をentryとmountへ結び付ける', () => {
+  it('siteのIDを維持し、イベント属性以外も含む要素全体の行範囲を記録する', () => {
+    const source = [
+      'export default function Page() { return (',
+      '<button',
+      '  onClick={() => {}}',
+      '  >保存',
+      '</button>',
+      '); }',
+    ].join('\n');
+    const first = analyze({ [PAGE]: source }).candidates[0]?.site;
+    const shifted = analyze({ [PAGE]: `\n${source}` }).candidates[0]?.site;
+    expect(first?.source).toMatchObject({ line: 3, startLine: 2, endLine: 5 });
+    expect(shifted?.source).toMatchObject({
+      line: 4,
+      startLine: 3,
+      endLine: 6,
+    });
+    expect(shifted?.id).toBe(first?.id);
+  });
   it('数値のpropsは描画siteを持たないので、深い受け渡しでも出どころを辿らず後ろの操作を見つける', () => {
     // 数値の count を15段の部品で受け渡し、葉で表示してから、その後ろにボタンを置く。
     const levels = Array.from({ length: 15 }, (_, i) => i);
@@ -42,6 +131,29 @@ describe('描画箇所をentryとmountへ結び付ける', () => {
       [PAGE]: `declare const save: () => void; declare const total: number;
 ${components}
 export default function Page() { return <L0 count={total} />; }`,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_RENDER_LIMIT',
+    );
+    expect(result.candidates.map((c) => bound(c).expression.getText())).toEqual(
+      ['save'],
+    );
+  });
+
+  it('childrenを深く受け渡しても、循環でも部品の暴走でもなければ後ろの操作を見つける', () => {
+    // children を15段の部品で受け渡し、葉で描いてから、その後ろにボタンを置く。
+    const levels = Array.from({ length: 15 }, (_, i) => i);
+    const components = levels
+      .map((i) =>
+        i === levels.length - 1
+          ? `function L${i}({ children }: { children: React.ReactNode }) { return <div>{children}<button onClick={save} /></div>; }`
+          : `function L${i}({ children }: { children: React.ReactNode }) { return <div><L${i + 1}>{children}</L${i + 1}></div>; }`,
+      )
+      .join('\n');
+    const result = analyze({
+      [PAGE]: `declare const save: () => void; declare const note: React.ReactNode;
+${components}
+export default function Page() { return <L0>{note}</L0>; }`,
     });
     expect(result.diagnostics.map(({ code }) => code)).not.toContain(
       'SURFACE_RENDER_LIMIT',
@@ -557,7 +669,7 @@ export default function Page() { return <>
     ]);
   });
 
-  it('同形の兄弟を位置で識別せず診断し、操作本文の変更でsite IDを変えない', () => {
+  it('操作本文の変更でsite IDを変えない', () => {
     const one = (body: string) =>
       analyze({
         [PAGE]: `export default function Page() { return <button onClick={() => ${body}} />; }`,
@@ -568,17 +680,153 @@ export default function Page() { return <>
     expect(changed.candidates[0]?.site.id).toBe(
       original.candidates[0]?.site.id,
     );
+  });
+
+  it('区別できる固定値の無い同形の兄弟は、衝突したsiteにだけ順番を足す', () => {
     const collision = analyze({
       [PAGE]: `export default function Page() { return <><button onClick={first}/><button onClick={second}/></>; }`,
     });
-    expect(collision.candidates).toEqual([]);
-    expect(collision.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_SITE_AMBIGUOUS',
-      'SURFACE_SITE_AMBIGUOUS',
+    expect(collision.diagnostics).toEqual([]);
+    expect(collision.candidates.map(({ site }) => site.locator.at(-1))).toEqual(
+      ['nth:0', 'nth:1'],
+    );
+  });
+
+  it('同形の兄弟は、すべてで違う固定の属性値があればその値で区別する', () => {
+    const collision = analyze({
+      [PAGE]: `export default function Page() { return <><button aria-label="保存" onClick={first}/><button aria-label="戻す" onClick={second}/></>; }`,
+    });
+    expect(collision.diagnostics).toEqual([]);
+    expect(collision.candidates.map(({ site }) => site.locator.at(-1))).toEqual(
+      ['attr:aria-label=保存', 'attr:aria-label=戻す'],
+    );
+  });
+
+  it('順番は、位置の桁が変わる所をまたいでもソースの順に付ける', () => {
+    const template = (pad: string) =>
+      `export default function Page() { /*${pad}*/ return <><button onClick={first}/><button onClick={second}/></>; }`;
+    const offset = template('').indexOf('<button');
+    // 1つ目のボタンが 990 文字目、2つ目が 1000 文字目より後ろに来るように詰める。
+    const source = template('x'.repeat(990 - offset));
+    expect(source.indexOf('<button')).toBe(990);
+    const result = analyze({ [PAGE]: source });
+    const nth = new Map(
+      result.candidates.map(({ site }) => [
+        site.source.column,
+        site.locator.at(-1),
+      ]),
+    );
+    expect(
+      [...nth].sort(([left], [right]) => left - right).map(([, id]) => id),
+    ).toEqual(['nth:0', 'nth:1']);
+  });
+
+  it('slotに渡した同形の要素は、slotを持つ部品のタグと識別の属性で見分ける', () => {
+    const result = analyze({
+      [PAGE]: `const Input = ({ suffix }: { id: string; suffix: unknown }) => <div>{suffix as never}</div>;
+export default function Page() { return <><Input id="first" suffix={<button onClick={first}/>}/><Input id="second" suffix={<button onClick={second}/>}/></>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates.map(({ site }) => site.locator.at(-1)).sort(),
+    ).toEqual(['owner:Input id=first', 'owner:Input id=second']);
+  });
+
+  it('同形の兄弟は、子の固定の文字で見分け、aria-hiddenの子の文字は使わない', () => {
+    const result = analyze({
+      [PAGE]: `export default function Page() { return <><button onClick={first}><span aria-hidden="true">★</span><span>保存</span></button><button onClick={second}><span aria-hidden="true">★</span>戻す</button></>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'text:保存',
+      'text:戻す',
     ]);
   });
 
-  it('同形の装飾は区別不要で、操作または未解決の子があれば区別を要求する', () => {
+  it('同じイベントの属性を持つ双子が無ければ、操作のsiteに区別を付けない', () => {
+    const result = analyze({
+      [PAGE]: `export default function Page() { return <form><div><button onClick={reset}>戻す</button><button type="submit">保存</button></div></form>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator)).toEqual([
+      ['render', 'intrinsic:form', 'intrinsic:div'],
+    ]);
+  });
+
+  it('render propの別々の関数の中の同形の要素も、同じ組で見分ける', () => {
+    const result = analyze({
+      'node_modules/react-hook-form/index.d.ts': `type Field = { value: string; onChange(value: string): void };
+export declare function Controller(props: { name: string; render: (value: { field: Field }) => unknown }): unknown;`,
+      [PAGE]: `import { Controller } from 'react-hook-form';
+export default function Page() { return <>
+  <Controller name="status" render={({ field }) => <button aria-label="状態" onClick={first}/>}/>
+  <Controller name="priority" render={({ field }) => <button aria-label="優先度" onClick={second}/>}/>
+</>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates.map(({ site }) => site.locator.at(-1)).sort(),
+    ).toEqual(['attr:aria-label=優先度', 'attr:aria-label=状態']);
+  });
+
+  it('探索で一部にしか届かない兄弟も、届くかに関係なく同じ番号を付ける', () => {
+    const result = analyze({
+      'src/app/Panel.tsx': `export const Panel = ({ mode }: { mode: 'full' | 'short' }) => {
+  if (mode === 'full') return <><button onClick={first}/><button onClick={second}/><button onClick={third}/></>;
+  return <><button onClick={second}/><button onClick={third}/></>;
+};`,
+      [PAGE]: `import { Panel } from './Panel';
+export default function Page() { return <Panel mode="short"/>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'nth:3',
+      'nth:4',
+    ]);
+  });
+
+  it('contextごとにたどる兄弟が違っても、同じノードに同じ区別を付ける', () => {
+    const context = createSourceFixture({
+      'src/app/Panel.tsx': `export const Panel = ({ mode }: { mode: 'full' | 'short' }) => {
+  if (mode === 'short') return <><button onClick={second}/><button onClick={third}/></>;
+  return <><button onClick={first}/><button onClick={second}/><button onClick={third}/></>;
+};`,
+      'src/app/full/page.tsx': `import { Panel } from '../Panel';
+export default function Page() { return <Panel mode="full"/>; }`,
+      'src/app/short/page.tsx': `import { Panel } from '../Panel';
+export default function Page() { return <Panel mode="short"/>; }`,
+    });
+    const index = createSourceIndex(context);
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const extractions = roots.map((root) =>
+      extractSurfaces({ context, index, roots: [root] }),
+    );
+    const sources = new Map<string, string>();
+    for (const { sites } of extractions)
+      for (const site of sites) {
+        const source = `${site.source.file}:${site.source.line}:${site.source.column}`;
+        expect(sources.get(site.id) ?? source).toBe(source);
+        sources.set(site.id, source);
+      }
+    expect(extractions.flatMap(({ diagnostics }) => diagnostics)).toEqual([]);
+  });
+
+  it('衝突しないsiteのIDは、同じ親の下で兄弟が衝突しても変わらない', () => {
+    const alone = analyze({
+      [PAGE]: `export default function Page() { return <><form onSubmit={submit}/></>; }`,
+    });
+    const withTwins = analyze({
+      [PAGE]: `export default function Page() { return <><form onSubmit={submit}/><button onClick={first}/><button onClick={second}/></>; }`,
+    });
+    const formSite = (result: typeof alone) =>
+      result.candidates.find(({ site }) => site.tag === 'intrinsic:form')?.site
+        .id;
+    expect(formSite(alone)).toBeDefined();
+    expect(formSite(withTwins)).toBe(formSite(alone));
+  });
+
+  it('同形の部品の中の操作と未解決の子を、順番で区別して残す', () => {
     const observe = (body: string) =>
       analyze({
         [PAGE]: `declare const Unknown: () => unknown;
@@ -589,17 +837,19 @@ export default function Page() { return <><Piece/><Piece/></>; }`,
       [],
     );
     const withClick = observe('<button onClick={() => {}} />');
-    expect(withClick.candidates).toEqual([]);
-    expect(withClick.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_SITE_AMBIGUOUS',
-      'SURFACE_SITE_AMBIGUOUS',
-    ]);
-    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
+    expect(withClick.diagnostics).toEqual([]);
+    expect(
+      withClick.candidates.map(({ frame }) => frame.mountSiteIds.at(-1)),
+    ).toHaveLength(2);
+    expect(
+      new Set(
+        withClick.candidates.map(({ frame }) => frame.mountSiteIds.at(-1)),
+      ).size,
+    ).toBe(2);
+    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_COMPONENT',
-    );
-    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
-      'SURFACE_SITE_AMBIGUOUS',
-    );
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
   });
 
   it('未観測の同一JSXを別mountごとに保持し、内側の操作追加でanchorを変える', () => {
@@ -620,7 +870,10 @@ export default function Page() { return <><Panel id="first" />${second}</>; }`,
     expect(get('<button onClick={save}/>')[0]?.anchor.syntaxHash).not.toBe(
       one[0]?.anchor.syntaxHash,
     );
-    expect(get('', '<Panel id="first" />')[0]?.mountSiteIds).toEqual([]);
+    const twins = get('', '<Panel id="first" />');
+    expect(twins).toHaveLength(2);
+    expect(twins[0]?.mountSiteIds).toHaveLength(1);
+    expect(twins[0]?.mountSiteIds).not.toEqual(twins[1]?.mountSiteIds);
   });
 
   it('propsの再代入や引数経由の変更があり得る場合は供給値を確定しない', () => {

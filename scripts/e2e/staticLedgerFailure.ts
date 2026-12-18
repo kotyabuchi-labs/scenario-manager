@@ -55,16 +55,19 @@ export const recordStaticLedgerFailure = ({
   const coreIssues =
     error instanceof StaticCoreIssuesError ? error.coreIssues : undefined;
   if (error instanceof StaticCoreIssuesError) error = error.surfaceError;
-  const diagnostic =
-    error instanceof SurfacePendingSubsetError
-      ? buildSurfacePendingDiagnostic(error, bindings)
-      : undefined;
   const approval =
     error instanceof LedgerRebaselineApprovalError ? error : undefined;
+  const pendingError =
+    error instanceof SurfacePendingSubsetError
+      ? error
+      : approval?.surfacePendingError;
+  const diagnostic = isNil(pendingError)
+    ? undefined
+    : buildSurfacePendingDiagnostic(pendingError, bindings);
   const isInvalidArguments = error instanceof InvalidLedgerCheckArgumentsError;
   let failure = 'STATIC_LEDGER_CHECK_FAILED';
-  if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
-  else if (!isNil(approval)) failure = LEDGER_REBASELINE_APPROVAL_MISMATCH;
+  if (!isNil(approval)) failure = LEDGER_REBASELINE_APPROVAL_MISMATCH;
+  else if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
   else if (isInvalidArguments) failure = 'INVALID_ARGUMENTS';
   const report = {
     stage,
@@ -97,7 +100,8 @@ export const recordStaticLedgerFailure = ({
   );
   if (!isNil(approval)) return approval;
   const surfaceReplay = readSurfaceReplayDiagnostic(error);
+  const message = pendingError?.deficiencyMessage;
   return isNil(surfaceReplay)
-    ? new Error(failure)
+    ? new Error(message ? `${failure}: ${message}` : failure)
     : createSurfaceReplayDiagnosticError(surfaceReplay);
 };

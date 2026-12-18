@@ -714,11 +714,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 # PR-C: 部品の読み取りとその他
 
+進める順番（2026-12-18 ユーザーの決定）: 読める範囲を広げる Batch は、どれも深さの上限で別の場所の binding が消える（Batch 17・18・25 で確かめた）。そのため、Batch 28-1 のうち上限の見直しを最初に行う。そのあと、Batch 25 を全部入れる。Batch 25 の試行の差分は、共有メモのフォルダーの `batch25-forwardref.patch` に残してある。試行では、新しい binding が 201 件出た。内訳は、シナリオ作成 +47、セッション作成 +53、取り込み +21、セッション詳細 +33 など。見えるようになった binding は、Batch 29 で足す「契約待ち」の保留として入れる（2026-12-18 ユーザーの決定。抽出器の精度を上げて洗い出すことを先にし、契約とテストを書く作業はそのあとにする）。契約とテストは、別の Issue にせず、#95 の続きとして、件数の多い画面から書く。契約待ちが 0 件になったら #95 を閉じる。新しい fixture が要るもの（#105・#106 を含む）も、その中で fixture から作る。Batch 26 と、28 の残り（28-4 の F-2、28-1 の SITE_AMBIGUOUS）は、その後に進める。Batch 27 と 28-3 は、PR-B のマージ後に進める。
+
+順番: 29（契約待ちのルール）→ 30（Program を1つにする）→ 28-1（上限）→ 25 → 画面ごとの契約とテスト → 26 → 28-4 → 28-1（SITE_AMBIGUOUS）→（PR-B のマージ後）27・28-3
+
+実際の順番（2026-12-18 の記録）: 25 のあと、画面ごとの契約とテストより先に 26・28-4 を進めた（抽出器の精度を先に上げる方針に合わせた）。28-1（SITE_AMBIGUOUS）のあと、Batch 31（生成物を小さくする。2026-12-18 ユーザーの判断）を入れてから、画面ごとの契約とテストに移る。
+
 ## Batch 25: 自作の forwardRef 部品・phosphor・next/image・Provider・Heading
 
 ### Step 25-1. 部品の本体を読む
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceAdapters.ts`、`surfaces.ts`、`surfaceDecorativeIcons.ts`、`scripts/e2e/extractors/surfaceForwardRef.test.ts`（新設）
 - 変更内容: `react` の `forwardRef` の render を部品の本体として読む（Button の特別扱いを一般化）。phosphor の `isDecorativeProp` に条件式・リテラルの union・数値の式を足す。`next/image`・`next/script` は描画だけの部品（`on*` があれば診断）。RHF の `FormProvider`・jotai の `Provider` は子を描くだけ。`Heading` の既定値と、その mount で渡されたリテラルを読む（UI は union の和集合をとらない）。
@@ -733,13 +739,20 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜7。結べる case の表を作ってから契約を書く。契約と case の差分が 500 行を超えるなら、部品ごとに Batch を分ける。
 
+### Batch 25 の記録（2026-12-18、PR-C）
+
+- 試しの差分（共有メモの `batch25-forwardref.patch`）を、上限の見直しのあとに当てた。binding は 316 → 554（+238、消えたものは 0）。試しのとき（+201、−17）との差は、上限の見直しで中身が見えるようになった 5 つの layout にも forwardRef の部品が入っていたことと、上限で消えていた 17 件が消えなくなったこと。
+- UI の保留は 680 → 1228。契約待ち +235、callback が解決できない binding +215、描画の診断は差し引き +98（forwardRef の部品が解決でき、`SURFACE_UNRESOLVED_COMPONENT` が 94 件消えた）。`SURFACE_RENDER_LIMIT` と `SURFACE_COMPONENT_RECURSION` は増えていない。承認値の `#95 PR-C` を digest `4d425490…` に差し替えた。
+- レビューの指摘で直したもの: forwardRef の frame で「供給されていない prop は偽」とみなす規則が、文字だけの children（`<IconButton>保存</IconButton>`）にも当たり、children がある側の枝を黙って落としていた。文字だけの子は値が未確定として扱う。テンプレートのキャッシュを、通常の経路と forwardRef の経路で分けた。next/image・FormProvider・動的な見出しのテストを、それぞれの関心のファイルへ移した。直した後も binding と保留は変わらなかった（今のリポジトリには当たる使い方が無い）。
+- 見送ったもの: `surfaceProps.ts`（約 900 行）の分割。Batch 26 で同じファイルを触るので、そこでまとめて判断する。
+
 ### Review Checkpoint: Batch 25
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 25 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 25 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 見込み: UI −70〜−73。新しい surface が多く出る。部品の中が見えて増えうる。
 
@@ -747,7 +760,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 26-1. Ark の部位とスタイル付きの部位
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceAdapters.ts`、`scripts/e2e/extractors/surfaceStyleContext.test.ts`（新設）
 - 変更内容: ToggleGroup・RadioGroup・NumberInput・Select の部位と `ark.div` を `arkSlots`・events に足す。createStyleContext の `withProvider`/`withContext` で包んだ部品を、`src/lib/create-style-context.tsx` の実際の形（`Object.fromEntries(entries.filter(...))` で作った props の spread を含む）を確かめたうえで、第1引数の Ark の部品として扱う。テストの fixture は実際のファイルの形を写す。
@@ -762,13 +775,22 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜7。結べる case の表を作ってから契約を書く。
 
+### Batch 26 の記録（2026-12-18、PR-C）
+
+- Ark の部位（ToggleGroup・RadioGroup・NumberInput・Select、`ark.div`）と、`createStyleContext` の `withProvider`・`withContext` で包んだ部品を、Ark の site として扱うようにした。包みは、`src/lib/create-style-context.tsx` の写し（`styleContextSource`）と実行時の構文で照合して認める。写しと実ファイルの一致はテストで確かめる（`SOURCE_READING_TESTS` に登録）。
+- binding は 554 → 624（+70、消えたものは 0）。`SURFACE_UNRESOLVED_COMPONENT` は 34 件消えた（見込みの 11 件より多いのは、Select などを多くの画面で使っているため）。契約待ちが +34、callback の未解決が +38、`SURFACE_UNRESOLVED_RENDER_VALUE` が +32。承認値の `#95 PR-C` を digest `2e2afd11…` に差し替えた。
+- レビューの指摘で直したもの: 照合が単項演算子の種類を比べず、`!context` を `~context` に書き換えた実装も認めていた。variantKeys の許可リストに名前と理由を付けた。`styleContextTag` の結果を宣言ごとにキャッシュした。
+- 生成物 `inventory.generated.json` が 17.2MB になり、git から読む上限（16MiB）を超えた。上限は目録が収まる大きさとして決めた目安なので、64MiB に上げた。目録は PR-C の中で 10MB → 17MB に増えた。
+- 見送ったもの: `surfaceAdapters.ts`（約 1350 行）の分割。反例の追加（withContext 側の書き換え、許可外の variantKeys など）。
+- Codex は 2 回目の依頼の途中で利用上限に達した（再開は 2026-12-19 13:56）。依頼の中身は終わっていたので、レビューの指摘は直接直した。
+
 ### Review Checkpoint: Batch 26
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 26 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 26 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: PR-B のマージ後に main を取り込み、PR-C を draft で開いて push し、PR の CI（全件）が通る
 
 見込み: UI −11。新しい surface が出る。
@@ -822,7 +844,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-1. 調べてから決める
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `surfaceSites.ts`、`surfaces.ts`、各テスト
 - 変更内容: SITE_AMBIGUOUS（兄弟の同じ部品・別の分岐の同じ部品）の site が、今 surface の ID を持っているか（契約から参照されているか）を最初に確かめる。持っていなければ、衝突した site にだけ兄弟の順番か分岐の位置を locator に足す（衝突しない site の ID は変えない）。持っていれば、止めてユーザーに相談する。RENDER_LIMIT は、同じ描画の結果を覚えて訪問を減らす。覚えるキーには site の ID を決める入力（entry・`mountSiteIds`・frame の値）を含める。上限の値は上げない。
@@ -838,6 +860,16 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - 5 つの layout から出る新しい binding の件数を先に数え、契約とテストを書く Batch をこの前に足すか、ユーザーに相談する。
 
   - 衝突しない site の ID が変わらない。上限を外した実行と同じ結果（sites・bindings・diagnostics）になる。上限に当たる layout が0件。
+
+### Step 28-1（SITE_AMBIGUOUS）の記録（2026-12-18、PR-C）
+
+- 衝突した site は今まで出力から外していた（surface の ID を持たず、契約から参照されていない）ので、計画の条件に当たり、区別を足す方へ進めた。
+- やり方: 1回目の探索で、同じ ID になったノードの組を集める。product と story の組を合わせて、組ごとに区別を1回だけ決め、両方の2回目の探索に同じ表を渡す。区別は、どのノードにもあって、すべて違う、意味を表す属性（`aria-label`・`href`・`label`・`placeholder`・`title`）の固定値。無ければソースの順番（`nth:<i>`）。表の鍵は「ファイル・位置・tag・site の種類」の組で、衝突した site にだけ付く。site の ID は子の mount・値の frame・binding の digest まで伝わるので、あとから付け替えず、区別した ID で探索し直す。2回目でも残る衝突は、従来どおり曖昧として診断に出る。
+- 以前は「同形の兄弟を位置で識別しない」と決めてテストしていた。順番は兄弟の挿入や並べ替えでずれるため、意味のある属性を先に使い、順番は最後の手段にした。ずれた場合は binding の digest が変わるので、台帳の検査で気づける。
+- 結果: `SURFACE_SITE_AMBIGUOUS` 74 → 0。binding 760 → 899（+139、消えたものは 0）。契約待ち +106、callback の未解決 +96、描画の診断は差し引き +12。区別は `nth` 443、属性 73（`label` 31・`aria-label` 12・`href` 11・`placeholder` 11・`title` 8）。site は 6 件の ID が変わった。どれも以前衝突していた `.map` の内側の装飾の部品で、親に区別が付いて locator が変わった（通る binding は以前から落ちていた）。承認値の `#95 PR-C` を digest `a2a64a7c…` に差し替えた。
+- レビューの指摘で直したもの: 区別を探索ごとに決めると、product と story でたどるノードが違うときに番号がずれ、同じ ID が別のノードを指して例外になりうる（テストで、直す前の形で落ちることを確かめた）。区別の鍵がノードだけで、同じノードの衝突していない site にも付いていた。`width`・`height` など見た目の属性で区別していた。
+- 見送ったもの: 2回目の探索を衝突に関わった entry だけに絞る（台帳の作り直しは約 80 秒 → 108 秒）。site の ID に関係しないキャッシュを2回の探索で共有する。`nth` で確定した site を台帳で目立たせる。
+- RENDER_LIMIT（同じ描画の結果を覚えて訪問を減らす）は、上限の見直しのあと `SURFACE_RENDER_LIMIT` が出ていないので行わない。
 
 ### Step 28-2. 台帳の書き直しと契約
 
@@ -855,25 +887,161 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 28-4. データの `.map` を代表の1件で描く（F-2。Batch 18 から移した）
 
-- [ ] 完了
+- [x] 完了
 
 - 内容は Step 18-1・18-2 のとおり。Batch 18 の試行の差分（`batch18-f2.patch`、共有メモのフォルダー）を出発点にする。
 - 試行で出た binding 65 件の主な場所: `SectionToc.tsx`、`CharacterSheetEdit.tsx`、`VideoSection.tsx`、`ReviewCard.tsx`、`ParticipationRequestDialog.tsx`、`SessionRow.tsx`、`NotificationRow.tsx`、`PlayHistoryRow.tsx`、`ApplicationCard.tsx`、`ScenarioCard.tsx`、`tags-input.tsx`、`pagination.tsx`、`dropdown.tsx`、`modal.tsx` ほか。
 - 試行で増えた診断 166 件（`SURFACE_CALLBACK_UNKNOWN` +95、`SURFACE_UNRESOLVED_COMPONENT` +30、`SURFACE_CALLBACK_NAVIGATION_UNKNOWN` +21 など）は、Step 28-1 の上限の見直しのあとで測り直す。
 - Step 28-1 で layout から出る binding と合わせて結べる case の表を作り、契約とテストを書く。件数が多ければ、契約を書く Batch を分ける。
 
+### Step 28-4 の記録（2026-12-18、PR-C）
+
+- Batch 18 の試しの差分（`batch18-f2.patch`）がそのまま当たった。実装を外すと、足したテスト 12 件がすべて落ちることを確かめた。
+- binding は 624 → 760（+136、消えたものは 0）。`SURFACE_UNRESOLVED_RENDER_VALUE` が 151 件消えた。契約待ち +104、callback の未解決 +196、描画の診断 +109（`SURFACE_SITE_AMBIGUOUS` +10 を含む）。core の保留は 260 のまま。試しのとき（+65）より増えたのは、上限の見直しと Batch 25・26 で `.map` の中の部品まで追えるようになったため。承認値の `#95 PR-C` を digest `02056bfd…` に差し替えた。
+- レビューの指摘で直したもの: `standardMethod` と配列の判定を、層に依存しない `standardLibrary.ts` に移し、core と UI の抽出器で同じ判定を使う（core から surface 層への import をなくした）。core の `mapElementOwner` が、括弧で包んだ callback と `items?.map` を見逃していたのを直した（テストで落ちることを確かめた。今のリポジトリには当たる書き方が無く、台帳は変わらない）。
+- 見送ったもの: `keyPath` が key の根を確かめない点（ID の揺れの方向）、JSX を返さない map の site の登録、固定配列とデータ配列の分岐の共通化、`collectKeys` と `functionReturns` の分解の重複、tag の文字列の直書き。28-1（SITE_AMBIGUOUS）で同じ箇所を触るので、そこでまとめて判断する。
+- 生成物の目録は 19.6MB になった。
+
+### 計測の記録（2026-12-18）
+
+上限を見直す前後で、抽出の時間の内訳を測った。あわせて、product と story の `ts.Program` を1つにまとめられるかも調べた。計測は使い捨ての worktree で、一時的な計測のコードを入れて行った。計測のコードはコミットしていない。同じ PC でほかのセッションの Codex とテストが同時に動いていたので、時間の絶対値には ±30% ほどのぶれがある。比べるときは、段ごとの比と、2回の値の幅で見る。
+
+**時間の内訳**（`pnpm e2e:inventory` 1回の値。2回測った範囲を書く。単位は秒）
+
+| 段 | 見直す前 | 見直した後 |
+|---|---:|---:|
+| `ts.Program` の作成（product） | 24〜34 | 24〜25 |
+| `ts.Program` の作成（story） | 30 | 25 |
+| 型チェッカーの準備（`getTypeChecker`、product・story それぞれ） | 約 1 | 約 1 |
+| core の action の抽出 | 0.1〜0.2 | 0.1 |
+| core の依存の抽出 | 31〜33 | 29〜30 |
+| surface の描画の探索（product） | 2.1〜2.2 | 2.6〜2.8 |
+| surface の callback の解決（product） | 0.6〜0.7 | 0.8〜0.9 |
+| surface の描画の探索（story） | 20〜22 | 21 |
+| story の依存の抽出 | 8〜10 | 8〜10 |
+| 全体（`e2e:inventory`） | 137〜153 | 128〜132 |
+| `pnpm e2e:ledger:update` 全体 | 177 | （測っていない。差は抽出の分だけ） |
+
+- surface の描画の探索で entry ごとにかかる時間は、174 件の合計で 4〜5 秒だった。story の描画の段（約 20 秒）の大半は、entry の探索の外にある。最初に型を引くときの型チェッカーの計算が、ここに入る（後述の Program を1つにする案で 1.5〜3 秒に縮んだことから分かる）。
+- entry ごとの時間で上位に来るのは、最初のほうの entry（about の page など）だった。`visits` が 78 回でも 400 ms かかる。これも型チェッカーの初回の計算による。
+
+**entry ごとの探索の量**
+
+| | 見直す前 | 見直した後 |
+|---|---:|---:|
+| 打ち切られた entry | 5（feedback・recruitments・scenarios/(browse)・sessions/(browse)・sessions/history の layout） | 0 |
+| `visits` の最大／95 パーセンタイル／中央値 | 1,606 / 387 / 13 | 1,752 / 567 / 13 |
+| 経路の式の数（`active.size`）の最大 | 41（上限で停止） | 66 |
+| 部品の入れ子（`components.size`）の最大 | 14 | 19 |
+
+打ち切られていた 5 つの layout は、どれも `visits` が 110〜166 回、部品の入れ子が 11〜14 段で止まっていた。経路の式の数（41）だけで止まっていたことになる。見直したあと、この 5 つは `visits` が 730〜1,752 回、経路の式の数が 52〜66、部品の入れ子が 13〜19 段で、0.1〜0.6 秒で終わる。
+
+**上限の値と理由**
+
+- 経路の式の数の上限（`active.size > 40`）は外した。止める理由が別の仕組みで足りているため。
+  - 循環は、`active.has(node)` が止める。
+  - 部品の入れ子の暴走は、`components.size >= MAX_RENDER_DEPTH` が止める。
+  - 探索の量の爆発は、`visits > MAX_RENDER_VISITS` が止める。
+  - 経路の式の数は、`children` や props を数段受け渡すだけで 40 に届く。そのため、ループしていない正当な経路で、entry 全体を打ち切っていた。
+- 深さを、部品の入れ子と値をさかのぼる段数で分けて数えるべきかについて: 分けるべきだと判断した。部品の入れ子だけを `MAX_RENDER_DEPTH` で数える形にした。値をさかのぼる段数は、循環の検出だけで止める。
+- `MAX_RENDER_DEPTH = 40` は、部品の入れ子にだけ使い、値は変えない。観測した最大は 19 段なので、約 2 倍の余裕がある。
+- `MAX_RENDER_VISITS = 8_000` も変えない。観測した最大は 1,752 回なので、約 4.5 倍の余裕がある。上限で entry 全体を打ち切る挙動も残す。8,000 回に届く entry は、探索が爆発している疑いが強く、部分的な結果を残すより、全体を保留にして気づけるほうがよいため。
+- この 2 つの値は、入れたとき（2026-11-06 の `2292605c`）に根拠が書かれていなかった。今回の観測値と余裕の倍率を、ここに根拠として残す。
+
+**product と story の Program を1つにまとめる調査**
+
+2つの Program の違いは、入口のファイル（rootNames）だけだった。tsconfig と compilerOptions は同じ。product は `isSourceEntry`、story は `isStorySourceEntry` に当たる `src/` のファイルを入口にしている。story の Program は、story からたどれる product のファイルを含む。
+
+| 案 | inventory | 全体 | story の Program の作成 | story の描画の探索 | story の依存の抽出 |
+|---|---|---:|---:|---:|---:|
+| 今（2つ作る） | 基準 | 128〜132 | 25 | 21 | 8〜10 |
+| 案2: 2つ目に `oldProgram` を渡す | 一致 | 163〜190 | 27〜35 | 27〜40 | 12〜18 |
+| 案3: 同じ CompilerHost で構文木を共有する | 一致 | 118〜193 | 21〜43 | 19〜31 | 8〜11 |
+| 案1: 入口を合わせた Program を1つ作り、context ごとに範囲を絞る | **一致** | **80〜85** | 0（作らない） | **3.1〜3.3** | **4.8** |
+
+- 案2・3 は縮まなかった。
+  - 案2: TypeScript は、rootNames が違うと、前の Program の構造を使い回さない。
+  - 案3: 構文木を使い回しても、Program の作成は縮まなかった。作成の 25 秒の大半は構文解析ではなく、ファイルの読み込みの検査（`createFileAccess`）とモジュールの解決だと考えられる。ここは、別に調べる余地がある。
+- 案1 は、全体が約 4 割縮む。縮む先は、Program の作成（約 25 秒）だけではない。型チェッカーを共有するので、story の描画の段（21 → 3 秒）と、story の依存の抽出（9 → 5 秒）も縮む。product の段で計算した型を、story の段がそのまま使えるため。core の依存の抽出（約 29 秒）は先に走るので縮まない。ここは、型を引く量そのものの費用である。
+- 案1 を最初にそのまま試すと、inventory が変わった。`UNRESOLVED_CALL` が 86 件増え、callback のノードが 51 件消えた。原因は、抽出器のうち3か所が `program.getSourceFiles()` で Program の全ファイルを見ていることだった（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）。story のファイルが混ざり、たとえば「全ファイルの呼び出し元」に story の中のモックの呼び出しが入って、呼び出し先が1つに決まらなくなった。型の併合・グローバルの宣言・モジュールの解決の混ざりは見つからなかった（manifest の `source.files` は、入口からたどったファイルに絞ると1件も変わらなかった）。
+- context ごとに「`getSourceFiles()` が自分の入口からたどれるファイルだけを返す」ようにすると、inventory は2回とも1バイトも変わらなかった。たどる範囲は、各ファイルの import・`/// <reference path>`・型参照の指示を、Program の解決結果で順にたどって作った。試しでは、内部の API（`getResolvedModuleFromModuleSpecifier`・`getResolvedTypeReferenceDirectiveFromTypeReferenceDirective`。TypeScript 5.9.3 で実行時にはあるが、型定義には公開されていない）を使った。実装するときは、公開 API で同じことができるかを先に確かめる。
+- 置き場所: #95 の計画に、Batch 29 のあとの Batch 30 として入れる（2026-12-18 ユーザーの決定）。理由は3つ。
+  - 変更は `source.ts` と、全ファイルを見る3か所に閉じている。inventory が1バイトも変わらないことで、正しさを確かめられる。
+  - 「context が見てよいファイルの範囲」をはっきりさせること自体が、抽出器の正しさの改善になる。今は、Program の範囲に暗黙に頼っている。
+  - 台帳の更新と品質ゲートは何度も流すので、1回で約 50 秒縮む効果は、#95 の残りの Batch の作業にもすぐ効く。
+- 別途対応にしなかった理由: 抽出の精度という #95 の目的とは別の関心事なので、PR を分けるとレビューはしやすい。ただし、残りの Batch で台帳の更新を何度も流すので、先に縮めるほうを選んだ。
+
+### 上限の見直しの結果（2026-12-18、PR-C）
+
+- 経路の式の数の条件（`active.size > MAX_RENDER_DEPTH`）を外し、entry の打ち切りは `visits` だけで決める。`MAX_RENDER_DEPTH` は部品の入れ子だけに使う。テストは、15 段の部品で `children` を受け渡しても、葉のボタンの操作を見つけること。
+- UI の保留は 298 → 680（+387、−5）。減ったのは `SURFACE_RENDER_LIMIT` の 5 件。増えたのは、契約待ち 105、描画の診断 177、callback が解決できない binding 105。打ち切られていた 5 つの layout（feedback・recruitments・scenarios/(browse)・sessions/(browse)・sessions/history）の中身が見えるようになり、中の未解決の箇所が entry ごとの保留として出た。消えた binding は 0 件。
+- 承認値に `#95 PR-C` の要素（digest `6d37be4b…`）を登録した。
+
 ### Review Checkpoint: Batch 28
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 28 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行（PR-C の最終）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 28 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（PR-C の最終）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] PR の締めの手順（PR-C）
 
 見込み: UI −28〜−33。
 
 ---
+
+## Batch 29: 契約待ちの保留（PR-C の先頭で行う）
+
+### Step 29-1. 見え方が変わっただけの surface を契約待ちにする
+
+- [x] 完了
+
+- 対象ファイル: `scripts/e2e/ledgerRefresh.ts`、`scripts/e2e/surfaceMigration.ts`、`scripts/e2e/staticGate.ts`、`scripts/e2e/surfacePendingDiagnostic.ts`、各テスト、`docs/testing/e2e-ledger-howto.md`・`docs/testing/e2e-surface.md`
+- 背景: 今は、比較元に無い契約不足（deficiency）を、承認があっても足せない。そのため、抽出器が読めるようになって前からある操作が見えると、契約とテストを書くまで抽出器の変更を入れられない（PR-C で約 370 件）。
+- 変更内容: 契約不足の要否を、その binding の site の要素の行が比較元から変わったかで分ける。
+  - 変わっていない: コードは同じで見え方だけが変わったので、「契約待ち」の保留として足せる。足すときは今の承認値の digest に入れる（承認が無ければ止める）。
+  - 変わった: 新しく書いた・直した UI なので、契約が要る。比較元にすでにある契約待ちでも、その行を変えた PR では止める（触った場所から片付けさせる）。
+  - 行が変わったかは、`git diff -U0 <比較元>` の hunk と、site の要素の範囲が重なるかで決める。ファイル単位にはしない（共有の部品を少し直すだけで、全画面の契約を求めないため）。
+  - `SURFACE_RULE_DIGEST` が変わるなら、正規の移行の記録で変える。
+- 受け入れ基準:
+  - site の行が変わっていない新しい契約不足は、承認つきで rebaseline でき、ゲートも通る。承認が無ければ止まる。
+  - site の行を変えた新しい契約不足は、承認があっても止まる。
+  - 比較元にある契約待ちの site の行を変えると、承認があっても止まる。行が変わらなければ通る。
+  - 反例は1つの条件だけに当たる形で書く。
+
+### Review Checkpoint: Batch 29
+
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 29 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+
+## Batch 30: product と story の Program を1つにする（PR-C）
+
+Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた `ts.Program` と型チェッカーを1つだけ作り、product と story の context は、それぞれ自分の入口からたどれるファイルだけを見る。inventory は1バイトも変えない。
+
+### Step 30-1. 1つの Program から2つの context を作る
+- [x] `scripts/e2e/source.ts`: product と story の入口を合わせた rootNames で Program を1回だけ作り、型チェッカーも共有する。
+- [x] context ごとに、入口から import・`/// <reference path>`・型参照の指示をたどったファイルの集合を作る。`indexedFiles`・manifest（contents）・診断・`getSourceFiles()` を、この集合で絞る。たどるときは、公開 API（`ts.resolveModuleName` と同じ CompilerHost・モジュール解決のキャッシュ）で解決する。試しで使った内部 API は使わない。
+- [x] 全ファイルを見ていた3か所（`localParameterCallers.ts`・`reactContextValues.ts`・`surfaceObjectSpread.ts`）は、context の絞った一覧を使う。Program から直接 `getSourceFiles()` を呼ばない。
+- [x] テスト: story からしか import されないファイルの呼び出しが、product の context の「全ファイルの呼び出し元」に入らないこと（反例は1つの条件だけに当てる）。
+- [x] 確かめ: 変更の前後で `pnpm e2e:inventory` の出力が1バイトも変わらないこと。時間を2回測って、この Batch の記録に書く。
+
+### Batch 30 の記録（2026-12-18）
+
+- `loadContexts` が、入口の種類を合わせた Program と型チェッカーを1つだけ作る。context ごとに、入口から `ts.preProcessFile` と `ts.resolveModuleName`（共有の解決キャッシュ）・`ts.resolveTypeReferenceDirective` でたどったファイルを、`projectFiles`・`indexedFiles`・manifest・構文の診断に使う。入口が1種類のとき（`loadSource`）は、到達の計算を飛ばす。
+- 全ファイルを見ていた3か所は `context.projectFiles` を使う。キャッシュの `WeakMap` の鍵は、Program から `projectFiles` の配列に変えた（同じ Program を2つの context が共有するため）。
+- 安全網: product と story の `projectFiles` を合わせて、Program のプロジェクトのファイルと一致しなければ止める。到達の計算は、JSDoc の `import()` 型のように `preProcessFile` が拾わない参照を見落とし、そのファイルを黙って解析から落とすため（テストで確かめた）。今のリポジトリでは当たらない。当たったら、到達の計算に参照の種類を足す。
+- 設定とファイルの読み込みの診断（`SOURCE_OUTSIDE_ROOT` など）は、どちらの入口が読んだかを区別できないので、両方の context に出す。リポジトリの外を読もうとしたエラーなので、どちらでも止まるほうが安全と判断した。
+- 型チェッカーを共有するので、story 側の global の宣言や module augmentation が、product の型の解決にも効きうる。今のリポジトリでは inventory が1バイトも変わらないことで確かめた。
+- 確かめ: `pnpm e2e:ledger:update` で生成物の差分は 0 件。時間は 177 秒から 78〜88 秒（3回）。
+
+### Review Checkpoint: Batch 30
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`
+- [x] inventory の一致（生成物に差分が出ないこと）
+- [x] `/review-diff`
+- [x] コミット
 
 ## 保留の件数の記録
 
@@ -909,6 +1077,111 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 | 実行時のデータ・URL で決まる遷移先 | `feedback.screenshotUrl`・`distribution.url`、`resolveSessionDetailReturnTo`・`heading.backHref` | 値が DB や URL から来る |
 | 書き換えられる値 | `let removeScrollListener`、`applyPatchRef.current` | 静的には値が決まらない。製品のコードを直せば消える |
 
+## Batch 31: 生成物の目録を小さくする（PR-C）
+
+2026-12-18 ユーザーの判断。目録（`inventory.generated.json`）は PR-C の中で 10MB → 19.6MB に増え、git から読む上限（16MiB）を超えたため上限を 64MiB に上げた（Batch 26）。書き出しの形を直して、大きさと PR の差分の行数を減らす。28-1（SITE_AMBIGUOUS）のあと、画面ごとの契約とテストに移る前に行う。道筋の繰り返しをまとめて大きく縮める作業は #108 で扱い、#95 では行わない。
+
+### Step 31-1. 書き出しの整形を変える
+
+- [x] 完了
+
+- 変更内容: いまは `JSON.stringify(v, null, 2)` 相当で、`source`・`from`・`to` のような短いオブジェクトも複数行に展開している。字下げを含めて1行が 160 文字以内に収まるオブジェクト・配列は1行に書き、それより長いものだけ展開する。中身は変えない。試算（6ec25e2a の目録）: 17.2MB・447,043 行 → 約 14.1MB・240,040 行。
+- 受け入れ基準:
+  - 書き出した目録を読み直した値が、今の形で書き出したものと1バイトも変わらない（`JSON.parse` の結果を比べる）。
+  - 同じ入力から2回書き出すと、出力が同じ（決定的）。
+  - Biome の整形の対象から外れている（`pnpm check` が目録を書き換えない）。
+  - 台帳の検査（`pnpm e2e:ledger:check`）と道具のテストが通る。
+
+### Step 31-2. PR の差分を畳む
+
+- [x] 完了
+
+- 変更内容: `.gitattributes` で `e2e/ledger/inventory.generated.json` に `linguist-generated=true` を付け、GitHub の PR で差分を畳む。ほかの生成物の台帳ファイルも、生成物かどうかを確かめて同じに扱う。
+
+### Batch 31 の記録（2026-12-18、PR-C）
+
+- 整形は自分で書かず、`json-stringify-pretty-compact`（MIT、依存なし）を devDependency に足して使った（1行の上限 160 文字。収まるオブジェクト・配列は1行、収まらないものだけ展開する）。
+- 結果（28-1 のあとの目録）: 21.5MB・55.0万行 → 18.2MB・31.1万行。160 文字を超える行は約 1000 行で、どれも長い ID の文字列そのもの（分けられない）。書き出しは2回で 1.4 秒。
+- 読み直した値は今の形と同じ（`JSON.parse` で比べた）。同じ入力から2回書き出すと同じ。Biome は以前から整形の対象外。承認値の digest は目録のバイト列に依らず、変わらなかった。
+- `.gitattributes` で `e2e/ledger/*.generated.json` と `e2e/legacy/*.generated.json` に `linguist-generated=true` を付けた。`surface-pending.json` は人がレビューする不足の基準なので畳まない。
+
+### Review Checkpoint: Batch 31
+
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`pnpm e2e:ledger:check --base <Batch 31 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（差分が小さいので自分で見た）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+
+## Batch 32: site の見分け方を直す（PR-C）
+
+2026-12-18 ユーザーの判断（親セッション経由、原文:「うん、4つとも伝えて」）。どれも site の ID の形を変えるので、画面ごとの契約とテストが増える前に入れる。28-1 の区別の付け方を、探索の結果ではなく構文から決める形に変える。
+
+### Step 32-1. 順番の比べ方を直す
+
+- [x] 完了
+- 変更内容: 区別の順番を、位置の文字列（`ファイル:開始位置`）ではなく、ファイル名と数値の位置で比べる。いまは `…:10234` が `…:9876` より前に来て、上にコードを足して桁が変わるだけで番号が入れ替わりうる（実例: `ScenarioSearchModal.tsx` の 337 行目が `nth:0`、303 行目が `nth:1`）。
+- 受け入れ基準: 桁の変わり目をまたぐ2つの兄弟で、ソースの順に番号が付く（直す前の形で落ちる）。
+
+### Step 32-2. slot を受け取る部品を道筋に入れる
+
+- [x] 完了
+- 変更内容: 属性（slot）に渡した要素の locator に、その属性を持つ要素のタグと識別の属性（`id` など）を入れる。いまは `<Input id="…" suffix={<button …/>} />` の2つのボタンが `slot:suffix` までしか違わず、`nth` に落ちている。
+- 受け入れ基準: `id` の違う2つの部品の slot に渡した同形の要素が、`nth` を使わずに見分けられる。
+
+### Step 32-3. 子の固定の文字を見分けに使う
+
+- [x] 完了
+- 変更内容: 意味を表す属性の次の候補として、子の JSX テキストの固定値（`aria-hidden` の子を除く）を使う（`text:<値>`）。`<Button><span>お気に入り</span></Button>` のように、子の文字がアクセシブル名になっている操作が多く、E2E も役割と名前で探すため。見た目の値は使わない方針はそのまま。
+- 受け入れ基準: 子の文字だけが違う同形の兄弟が、その文字で見分けられる。`aria-hidden` の子の文字は使わない。
+
+### Step 32-4. 区別を構文から決め、2回目の探索をなくす
+
+- [x] 完了
+- 変更内容: 探索の前に、構文だけで「同じ ID になりうるノードの組」を決める。組の鍵は、最も外側の関数（owner に近いもの）・構文上のタグ・locator・識別の属性。組のノードには、探索がそこへ届くかに関係なく区別を付ける。product と story で表を合わせる仕組みと2回目の探索はなくす。site の ID の材料には探索中の frame から決まるもの（`.map` の要素の key、forwardRef、`slot:${propName}`）もあるので、構文の組に入らない衝突は、これまでどおり曖昧として診断に残す。
+- 受け入れ基準: 探索で一部にしか届かない兄弟も、届くかに関係なく同じ番号になる。product と story で同じノードに同じ区別が付く。
+- 測るもの: 前後で `ledger:update` の時間と、探索の段ごとの内訳。
+
+### Batch 32 の記録（2026-12-18、PR-C）
+
+- 区別の決め方を `surfaceSiteDiscriminators.ts` に分け、探索の前に構文から決める。product と story を合わせる仕組みと2回目の探索はなくした。探索の段は約 10.0 秒 → 6.7 秒。台帳の作り直しの大半は、ソースの読み込み（約 22 秒）と依存の抽出（約 21 秒）が占める。
+- 計画から変えた点:
+  - 32-2: slot を持つ部品を locator に入れると、slot の中のすべての site（ダイアログの `trigger` など）の ID が変わり、契約のある binding 76 件の ID が変わった。locator は変えず、同形の組の中で見分ける候補（`owner:<タグと識別の属性>`）にした。
+  - 32-4: 構文だけでは探索の衝突を再現しきれないので、次のようにした。組の単位は「owner と囲む .map の callback」（render prop などほかの関数の違いは ID に入らないため。最も近い関数で組にすると `Controller` の `render` の双子が曖昧になった）。.map の組は、探索と同じ配列の読み取り（`arrayMap.read`/`readData`）の tag と key の作り方で作る（frame によらずノードだけで決まる。key の書き方で組にすると `CalendarDayEntries` の2つの data 配列が曖昧になった）。操作の site は、そのイベントの属性か spread を持つ双子だけで組にする（双子全体で組にすると、`onClick` を持つのが1つだけの `<Button>` の組で、契約のある binding 3 件の ID が変わった）。
+- 28-1 の不具合を直した: 固定配列の .map の囲む位置（`location`）を `site.locator.slice(0, -1)` で作っていたため、末尾に区別を足すと key ではなく区別が落ち、要素ごとに別の site になっていた（`ScheduleWorkspaceSkeleton` などで 13 件）。最後の要素の key だけを除く形にし、28-1 より前の1件に戻した。
+- 結果（d870cb75 の台帳と比べて）: `nth` 443 → 400（mount 423 → 396、操作 20 → 4）。子の文字（`text:`）40、slot の持ち主（`owner:`）2、意味を表す属性 73。曖昧の診断 0。site 2,169 → 2,156（ID が変わったもの 73）。binding は 899 のまま、ID が変わったのは 18 件で、どれも同じ場所で `nth` から文字などへ移ったもの。契約のある binding 169 件の ID は変わらない。承認値の `#95 PR-C` を digest `bd1f99e5…` に差し替えた。
+- 見送ったもの: `slot:`・`value:` の site（式のノード）は構文の組に入れていない（いまは衝突が無く、出ても曖昧として診断に残る）。区別の種類の定義を1か所にまとめること。
+
+### Review Checkpoint: Batch 32
+
+- [x] `nth` の件数と、属性・文字で見分けた件数を数える
+- [x] ID が変わった site と binding の件数を数え、契約のある binding（169 件）の ID が変わらないことを確かめる（変わるなら、一覧をユーザーに見せてから進める）
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`pnpm e2e:ledger:check --base <分岐点>` 通過
+- [x] `/review-diff` 実行（3観点を並列）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
+
+
+## PR-C の区切り（2026-12-18）
+
+ユーザーの判断で、PR-C（#107）はここで区切って main に入れる。
+
+PR-C で終えたもの:
+
+- Batch 25（25-1）: forwardRef などで包んだ部品の中をたどる
+- Batch 26（26-1）: Ark の部位と `createStyleContext` で包んだ部品をたどる
+- Batch 28（28-1・28-4・上限の見直し）: 同じ ID になった描画の site の区別、データ配列の `.map` を代表の1件で描く、経路の式の数で探索を打ち切らない
+- Batch 29（29-1）: 変えていない行の UI 不足を、承認つきで契約待ちにする
+- Batch 30（30-1）: product と story の Program を1つにする
+- Batch 31: 生成物の目録を小さくする
+- Batch 32: site の区別を探索の前に構文から決める
+- 結果: 曖昧の診断 0 件、契約のある binding 169 件の ID は変わらない。契約待ちは PR-B を取り込んで 1,608 件。
+
+次の PR（PR-D 以降、main から新しいブランチで）に回すもの:
+
+- Batch 27（その他の推論で解けるもの）
+- Step 28-3（後回しにした F-1 を戻す。前提の上限の見直しと PR-B の Batch 20 は済んでいる）
+- 各 Batch の「台帳の書き直しと契約」（25-2・26-2・27-3・28-2）の契約の部分。台帳の書き直しは PR-C の各 Batch で済み、見えるようになった binding は契約待ちに入っている。契約とテストは画面ごとに PR を分け、件数の多い画面から書く。契約待ちが 0 件になったら #95 を閉じる。
+- Batch 26 の区切りと Batch 28 の「PR の締めの手順（PR-C）」は、PR-C のマージで終わる。PR-D の最初にチェックする。
 ## ファイル一覧
 
 ### 新規ファイル

@@ -935,6 +935,75 @@ export function run(supplied: R2Bucket, flag: boolean) {
 });
 
 describe('extractDependencies', () => {
+  it('データ配列のmapで呼ぶ関数要素の実装が不明なら未解決を保持する', () => {
+    const { result } = extract({
+      'lib.d.ts': readFileSync(
+        join(process.cwd(), 'node_modules/typescript/lib/lib.es5.d.ts'),
+        'utf8',
+      ),
+      'src/invoke.ts': `
+        export function invoke(items: readonly (() => void)[]) {
+          return items.map((item) => item());
+        }
+      `,
+    });
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'UNRESOLVED_CALL',
+    ]);
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/invoke.ts#invoke',
+        'module:src/invoke.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+  });
+
+  it('括弧で包んだcallbackのmapでも、mapを実行する関数に未解決を残す', () => {
+    const { result } = extract({
+      'lib.d.ts': readFileSync(
+        join(process.cwd(), 'node_modules/typescript/lib/lib.es5.d.ts'),
+        'utf8',
+      ),
+      'src/invoke.ts': `
+        export function invoke(items: readonly (() => void)[]) {
+          return items.map(((item) => item()));
+        }
+      `,
+    });
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/invoke.ts#invoke',
+        'module:src/invoke.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+  });
+
+  it('省略できる配列のmapでも、mapを実行する関数に未解決を残す', () => {
+    const { result } = extract({
+      'lib.d.ts': readFileSync(
+        join(process.cwd(), 'node_modules/typescript/lib/lib.es5.d.ts'),
+        'utf8',
+      ),
+      'src/invoke.ts': `
+        export function invoke(items?: readonly (() => void)[]) {
+          return items?.map((item) => item());
+        }
+      `,
+    });
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/invoke.ts#invoke',
+        'module:src/invoke.ts',
+        'unresolved',
+      ),
+    ).toBe(true);
+  });
+
   it('関数のobject戻り値のメンバーへ直接・分割代入・awaitのcalls辺を作る', () => {
     const { result } = extract({
       'src/factory.ts': `

@@ -18,7 +18,6 @@ import { readCriteriaLinks } from './criteriaLinks';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import {
   type GithubEventPolicy,
@@ -44,9 +43,10 @@ import {
 import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
+import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
@@ -71,13 +71,16 @@ const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
-export const collectStaticState = async (root: string) => {
+export const collectStaticState = async (
+  root: string,
+  revisions?: { base: string; head: string },
+) => {
+  const surfaceChanges = isNil(revisions)
+    ? undefined
+    : createFixedSurfaceLineChanges(root, revisions);
   const requirements = readRequirements(root);
   const testLinks = readCriteriaLinks(root);
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   const [
     ledgerResult,
     appResult,
@@ -140,7 +143,9 @@ export const collectStaticState = async (root: string) => {
     ),
   });
   const legacy = await buildLegacy(root, reports);
+  surfaceChanges?.assertUnchanged();
   return {
+    ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,
     ledger,
     criteriaState: { requirements, testLinks, caseLinks },
@@ -194,6 +199,12 @@ export const checkStaticState = async ({
         (staticBase.kind === 'push-bootstrap' ? policy.head : staticBase.sha))
   )
     throw new Error('静的比較のbase/headがGitHubイベントと一致しません');
+  if (
+    !isNil(state.surfaceChanges) &&
+    (state.surfaceChanges.base !== revisions.base ||
+      state.surfaceChanges.revision !== revisions.head)
+  )
+    throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
   for (const [file, expected] of [
     [ARTIFACTS.inventory, serializeInventory(state.inventory)],
@@ -532,6 +543,7 @@ export const checkStaticState = async ({
       verifyLedgerRebaselineApproval(
         { core, surface: surface.addedDiagnostics.map(surfacePendingKey) },
         ledgerRebaselineApproval,
+        surface.addedDiagnostics,
       );
     } catch (error) {
       throw issues.length > core.length
@@ -539,6 +551,7 @@ export const checkStaticState = async ({
         : error;
     }
   }
+  state.surfaceChanges?.assertUnchanged();
   return {
     ...surface.receipt,
     issues: isBootstrap

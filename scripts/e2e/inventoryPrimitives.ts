@@ -6,6 +6,8 @@ export const sourceLocationSchema = z
     file: z.string().min(1),
     line: z.number().int().positive(),
     column: z.number().int().positive(),
+    startLine: z.number().int().positive().optional(),
+    endLine: z.number().int().positive().optional(),
   })
   .strict();
 

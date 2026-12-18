@@ -97,6 +97,12 @@ const isPassiveDrawerDescription = (
   );
 };
 
+/** 最後に現れた piece だけを除く。 */
+const withoutLast = (pieces: readonly string[], piece: string) => {
+  const index = pieces.lastIndexOf(piece);
+  return index < 0 ? [...pieces] : pieces.toSpliced(index, 1);
+};
+
 /** ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。 */
 export const extractSurfaces = ({
   context,
@@ -167,6 +173,14 @@ export const extractSurfaces = ({
     });
   const component = (opening: Opening) => {
     if (ts.isJsxNamespacedName(opening.tagName)) return undefined;
+    const forwarded = adapters.forwardRef(opening);
+    if (!isNil(forwarded)) {
+      const safe = props.canForward(forwarded.node, (child, name) => {
+        const tag = adapters.tag(child);
+        return !isNil(tag) && tag.events.every((event) => event.name !== name);
+      });
+      return safe ? forwarded : undefined;
+    }
     const target = index.resolveFunction(opening.tagName);
     return !isNil(target) && !ts.isConstructorDeclaration(target.node)
       ? target
@@ -181,7 +195,13 @@ export const extractSurfaces = ({
     registerSite: recordSite,
     diagnose,
     finish,
-  } = createSurfaceSites(index, tagId);
+  } = createSurfaceSites(index, tagId, (call) => {
+    // 探索がmapのsiteに付けるtagとkeyの作り方。同じものどうしだけが同じIDになりうる。
+    const map = arrayMap.read(call);
+    if (!isNil(map)) return `array:${map.operation}:${map.receiver}`;
+    const data = arrayMap.readData(call);
+    return isNil(data) ? undefined : `@item[*]:${data.keyPaths.join(',')}`;
+  });
   const registerSite: typeof recordSite = (
     scope,
     node,
@@ -189,6 +209,7 @@ export const extractSurfaces = ({
     details,
     position,
     keys = [],
+    eventAttribute,
   ) => {
     const enclosingMaps =
       scope.frame.arraySites?.filter(
@@ -197,10 +218,21 @@ export const extractSurfaces = ({
           node.pos >= root.pos &&
           node.end <= root.end,
       ) ?? [];
-    return recordSite(scope, node, tag, details, position, [
-      ...enclosingMaps.map(({ location }) => location),
-      ...keys,
-    ]);
+    // 匿名renderの所有者はmoduleのまま、同じファイル内の部品をlocatorで区別する。
+    const forwardRefId = props.forwardRefId(scope.frame);
+    return recordSite(
+      scope,
+      node,
+      tag,
+      details,
+      position,
+      [
+        ...(isNil(forwardRefId) ? [] : [forwardRefId]),
+        ...enclosingMaps.map(({ location }) => location),
+        ...keys,
+      ],
+      eventAttribute,
+    );
   };
 
   const append = (
@@ -248,6 +280,7 @@ export const extractSurfaces = ({
   const renderLiteral = (
     input: ts.Expression,
     frame: Frame,
+    isTag = false,
   ): boolean | number | string | undefined => {
     const seen = new Set<ts.Expression>();
     let expression: ts.Expression | undefined = input;
@@ -261,6 +294,13 @@ export const extractSurfaces = ({
       if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
       if (ts.isStringLiteralLike(node)) return node.text;
       if (ts.isNumericLiteral(node)) return Number(node.text);
+      // 動的な要素名も、このmountで分岐が確定した場合だけリテラルを読む。
+      if (isTag && ts.isConditionalExpression(node)) {
+        const condition = renderCondition(node.condition, origin);
+        if (isNil(condition)) return undefined;
+        expression = condition ? node.whenTrue : node.whenFalse;
+        continue;
+      }
       const value = props.readProp(origin, node);
       // 値を書かないJSX属性はReactでは常にtrueになる。
       if (
@@ -357,6 +397,11 @@ export const extractSurfaces = ({
     const visited = new Set(seen).add(condition);
     const local = readLocalCondition(frame, condition);
     if (!isNil(local)) return local.value;
+    if (
+      props.isForwardRef(frame) &&
+      props.readProp(frame, condition)?.kind === 'absent'
+    )
+      return false;
     if (
       ts.isPrefixUnaryExpression(condition) &&
       condition.operator === ts.SyntaxKind.ExclamationToken
@@ -479,7 +524,8 @@ export const extractSurfaces = ({
   ) => {
     if (isTruncated) return;
     const node = unwrapExpression(input);
-    if (++visits > MAX_RENDER_VISITS || active.size > MAX_RENDER_DEPTH) {
+    // 循環は active、部品の入れ子の暴走は components の段数が止めるので、経路の長さでは止めない。
+    if (++visits > MAX_RENDER_VISITS) {
       isTruncated = true;
       diagnose(
         state,
@@ -573,7 +619,8 @@ export const extractSurfaces = ({
                 map.operation === 'map'
                   ? map.receiver
                   : `values:${map.receiver}`,
-                ...site.locator.slice(0, -1),
+                // 要素ごとのkeyだけを除く（同じmapの要素は同じ位置。末尾の区別は残す）。
+                ...withoutLast(site.locator, `key=${key}`),
               ])}`,
               root: map.body,
             },
@@ -584,6 +631,31 @@ export const extractSurfaces = ({
           ]);
           inspect(map.body, child, seen);
         }
+        return;
+      }
+      const dataMap = arrayMap.readData(node);
+      if (!isNil(dataMap)) {
+        const site = registerSite(
+          state,
+          node,
+          'array:map:@item[*]',
+          { kind: 'mount' },
+          node,
+          dataMap.keyPaths.map((path) => `key=${path}`),
+        );
+        const child = mount(state, site, 'render');
+        child.frame.arraySites = [
+          ...(child.frame.arraySites ?? []),
+          {
+            location: `array:${JSON.stringify(['@item[*]', ...site.locator])}`,
+            root: dataMap.body,
+          },
+        ];
+        // 実行時の要素は供給値が不明なのでarrayItemへ追加しない。
+        for (const expression of functionReturns(dataMap.body, (condition) =>
+          renderCondition(condition, child.frame),
+        ))
+          inspect(expression, child, seen);
         return;
       }
     }
@@ -605,11 +677,12 @@ export const extractSurfaces = ({
         inspectBound(bound, child, seen);
       return;
     }
+    // 文字だけのchildrenは値が未確定でも描画siteを持たない。
     if (
       value?.kind === 'absent' ||
       (value?.kind === 'unknown' &&
-        !isNil(value.valueType) &&
-        isPassiveValueType(value.valueType))
+        (ts.isJsxText(value.node) ||
+          (!isNil(value.valueType) && isPassiveValueType(value.valueType))))
     )
       return;
     const initialized = constValue(node);
@@ -718,7 +791,7 @@ export const extractSurfaces = ({
     const declaredTag = knownTag ?? aliasTag;
     const name =
       isNil(declaredTag) && ts.isIdentifier(opening.tagName)
-        ? renderLiteral(opening.tagName, state.frame)
+        ? renderLiteral(opening.tagName, state.frame, true)
         : undefined;
     const tag =
       declaredTag ??
@@ -920,7 +993,7 @@ export const extractSurfaces = ({
       ) => {
         if (
           !isNil(name) &&
-          /^on[A-Z]/u.test(name) &&
+          ('isPassiveNext' in tag ? /^on/u : /^on[A-Z]/u).test(name) &&
           !handled.has(name) &&
           !reported.has(source)
         ) {
@@ -958,6 +1031,13 @@ export const extractSurfaces = ({
           ts.isJsxExpression(source) ? source.parent : source,
         );
       }
+      if ('isPassiveNext' in tag && !isNil(supply.unknownSource))
+        diagnose(
+          state,
+          supply.unknownSource,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          '描画部品に渡されるイベント属性を確定できません。',
+        );
       if ('isSuspense' in tag) {
         // 一方だけが表示される境界なので、通常描画とfallbackを別のmountにする。
         const slot = (name: 'children' | 'fallback') =>
@@ -1019,6 +1099,7 @@ export const extractSurfaces = ({
           { kind: 'interaction', event: event.event },
           attribute ?? opening,
           tagLocator(opening).slice(1),
+          event.name,
         );
         const candidate = {
           entry: state.entry,
@@ -1093,6 +1174,7 @@ export const extractSurfaces = ({
       { ...next, components: new Set([...state.components, target.node]) },
       supply,
       active,
+      'isForwardRef' in target ? target.id : undefined,
     );
   };
 
@@ -1101,12 +1183,13 @@ export const extractSurfaces = ({
     visit: Visit,
     supply: SuppliedProps,
     active: ReadonlySet<ts.Expression>,
+    forwardRefId?: string,
   ) => {
     const ownerId = index.getFunction(node)?.id ?? index.moduleId(node);
     if (isNil(ownerId))
       throw new Error('描画コンポーネントの所有sourceが不明です。');
     const frame = { ...visit.frame, ownerId };
-    props.register(frame, node, supply);
+    props.register(frame, node, supply, forwardRefId);
     // このmountで固定配列の行が渡された分割代入だけを展開する。
     const pattern = node.parameters[0]?.name;
     if (!isNil(pattern) && ts.isObjectBindingPattern(pattern)) {
