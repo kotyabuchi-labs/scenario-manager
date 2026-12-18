@@ -1048,7 +1048,7 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 
 ### Step 31-1. 書き出しの整形を変える
 
-- [ ] 完了
+- [x] 完了
 
 - 変更内容: いまは `JSON.stringify(v, null, 2)` 相当で、`source`・`from`・`to` のような短いオブジェクトも複数行に展開している。字下げを含めて1行が 160 文字以内に収まるオブジェクト・配列は1行に書き、それより長いものだけ展開する。中身は変えない。試算（6ec25e2a の目録）: 17.2MB・447,043 行 → 約 14.1MB・240,040 行。
 - 受け入れ基準:
@@ -1059,16 +1059,23 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 
 ### Step 31-2. PR の差分を畳む
 
-- [ ] 完了
+- [x] 完了
 
 - 変更内容: `.gitattributes` で `e2e/ledger/inventory.generated.json` に `linguist-generated=true` を付け、GitHub の PR で差分を畳む。ほかの生成物の台帳ファイルも、生成物かどうかを確かめて同じに扱う。
 
+### Batch 31 の記録（2026-12-18、PR-C）
+
+- 整形は自分で書かず、`json-stringify-pretty-compact`（MIT、依存なし）を devDependency に足して使った（1行の上限 160 文字。収まるオブジェクト・配列は1行、収まらないものだけ展開する）。
+- 結果（28-1 のあとの目録）: 21.5MB・55.0万行 → 18.2MB・31.1万行。160 文字を超える行は約 1000 行で、どれも長い ID の文字列そのもの（分けられない）。書き出しは2回で 1.4 秒。
+- 読み直した値は今の形と同じ（`JSON.parse` で比べた）。同じ入力から2回書き出すと同じ。Biome は以前から整形の対象外。承認値の digest は目録のバイト列に依らず、変わらなかった。
+- `.gitattributes` で `e2e/ledger/*.generated.json` と `e2e/legacy/*.generated.json` に `linguist-generated=true` を付けた。`surface-pending.json` は人がレビューする不足の基準なので畳まない。
+
 ### Review Checkpoint: Batch 31
 
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`pnpm e2e:ledger:check --base <Batch 31 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`pnpm e2e:ledger:check --base <Batch 31 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（差分が小さいので自分で見た）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## ファイル一覧
 

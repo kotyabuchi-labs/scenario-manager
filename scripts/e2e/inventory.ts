@@ -1,3 +1,5 @@
+import stringify from 'json-stringify-pretty-compact';
+
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
@@ -24,6 +26,11 @@ import type { Inventory, InventoryV1 } from './inventorySchema';
 import type { SourceContext } from './source';
 
 const DEFAULT_OUTPUT = 'e2e/ledger/inventory.generated.json';
+/**
+ * 目録の1行の上限（字下げを含む）。これに収まるオブジェクト・配列は1行に書く。
+ * source・locator のような短い値まで展開すると、目録の行数と大きさがほぼ倍になるため。
+ */
+const INVENTORY_LINE_LENGTH = 160;
 
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
@@ -43,7 +50,7 @@ export const serializeInventory = (input: Inventory) => {
     compare(JSON.stringify(a), JSON.stringify(b)),
   );
   inventory.surfaceAnalysis.storyReferences.sort((a, b) => compare(a.id, b.id));
-  return `${JSON.stringify(inventory, null, 2)}\n`;
+  return `${stringify(inventory, { maxLength: INVENTORY_LINE_LENGTH })}\n`;
 };
 
 /** 新しいUI観測を既存coreへ混ぜず、保存v1との厳格な比較に使う。 */
