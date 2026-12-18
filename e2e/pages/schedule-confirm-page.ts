@@ -28,6 +28,7 @@ export class ScheduleConfirmPage extends BasePage {
   readonly addButton: Locator;
   readonly candidateRows: Locator;
   readonly successMessage: Locator;
+  private readonly selectionSummary: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -68,6 +69,7 @@ export class ScheduleConfirmPage extends BasePage {
     this.successMessage = this.actionBar.getByText('確定日程を保存しました。', {
       exact: true,
     });
+    this.selectionSummary = this.actionBar.getByText(/^選択中\s/);
     this.editor = page.getByRole('region', { name: '日程を追加', exact: true });
     this.startInput = this.editor.getByLabel('開始', { exact: true });
     this.endInput = this.editor.getByLabel('終了', { exact: true });
@@ -104,8 +106,19 @@ export class ScheduleConfirmPage extends BasePage {
     await this.confirmButton.click();
   }
 
+  /**
+   * 画面の準備（hydration）が終わるまで待つ。
+   * 入力欄の既定値は hydration 後の effect で入るため、空でなくなったことを目印にする。
+   * 準備の前に押したボタンはクリックが捨てられる。
+   */
+  private async waitForReady() {
+    await expect(this.startInput).not.toHaveValue('');
+    await expect(this.endInput).not.toHaveValue('');
+  }
+
   /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
   private async withCandidates(check: () => Promise<void>) {
+    await this.waitForReady();
     if (!(await this.candidatesToggle.isVisible())) {
       await check();
       return;
@@ -122,11 +135,14 @@ export class ScheduleConfirmPage extends BasePage {
   /** Asia/Tokyoの日時入力から、実際の追加ボタンで枠を追加する。 */
   async addTimeBlock(block: AvailabilityTimeBlockInput) {
     // 初期表示の空欄が選択日の既定値に置き換わってから編集する。
-    await expect(this.startInput).not.toHaveValue('');
-    await expect(this.endInput).not.toHaveValue('');
+    await this.waitForReady();
+    const summaryBefore = await this.selectionSummary.innerText();
     await this.startInput.fill(toScheduleInput(block.startAt));
     await this.endInput.fill(toScheduleInput(block.endAt));
     await this.addButton.click();
+    // 追加は非同期の検証のあとに反映され、選択日が変わると入力欄が既定値に戻る。
+    // 反映を待たずに次の枠を入力すると、その入力が戻しで上書きされる。
+    await expect(this.selectionSummary).not.toHaveText(summaryBefore);
   }
 
   /** 指定された位置の枠を削除し、候補数の更新を待つ。 */
