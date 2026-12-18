@@ -110,5 +110,9 @@
   {
     "id": "session-new-form-stories",
     "actors": []
+  },
+  {
+    "id": "recruitment-list-operation-stories",
+    "actors": []
   }
 ]

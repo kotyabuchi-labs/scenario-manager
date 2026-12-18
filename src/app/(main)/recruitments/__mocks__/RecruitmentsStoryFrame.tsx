@@ -75,54 +75,96 @@ export const recruitmentFiltersQuery = new URLSearchParams({
   q: '灯台',
 }).toString();
 
+type FetchInput = Parameters<typeof fetch>[0];
+
+const toSearchParams = (input: FetchInput) =>
+  new URL(String(input), 'http://storybook.local').searchParams;
+
+/** 一覧 API の条件と並び順で、合成した募集を絞り込む。 */
+const searchRecruitments = (input: FetchInput) => {
+  const searchParams = toSearchParams(input);
+  const keyword = (searchParams.get('q') ?? '').toLowerCase();
+  const phases = searchParams.get('phases')?.split(',');
+  const systemIds = searchParams.get('systems')?.split(',');
+  const systemNames = systems
+    .filter(({ systemId }) => systemIds?.includes(systemId))
+    .map(({ name }) => name);
+  const dateFrom = searchParams.get('dateFrom');
+  const dateTo = searchParams.get('dateTo');
+  const filtered = sessions.filter(
+    ({
+      scheduleDate,
+      scenarioName,
+      sessionDescription,
+      sessionName,
+      sessionPhase,
+      systemName,
+    }) => {
+      const date = scheduleDate?.slice(0, 10);
+      return (
+        (isNil(phases) || phases.includes(sessionPhase)) &&
+        (isNil(systemIds) || systemNames.includes(systemName)) &&
+        (isNil(dateFrom) || (!isNil(date) && date >= dateFrom)) &&
+        (isNil(dateTo) || (!isNil(date) && date <= dateTo)) &&
+        [sessionName, sessionDescription, scenarioName].some((value) =>
+          value.toLowerCase().includes(keyword),
+        )
+      );
+    },
+  );
+  const sort = searchParams.get('sort');
+  if (sort === 'created_desc') {
+    filtered.sort((left, right) =>
+      right.createdAt.localeCompare(left.createdAt),
+    );
+  }
+  if (sort === 'seats_desc') {
+    filtered.sort(
+      (left, right) =>
+        (right.remainingSeatCount ?? 0) - (left.remainingSeatCount ?? 0),
+    );
+  }
+  return filtered;
+};
+
 export const recruitmentListArgs = {
   systems,
-  fetcher: async (input: Parameters<typeof fetch>[0]) => {
-    const { searchParams } = new URL(String(input), 'http://storybook.local');
-    const keyword = (searchParams.get('q') ?? '').toLowerCase();
-    const phases = searchParams.get('phases')?.split(',');
-    const systemIds = searchParams.get('systems')?.split(',');
-    const systemNames = systems
-      .filter(({ systemId }) => systemIds?.includes(systemId))
-      .map(({ name }) => name);
-    const dateFrom = searchParams.get('dateFrom');
-    const dateTo = searchParams.get('dateTo');
-    const filtered = sessions.filter(
-      ({
-        scheduleDate,
-        scenarioName,
-        sessionDescription,
-        sessionName,
-        sessionPhase,
-        systemName,
-      }) => {
-        const date = scheduleDate?.slice(0, 10);
-        return (
-          (isNil(phases) || phases.includes(sessionPhase)) &&
-          (isNil(systemIds) || systemNames.includes(systemName)) &&
-          (isNil(dateFrom) || (!isNil(date) && date >= dateFrom)) &&
-          (isNil(dateTo) || (!isNil(date) && date <= dateTo)) &&
-          [sessionName, sessionDescription, scenarioName].some((value) =>
-            value.toLowerCase().includes(keyword),
-          )
-        );
-      },
-    );
-    const sort = searchParams.get('sort');
-    if (sort === 'created_desc') {
-      filtered.sort((left, right) =>
-        right.createdAt.localeCompare(left.createdAt),
-      );
-    }
-    if (sort === 'seats_desc') {
-      filtered.sort(
-        (left, right) =>
-          (right.remainingSeatCount ?? 0) - (left.remainingSeatCount ?? 0),
-      );
-    }
+  fetcher: async (input: FetchInput) => {
+    const filtered = searchRecruitments(input);
     return Response.json({ sessions: filtered, totalCount: filtered.length });
   },
 } satisfies ComponentProps<typeof RecruitmentBrowse>;
+
+// 「もっと見る」を出すため、最初のページだけ件数を減らす。
+const FIRST_PAGE_COUNT = 2;
+
+/** 最初のページで一部を返し、続きを2ページ目で返す。 */
+export const pagedRecruitmentFetcher = async (input: FetchInput) => {
+  const filtered = searchRecruitments(input);
+  const isFirstPage = Number(toSearchParams(input).get('offset') ?? 0) === 0;
+  return Response.json({
+    sessions: isFirstPage
+      ? filtered.slice(0, FIRST_PAGE_COUNT)
+      : filtered.slice(FIRST_PAGE_COUNT),
+    totalCount: filtered.length,
+  });
+};
+
+const recoveringFetch = { hasFailed: false };
+
+/** 再試行の Story を開くたびに、最初の取得を失敗させ直す。 */
+export const resetRecoveringRecruitmentFetcher = () => {
+  recoveringFetch.hasFailed = false;
+};
+
+/** 最初の取得だけ失敗し、再試行すると成功する。 */
+export const recoveringRecruitmentFetcher = async (input: FetchInput) => {
+  if (!recoveringFetch.hasFailed) {
+    recoveringFetch.hasFailed = true;
+    return new Response(null, { status: 500 });
+  }
+  return recruitmentListArgs.fetcher(input);
+};
 
 /** 実画面の外枠を、募集一覧と詳細の Story で再利用する。 */
 export const RecruitmentsStoryFrame = ({
