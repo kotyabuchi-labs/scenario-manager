@@ -1966,7 +1966,8 @@ export declare function useForm(): {
   register(name: string): unknown;
   reset(): void;
   handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => Promise<void>;
-};`;
+};
+export declare function useFormContext(): ReturnType<typeof useForm>;`;
 
   it('RHFのfield、register、reset、送信関数を解決し、名前付き検証関数への辺を残す', () => {
     const { result } = extract({
@@ -2017,6 +2018,23 @@ export async function run(event: unknown) {
         to: 'function:src/entry.tsx#saveAction',
       }),
     );
+  });
+
+  it('別名で import した useFormContext の register・reset を解決する', () => {
+    const { result } = extract({
+      'node_modules/react-hook-form/index.d.ts': rhfTypes,
+      'src/entry.tsx': `
+import { useFormContext as useParentForm } from 'react-hook-form';
+export function run() {
+  const { register, reset } = useParentForm();
+  register('amount');
+  reset();
+  const form = useParentForm();
+  form.register('amount');
+  form.reset();
+}`,
+    });
+    expect(result.diagnostics).toEqual([]);
   });
 
   it('名前が同じ自作のRHF APIとfieldの操作は未解決のまま残す', () => {

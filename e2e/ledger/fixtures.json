@@ -106,5 +106,9 @@
   {
     "id": "detail-card-action-stories",
     "actors": []
+  },
+  {
+    "id": "session-new-form-stories",
+    "actors": []
   }
 ]
