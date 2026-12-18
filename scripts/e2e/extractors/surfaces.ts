@@ -3,7 +3,11 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createReactContextValues } from './reactContextValues';
-import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
+import {
+  createSurfaceAdapters,
+  exitCompleteEvent,
+  functionReturns,
+} from './surfaceAdapters';
 import { changesBinding, createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
@@ -176,8 +180,11 @@ export const extractSurfaces = ({
     const forwarded = adapters.forwardRef(opening);
     if (!isNil(forwarded)) {
       const safe = props.canForward(forwarded.node, (child, name) => {
-        const tag = adapters.tag(child);
-        return !isNil(tag) && tag.events.every((event) => event.name !== name);
+        const event = adapters
+          .tag(child)
+          ?.events.find((candidate) => candidate.name === name);
+        if (isNil(event)) return 'unsupported';
+        return event.supplementary ? 'supplementary' : 'primary';
       });
       return safe ? forwarded : undefined;
     }
@@ -1012,16 +1019,6 @@ export const extractSurfaces = ({
       }
       for (const [name, value] of supply.attributes) {
         if (value.kind === 'absent' || value.kind === 'runtime-local') continue;
-        // Dialogへ転送していても、供給されない終了コールバックはイベントを登録しない。
-        if (
-          (tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' ||
-            ('drawerSlot' in tag && tag.drawerSlot === 'Drawer.Root')) &&
-          name === 'onExitComplete' &&
-          isNil(supply.unknownSource) &&
-          value.kind === 'bound' &&
-          props.readProp(value.frame, value.expression)?.kind === 'absent'
-        )
-          continue;
         const source =
           value.kind === 'unknown'
             ? value.node
@@ -1087,6 +1084,26 @@ export const extractSurfaces = ({
           continue;
         const value = suppliedValue(supply, event.name);
         if (value.kind === 'absent') continue;
+        // 補助のイベントは、書かれておらず中身の分からない spread からしか
+        // 来えないとき、操作にしない（未対応だったころも何も作っていない）。
+        if (
+          event.supplementary &&
+          value.kind === 'unknown' &&
+          !opening.attributes.properties.some(
+            (property) =>
+              ts.isJsxAttribute(property) &&
+              jsxAttributeName(property.name) === event.name,
+          )
+        )
+          continue;
+        // Dialog・Drawerへ転送していても、供給されない終了コールバックはイベントを登録しない。
+        if (
+          event === exitCompleteEvent &&
+          isNil(supply.unknownSource) &&
+          value.kind === 'bound' &&
+          props.readProp(value.frame, value.expression)?.kind === 'absent'
+        )
+          continue;
         const attribute = opening.attributes.properties.findLast(
           (item) =>
             ts.isJsxAttribute(item) &&

@@ -597,9 +597,9 @@ export default function Page() {
 
   it('spreadの未対応イベントを宣言位置つきで報告する', () => {
     const result = inspect(`
-const onClickCapture = () => {};
+const onPointerEnter = () => {};
 export default function Page(){
-  const attributes = { onClickCapture };
+  const attributes = { onPointerEnter };
   return <button {...attributes}/>;
 }
 `);

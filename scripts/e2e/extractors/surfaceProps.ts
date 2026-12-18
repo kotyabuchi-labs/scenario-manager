@@ -29,6 +29,8 @@ type SuppliedProps = {
   textOnlyChild?: ts.JsxText;
 };
 type PropBinding = { name: string; initializer?: ts.Expression };
+/** 要素のイベントの扱い。primary は外から渡す操作、supplementary は部品内の補助。 */
+type EventKind = 'unsupported' | 'supplementary' | 'primary';
 type RestBinding = { symbol: ts.Symbol; excluded: ReadonlySet<string> };
 type ReadSpread = (
   frame: Frame,
@@ -602,7 +604,7 @@ export const createSurfaceProps = (
   /** forwardRefのrenderで、受け取った属性を加工せずに渡す形だけを認定する。 */
   const checkForwarding = (
     node: FunctionNode,
-    isUnsupportedEvent: (opening: Opening, name: string) => boolean,
+    eventKind: (opening: Opening, name: string) => EventKind,
   ) => {
     const template = templateFor(node, true);
     if (template.unsafe.size > 0) return false;
@@ -649,6 +651,45 @@ export const createSurfaceProps = (
             !template.rest.excluded.has(expression.name.text)))
       );
     };
+    const readsProps = (handler: ts.ArrowFunction) => {
+      let found = false;
+      const scan = (child: ts.Node) => {
+        if (found) return;
+        if (ts.isIdentifier(child)) {
+          const symbol = index.valueSymbol(child);
+          if (
+            !isNil(symbol) &&
+            (symbol === template.object ||
+              symbol === template.rest?.symbol ||
+              template.bindings.has(symbol))
+          )
+            found = true;
+        }
+        ts.forEachChild(child, scan);
+      };
+      scan(handler.body);
+      return found;
+    };
+    /**
+     * 部品の中だけで完結する補助の操作なら、外から渡す値の転送を妨げない。
+     * 未対応のイベントは診断へ渡す。補助のイベントは、同じ要素へ props を
+     * 転送せず、handler が props を読まないときだけ許す。
+     */
+    const isLocalAuxiliary = (
+      attributes: ts.JsxAttributes,
+      kind: EventKind,
+      handler: ts.ArrowFunction,
+    ) => {
+      if (kind === 'unsupported') return true;
+      if (kind === 'primary' || readsProps(handler)) return false;
+      const forwardsProps = attributes.properties.some(
+        (property) =>
+          ts.isJsxSpreadAttribute(property) &&
+          ts.isIdentifier(property.expression) &&
+          isObject(property.expression),
+      );
+      return !forwardsProps;
+    };
     let safe = true;
     const visit = (child: ts.Node) => {
       if (ts.isJsxSpreadAttribute(child)) {
@@ -680,7 +721,11 @@ export const createSurfaceProps = (
             declaration.getSourceFile() !== node.getSourceFile() ||
             declaration.pos < node.pos ||
             declaration.end > node.end ||
-            !isUnsupportedEvent(child.parent.parent, child.name.text)
+            !isLocalAuxiliary(
+              child.parent,
+              eventKind(child.parent.parent, child.name.text),
+              declaration.initializer,
+            )
           )
             safe = false;
         }
@@ -693,11 +738,11 @@ export const createSurfaceProps = (
   const forwarding = new WeakMap<FunctionNode, boolean>();
   const canForward = (
     node: FunctionNode,
-    isUnsupportedEvent: (opening: Opening, name: string) => boolean,
+    eventKind: (opening: Opening, name: string) => EventKind,
   ) => {
     const cached = forwarding.get(node);
     if (!isNil(cached)) return cached;
-    const safe = checkForwarding(node, isUnsupportedEvent);
+    const safe = checkForwarding(node, eventKind);
     forwarding.set(node, safe);
     return safe;
   };
@@ -914,4 +959,4 @@ export const createSurfaceProps = (
   };
 };
 
-export type { BoundExpression, SuppliedProps };
+export type { BoundExpression, EventKind, SuppliedProps };

@@ -79,6 +79,38 @@ describe('パッケージの描画部品', () => {
     ]);
   });
 
+  it('next/linkのonClickとonNavigateを、遷移とは別の操作として読む', () => {
+    const result = inspect(
+      `
+        import Link from 'next/link';
+        export default function Page() {
+          return <Link href="/" onClick={confirm} onNavigate={cancel}>次へ</Link>;
+        }
+      `,
+      {
+        'node_modules/next/link.d.ts':
+          'declare function Link(props: unknown): unknown; export default Link;',
+      },
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.bindings
+        .map(({ siteId, branches }) => {
+          const site = result.sites.find(({ id }) => id === siteId);
+          const resolution = branches[0]?.resolution;
+          return [
+            site?.kind === 'interaction' ? site.event : undefined,
+            resolution?.kind === 'resolved' ? resolution.targetIds : [],
+          ];
+        })
+        .sort(),
+    ).toEqual([
+      ['before-navigate', ['action:src/app/actions.ts#cancel']],
+      ['click', ['action:src/app/actions.ts#confirm']],
+      ['navigate', ['page:src/app/page.tsx']],
+    ]);
+  });
+
   it.each([
     ['next/image', 'onLoad'],
     ['next/script', 'onReady'],
@@ -625,13 +657,74 @@ export default function Page() {
     expect(bound(result.candidates[0]).expression.getText()).toBe('save');
   });
 
+  it('HTML要素のフォーカス・キー・マウス・入力変換・読み込みのイベントを操作のsiteにする', () => {
+    const result = analyze({
+      [PAGE]: `function save() {}
+export default function Page() { return <>
+  <div onMouseDown={save} onMouseLeave={save} onDoubleClick={save} />
+  <section onClick={save} onClickCapture={save} onScroll={save} />
+  <input onBlur={save} onKeyDown={save} onKeyUp={save} onCompositionStart={save} onCompositionEnd={save} />
+  <img alt="" onError={save} />
+</>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates
+        .map(({ site }) =>
+          site.kind === 'interaction'
+            ? `${site.source.line}:${site.event}`
+            : '',
+        )
+        .sort(),
+    ).toEqual([
+      '3:double-click',
+      '3:mouse-down',
+      '3:mouse-leave',
+      '4:click',
+      '4:click-capture',
+      '4:scroll',
+      '5:blur',
+      '5:composition-end',
+      '5:composition-start',
+      '5:key-down',
+      '5:key-up',
+      '6:error',
+    ]);
+  });
+
+  it('中身の分からないspreadだけから来うる補助のイベントは、操作のsiteにしない', () => {
+    const result = analyze({
+      [PAGE]: `function save() {}
+declare const opaque: object;
+export default function Page() { return <textarea {...opaque} onKeyDown={save} />; }`,
+    });
+    expect(
+      result.candidates
+        .map(({ site }) => (site.kind === 'interaction' ? site.event : ''))
+        .sort(),
+    ).toEqual(['change', 'click', 'key-down', 'select']);
+  });
+
+  it('明示した補助のイベントは、後ろに中身の分からないspreadがあっても操作のsiteにする', () => {
+    const result = analyze({
+      [PAGE]: `function save() {}
+declare const opaque: object;
+export default function Page() { return <textarea onKeyDown={save} {...opaque} />; }`,
+    });
+    expect(
+      result.candidates
+        .map(({ site }) => (site.kind === 'interaction' ? site.event : ''))
+        .sort(),
+    ).toEqual(['change', 'click', 'key-down', 'select']);
+  });
+
   it('props restで届いた未対応イベントを宣言位置つきで報告する', () => {
     const result = analyze({
       [PAGE]: `function save() {}
 const Rest = ({ ...attributes }) => <button {...attributes} />;
 export default function Page() { return <>
-  <Rest id="forwarded" onClickCapture={save} />
-  <button id="direct" onClickCapture={save} />
+  <Rest id="forwarded" onPointerEnter={save} />
+  <button id="direct" onPointerEnter={save} />
 </>; }`,
     });
     expect(result.candidates).toEqual([]);

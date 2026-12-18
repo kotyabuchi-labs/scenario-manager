@@ -835,6 +835,16 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - 消える診断: UI 約40〜44。
   - 既存の surface の ID が変わらない。本物の再帰は今のまま診断する。
 
+#### Step 27-2 の記録 その1: イベント（2026-12-18、PR-D）
+
+- HTML 要素の `onClickCapture`・`onDoubleClick`・`onMouseDown`・`onMouseLeave`・`onKeyDown`・`onKeyUp`・`onBlur`・`onScroll`・`onCompositionStart`・`onCompositionEnd`・`onError`、Ark の `RadioGroup.Item` の `onClickCapture`、`Dialog.Root`・`Drawer.Root` の `onExitComplete`、next/link の `onClick`・`onNavigate` を操作の site にした。イベントの名前は既存の `open-change` に合わせてハイフンで区切る（`double-click`・`mouse-down`・`key-down` など）。
+- 足したイベントは「補助」の印を持つ。書かれておらず、中身の分からない spread からしか来えないときは site を作らない（未対応だったころも診断も site も作っていない。書いてあれば、後ろに spread があっても site にする）。
+- forwardRef の部品の中の補助の handler（Input の外枠の `onMouseDown` など）は、同じ要素へ props を spread せず、handler が props を読まないときだけ、外から渡す値の転送を妨げないとみなす。主のイベント（`onClick` など）の包みは今までどおり転送とみなさない。
+- 供給されない `onExitComplete` を site にしない扱いは、名前ではなくイベントの表の定義（Dialog・Drawer の Root だけが持つ）で判定する。
+- 結果: UNSUPPORTED_EVENT 117 → 2、render-diagnostic 403 → 288。契約待ち 584 → 700（+116）、CALLBACK_UNKNOWN 544 → 645（+101）。増えたのはすべて足したイベントの site で、既存の契約待ちは1件も消えていない（binding の ID は変わらない）。計画の「新しい surface が出うる」に当たり、PR-D の承認値に入れる。
+- 残る UNSUPPORTED_EVENT 2 件は、Ark の Select へ渡す `onBlur={field.onBlur}`（`ImportRequiredSection`・`BasicSection`）。Select の Root の onBlur は表に無い。
+- 増えた CALLBACK_UNKNOWN の主なもの: Input の外枠の `innerRef.current?.focus()`（37。`setRefs` の中で `current` に書き込むので、DOM の focus とはみなさない既存の判定）、Input の `onKeyDown` を渡す呼び出し元の解けない処理（ScenarioSearchModal の `querySelectorAll`・`scrollIntoView`、ParticipantsSection の `append`）、RadioGroup の `item.onClickCapture`（14）、TwoPaneShell の `useListReturnPosition` の戻り値（5）。
+
 ### Step 27-3. 台帳の書き直しと契約
 
 - [ ] 完了
@@ -1077,6 +1087,7 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
 | Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
 | Step 27-1 | 42 | 99 | 0 | 403 | 544 | 54 | −30・0 / 0・0（PR-D。UI の列は PR-C を経た値で、Step 27-1 では変わらない。const object のメソッド・`bind`・`Promise` の executor・jotai の write・動的 import・CSS の副作用 import・返した関数・複数の Effect と useCallback の局所関数） | 不要 |
+| Step 27-2（イベント） | 42 | 99 | 0 | 288 | 645 | 54 | 0・−115 / 0・+217（UNSUPPORTED_EVENT が消え、足したイベントの site が契約待ち +116・CALLBACK_UNKNOWN +101 として増えた。既存の契約待ちは消えていない） | PR-D の承認値（push の前に足す） |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
