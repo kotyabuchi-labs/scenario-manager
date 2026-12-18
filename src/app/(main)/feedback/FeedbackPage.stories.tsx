@@ -2,7 +2,9 @@ import { FeedbackStoryFrame } from './__mocks__/FeedbackStoryFrame';
 import {
   feedbackCounts,
   feedbackViewerId,
+  fetchFeedbacksFailingOnce,
   fetchStoryFeedbacks,
+  resetFeedbacksFailingOnce,
 } from './__mocks__/feedbackMocks';
 import { FeedbackBrowse } from './_components/FeedbackBrowse';
 import {
@@ -60,6 +62,11 @@ export const Empty: Story = { ...EmptyContent, name: '空' };
 export const FirstUse: Story = { ...FirstUseContent, name: '初めての利用' };
 export const Loading: Story = { ...LoadingContent, name: '読み込み中' };
 export const Failed: Story = { ...FailedContent, name: '取得失敗' };
+export const RecoversOnRetry: Story = {
+  name: '取得失敗から再試行',
+  args: { fetcher: fetchFeedbacksFailingOnce },
+  beforeEach: resetFeedbacksFailingOnce,
+};
 export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },

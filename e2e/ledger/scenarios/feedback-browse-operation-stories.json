@@ -1,0 +1,148 @@
+[
+  {
+    "scenarioId": "feedback-browse-operation-stories",
+    "title": "フィードバック一覧の操作",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-list-operations",
+        "title": "フィードバック一覧で並び替え・検索・絞り込み・投票を操作でき、カードが詳細へのリンクになる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:958d6f74ba598ed3df78468d0ab43a4b50f260d5048d4ffdd6439adbd7ceda63",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5c3482e56a465ee9da326912daae0b00739aec79145ba204310539f615673c4c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2bef8af1d3dc4bd0b8fe1699e8d989a6eec0572c967479784af491fd20619a6c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:339bb505bdef52989156ad5f2257d3b852ffbc1babbc04240c77470e08a07d9a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-list-retry-load-more",
+        "title": "フィードバック一覧の取得に失敗したら再試行で一覧を出し、「もっと見る」で続きを読み込む",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-list-filter-sheet",
+        "title": "スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:a2ff821fe0608932d03a88c1f1cf5cd960434e43c17f295a136a71f19e26d9ec",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:730710c7dde91a4f3b38772c14542115861509b0ce0f72ee9417cc269c8479c5",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:77ba0b47a648c7eb199a97011b67a8677069ea6531f7d9e6ed2d4814bb4ec490",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fa1f55e8f1931edb473cc4f376e5bc709e79f0d2b1b4b837f743bbc89d53e35b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:44cea7be85a021d02e7018642f6c66f4288ce100e3383b837f2563907e5bf731",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:06f809c111ceecab12a2de959f969c25a512e8f3db12a81c5e176bfba6ce7523",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

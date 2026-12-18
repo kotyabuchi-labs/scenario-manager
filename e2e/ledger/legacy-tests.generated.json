@@ -7923,6 +7923,193 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/feedback-browse-operations.spec.ts",
+      "titlePath": [
+        "スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-browse-operations.spec.ts\",[\"スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e5dc60b52253edce352a99f1723776532c3ed53c353500749a14b7c8ea9d8701",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-list-filter-sheet",
+      "variant": "sheet-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-browse-operations.spec.ts",
+      "titlePath": [
+        "フィードバック一覧で並び替え・検索・絞り込み・投票を操作でき、カードが詳細へのリンクになる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-browse-operations.spec.ts\",[\"フィードバック一覧で並び替え・検索・絞り込み・投票を操作でき、カードが詳細へのリンクになる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "fa08de25a3e0ebf524e6f337f6aa78947d209384cfd9122fd231fe34d4ff1cdf",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-list-operations",
+      "variant": "list-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-browse-operations.spec.ts",
+      "titlePath": [
+        "フィードバック一覧の取得に失敗したら再試行で一覧を出し、「もっと見る」で続きを読み込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-browse-operations.spec.ts\",[\"フィードバック一覧の取得に失敗したら再試行で一覧を出し、「もっと見る」で続きを読み込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "db16b38aa88d9b10ae784b9c667e0bacdbfddc7c50280652a5bdf8eb2eedf0be",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-list-retry-load-more",
+      "variant": "retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "fc485f00df15c28c45956783d810dd2ec1d90d1f1bce5bb48dfb722ea0561d4d",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-comment-input",
+      "variant": "no-comments-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "スマホの詳細の「一覧に戻る」は一覧へのリンクになる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"スマホの詳細の「一覧に戻る」は一覧へのリンクになる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8107cfc3fc480ff07481d62471b580569c27f87962c2b088ada46dd288417bfa",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-back-link",
+      "variant": "detail-back-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "作者が編集ダイアログで種類と入力を変えられ、削除確認は入力で確定を押せるようになり、閉じきると入力が空に戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"作者が編集ダイアログで種類と入力を変えられ、削除確認は入力で確定を押せるようになり、閉じきると入力が空に戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "802ce4e7de297d76e4488316abea8b8b0beff05d1b2ced9b27ac94e2dfb78f43",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-author-actions",
+      "variant": "author-actions-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "添付画像を読み込めないときは代わりの文を出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"添付画像を読み込めないときは代わりの文を出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "5d0274b7879f7679c6c7a20acdeda3925fb1d4511a88da56d49ac964a4252376",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-screenshot-load-error",
+      "variant": "screenshot-error-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "統合された投稿は、それぞれの詳細へのリンクになる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"統合された投稿は、それぞれの詳細へのリンクになる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7d7c35e8f615bf057f9c301ef767dddbb57f07d545fce8241df021968ba2c104",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-merged-links",
+      "variant": "merged-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "詳細を開いた縮めた一覧で、行のリンクと絞り込みのシートを使える"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧で、行のリンクと絞り込みのシートを使える\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b16f857cee964f5298e8cd41633a36c883100e117fd83723107375de1426d8d4",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-compact-list",
+      "variant": "detail-list-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "詳細を開いた縮めた一覧の取得に失敗したら再試行で出し、「もっと見る」で続きを読み込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧の取得に失敗したら再試行で出し、「もっと見る」で続きを読み込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "47636fc8e426a6b88fa9d13159c165f83bd9ec98f6fad33469bf478235ff9105",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-list-retry-load-more",
+      "variant": "detail-list-retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "運営が管理者設定でステータス・優先度・運営メモを変えて保存できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"運営が管理者設定でステータス・優先度・運営メモを変えて保存できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ac979b3ccfb50515ebe2089603e236b5bc30cf322146604de97af9ec66fed55b",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-admin-settings",
+      "variant": "moderator-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-edit-dialog.spec.ts",
       "titlePath": [
         "作者が編集を閉じ、削除確認をキャンセルすると入力が初期化される"

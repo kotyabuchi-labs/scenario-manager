@@ -1,0 +1,418 @@
+[
+  {
+    "target": "surface:958d6f74ba598ed3df78468d0ab43a4b50f260d5048d4ffdd6439adbd7ceda63",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、先頭のカードの見出しが投稿の詳細（/feedback/<ID>）へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、カードの「投票する」を押すと投票済み（aria-pressed=true）になり、票数が1増える。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5c3482e56a465ee9da326912daae0b00739aec79145ba204310539f615673c4c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、並び替えの「新着順」を選ぶと選択済みになり、いちばん新しい投稿のカードが先頭になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2bef8af1d3dc4bd0b8fe1699e8d989a6eec0572c967479784af491fd20619a6c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、検索欄の外枠の虫眼鏡の位置を押すと、検索欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/elements/input/input.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、検索欄に「ダークモード」と入力すると件数が1件になり、消すと5件に戻る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、絞り込みのパネルの種類で「不具合」「機能要望」を選ぶと、選んだ種類が選択済みになり件数が2件になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、絞り込みのパネルの「自分の投稿だけ」をオンにすると、機能要望のうち自分の投稿1件だけが残る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:339bb505bdef52989156ad5f2257d3b852ffbc1babbc04240c77470e08a07d9a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、条件があるときに絞り込みのパネルの見出しに出る「条件をクリア」を押すと、種類が「すべて」、「自分の投稿だけ」がオフ、件数が5件に戻り、ボタンが消える。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「取得失敗から再試行」Storyで、一覧の取得の失敗を知らせる表示の「再試行」を押すと、失敗の表示が消えて20件のカードが出る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「取得失敗から再試行」Storyで、再試行で出た一覧の「もっと見る」を押すと残りの5件が読み込まれて25件になり、「すべてのフィードバックを表示しました」が出る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a2ff821fe0608932d03a88c1f1cf5cd960434e43c17f295a136a71f19e26d9ec",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、「絞り込み」ボタンを押すと絞り込みのシートが開く。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:730710c7dde91a4f3b38772c14542115861509b0ce0f72ee9417cc269c8479c5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、開いた絞り込みのシートはEscapeで閉じ、「絞り込み」ボタンのaria-expandedがfalseに戻る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:77ba0b47a648c7eb199a97011b67a8677069ea6531f7d9e6ed2d4814bb4ec490",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、絞り込みのシートの種類で「機能要望」を選ぶと選択済みになり、フッターのボタンが「2件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fa1f55e8f1931edb473cc4f376e5bc709e79f0d2b1b4b837f743bbc89d53e35b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、絞り込みのシートの「自分の投稿だけ」をオンにすると、フッターのボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:44cea7be85a021d02e7018642f6c66f4288ce100e3383b837f2563907e5bf731",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、絞り込みのシートの「条件をクリア」を押すと、種類が「すべて」に戻りフッターのボタンが「5件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:06f809c111ceecab12a2de959f969c25a512e8f3db12a81c5e176bfba6ce7523",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック一覧Storyで、種類を「不具合」にして絞り込みのシートの「2件を表示」を押すと、シートが閉じて一覧のカードが2件になる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
