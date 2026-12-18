@@ -95417,7 +95417,7 @@
         "id": "surface-site:6cebf0cc78349c3f8670da9819f8e695a270f8fb8b33e7a50e2ddd8ba4e6cc4e",
         "ownerId": "function:src/app/(main)/feedback/FeedbackPage.stories.tsx#Guest/render",
         "tag": "function:src/app/(main)/feedback/_components/FeedbackBrowseLoginRequired.tsx#FeedbackBrowseLoginRequired",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 53, "column": 17, "startLine": 53, "endLine": 53},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 17, "startLine": 55, "endLine": 55},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -105436,7 +105436,7 @@
         "id": "surface-site:cb91671e05df3bd5b6c55ff83d168f765b861293a89d2ad72672948b4bd825b6",
         "ownerId": "function:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#Loading/render",
         "tag": "function:src/app/(main)/feedback/[id]/_components/FeedbackDetailSkeleton.tsx#FeedbackDetailSkeleton",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 187, "column": 17, "startLine": 187, "endLine": 187},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 199, "column": 17, "startLine": 199, "endLine": 199},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -120784,7 +120784,7 @@
             "flow": [
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 53, "column": 17, "startLine": 53, "endLine": 53},
+                "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 17, "startLine": 55, "endLine": 55},
                 "from": {"kind": "node", "nodeId": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Guest"},
                 "to": {"kind": "site", "siteId": "surface-site:6cebf0cc78349c3f8670da9819f8e695a270f8fb8b33e7a50e2ddd8ba4e6cc4e"}
               },
@@ -151056,7 +151056,7 @@
             "flow": [
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 53, "column": 17, "startLine": 53, "endLine": 53},
+                "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 17, "startLine": 55, "endLine": 55},
                 "from": {"kind": "node", "nodeId": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Guest"},
                 "to": {"kind": "site", "siteId": "surface-site:6cebf0cc78349c3f8670da9819f8e695a270f8fb8b33e7a50e2ddd8ba4e6cc4e"}
               },
@@ -262274,7 +262274,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 49, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 51, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
@@ -262286,7 +262286,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 57, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "bbeda468b41b1044d9069b5049f953652bc661072f6a3f550596ba6061a5f5bb",
@@ -262298,7 +262298,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 59, "column": 31},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 61, "column": 31},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -262310,7 +262310,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 60, "column": 34},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 62, "column": 34},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -262322,7 +262322,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 61, "column": 33},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 63, "column": 33},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -262334,7 +262334,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 62, "column": 32},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 64, "column": 32},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -262346,7 +262346,19 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 63, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 65, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          "syntaxHash": "ea40dd975fb6b900115f1b74b468153c1ee2e3d3e723cc6c837d93b55dad0f05",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#RecoversOnRetry"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 70, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/FeedbackPage.stories.tsx",
           "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
@@ -262358,7 +262370,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 104, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 110, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "4e1a33b260081865f3847ea5bbea7a54d674737d84315705aae7d25f386268d3",
@@ -262370,7 +262382,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 111, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 117, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "57a8fa0925883aff633741007232e0aa0c614e8aab954a042c69e000e4e0175b",
@@ -262382,7 +262394,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 125, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 131, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "bcde4e87fa0a330b5b4ebd1206e7306552f4f35ec0de5619738655b0cf0728c3",
@@ -262394,7 +262406,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 149, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 155, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "c0b41044b292bfd57589dc41e16f9f6a54d2eb0245d47fae8c6992bf74457942",
@@ -262406,7 +262418,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 161, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 167, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "820453aa3933e7a08b411b53c10d5cd61e17513977da46edbcc0d3ae6abd36eb",
@@ -262418,7 +262430,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 166, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 172, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "810f0f117e7b2c2111c9629c1bb4747c0dda9c8adeb4ab0e045d23eb0945f72c",
@@ -262430,7 +262442,19 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 182, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 184, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          "syntaxHash": "63bf968d7329017461079a5ec750c49e026764110d608d66a53a43e99afaa5eb",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#ListRecoversOnRetry"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 194, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "a79c1db4ba3d468e6dcce74fd0c0b26ecb6889e804019f0bdb59645042d37e6f",
@@ -262442,7 +262466,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 191, "column": 3},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 203, "column": 3},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
@@ -262454,7 +262478,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 66, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 72, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "f05ee4861356a91a03ce5098dbc3faa92249475b53a3e6ba26a859b18ec01035",
@@ -262466,7 +262490,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 89, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 95, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "65bd71a3bf5d2e343a161d3c4dbdab48759cc91be72c44b2ab5ad9d250bfb954",
@@ -262478,7 +262502,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 91, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 97, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
           "syntaxHash": "20795abfa2adf6f0e476db752cc7ba06f91ababec0fe1123513d3e4ea21875fc",
@@ -277265,12 +277289,12 @@
       },
       {
         "id": "function:src/app/(main)/feedback/FeedbackPage.stories.tsx#Guest/render",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 53, "column": 11},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#Loading/render",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 187, "column": 11},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 199, "column": 11},
         "kind": "symbol"
       },
       {
@@ -291520,102 +291544,112 @@
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 49, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 51, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Empty",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 59, "column": 31},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 61, "column": 31},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Failed",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 62, "column": 32},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 64, "column": 32},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#FirstUse",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 60, "column": 34},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 62, "column": 34},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Guest",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 53, "column": 11},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 61, "column": 33},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 63, "column": 33},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 63, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 70, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#RecoversOnRetry",
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 65, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/FeedbackPage.stories.tsx#WithActiveFilters",
-        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 55, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/FeedbackPage.stories.tsx", "line": 57, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#AsAuthor",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 66, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 72, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#AsModerator",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 149, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 155, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#AsUser",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 89, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 95, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#Duplicate",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 125, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 131, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#ListRecoversOnRetry",
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 184, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 187, "column": 11},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 199, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#LoadingMobile",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 191, "column": 3},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 203, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#MergedFeedback",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 161, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 167, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 182, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 194, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#NoComments",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 166, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 172, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#PlannedWithHistory",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 104, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 110, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#WithScreenshot",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 91, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 97, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx#WontFix",
-        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 111, "column": 14},
+        "source": {"file": "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx", "line": 117, "column": 14},
         "kind": "entry"
       },
       {
