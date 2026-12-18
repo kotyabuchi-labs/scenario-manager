@@ -112,6 +112,10 @@
     "actors": []
   },
   {
+    "id": "scenarios-browse-stories",
+    "actors": []
+  },
+  {
     "id": "sessions-browse-stories",
     "actors": []
   },

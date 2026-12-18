@@ -1,6 +1,9 @@
+import { type ComponentProps, useState } from 'react';
+
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
+  guestCategoryCounts,
   scenarios,
   systems,
   tags,
@@ -15,27 +18,50 @@ import {
 import { ScenarioDetailSkeleton } from './_components/ScenarioDetailSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ComponentProps } from 'react';
 
 type ScenarioDetailPagePreviewProps = ComponentProps<
   typeof ScenarioDetailPanelPreview
-> & { isLoading?: boolean };
+> & {
+  isLoading?: boolean;
+  /** 縮めた一覧に続きがある（「もっと見る」を出す） */
+  hasMoreList?: boolean;
+  /** 縮めた一覧の取得に失敗した状態で開き、「再試行」で一覧を出す */
+  hasListFetchError?: boolean;
+  /** 縮めた一覧に合うシナリオが無い */
+  isListEmpty?: boolean;
+};
 
 const ScenarioDetailPagePreview = ({
   isLoading,
+  hasMoreList = false,
+  hasListFetchError = false,
+  isListEmpty = false,
   ...args
 }: ScenarioDetailPagePreviewProps) => {
-  const items = [
-    { ...args.scenario, isFavorite: args.isFavorite },
-    ...scenarios.slice(1),
-  ];
-  const listProps = useScenarioListFixture(items);
+  const items = isListEmpty
+    ? []
+    : [
+        { ...args.scenario, isFavorite: args.isFavorite },
+        ...scenarios.slice(1),
+      ];
+  const listProps = useScenarioListFixture(items, hasMoreList);
+  const [isListFailed, setIsListFailed] = useState(hasListFetchError);
 
   return (
     <ScenarioShell
       list={
         <ScenarioListPanel
           {...listProps}
+          {...(args.isLoggedIn ? {} : { categoryCounts: guestCategoryCounts })}
+          {...(isListFailed
+            ? {
+                // 実画面は取得に失敗すると一覧・件数・続きが無い
+                scenarios: [],
+                totalCount: 0,
+                hasMore: false,
+                onRetry: () => setIsListFailed(false),
+              }
+            : {})}
           systems={systems}
           tags={tags}
           variant="compact"
@@ -66,8 +92,11 @@ const meta = {
     },
   },
   decorators: [
-    (Story, { args }) => (
-      <PageStoryFrame {...(args.isLoggedIn ? {} : { user: null })}>
+    (Story, { args, parameters }) => (
+      <PageStoryFrame
+        searchParams={parameters.searchParams ?? ''}
+        {...(args.isLoggedIn ? {} : { user: null })}
+      >
         <Story />
       </PageStoryFrame>
     ),
@@ -128,6 +157,23 @@ export const WithoutAside: Story = {
     },
   },
   globals: { viewport: { value: 'desktop1360', isRotated: false } },
+};
+
+/** 縮めた一覧に続きがある（「もっと見る」で続きを出す） */
+export const CompactListHasMore: Story = {
+  name: '縮めた一覧の続きあり',
+  args: { hasMoreList: true },
+};
+/** 縮めた一覧の取得に失敗した（「再試行」で一覧が出る） */
+export const CompactListFetchFailed: Story = {
+  name: '縮めた一覧の取得に失敗',
+  args: { hasListFetchError: true },
+};
+/** 未ログインで個人の分類を URL で指定した、空の縮めた一覧（ログインを案内する） */
+export const CompactListGuestPersonalCategory: Story = {
+  name: '未ログインで個人の分類（縮めた一覧）',
+  args: { ...detailStoryVariants.loggedOut, isListEmpty: true },
+  parameters: { searchParams: '?is=fav' },
 };
 
 export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };
