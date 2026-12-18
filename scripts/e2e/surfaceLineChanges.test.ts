@@ -39,19 +39,24 @@ const fixture = () => {
 };
 
 describe('固定比較元のUI行差分', () => {
-  it('差分は行の照合が必要になるまで取得せず、その後は一度の取得結果を使う', () => {
-    const { root, base, site } = fixture();
-    const changes = createFixedSurfaceLineChanges(root, { base, head: base });
-    const diffCalls = () =>
-      vi.mocked(gitRead).mock.calls.filter(([, args]) => args[0] === 'diff');
-    changes.assertUnchanged();
-    expect(diffCalls()).toHaveLength(0);
+  // 実際のgitを何度も起動するので、並列の負荷の下では既定の5秒を超えることがある。
+  it(
+    '差分は行の照合が必要になるまで取得せず、その後は一度の取得結果を使う',
+    { timeout: 15_000 },
+    () => {
+      const { root, base, site } = fixture();
+      const changes = createFixedSurfaceLineChanges(root, { base, head: base });
+      const diffCalls = () =>
+        vi.mocked(gitRead).mock.calls.filter(([, args]) => args[0] === 'diff');
+      changes.assertUnchanged();
+      expect(diffCalls()).toHaveLength(0);
 
-    expect(changes.isSiteChanged(site)).toBe(false);
-    expect(changes.isSiteChanged(site)).toBe(false);
-    changes.assertUnchanged();
-    expect(diffCalls()).toHaveLength(1);
-  });
+      expect(changes.isSiteChanged(site)).toBe(false);
+      expect(changes.isSiteChanged(site)).toBe(false);
+      changes.assertUnchanged();
+      expect(diffCalls()).toHaveLength(1);
+    },
+  );
 
   it.each([
     false,

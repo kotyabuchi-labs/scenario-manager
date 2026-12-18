@@ -751,6 +751,15 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜6。結べる case の表を作ってから契約を書く。
 
+### Batch 26 の記録（2026-12-18、PR-C）
+
+- Ark の部位（ToggleGroup・RadioGroup・NumberInput・Select、`ark.div`）と、`createStyleContext` の `withProvider`・`withContext` で包んだ部品を、Ark の site として扱うようにした。包みは、`src/lib/create-style-context.tsx` の写し（`styleContextSource`）と実行時の構文で照合して認める。写しと実ファイルの一致はテストで確かめる（`SOURCE_READING_TESTS` に登録）。
+- binding は 554 → 624（+70、消えたものは 0）。`SURFACE_UNRESOLVED_COMPONENT` は 34 件消えた（見込みの 11 件より多いのは、Select などを多くの画面で使っているため）。契約待ちが +34、callback の未解決が +38、`SURFACE_UNRESOLVED_RENDER_VALUE` が +32。承認値の `#95 PR-C` を digest `2e2afd11…` に差し替えた。
+- レビューの指摘で直したもの: 照合が単項演算子の種類を比べず、`!context` を `~context` に書き換えた実装も認めていた。variantKeys の許可リストに名前と理由を付けた。`styleContextTag` の結果を宣言ごとにキャッシュした。
+- 生成物 `inventory.generated.json` が 17.2MB になり、git から読む上限（16MiB）を超えた。上限は目録が収まる大きさとして決めた目安なので、64MiB に上げた。目録は PR-C の中で 10MB → 17MB に増えた。
+- 見送ったもの: `surfaceAdapters.ts`（約 1350 行）の分割。反例の追加（withContext 側の書き換え、許可外の variantKeys など）。
+- Codex は 2 回目の依頼の途中で利用上限に達した（再開は 2026-12-19 13:56）。依頼の中身は終わっていたので、レビューの指摘は直接直した。
+
 ### Review Checkpoint: Batch 26
 
 - [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過

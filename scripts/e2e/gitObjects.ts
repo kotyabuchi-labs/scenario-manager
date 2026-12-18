@@ -16,9 +16,9 @@ export const gitFileModeSchema = z.enum([
   '160000',
 ]);
 export type GitObjectFormat = z.infer<typeof gitObjectFormatSchema>;
-const MAX_GIT_OUTPUT_BYTES = 16 * 1024 * 1024;
-// 生成した目録（inventory.generated.json）は刷新後のコードで約10MBになる。
-// gitから読める出力の上限と同じにして、1ファイルの上限が先に尽きないようにする。
+const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+// 生成した目録（inventory.generated.json）は、UI の抽出が見える範囲を広げるたびに大きくなる
+// （2026-12 の #95 で 10MB から 17MB）。gitから読める出力の上限と同じにして、1ファイルの上限が先に尽きないようにする。
 export const MAX_GIT_FILE_BYTES = MAX_GIT_OUTPUT_BYTES;
 const MAX_GIT_BLOB_SET_BYTES = 128 * 1024 * 1024;
 

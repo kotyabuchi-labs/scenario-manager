@@ -29,6 +29,11 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         'src/ のリンクボタンの実装を読み、抽出器が props を解決できることを確かめる。',
     },
     {
+      file: 'scripts/e2e/extractors/surfaceStyleContext.test.ts',
+      reason:
+        'src/lib/create-style-context.tsx を読み、抽出器の認定用の写しと実行時の構文が一致することを確かめる。',
+    },
+    {
       file: 'scripts/e2e/extractors/surfaces.test.ts',
       reason:
         'src/components/elements/button/button.tsx を抽出器への入力に使う。',
