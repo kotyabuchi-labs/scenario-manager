@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { typeOnlyAlias } from './localParameterCallers';
+import { standardMethod } from './standardLibrary';
 import { isWritten } from './writeTargets';
 
 import type { SourceContext } from '../source';
@@ -44,26 +45,6 @@ export const staticObjectFields = (literal: ts.ObjectLiteralExpression) => {
     fields.set(property.name.text, property.initializer);
   }
   return fields;
-};
-
-/** 名前に加え、標準ライブラリの実宣言を確認する。 */
-export const standardMethod = (
-  { checker, program }: SourceContext,
-  name: ts.Node,
-  owners: readonly string[],
-) => {
-  const declarations = checker.getSymbolAtLocation(name)?.declarations;
-  return (
-    !isNil(declarations) &&
-    declarations.length > 0 &&
-    declarations.every(
-      (node) =>
-        program.isSourceFileDefaultLibrary(node.getSourceFile()) &&
-        ts.isMethodSignature(node) &&
-        ts.isInterfaceDeclaration(node.parent) &&
-        owners.includes(node.parent.name.text),
-    )
-  );
 };
 
 type ConstantReferences = {

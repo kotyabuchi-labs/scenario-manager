@@ -696,6 +696,8 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 順番: 29（契約待ちのルール）→ 30（Program を1つにする）→ 28-1（上限）→ 25 → 画面ごとの契約とテスト → 26 → 28-4 → 28-1（SITE_AMBIGUOUS）→（PR-B のマージ後）27・28-3
 
+実際の順番（2026-12-18 の記録）: 25 のあと、画面ごとの契約とテストより先に 26・28-4 を進めた（抽出器の精度を先に上げる方針に合わせた）。28-1（SITE_AMBIGUOUS）のあと、Batch 31（生成物を小さくする。2026-12-18 ユーザーの判断）を入れてから、画面ごとの契約とテストに移る。
+
 ## Batch 25: 自作の forwardRef 部品・phosphor・next/image・Provider・Heading
 
 ### Step 25-1. 部品の本体を読む
@@ -852,6 +854,14 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 試行で出た binding 65 件の主な場所: `SectionToc.tsx`、`CharacterSheetEdit.tsx`、`VideoSection.tsx`、`ReviewCard.tsx`、`ParticipationRequestDialog.tsx`、`SessionRow.tsx`、`NotificationRow.tsx`、`PlayHistoryRow.tsx`、`ApplicationCard.tsx`、`ScenarioCard.tsx`、`tags-input.tsx`、`pagination.tsx`、`dropdown.tsx`、`modal.tsx` ほか。
 - 試行で増えた診断 166 件（`SURFACE_CALLBACK_UNKNOWN` +95、`SURFACE_UNRESOLVED_COMPONENT` +30、`SURFACE_CALLBACK_NAVIGATION_UNKNOWN` +21 など）は、Step 28-1 の上限の見直しのあとで測り直す。
 - Step 28-1 で layout から出る binding と合わせて結べる case の表を作り、契約とテストを書く。件数が多ければ、契約を書く Batch を分ける。
+
+### Step 28-4 の記録（2026-12-18、PR-C）
+
+- Batch 18 の試しの差分（`batch18-f2.patch`）がそのまま当たった。実装を外すと、足したテスト 12 件がすべて落ちることを確かめた。
+- binding は 624 → 760（+136、消えたものは 0）。`SURFACE_UNRESOLVED_RENDER_VALUE` が 151 件消えた。契約待ち +104、callback の未解決 +196、描画の診断 +109（`SURFACE_SITE_AMBIGUOUS` +10 を含む）。core の保留は 260 のまま。試しのとき（+65）より増えたのは、上限の見直しと Batch 25・26 で `.map` の中の部品まで追えるようになったため。承認値の `#95 PR-C` を digest `02056bfd…` に差し替えた。
+- レビューの指摘で直したもの: `standardMethod` と配列の判定を、層に依存しない `standardLibrary.ts` に移し、core と UI の抽出器で同じ判定を使う（core から surface 層への import をなくした）。core の `mapElementOwner` が、括弧で包んだ callback と `items?.map` を見逃していたのを直した（テストで落ちることを確かめた。今のリポジトリには当たる書き方が無く、台帳は変わらない）。
+- 見送ったもの: `keyPath` が key の根を確かめない点（ID の揺れの方向）、JSX を返さない map の site の登録、固定配列とデータ配列の分岐の共通化、`collectKeys` と `functionReturns` の分解の重複、tag の文字列の直書き。28-1（SITE_AMBIGUOUS）で同じ箇所を触るので、そこでまとめて判断する。
+- 生成物の目録は 19.6MB になった。
 
 ### 計測の記録（2026-12-18）
 
@@ -1021,6 +1031,34 @@ render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98�
 |---|---|---|
 | 実行時のデータ・URL で決まる遷移先 | `feedback.screenshotUrl`・`distribution.url`、`resolveSessionDetailReturnTo`・`heading.backHref` | 値が DB や URL から来る |
 | 書き換えられる値 | `let removeScrollListener`、`applyPatchRef.current` | 静的には値が決まらない。製品のコードを直せば消える |
+
+## Batch 31: 生成物の目録を小さくする（PR-C）
+
+2026-12-18 ユーザーの判断。目録（`inventory.generated.json`）は PR-C の中で 10MB → 19.6MB に増え、git から読む上限（16MiB）を超えたため上限を 64MiB に上げた（Batch 26）。書き出しの形を直して、大きさと PR の差分の行数を減らす。28-1（SITE_AMBIGUOUS）のあと、画面ごとの契約とテストに移る前に行う。道筋の繰り返しをまとめて大きく縮める作業は #108 で扱い、#95 では行わない。
+
+### Step 31-1. 書き出しの整形を変える
+
+- [ ] 完了
+
+- 変更内容: いまは `JSON.stringify(v, null, 2)` 相当で、`source`・`from`・`to` のような短いオブジェクトも複数行に展開している。字下げを含めて1行が 160 文字以内に収まるオブジェクト・配列は1行に書き、それより長いものだけ展開する。中身は変えない。試算（6ec25e2a の目録）: 17.2MB・447,043 行 → 約 14.1MB・240,040 行。
+- 受け入れ基準:
+  - 書き出した目録を読み直した値が、今の形で書き出したものと1バイトも変わらない（`JSON.parse` の結果を比べる）。
+  - 同じ入力から2回書き出すと、出力が同じ（決定的）。
+  - Biome の整形の対象から外れている（`pnpm check` が目録を書き換えない）。
+  - 台帳の検査（`pnpm e2e:ledger:check`）と道具のテストが通る。
+
+### Step 31-2. PR の差分を畳む
+
+- [ ] 完了
+
+- 変更内容: `.gitattributes` で `e2e/ledger/inventory.generated.json` に `linguist-generated=true` を付け、GitHub の PR で差分を畳む。ほかの生成物の台帳ファイルも、生成物かどうかを確かめて同じに扱う。
+
+### Review Checkpoint: Batch 31
+
+- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・`pnpm e2e:ledger:check --base <Batch 31 開始時の HEAD>` 通過
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] レビュー通過後にコミット作成
 
 ## ファイル一覧
 

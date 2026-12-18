@@ -611,6 +611,31 @@ export const extractSurfaces = ({
         }
         return;
       }
+      const dataMap = arrayMap.readData(node);
+      if (!isNil(dataMap)) {
+        const site = registerSite(
+          state,
+          node,
+          'array:map:@item[*]',
+          { kind: 'mount' },
+          node,
+          dataMap.keyPaths.map((path) => `key=${path}`),
+        );
+        const child = mount(state, site, 'render');
+        child.frame.arraySites = [
+          ...(child.frame.arraySites ?? []),
+          {
+            location: `array:${JSON.stringify(['@item[*]', ...site.locator])}`,
+            root: dataMap.body,
+          },
+        ];
+        // 実行時の要素は供給値が不明なのでarrayItemへ追加しない。
+        for (const expression of functionReturns(dataMap.body, (condition) =>
+          renderCondition(condition, child.frame),
+        ))
+          inspect(expression, child, seen);
+        return;
+      }
     }
     const childValues = props.readChildren(state.frame, node);
     const value = props.readProp(state.frame, node);

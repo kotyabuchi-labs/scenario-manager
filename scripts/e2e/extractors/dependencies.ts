@@ -24,6 +24,7 @@ import {
   inlineReactCallback,
 } from './reactMemoCallbacks';
 import { extractRoutes, matchHrefRoutes } from './routes';
+import { isArrayOrTupleType, standardMethod } from './standardLibrary';
 import { createTrustedCalls, timerKind } from './trustedCalls';
 import { createZodConstructionReader } from './zodConstruction';
 
@@ -199,12 +200,53 @@ export const extractDependencies = (
     for (const reference of references) visitReference(reference);
   };
 
+  // 標準mapで要素の関数を直接呼ぶ場合は、そのmapを実行する関数も依存元になる。
+  const mapElementOwner = (node: ts.Node) => {
+    if (!ts.isCallExpression(node)) return undefined;
+    const callee = unwrapExpression(node.expression);
+    if (!ts.isIdentifier(callee)) return undefined;
+    const parameter = trustedCalls.rawDeclaration(callee);
+    if (isNil(parameter) || !ts.isParameter(parameter)) return undefined;
+    const callback = parameter.parent;
+    // `items.map(((item) => item()))` のように括弧で包んだcallbackも同じに扱う。
+    let argument: ts.Node = callback;
+    while (ts.isParenthesizedExpression(argument.parent))
+      argument = argument.parent;
+    if (
+      !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) ||
+      callback.parameters[0] !== parameter ||
+      ts.findAncestor(node.parent, ts.isFunctionLike) !== callback
+    )
+      return undefined;
+    const map = argument.parent;
+    if (
+      !ts.isCallExpression(map) ||
+      map.arguments[0] !== argument ||
+      !ts.isPropertyAccessExpression(map.expression) ||
+      map.expression.name.text !== 'map' ||
+      !standardMethod(context, map.expression.name, ['Array', 'ReadonlyArray'])
+    )
+      return undefined;
+    // `items?.map` は、配列が無ければ実行しないので、null・undefinedを除いて判定する。
+    const type = context.checker.getNonNullableType(
+      context.checker.getTypeAtLocation(map.expression.expression),
+    );
+    if (!isArrayOrTupleType(context.checker, type)) return undefined;
+    return index.enclosingFunction(map)?.id;
+  };
+
   /** 動的呼出を黙って捨てず、所属moduleと解決可能な参照moduleへ接続する。 */
   const unresolved = (node: ts.Node, code: string, message: string) => {
     warn(node, code, message);
     const from = owner(node);
     addEdge(from, moduleId(node), 'unresolved', node);
     addReferenceEdges(from, node, [node]);
+    const mapOwner =
+      code === 'UNRESOLVED_CALL' ? mapElementOwner(node) : undefined;
+    if (!isNil(mapOwner) && mapOwner !== from) {
+      addEdge(mapOwner, moduleId(node), 'unresolved', node);
+      addReferenceEdges(mapOwner, node, [node]);
+    }
   };
 
   const importModule = (

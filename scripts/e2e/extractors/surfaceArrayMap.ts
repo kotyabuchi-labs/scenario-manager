@@ -2,9 +2,11 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { isArrayOrTupleType, standardMethod } from './standardLibrary';
+import { functionReturns } from './surfaceAdapters';
+import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createStaticConstantReader,
-  standardMethod,
   staticObjectFields,
 } from './surfaceObjectSpread';
 
@@ -72,7 +74,7 @@ export const changesBinding = (
   return visit(body);
 };
 
-/** 証明済みの固定データを標準mapのJSXへ結び付ける。 */
+/** 標準mapの固定データと、実行時のデータの描画を読み取る。 */
 export const createArrayMapReader = (
   context: SourceContext,
   constants = createStaticConstantReader(context),
@@ -294,6 +296,155 @@ export const createArrayMapReader = (
     return calls.get(call) ?? undefined;
   };
 
+  const isArrayType = (type: ts.Type) => isArrayOrTupleType(checker, type);
+
+  const initializerOf = (input: ts.Expression) => {
+    const node = unwrapExpression(input);
+    if (!ts.isIdentifier(node)) return node;
+    const symbol = checker.getSymbolAtLocation(node);
+    const resolved =
+      !isNil(symbol) && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+    const declaration = resolved?.valueDeclaration;
+    return !isNil(declaration) &&
+      ts.isVariableDeclaration(declaration) &&
+      !isNil(declaration.initializer)
+      ? unwrapExpression(declaration.initializer)
+      : node;
+  };
+
+  // 固定のリテラルを使う形は、spreadや重複keyなどで証明に失敗しても従来の診断を保つ。
+  const isFixedValue = (input: ts.Expression): boolean => {
+    const value = unwrapExpression(input);
+    if (ts.isOmittedExpression(value)) return true;
+    if (ts.isSpreadElement(value))
+      return constants.staticValue(initializerOf(value.expression));
+    if (ts.isArrayLiteralExpression(value))
+      return value.elements.every(isFixedValue);
+    if (ts.isObjectLiteralExpression(value))
+      return value.properties.every((property) =>
+        ts.isPropertyAssignment(property)
+          ? isFixedValue(property.initializer)
+          : ts.isSpreadAssignment(property) &&
+            constants.staticValue(initializerOf(property.expression)),
+      );
+    return constants.staticValue(value);
+  };
+
+  const isFixedInput = (receiver: ts.Expression) => {
+    const source = initializerOf(receiver);
+    if (ts.isArrayLiteralExpression(source)) return isFixedValue(source);
+    if (!ts.isCallExpression(source)) return false;
+    const member = source.expression;
+    const argument = source.arguments[0];
+    if (!ts.isPropertyAccessExpression(member) || isNil(argument)) return false;
+    if (
+      member.name.text === 'values' &&
+      method(member.name, ['ObjectConstructor'])
+    )
+      return isFixedValue(initializerOf(argument));
+    return (
+      member.name.text === 'from' &&
+      method(member.name, ['ArrayConstructor']) &&
+      source.arguments.length === 1 &&
+      ts.isObjectLiteralExpression(argument) &&
+      argument.properties.length === 1 &&
+      argument.properties.some(
+        (property) =>
+          !isNil(property.name) &&
+          ts.isIdentifier(property.name) &&
+          property.name.text === 'length',
+      )
+    );
+  };
+
+  // keyの根の変数名を除いたプロパティの道筋を、代表siteの区別に使う。
+  const keyPath = (input: ts.Expression): string => {
+    const node = unwrapExpression(input);
+    if (ts.isPropertyAccessExpression(node))
+      return `${keyPath(node.expression)}.${node.name.text}`;
+    if (ts.isIdentifier(node)) {
+      const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+      if (
+        !isNil(declaration) &&
+        ts.isBindingElement(declaration) &&
+        ts.isObjectBindingPattern(declaration.parent)
+      ) {
+        const property = declaration.propertyName ?? declaration.name;
+        if (ts.isIdentifier(property)) return `.${property.text}`;
+      }
+    }
+    return '';
+  };
+
+  const proveData = (call: ts.CallExpression) => {
+    const member = call.expression;
+    const argument = call.arguments[0];
+    const callback = isNil(argument) ? undefined : unwrapExpression(argument);
+    if (
+      !ts.isPropertyAccessExpression(member) ||
+      !isDirectMap(member.expression) ||
+      call.arguments.length !== 1 ||
+      isNil(callback) ||
+      !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) ||
+      callback.modifiers?.length ||
+      (ts.isFunctionExpression(callback) && !isNil(callback.asteriskToken)) ||
+      !isArrayType(checker.getTypeAtLocation(member.expression)) ||
+      !method(member.name, ['Array', 'ReadonlyArray']) ||
+      !constants.safeArrayMethods(call.getSourceFile()) ||
+      isFixedInput(member.expression)
+    )
+      return undefined;
+    const keys = new Set<string>();
+    const collectKeys = (expression: ts.Expression) => {
+      const body = unwrapExpression(expression);
+      if (ts.isConditionalExpression(body)) {
+        collectKeys(body.whenTrue);
+        collectKeys(body.whenFalse);
+        return;
+      }
+      if (
+        ts.isBinaryExpression(body) &&
+        logicalRenderOperators.has(body.operatorToken.kind)
+      ) {
+        collectKeys(body.left);
+        collectKeys(body.right);
+        return;
+      }
+      const opening = ts.isJsxElement(body) ? body.openingElement : body;
+      if (
+        !ts.isJsxOpeningElement(opening) &&
+        !ts.isJsxSelfClosingElement(opening)
+      )
+        return;
+      for (const attribute of opening.attributes.properties) {
+        if (
+          ts.isJsxAttribute(attribute) &&
+          jsxAttributeName(attribute.name) === 'key' &&
+          !isNil(attribute.initializer) &&
+          ts.isJsxExpression(attribute.initializer) &&
+          !isNil(attribute.initializer.expression)
+        ) {
+          const path = keyPath(attribute.initializer.expression);
+          if (path.length > 0) keys.add(path);
+        }
+      }
+    };
+    for (const expression of functionReturns(callback.body))
+      collectKeys(expression);
+    return { body: callback.body, keyPaths: [...keys].sort() };
+  };
+  const dataCalls = new WeakMap<
+    ts.CallExpression,
+    ReturnType<typeof proveData> | null
+  >();
+  /** データ配列のその場のcallbackを、要素の値を供給せずに1件分読む。 */
+  const readData = (call: ts.CallExpression) => {
+    if (!dataCalls.has(call)) dataCalls.set(call, proveData(call) ?? null);
+    return dataCalls.get(call) ?? undefined;
+  };
+
   /** 固定長のArray.fromが、操作や子を持たない装飾divだけを描画する形を認定する。 */
   const provePassiveFrom = (call: ts.CallExpression) => {
     const map = call.expression;
@@ -390,5 +541,5 @@ export const createArrayMapReader = (
       passiveLengths.set(call, provePassiveFrom(call) ?? null);
     return passiveLengths.get(call) ?? undefined;
   };
-  return { read, passiveFromLength };
+  return { read, readData, passiveFromLength };
 };
