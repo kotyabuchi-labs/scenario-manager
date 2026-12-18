@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "27336099a5fc3cba7af8adbd8f542c68689f4adc94b3b7f33f0887197e8c11f1",
+    "fingerprint": "bea50c4bfe2f5e22f644dbb09f4168515c27e08f640bec9b4b2b84183b73c99c",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -3326,7 +3326,7 @@
       },
       {
         "path": "src/components/elements/modal/styles.ts",
-        "hash": "46d87b1ea079ec2849b57f1bde5df29e3cfa0376257d64694c2eee9dd2ef2e71"
+        "hash": "2d7e8001b2b5ac598acb8ad6227eb48f59f4dde56e54eeac1bdd847a589b9887"
       },
       {
         "path": "src/components/elements/modal/useCoarsePointer.ts",
@@ -3334,7 +3334,7 @@
       },
       {
         "path": "src/components/elements/modal/useVisualViewportBox.ts",
-        "hash": "ad02b00a6008e6b69a940a57cbf5a6702cd6358f071324580b35cabd25829d49"
+        "hash": "62f8a90d2f228eecf11ec74e86c7a34d4aaf6034aefcc6755d7282b1fe198cc0"
       },
       {
         "path": "src/components/elements/number-input/index.ts",
@@ -3858,7 +3858,7 @@
       },
       {
         "path": "src/styles/tokens/durations.ts",
-        "hash": "2e0c335afd84b917357b4693fd5cadce6bb634f5ea96180f20fa80056b000dd5"
+        "hash": "8cc8750cd978bf510dac80aae83b9955ff66206bbb3bb8179a333d82cf58a029"
       },
       {
         "path": "src/styles/tokens/easing.ts",
@@ -4322,7 +4322,7 @@
       },
       {
         "path": "styled-system/tokens/tokens.d.ts",
-        "hash": "627664d75284a20f64b003a7b5b1601d2587e62135c498d00242dbf12bc08df2"
+        "hash": "3ab7652002a20f8ec7edf71a535acad545f6d766cf199b70a61066583c6254b3"
       },
       {
         "path": "styled-system/types/composition.d.ts",
@@ -18240,11 +18240,33 @@
       "slots": []
     },
     {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 29,
+        "column": 23
+      },
+      "symbol": "opensKeyboard",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#readKeyboardHeight",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 37,
+        "column": 28
+      },
+      "symbol": "readKeyboardHeight",
+      "slots": []
+    },
+    {
       "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox",
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 15,
+        "line": 52,
         "column": 37
       },
       "symbol": "useVisualViewportBox",
@@ -18255,10 +18277,32 @@
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 21,
+        "line": 58,
         "column": 13
       },
       "symbol": "useEffect",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 142,
+        "column": 27
+      },
+      "symbol": "handleFocusIn",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 158,
+        "column": 28
+      },
+      "symbol": "handleFocusOut",
       "slots": []
     },
     {
@@ -18266,10 +18310,32 @@
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 47,
+        "line": 122,
         "column": 33
       },
       "symbol": "handleTransitionEnd",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 66,
+        "column": 28
+      },
+      "symbol": "isKeyboardOpen",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 114,
+        "column": 23
+      },
+      "symbol": "moveAhead",
       "slots": []
     },
     {
@@ -18277,10 +18343,21 @@
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 26,
+        "line": 68,
         "column": 27
       },
       "symbol": "revealFocused",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/settle",
+      "kind": "function",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 110,
+        "column": 20
+      },
+      "symbol": "settle",
       "slots": []
     },
     {
@@ -18288,7 +18365,7 @@
       "kind": "function",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 35,
+        "line": 79,
         "column": 20
       },
       "symbol": "update",
@@ -60215,8 +60292,28 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 21,
+        "line": 58,
         "column": 13
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 142,
+        "column": 27
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 158,
+        "column": 28
       }
     },
     {
@@ -60225,8 +60322,28 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 47,
+        "line": 122,
         "column": 33
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 66,
+        "column": 28
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 114,
+        "column": 23
       }
     },
     {
@@ -60235,8 +60352,18 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 26,
+        "line": 68,
         "column": 27
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/settle",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 110,
+        "column": 20
       }
     },
     {
@@ -60245,7 +60372,7 @@
       "kind": "calls",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 56,
+        "line": 166,
         "column": 5
       }
     },
@@ -60255,8 +60382,88 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 35,
+        "line": 79,
         "column": 20
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 150,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#readKeyboardHeight",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 143,
+        "column": 30
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 149,
+        "column": 9
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 155,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 159,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 159,
+        "column": 43
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 162,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 163,
+        "column": 7
       }
     },
     {
@@ -60265,8 +60472,48 @@
       "kind": "calls",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 52,
+        "line": 127,
         "column": 9
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/settle",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 112,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 97,
+        "column": 19
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 81,
+        "column": 63
+      }
+    },
+    {
+      "from": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 92,
+        "column": 11
       }
     },
     {
@@ -127651,11 +127898,81 @@
     },
     {
       "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 150,
+        "column": 10
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 159,
+        "column": 12
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 159,
+        "column": 43
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 97,
+        "column": 19
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 29,
+        "column": 23
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#readKeyboardHeight",
+      "kind": "calls",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 143,
+        "column": 30
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#readKeyboardHeight",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 37,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
       "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox",
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 15,
+        "line": 52,
         "column": 37
       }
     },
@@ -127665,8 +127982,28 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 21,
+        "line": 58,
         "column": 13
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 142,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 158,
+        "column": 28
       }
     },
     {
@@ -127675,8 +128012,28 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 47,
+        "line": 122,
         "column": 33
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 66,
+        "column": 28
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 114,
+        "column": 23
       }
     },
     {
@@ -127685,8 +128042,18 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 26,
+        "line": 68,
         "column": 27
+      }
+    },
+    {
+      "from": "module:src/components/elements/modal/useVisualViewportBox.ts",
+      "to": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/settle",
+      "kind": "contains",
+      "source": {
+        "file": "src/components/elements/modal/useVisualViewportBox.ts",
+        "line": 110,
+        "column": 20
       }
     },
     {
@@ -127695,7 +128062,7 @@
       "kind": "contains",
       "source": {
         "file": "src/components/elements/modal/useVisualViewportBox.ts",
-        "line": 35,
+        "line": 79,
         "column": 20
       }
     },
@@ -257779,10 +258146,28 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#opensKeyboard",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 29,
+          "column": 23
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#readKeyboardHeight",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 37,
+          "column": 28
+        },
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
-          "line": 15,
+          "line": 52,
           "column": 37
         },
         "kind": "symbol"
@@ -257791,8 +258176,26 @@
         "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
-          "line": 21,
+          "line": 58,
           "column": 13
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusIn",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 142,
+          "column": 27
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleFocusOut",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 158,
+          "column": 28
         },
         "kind": "symbol"
       },
@@ -257800,8 +258203,26 @@
         "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/handleTransitionEnd",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
-          "line": 47,
+          "line": 122,
           "column": 33
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/isKeyboardOpen",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 66,
+          "column": 28
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/moveAhead",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 114,
+          "column": 23
         },
         "kind": "symbol"
       },
@@ -257809,8 +258230,17 @@
         "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/revealFocused",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
-          "line": 26,
+          "line": 68,
           "column": 27
+        },
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/settle",
+        "source": {
+          "file": "src/components/elements/modal/useVisualViewportBox.ts",
+          "line": 110,
+          "column": 20
         },
         "kind": "symbol"
       },
@@ -257818,7 +258248,7 @@
         "id": "function:src/components/elements/modal/useVisualViewportBox.ts#useVisualViewportBox/callback:useEffect/update",
         "source": {
           "file": "src/components/elements/modal/useVisualViewportBox.ts",
-          "line": 35,
+          "line": 79,
           "column": 20
         },
         "kind": "symbol"

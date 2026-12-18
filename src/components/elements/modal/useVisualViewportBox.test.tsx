@@ -37,7 +37,137 @@ describe('useVisualViewportBox', () => {
       value: original,
     });
     vi.restoreAllMocks();
+    vi.useRealTimers();
     document.body.innerHTML = '';
+    sessionStorage.clear();
+  });
+
+  /** ダイアログの中に入力欄と押しボタンを置き、その中身を返す。 */
+  const renderDialogWithField = () => {
+    const content = document.createElement('div');
+    const field = document.createElement('input');
+    const button = document.createElement('button');
+    content.appendChild(field);
+    content.appendChild(button);
+    document.body.appendChild(content);
+    field.scrollIntoView = vi.fn();
+    const contentRef = { current: content };
+    const hook = renderHook(() => useVisualViewportBox(true, contentRef));
+    return { ...hook, field, button };
+  };
+
+  /** 入力欄を押してキーボードが開き、別のボタンを押して閉じるまでを1回流す。 */
+  const openAndCloseKeyboardOnce = (
+    field: HTMLElement,
+    button: HTMLElement,
+  ) => {
+    act(() => field.focus());
+    act(() => viewport.change({ offsetTop: 0, height: 420 }));
+    act(() => button.focus());
+    act(() => viewport.change({ offsetTop: 0, height: 800 }));
+  };
+
+  /** 指で入力欄を押す（押した要素にフォーカスが移る）。 */
+  const tap = (element: HTMLElement) => {
+    act(() => {
+      element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      element.focus();
+    });
+  };
+
+  it('一度開いたキーボードの高さを覚え、次に入力欄を押した瞬間からその高さへ縮める', () => {
+    const { result, field, button } = renderDialogWithField();
+    openAndCloseKeyboardOnce(field, button);
+
+    tap(field);
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '420px',
+    });
+  });
+
+  it('ダイアログを開いたときの自動のフォーカスでは、キーボードが出ないので縮めない', () => {
+    const { result, field, button } = renderDialogWithField();
+    openAndCloseKeyboardOnce(field, button);
+    // ダイアログを開くボタンを押し終えてから、開いたダイアログが入力欄にフォーカスする
+    act(() => {
+      button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      button.click();
+    });
+
+    act(() => field.focus());
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '800px',
+    });
+  });
+
+  it('キーボードの高さを知らないうちは、入力欄を押しても見えている範囲が変わるまで縮めない', () => {
+    const { result, field } = renderDialogWithField();
+
+    tap(field);
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '800px',
+    });
+  });
+
+  it('入力欄から別のボタンへ移った瞬間に、キーボードが閉じる前の高さへ戻し始める', () => {
+    const { result, field, button } = renderDialogWithField();
+    act(() => field.focus());
+    act(() => viewport.change({ offsetTop: 0, height: 420 }));
+
+    act(() => button.focus());
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '800px',
+    });
+  });
+
+  it('入力欄から別の入力欄へ移るときは、キーボードが開いたままなので縮めたままにする', () => {
+    const { result, field, button } = renderDialogWithField();
+    const next = document.createElement('input');
+    button.parentElement?.insertBefore(next, button);
+    act(() => field.focus());
+    act(() => viewport.change({ offsetTop: 0, height: 420 }));
+
+    act(() => next.focus());
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '420px',
+    });
+  });
+
+  it('先に縮めたあと、キーボードが出きる前のスクロールでは元の大きさへ戻さない', () => {
+    const { result, field, button } = renderDialogWithField();
+    openAndCloseKeyboardOnce(field, button);
+    tap(field);
+
+    act(() => viewport.dispatchEvent(new Event('scroll')));
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '420px',
+    });
+  });
+
+  it('先に縮めてもキーボードが出てこなければ、見えている範囲の大きさへ戻す', () => {
+    const { result, field, button } = renderDialogWithField();
+    openAndCloseKeyboardOnce(field, button);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    tap(field);
+    act(() => vi.advanceTimersByTime(1000));
+
+    expect(result.current).toEqual({
+      '--visual-viewport-top': '0px',
+      '--visual-viewport-height': '800px',
+    });
   });
 
   it('見えている範囲の位置と高さを CSS 変数で返し、キーボードが開くと追従する', () => {
