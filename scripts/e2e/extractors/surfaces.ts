@@ -46,7 +46,12 @@ type Visit = {
   entry: SurfaceEntry;
   frame: Frame;
   flow: readonly SurfaceFlowStep[];
-  components: ReadonlySet<FunctionNode>;
+  /**
+   * 祖先で部品を描画した「JSX の場所と、そのときの直近の mount」の組。
+   * 外から渡した入れ子の同じ部品は mount が違うので循環にせず、
+   * 同じ mount から同じ場所を描画し直すときだけ循環とする。
+   */
+  ancestors: ReadonlySet<string>;
   inDrawer?: true;
 };
 
@@ -192,6 +197,35 @@ export const extractSurfaces = ({
     return !isNil(target) && !ts.isConstructorDeclaration(target.node)
       ? target
       : undefined;
+  };
+  /**
+   * Button の asChild は子へ属性を合成するだけで、loading のときだけ子のクリックを止める。
+   * loading が無く、子が next/link の1要素だけなら、その Link をそのまま描画するとみなす。
+   * 中身の分からない spread は、このあとの as の検査で止まる。
+   */
+  const isLinkSlot = (supply: SuppliedProps) => {
+    if (supply.children.length !== 1) return false;
+    const loading = suppliedValue(supply, 'loading');
+    if (
+      loading.kind !== 'absent' &&
+      !(
+        loading.kind === 'bound' &&
+        loading.expression.kind === ts.SyntaxKind.FalseKeyword
+      )
+    )
+      return false;
+    const child = supply.children[0];
+    if (isNil(child) || child.kind !== 'bound') return false;
+    const element = unwrapExpression(child.expression);
+    const opening = ts.isJsxElement(element)
+      ? element.openingElement
+      : ts.isJsxSelfClosingElement(element)
+        ? element
+        : undefined;
+    return (
+      !isNil(opening) &&
+      adapters.tag(opening)?.id === 'package:next/link#default'
+    );
   };
   const tagId = (opening: Opening) =>
     adapters.tag(opening)?.id ??
@@ -531,7 +565,7 @@ export const extractSurfaces = ({
   ) => {
     if (isTruncated) return;
     const node = unwrapExpression(input);
-    // 循環は active、部品の入れ子の暴走は components の段数が止めるので、経路の長さでは止めない。
+    // 循環は active、部品の入れ子の暴走は ancestors の段数が止めるので、経路の長さでは止めない。
     if (++visits > MAX_RENDER_VISITS) {
       isTruncated = true;
       diagnose(
@@ -953,7 +987,8 @@ export const extractSurfaces = ({
         !(
           asChild.kind === 'bound' &&
           asChild.expression.kind === ts.SyntaxKind.FalseKeyword
-        )
+        ) &&
+        !isLinkSlot(supply)
       ) {
         diagnose(
           state,
@@ -1165,9 +1200,10 @@ export const extractSurfaces = ({
       );
       return;
     }
+    const ancestor = `${opening.getSourceFile().fileName}:${opening.getStart()} ${state.frame.mountSiteIds.at(-1) ?? ''}`;
     if (
-      state.components.has(target.node) ||
-      state.components.size >= MAX_RENDER_DEPTH
+      state.ancestors.has(ancestor) ||
+      state.ancestors.size >= MAX_RENDER_DEPTH
     ) {
       diagnose(
         state,
@@ -1188,9 +1224,10 @@ export const extractSurfaces = ({
     const next = mount(state, site, 'render');
     visitComponent(
       target.node,
-      { ...next, components: new Set([...state.components, target.node]) },
+      { ...next, ancestors: new Set([...state.ancestors, ancestor]) },
       supply,
-      active,
+      // 式の循環は frame の中だけを見る。部品をまたぐ循環は ancestors が止める。
+      new Set(),
       'isForwardRef' in target ? target.id : undefined,
     );
   };
@@ -1263,7 +1300,7 @@ export const extractSurfaces = ({
     const frame = { ownerId: entry.id, mountSiteIds: [] };
     visitComponent(
       node,
-      { entry, frame, flow: [], components: new Set([node]) },
+      { entry, frame, flow: [], ancestors: new Set([entry.id]) },
       rootSuppliedProps(entry, node),
       new Set(),
     );

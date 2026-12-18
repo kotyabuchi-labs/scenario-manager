@@ -845,6 +845,12 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - 残る UNSUPPORTED_EVENT 2 件は、Ark の Select へ渡す `onBlur={field.onBlur}`（`ImportRequiredSection`・`BasicSection`）。Select の Root の onBlur は表に無い。
 - 増えた CALLBACK_UNKNOWN の主なもの: Input の外枠の `innerRef.current?.focus()`（37。`setRefs` の中で `current` に書き込むので、DOM の focus とはみなさない既存の判定）、Input の `onKeyDown` を渡す呼び出し元の解けない処理（ScenarioSearchModal の `querySelectorAll`・`scrollIntoView`、ParticipantsSection の `append`）、RadioGroup の `item.onClickCapture`（14）、TwoPaneShell の `useListReturnPosition` の戻り値（5）。
 
+#### Step 27-2 の記録 その2: Button の asChild と描画の循環（2026-12-18、PR-D）
+
+- `<Button asChild>` は、`loading` を渡さず、子が next/link の1要素だけのとき、その Link をそのまま描画するとみなす（Button の実装は `loading` のときだけ子のクリックを止める）。中身の分からない spread は、後ろの `as` の検査で止まる。BUTTON_SLOT 14 → 1。残る1件は `<a target="_blank">` を子にする `ImportSourceAside` で、Link 以外の Slot は既存のテストの決めどおり確定しない。
+- 描画の循環の判定を「祖先に同じ部品がいるか」から「同じ JSX の場所を、同じ直近の mount から描画し直すか」に変えた。外から渡した slot の中に同じ部品を入れ子にする形（BrowsePanel の中の BrowsePanel、その中の ScrollArea）は循環にしない。式の循環（`active`）は部品の中へ入るときに空から始め、部品をまたぐ循環は上の組と深さの上限で止める。RECURSION 5 → 0。
+- 結果: 見えるようになった Link の site（契約待ち +15。遷移先が変数や式の 6 件は NAVIGATION_UNKNOWN、onClick の 2 件は CALLBACK_UNKNOWN）と、再帰の誤判定で止まっていた ActivityTimeline の Tabs（契約待ち +1、Ark の Tabs.List・Tabs.Content の UNRESOLVED_COMPONENT +2）。
+
 ### Step 27-3. 台帳の書き直しと契約
 
 - [ ] 完了
@@ -1088,6 +1094,7 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
 | Step 27-1 | 42 | 99 | 0 | 403 | 544 | 54 | −30・0 / 0・0（PR-D。UI の列は PR-C を経た値で、Step 27-1 では変わらない。const object のメソッド・`bind`・`Promise` の executor・jotai の write・動的 import・CSS の副作用 import・返した関数・複数の Effect と useCallback の局所関数） | 不要 |
 | Step 27-2（イベント） | 42 | 99 | 0 | 288 | 645 | 54 | 0・−115 / 0・+217（UNSUPPORTED_EVENT が消え、足したイベントの site が契約待ち +116・CALLBACK_UNKNOWN +101 として増えた。既存の契約待ちは消えていない） | PR-D の承認値（push の前に足す） |
+| Step 27-2（asChild・循環） | 42 | 99 | 0 | 272 | 647 | 60 | 0・−18 / 0・+26（BUTTON_SLOT −13・RECURSION −5。見えるようになった Link と Tabs の site が契約待ち +16、NAVIGATION_UNKNOWN +6・CALLBACK_UNKNOWN +2・UNRESOLVED_COMPONENT +2） | PR-D の承認値（push の前に足す） |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

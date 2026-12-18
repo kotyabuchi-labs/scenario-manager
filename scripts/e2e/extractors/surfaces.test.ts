@@ -1243,6 +1243,62 @@ export default function Page() { return <>
     ]);
   });
 
+  it.each([
+    [
+      '子のLinkだけを渡す',
+      '<Button asChild><Link href="/">次へ</Link></Button>',
+      true,
+    ],
+    [
+      'loadingを渡す',
+      '<Button asChild loading={isPending}><Link href="/">次へ</Link></Button>',
+      false,
+    ],
+    [
+      '中身の分からないspreadを渡す',
+      '<Button {...opaque} asChild loading={false}><Link href="/">次へ</Link></Button>',
+      false,
+    ],
+    [
+      'Linkのほかにも子を渡す',
+      '<Button asChild><Link href="/">次へ</Link><span /></Button>',
+      false,
+    ],
+  ])('ButtonのasChildで%sと、Linkの遷移として読む=%s', (_case, jsx, reads) => {
+    const result = analyze({
+      'node_modules/react/index.d.ts':
+        'export declare function forwardRef(render: (props: any, ref: unknown) => unknown): any;',
+      'node_modules/@ark-ui/react/factory/index.d.ts':
+        'export declare const ark: {button: unknown};',
+      'node_modules/next/link.d.ts':
+        'declare function Link(props: unknown): unknown; export default Link;',
+      'styled-system/jsx/index.d.ts':
+        'export declare function styled(tag: unknown, recipe: unknown): any;',
+      'src/components/elements/button/button.tsx': `import {forwardRef} from 'react';
+import {ark} from '@ark-ui/react/factory';
+import {styled} from 'styled-system/jsx';
+const StyledButton = styled(ark.button, null);
+export const Button = forwardRef((props, ref) => {
+  const {loading, loadingText, children, ...rest} = props;
+  if (rest.asChild) return <StyledButton {...rest} ref={ref}>{children}</StyledButton>;
+  return <StyledButton {...rest} ref={ref}>{loading ? loadingText : children}</StyledButton>;
+});`,
+      [PAGE]: `import Link from 'next/link';
+import {Button} from "@/components/elements/button/button";
+declare const isPending: boolean;
+declare const opaque: object;
+export default function Page() { return ${jsx}; }`,
+    });
+    expect(
+      result.candidates.map(({ site }) =>
+        site.kind === 'interaction' ? site.event : site.kind,
+      ),
+    ).toEqual(reads ? ['navigate'] : []);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual(
+      reads ? [] : ['SURFACE_UNRESOLVED_BUTTON_SLOT'],
+    );
+  });
+
   it('Button内の不透明componentや片側だけのchildrenを転送確定しない', () => {
     const run = (children: string, declaration = 'const', mutation = '') =>
       analyze({
@@ -1315,6 +1371,50 @@ export default function Page() { return <>
       'loading:src/app/loading.tsx',
       'not-found:src/app/not-found.tsx',
     ]);
+  });
+});
+
+describe('部品の描画の循環', () => {
+  const run = (body: string) =>
+    analyze({
+      [PAGE]: `function save() {}
+${body}`,
+    });
+  const codes = (result: ReturnType<typeof run>) =>
+    result.diagnostics.map(({ code }) => code);
+
+  it('外から渡した入れ子の同じ部品は循環とみなさない', () => {
+    const result = run(`function Inner({ children }: { children: unknown }) {
+  return <div>{children}</div>;
+}
+function Panel({ children }: { children: unknown }) {
+  return <section><Inner>{children}</Inner></section>;
+}
+export default function Page() {
+  return <Panel><Panel><button id="inner" onClick={save} /></Panel></Panel>;
+}`);
+    expect(codes(result)).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=inner',
+    ]);
+  });
+
+  it.each([
+    [
+      '自分を描画する部品',
+      `function Tree({ depth }: { depth: number }) {
+  return <div>{depth > 0 ? <Tree depth={depth - 1} /> : null}</div>;
+}
+export default function Page() { return <Tree depth={2} />; }`,
+    ],
+    [
+      '互いに描画し合う部品',
+      `function Even({ n }: { n: number }) { return <div>{n > 0 ? <Odd n={n - 1} /> : null}</div>; }
+function Odd({ n }: { n: number }) { return <div>{n > 0 ? <Even n={n - 1} /> : null}</div>; }
+export default function Page() { return <Even n={2} />; }`,
+    ],
+  ])('%sは循環として診断する', (_case, body) => {
+    expect(codes(run(body))).toContain('SURFACE_COMPONENT_RECURSION');
   });
 });
 
