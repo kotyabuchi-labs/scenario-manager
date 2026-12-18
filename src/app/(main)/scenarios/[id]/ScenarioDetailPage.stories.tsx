@@ -1,6 +1,7 @@
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
+  guestCategoryCounts,
   scenarios,
   systems,
   tags,
@@ -36,6 +37,7 @@ const ScenarioDetailPagePreview = ({
       list={
         <ScenarioListPanel
           {...listProps}
+          {...(args.isLoggedIn ? {} : { categoryCounts: guestCategoryCounts })}
           systems={systems}
           tags={tags}
           variant="compact"

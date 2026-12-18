@@ -9453,6 +9453,125 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "2ペインのシナリオの縮めた一覧で、検索欄・絞り込みのダイアログ・条件のチップ・リセットを操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"2ペインのシナリオの縮めた一覧で、検索欄・絞り込みのダイアログ・条件のチップ・リセットを操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1d2d048479d3fb9c1eb9b197583173d63df194a3c1c2bf915c7cb61855fba176",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-compact-filters",
+      "variant": "two-pane-1360",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "シナリオ一覧で、並び替え・もっと見る・絞り込み・カードのリンクとお気に入りを操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧で、並び替え・もっと見る・絞り込み・カードのリンクとお気に入りを操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e8903e40f50308cfeb0086a8bf9d8986797ec3b68b36b7cec4be5460df644637",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-browse-list",
+      "variant": "grid-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "シナリオ一覧の検索欄で、補完・キー操作・検索・クリア・条件のリセット・書き方を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧の検索欄で、補完・キー操作・検索・クリア・条件のリセット・書き方を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1909659421859b7f6c8fc90e0b81ad151e2298a94812b9992c103f71cef7f5ec",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-browse-search",
+      "variant": "grid-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "シナリオ一覧の空・取得の失敗・未ログインの状態で、登録・再試行・ログインの案内を操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧の空・取得の失敗・未ログインの状態で、登録・再試行・ログインの案内を操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "02a2525a74fc4492cac09c66086380890249b926cf9801d32fcb4aa5f9a78364",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-browse-states",
+      "variant": "states-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "スマホのシナリオ一覧で、絞り込みのシートを開いて条件を選び、クリア・表示・Escで操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"スマホのシナリオ一覧で、絞り込みのシートを開いて条件を選び、クリア・表示・Escで操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "31d95c7228780176e74ebb35af8953d7c7de38ee7c0d1a4200bb78cc49ce0385",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-browse-sheet",
+      "variant": "mobile-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "未ログインの2ペインのシナリオの縮めた一覧で、絞り込みの個人の分類を選ぶとログインを案内する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"未ログインの2ペインのシナリオの縮めた一覧で、絞り込みの個人の分類を選ぶとログインを案内する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "82aed62abceb947a9bd08c4ecc96fb05fecdeb89215eb493a88564b769459953",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-compact-guest",
+      "variant": "two-pane-guest-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenarios-browse.spec.ts",
+      "titlePath": [
+        "未ログインのスマホのシナリオ一覧で、シートの個人の分類を選ぶとログインを案内する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"未ログインのスマホのシナリオ一覧で、シートの個人の分類を選ぶとログインを案内する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "312004cc7201ad14d82de5b07da2475bac34b3b1c5f9377122b409beb7253f25",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-browse-sheet-guest",
+      "variant": "mobile-guest-390",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/schedule-confirmation.spec.ts",
       "titlePath": [
         "確定日程の保存失敗を通知し、旧枠と追加候補を保持して再試行できる"
