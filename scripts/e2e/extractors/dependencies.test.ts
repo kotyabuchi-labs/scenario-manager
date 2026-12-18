@@ -1454,7 +1454,7 @@ describe('extractDependencies', () => {
     ).toBe(true);
   });
 
-  it('Array.fromとlocal同名methodをDB扱いせず、可変propertyは未解決に残す', () => {
+  it('Array.fromとlocal同名methodをDB扱いせず、同じファイルのconst objectのメソッドへ結ぶ', () => {
     const { result } = extract();
     expect(result.nodes.some((node) => node.id.includes('not_database'))).toBe(
       false,
@@ -1463,14 +1463,19 @@ describe('extractDependencies', () => {
       result.diagnostics
         .filter((item) => item.source?.file === 'src/fake.ts')
         .map((item) => item.code),
-    ).toEqual(['UNRESOLVED_CALL', 'UNRESOLVED_CALL']);
-    expect(
-      result.edges.filter(
-        (edge) =>
-          edge.from === 'function:src/fake.ts#unrelated' &&
-          edge.kind === 'calls',
-      ),
     ).toEqual([]);
+    expect(
+      result.edges
+        .filter(
+          (edge) =>
+            edge.from === 'function:src/fake.ts#unrelated' &&
+            edge.kind === 'calls',
+        )
+        .map((edge) => edge.to),
+    ).toEqual([
+      'function:src/fake.ts#fake/from',
+      'function:src/fake.ts#fake/rpc',
+    ]);
   });
   it('既知DBの動的targetは診断し、所属moduleへの保守的依存を残す', () => {
     const { result } = extract();
@@ -2197,7 +2202,21 @@ describe('依存抽出の実装由来と生成物境界', () => {
       result.diagnostics
         .filter((item) => item.source?.file === 'src/fakeSdk.ts')
         .map((item) => item.code),
-    ).toEqual(['UNRESOLVED_CALL', 'UNRESOLVED_CALL', 'UNRESOLVED_CALL']);
+    ).toEqual([]);
+    // 型の付け方に関係なく、object literal に書いた関数を呼ぶ。
+    expect(
+      result.edges
+        .filter(
+          (edge) =>
+            edge.from === 'function:src/fakeSdk.ts#invoke' &&
+            edge.kind === 'calls',
+        )
+        .map((edge) => edge.to),
+    ).toEqual([
+      'function:src/fakeSdk.ts#local',
+      'function:src/fakeSdk.ts#local',
+      'function:src/fakeSdk.ts#local',
+    ]);
   });
 
   it('local関数のbind/call/applyを標準lib実装として捨てず未解決に残す', () => {

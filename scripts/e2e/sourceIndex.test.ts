@@ -286,7 +286,6 @@ describe('createSourceIndex', () => {
   it.each([
     'const object = { run: first }; object.run = second; function invoke() { object.run(); }',
     'const object = { run: first }; const alias = object; alias.run = second; function invoke() { object.run(); }',
-    'const object = { run() {} }; function invoke() { object.run(); }',
     'const object = { first }; object.first = second; function invoke() { object.first(); }',
     'class Service { run = first; } function invoke(service: Service) { service.run(); }',
     'const object = { get run() { return first; } }; function invoke() { object.run(); }',
@@ -317,6 +316,25 @@ describe('createSourceIndex', () => {
         (node) => node.id === 'function:src/mutable.ts#first',
       ),
     ).toBe(true);
+  });
+
+  it('書き込みの無いconst objectのメソッドは、そのメソッドへのcallsにする', () => {
+    const inventory = buildInventory(
+      createSourceFixture({
+        'src/mutable.ts':
+          'const object = { run() {} }; function invoke() { object.run(); }',
+      }),
+    );
+    expect(
+      inventory.edges.filter(
+        (edge) =>
+          edge.from === 'function:src/mutable.ts#invoke' &&
+          edge.kind === 'calls',
+      ),
+    ).toEqual([
+      expect.objectContaining({ to: 'function:src/mutable.ts#object/run' }),
+    ]);
+    expect(inventory.diagnostics).toEqual([]);
   });
 
   it('可変property由来の公開Action/API aliasを確定せず入口の未解決診断を残す', () => {

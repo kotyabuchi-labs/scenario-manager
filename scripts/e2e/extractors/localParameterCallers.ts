@@ -288,7 +288,11 @@ const referencesForProgram = (context: SourceContext) => {
           (ts.isVariableDeclaration(node) &&
             !isNil(node.initializer) &&
             (inlineFunction(skipParentheses(node.initializer)) ||
-              ts.isCallExpression(skipParentheses(node.initializer)))) ||
+              ts.isCallExpression(skipParentheses(node.initializer)) ||
+              // メソッドを持つ object の参照の形も、同じ索引で確かめる。
+              ts.isObjectLiteralExpression(
+                skipParentheses(node.initializer),
+              ))) ||
           ts.isExportAssignment(node)),
     );
   const resolve = (symbol: ts.Symbol | undefined) =>

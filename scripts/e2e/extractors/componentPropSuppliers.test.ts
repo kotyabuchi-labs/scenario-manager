@@ -84,6 +84,36 @@ describe('JSXの供給元', () => {
     ]);
   });
 
+  it('標準libの.bindで束ねた関数は、束ねた元の関数を返す', () => {
+    const bindLib = {
+      'lib.d.ts': `/// <reference no-default-lib="true"/>
+        interface Function { bind(this: Function, thisArg: unknown, ...args: unknown[]): any }
+        interface CallableFunction extends Function {}
+        interface NewableFunction extends Function {}
+        interface Object {} interface RegExp {} interface Number {} interface IArguments {}
+        interface Boolean {} interface String {} interface Array<T> { length: number }`,
+    };
+    const direct = setup(
+      component,
+      `import { Child } from './child';
+       function save(id: string) {}
+       export function Host() { return <Child onSave={save.bind(null, 'a')} />; }`,
+      bindLib,
+    );
+    expect(direct()).toEqual(['function:src/host.tsx#save']);
+    const named = setup(
+      component,
+      `import { Child } from './child';
+       function save(id: string) {}
+       export function Host() {
+         const bound = save.bind(null, 'a');
+         return <Child onSave={bound} />;
+       }`,
+      bindLib,
+    );
+    expect(named()).toEqual(['function:src/host.tsx#save']);
+  });
+
   it('namespaceのJSXタグからも実宣言を逆引きする', () => {
     const resolve = setup(
       component,

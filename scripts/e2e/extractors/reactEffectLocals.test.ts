@@ -8,7 +8,7 @@ const inspect = (source: string) => {
   const context = createSourceFixture({
     'src/effects.ts': source,
     'node_modules/@types/react/index.d.ts':
-      'export function useEffect(effect: () => void | (() => void), dependencies: readonly unknown[]): void;',
+      'export function useEffect(effect: () => void | (() => void), dependencies: readonly unknown[]): void;\nexport function useCallback<T>(callback: T, dependencies: readonly unknown[]): T;',
   });
   return extractDependencies(context, createSourceIndex(context));
 };
@@ -52,15 +52,88 @@ describe('React Effectに閉じた局所関数の呼び出し', () => {
       ]),
     );
     expect(calls.some(({ to }) => to === effect)).toBe(false);
-    expect(calls.filter(({ to }) => to === `${effect}/cleanup`)).toHaveLength(
-      1,
+    // register に渡した無名の関数からの呼び出しも、同じEffectの局所関数へ結ぶ。
+    expect(
+      calls
+        .filter(({ to }) => to === `${effect}/cleanup`)
+        .map(({ from, source }) => [from, source.line]),
+    ).toEqual(
+      expect.arrayContaining([
+        [`${effect}/run`, 10],
+        [effect, 13],
+      ]),
     );
     expect(
       result.diagnostics
         .filter(({ code }) => code === 'UNRESOLVED_CALL')
         .map(({ source }) => source?.line)
         .sort(),
-    ).toEqual([13, 8, 13].sort());
+    ).toEqual([13, 8].sort());
+  });
+
+  it('useCallbackの本文の局所関数を、その本文と中の無名の関数から結ぶ', () => {
+    const result = inspect(`
+      import { useCallback } from 'react';
+      function release() {}
+      declare const later: (fn: () => void) => void;
+      export function useExample() {
+        const search = useCallback((immediate: boolean) => {
+          const execute = () => release();
+          if (immediate) execute();
+          else later(() => execute());
+        }, []);
+        return search;
+      }
+    `);
+    const memo =
+      'function:src/effects.ts#useExample/callback:useCallback:search';
+    expect(
+      result.edges
+        .filter(({ kind, to }) => kind === 'calls' && to === `${memo}/execute`)
+        .map(({ from, source }) => [from, source.line]),
+    ).toEqual([
+      [memo, 8],
+      [memo, 9],
+    ]);
+    expect(
+      result.diagnostics
+        .filter(({ code }) => code === 'UNRESOLVED_CALL')
+        .map(({ source }) => source?.line),
+    ).toEqual([9]);
+  });
+
+  it('複数のEffectでは順番で区別し、それぞれの局所関数を結ぶ', () => {
+    const result = inspect(`
+      import { useEffect } from 'react';
+      function release() {}
+      export function useExample() {
+        useEffect(() => {
+          const first = () => release();
+          first();
+        }, []);
+        useEffect(() => {
+          const second = () => release();
+          second();
+        }, []);
+      }
+    `);
+    const owner = 'function:src/effects.ts#useExample';
+    const calls = result.edges.filter(({ kind }) => kind === 'calls');
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          from: `${owner}/callback:useEffect:1`,
+          to: `${owner}/callback:useEffect:1/first`,
+        }),
+        expect.objectContaining({
+          from: `${owner}/callback:useEffect:2`,
+          to: `${owner}/callback:useEffect:2/second`,
+        }),
+      ]),
+    );
+    expect(
+      result.diagnostics.filter(({ code }) => code === 'UNRESOLVED_CALL'),
+    ).toEqual([]);
   });
 
   it.each([
@@ -80,11 +153,6 @@ describe('React Effectに閉じた局所関数の呼び出し', () => {
       'useEffect(() => { let run = () => release(); run = unknown; run(); }, []);',
     ],
     [
-      '複数のEffect',
-      "import { useEffect } from 'react';",
-      'useEffect(() => {}, []); useEffect(() => { const run = () => release(); run(); }, []);',
-    ],
-    [
       '引数のshadow',
       "import { useEffect } from 'react';",
       'useEffect(() => { const run = () => release(); register((run) => run()); }, []);',
@@ -93,11 +161,6 @@ describe('React Effectに閉じた局所関数の呼び出し', () => {
       '宣言より前の呼び出し',
       "import { useEffect } from 'react';",
       'useEffect(() => { run(); const run = () => release(); }, []);',
-    ],
-    [
-      '別のコールバックでの実行',
-      "import { useEffect } from 'react';",
-      'useEffect(() => { const run = () => release(); register(() => run()); }, []);',
     ],
   ])('%sでは局所関数への呼び出しを確定しない', (_name, imports, body) => {
     const result = inspect(`

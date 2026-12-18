@@ -799,7 +799,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 27-1. core
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `dependencies.ts`、`trustedCalls.ts`、`dependencies.test.ts`
 - 変更内容: 同じファイルの const object のメソッド（object がプロパティへの書き込みの無い const の object literal）、Server Action の `.bind`、`new Promise((resolve, reject) => …)` の引数、jotai の write の `get`・`set`（Batch 6 の条件の atom）、effect・useCallback の中のローカル関数、関数が返した関数（return が1つの関数式）、動的 import、import した object のメソッド、`globals.css` の副作用 import。
@@ -808,6 +808,17 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
   - 消える診断: core 約30。
   - core の辺: const object のメソッド・`.bind` の元の Action・返した関数・動的 import の module への辺。
   - 反例: 書き込みのある object、`let` の関数、return が2つは未解決。
+
+#### Step 27-1 の記録（2026-12-18、PR-D）
+
+- 呼び出し先の推論を `valueCallTargets.ts` に分けた（const object literal のメソッド、標準 lib の `Function.prototype.bind`、`const { f } = await import('固定の指定子')`、同期の関数が1つだけ返す関数式）。`bind` は元の関数への uses の辺と参照にし、呼び出しの辺にはしない。
+- `trustedCalls.ts`: 標準 lib の `new Promise` の executor の `resolve`・`reject`、jotai の `atom(read, write)` の write の `get`・`set`（Batch 6 の条件の atom）を local-state にした。
+- `reactEffectLocals.ts`: 本文に useEffect が複数あるときは `callback:useEffect:<順番>` の ID で分け、useCallback の本文も根にした。根の中の無名の関数（`register(() => …)` など）から呼んだ局所関数も、同じ根のときだけ結ぶ。この辺は「その根の中のどこかから（遅れて呼ぶ形も含めて）呼ぶ」の意味になる。
+- const object のメソッドは、object の参照がすべて `X.name` の読み取りのときだけ解く（関数に渡す・添字で書く形は未解決）。そのため参照の索引（`referencesForProgram`）に object literal の const を足した。`this` 引数のある executor・write は、引数の位置で役割を決められないので未解決に残す。
+- 名前を受けない `import './x.css'` は、ルートの中の版管理されたファイルなら assets として扱い、診断しない。
+- `require()` は製品のコード（`src/`）に無いので、扱いを足していない。
+- 結果: core の UNRESOLVED_CALL 128 → 99、UNRESOLVED_IMPORT 1 → 0。増加は 0 なので承認値は不要。UI は変化なし。
+- 残したもの: フックの引数の object から props へ2段で中継する関数（`useScenarioFavorite`）、Story だけの部品（`ScenarioDetailPanelPreview`）、条件付きで作る関数（`stopOverlay?.()`）、引数で受けた関数（`useMonthGesture` の `shift`）。
 
 ### Step 27-2. UI
 
@@ -1065,6 +1076,7 @@ Batch 28 の「計測の記録」の案1 を実装する。入口を合わせた
 | Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
 | Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
 | Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
+| Step 27-1 | 42 | 99 | 0 | 403 | 544 | 54 | −30・0 / 0・0（PR-D。UI の列は PR-C を経た値で、Step 27-1 では変わらない。const object のメソッド・`bind`・`Promise` の executor・jotai の write・動的 import・CSS の副作用 import・返した関数・複数の Effect と useCallback の局所関数） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 
