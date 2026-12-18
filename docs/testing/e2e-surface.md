@@ -100,7 +100,7 @@ UI の契約不足（`deficiency`）には、binding の site の要素の行に
 [{ "digest": "<64桁の16進>", "note": "#83" }]
 ```
 
-- `digest` は増えた集合だけから作る: `sha256(JSON.stringify({ schemaVersion: 1, core: <増えた core のキーを昇順>, surface: <増えた UI のキーを昇順> }) + "\n")`。比較元と head を含まないので、push や main の取り込みでは、増えた集合が変わらない限り無効にならない。取り込み後の main の push の実行（比較元は `before`）でも同じ集合になり、同じ要素で通る。
+- `digest` は増えた集合だけから作る: `sha256(JSON.stringify({ schemaVersion: 1, core: <増えた core のキーを昇順>, surface: <増えた UI のキーを昇順> }) + "\n")`。比較元と head を含まないので、push や main の取り込みでは、増えた集合が変わらない限り無効にならない。マージキューの検査（比較元は組の親の main）でも同じ集合になり、同じ要素で通る。ただし、別の PR のブランチを base にして積んだ PR は、下の PR が main に入って分岐点が変わると、増えた集合から下の PR の分が抜けて digest が変わる。そのときは main を取り込んで、新しい `entry` を登録し直す。
 - 増えた集合が変わると digest も変わり、新しい `entry` が出る。先にマージされた PR が同じキーを足していた場合や、main 側の変更で `bindingDigest` が変わった場合がこれにあたるので、登録し直す。
 - 増えた項目が0件なら変数を読まない。保留が減るだけの PR には、承認も移行記録も要らない。ただし件数が減っても、`bindingDigest` の入れ替わりなどで増えた項目が出ることはある。
 
@@ -109,7 +109,7 @@ UI の契約不足（`deficiency`）には、binding の site の要素の行に
 1. 承認が要ると、検査は `LEDGER_REBASELINE_APPROVAL_MISMATCH` で失敗する。`reason` は `missing`（変数が無い・空配列）、`invalid`（JSON や形の不正。古い `{base, head, ...}` の形も含む）、`unmatched`（一致する digest が無い）のどれか。
 2. 失敗の証跡に、足すべき `entry` が出る。手元では `test-results/quality/static-gate.json` の `approvalRequest` と標準エラーの1行 JSON、push の前は pre-push の警告、CI では `test-results/ci/plan/failure.json` の `ledgerApproval` とジョブのログの `[ci-ledger-approval]` の行。`approvalRequest` には増えた `core`・`surface` のキーも並ぶので、中身を確かめる。承認の値そのものは、どこにも出さない。
 3. 管理者が、その `entry`（`note` に PR 番号を書く）を変数の配列に足し、対象の実行を再実行する。CI は planner・各 shard・aggregate で同じ変数を使う。エージェントは `gh variable set` を実行しない。
-4. PR をマージし、取り込み後の main の push の実行が通ったら、その要素を配列から消す。最後の要素を消すときは、空配列を残さず変数を削除する。
+4. PR がマージキューの検査を通って main に入ったら、その要素を配列から消す（main にはキューが検査したコミットがそのまま入り、main への push では検査を流さない）。ただし、その PR のブランチから切ったブランチが、まだ main を取り込まずに古い分岐点で比べているあいだは、その要素も要るので残し、それらが main を取り込んでから消す。最後の要素を消すときは、空配列を残さず変数を削除する。
 
 ローカルでは、比較元の完全な SHA を指定して候補を書き出し、差分を確かめてコミットする。書き出しは、行が変わった site の契約不足があれば保存せずに止まり、増えた項目があれば出力に `approvalRequest` を返す。
 
@@ -133,7 +133,7 @@ E2E_LEDGER_REBASELINE_APPROVAL='[{"digest":"<出力の entry.digest>"}]' pnpm e2
 
 ### 変数の形を切り替えたときの順番
 
-変数は1つの形しか持てないので、旧い形を読むコードの PR と新しい形を読むコードの PR を同時に承認できない。(1) 新しい形を入れた PR を先にマージし、(2) main の push の実行で新しい形の要素を使い、(3) ほかの PR は main を取り込んでから新しい形で承認を取る。
+変数は1つの形しか持てないので、旧い形を読むコードの PR と新しい形を読むコードの PR を同時に承認できない。(1) 新しい形を入れた PR を先にマージし、(2) マージキューの検査で新しい形の要素を使い、(3) ほかの PR は main を取り込んでから新しい形で承認を取る。
 
 ## 変更影響の選択
 
