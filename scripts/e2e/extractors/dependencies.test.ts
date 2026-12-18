@@ -333,6 +333,51 @@ describe('Zodの検証でたどるschemaの書き方', () => {
   });
 });
 
+describe('auth-jsの購読の解除', () => {
+  const listenFiles = (subscription: string) => ({
+    'node_modules/@supabase/auth-js/index.d.ts': `
+      ${subscription}
+      export default class GoTrueClient {
+        onAuthStateChange(callback: (event: string) => void): { data: { subscription: Subscription } };
+      }`,
+    'src/listen.ts': `
+      import GoTrueClient from '@supabase/auth-js';
+      declare const auth: GoTrueClient;
+      export const listen = () => {
+        const {
+          data: { subscription },
+        } = auth.onAuthStateChange(() => {});
+        return () => {
+          subscription.unsubscribe();
+        };
+      };`,
+  });
+  const unsubscribeCodes = (subscription: string) =>
+    extract(listenFiles(subscription))
+      .result.diagnostics.filter(
+        (diagnostic) =>
+          diagnostic.source?.file === 'src/listen.ts' &&
+          diagnostic.source.line === 9,
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('onAuthStateChangeの戻り値の購読のunsubscribeは診断を出さない', () => {
+    expect(
+      unsubscribeCodes(
+        'export interface Subscription { unsubscribe: () => void }',
+      ),
+    ).toEqual([]);
+  });
+
+  it('auth-jsのSubscriptionでないunsubscribeは未解決に残す', () => {
+    expect(
+      unsubscribeCodes(
+        'export type Subscription = { unsubscribe: () => void };',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
 const trustedCallTypes = {
   'lib.d.ts': `/// <reference no-default-lib="true"/>
 interface Event { preventDefault(): void; stopPropagation(): void }

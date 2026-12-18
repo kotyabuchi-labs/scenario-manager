@@ -756,6 +756,8 @@ export const resolveSurfaceCallbacks = ({
           )
             walk(trace, item.body, frame, owner);
       }
+      // OAuth の開始など、アプリの外へ出る呼び出しは外部への遷移として記録する。
+      if (trusted === 'external-navigation') trace.external = true;
       if (!isNil(trusted)) return;
       const kind = adapters.callKind(call.expression);
       const argument = call.arguments[0];

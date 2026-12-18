@@ -1727,15 +1727,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/context/auth-context.tsx#AuthProvider",
-        "syntaxHash": "cd059651e7b0140c0d4cdce6f1a69b5dae46917211e9e0b2950209e81405bd58",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/db/helpers.ts#resolveCurrentAppUserIdByAuthUid",
         "syntaxHash": "b4f28ddaf07edf3dca89b6643d1003e6212ec940db2add56a2580e0ed0ddec46",
         "occurrence": 0

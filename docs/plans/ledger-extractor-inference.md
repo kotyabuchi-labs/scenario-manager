@@ -581,7 +581,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 21-1. Discord の OAuth を外部への遷移として扱う
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `trustedCalls.ts`、`callbacks.ts`、`scripts/e2e/extractors/callbackExternalAuth.test.ts`（新設）、`dependencies.ts`
 - 変更内容: 決定事項の「外部の認証の SDK」。`Storage` の `setItem`・`getItem`・`removeItem`（宣言が標準 lib の `Storage`）は `local-state`。core の `subscription.unsubscribe()`（宣言が auth-js）も許す。
@@ -592,20 +592,26 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 21-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。
 
 ### Review Checkpoint: Batch 21
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 21 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 21 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] 区切り: PR-A のマージ後に main を取り込み、PR-B を draft で開いて push し、PR の CI（全件）が通る
 
 見込み: UI −15、core −1。
+
+記録（2026-12-18）: Codex の利用上限（12/19 13:56 まで）のため、Claude が直接 TDD で実装した。見込みどおり UI −15・core −1 で、binding の消失・新しい surface・増えた保留は無い。
+- 実装は `trustedCalls.ts` の分類に新しい種類 `external-navigation` を足し、`callbacks.ts` がその種類で外部への遷移の印を付ける形にした。core の `unsubscribe` も同じ分類で許すので、`dependencies.ts` は変えていない。
+- `window.open` は、引数が「const の分割代入で受けた `await signInWithOAuth(…)` の結果の `data.url`」のときだけ許す（決定事項の「DOM の標準 API」の `window.open` を許さない方針の例外）。実物の `window` は `Window & typeof globalThis` で、標準 lib のグローバル関数 `open` にも解決されるので、同じ名前のものだけ許した。
+- Storage は、受け手が標準 lib の宣言した `sessionStorage`・`localStorage` のときだけ許す（`Storage` 型の自作のオブジェクトは許さない。レビューの指摘を Red から直した）。
+- 残した課題（Issue の候補）: 標準 lib の照合（`isLibraryInterfaceCall` と `domKind`）と、直接の `X.name(…)` の前置き条件が判定ごとに重複している。`unsubscribe` の反例が1件だけ。
 
 ## Batch 22: Supabase の鎖のメソッド
 
@@ -882,6 +888,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 22 | 42 | 158 | 1 | 249 | 40 | 9 | −38・0 / 0・0（`let` の鎖と自己代入・ローカル関数の return・`Promise.all`・`.update().eq()`。根の `.from` の client 不明の 8 件は Batch 24 で扱う） | 不要 |
 | Batch 23 | 42 | 157 | 1 | 249 | 40 | 9 | −1・0 / 0・0（`recipe(variantProps)`。生成した recipe の module への uses の辺を3本足した） | 不要 |
 | Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
+| Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

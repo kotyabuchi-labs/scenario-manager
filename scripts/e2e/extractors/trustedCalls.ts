@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { createCloudflareBindings } from './cloudflareBindings';
 import {
   createDependencyProvenance,
+  returnExpressions,
   unwrapExpression,
 } from './dependencyProvenance';
 import { isAssignment, isWritten } from './writeTargets';
@@ -52,6 +53,7 @@ const packages = {
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
+  '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
 
 const REACT_STATE_HOOKS = ['useState', 'useOptimistic'];
@@ -153,6 +155,10 @@ const DOM_METHOD_OWNERS = [
   'Window',
 ];
 const WORKERS_TYPES = /\/node_modules\/@cloudflare\/workers-types\//u;
+const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
+// 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear・key は使っていないので含めない。
+const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem'];
+const STORAGE_RECEIVERS = ['sessionStorage', 'localStorage'];
 const NEXT_LINK_TYPES =
   /\/node_modules\/next\/dist\/client\/(?:app-dir\/)?link\.d\.ts$/u;
 
@@ -900,6 +906,191 @@ export const createTrustedCalls = (
       cloudflareBindings.isBucket(value.expression)
     );
   };
+  /**
+   * 選ばれた宣言と全宣言が、標準 lib の指定した interface のメソッドか。
+   * window は `Window & typeof globalThis` なので、同じ名前の標準 lib のグローバル関数も許せるようにする。
+   */
+  const isLibraryInterfaceCall = (
+    call: ts.CallExpression,
+    name: ts.MemberName,
+    owners: readonly string[],
+    { globalFunction = false } = {},
+  ) => {
+    const valid = (node: ts.Declaration) =>
+      isDefaultLibrary(node) &&
+      (isInterfaceMethod(node, owners) ||
+        (globalFunction &&
+          ts.isFunctionDeclaration(node) &&
+          node.name?.text === name.text));
+    const selected = checker.getResolvedSignature(call)?.declaration;
+    const origins = declarations(name);
+    return (
+      !isNil(selected) &&
+      !ts.isJSDocSignature(selected) &&
+      valid(selected) &&
+      origins.length > 0 &&
+      origins.every(valid)
+    );
+  };
+  /** `sessionStorage`・`window.localStorage` のように、標準 lib が宣言した Storage そのものか。 */
+  const isLibraryStorage = (input: ts.Expression) => {
+    const receiver = unwrapExpression(input);
+    const name = ts.isIdentifier(receiver)
+      ? receiver
+      : ts.isPropertyAccessExpression(receiver) && !receiver.questionDotToken
+        ? receiver.name
+        : undefined;
+    if (isNil(name) || !STORAGE_RECEIVERS.includes(name.text)) return false;
+    const origins = declarations(name);
+    return origins.length > 0 && origins.every(isDefaultLibrary);
+  };
+  /** 標準 lib の sessionStorage・localStorage の読み書き。 */
+  const isStorageCall = (call: ts.CallExpression, value: ts.Expression) =>
+    ts.isPropertyAccessExpression(value) &&
+    !value.questionDotToken &&
+    STORAGE_METHODS.includes(value.name.text) &&
+    isLibraryStorage(value.expression) &&
+    isDirectCall(call) &&
+    call.arguments.every(isNonFunctionArgument) &&
+    isLibraryInterfaceCall(call, value.name, ['Storage']);
+  /** `@supabase/ssr` の createBrowserClient の直接の呼び出し。 */
+  const isBrowserClientCall = (node: ts.Expression) => {
+    const call = unwrapExpression(node);
+    return (
+      ts.isCallExpression(call) &&
+      isPackageExport(
+        unwrapExpression(call.expression),
+        '@supabase/ssr',
+        'createBrowserClient',
+      ) &&
+      isDirectCall(call) &&
+      call.arguments.every(isNonFunctionArgument)
+    );
+  };
+  /**
+   * `X.auth.signInWithOAuth(…)` で、X が const で受けた値で、
+   * return がすべて createBrowserClient の自作の関数から作った client のときだけ、外部の認証への遷移とみなす。
+   */
+  const isOAuthSignIn = (call: ts.CallExpression) => {
+    const value = unwrapExpression(call.expression);
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      value.name.text !== 'signInWithOAuth' ||
+      !isDirectCall(call) ||
+      !call.arguments.every(isNonFunctionArgument) ||
+      !isPackageClassMember(value.name, ['GoTrueClient'], AUTH_JS)
+    )
+      return false;
+    const auth = unwrapExpression(value.expression);
+    if (
+      !ts.isPropertyAccessExpression(auth) ||
+      auth.questionDotToken ||
+      auth.name.text !== 'auth' ||
+      !ts.isIdentifier(auth.expression) ||
+      isReassigned(auth.expression) ||
+      hasPropertyWrite(auth.expression, 'auth')
+    )
+      return false;
+    const initial = alias(auth.expression);
+    const created = isNil(initial) ? undefined : unwrapExpression(initial);
+    if (
+      isNil(created) ||
+      !ts.isCallExpression(created) ||
+      !isDirectCall(created)
+    )
+      return false;
+    const factory = index.resolveFunction(created.expression);
+    if (isNil(factory) || isNil(index.filePath(factory.node))) return false;
+    const returns = returnExpressions(factory);
+    return returns.length > 0 && returns.every(isBrowserClientCall);
+  };
+  /** `window.open(data.url, …)` で、data が const の分割代入で受けた OAuth の開始の結果のときだけ許す。 */
+  const isOAuthPopup = (call: ts.CallExpression, value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      value.name.text !== 'open' ||
+      !isDirectCall(call) ||
+      !call.arguments.every(isNonFunctionArgument) ||
+      !isLibraryInterfaceCall(call, value.name, ['Window'], {
+        globalFunction: true,
+      })
+    )
+      return false;
+    const argument = call.arguments[0];
+    const url = isNil(argument) ? undefined : unwrapExpression(argument);
+    if (
+      isNil(url) ||
+      !ts.isPropertyAccessExpression(url) ||
+      url.questionDotToken ||
+      url.name.text !== 'url' ||
+      !ts.isIdentifier(url.expression) ||
+      hasPropertyWrite(url.expression, 'url')
+    )
+      return false;
+    const info = bindingInfo(url.expression);
+    if (
+      isNil(info) ||
+      !ts.isObjectBindingPattern(info.binding.parent) ||
+      staticName(info.binding.propertyName ?? info.binding.name) !== 'data'
+    )
+      return false;
+    // await は unwrapExpression が外すので、括弧だけを外して確かめる。
+    let awaited: ts.Expression = info.initialized;
+    while (ts.isParenthesizedExpression(awaited)) awaited = awaited.expression;
+    if (!ts.isAwaitExpression(awaited)) return false;
+    const signIn = unwrapExpression(awaited.expression);
+    return ts.isCallExpression(signIn) && isOAuthSignIn(signIn);
+  };
+  /** `onAuthStateChange(…)` の戻り値から const で分割代入した auth-js の購読の unsubscribe。 */
+  const isAuthUnsubscribe = (call: ts.CallExpression, value: ts.Expression) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      value.name.text !== 'unsubscribe' ||
+      !isDirectCall(call) ||
+      call.arguments.length > 0 ||
+      !ts.isIdentifier(value.expression) ||
+      hasPropertyWrite(value.expression, 'unsubscribe')
+    )
+      return false;
+    const origins = declarations(value.name);
+    if (
+      origins.length === 0 ||
+      !origins.every(
+        (node) =>
+          ts.isPropertySignature(node) &&
+          ts.isInterfaceDeclaration(node.parent) &&
+          node.parent.name.text === 'Subscription' &&
+          AUTH_JS.test(node.getSourceFile().fileName.replaceAll('\\', '/')),
+      )
+    )
+      return false;
+    let binding = rawDeclaration(value.expression);
+    while (
+      !isNil(binding) &&
+      ts.isBindingElement(binding) &&
+      !binding.dotDotDotToken &&
+      isNil(binding.initializer) &&
+      ts.isObjectBindingPattern(binding.parent)
+    )
+      binding = binding.parent.parent;
+    const initial = constValue(binding);
+    const subscribed = isNil(initial) ? undefined : unwrapExpression(initial);
+    if (
+      isNil(subscribed) ||
+      !ts.isCallExpression(subscribed) ||
+      !isDirectCall(subscribed)
+    )
+      return false;
+    const subscribe = unwrapExpression(subscribed.expression);
+    return (
+      ts.isPropertyAccessExpression(subscribe) &&
+      subscribe.name.text === 'onAuthStateChange' &&
+      isPackageClassMember(subscribe.name, ['GoTrueClient'], AUTH_JS)
+    );
+  };
   const isPureConstruction = (node: ts.NewExpression) =>
     isPureLibrarySignature(node) &&
     (node.arguments ?? []).every(isPlainArgument);
@@ -1052,6 +1243,7 @@ export const createTrustedCalls = (
     // UI は R2 呼出の受け手も読むため、正規のコンテキスト取得自体も通す。
     if (surface && isCloudflareContextCall(call)) return true;
     if (isPatternCall(call)) return true;
+    if (isBrowserClientCall(call)) return true;
     if (
       isDirectCall(call) &&
       ts.isPropertyAccessExpression(value) &&
@@ -1123,6 +1315,10 @@ export const createTrustedCalls = (
     )
       return 'local-state';
     if (isQueryCacheCall(call, value)) return 'query-cache';
+    if (isOAuthSignIn(call) || isOAuthPopup(call, value))
+      return 'external-navigation';
+    if (isStorageCall(call, value)) return 'local-state';
+    if (isAuthUnsubscribe(call, value)) return 'external-io';
     if (isExternalIo(call, unwrapExpression(call.expression)))
       return 'external-io';
     if (isEventCall(call, value)) return 'event';
