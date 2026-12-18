@@ -9759,6 +9759,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-new-form.spec.ts",
+      "titlePath": [
+        "シナリオを検索ダイアログで探して選び、変更・解除・閉じることができる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"シナリオを検索ダイアログで探して選び、変更・解除・閉じることができる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2c29585b997aee784092588261bafced5ef157441c0727c12d368d877354d9cd",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-scenario",
+      "variant": "empty-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-new-form.spec.ts",
+      "titlePath": [
+        "セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "966f6a8b4a47575d391709cd8865cd95781ad2fbe5424ff8f70678883332dcde",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-inputs",
+      "variant": "empty-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-new-form.spec.ts",
+      "titlePath": [
+        "入力済みのフォームを送信すると作成中になり、押せなくなる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"入力済みのフォームを送信すると作成中になり、押せなくなる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "269614b9fe842d973afeb191b2764ab4bd52b0115815d0154b2295bbf414ea75",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-submit",
+      "variant": "submitting-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-panels.spec.ts",
       "titlePath": [
         "PCでは一覧と詳細が独立してスクロールし、詳細の目次が現在地に追従する"

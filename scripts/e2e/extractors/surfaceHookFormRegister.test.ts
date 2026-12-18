@@ -7,6 +7,7 @@ const rhf = `type ChangeHandler = (event: { target: unknown }) => Promise<void |
 export type UseFormRegisterReturn = { onChange: ChangeHandler; onBlur: ChangeHandler; ref: (instance: unknown) => void; name: string; min?: string | number; max?: string | number; maxLength?: number; minLength?: number; pattern?: string; required?: boolean; disabled?: boolean };
 export type UseFormReturn = { register: (name: string) => UseFormRegisterReturn; handleSubmit: unknown };
 export declare function useForm(): UseFormReturn;
+export declare function useFormContext(): UseFormReturn;
 export type ControllerRenderProps = { onChange: (...event: unknown[]) => void; onBlur: () => void; value: string; disabled?: boolean; name: string; ref: (instance: unknown) => void };
 export declare function useController(props: { name: string }): { field: ControllerRenderProps; fieldState: unknown };
 export declare function Controller(props: { name: string; render: (props: { field: ControllerRenderProps }) => unknown }): unknown;`;
@@ -60,6 +61,22 @@ describe('React Hook Form の register を spread した入力欄', () => {
       export default function Page() {
         const { register } = useForm();
         return <Field label="題名" {...register('title')} />;
+      }`,
+    ],
+    [
+      'useFormContext から分割代入した register',
+      `import { useFormContext } from 'react-hook-form';
+      export default function Page() {
+        const { register } = useFormContext();
+        return <input {...register('title')} />;
+      }`,
+    ],
+    [
+      'useFormContext の戻り値のメソッドの register',
+      `import { useFormContext } from 'react-hook-form';
+      export default function Page() {
+        const form = useFormContext();
+        return <input {...form.register('title')} />;
       }`,
     ],
   ])('%sは、register が渡す onChange の操作だけを作る', (_, source) => {
@@ -150,6 +167,17 @@ describe('React Hook Form の register を spread した入力欄', () => {
       declare function useForm(): { register: (name: string) => { onChange(): void } };
       export default function Page() {
         const { register } = useForm();
+        return <input {...register('title')} />;
+      }`),
+    ).toContain('click');
+  });
+
+  it('react-hook-form でない useFormContext の register の spread は、中身の分からない spread のまま扱う', () => {
+    expect(
+      events(`
+      declare function useFormContext(): { register: (name: string) => { onChange(): void } };
+      export default function Page() {
+        const { register } = useFormContext();
         return <input {...register('title')} />;
       }`),
     ).toContain('click');

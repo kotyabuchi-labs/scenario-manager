@@ -66,11 +66,16 @@ const DOM_FOCUS_OWNERS = [...DOM_ELEMENTS, 'HTMLOrSVGElement'];
 /** 値を確かめるだけで、操作の到達先を持たない ramda の関数。 */
 const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
 /**
+ * フォームのメソッドを返す react-hook-form の hook。useFormContext は、FormProvider に
+ * 渡した useForm の戻り値をそのまま返す。
+ */
+const RHF_FORM_HOOKS = ['useForm', 'useFormContext'];
+/** 入力欄に渡す属性の object を返す react-hook-form のメソッド。 */
+const RHF_REGISTER_METHODS = ['register'];
+/**
  * フォームの値・エラーの状態を変えるだけの react-hook-form のメソッド。
  * 送信処理を走らせる handleSubmit は別に扱う。
  */
-/** 入力欄に渡す属性の object を返す react-hook-form のメソッド。 */
-const RHF_REGISTER_METHODS = ['register'];
 const RHF_STATE_METHODS = [
   'register',
   'reset',
@@ -1097,7 +1102,11 @@ export const createTrustedCalls = (
   const isPureConstruction = (node: ts.NewExpression) =>
     isPureLibrarySignature(node) &&
     (node.arguments ?? []).every(isPlainArgument);
-  /** useForm の戻り値から取り出した、names のどれかのメソッドか。 */
+  const callsFormHook = (node: ts.Expression) =>
+    RHF_FORM_HOOKS.some((hook) =>
+      callsPackageExport(node, 'react-hook-form', hook),
+    );
+  /** useForm・useFormContext の戻り値から取り出した、names のどれかのメソッドか。 */
   const isUseFormMethod = (value: ts.Expression, names: readonly string[]) => {
     const binding = bindingInfo(value);
     if (!isNil(binding)) {
@@ -1109,7 +1118,7 @@ export const createTrustedCalls = (
             '',
         ) &&
         !isReassigned(value) &&
-        callsPackageExport(binding.initialized, 'react-hook-form', 'useForm')
+        callsFormHook(binding.initialized)
       );
     }
     if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
@@ -1120,13 +1129,13 @@ export const createTrustedCalls = (
     return (
       names.includes(value.name.text) &&
       !isNil(receiver) &&
-      callsPackageExport(receiver, 'react-hook-form', 'useForm') &&
+      callsFormHook(receiver) &&
       !hasPropertyWrite(value.expression, value.name.text)
     );
   };
   const isRhfStateMethod = (value: ts.Expression) =>
     isUseFormMethod(value, RHF_STATE_METHODS);
-  /** useForm の register を、そのまま呼んだ式か。 */
+  /** useForm・useFormContext の register を、そのまま呼んだ式か。 */
   const isRhfRegisterCall = (value: ts.Expression) => {
     const call = unwrapExpression(value);
     return (

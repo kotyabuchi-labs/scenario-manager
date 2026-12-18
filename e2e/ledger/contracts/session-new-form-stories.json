@@ -1,0 +1,1146 @@
+[
+  {
+    "target": "surface:3322e24febe8da76f15f8b515f2c2bf4a4f7a8de3c262e945b59b042e2e8a1de",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「一覧に戻る」のリンクの行き先がセッション一覧（/sessions）になっている。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/SessionCreationSidebar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e80ff0861029c04812246deb914a55c3139096e12a2b175ff38592d1d9ec10c1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで送信バーの「キャンセル」のリンクの行き先がセッション一覧（/sessions）になっている。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/SessionSubmitBar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fb85386ff99696b8b71bbddd55b135c17ba421c27a008bd7cd2b74fc83b783ce",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「セッション名」に入力すると、募集のプレビューの見出しが入力した名前になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/BasicInfoSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f894b88f53b28a9df8db1ff00a9b02286b5a5ad5f746421cf056e23d63a8378c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「募集文」に入力すると、募集のプレビューに入力した文が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/BasicInfoSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cb235ab54a0a244112ce6dee1f7fdc18f9bb70a751087a0402cdd2c95f97279f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで目次の「シナリオ」の項目が、シナリオの節へのリンク（#scenario）になっている。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5bd347ec2bcdb18b4f845f2f2fea68a7b206ba159ff48f8ee4894c8c05f4e9d1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで目次の「シナリオ」を押すと、その項目が今いる節（aria-current=\"location\"）になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7530ef3bfb5b70c65ac72f0addcbfa2da5f94f5a08af6bc80e9414d7d0e191fd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「あなたの参加種別」で「プレイヤー」を押すと、プレイヤーが選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1d76c86c2ee9d712e35f4447ede902beb6a672d25588cfa4c431c1900f32e186",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dbf2fdf968dae8f294fa5086b14ffd36930f7093f7cda6dabfd63d69e9730677",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」に名前の一部を入れると、合うメンバーだけが検索結果に出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dceefe45e63c65d937d1cbb4005c10f660d43b683f1397002d0792c5c8345336",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」で下矢印キーを押すと、検索結果の最初の候補が選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3790c99276cc1dcd4e7c97f0da5352aa8e627bce789b84a49252ec9e0970206d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補を押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fd6d9bd71f4b574816fc0711971c38bbbb8a568b6bee4dbd1a7de051c144e091",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補にフォーカスしてEnterを押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:045de5cabc83148af9c1635c616ae2511e521e8d9962a16eb6ec68d61e604e66",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「開催日時を指定」を切り替えるとオンになり、開催日時の欄が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ad9cfe7fdebb419f7da04b28d49f223493d6b12f141e90724c781739f90a6dbd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「開催開始日時 1」に日時を入れると、入力した行の下に空の2行目が自動で足される。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f08e89ca0435b583ebeb8ceb7fcc5ee7b2738b081c0ef8ca1ac9178e301c77f9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「開催終了日時 1」に日時を入れると、欄に入れた日時が入る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d712cc80bc6cc73c3b2785d453b06c9a00cb4696ec0dada39b9fc22903e04525",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「日時を追加」を押すと3行目が足され、その開始日時の欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5c81c46d80c348dd6f468168e2d65fbc848546d8b92bfd759b88d67913f223d4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「日時を削除 3」を押すと、3行目が消える。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:92bf5152e2e2f05d4921bce6bca6cca95b3ea7b2046ded10582649079408dc78",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「使用ツール」に入力すると、欄に入力した文字が入る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0cfd93c3cbbeec22c10c786a61e15f64b4222691b4cc5a92e50e2b1ff7835f20",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「追加募集人数」に3を入れると、募集のプレビューに「残り3席」と出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ee984e33f4989efa61a61a5865764f6f6ae6cdcab145e6b83e0003babcf9d658",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「初心者歓迎」を切り替えると、募集のプレビューに「初心者歓迎」が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/OtherSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b090b9d640a0488b26ace0d48660b0dc28d6563ea486e1658f75f79886a335f3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオを検索」を押すと「シナリオを選ぶ」ダイアログが開き、候補が3件出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSelectSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b5c6f53837e3dcb89e27f14af5b1ca0d5caee88cf6d66edbb2d93a782cd89a26",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオを選ぶ」ダイアログの絞り込みの条件（PLが未プレイ・GMが回せる・メンバーが保有）は、押すとそれぞれ押された状態が外れる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cfa6d9fe0a74e178756cd7ffb7534f54a5eb06d0d0ed457decfe37c1b36aa311",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオを選ぶ」ダイアログの絞り込みの条件（PLが未プレイ・GMが回せる・メンバーが保有）は、押すとそれぞれ押された状態が外れる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f0fbac301afb4df35c2e229eef6573e2bfa77993a2262a1518081312acfba6f1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオを選ぶ」ダイアログの絞り込みの条件（PLが未プレイ・GMが回せる・メンバーが保有）は、押すとそれぞれ押された状態が外れる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d346707d8452001fcccc7704d484d180984532d4ea2715638012b3b79cb6d368",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオ名で検索」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b9db796cd415f9ee2ada2cdad04ee45a66ec313c212b852efd61d2018319fe1e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオ名で検索」に「雨音」と入れると、候補が1件に絞られる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a0ffa166ff54d31133277015b4e44163383b3d5db2a3dd5886e4be30b0db3b0c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオ名で検索」で下矢印キーを押すと、最初の候補が選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d7420c127bc4be9df6dabc2130baf964a376d81f79cb6fd357207728e3ed8e93",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオ名で検索」の「入力を消す」を押すと、欄が空になってフォーカスが戻り、候補が無くなる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:45f22d8cdedc836c045e65833522f5cd3563e6c1ce4d06697e4f34e41f6c4e76",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオIDまたは詳細URLで検索」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0d01949d4f8f1db8cef610ae7a46e4dffea01ab1a918c50a29a42f9f360a6ac6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオIDまたは詳細URLで検索」にIDを入れると、名前の欄が使えなくなり、候補が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3988f1aeefdc8f1f88f80a8623206f1b56c7947445e5724a9c851c33549a7e74",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオIDまたは詳細URLで検索」で下矢印キーを押すと、候補が1件選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b2d0a7df0fdb5dbb0f5c42e843c77b11a03bf4d551de72e87d73ad404fa824af",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオIDまたは詳細URLで検索」の「入力を消す」を押すと、欄が空になってフォーカスが戻り、名前の欄が使えるようになり、候補が無くなる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4d445461df9d965ca1b26442c8c6cfdde3319a25f2be81a4e8ac63d12b411831",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「システムで絞り込み」でソード・ワールド2.5を選ぶと、欄にそのシステムが表示され、候補が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b3580815a1a83ff48085ecaf53c1b880e2bbe970a135f5e9d6003c69af464eb5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで候補を押すと、その候補が選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c08901556326ee690ee6547e663deebca4542f7e963847484edefca13ac93b67",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで選んだ候補で下矢印キーを押すと、次の候補が選ばれた状態になり、フォーカスも移る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:040a8531208e237f4dceb07f6135feb022b4696a23c1b6125ea8983b8f2be2db",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで候補を選んで「選択」を押すとダイアログが閉じ、選んだシナリオがフォームに出て、募集のプレビューに公開範囲の説明が出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:92fb79c1426ebfaea86b705f26c77f3c5d4c06c98279aacd38ef19f1899b4028",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで選んだシナリオの「シナリオを変更」を押すと、「シナリオを選ぶ」ダイアログが開く。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSelectedCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5e06796044f691d3352f2ee9ceb1a6558479153c991b498d5fef57020f19a4bf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで絞り込みの条件とシステムを変えて閉じたダイアログを開き直すと、それらが初めの状態に戻っている。名前とIDを入れてEscで閉じ、開き直すと、名前の欄とIDの欄が空になっている。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5214cd181bbc9dd5e6b8292ef72fb5fbeb6991d66ca222e614d1d0bb25799e81",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで候補をダブルクリックするとダイアログが閉じ、そのシナリオがフォームに出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a18b34d76820cdda54b8c0034735f4d2805fb2ee4445dfa0a6d862182f428e6c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成StoryでダイアログでEscを押すと、選んだシナリオを変えずにダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:818e4056d82c0267709be69bbecb10127a4adb09b4b4195f4bb1efc30ff29bbb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyでダイアログの「キャンセル」を押すと、選んだシナリオを変えずにダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/elements/modal/ModalDismissButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:00eca9386d252be981c4c1dd31d0f2ffe94fb70fdeb62aa0dafe4ffdcd2b79b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「シナリオの選択を外す」を押すと、選んだシナリオが消え、「シナリオを検索」のボタンに戻る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSelectedCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5687c358db7409471a7a6e0bd8328c1c455599356eb32559806950435860ad9e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyでシナリオを選んだあと「フォロワー限定公開」を切り替えると、募集のプレビューの説明が「フォロワーだけに公開されます。」に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ca125756d16a19f56a7516b39d1792d2c320a94045dd860612aeb696d165d65b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの送信中のセッション作成Story（入力済みのフォームを送信し、作成の Action が終わらない）で、送信のボタンが「作成中」になって押せなくなっている。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/SessionForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
