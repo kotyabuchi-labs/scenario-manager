@@ -1,10 +1,10 @@
 ---
 name: build-feature
-description: 機能名や GitHub Issue の番号を受け取り、要件定義 → 画面モック → 計画 → criteria ごとの TDD → PR までを、.claude/rules/tdd-workflow.md の順に進める入口。「機能を開発して」「build-feature」「プラン立てて実装して」で起動。
+description: 機能名や GitHub Issue の番号を受け取り、要件定義 → 画面モック → 計画 → criteria ごとの TDD → PR までを、.claude/rules/tdd-workflow.md の順に進める入口。新しい機能のほか、既存の機能の振る舞いを変える・足す依頼にも使う。「機能を開発して」「〇〇を追加して」「〇〇の△△を□□にして」「〇〇できるようにして」「〇〇の仕様を変えて」「build-feature」「プラン立てて実装して」で起動。不具合の修正は /fix-bug、約束の変わらない見た目の調整やリファクタリングには使わない。
 argument-hint: "[機能名 | Issue番号]"
 ---
 
-# Build Feature — 新しい機能を PR まで進める入口
+# Build Feature — 機能を作る・変えて PR まで進める入口
 
 流れの正本は `.claude/rules/tdd-workflow.md`。このスキルは、その①〜⑥を順に呼び、どこまで済んでいるかを見て途中から始める。各段の中身はそれぞれのスキルに任せ、ここに書き写さない。
 
@@ -18,7 +18,7 @@ argument-hint: "[機能名 | Issue番号]"
 
 次の順に確かめ、最初に欠けている段から始める（済んでいる段は飛ばす）。
 
-1. 新形式の要件定義書（```criteria ブロックがあり、`pnpm requirements:check` が通る）があるか → 無ければ ①
+1. 新形式の要件定義書（```criteria ブロックがあり、`pnpm requirements:check` が通る）があるか → 無ければ ①。既存の機能を変えるときは、変える約束がその要件定義書の criteria にあるかを見る。無い・旧形式・要件定義書が無いときの①の範囲は `tdd-workflow.md` の「既存の機能を変える」
 2. 要件定義書の「画面モック」に URL があるか（UI のある機能だけ） → 無ければ ②
 3. 規模が3ファイル以上か100行以上で、承認済みの計画書（Step ごとに満たす criteria の ID）があるか → 無ければ ③
 4. 計画の未完了の Batch → ④
