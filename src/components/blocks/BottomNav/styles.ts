@@ -10,6 +10,23 @@ export const navWrapper = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2.5',
+  // 文字を入力している間（キーボードが開いている間）は、下へ滑らせながら消す。
+  // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため。
+  // 戻すときは少し待ってから出す。入力欄から下のボタンを押した瞬間にナビが戻ると、指を離す位置がナビに変わり、ボタンが押されない
+  transitionProperty: '[opacity, transform, visibility]',
+  transitionDuration: 'normal',
+  transitionTimingFunction: 'standardOut',
+  transitionDelay: 'fast',
+  'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus) &':
+    {
+      visibility: 'hidden',
+      // biome-ignore lint/plugin: 隠すときは透明にする（不透明度のトークンは中間の段しか無い）
+      opacity: '[0]',
+      transform: 'translateY(calc(100% + var(--mobile-bottom-nav-gap)))',
+      transitionTimingFunction: 'standardIn',
+      transitionDelay: 'fastest',
+      _motionReduce: { transform: 'none' },
+    },
   md: { display: 'none' },
 });
 

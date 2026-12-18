@@ -9,7 +9,7 @@ import { toneInitScript } from '@/components/blocks/ToneToggle';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 import { bodyStyle } from './styles';
@@ -17,6 +17,12 @@ import { bodyStyle } from './styles';
 export const metadata: Metadata = {
   title: 'シナプレ管理くん',
   description: 'TRPGセッションを、もっと快適に。',
+};
+
+// キーボードを開いたら、レイアウトの高さごと縮めて下に固定した部品を隠さない
+// （width と initialScale は Next.js の既定のまま。対応していないブラウザはこの指定を無視する）
+export const viewport: Viewport = {
+  interactiveWidget: 'resizes-content',
 };
 
 export default function RootLayout({
