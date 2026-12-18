@@ -134,7 +134,8 @@ jobs:
   e2e-required:
     name: E2E required
     # 公開リポジトリの標準 runner（4 vCPU）は無料で時間の上限が無い。Blacksmith（#45）は速いが、無料枠を超えて課金されたため戻した。
-    runs-on: ubuntu-latest
+    # ubuntu-latest は 26.04 で、Playwright 1.57 がブラウザの依存を入れられないため、24.04 に固定する。
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
     steps:
@@ -188,7 +189,8 @@ jobs:
 
   e2e-legacy-local:
     name: E2E legacy-local
-    runs-on: ubuntu-latest
+    # E2E required と同じく、Playwright の対応する 24.04 に固定する。
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: planner
     if: needs.planner.outputs.legacy_local == 'true'
