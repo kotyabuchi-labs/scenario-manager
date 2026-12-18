@@ -66,7 +66,7 @@ merge_groupとpushで、headが「比較元を第1親とするマージコミッ
 5. `e2e-legacy-local`: app必須登録とlegacy extrasを専用local DBで実行。PRで変更選択がlegacyを要さないときは、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
-lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、Blacksmithで動くE2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
+lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
 
 各workerも全登録を再収集し、head・workflow run/attempt・入力・全plan・全collectionがplannerと一致したときだけ起動する。集約は台帳から作り直した計画で空のshardを判定し、空のshardはjobのskipとartifactの不在だけを、空でないshardは成功とartifactを求める。workerも空のshardを起動されたら実行せずに失敗する。集約は片方の欠落、計画と合わないskip、別attempt、別verification IDの混在、requiredの失敗、資源の未回収を拒否する。
 
