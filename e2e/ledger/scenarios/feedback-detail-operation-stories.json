@@ -1,0 +1,273 @@
+[
+  {
+    "scenarioId": "feedback-detail-operation-stories",
+    "title": "フィードバック詳細の操作",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-detail-compact-list",
+        "title": "詳細を開いた縮めた一覧で、行のリンクと絞り込みのシートを使える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:62ca8ac66bb9f676d7161d2b372fae52ad2128c060a681417c8bbafca4c4d9c7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:230c2f367a30596a53ccea4a9700005fa1c58e565376305c0c0f3003d1a8c4a0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c3f342738a8042b8045e10bdb9b202b2a65080c8fec6642019c327346dbc2238",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:54849ef35ac2a57e8d3c250bf95ba14015bb4a2a0f416367a06217808368c3c0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:913e7044b7e08e69fc235773cd3439654751aa3e1861945968a65db914badfe6",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-detail-back-link",
+        "title": "スマホの詳細の「一覧に戻る」は一覧へのリンクになる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5a178a000aef52d43153661c05358b80f8c9ec7b973e540af21060838896cd79",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-back-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-detail-list-retry-load-more",
+        "title": "詳細を開いた縮めた一覧の取得に失敗したら再試行で出し、「もっと見る」で続きを読み込む",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:39353aec2357b2efcb343fb70247e3eb50899a5f0c63c3e99f65daceb3c77557",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-retry-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-author-actions",
+        "title": "作者が編集ダイアログで種類と入力を変えられ、削除確認は入力で確定を押せるようになり、閉じきると入力が空に戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:350d88f68525b5e4cc5646255998a60fc2b85081caaf63bbb90da40e729f8062",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2f16b4ea035f0671c0fab11b41621927b2c26db2aca5f7f21d288cc5d2c88de3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1987193088739ebe896be82137ac2a8d3dc26e9394451f2b96267d181d5c6556",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2d629c97234843a69c2a48c326f0e20f4cf67cec35772acd0f159dd18e1ebedc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9c10e1d141e6716106ff048935c6f86fe97af8e8977324906267f8440bcc0a8a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e6f410f8aaa385fd7aa87759316c72c15b7431c9fd7af98293a9e5360e9791db",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2d571e08abff042423a16ffb838cddd075c73417db95ee5bb6dfa866fe37cb0a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-admin-settings",
+        "title": "運営が管理者設定でステータス・優先度・運営メモを変えて保存できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:70a8a183b8a57958aa0d978115cda36449231138d0c7eb74a737c42a825b7c68",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:75cfc4e158baa2182ef75166ebd9b45c52bc56258a177fc93d59b0588a3a72a2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7e7433ae054f4d470882be04ff173be79b9b90c388930179d2ca926aae55b12b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-comment-input",
+        "title": "コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:b62b1bb6cb32599f2c434d27f2ff8987619a9bc65f83d35698a4f10d5a424a1e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "no-comments-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-merged-links",
+        "title": "統合された投稿は、それぞれの詳細へのリンクになる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:79889591460a0a19667658d5890bd86cd8d215ad03a115b4bb4339ea99fdbebe",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "merged-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-screenshot-load-error",
+        "title": "添付画像を読み込めないときは代わりの文を出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:718da27779d254128601559a602433c5f025a96d6c08e1bed1145ebfdf25b45d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "screenshot-error-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]
