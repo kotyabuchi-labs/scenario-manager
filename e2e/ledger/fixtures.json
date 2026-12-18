@@ -114,5 +114,9 @@
   {
     "id": "sessions-browse-stories",
     "actors": []
+  },
+  {
+    "id": "scenario-new-form-stories",
+    "actors": []
   }
 ]
