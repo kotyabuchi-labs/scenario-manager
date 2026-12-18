@@ -510,6 +510,10 @@ export const createZodConstructionReader = (
         carriesFunction(value.whenTrue) || carriesFunction(value.whenFalse)
       );
     // ほかの式は型で見る。合併型は、どれか1つでも関数を運べば運ぶとみなす。
+    // 省略できるプロパティの型も `関数 | undefined` の合併型になるので、分けて見る。
+    const callable = (type: ts.Type): boolean =>
+      type.getCallSignatures().length > 0 ||
+      (type.isUnion() && type.types.some(callable));
     const typeCarries = (type: ts.Type): boolean =>
       type.getCallSignatures().length > 0 ||
       (type.isUnion()
@@ -519,10 +523,7 @@ export const createZodConstructionReader = (
             return (
               !declarations.every((declaration) =>
                 program.isSourceFileDefaultLibrary(declaration.getSourceFile()),
-              ) &&
-              checker
-                .getTypeOfSymbolAtLocation(property, value)
-                .getCallSignatures().length > 0
+              ) && callable(checker.getTypeOfSymbolAtLocation(property, value))
             );
           }));
     return typeCarries(checker.getTypeAtLocation(value));
@@ -615,6 +616,12 @@ export const createZodConstructionReader = (
               !factory.arguments.slice(1).some(carriesFunction)
             );
           });
+        // 構築の2つ目以降の引数（params）の関数も検証時に実行されるので、ほかの構築と同じく拒む。
+        if (
+          ['pipe', 'or', 'array', 'union', 'object', 'extend'].includes(name) &&
+          construction.arguments.slice(1).some(carriesFunction)
+        )
+          return false;
         if (['pipe', 'or', 'array'].includes(name))
           return !isNil(argument) && collectSchema(argument);
         if (name === 'union') {

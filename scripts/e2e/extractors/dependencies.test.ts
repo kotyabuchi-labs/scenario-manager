@@ -129,7 +129,7 @@ describe('Zodの検証時に実行するparamsの関数', () => {
   const paramsFiles = (schemaSource: string) => ({
     'node_modules/zod/index.d.ts': "export * as z from './v4/classic/schemas';",
     'node_modules/zod/v4/classic/schemas.d.ts': `
-      type Params = string | { error?: () => string };
+      type Params = string | { error?: () => string; message?: string };
       export interface _ZodType {
         refine(callback: (value: string) => boolean, params?: Params): ZodType;
         min(n: number, params?: Params): ZodType;
@@ -137,6 +137,9 @@ describe('Zodの検証時に実行するparamsの関数', () => {
       }
       export interface ZodType extends _ZodType {}
       export function string(): ZodType;
+      export function object<T>(shape: T, params?: Params): ZodType;
+      export function array(schema: ZodType, params?: Params): ZodType;
+      export function union(schemas: [ZodType, ZodType], params?: Params): ZodType;
     `,
     'src/schema.ts': `
       import { z } from 'zod';
@@ -177,6 +180,54 @@ describe('Zodの検証時に実行するparamsの関数', () => {
         "export const schema = z.string().refine((value) => value !== '', { error: () => helper() });",
       ),
     ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('object・array・unionの文字列のparamsならsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "export const schema = z.union([z.object({ a: z.array(z.string(), 'エラー') }, 'エラー'), z.string()], 'エラー');",
+      ),
+    ).toEqual([]);
+  });
+
+  it('objectの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.object({ a: z.string() }, { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('arrayの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.array(z.string(), { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('unionの第2引数のparamsの中の関数があればsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'export const schema = z.union([z.string(), z.string()], { error: () => helper() });',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('変数で渡したparamsが省略できる関数のプロパティを持てばsafeParseを未解決に残す', () => {
+    expect(
+      actionDiagnostics(
+        'const params: { error?: () => string } = { error: () => helper() }; export const schema = z.string().min(1, params);',
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('変数で渡したparamsが関数のプロパティを持たなければsafeParseを解決する', () => {
+    expect(
+      actionDiagnostics(
+        "const params: { message?: string } = { message: 'エラー' }; export const schema = z.string().min(1, params);",
+      ),
+    ).toEqual([]);
   });
 });
 
