@@ -9,6 +9,9 @@ import { BasePage } from './base-page';
 import type { Locator, Page } from '@playwright/test';
 import type { AvailabilityTimeBlockInput } from '../../src/app/(main)/sessions/[id]/schedule/availability/interface';
 
+/** 候補のシートが開くのを待つ1回あたりの時間。超えたらクリックが捨てられたとみて押し直す。 */
+const DRAWER_OPEN_TIMEOUT_MS = 2_000;
+
 /**
  * 日程確定ページのPage Object
  */
@@ -109,7 +112,6 @@ export class ScheduleConfirmPage extends BasePage {
   /**
    * 画面の準備（hydration）が終わるまで待つ。
    * 入力欄の既定値は hydration 後の effect で入るため、空でなくなったことを目印にする。
-   * 準備の前に押したボタンはクリックが捨てられる。
    */
   private async waitForReady() {
     await expect(this.startInput).not.toHaveValue('');
@@ -118,13 +120,21 @@ export class ScheduleConfirmPage extends BasePage {
 
   /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
   private async withCandidates(check: () => Promise<void>) {
-    await this.waitForReady();
     if (!(await this.candidatesToggle.isVisible())) {
       await check();
       return;
     }
-    await this.candidatesToggle.click();
-    await expect(this.candidatesDrawer).toBeVisible();
+    // hydration の前に押したクリックは捨てられる。開いていなければ押し直す。
+    // 入力欄の既定値は利用者が空にすることもあるため、準備完了の目印には使わない。
+    await expect(async () => {
+      if (
+        (await this.candidatesToggle.getAttribute('aria-expanded')) !== 'true'
+      )
+        await this.candidatesToggle.click();
+      await expect(this.candidatesDrawer).toBeVisible({
+        timeout: DRAWER_OPEN_TIMEOUT_MS,
+      });
+    }).toPass();
     await check();
     await this.candidatesDrawer
       .getByRole('button', { name: '閉じる', exact: true })
