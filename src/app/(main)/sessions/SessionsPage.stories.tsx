@@ -1,6 +1,7 @@
 import { expect, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
+import { waitForMockAction } from '../../../../.storybook/mocks/actionDelay';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
 import {
   createUpcomingSession,
@@ -183,6 +184,10 @@ export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
+const detailOpenParameters = {
+  showDetail: true,
+  nextjs: { navigation: { pathname: `/sessions/${selectedId}` } },
+};
 export const DetailOpen: Story = {
   name: '詳細を開いた状態',
   args: {
@@ -208,10 +213,7 @@ export const DetailOpen: Story = {
       return Response.json({ sessions, totalCount: sessions.length });
     },
   },
-  parameters: {
-    showDetail: true,
-    nextjs: { navigation: { pathname: `/sessions/${selectedId}` } },
-  },
+  parameters: detailOpenParameters,
 };
 export const Empty: Story = {
   name: '空',
@@ -369,4 +371,77 @@ export const MobileCalendarFailed: Story = {
   ...CalendarFailed,
   name: 'カレンダーの取得失敗（スマホ）',
   globals: mobile,
+};
+
+/** 日程未定の組も1件ずつに分け、「もっと見る」で続きを読み込めるようにする。 */
+const pagedFetcher: typeof meta.args.fetcher = async (input) => {
+  const { searchParams } = new URL(String(input), 'http://storybook.local');
+  if (searchParams.get('group') !== 'unscheduled') {
+    return meta.args.fetcher(input);
+  }
+  const isFirstPage = searchParams.get('offset') === '0';
+  return Response.json({
+    sessions: isFirstPage ? unscheduled.slice(0, 1) : unscheduled.slice(1),
+    totalCount: unscheduled.length,
+    recruitingCount: unscheduled.filter(
+      ({ sessionPhase }) => sessionPhase === 'RECRUITING',
+    ).length,
+  });
+};
+
+/**
+ * 対象の要求を URL ごとに決めた回数だけ失敗させ、そのあとは続きのある一覧を返す Story の設定。
+ * 2回目からの失敗は待ってから返し、再試行の押下で取り直していることを画面で確かめられるようにする。
+ * 失敗の回数は Story を開くたびに数え直す（Storybook の画面で開き直しても失敗から始まる）。
+ */
+const recoverAfterFailures = (failureCounts: (url: URL) => number) => {
+  const failed = new Map<string, number>();
+  const fetcher: typeof meta.args.fetcher = async (input) => {
+    const url = new URL(String(input), 'http://storybook.local');
+    const count = failed.get(url.href) ?? 0;
+    if (count >= failureCounts(url)) return pagedFetcher(input);
+    failed.set(url.href, count + 1);
+    if (count > 0) await waitForMockAction();
+    return new Response(null, { status: 500 });
+  };
+  return {
+    beforeEach: () => {
+      failed.clear();
+    },
+    args: { fetcher },
+  };
+};
+
+/** 参加予定・日程未定の一覧の最初のページを、それぞれ1回だけ失敗させる。 */
+const failFirstListPages = (url: URL) =>
+  url.searchParams.has('group') && url.searchParams.get('offset') === '0'
+    ? 1
+    : 0;
+
+export const RetryAfterFailure: Story = {
+  ...recoverAfterFailures(failFirstListPages),
+  name: '取得失敗からの再試行',
+};
+
+export const CalendarRetryAfterFailure: Story = {
+  name: 'カレンダーの取得失敗からの再試行',
+  parameters: {
+    nextjs: {
+      navigation: {
+        searchParams: { ...calendarSearchParams, availability: 'true' },
+      },
+    },
+  },
+  // 月の開催日程は2回、出したスケジュールと日程未定の一覧は1回失敗させる
+  ...recoverAfterFailures((url) => {
+    if (url.pathname === '/api/sessions/calendar') return 2;
+    if (url.pathname === '/api/sessions/calendar/availability') return 1;
+    return failFirstListPages(url);
+  }),
+};
+
+export const DetailOpenRetryAfterFailure: Story = {
+  ...recoverAfterFailures(failFirstListPages),
+  name: '詳細を開いた状態の取得失敗からの再試行',
+  parameters: detailOpenParameters,
 };
