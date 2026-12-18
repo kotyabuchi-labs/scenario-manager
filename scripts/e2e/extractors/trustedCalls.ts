@@ -1632,6 +1632,8 @@ export const createTrustedCalls = (
     isPureConstruction,
     isQueryConstruction,
     isReassigned,
+    isRhfControllerField: (value: ts.Expression) =>
+      isControllerField(value) || isUseControllerField(value),
     isRhfRegisterCall,
     isReactMemo,
     isTrustedPropCallback,
