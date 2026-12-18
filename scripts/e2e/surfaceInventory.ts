@@ -1,10 +1,12 @@
+import { isNil } from 'ramda';
+
 import { resolveSurfaceCallbacks } from './extractors/callbacks';
 import { extractDependencies } from './extractors/dependencies';
 import {
   productSurfaceRoots,
   storySurfaceRoots,
 } from './extractors/surfaceRoots';
-import { extractSurfaces } from './extractors/surfaces';
+import { extractSurfaceContexts } from './extractors/surfaces';
 import { createSourceIndex } from './sourceIndex';
 import { surfaceAnalysisSchema } from './surfaceSchema';
 
@@ -34,7 +36,24 @@ export const analyzeSurfaceInventory = ({
   storyContext?: SourceContext;
 }): SurfaceAnalysis => {
   const roots = productSurfaceRoots(context, index, routes);
-  const surfaces = extractSurfaces({ context, index, roots: roots.roots });
+  const storyIndex = isNil(storyContext)
+    ? undefined
+    : createSourceIndex(storyContext);
+  const storyRoots =
+    isNil(storyContext) || isNil(storyIndex)
+      ? undefined
+      : storySurfaceRoots(storyContext, storyIndex);
+  // productとstoryで同じsiteに同じ区別が付くよう、両方を合わせてたどる。
+  const [surfaces, storySurfaces] = extractSurfaceContexts([
+    { context, index, roots: roots.roots },
+    ...(isNil(storyContext) || isNil(storyIndex) || isNil(storyRoots)
+      ? []
+      : [
+          { context: storyContext, index: storyIndex, roots: storyRoots.roots },
+        ]),
+  ]);
+  if (isNil(surfaces))
+    throw new Error('productのsurfaceの抽出結果がありません');
   const callbacks = resolveSurfaceCallbacks({
     context,
     index,
@@ -52,14 +71,12 @@ export const analyzeSurfaceInventory = ({
     ],
     storyReferences: [],
   };
-  if (storyContext) {
-    const storyIndex = createSourceIndex(storyContext);
-    const storyRoots = storySurfaceRoots(storyContext, storyIndex);
-    const storySurfaces = extractSurfaces({
-      context: storyContext,
-      index: storyIndex,
-      roots: storyRoots.roots,
-    });
+  if (
+    !isNil(storyContext) &&
+    !isNil(storyIndex) &&
+    !isNil(storyRoots) &&
+    !isNil(storySurfaces)
+  ) {
     const storyDependencies = extractDependencies(storyContext, storyIndex);
     const storyCallbacks = resolveSurfaceCallbacks({
       context: storyContext,

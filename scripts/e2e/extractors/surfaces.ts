@@ -18,7 +18,7 @@ import {
   suppliedProps,
   suppliedValue,
 } from './surfaceProps';
-import { createSurfaceSites } from './surfaceSites';
+import { createSurfaceSites, siteDiscriminators } from './surfaceSites';
 
 import type { FunctionNode } from '../sourceIndex';
 import type {
@@ -29,6 +29,7 @@ import type {
 } from '../surfaceSchema';
 import type { Opening } from './surfaceAdapters';
 import type { BoundExpression, SuppliedProps } from './surfaceProps';
+import type { SiteCollision, SiteDiscriminators } from './surfaceSites';
 import type {
   Candidate,
   Frame,
@@ -97,12 +98,40 @@ const isPassiveDrawerDescription = (
   );
 };
 
-/** ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。 */
-export const extractSurfaces = ({
-  context,
-  index,
-  roots,
-}: SurfaceExtractionInput): SurfaceExtraction => {
+/**
+ * 複数のcontext（productとstory）をたどる。同じIDになったsiteがあれば、
+ * 全contextの衝突を合わせて区別を1回だけ決め、その組にだけ区別を足してもう一度たどる。
+ * siteのIDは探索の途中で子のmountや値のframeへ伝わるため、あとから付け替えずに、最初から区別したIDでたどり直す。
+ */
+export const extractSurfaceContexts = (
+  inputs: readonly SurfaceExtractionInput[],
+): SurfaceExtraction[] => {
+  const first = inputs.map((input) => extractSurfacesWith(input, new Map()));
+  const collisions = first.flatMap(({ collisions }) => collisions);
+  if (collisions.length === 0) return first.map(({ extraction }) => extraction);
+  const discriminators = siteDiscriminators(collisions);
+  return inputs.map(
+    (input) => extractSurfacesWith(input, discriminators).extraction,
+  );
+};
+
+/** 1つのcontextをたどる。 */
+export const extractSurfaces = (
+  input: SurfaceExtractionInput,
+): SurfaceExtraction => {
+  const [extraction] = extractSurfaceContexts([input]);
+  if (isNil(extraction)) throw new Error('surfaceの抽出結果がありません');
+  return extraction;
+};
+
+/**
+ * 区別の表を固定して1回たどり、結果と、同じIDになったsiteの組を返す。
+ * ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。
+ */
+const extractSurfacesWith = (
+  { context, index, roots }: SurfaceExtractionInput,
+  discriminators: SiteDiscriminators,
+): { extraction: SurfaceExtraction; collisions: SiteCollision[] } => {
   const constants = createStaticConstantReader(context);
   const props = createSurfaceProps(context.checker, index, constants);
   // mountの供給元から確定できる属性を優先し、解けないデータのspreadは型で分かるメンバーだけを未知値で補う。
@@ -189,7 +218,7 @@ export const extractSurfaces = ({
     registerSite: recordSite,
     diagnose,
     finish,
-  } = createSurfaceSites(index, tagId);
+  } = createSurfaceSites(index, tagId, discriminators);
   const registerSite: typeof recordSite = (
     scope,
     node,
@@ -1236,16 +1265,20 @@ export const extractSurfaces = ({
       ...frame.mountSiteIds,
     ]),
   );
-  const { sites, diagnostics, ambiguous } = finish(interactionSites);
+  const { sites, diagnostics, ambiguous, collisions } =
+    finish(interactionSites);
   return {
-    sites,
-    candidates: renderedCandidates.filter(
-      ({ site, frame }) =>
-        !ambiguous.has(site.id) &&
-        !frame.mountSiteIds.some((id) => ambiguous.has(id)),
-    ),
-    diagnostics,
-    readProp,
-    readLocalCondition,
+    extraction: {
+      sites,
+      candidates: renderedCandidates.filter(
+        ({ site, frame }) =>
+          !ambiguous.has(site.id) &&
+          !frame.mountSiteIds.some((id) => ambiguous.has(id)),
+      ),
+      diagnostics,
+      readProp,
+      readLocalCondition,
+    },
+    collisions,
   };
 };

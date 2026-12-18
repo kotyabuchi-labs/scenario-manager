@@ -424,7 +424,7 @@ describe('データ配列の標準mapによる代表描画', () => {
     expect(result.sites.map(({ tag }) => tag)).toContain('array:map:@item[*]');
   });
 
-  it('同じ親とkeyの道筋で衝突する場合は曖昧なままにする', () => {
+  it('同じ親とkeyの道筋で衝突するmapは、順番で区別する', () => {
     const result = inspect(`
       declare const first: { id: string }[];
       declare const second: { id: string }[];
@@ -435,8 +435,8 @@ describe('データ配列の標準mapによる代表描画', () => {
         </main>;
       }
     `);
-    expect(result.bindings).toEqual([]);
-    expect(result.diagnostics.map(({ code }) => code)).toContain(
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
       'SURFACE_SITE_AMBIGUOUS',
     );
   });
@@ -675,7 +675,7 @@ describe('importした固定データの描画', () => {
     );
   });
 
-  it('同じimport元とkeyで衝突する描画は曖昧なまま報告する', () => {
+  it('同じimport元とkeyで衝突する描画は、順番で区別する', () => {
     const result = inspect(
       `
       import { first, second } from './items';
@@ -691,8 +691,8 @@ describe('importした固定データの描画', () => {
           "export const first = ['same']; export const second = ['same'];",
       },
     );
-    expect(result.bindings).toEqual([]);
-    expect(result.diagnostics.map(({ code }) => code)).toContain(
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
       'SURFACE_SITE_AMBIGUOUS',
     );
   });

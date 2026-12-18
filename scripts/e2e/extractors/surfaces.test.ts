@@ -5,7 +5,7 @@ import { buildInventory } from '../inventory';
 import { createSourceIndex } from '../sourceIndex';
 import { extractRoutes } from './routes';
 import { productSurfaceRoots, storySurfaceRoots } from './surfaceRoots';
-import { extractSurfaces } from './surfaces';
+import { extractSurfaceContexts, extractSurfaces } from './surfaces';
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -669,7 +669,7 @@ export default function Page() { return <>
     ]);
   });
 
-  it('同形の兄弟を位置で識別せず診断し、操作本文の変更でsite IDを変えない', () => {
+  it('操作本文の変更でsite IDを変えない', () => {
     const one = (body: string) =>
       analyze({
         [PAGE]: `export default function Page() { return <button onClick={() => ${body}} />; }`,
@@ -680,17 +680,70 @@ export default function Page() { return <>
     expect(changed.candidates[0]?.site.id).toBe(
       original.candidates[0]?.site.id,
     );
+  });
+
+  it('区別できる固定値の無い同形の兄弟は、衝突したsiteにだけ順番を足す', () => {
     const collision = analyze({
       [PAGE]: `export default function Page() { return <><button onClick={first}/><button onClick={second}/></>; }`,
     });
-    expect(collision.candidates).toEqual([]);
-    expect(collision.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_SITE_AMBIGUOUS',
-      'SURFACE_SITE_AMBIGUOUS',
-    ]);
+    expect(collision.diagnostics).toEqual([]);
+    expect(collision.candidates.map(({ site }) => site.locator.at(-1))).toEqual(
+      ['nth:0', 'nth:1'],
+    );
   });
 
-  it('同形の装飾は区別不要で、操作または未解決の子があれば区別を要求する', () => {
+  it('同形の兄弟は、すべてで違う固定の属性値があればその値で区別する', () => {
+    const collision = analyze({
+      [PAGE]: `export default function Page() { return <><button aria-label="保存" onClick={first}/><button aria-label="戻す" onClick={second}/></>; }`,
+    });
+    expect(collision.diagnostics).toEqual([]);
+    expect(collision.candidates.map(({ site }) => site.locator.at(-1))).toEqual(
+      ['attr:aria-label=保存', 'attr:aria-label=戻す'],
+    );
+  });
+
+  it('contextごとにたどる兄弟が違っても、同じノードに同じ区別を付ける', () => {
+    const context = createSourceFixture({
+      'src/app/Panel.tsx': `export const Panel = ({ mode }: { mode: 'full' | 'short' }) => {
+  if (mode === 'short') return <><button onClick={second}/><button onClick={third}/></>;
+  return <><button onClick={first}/><button onClick={second}/><button onClick={third}/></>;
+};`,
+      'src/app/full/page.tsx': `import { Panel } from '../Panel';
+export default function Page() { return <Panel mode="full"/>; }`,
+      'src/app/short/page.tsx': `import { Panel } from '../Panel';
+export default function Page() { return <Panel mode="short"/>; }`,
+    });
+    const index = createSourceIndex(context);
+    const routes = extractRoutes(context.files.map(({ path }) => path));
+    const { roots } = productSurfaceRoots(context, index, routes.nodes);
+    const extractions = extractSurfaceContexts(
+      roots.map((root) => ({ context, index, roots: [root] })),
+    );
+    const sources = new Map<string, string>();
+    for (const { sites } of extractions)
+      for (const site of sites) {
+        const source = `${site.source.file}:${site.source.line}:${site.source.column}`;
+        expect(sources.get(site.id) ?? source).toBe(source);
+        sources.set(site.id, source);
+      }
+    expect(extractions.flatMap(({ diagnostics }) => diagnostics)).toEqual([]);
+  });
+
+  it('衝突しないsiteのIDは、同じ親の下で兄弟が衝突しても変わらない', () => {
+    const alone = analyze({
+      [PAGE]: `export default function Page() { return <><form onSubmit={submit}/></>; }`,
+    });
+    const withTwins = analyze({
+      [PAGE]: `export default function Page() { return <><form onSubmit={submit}/><button onClick={first}/><button onClick={second}/></>; }`,
+    });
+    const formSite = (result: typeof alone) =>
+      result.candidates.find(({ site }) => site.tag === 'intrinsic:form')?.site
+        .id;
+    expect(formSite(alone)).toBeDefined();
+    expect(formSite(withTwins)).toBe(formSite(alone));
+  });
+
+  it('同形の部品の中の操作と未解決の子を、順番で区別して残す', () => {
     const observe = (body: string) =>
       analyze({
         [PAGE]: `declare const Unknown: () => unknown;
@@ -701,17 +754,19 @@ export default function Page() { return <><Piece/><Piece/></>; }`,
       [],
     );
     const withClick = observe('<button onClick={() => {}} />');
-    expect(withClick.candidates).toEqual([]);
-    expect(withClick.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_SITE_AMBIGUOUS',
-      'SURFACE_SITE_AMBIGUOUS',
-    ]);
-    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
+    expect(withClick.diagnostics).toEqual([]);
+    expect(
+      withClick.candidates.map(({ frame }) => frame.mountSiteIds.at(-1)),
+    ).toHaveLength(2);
+    expect(
+      new Set(
+        withClick.candidates.map(({ frame }) => frame.mountSiteIds.at(-1)),
+      ).size,
+    ).toBe(2);
+    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toEqual([
       'SURFACE_UNRESOLVED_COMPONENT',
-    );
-    expect(observe('<Unknown/>').diagnostics.map(({ code }) => code)).toContain(
-      'SURFACE_SITE_AMBIGUOUS',
-    );
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
   });
 
   it('未観測の同一JSXを別mountごとに保持し、内側の操作追加でanchorを変える', () => {
@@ -732,7 +787,10 @@ export default function Page() { return <><Panel id="first" />${second}</>; }`,
     expect(get('<button onClick={save}/>')[0]?.anchor.syntaxHash).not.toBe(
       one[0]?.anchor.syntaxHash,
     );
-    expect(get('', '<Panel id="first" />')[0]?.mountSiteIds).toEqual([]);
+    const twins = get('', '<Panel id="first" />');
+    expect(twins).toHaveLength(2);
+    expect(twins[0]?.mountSiteIds).toHaveLength(1);
+    expect(twins[0]?.mountSiteIds).not.toEqual(twins[1]?.mountSiteIds);
   });
 
   it('propsの再代入や引数経由の変更があり得る場合は供給値を確定しない', () => {
