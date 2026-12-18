@@ -677,7 +677,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 24-1. client の出所を広げる
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `databaseParameters.ts`、`database.ts`、`databaseParameters.test.ts`、`dependencies.ts`
 - 変更内容: `client.auth.<m>()`（宣言が auth-js）を client の読み取りとして許す。export した関数の引数を Batch 13 の program 全体の呼び出し元でたどる。`const { supabase } = await getFeedbackAuth()` を、react の `cache(fn)`（`isPackageExport('react','cache')`）を素通しして、`factoryReturnMember` の await の形でたどる。`cache()` で包んだ関数の呼び出し（core 4）は、包んだ関数への calls の辺にする。
@@ -688,20 +688,27 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ### Step 24-2. 台帳の書き直し
 
-- [ ] 完了
+- [x] 完了
 
 - 手順1〜7。`docs/testing/e2e-surface.md` の「扱う書き方」を更新する。
 
 ### Review Checkpoint: Batch 24
 
-- [ ] 足したテストが通り、`pnpm test:e2e-tools` 通過
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 24 開始時の HEAD>` 通過
-- [ ] `/review-diff` 実行（PR-B の最終）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 足したテストが通り、`pnpm test:e2e-tools` 通過
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm e2e:ledger:check --base <Batch 24 開始時の HEAD>` 通過
+- [x] `/review-diff` 実行（PR-B の最終）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] PR の締めの手順（PR-B）
 
 見込み: core −10〜−12。PR-B の合計見込み（減る側）: core −120〜−130、UI −15。
+
+記録（2026-12-18）: Codex の利用上限のため、Claude が直接 TDD で実装した。core −12（client 不明の `.from` 8・`cache()` の呼び出し 4）で、新しい診断・消えた辺（`unresolved` を除く）・binding の変化は無い。
+- `cache(fn)` の読み取りは `reactCache.ts` に置き、`dependencies.ts`（calls の辺）と `factoryReturnMember`（返したメンバーの読み取り）で同じ読み取り器を共有する。その場の関数は索引に無いので、`inlineCallback`（新しい種類 `cache`）で ID を付けた。getFeedbackAuth・getDashboardUser の中の関数の node が2つ増え、中の呼び出しの辺も足された。
+- `cache` の関数の return で client を持ち出すことは、全呼び出し元が const の分割代入で受け、受けた client を読むだけのときに限って許す（`databaseParameters.ts` の `isCachedReturn`）。`canOnlyUseClient` の持ち主は、索引に無いその場の関数も含めた「いちばん近い関数」にした（そのため `sourceIndex.ts` の `isFunction` を export した。`resolveNode` は変えていない）。
+- export した関数の引数は、同じファイルで閉じていなければ `boundArgumentsForParameter` の program 全体の呼び出し元で確かめる。
+- 残した課題（Issue の候補）: `isCachedReturn` が長い。受け手の default・入れ子・別名の反例が無い。`canOnlyUseClient` の `readOnly` が循環の途中の `false` も保存する（既存の振る舞い）。
+
 
 ---
 
@@ -889,6 +896,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 | Batch 23 | 42 | 157 | 1 | 249 | 40 | 9 | −1・0 / 0・0（`recipe(variantProps)`。生成した recipe の module への uses の辺を3本足した） | 不要 |
 | Batch 19 | 42 | 141 | 1 | 249 | 40 | 9 | −16・0 / 0・0（Batch 23 のあとに実施。`safeParse`・`parse` を黙って許すのをやめ、callback をたどれるものだけ許す。新しく出た診断は読み方を足して 0 件にした。足した calls の辺は 7 本で、そのうち `isThirtyMinuteBoundary`・`hasNoOverlap`・`list` などは今まで黙って落ちていたもの） | 不要 |
 | Batch 21 | 42 | 140 | 1 | 249 | 25 | 9 | −1・−15 / 0・0（OAuth の開始と、その URL の `window.open` を外部への遷移とした。3つの surface の resolution が `external-navigation` になり、binding は消えていない。core は auth-js の購読の `unsubscribe`） | 不要 |
+| Batch 24 | 42 | 128 | 1 | 249 | 25 | 9 | −12・0 / 0・0（client 不明の `.from` 8：auth-js の `.auth` の読み取り 3・export した関数の呼び出し元 3・`cache()` が返す client 2。`cache()` の呼び出し 4） | 不要 |
 
 render-diagnostic のコード別の内訳（main 4cb43992）: RENDER_VALUE 98、COMPONENT 88、UNSUPPORTED_EVENT 32、SITE_AMBIGUOUS 28、BUTTON_SLOT 6、RENDER_LIMIT 5、COMPONENT_RECURSION 2。
 

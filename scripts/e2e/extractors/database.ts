@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import {
@@ -6,9 +7,11 @@ import {
 } from './databaseBuilderOrigin';
 import { createDatabaseParameters } from './databaseParameters';
 import { returnExpressions, unwrapExpression } from './dependencyProvenance';
+import { AUTH_JS } from './trustedCalls';
 
 import type { SourceContext } from '../source';
 import type { SourceIndex } from '../sourceIndex';
+import type { DatabaseReaders } from './databaseParameters';
 import type { DependencyProvenance } from './dependencyProvenance';
 
 type Call = ts.CallExpression | ts.NewExpression;
@@ -54,6 +57,7 @@ export const createDatabaseResolver = (
   context: SourceContext,
   index: SourceIndex,
   provenance: DependencyProvenance,
+  readers: DatabaseReaders,
 ) => {
   const method = (call: Call): 'table' | 'rpc' | undefined => {
     const signature = context.checker.getResolvedSignature(call)?.declaration;
@@ -234,17 +238,38 @@ export const createDatabaseResolver = (
     const declarations = provenance.declarations(expression.name);
     return { expression, declaration, declarations };
   };
-  const injectedClient = createDatabaseParameters(context, index, (call) => {
+  /** 選ばれた宣言と全宣言が、auth-js の GoTrueClient のメソッドか。 */
+  const isAuthMethod = (call: ts.CallExpression) => {
     const access = namedMethod(call);
-    return Boolean(
-      access?.declaration &&
-        method(call) &&
-        access.declarations.length > 0 &&
-        access.declarations.every(
-          (origin) => sdkFile(origin) && memberName(origin),
-        ),
+    const authMethod = (origin: ts.Node) =>
+      ts.isMethodDeclaration(origin) &&
+      ts.isClassDeclaration(origin.parent) &&
+      origin.parent.name?.text === 'GoTrueClient' &&
+      AUTH_JS.test(origin.getSourceFile().fileName.replaceAll('\\', '/'));
+    return (
+      !isNil(access?.declaration) &&
+      authMethod(access.declaration) &&
+      access.declarations.length > 0 &&
+      access.declarations.every(authMethod)
     );
-  });
+  };
+  const injectedClient = createDatabaseParameters(
+    context,
+    index,
+    (call) => {
+      const access = namedMethod(call);
+      return Boolean(
+        access?.declaration &&
+          method(call) &&
+          access.declarations.length > 0 &&
+          access.declarations.every(
+            (origin) => sdkFile(origin) && memberName(origin),
+          ),
+      );
+    },
+    isAuthMethod,
+    readers,
+  );
   const verifiedFactory = (factory: ts.Expression) =>
     provenance.externalImplementation(factory) && publicSchema(factory);
   const dbCalls = new WeakMap<

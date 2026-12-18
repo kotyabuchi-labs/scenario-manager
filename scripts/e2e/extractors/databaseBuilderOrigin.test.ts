@@ -7,6 +7,8 @@ import { createSourceIndex } from '../sourceIndex';
 import { createDatabaseResolver } from './database';
 import { extractDependencies } from './dependencies';
 import { createDependencyProvenance } from './dependencyProvenance';
+import { createFactoryReturnMember } from './factoryReturnMember';
+import { createReactCacheReader } from './reactCache';
 
 const setup = (code: string) => {
   const context = createSourceFixture({
@@ -47,6 +49,10 @@ const setup = (code: string) => {
     context,
     index,
     createDependencyProvenance(context, index),
+    {
+      factoryReturns: createFactoryReturnMember(context, index),
+      reactCache: createReactCacheReader(context, index),
+    },
   );
   const findCall = (target: string) => {
     const visit = (node: ts.Node): ts.CallExpression | undefined => {

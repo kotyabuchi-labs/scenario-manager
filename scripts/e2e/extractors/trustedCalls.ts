@@ -155,7 +155,8 @@ const DOM_METHOD_OWNERS = [
   'Window',
 ];
 const WORKERS_TYPES = /\/node_modules\/@cloudflare\/workers-types\//u;
-const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
+/** auth-js の型がある場所。 */
+export const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
 // 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear・key は使っていないので含めない。
 const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem'];
 const STORAGE_RECEIVERS = ['sessionStorage', 'localStorage'];

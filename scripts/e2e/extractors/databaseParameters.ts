@@ -1,25 +1,54 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
+import { isFunction, singleReturn } from '../sourceIndex';
 import { unwrapExpression } from './dependencyProvenance';
 import { collectDirectCalls, directCallOf } from './localDirectCalls';
+import {
+  collectProgramNameCalls,
+  createProgramParameterCallers,
+  skipParentheses,
+} from './localParameterCallers';
 
 import type { SourceContext } from '../source';
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
+import type { createFactoryReturnMember } from './factoryReturnMember';
+import type { createReactCacheReader } from './reactCache';
+
+/** 戻り値のメンバーと react の cache を読む補助。dependencies と同じものを共有する。 */
+export type DatabaseReaders = {
+  factoryReturns: ReturnType<typeof createFactoryReturnMember>;
+  reactCache: ReturnType<typeof createReactCacheReader>;
+};
 
 const identifierParameter = (node: ts.ParameterDeclaration) =>
   ts.isIdentifier(node.name) && !node.dotDotDotToken && !node.initializer;
+
+/** 索引に登録していないその場の関数も含めて、宣言にいちばん近い関数。 */
+const nearestFunction = (node: ts.Node) => {
+  for (let current = node.parent; !isNil(current); current = current.parent)
+    if (isFunction(current)) return current;
+  return undefined;
+};
 
 const directCall = (node: ts.Node): node is ts.CallExpression =>
   ts.isCallExpression(node) &&
   !node.questionDotToken &&
   !node.arguments.some(ts.isSpreadElement);
 
-/** DBクライアントを受ける非公開関数とその全直接呼び出しを、同じmodule内で確認する。 */
+/**
+ * DBクライアントを受ける関数とその全直接呼び出しを確認する。
+ * 非公開の関数は同じmodule内で、exportした関数はprogram全体の呼び出し元で確かめる。
+ */
 export const createDatabaseParameters = (
-  { checker }: SourceContext,
+  context: SourceContext,
   index: SourceIndex,
   isClientMethod: (call: ts.CallExpression) => boolean,
+  isAuthMethod: (call: ts.CallExpression) => boolean,
+  { factoryReturns, reactCache }: DatabaseReaders,
 ) => {
+  const { checker } = context;
+  const programCallers = createProgramParameterCallers(context, index);
   const readOnly = new WeakMap<ts.Symbol, boolean>();
   const closedCalls = new WeakMap<
     FunctionNode,
@@ -33,15 +62,106 @@ export const createDatabaseParameters = (
       return checker.getExportSpecifierLocalTargetSymbol(parent);
     return checker.getSymbolAtLocation(node);
   };
-  const isClientRead = (node: ts.Identifier) => {
+  /** `client.<m>(…)` の直接の呼び出しなら、その呼び出しを返す。 */
+  const memberCall = (node: ts.Expression) => {
     const member = node.parent;
-    return (
-      ts.isPropertyAccessExpression(member) &&
+    return ts.isPropertyAccessExpression(member) &&
       member.expression === node &&
       !member.questionDotToken &&
       directCall(member.parent) &&
-      member.parent.expression === member &&
-      isClientMethod(member.parent)
+      member.parent.expression === member
+      ? member.parent
+      : undefined;
+  };
+  /** `client.auth` を取り出さずに、そのまま認証のメソッドを呼ぶ形か。 */
+  const isAuthRead = (node: ts.Identifier) => {
+    const auth = node.parent;
+    if (
+      !ts.isPropertyAccessExpression(auth) ||
+      auth.expression !== node ||
+      auth.questionDotToken ||
+      auth.name.text !== 'auth'
+    )
+      return false;
+    const call = memberCall(auth);
+    return call !== undefined && isAuthMethod(call);
+  };
+  const isClientRead = (node: ts.Identifier) => {
+    const call = memberCall(node);
+    return (call !== undefined && isClientMethod(call)) || isAuthRead(node);
+  };
+  /**
+   * `const X = cache(owner)` の owner の単一の return の object literal のメンバーとして返し、
+   * X の全呼び出し元が const の分割代入で受け、受けた client を読むだけなら許す。
+   */
+  const isCachedReturn = (
+    node: ts.Identifier,
+    owner: FunctionNode,
+    active: Set<ts.Symbol>,
+  ) => {
+    const member = node.parent;
+    const key = ts.isShorthandPropertyAssignment(member)
+      ? member.name.text
+      : ts.isPropertyAssignment(member) &&
+          member.initializer === node &&
+          (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))
+        ? member.name.text
+        : undefined;
+    const literal = member.parent;
+    const returned = singleReturn(owner.body);
+    // owner を包む `cache(owner)` の呼び出しと、それを受ける const の宣言。
+    let wrapper: ts.Node = owner;
+    while (ts.isParenthesizedExpression(wrapper.parent))
+      wrapper = wrapper.parent;
+    const wrapperCall = wrapper.parent;
+    const declaration = ts.isCallExpression(wrapperCall)
+      ? wrapperCall.parent
+      : undefined;
+    if (
+      isNil(key) ||
+      isNil(declaration) ||
+      !ts.isObjectLiteralExpression(literal) ||
+      isNil(returned) ||
+      skipParentheses(returned) !== literal ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isIdentifier(declaration.name) ||
+      reactCache.read(declaration.name)?.fn !== owner
+    )
+      return false;
+    const calls = collectProgramNameCalls(context, declaration.name);
+    return (
+      !isNil(calls) &&
+      calls.every((call) => {
+        let value: ts.Node = call;
+        while (
+          ts.isParenthesizedExpression(value.parent) ||
+          ts.isAwaitExpression(value.parent)
+        )
+          value = value.parent;
+        const consumer = value.parent;
+        if (
+          !ts.isVariableDeclaration(consumer) ||
+          consumer.initializer !== value ||
+          !ts.isObjectBindingPattern(consumer.name) ||
+          !ts.isVariableDeclarationList(consumer.parent) ||
+          (consumer.parent.flags & ts.NodeFlags.Const) === 0 ||
+          consumer.name.elements.some((element) => element.dotDotDotToken)
+        )
+          return false;
+        return consumer.name.elements.every((element) => {
+          const property = element.propertyName ?? element.name;
+          const name =
+            ts.isIdentifier(property) || ts.isStringLiteral(property)
+              ? property.text
+              : undefined;
+          if (name !== key) return !isNil(name);
+          return (
+            ts.isIdentifier(element.name) &&
+            isNil(element.initializer) &&
+            canOnlyUseClient(element.name, active)
+          );
+        });
+      })
     );
   };
   const canOnlyUseClient = (
@@ -53,7 +173,7 @@ export const createDatabaseParameters = (
     const cached = readOnly.get(symbol);
     if (cached !== undefined) return cached;
     const declaration = symbol.valueDeclaration;
-    const owner = declaration && index.enclosingFunction(declaration)?.node;
+    const owner = declaration && nearestFunction(declaration);
     if (!owner) return false;
     const nested = new Set([...active, symbol]);
     const escapes = (node: ts.Node): true | undefined => {
@@ -62,7 +182,8 @@ export const createDatabaseParameters = (
         node !== name &&
         referenceSymbol(node) === symbol
       ) {
-        if (isClientRead(node)) return undefined;
+        if (isClientRead(node) || isCachedReturn(node, owner, nested))
+          return undefined;
         const parent = node.parent;
         if (directCall(parent) && ts.isIdentifier(parent.expression)) {
           const callee = index.resolveFunction(parent.expression)?.node;
@@ -127,7 +248,7 @@ export const createDatabaseParameters = (
       if (ts.isCallExpression(expr) || ts.isNewExpression(expr))
         return verifyFactory(expr);
       if (!ts.isIdentifier(expr)) return false;
-      const symbol = checker.getSymbolAtLocation(expr);
+      const symbol = referenceSymbol(expr);
       const declaration = symbol?.valueDeclaration;
       const name = declaration && exprForDeclaration(declaration);
       if (
@@ -151,25 +272,40 @@ export const createDatabaseParameters = (
           verifyFactory(origin)
         );
       }
+      if (ts.isBindingElement(declaration)) {
+        // 分割代入で受けた戻り値のメンバーは、返した側の式を確かめる。
+        const member = factoryReturns.read(expr)?.expression;
+        if (isNil(member)) return false;
+        active.add(symbol);
+        try {
+          return verify(member);
+        } finally {
+          active.delete(symbol);
+        }
+      }
       if (!ts.isParameter(declaration) || !identifierParameter(declaration))
         return false;
       const fn = index.enclosingFunction(declaration)?.node;
-      const sites = fn ? callSites(fn) : undefined;
-      if (!fn || !sites) return false;
+      if (!fn) return false;
       const position = fn.parameters.indexOf(declaration);
       if (position < 0) return false;
+      const sites = callSites(fn);
+      // 同じmodule内で閉じていなければ、program全体の呼び出し元が渡した式を使う。
+      const values = sites
+        ? sites.map((site) => site.arguments[position])
+        : programCallers.boundArgumentsForParameter(declaration);
+      if (!values) return false;
       active.add(symbol);
       try {
-        return sites.every((site) => {
-          const value = site.arguments[position];
-          return value !== undefined && verify(value);
-        });
+        return values.every((value) => value !== undefined && verify(value));
       } finally {
         active.delete(symbol);
       }
     };
     const exprForDeclaration = (node: ts.Declaration) =>
-      ts.isParameter(node) || ts.isVariableDeclaration(node)
+      ts.isParameter(node) ||
+      ts.isVariableDeclaration(node) ||
+      ts.isBindingElement(node)
         ? ts.isIdentifier(node.name)
           ? node.name
           : undefined
@@ -177,6 +313,10 @@ export const createDatabaseParameters = (
     const expr = unwrapExpression(input);
     if (!ts.isIdentifier(expr)) return false;
     const origin = checker.getSymbolAtLocation(expr)?.valueDeclaration;
-    return origin !== undefined && ts.isParameter(origin) && verify(expr);
+    return (
+      origin !== undefined &&
+      (ts.isParameter(origin) || ts.isBindingElement(origin)) &&
+      verify(expr)
+    );
   };
 };

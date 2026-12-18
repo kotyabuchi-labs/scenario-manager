@@ -17,6 +17,7 @@ import {
   isProgramValueWritten,
   typeOnlyAlias,
 } from './localParameterCallers';
+import { createReactCacheReader } from './reactCache';
 import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
 import {
@@ -79,10 +80,12 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const reactCache = createReactCacheReader(context, index, trustedCalls);
   const factoryReturns = createFactoryReturnMember(
     context,
     index,
     trustedCalls,
+    reactCache,
   );
   const hrefPaths = createHrefFunctionReader(context, index, {
     allowUnion: true,
@@ -96,7 +99,10 @@ export const extractDependencies = (
     index,
     trustedCalls,
   );
-  const database = createDatabaseResolver(context, index, provenance);
+  const database = createDatabaseResolver(context, index, provenance, {
+    factoryReturns,
+    reactCache,
+  });
   const zod = createZodConstructionReader(
     context,
     index,
@@ -347,7 +353,7 @@ export const extractDependencies = (
   /** その場で宣言されたコールバックに、既存のanchor方式で安定したIDを与える。 */
   const inlineCallback = (
     body: ts.ArrowFunction | ts.FunctionExpression,
-    kind: 'parameter' | 'prop' | 'factory',
+    kind: 'parameter' | 'prop' | 'factory' | 'cache',
   ): ScopedCallback => {
     const identity = anchor(
       body,
@@ -355,7 +361,9 @@ export const extractDependencies = (
         ? 'PARAMETER_CALLBACK'
         : kind === 'prop'
           ? 'PROP_CALLBACK'
-          : 'FACTORY_CALLBACK',
+          : kind === 'cache'
+            ? 'CACHE_CALLBACK'
+            : 'FACTORY_CALLBACK',
     );
     const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
     const enclosing = index.enclosingFunction(body.parent);
@@ -363,6 +371,23 @@ export const extractDependencies = (
       ? `function:${index.filePath(body)}#`
       : `${enclosing.id}/`;
     return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
+  };
+
+  /** react の cache(fn) で包んだ関数の呼び出しを、包んだ関数への辺にする。 */
+  const recordCachedCall = (call: Call) => {
+    const wrapped = reactCache.read(call.expression)?.fn;
+    if (isNil(wrapped)) return false;
+    const registered = index.getFunction(wrapped);
+    if (!isNil(registered)) {
+      addEdge(owner(call), registered.id, 'calls', call);
+      return true;
+    }
+    if (!ts.isArrowFunction(wrapped) && !ts.isFunctionExpression(wrapped))
+      return false;
+    const callback = inlineCallback(wrapped, 'cache');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
+    return true;
   };
 
   /** 全供給元を確定できた場合だけ、渡された関数への辺を登録する。 */
@@ -616,6 +641,7 @@ export const extractDependencies = (
       return;
     }
     if (!isNil(routeTargets)) return;
+    if (recordCachedCall(call)) return;
     if (ts.isCallExpression(call)) {
       if (recordFactoryMemberCall(call)) return;
       const factory =

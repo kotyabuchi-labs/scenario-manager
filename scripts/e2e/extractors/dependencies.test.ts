@@ -378,6 +378,94 @@ describe('auth-jsの購読の解除', () => {
   });
 });
 
+describe('reactのcacheで包んだ関数の呼び出し', () => {
+  const cacheFiles = (wrapped: string, react = 'react') => ({
+    'node_modules/@types/react/index.d.ts':
+      'export declare function cache<T extends Function>(fn: T): T;',
+    'node_modules/other-cache/index.d.ts':
+      'export declare function cache<T extends Function>(fn: T): T;',
+    'src/auth.ts': `
+      import { cache } from '${react}';
+      ${wrapped}
+    `,
+    'src/page.ts': `
+      import { getAuth } from './auth';
+      export const Page = async () => {
+        await getAuth('id');
+      };
+    `,
+  });
+  const callCodes = (files: Record<string, string>) =>
+    extract(files)
+      .result.diagnostics.filter(
+        (diagnostic) => diagnostic.source?.file === 'src/page.ts',
+      )
+      .map((diagnostic) => diagnostic.code);
+
+  it('cacheで包んだその場の関数への辺を張る', () => {
+    const { result } = extract(
+      cacheFiles(
+        'export const getAuth = cache(async (id: string) => ({ id }));',
+      ),
+    );
+    const wrapped = result.nodes.find(
+      (node) =>
+        node.kind === 'function' &&
+        node.id.startsWith('function:src/auth.ts#') &&
+        node.id !== 'function:src/auth.ts#getAuth',
+    );
+    expect(
+      result.diagnostics.filter(({ source }) => source?.file === 'src/page.ts'),
+    ).toEqual([]);
+    expect(
+      result.edges.some(
+        (edge) =>
+          edge.from === 'function:src/page.ts#Page' &&
+          edge.to === wrapped?.id &&
+          edge.kind === 'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('cacheで包んだ同じプロジェクトの関数への辺を張る', () => {
+    const { result } = extract(
+      cacheFiles(`
+        const load = async (id: string) => ({ id });
+        export const getAuth = cache(load);
+      `),
+    );
+    expect(
+      hasEdge(
+        result.edges,
+        'function:src/page.ts#Page',
+        'function:src/auth.ts#load',
+        'calls',
+      ),
+    ).toBe(true);
+  });
+
+  it('reactでない同名のcacheは未解決に残す', () => {
+    expect(
+      callCodes(
+        cacheFiles(
+          'export const getAuth = cache(async (id: string) => ({ id }));',
+          'other-cache',
+        ),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+
+  it('letで受けたcacheの関数は未解決に残す', () => {
+    expect(
+      callCodes(
+        cacheFiles(
+          'export let getAuth = cache(async (id: string) => ({ id }));',
+        ),
+      ),
+    ).toEqual(['UNRESOLVED_CALL']);
+  });
+});
+
 const trustedCallTypes = {
   'lib.d.ts': `/// <reference no-default-lib="true"/>
 interface Event { preventDefault(): void; stopPropagation(): void }

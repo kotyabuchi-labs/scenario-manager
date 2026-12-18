@@ -21,7 +21,7 @@ type FunctionRecord = {
   source: SourceLocation;
 };
 
-const isFunction = (node: ts.Node): node is FunctionNode =>
+export const isFunction = (node: ts.Node): node is FunctionNode =>
   (ts.isFunctionDeclaration(node) ||
     ts.isFunctionExpression(node) ||
     ts.isArrowFunction(node) ||

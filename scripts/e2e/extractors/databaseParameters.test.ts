@@ -4,16 +4,26 @@ import { createSourceFixture } from '../fixtures/createSource';
 import { createSourceIndex } from '../sourceIndex';
 import { extractDependencies } from './dependencies';
 
-const extract = (code: string) => {
+const extract = (code: string, files: Record<string, string> = {}) => {
   const source = createSourceFixture({
     'src/data.ts': `
       import { createClient, SupabaseClient } from '@supabase/supabase-js';
       ${code}
     `,
+    'node_modules/@supabase/auth-js/index.d.ts': `
+      export default class GoTrueClient {
+        getUser(): Promise<{ data: { user: { id: string } | null } }>;
+      }
+    `,
+    'node_modules/@types/react/index.d.ts': `
+      export declare function cache<T extends Function>(fn: T): T;
+    `,
     'node_modules/@supabase/supabase-js/index.d.ts': `
       import { PostgrestQueryBuilder } from '@supabase/postgrest-js';
+      import GoTrueClient from '@supabase/auth-js';
       export declare class SupabaseClient {
         constructor(url: string, key: string);
+        auth: GoTrueClient;
         from(table: string): PostgrestQueryBuilder;
         schema(name: string): SupabaseClient;
       }
@@ -34,9 +44,17 @@ const extract = (code: string) => {
         order(column: string): PostgrestFilterBuilder;
       }
     `,
+    ...files,
   });
   return extractDependencies(source, createSourceIndex(source));
 };
+
+const UNKNOWN_CLIENT =
+  'Supabase型の呼出ですがclientの実装由来を確定できません。';
+const unknownClients = (result: ReturnType<typeof extract>) =>
+  result.diagnostics.filter(({ message }) => message === UNKNOWN_CLIENT);
+const usesTable = (from: string, table: string) =>
+  expect.objectContaining({ from, to: `table:${table}`, kind: 'uses' });
 
 describe('閉じた関数へ渡されるDBクライアント', () => {
   it('同じmodule内の複数の実クライアントを同じtableへ結び付ける', () => {
@@ -282,5 +300,241 @@ describe('同じtableに対する可変クエリ', () => {
         .filter(({ code }) => code === 'UNRESOLVED_CALL')
         .map(({ anchor }) => anchor?.ownerId),
     ).toEqual(['function:src/data.ts#beforeInit']);
+  });
+});
+
+describe('認証のメソッドも使うDBクライアント', () => {
+  const source = (use: string) => `
+    const load = (client: SupabaseClient) => client.from('session_rows').select('id');
+    export const run = async () => {
+      const supabase = createClient('', '');
+      ${use}
+      return load(supabase);
+    };
+  `;
+
+  it('auth-jsのメソッドを呼ぶだけのclientを渡す呼び出し元なら解決する', () => {
+    const result = extract(source('await supabase.auth.getUser();'));
+    expect(unknownClients(result)).toEqual([]);
+    expect(result.edges).toContainEqual(
+      usesTable('function:src/data.ts#load', 'session_rows'),
+    );
+  });
+
+  it('authを変数へ取り出すと未解決に残す', () => {
+    const result = extract(
+      source('const auth = supabase.auth; await auth.getUser();'),
+    );
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('clientから?.でauthを読むと未解決に残す', () => {
+    const result = extract(source('await supabase?.auth.getUser();'));
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('auth-jsのGoTrueClientでない同名のgetUserは未解決に残す', () => {
+    const result = extract(source('await supabase.auth.getUser();'), {
+      'node_modules/@supabase/auth-js/index.d.ts': `
+        export default class GoTrueClient {}
+        export declare class OwnAuth {
+          getUser(): Promise<{ data: { user: { id: string } | null } }>;
+        }
+      `,
+      'node_modules/@supabase/supabase-js/index.d.ts': `
+        import { PostgrestQueryBuilder } from '@supabase/postgrest-js';
+        import { OwnAuth } from '@supabase/auth-js';
+        export declare class SupabaseClient {
+          constructor(url: string, key: string);
+          auth: OwnAuth;
+          from(table: string): PostgrestQueryBuilder;
+          schema(name: string): SupabaseClient;
+        }
+        export declare function createClient(url: string, key: string): SupabaseClient;
+      `,
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+});
+
+describe('exportした関数へ別のファイルから渡すDBクライアント', () => {
+  const helper = {
+    'src/helper.ts': `
+      import type { SupabaseClient } from '@supabase/supabase-js';
+      export const load = (client: SupabaseClient) =>
+        client.from('session_rows').select('id');
+    `,
+  };
+  const caller = (body: string) => `
+    import { load } from './helper';
+    declare function log(value: unknown): void;
+    export const run = () => {
+      ${body}
+    };
+  `;
+
+  it('別のファイルの全呼び出し元が実クライアントを渡すなら解決する', () => {
+    const result = extract(
+      caller("const supabase = createClient('', ''); return load(supabase);"),
+      helper,
+    );
+    expect(unknownClients(result)).toEqual([]);
+    expect(result.edges).toContainEqual(
+      usesTable('function:src/helper.ts#load', 'session_rows'),
+    );
+  });
+
+  it('呼び出し元がclientを未知の関数へ渡すなら未解決に残す', () => {
+    const result = extract(
+      caller(
+        "const supabase = createClient('', ''); log(supabase); return load(supabase);",
+      ),
+      helper,
+    );
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('別のschemaのclientを渡す呼び出し元があれば未解決に残す', () => {
+    const result = extract(
+      caller("return load(createClient('', '').schema('private'));"),
+      helper,
+    );
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+});
+
+describe('reactのcacheで包んだ関数が返すDBクライアント', () => {
+  const auth = (body = '') => ({
+    'lib.d.ts': `/// <reference no-default-lib="true"/>
+      interface Array<T> { length: number; [index: number]: T }
+      interface Boolean {}
+      interface Function {}
+      interface CallableFunction extends Function {}
+      interface NewableFunction extends Function {}
+      interface IArguments {}
+      interface Number {}
+      interface Object {}
+      interface RegExp {}
+      interface String {}
+      interface Promise<T> { then<R>(onfulfilled: (value: T) => R): Promise<R> }
+    `,
+    'src/auth.ts': `
+      import { cache } from 'react';
+      import { createClient } from '@supabase/supabase-js';
+      declare const flag: boolean;
+      export const getAuth = cache(async () => {
+        ${body || "const supabase = createClient('', '');"}
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        ${body.includes('return') ? '' : 'return { supabase, user };'}
+      });
+    `,
+  });
+  const reader = `
+    import { getAuth } from './auth';
+    export const run = async () => {
+      const { supabase, user } = await getAuth();
+      return supabase.from('session_rows').select('id').eq('id', user?.id ?? '');
+    };
+  `;
+  const other = (body: string) => ({
+    'src/other.ts': `
+      import { getAuth } from './auth';
+      declare function log(value: unknown): void;
+      export const other = async () => {
+        ${body}
+      };
+    `,
+  });
+
+  it('全ての受け手が読むだけなら、分割代入したclientのfromを解決する', () => {
+    const result = extract(reader, {
+      ...auth(),
+      ...other(
+        'const { supabase } = await getAuth(); await supabase.auth.getUser();',
+      ),
+    });
+    expect(unknownClients(result)).toEqual([]);
+    expect(result.edges).toContainEqual(
+      usesTable('function:src/data.ts#run', 'session_rows'),
+    );
+  });
+
+  it('別の受け手がclientを未知の関数へ渡すなら未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth(),
+      ...other('const { supabase } = await getAuth(); log(supabase);'),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('分割代入せずに受ける呼び出し元があれば未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth(),
+      ...other('const result = await getAuth(); log(result);'),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('returnが2つある関数なら未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth(`
+        const supabase = createClient('', '');
+        if (flag) return { supabase, user: null };
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        return { supabase, user };
+      `),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('cacheで包まないfunction宣言が返すclientは未解決に残し、例外を出さない', () => {
+    const result = extract(
+      `
+        import { make } from './auth';
+        export const run = () => {
+          const { supabase } = make();
+          return supabase.from('session_rows').select('id');
+        };
+      `,
+      {
+        'src/auth.ts': `
+          import { createClient } from '@supabase/supabase-js';
+          export function make() {
+            const supabase = createClient('', '');
+            return { supabase };
+          }
+        `,
+      },
+    );
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('受け手がletで分割代入するなら未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth(),
+      ...other(
+        'let { supabase } = await getAuth(); await supabase.auth.getUser();',
+      ),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('受け手がrestで残りを受けるなら未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth(),
+      ...other('const { user, ...rest } = await getAuth(); log(rest);'),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
+  });
+
+  it('letで受けたclientを返すなら未解決に残す', () => {
+    const result = extract(reader, {
+      ...auth("let supabase = createClient('', '');"),
+    });
+    expect(unknownClients(result)).toHaveLength(1);
   });
 });
