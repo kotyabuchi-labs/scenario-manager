@@ -18,7 +18,7 @@ import {
   suppliedProps,
   suppliedValue,
 } from './surfaceProps';
-import { createSurfaceSites, siteDiscriminators } from './surfaceSites';
+import { createSurfaceSites } from './surfaceSites';
 
 import type { FunctionNode } from '../sourceIndex';
 import type {
@@ -29,7 +29,6 @@ import type {
 } from '../surfaceSchema';
 import type { Opening } from './surfaceAdapters';
 import type { BoundExpression, SuppliedProps } from './surfaceProps';
-import type { SiteCollision, SiteDiscriminators } from './surfaceSites';
 import type {
   Candidate,
   Frame,
@@ -98,40 +97,18 @@ const isPassiveDrawerDescription = (
   );
 };
 
-/**
- * 複数のcontext（productとstory）をたどる。同じIDになったsiteがあれば、
- * 全contextの衝突を合わせて区別を1回だけ決め、その組にだけ区別を足してもう一度たどる。
- * siteのIDは探索の途中で子のmountや値のframeへ伝わるため、あとから付け替えずに、最初から区別したIDでたどり直す。
- */
-export const extractSurfaceContexts = (
-  inputs: readonly SurfaceExtractionInput[],
-): SurfaceExtraction[] => {
-  const first = inputs.map((input) => extractSurfacesWith(input, new Map()));
-  const collisions = first.flatMap(({ collisions }) => collisions);
-  if (collisions.length === 0) return first.map(({ extraction }) => extraction);
-  const discriminators = siteDiscriminators(collisions);
-  return inputs.map(
-    (input) => extractSurfacesWith(input, discriminators).extraction,
-  );
+/** 最後に現れた piece だけを除く。 */
+const withoutLast = (pieces: readonly string[], piece: string) => {
+  const index = pieces.lastIndexOf(piece);
+  return index < 0 ? [...pieces] : pieces.toSpliced(index, 1);
 };
 
-/** 1つのcontextをたどる。 */
-export const extractSurfaces = (
-  input: SurfaceExtractionInput,
-): SurfaceExtraction => {
-  const [extraction] = extractSurfaceContexts([input]);
-  if (isNil(extraction)) throw new Error('surfaceの抽出結果がありません');
-  return extraction;
-};
-
-/**
- * 区別の表を固定して1回たどり、結果と、同じIDになったsiteの組を返す。
- * ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。
- */
-const extractSurfacesWith = (
-  { context, index, roots }: SurfaceExtractionInput,
-  discriminators: SiteDiscriminators,
-): { extraction: SurfaceExtraction; collisions: SiteCollision[] } => {
+/** ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。 */
+export const extractSurfaces = ({
+  context,
+  index,
+  roots,
+}: SurfaceExtractionInput): SurfaceExtraction => {
   const constants = createStaticConstantReader(context);
   const props = createSurfaceProps(context.checker, index, constants);
   // mountの供給元から確定できる属性を優先し、解けないデータのspreadは型で分かるメンバーだけを未知値で補う。
@@ -218,7 +195,13 @@ const extractSurfacesWith = (
     registerSite: recordSite,
     diagnose,
     finish,
-  } = createSurfaceSites(index, tagId, discriminators);
+  } = createSurfaceSites(index, tagId, (call) => {
+    // 探索がmapのsiteに付けるtagとkeyの作り方。同じものどうしだけが同じIDになりうる。
+    const map = arrayMap.read(call);
+    if (!isNil(map)) return `array:${map.operation}:${map.receiver}`;
+    const data = arrayMap.readData(call);
+    return isNil(data) ? undefined : `@item[*]:${data.keyPaths.join(',')}`;
+  });
   const registerSite: typeof recordSite = (
     scope,
     node,
@@ -226,6 +209,7 @@ const extractSurfacesWith = (
     details,
     position,
     keys = [],
+    eventAttribute,
   ) => {
     const enclosingMaps =
       scope.frame.arraySites?.filter(
@@ -236,11 +220,19 @@ const extractSurfacesWith = (
       ) ?? [];
     // 匿名renderの所有者はmoduleのまま、同じファイル内の部品をlocatorで区別する。
     const forwardRefId = props.forwardRefId(scope.frame);
-    return recordSite(scope, node, tag, details, position, [
-      ...(isNil(forwardRefId) ? [] : [forwardRefId]),
-      ...enclosingMaps.map(({ location }) => location),
-      ...keys,
-    ]);
+    return recordSite(
+      scope,
+      node,
+      tag,
+      details,
+      position,
+      [
+        ...(isNil(forwardRefId) ? [] : [forwardRefId]),
+        ...enclosingMaps.map(({ location }) => location),
+        ...keys,
+      ],
+      eventAttribute,
+    );
   };
 
   const append = (
@@ -627,7 +619,8 @@ const extractSurfacesWith = (
                 map.operation === 'map'
                   ? map.receiver
                   : `values:${map.receiver}`,
-                ...site.locator.slice(0, -1),
+                // 要素ごとのkeyだけを除く（同じmapの要素は同じ位置。末尾の区別は残す）。
+                ...withoutLast(site.locator, `key=${key}`),
               ])}`,
               root: map.body,
             },
@@ -1106,6 +1099,7 @@ const extractSurfacesWith = (
           { kind: 'interaction', event: event.event },
           attribute ?? opening,
           tagLocator(opening).slice(1),
+          event.name,
         );
         const candidate = {
           entry: state.entry,
@@ -1265,20 +1259,16 @@ const extractSurfacesWith = (
       ...frame.mountSiteIds,
     ]),
   );
-  const { sites, diagnostics, ambiguous, collisions } =
-    finish(interactionSites);
+  const { sites, diagnostics, ambiguous } = finish(interactionSites);
   return {
-    extraction: {
-      sites,
-      candidates: renderedCandidates.filter(
-        ({ site, frame }) =>
-          !ambiguous.has(site.id) &&
-          !frame.mountSiteIds.some((id) => ambiguous.has(id)),
-      ),
-      diagnostics,
-      readProp,
-      readLocalCondition,
-    },
-    collisions,
+    sites,
+    candidates: renderedCandidates.filter(
+      ({ site, frame }) =>
+        !ambiguous.has(site.id) &&
+        !frame.mountSiteIds.some((id) => ambiguous.has(id)),
+    ),
+    diagnostics,
+    readProp,
+    readLocalCondition,
   };
 };

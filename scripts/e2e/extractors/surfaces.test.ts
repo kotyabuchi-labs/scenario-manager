@@ -5,7 +5,7 @@ import { buildInventory } from '../inventory';
 import { createSourceIndex } from '../sourceIndex';
 import { extractRoutes } from './routes';
 import { productSurfaceRoots, storySurfaceRoots } from './surfaceRoots';
-import { extractSurfaceContexts, extractSurfaces } from './surfaces';
+import { extractSurfaces } from './surfaces';
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -702,6 +702,89 @@ export default function Page() { return <>
     );
   });
 
+  it('順番は、位置の桁が変わる所をまたいでもソースの順に付ける', () => {
+    const template = (pad: string) =>
+      `export default function Page() { /*${pad}*/ return <><button onClick={first}/><button onClick={second}/></>; }`;
+    const offset = template('').indexOf('<button');
+    // 1つ目のボタンが 990 文字目、2つ目が 1000 文字目より後ろに来るように詰める。
+    const source = template('x'.repeat(990 - offset));
+    expect(source.indexOf('<button')).toBe(990);
+    const result = analyze({ [PAGE]: source });
+    const nth = new Map(
+      result.candidates.map(({ site }) => [
+        site.source.column,
+        site.locator.at(-1),
+      ]),
+    );
+    expect(
+      [...nth].sort(([left], [right]) => left - right).map(([, id]) => id),
+    ).toEqual(['nth:0', 'nth:1']);
+  });
+
+  it('slotに渡した同形の要素は、slotを持つ部品のタグと識別の属性で見分ける', () => {
+    const result = analyze({
+      [PAGE]: `const Input = ({ suffix }: { id: string; suffix: unknown }) => <div>{suffix as never}</div>;
+export default function Page() { return <><Input id="first" suffix={<button onClick={first}/>}/><Input id="second" suffix={<button onClick={second}/>}/></>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates.map(({ site }) => site.locator.at(-1)).sort(),
+    ).toEqual(['owner:Input id=first', 'owner:Input id=second']);
+  });
+
+  it('同形の兄弟は、子の固定の文字で見分け、aria-hiddenの子の文字は使わない', () => {
+    const result = analyze({
+      [PAGE]: `export default function Page() { return <><button onClick={first}><span aria-hidden="true">★</span><span>保存</span></button><button onClick={second}><span aria-hidden="true">★</span>戻す</button></>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'text:保存',
+      'text:戻す',
+    ]);
+  });
+
+  it('同じイベントの属性を持つ双子が無ければ、操作のsiteに区別を付けない', () => {
+    const result = analyze({
+      [PAGE]: `export default function Page() { return <form><div><button onClick={reset}>戻す</button><button type="submit">保存</button></div></form>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator)).toEqual([
+      ['render', 'intrinsic:form', 'intrinsic:div'],
+    ]);
+  });
+
+  it('render propの別々の関数の中の同形の要素も、同じ組で見分ける', () => {
+    const result = analyze({
+      'node_modules/react-hook-form/index.d.ts': `type Field = { value: string; onChange(value: string): void };
+export declare function Controller(props: { name: string; render: (value: { field: Field }) => unknown }): unknown;`,
+      [PAGE]: `import { Controller } from 'react-hook-form';
+export default function Page() { return <>
+  <Controller name="status" render={({ field }) => <button aria-label="状態" onClick={first}/>}/>
+  <Controller name="priority" render={({ field }) => <button aria-label="優先度" onClick={second}/>}/>
+</>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates.map(({ site }) => site.locator.at(-1)).sort(),
+    ).toEqual(['attr:aria-label=優先度', 'attr:aria-label=状態']);
+  });
+
+  it('探索で一部にしか届かない兄弟も、届くかに関係なく同じ番号を付ける', () => {
+    const result = analyze({
+      'src/app/Panel.tsx': `export const Panel = ({ mode }: { mode: 'full' | 'short' }) => {
+  if (mode === 'full') return <><button onClick={first}/><button onClick={second}/><button onClick={third}/></>;
+  return <><button onClick={second}/><button onClick={third}/></>;
+};`,
+      [PAGE]: `import { Panel } from './Panel';
+export default function Page() { return <Panel mode="short"/>; }`,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'nth:3',
+      'nth:4',
+    ]);
+  });
+
   it('contextごとにたどる兄弟が違っても、同じノードに同じ区別を付ける', () => {
     const context = createSourceFixture({
       'src/app/Panel.tsx': `export const Panel = ({ mode }: { mode: 'full' | 'short' }) => {
@@ -716,8 +799,8 @@ export default function Page() { return <Panel mode="short"/>; }`,
     const index = createSourceIndex(context);
     const routes = extractRoutes(context.files.map(({ path }) => path));
     const { roots } = productSurfaceRoots(context, index, routes.nodes);
-    const extractions = extractSurfaceContexts(
-      roots.map((root) => ({ context, index, roots: [root] })),
+    const extractions = roots.map((root) =>
+      extractSurfaces({ context, index, roots: [root] }),
     );
     const sources = new Map<string, string>();
     for (const { sites } of extractions)

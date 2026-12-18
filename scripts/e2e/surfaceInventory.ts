@@ -6,7 +6,7 @@ import {
   productSurfaceRoots,
   storySurfaceRoots,
 } from './extractors/surfaceRoots';
-import { extractSurfaceContexts } from './extractors/surfaces';
+import { extractSurfaces } from './extractors/surfaces';
 import { createSourceIndex } from './sourceIndex';
 import { surfaceAnalysisSchema } from './surfaceSchema';
 
@@ -36,24 +36,7 @@ export const analyzeSurfaceInventory = ({
   storyContext?: SourceContext;
 }): SurfaceAnalysis => {
   const roots = productSurfaceRoots(context, index, routes);
-  const storyIndex = isNil(storyContext)
-    ? undefined
-    : createSourceIndex(storyContext);
-  const storyRoots =
-    isNil(storyContext) || isNil(storyIndex)
-      ? undefined
-      : storySurfaceRoots(storyContext, storyIndex);
-  // productとstoryで同じsiteに同じ区別が付くよう、両方を合わせてたどる。
-  const [surfaces, storySurfaces] = extractSurfaceContexts([
-    { context, index, roots: roots.roots },
-    ...(isNil(storyContext) || isNil(storyIndex) || isNil(storyRoots)
-      ? []
-      : [
-          { context: storyContext, index: storyIndex, roots: storyRoots.roots },
-        ]),
-  ]);
-  if (isNil(surfaces))
-    throw new Error('productのsurfaceの抽出結果がありません');
+  const surfaces = extractSurfaces({ context, index, roots: roots.roots });
   const callbacks = resolveSurfaceCallbacks({
     context,
     index,
@@ -71,12 +54,14 @@ export const analyzeSurfaceInventory = ({
     ],
     storyReferences: [],
   };
-  if (
-    !isNil(storyContext) &&
-    !isNil(storyIndex) &&
-    !isNil(storyRoots) &&
-    !isNil(storySurfaces)
-  ) {
+  if (!isNil(storyContext)) {
+    const storyIndex = createSourceIndex(storyContext);
+    const storyRoots = storySurfaceRoots(storyContext, storyIndex);
+    const storySurfaces = extractSurfaces({
+      context: storyContext,
+      index: storyIndex,
+      roots: storyRoots.roots,
+    });
     const storyDependencies = extractDependencies(storyContext, storyIndex);
     const storyCallbacks = resolveSurfaceCallbacks({
       context: storyContext,

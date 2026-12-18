@@ -424,6 +424,23 @@ describe('データ配列の標準mapによる代表描画', () => {
     expect(result.sites.map(({ tag }) => tag)).toContain('array:map:@item[*]');
   });
 
+  it('keyの書き方が違っても、keyの道筋が同じmapは同じ組で区別する', () => {
+    const result = inspect(`
+      declare const first: { id: string }[];
+      declare const second: { id: string }[];
+      export default function Page() {
+        return <main>
+          {first.map((row) => <button key={row.id} onClick={save}/>)}
+          {second.map((item) => <button key={item.id} onClick={reset}/>)}
+        </main>;
+      }
+    `);
+    expect(result.bindings).toHaveLength(2);
+    expect(result.diagnostics.map(({ code }) => code)).not.toContain(
+      'SURFACE_SITE_AMBIGUOUS',
+    );
+  });
+
   it('同じ親とkeyの道筋で衝突するmapは、順番で区別する', () => {
     const result = inspect(`
       declare const first: { id: string }[];
