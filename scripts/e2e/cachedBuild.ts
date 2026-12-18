@@ -6,6 +6,10 @@ import {
   BUILD_TARGETS,
   computeBuildKey,
 } from './cachedBuildKey';
+import {
+  STORYBOOK_TEST_OUTPUT,
+  writeStorybookTestServerMarker,
+} from './storybookTestServer';
 import { resolveStorybookVerificationCli } from './storybookVerificationCli';
 
 import { spawn } from 'node:child_process';
@@ -17,7 +21,6 @@ import { fileURLToPath } from 'node:url';
 import type { BuildEnvironment, BuildTarget } from './cachedBuildKey';
 
 const NEXT_OUTPUT = '.next-e2e';
-const STORYBOOK_OUTPUT = 'node_modules/.cache/storybook-browser-tests';
 
 /** 成果物と、使い回しの記録の置き場所。Storybookの記録はpreviewで配信されないよう出力の外に置く。 */
 const TARGETS = {
@@ -26,8 +29,8 @@ const TARGETS = {
     artifact: `${NEXT_OUTPUT}/BUILD_ID`,
   },
   storybook: {
-    keyFile: `${STORYBOOK_OUTPUT}.build-key.json`,
-    artifact: `${STORYBOOK_OUTPUT}/index.json`,
+    keyFile: `${STORYBOOK_TEST_OUTPUT}.build-key.json`,
+    artifact: `${STORYBOOK_TEST_OUTPUT}/index.json`,
   },
 } as const satisfies Record<BuildTarget, { keyFile: string; artifact: string }>;
 
@@ -83,24 +86,34 @@ const canReuse = async (root: string, target: BuildTarget, digest: string) => {
   );
 };
 
+type RunOptions = {
+  root: string;
+  target: BuildTarget;
+  env: BuildEnvironment;
+  build: Build;
+  write?: (text: string) => void;
+};
+
 /**
  * 入力が前回の成功したビルドと同じならビルドを省き、違えば作り直す。
  * 記録はビルドの前後で入力が変わらなかった成功時にだけ残す。
+ * storybook は成功したら、テスト用サーバーが自分の worktree のものだと分かる印を出力に書く。
  */
-export const runCachedBuild = async ({
+export const runCachedBuild = async (options: RunOptions) => {
+  const exitCode = await buildOrReuse(options);
+  if (exitCode === 0 && options.target === 'storybook')
+    await writeStorybookTestServerMarker(options.root);
+  return exitCode;
+};
+
+const buildOrReuse = async ({
   root,
   target,
   env,
   build,
   // Playwright は webServer の stdout を捨て stderr だけを表示するので、知らせは stderr に出す。
   write = (text) => process.stderr.write(text),
-}: {
-  root: string;
-  target: BuildTarget;
-  env: BuildEnvironment;
-  build: Build;
-  write?: (text: string) => void;
-}) => {
+}: RunOptions) => {
   // 出力先は next.config.ts がこの2つの変数で決める。.next（dev）や隔離実行の出力に混ぜない。
   if (
     target === 'next' &&
@@ -157,7 +170,12 @@ const spawnBuild =
           ]
         : [
             resolveStorybookVerificationCli(root, 'storybook'),
-            ['build', '--output-dir', STORYBOOK_OUTPUT, '--disable-telemetry'],
+            [
+              'build',
+              '--output-dir',
+              STORYBOOK_TEST_OUTPUT,
+              '--disable-telemetry',
+            ],
           ];
     return new Promise((resolveExit, reject) => {
       const child = spawn(process.execPath, [cli, ...args], {

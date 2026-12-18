@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runCachedBuild } from './cachedBuild';
 import { computeBuildKey } from './cachedBuildKey';
+import { storybookTestServerMarker } from './storybookTestServer';
 
 import {
   mkdir,
@@ -217,5 +218,38 @@ describe('ビルドの使い回し', () => {
     const build = fakeBuild();
     await expect(run('next', build, env)).rejects.toThrow('SCENARIO_E2E_BUILD');
     expect(build).not.toHaveBeenCalled();
+  });
+});
+
+describe('Storybookのテスト用サーバーの印', () => {
+  const marker = () =>
+    `node_modules/.cache/storybook-browser-tests/${storybookTestServerMarker(root)}`;
+
+  it('ビルドしたあと、出力にこのworktreeの印を書く', async () => {
+    await run('storybook', fakeBuild(), {});
+    expect(await exists(marker())).toBe(true);
+  });
+
+  it('出力を使い回すときも、消えた印を書き直す', async () => {
+    await run('storybook', fakeBuild(), {});
+    await rm(join(root, marker()));
+    const build = fakeBuild();
+    await run('storybook', build, {});
+    expect(build).not.toHaveBeenCalled();
+    expect(await exists(marker())).toBe(true);
+  });
+
+  it('ビルドが失敗したら印を書かない', async () => {
+    await run(
+      'storybook',
+      vi.fn(async () => 1),
+      {},
+    );
+    expect(await exists(marker())).toBe(false);
+  });
+
+  it('nextのビルドには印を書かない', async () => {
+    await run('next', fakeBuild());
+    expect(await exists(marker())).toBe(false);
   });
 });
