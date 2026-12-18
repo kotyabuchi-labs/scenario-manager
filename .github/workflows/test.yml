@@ -195,6 +195,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
+    # plannerの祖先のreuseがskipされると、既定のsuccess()はこのjobも飛ばす。plannerの結果だけで決める。
+    if: ${{ !cancelled() && needs.planner.result == 'success' }}
     steps:
       - *checkout
       - *setup
@@ -250,7 +252,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: planner
-    if: needs.planner.outputs.legacy_local == 'true'
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_local == 'true' }}
     steps:
       - *checkout
       - *setup
