@@ -1,0 +1,548 @@
+[
+  {
+    "target": "surface:62ca8ac66bb9f676d7161d2b372fae52ad2128c060a681417c8bbafca4c4d9c7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyで、左の縮めた一覧の行が投稿の詳細へのリンクになり、開いている投稿の行がaria-current=pageになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:230c2f367a30596a53ccea4a9700005fa1c58e565376305c0c0f3003d1a8c4a0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyで、縮めた一覧の絞り込みのシートの種類で「機能要望」を選ぶと選択済みになり、フッターのボタンが「2件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c3f342738a8042b8045e10bdb9b202b2a65080c8fec6642019c327346dbc2238",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyで、縮めた一覧の絞り込みのシートの「自分の投稿だけ」をオンにすると、フッターのボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:54849ef35ac2a57e8d3c250bf95ba14015bb4a2a0f416367a06217808368c3c0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyで、縮めた一覧の絞り込みのシートの「条件をクリア」を押すと、種類が「すべて」に戻りフッターのボタンが「5件を表示」になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackFilters/FeedbackFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:913e7044b7e08e69fc235773cd3439654751aa3e1861945968a65db914badfe6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの他の人のフィードバック詳細Storyで、種類を「不具合」にして縮めた一覧の絞り込みのシートの「2件を表示」を押すと、シートが閉じて一覧の行が2件になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5a178a000aef52d43153661c05358b80f8c9ec7b973e540af21060838896cd79",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのフィードバック詳細Storyで、詳細の上の「一覧に戻る」がフィードバック一覧（/feedback）へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-back-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:39353aec2357b2efcb343fb70247e3eb50899a5f0c63c3e99f65daceb3c77557",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「一覧の取得失敗から再試行」Storyで、縮めた一覧の取得の失敗を知らせる表示の「再試行」を押すと、失敗の表示が消えて20行が出る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「一覧の取得失敗から再試行」Storyで、縮めた一覧の「もっと見る」を押すと残りが読み込まれて25行になり、「もっと見る」が消える。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "detail-list-retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:350d88f68525b5e4cc5646255998a60fc2b85081caaf63bbb90da40e729f8062",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、「このフィードバックを編集」を押すと「フィードバックを編集」のダイアログが開く。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2f16b4ea035f0671c0fab11b41621927b2c26db2aca5f7f21d288cc5d2c88de3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、編集ダイアログの種類を「不具合」に変えると選択済みになり、タイトル欄の例文が不具合のものになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1987193088739ebe896be82137ac2a8d3dc26e9394451f2b96267d181d5c6556",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、編集ダイアログのタイトルを空にして「更新する」を押すと「タイトルを入力してください」が出る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d629c97234843a69c2a48c326f0e20f4cf67cec35772acd0f159dd18e1ebedc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、編集ダイアログの詳細を空にして「更新する」を押すと「詳細を入力してください」が出る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9c10e1d141e6716106ff048935c6f86fe97af8e8977324906267f8440bcc0a8a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、「このフィードバックを削除」を押すと「フィードバックを削除しますか？」の確認が開く。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e6f410f8aaa385fd7aa87759316c72c15b7431c9fd7af98293a9e5360e9791db",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、削除確認の確定ボタンは初めaria-disabledで、入力欄に「削除する」と入れると押せるようになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d571e08abff042423a16ffb838cddd075c73417db95ee5bb6dfa866fe37cb0a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作者のフィードバック詳細Storyで、削除確認に「削除する」と入れて「キャンセル」で閉じ、開き直すと入力欄が空で確定ボタンがaria-disabledに戻っている。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:70a8a183b8a57958aa0d978115cda36449231138d0c7eb74a737c42a825b7c68",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの運営のフィードバック詳細Storyで、管理者設定のステータスを「対応予定」から「対応中」に変えると選択済みになり、保存したあとも「対応中」のまま。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:75cfc4e158baa2182ef75166ebd9b45c52bc56258a177fc93d59b0588a3a72a2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの運営のフィードバック詳細Storyで、管理者設定の優先度を「高」から「未設定」に変えると選択済みになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7e7433ae054f4d470882be04ff173be79b9b90c388930179d2ca926aae55b12b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの運営のフィードバック詳細Storyで、管理者設定の運営メモに書いて「保存」を押すと「保存しました」が出て、メモは書いた内容のまま残る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b62b1bb6cb32599f2c434d27f2ff8987619a9bc65f83d35698a4f10d5a424a1e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのコメントなしのフィードバック詳細Storyで、コメント欄に書いて「コメントする」を押すと書いたコメントが出て、送れたら入力欄が空になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/CommentSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "no-comments-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:79889591460a0a19667658d5890bd86cd8d215ad03a115b4bb4339ea99fdbebe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの統合ありのフィードバック詳細Storyで、「統合された投稿」の各行が統合された投稿の詳細（/feedback/<ID>）へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "merged-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:718da27779d254128601559a602433c5f025a96d6c08e1bed1145ebfdf25b45d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスクリーンショットありのフィードバック詳細Storyで、添付画像の取得を失敗させると、画像のリンクの代わりに「スクリーンショットを表示できませんでした」が出る。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "screenshot-error-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
