@@ -73,6 +73,14 @@
   kind: behavior
   status: active
   statement: セッション詳細の参加者の欄にある「申請管理」の入口は、主催者にだけ表示される
+- id: sessions.participation.access.replaced-keeper-approve-denied
+  kind: authorization
+  status: active
+  statement: GM が置き換わったあと、作成者でない前の GM が申請を承認すると「この操作を行う権限がありません」のエラーになり、申請は申請中のまま残る
+- id: sessions.participation.access.replaced-keeper-reject-denied
+  kind: authorization
+  status: active
+  statement: GM が置き換わったあと、作成者でない前の GM が申請を拒否すると「この操作を行う権限がありません」のエラーになり、申請は申請中のまま残る
 ```
 
 ## 3. 範囲
@@ -195,10 +203,18 @@
   kind: behavior
   status: active
   statement: 申請者名の検索欄に文字を入れると、ユーザー名か表示名にその文字を含む申請だけが表示される
-- id: sessions.participation.review.sort
+- id: sessions.participation.review.sort-newest
   kind: behavior
   status: active
-  statement: 並び替えで「新しい順」「古い順」「名前順」を選ぶと、申請日時の新しい順・古い順、表示名の五十音順に並ぶ
+  statement: 並び替えで「新しい順」を選ぶと、申請日時の新しい順に並ぶ
+- id: sessions.participation.review.sort-oldest
+  kind: behavior
+  status: active
+  statement: 並び替えで「古い順」を選ぶと、申請日時の古い順に並ぶ
+- id: sessions.participation.review.sort-name
+  kind: behavior
+  status: active
+  statement: 並び替えで「名前順」を選ぶと、表示名の五十音順に並ぶ
 - id: sessions.participation.review.seat-meter
   kind: behavior
   status: active
@@ -255,6 +271,14 @@
   kind: behavior
   status: active
   statement: 募集中のセッションの参加申請の管理画面には、承認待ちの申請をまとめて拒否する操作が表示されない
+- id: sessions.participation.review.ended-hidden
+  kind: behavior
+  status: active
+  statement: 完了か中止のセッションの参加申請の管理画面には、申請の「承認する」「拒否する」と一括拒否の操作が表示されない
+- id: sessions.participation.review.in-progress-shown
+  kind: behavior
+  status: active
+  statement: 進行中のセッションの参加申請の管理画面では、承認待ちの申請のカードに「承認する」「拒否する」が表示される
 ```
 
 ### 5.4 辞退
@@ -322,27 +346,47 @@
 - id: sessions.participation.rule.keeper-approval
   kind: invariant
   status: active
-  statement: GM の枠の申請を承認すると、その申請者がセッションの GM になり、主催者として扱われる。すでに GM がいるセッションでは、GM がその申請者に置き換わる
+  statement: GM の決まっていないセッションで GM の枠の申請を承認すると、その申請者がセッションの GM になり、主催者として扱われる
+- id: sessions.participation.rule.keeper-approval-replaces
+  kind: invariant
+  status: active
+  statement: GM の決まっているセッションで GM の枠の申請を承認すると、セッションの GM がその申請者に置き換わる
 - id: sessions.participation.rule.keeper-replaced-leaves
   kind: invariant
   status: active
-  statement: GM が置き換わると、前の GM の参加は辞退済みになる。前の GM がセッションの作成者でなければ、主催者の操作は受け付けられなくなり、作成者なら主催者のまま残る
+  statement: GM が置き換わると、前の GM が参加者として登録されていれば、その参加は辞退済みになる
+- id: sessions.participation.rule.keeper-replaced-creator-stays
+  kind: invariant
+  status: active
+  statement: GM が置き換わっても、前の GM がセッションの作成者なら、主催者として扱われ続ける
 - id: sessions.participation.rule.review-phase
   kind: invariant
   status: active
-  statement: 申請の承認と拒否は、募集中と準備中のセッションでだけ受け付ける。ほかのフェーズでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
+  statement: 申請の承認と拒否は、募集中・準備中・進行中のセッションで受け付ける
+- id: sessions.participation.rule.review-phase-ended-rejected
+  kind: invariant
+  status: active
+  statement: 完了か中止のセッションでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
 - id: sessions.participation.rule.pending-kept-on-close
   kind: invariant
   status: active
   statement: 募集を締め切って準備中になっても、承認待ちの申請は消えずに申請中のまま残る
+- id: sessions.participation.rule.reject-not-recorded
+  kind: invariant
+  status: active
+  statement: 拒否された申請は記録に残らず、そのセッションの申請と参加のどちらとしても読み出せない
 - id: sessions.participation.rule.reject-allows-reapply
   kind: invariant
   status: active
-  statement: 拒否された申請は記録に残らず、拒否された利用者は、そのセッションが募集中ならもう一度申請できる
+  statement: 申請を拒否された利用者は、そのセッションが募集中ならもう一度申請できる
 - id: sessions.participation.rule.withdraw-not-ended
   kind: invariant
   status: active
-  statement: 申請中か確定の参加者は、完了・中止でないセッションならどのフェーズでも辞退でき、参加は辞退済みになる。完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになり、参加は変わらない
+  statement: 申請中か確定の参加者は、完了・中止でないセッションならどのフェーズでも辞退でき、参加は辞退済みになる
+- id: sessions.participation.rule.withdraw-ended-rejected
+  kind: invariant
+  status: active
+  statement: 完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになり、参加は変わらない
 - id: sessions.participation.rule.keeper-withdraw-vacates
   kind: invariant
   status: active
@@ -436,6 +480,30 @@
   kind: constraint
   status: active
   statement: GM が入れ替わることを示す確認が開くと、フォーカスは「キャンセル」にある
+- id: sessions.participation.a11y.cancel-focus
+  kind: constraint
+  status: active
+  statement: 申請の取り消しの確認が開くと、フォーカスは「キャンセル」にある
+- id: sessions.participation.a11y.withdraw-focus
+  kind: constraint
+  status: active
+  statement: 辞退のダイアログが開くと、フォーカスは辞退の理由の欄にある
+- id: sessions.participation.a11y.keeper-warning-described
+  kind: constraint
+  status: active
+  statement: GM が開いた辞退のダイアログでは、「GM がいなくなります」がダイアログの説明として読み上げられる
+- id: sessions.participation.a11y.review-error-announced
+  kind: constraint
+  status: active
+  statement: 承認・拒否・一括拒否が失敗したときのエラーは、表示された時点で支援技術に読み上げられる
+- id: sessions.participation.a11y.bulk-reject-error-focus
+  kind: constraint
+  status: active
+  statement: 一括拒否が失敗して申請が一覧に戻ると、フォーカスは一覧の見出しに移る
+- id: sessions.participation.a11y.review-error-focus
+  kind: constraint
+  status: active
+  statement: 承認か拒否が失敗して申請が一覧に戻ると、フォーカスはその申請のカードに移る
 ```
 
 ## 9. 決定事項
@@ -489,10 +557,11 @@
     - 拒否を記録して申請し直しを止める: 都合で断った人が次の機会に申請できない
 - id: sessions.decision.participation-review-phase
   status: accepted
-  decision: 承認と拒否は募集中と準備中だけにし、サーバーでも止める。締め切ったときに残った申請は自動で拒否せず、主催者が準備中のうちに承認・拒否する。まとめて断るための、理由付きの一括拒否を用意する
-  reason: 2026-12-19 にユーザーが決めた。開催の直前や後に参加者が増えるのを防ぐ。締め切りで自動的に断ると、主催者が補欠として残したい申請まで消える
+  decision: 承認と拒否は募集中・準備中・進行中で受け付け、完了と中止ではサーバーでも止める。締め切ったときに残った申請は自動で拒否せず、主催者が承認・拒否する。まとめて断るための、理由付きの一括拒否を用意する
+  reason: 開始時刻を過ぎると自動で進行中になる（sessions.decision.detail-auto-start）ので、進行中で止めると承認待ちの申請を誰も処理できずに残る（2026-12-19 にユーザーが決めた）。完了後に参加者が増えるのは防ぐ。締め切りで自動的に断ると、主催者が補欠として残したい申請まで消える
   rejected:
-    - いつでも承認・拒否できる: 進行中や完了後に参加者が増える
+    - 募集中と準備中だけにする: 自動で進行中になったときに承認待ちの申請が残る
+    - 完了後も承認・拒否できる: 終わったセッションに参加者が増える
     - 締め切りで自動的に拒否する: 補欠として残せない
 - id: sessions.decision.participation-withdraw-anytime
   status: accepted
@@ -560,4 +629,5 @@
 
 | 項目 | 選択肢 | 決める時期 |
 |------|-------|-----------|
+| フォロワーのみのセッションで辞退した人と拒否された人が申請し直せるか（作成者でも GM でもない人は詳細を見られなくなり、申請の入口に届かない。拒否された人は記録が残らない） | 辞退した人を関係者として扱い続ける / 申請し直せない | フォローの仕組みを作るとき |
 | 取り下げと再申請を繰り返したときの申請の通知 | [requirements-notifications.md](requirements-notifications.md) の 10 で扱う | 同左 |

@@ -293,7 +293,7 @@
 
 ### 3.6 キャンセル・辞退フロー
 
-- 3.6.1 GM によるセッションキャンセル: [requirements-sessions-detail.md](requirements-sessions-detail.md) の 5.8 と `sessions.detail.cancel.rule`。中止の通知は [requirements-notifications.md](requirements-notifications.md)
+- 3.6.1 GM によるセッションキャンセル: [requirements-sessions-detail.md](requirements-sessions-detail.md) の 5.8 と `sessions.detail.cancel.rule-completed`・`sessions.detail.cancel.rule-cancelled`。中止の通知は [requirements-notifications.md](requirements-notifications.md)
 - 3.6.2 参加者による辞退: [requirements-sessions-participation.md](requirements-sessions-participation.md) の 5.4 と `sessions.participation.rule.withdraw-not-ended`
 - 3.6.3 参加申請の取り消し: [requirements-sessions-participation.md](requirements-sessions-participation.md) の 5.2 と `sessions.participation.rule.cancel-pending-only`
 

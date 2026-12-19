@@ -497,6 +497,10 @@ GM（募集したセッションの作成者）:
   kind: constraint
   status: active
   statement: 通知のパネルが開いているときに Escape キーを押すとパネルが閉じ、フォーカスが通知のボタンに戻る
+- id: notifications.a11y.no-link-row
+  kind: constraint
+  status: active
+  statement: 押しても移る先が無い通知の行（フォロワーのみのセッションの一括拒否と GM の交代）は、リンクとしてもボタンとしても読み上げられない
 - id: notifications.remind.once-per-day
   kind: constraint
   status: active

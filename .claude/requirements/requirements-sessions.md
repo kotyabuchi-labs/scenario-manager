@@ -33,11 +33,23 @@
 - id: sessions.access.followers-only-members
   kind: authorization
   status: active
-  statement: ログイン済みの利用者は、フォロワーのみのセッションのうち、自分が作成者・GM・参加をやめていない参加者（申請中を含む）であるものだけを読み出せ、それ以外のフォロワーのみのセッションは1件も返らない
+  statement: ログイン済みの利用者は、自分が作成者・GM・参加をやめていない参加者（申請中を含む）であるフォロワーのみのセッションを読み出せる
+- id: sessions.access.followers-only-others-denied
+  kind: authorization
+  status: active
+  statement: ログイン済みの利用者が、自分が作成者でも GM でも、参加をやめていない参加者（申請中を含む）でもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.followers-only-withdrawn-denied
   kind: authorization
   status: active
   statement: フォロワーのみのセッションを辞退した参加者が、そのセッションの作成者でも GM でもなければ、そのセッションを読み出そうとすると1件も返らない
+- id: sessions.access.participants-follow-session
+  kind: authorization
+  status: active
+  statement: フォロワーのみのセッションの参加者は、そのセッションを読み出せない利用者（未ログインを含む）がどの経路で読み出しても1件も返らない
+- id: sessions.access.links-follow-session
+  kind: authorization
+  status: active
+  statement: フォロワーのみのセッションのリンクは、そのセッションを読み出せない利用者（未ログインを含む）がどの経路で読み出しても1件も返らない
 - id: sessions.access.followers-only-not-found
   kind: behavior
   status: active
@@ -97,10 +109,11 @@
     - 作成者だけに見せる: 申請中・参加中の人が自分のセッションを開けなくなる
 - id: sessions.decision.access-db-enforced
   status: accepted
-  decision: 公開範囲は DB の読み出しの権限（行の単位）で守り、画面の側でも同じ条件で見つからないとして扱う
-  reason: 画面の側だけで絞ると、API を直接呼べばフォロワーのみのセッションも読めてしまう。読み出す経路を足しても DB が守る
+  decision: 公開範囲は DB の読み出しの権限（行の単位）で守り、画面の側でも同じ条件で見つからないとして扱う。セッションに付く参加者とリンクも、セッションを読み出せる人にだけ返す
+  reason: 参加者とリンクの範囲は 2026-12-19 にユーザーが決めた。画面の側だけで絞ると、API を直接呼べばフォロワーのみのセッションも読めてしまう。読み出す経路を足しても DB が守る
   rejected:
     - 画面の側だけで絞る: 直接の呼び出しを止められない
+    - セッションだけを絞る: セッションの ID が分かれば、参加者とリンクから中身が分かる
 - id: sessions.decision.access-not-found
   status: accepted
   decision: 見られないセッションの URL を開いたときは、存在しない URL と同じ見つからない画面を出す

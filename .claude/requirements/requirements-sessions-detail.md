@@ -19,14 +19,78 @@
 | 主催者 | 基本情報・GMメモ・リンクの編集、募集の締め切り、取り消し、完了 | — |
 
 ```criteria
-- id: sessions.detail.access.manager-controls-hidden
+- id: sessions.detail.access.edit-hidden
   kind: behavior
   status: active
-  statement: 主催者でない利用者のセッション詳細には、基本情報の編集・リンクの追加と編集と削除・進行状況の欄・「セッションの操作」のメニューが表示されない
-- id: sessions.detail.access.manager-only-update
+  statement: 主催者でない利用者のセッション詳細には、基本情報の編集の入口が表示されない
+- id: sessions.detail.access.link-controls-hidden
+  kind: behavior
+  status: active
+  statement: 主催者でない利用者のセッション詳細には、リンクの追加・編集・削除の操作が表示されない
+- id: sessions.detail.access.progress-hidden
+  kind: behavior
+  status: active
+  statement: 主催者でない利用者のセッション詳細には、進行状況の欄が表示されない
+- id: sessions.detail.access.menu-hidden
+  kind: behavior
+  status: active
+  statement: 主催者でない利用者のセッション詳細には、「セッションの操作」のメニューが表示されない
+- id: sessions.detail.access.info-manager-only
   kind: authorization
   status: active
-  statement: 作成者でも GM でもない利用者が、基本情報の更新・GMメモの更新・リンクの追加と変更と削除・フェーズの変更・セッションの取り消し・完了のいずれかを実行すると「この操作を行う権限がありません」（未ログインなら「ログインが必要です」）のエラーを返し、セッションは変わらない
+  statement: 作成者でも GM でもないログイン済みの利用者が基本情報を更新すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.memo-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者が GMメモを更新すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.link-add-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がリンクを追加すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.link-edit-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がリンクを変更すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.link-delete-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がリンクを削除すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.phase-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がフェーズを変更すると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.cancel-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がセッションを取り消すと、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.complete-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもないログイン済みの利用者がセッションを完了にすると、「この操作を行う権限がありません」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.info-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しで基本情報の更新を実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.memo-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでGMメモの更新を実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.link-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでリンクの追加・変更・削除のどれかを実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.phase-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでフェーズの変更を実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.cancel-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでセッションの取り消しを実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
+- id: sessions.detail.access.complete-requires-login
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでセッションの完了を実行すると「ログインが必要です」のエラーを返し、セッションは変わらない
 - id: sessions.detail.access.memo-manager-only-display
   kind: behavior
   status: active
@@ -43,10 +107,18 @@
   kind: authorization
   status: active
   statement: 利用者がキャラシの URL を更新できるのは、自分が確定した参加者であるセッションの、自分の分だけ。申請中や参加していないセッションでは「このセッションに参加していません」のエラーになり、URL は変わらない
-- id: sessions.detail.access.manager-notes-db
+- id: sessions.detail.access.memo-db
   kind: authorization
   status: active
-  statement: GMメモ・取り消しの理由・完了メモは、どの経路で読み出しても主催者にだけ値が返り、主催者でない利用者と未ログインの利用者には返らない
+  statement: GMメモは、どの経路で読み出しても主催者にだけ値が返り、主催者でない利用者と未ログインの利用者には返らない
+- id: sessions.detail.access.cancel-reason-db
+  kind: authorization
+  status: active
+  statement: 取り消しの理由は、どの経路で読み出しても主催者にだけ値が返り、主催者でない利用者と未ログインの利用者には返らない
+- id: sessions.detail.access.completion-note-db
+  kind: authorization
+  status: active
+  statement: 完了メモは、どの経路で読み出しても主催者にだけ値が返り、主催者でない利用者と未ログインの利用者には返らない
 - id: sessions.detail.access.sheet-url-db
   kind: authorization
   status: active
@@ -95,7 +167,19 @@
 - id: sessions.detail.view.heading
   kind: behavior
   status: active
-  statement: セッション詳細の最上位の見出し（レベル1）はセッション名で、その近くにフェーズのバッジ、初心者歓迎のセッションなら「初心者歓迎」、シナリオがあればシナリオの詳細へのリンクが表示される
+  statement: セッション詳細の最上位の見出し（レベル1）はセッション名である
+- id: sessions.detail.view.phase-badge
+  kind: behavior
+  status: active
+  statement: セッション詳細の見出しの領域に、今のフェーズのバッジが表示される
+- id: sessions.detail.view.beginner-badge
+  kind: behavior
+  status: active
+  statement: 初心者歓迎のセッションの詳細では、見出しの領域に「初心者歓迎」が表示される
+- id: sessions.detail.view.scenario-link
+  kind: behavior
+  status: active
+  statement: シナリオが決まっているセッションの詳細では、見出しの領域にシナリオの詳細へのリンクが表示される
 - id: sessions.detail.view.host-chip
   kind: behavior
   status: active
@@ -103,7 +187,19 @@
 - id: sessions.detail.view.stats
   kind: behavior
   status: active
-  statement: 見出しの下に、開催日・時間・参加者の数（上限があれば「確定数 / 上限人」）・想定時間が表示され、決まっていない開催日と時間は「未定」と表示される
+  statement: 見出しの下に、開催日・時間・参加者の数・想定時間が表示される
+- id: sessions.detail.view.stats-capacity
+  kind: behavior
+  status: active
+  statement: 参加上限があるセッションでは、参加者の数が「確定数 / 上限人」の形で表示される
+- id: sessions.detail.view.date-undecided
+  kind: behavior
+  status: active
+  statement: 開催日が決まっていないセッションでは、開催日が「未定」と表示される
+- id: sessions.detail.view.time-undecided
+  kind: behavior
+  status: active
+  statement: 時間が決まっていないセッションでは、時間が「未定」と表示される
 - id: sessions.detail.view.next-schedule
   kind: behavior
   status: active
@@ -152,7 +248,11 @@
 - id: sessions.detail.info.scenario-change
   kind: behavior
   status: active
-  statement: 募集中と準備中のセッションでは、主催者が基本情報の編集でシナリオを検索して選び直すか、解除して保存できる。それ以外のフェーズでは、シナリオを変える入口が表示されない
+  statement: 募集中と準備中のセッションでは、主催者が基本情報の編集でシナリオを検索して選び直すか、解除して保存できる
+- id: sessions.detail.info.scenario-change-hidden
+  kind: behavior
+  status: active
+  statement: 進行中・完了・中止のセッションでは、主催者の基本情報の編集にシナリオを変える入口が表示されない
 ```
 
 ### 5.3 参加者
@@ -340,10 +440,14 @@
   kind: invariant
   status: active
   statement: 参加上限数を変えると、プレイヤーの残りの席は「新しい上限 − 確定したプレイヤーの数」になる
-- id: sessions.detail.cancel.rule
+- id: sessions.detail.cancel.rule-completed
   kind: invariant
   status: active
-  statement: 完了したセッションの取り消しは「完了済みのセッションはキャンセルできません」、中止したセッションの取り消しは「このセッションは既にキャンセル済みです」のエラーになり、セッションは変わらない
+  statement: 完了したセッションの取り消しは「完了済みのセッションはキャンセルできません」のエラーになり、セッションは変わらない
+- id: sessions.detail.cancel.rule-cancelled
+  kind: invariant
+  status: active
+  statement: 中止したセッションの取り消しは「このセッションは既にキャンセル済みです」のエラーになり、セッションは変わらない
 - id: sessions.detail.rule.phase-transitions
   kind: invariant
   status: active
@@ -393,10 +497,34 @@
 | 募集の締め切り・取り消し・完了 | ダイアログの中にエラーを出す |
 
 ```criteria
-- id: sessions.detail.input.limits
+- id: sessions.detail.input.limit-name
   kind: constraint
   status: active
-  statement: セッション名は1〜100文字、募集文は1〜500文字、参加上限数は0〜20の整数、リンクのラベルは100文字まで、GMメモは2000文字まで、取り消しの理由は500文字まで、完了メモは1000文字まで。超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+  statement: セッション名は1〜100文字で、空か100文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-description
+  kind: constraint
+  status: active
+  statement: 募集文は1〜500文字で、空か500文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-max
+  kind: constraint
+  status: active
+  statement: 参加上限数は0〜20の整数で、範囲の外か整数でない値の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-link-label
+  kind: constraint
+  status: active
+  statement: リンクのラベルは100文字まで。100文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-memo
+  kind: constraint
+  status: active
+  statement: GMメモは2000文字まで。2000文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-cancel-reason
+  kind: constraint
+  status: active
+  statement: 取り消しの理由は500文字まで。500文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
+- id: sessions.detail.input.limit-completion-note
+  kind: constraint
+  status: active
+  statement: 完了メモは1000文字まで。1000文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
 - id: sessions.detail.input.url-scheme
   kind: constraint
   status: active
