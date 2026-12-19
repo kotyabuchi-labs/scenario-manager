@@ -1001,3 +1001,66 @@ describe('固定長の装飾divを描画する標準Array.from', () => {
     ]);
   });
 });
+
+describe('データのmapの要素から渡すイベント', () => {
+  const group = `
+    type Item = { value: string; onPick?: () => void };
+    const Group = ({ items }: { items: readonly Item[] }) => (
+      <ul>{items.map((item) => <button key={item.value} onClick={item.onPick} />)}</ul>
+    );
+  `;
+  const mounts = (result: ReturnType<typeof inspect>) => {
+    const sites = new Map(result.sites.map((site) => [site.id, site]));
+    return result.bindings
+      .map((binding) =>
+        sites.get(binding.mountSiteIds[0] ?? '')?.locator.at(-1),
+      )
+      .sort();
+  };
+
+  it('渡した配列の要素の型がキーを持たなければ、イベントを数えない', () => {
+    const result = inspect(`${group}
+      const BASE = { value: 'base' } as const;
+      const OPTIONS = [{ ...BASE }, { value: 'b' }] as const;
+      declare const counts: Record<string, number> | undefined;
+      declare const values: readonly string[];
+      export default function Page() {
+        const mapped = values.map((value) => ({
+          value,
+          ...(counts === undefined ? {} : { count: counts[value] }),
+        }));
+        return <>
+          <Group id="literal" items={OPTIONS} />
+          <Group id="mapped" items={mapped} />
+          <Group id="inline" items={values.map((value) => counts === undefined ? { value } : { value, count: 1 })} />
+        </>;
+      }
+    `);
+    expect(mounts(result)).toEqual([]);
+  });
+
+  it('キーを持つ要素の型や、型にキーがある配列なら数える', () => {
+    const result = inspect(`${group}
+      declare const data: readonly Item[];
+      declare const extra: Item;
+      declare const indexed: readonly { value: string; [key: string]: string | (() => void) }[];
+      declare const blank: readonly {}[];
+      export default function Page() {
+        return <>
+          <Group id="some" items={[{ value: 'a' }, { value: 'b', onPick: save }]} />
+          <Group id="data" items={data} />
+          <Group id="spread" items={[{ ...extra }]} />
+          <Group id="indexed" items={indexed as unknown as readonly Item[]} />
+          <Group id="blank" items={blank as unknown as readonly Item[]} />
+        </>;
+      }
+    `);
+    expect(mounts(result)).toEqual([
+      'id=blank',
+      'id=data',
+      'id=indexed',
+      'id=some',
+      'id=spread',
+    ]);
+  });
+});
