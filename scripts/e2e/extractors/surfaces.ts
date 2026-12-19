@@ -35,6 +35,7 @@ import type {
 import type { Opening } from './surfaceAdapters';
 import type { BoundExpression, SuppliedProps } from './surfaceProps';
 import type {
+  BoundValue,
   Candidate,
   Frame,
   SurfaceExtraction,
@@ -55,6 +56,17 @@ type Visit = {
   ancestors: ReadonlySet<string>;
   inDrawer?: true;
 };
+
+/** 評価すると必ず真になる構文（JSX・object・配列・関数・class）。 */
+const alwaysTruthy = (node: ts.Expression) =>
+  ts.isJsxElement(node) ||
+  ts.isJsxSelfClosingElement(node) ||
+  ts.isJsxFragment(node) ||
+  ts.isObjectLiteralExpression(node) ||
+  ts.isArrayLiteralExpression(node) ||
+  ts.isArrowFunction(node) ||
+  ts.isFunctionExpression(node) ||
+  ts.isClassExpression(node);
 
 const siteEndpoint = (site: SurfaceSite): SurfaceEndpoint => ({
   kind: 'site',
@@ -321,11 +333,99 @@ export const extractSurfaces = ({
     return declaration.initializer;
   };
 
+  /**
+   * 部品の中の `const { key } = prop` で取り出した値を、そのpropにその場で書いた
+   * object literalから読む。キーが無ければ省略、あればその値。spreadや計算したキー、
+   * 既定値・rest・入れ子の分割代入があるときは読まない。
+   */
+  const readDestructuredMember = (
+    frame: Frame,
+    input: ts.Expression,
+  ): BoundValue | undefined => {
+    if (!ts.isIdentifier(input)) return undefined;
+    const element =
+      context.checker.getSymbolAtLocation(input)?.valueDeclaration;
+    if (
+      isNil(element) ||
+      !ts.isBindingElement(element) ||
+      !isNil(element.initializer) ||
+      !isNil(element.dotDotDotToken) ||
+      !ts.isIdentifier(element.name) ||
+      !ts.isObjectBindingPattern(element.parent)
+    )
+      return undefined;
+    const declaration = element.parent.parent;
+    const key = element.propertyName ?? element.name;
+    if (
+      !ts.isIdentifier(key) ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      isNil(declaration.initializer)
+    )
+      return undefined;
+    const supplied = props.readProp(
+      frame,
+      unwrapExpression(declaration.initializer),
+    );
+    if (supplied?.kind !== 'bound') return undefined;
+    const literal = unwrapExpression(supplied.expression);
+    if (!ts.isObjectLiteralExpression(literal)) return undefined;
+    let member: ts.Expression | undefined;
+    for (const property of literal.properties) {
+      if (
+        !(
+          ts.isPropertyAssignment(property) ||
+          ts.isShorthandPropertyAssignment(property)
+        ) ||
+        !(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+      )
+        return undefined;
+      if (property.name.text === key.text)
+        member = ts.isPropertyAssignment(property)
+          ? property.initializer
+          : property.name;
+    }
+    return isNil(member)
+      ? { kind: 'absent' }
+      : {
+          kind: 'bound',
+          expression: member,
+          frame: supplied.frame,
+          source: index.location(member),
+        };
+  };
+  const readValue = (frame: Frame, node: ts.Expression) =>
+    props.readProp(frame, node) ?? readDestructuredMember(frame, node);
+
+  /**
+   * 値の供給元へ1歩進む。供給されたpropsかconstなら次の式（next）、
+   * どちらでもなければ終端（end）、propsが省略・未知なら止まる（stop）。
+   */
+  const stepValue = (node: ts.Expression, frame: Frame) => {
+    const value = readValue(frame, node);
+    if (value?.kind === 'bound')
+      return {
+        kind: 'next',
+        expression: value.expression,
+        frame: value.frame,
+      } as const;
+    if (!isNil(value)) return { kind: 'stop', value } as const;
+    const initializer = constValue(node);
+    return isNil(initializer)
+      ? ({ kind: 'end' } as const)
+      : ({ kind: 'next', expression: initializer, frame } as const);
+  };
+
   // 実際に渡るリテラルだけを読み、spreadや書き換えられたpropsは未知のまま扱う。
+  // truthyでは、比較には使えないが真偽だけは決まる値（JSX・object・関数）を真として読む。
   const renderLiteral = (
     input: ts.Expression,
     frame: Frame,
-    isTag = false,
+    {
+      isTag = false,
+      truthy = false,
+    }: { isTag?: boolean; truthy?: boolean } = {},
   ): boolean | number | string | undefined => {
     const seen = new Set<ts.Expression>();
     let expression: ts.Expression | undefined = input;
@@ -339,6 +439,7 @@ export const extractSurfaces = ({
       if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
       if (ts.isStringLiteralLike(node)) return node.text;
       if (ts.isNumericLiteral(node)) return Number(node.text);
+      if (truthy && alwaysTruthy(node)) return true;
       // 動的な要素名も、このmountで分岐が確定した場合だけリテラルを読む。
       if (isTag && ts.isConditionalExpression(node)) {
         const condition = renderCondition(node.condition, origin);
@@ -346,20 +447,17 @@ export const extractSurfaces = ({
         expression = condition ? node.whenTrue : node.whenFalse;
         continue;
       }
-      const value = props.readProp(origin, node);
+      const step = stepValue(node, origin);
+      if (step.kind === 'end') return undefined;
       // 値を書かないJSX属性はReactでは常にtrueになる。
-      if (
-        value?.kind === 'unknown' &&
-        ts.isJsxAttribute(value.node) &&
-        isNil(value.node.initializer)
-      )
-        return true;
-      if (value?.kind === 'bound') {
-        expression = value.expression;
-        origin = value.frame;
-      } else {
-        expression = isNil(value) ? constValue(node) : undefined;
-      }
+      if (step.kind === 'stop')
+        return step.value.kind === 'unknown' &&
+          ts.isJsxAttribute(step.value.node) &&
+          isNil(step.value.node.initializer)
+          ? true
+          : undefined;
+      expression = step.expression;
+      origin = step.frame;
     }
     return undefined;
   };
@@ -408,6 +506,16 @@ export const extractSurfaces = ({
   const typeIsNil = (expression: ts.Expression) => {
     const value = unwrapExpression(expression);
     if (value.kind === ts.SyntaxKind.NullKeyword) return true;
+    // JSX属性の文字列リテラルの型はanyになるので、構文で決まる値は型を見ずに判定する。
+    if (
+      ts.isStringLiteralLike(value) ||
+      ts.isNumericLiteral(value) ||
+      ts.isTemplateExpression(value) ||
+      value.kind === ts.SyntaxKind.TrueKeyword ||
+      value.kind === ts.SyntaxKind.FalseKeyword ||
+      alwaysTruthy(value)
+    )
+      return false;
     const type = context.checker.getTypeAtLocation(value);
     const parts = type.isUnion() ? type.types : [type];
     const nilFlags =
@@ -426,10 +534,139 @@ export const extractSurfaces = ({
 
   /** ramdaのisNil(x)を、供給されたpropsまたは型から評価する。 */
   const renderIsNil = (input: ts.Expression, frame: Frame) => {
-    const value = props.readProp(frame, unwrapExpression(input));
+    const value = readValue(frame, unwrapExpression(input));
     if (isNil(value)) return typeIsNil(input);
     if (value.kind === 'absent') return true;
     return value.kind === 'bound' ? typeIsNil(value.expression) : undefined;
+  };
+
+  /** 供給されたpropsと部品の中のconstをたどり、最後に届いた式とそのframeを返す。 */
+  const followValue = (input: ts.Expression, frame: Frame) => {
+    const seen = new Set<ts.Expression>();
+    let expression = unwrapExpression(input);
+    let origin = frame;
+    while (!seen.has(expression)) {
+      seen.add(expression);
+      const node = readArrayItem(origin, expression) ?? expression;
+      const step = stepValue(node, origin);
+      if (step.kind === 'stop') return undefined;
+      if (step.kind === 'end') return node;
+      expression = unwrapExpression(step.expression);
+      origin = step.frame;
+    }
+    return undefined;
+  };
+
+  /**
+   * declare・.d.ts の宣言だけで実体の無い値か。プロパティ・要素の参照、呼び出し、
+   * await、非nullの断定をたどった根の識別子で判定する。根がリテラルや式なら実体がある。
+   */
+  const declaredOnly = (value: ts.Expression) => {
+    let target = unwrapExpression(value);
+    while (
+      ts.isPropertyAccessExpression(target) ||
+      ts.isElementAccessExpression(target) ||
+      ts.isCallExpression(target) ||
+      ts.isAwaitExpression(target) ||
+      ts.isNonNullExpression(target)
+    )
+      target = unwrapExpression(target.expression);
+    if (!ts.isIdentifier(target)) return false;
+    const symbol = context.checker.getSymbolAtLocation(target);
+    const declarations =
+      (!isNil(symbol) && symbol.flags & ts.SymbolFlags.Alias
+        ? context.checker.getAliasedSymbol(symbol)
+        : symbol
+      )?.declarations ?? [];
+    return (
+      declarations.length === 0 ||
+      declarations.some(
+        (declaration) =>
+          declaration.getSourceFile().isDeclarationFile ||
+          (ts.getCombinedModifierFlags(declaration) &
+            ts.ModifierFlags.Ambient) !==
+            0,
+      )
+    );
+  };
+
+  /**
+   * 値の型がリテラル型（文字列・数値・真偽・null・undefined）だけの union なら、
+   * literal との一致を型から決める。全部が一致なら true、どれも一致しなければ false。
+   * 実体の無い宣言の型は信じない。
+   */
+  const literalTypeEquals = (
+    input: ts.Expression,
+    frame: Frame,
+    literal: boolean | number | string,
+  ) => {
+    const value = followValue(input, frame);
+    if (isNil(value) || declaredOnly(value)) return undefined;
+    const type = context.checker.getTypeAtLocation(value);
+    const parts = type.isUnion() ? type.types : [type];
+    const matches = parts.map((part) => {
+      if (part.isStringLiteral() || part.isNumberLiteral())
+        return part.value === literal;
+      if (part.flags & ts.TypeFlags.BooleanLiteral)
+        return (context.checker.typeToString(part) === 'true') === literal;
+      if (part.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined))
+        return false;
+      return undefined;
+    });
+    if (matches.some(isNil)) return undefined;
+    if (matches.every(Boolean)) return true;
+    return matches.some(Boolean) ? undefined : false;
+  };
+
+  /**
+   * データのmapの要素から読むイベント（`items.map((item) => ... item.onPick)`）で、
+   * 渡した配列の要素の型がどれもそのキーを持たないとき true を返す。
+   * 型にキーがあれば（省略可能でも）渡りうるので false。
+   */
+  const mapItemMemberAbsent = (input: ts.Expression, frame: Frame) => {
+    const access = unwrapExpression(input);
+    if (
+      !ts.isPropertyAccessExpression(access) ||
+      !ts.isIdentifier(access.expression)
+    )
+      return false;
+    const parameter = context.checker.getSymbolAtLocation(
+      access.expression,
+    )?.valueDeclaration;
+    const render = parameter?.parent;
+    const call = render?.parent;
+    if (
+      isNil(parameter) ||
+      !ts.isParameter(parameter) ||
+      isNil(render) ||
+      !(ts.isArrowFunction(render) || ts.isFunctionExpression(render)) ||
+      render.parameters[0] !== parameter ||
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      call.arguments[0] !== render ||
+      !ts.isPropertyAccessExpression(call.expression) ||
+      call.expression.name.text !== 'map' ||
+      isNil(arrayMap.readData(call))
+    )
+      return false;
+    const array = followValue(call.expression.expression, frame);
+    if (isNil(array)) return false;
+    const arrays = context.checker.getTypeAtLocation(array);
+    const elements = (arrays.isUnion() ? arrays.types : [arrays]).map((part) =>
+      context.checker.getIndexTypeOfType(part, ts.IndexKind.Number),
+    );
+    return elements.every(
+      (element) =>
+        !isNil(element) &&
+        (element.isUnion() ? element.types : [element]).every(
+          // index signatureや空のobject型は、どのキーも渡りうる。
+          (part) =>
+            (part.flags & ts.TypeFlags.Object) !== 0 &&
+            part.getProperties().length > 0 &&
+            context.checker.getIndexInfosOfType(part).length === 0 &&
+            isNil(context.checker.getPropertyOfType(part, access.name.text)),
+        ),
+    );
   };
 
   const renderCondition = (
@@ -494,13 +731,21 @@ export const extractSurfaces = ({
       ) {
         const left = renderLiteral(condition.left, frame);
         const right = renderLiteral(condition.right, frame);
-        if (!isNil(left) && !isNil(right))
-          return operator === ts.SyntaxKind.EqualsEqualsEqualsToken
+        const equal =
+          !isNil(left) && !isNil(right)
             ? left === right
-            : left !== right;
+            : !isNil(left)
+              ? literalTypeEquals(condition.right, frame, left)
+              : !isNil(right)
+                ? literalTypeEquals(condition.left, frame, right)
+                : undefined;
+        if (!isNil(equal))
+          return operator === ts.SyntaxKind.EqualsEqualsEqualsToken
+            ? equal
+            : !equal;
       }
     }
-    const literal = renderLiteral(condition, frame);
+    const literal = renderLiteral(condition, frame, { truthy: true });
     return isNil(literal) ? undefined : Boolean(literal);
   };
 
@@ -836,7 +1081,7 @@ export const extractSurfaces = ({
     const declaredTag = knownTag ?? aliasTag;
     const name =
       isNil(declaredTag) && ts.isIdentifier(opening.tagName)
-        ? renderLiteral(opening.tagName, state.frame, true)
+        ? renderLiteral(opening.tagName, state.frame, { isTag: true })
         : undefined;
     const tag =
       declaredTag ??
@@ -1123,6 +1368,11 @@ export const extractSurfaces = ({
           continue;
         const value = suppliedValue(supply, event.name);
         if (value.kind === 'absent') continue;
+        if (
+          value.kind === 'bound' &&
+          mapItemMemberAbsent(value.expression, value.frame)
+        )
+          continue;
         // 補助のイベントは、書かれておらず中身の分からない spread からしか
         // 来えないとき、操作にしない（未対応だったころも何も作っていない）。
         if (

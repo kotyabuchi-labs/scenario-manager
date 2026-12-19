@@ -760,16 +760,36 @@ const enclosingFunction = (node: ts.Node) => {
   return parent;
 };
 
-export const spreadUse = (node: ts.Identifier) => {
+/** 括弧・型アサーションなどの透明な包みを外側までたどった式。 */
+const outermostExpression = (node: ts.Identifier) => {
   let expression: ts.Node = node;
   while (
     isTransparent(expression.parent) &&
     expression.parent.expression === expression
   )
     expression = expression.parent;
+  return expression;
+};
+
+export const spreadUse = (node: ts.Identifier) => {
+  const expression = outermostExpression(node);
   return (
     ts.isJsxSpreadAttribute(expression.parent) &&
     expression.parent.expression === expression
+  );
+};
+
+/**
+ * JSXの属性の値として渡す使い方（`filters={filters}`）。
+ * 要素のpropsは描画のその場で作られ、受け取った部品が動くのは親が返したあとなので、
+ * 同じ描画の中で作るほかの要素のspreadの中身を変えない。
+ */
+const jsxAttributeValueUse = (node: ts.Identifier) => {
+  const expression = outermostExpression(node);
+  return (
+    ts.isJsxExpression(expression.parent) &&
+    expression.parent.expression === expression &&
+    ts.isJsxAttribute(expression.parent.parent)
   );
 };
 
@@ -854,7 +874,7 @@ export const createObjectSpreadReader = (
         node !== declaration.name &&
         index.valueSymbol(node) === symbol &&
         (enclosingFunction(node) !== owner ||
-          !spreadUse(node) ||
+          !(spreadUse(node) || jsxAttributeValueUse(node)) ||
           node.getStart() < declaration.getEnd())
       )
         return true;
