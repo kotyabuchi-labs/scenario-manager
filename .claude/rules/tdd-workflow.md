@@ -30,7 +30,7 @@
 | ② 画面モック | `/mock-design` で Artifact の画面モックを作り、承認をもらう。URL を要件定義書の「画面モック」に書く。モックで約束が増えたら①に戻る | 同上 |
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
-| ⑤ 最終確認 | 最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
+| ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
 | ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
 小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
@@ -70,6 +70,30 @@
 - retired にした criteria にだけ結んでいたテストは消す。ほかの criteria や契約にも結んでいるなら、結び付け（`satisfies`・`meta.criteria`・spec の tag）だけを外す。
 - 変える部品に契約待ちの binding があれば、行を触った時点で契約とテストが要る（「台帳が動くリファクタリング」の2）。計画の時点で件数を数える。
 - 画面の見た目が変わるなら、②で画面モックを直してから実装する（`/mock-design`）。
+
+## 決め事・仕様が変わったら
+
+①で書いたあとも、仕様はフローのどの段でも決まったり変わったりする。たとえば次のようなとき。
+
+- ユーザーが質問に答えた
+- 計画の決定事項を変えた
+- 受け入れテストを書いて約束の不足に気づいた
+- 内側の TDD や実装で制約が見つかった
+- レビューの指摘を受けて振る舞いを変えた
+- モックを直した
+- バグを直すときに、決まっていなかった振る舞いを決めた
+
+決まったら、その段で終わらせず、同じ変更（同じコミット）の中で次を行う。
+
+1. その機能の要件定義書の criteria・decisions を直す（`/requirements refine`。意味を変えるなら旧 ID を retired にして新しい ID を足す。上の「criteria を変える」）。会話や計画にだけ決定を残さない。
+2. 関連する定義書を探し、食い違いを無くす。
+   - 同じ機能のほかの文書（`requirements-{機能}*.md`）の criteria・decisions・## 10
+   - ほかの機能の文書のうち、この機能を前提にしているもの・除外しているもの（`git grep -n '<機能>\.' .claude/requirements/` と、話題の語での検索）
+   - 進行中の計画の決定事項（`docs/plans/`）と、開いている Issue の本文（`gh issue list --state open --search '<話題の語>'`）
+   - 同じ約束を2か所に書いていたら、1か所に寄せてもう片方はリンクにする（2か所に残すと、片方だけ直したときに食い違う）。
+3. active な criteria を足す・変える・下げたら、`pnpm e2e:ledger:update` を流し、不足の基準と台帳を同じコミットに入れる。
+
+Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決めたことを振り返り、計画の決定事項・会話で決めたことが要件定義書に入っているか、関連する定義書と食い違っていないかを、コミットの前に確かめる。
 
 ## 台帳と fixture の準備
 

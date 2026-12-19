@@ -20,7 +20,7 @@
 | A10 | エラー境界 | `error.tsx`、`global-error.tsx` | 例外がどこに表示されるか、そもそもあるか | フィードバックには無かった |
 | A11 | テストと台帳 | `__tests__/`、`*.test.ts(x)`、`*.stories.tsx`、`e2e/`、`e2e/ledger/` | 何が確かめられているか、`skip`・`fixme`・pending のもの | 投票数順のテストが `it.skip`、Action の契約が pending |
 | A12 | ライブラリの挙動 | Context7 | 実装が前提にしている振る舞い | `startTransition` の中の例外は最も近いエラー境界に出る |
-| A13 | 既存の Issue | `gh issue list --search` | 既に知られているずれ・保留の論点 | — |
+| A13 | 既存の Issue | `gh issue list --search` | 既に知られているずれ・保留の論点、要件定義書の旧い節の番号を参照している本文 | #24 の本文が旧要件の「4.2〜4.4・6.4・10.1」を根拠にしていた。#55 は決まった論点を「決めること」として残していた |
 | A14 | 用語と表示の統一 | `.claude/rules/terminology.md`、メモリ `same-meaning-same-display` | 文言の使い分け、同じ意味を全画面で同じ形にする決まり | — |
 | A15 | Storybook のモック | `__mocks__/actions.ts`、`*Mocks.ts` | Story で前提にしている成功・失敗・待ち時間 | — |
 | A16 | 利用者像と他サービス | Serena のメモリ `user-personas`・`competitor-analysis` | 誰がどんな場面で使うか、他サービスの例 | — |

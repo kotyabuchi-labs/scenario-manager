@@ -139,6 +139,7 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 1. criteria の ID、層、テストファイル、台帳・`db-test-files.json` の変更
 2. 失敗の内容（何が足りなくて落ちているか）
 3. 書かなかった場合はその理由（要件の不足で `/requirements` に回した、統合の fixture が無い、など）
+4. テストを書いて約束を足した・変えたなら、関連する定義書も直したこと（`tdd-workflow.md` の「決め事・仕様が変わったら」）
 
 続けて、同じセッションで内側の TDD を回す（`.claude/rules/tdd-workflow.md` の「内側の TDD の決まり」）。受け入れテストが通ったら全体を整え、次の criteria に進む。品質ゲートと `/review-diff` は Batch の締めで行う（`plan-mode.md`）。
 
