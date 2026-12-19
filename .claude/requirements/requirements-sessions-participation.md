@@ -250,7 +250,7 @@
 - id: sessions.participation.review.bulk-reject
   kind: behavior
   status: active
-  statement: 準備中のセッションの参加申請の管理画面で、主催者が承認待ちの申請をまとめて拒否する操作を選び、確認で理由を書いて実行すると、絞り込みや検索の条件にかかわらず、承認待ちの申請がすべて一覧と件数から消える
+  statement: 準備中か進行中のセッションの参加申請の管理画面で、主催者が承認待ちの申請をまとめて拒否する操作を選び、確認で理由を書いて実行すると、絞り込みや検索の条件にかかわらず、承認待ちの申請がすべて一覧と件数から消える
 - id: sessions.participation.review.bulk-reject-confirm
   kind: behavior
   status: active
@@ -279,6 +279,10 @@
   kind: behavior
   status: active
   statement: 進行中のセッションの参加申請の管理画面では、承認待ちの申請のカードに「承認する」「拒否する」が表示される
+- id: sessions.participation.review.bulk-reject-in-progress-shown
+  kind: behavior
+  status: active
+  statement: 承認待ちの申請がある進行中のセッションの参加申請の管理画面には、承認待ちの申請をまとめて拒否する操作が表示される
 ```
 
 ### 5.4 辞退
@@ -335,10 +339,14 @@
   kind: invariant
   status: active
   statement: 確定した参加は申請の取り消しの操作では消せず、「承認済みの申請は取り消せません。辞退してください」のエラーになる
-- id: sessions.participation.rule.bulk-reject-preparation-only
+- id: sessions.participation.rule.bulk-reject-phase
   kind: invariant
   status: active
-  statement: 承認待ちの申請の一括拒否は、準備中のセッションでだけ受け付ける。ほかのフェーズでの一括拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
+  statement: 承認待ちの申請の一括拒否は、準備中と進行中のセッションで受け付ける
+- id: sessions.participation.rule.bulk-reject-phase-rejected
+  kind: invariant
+  status: active
+  statement: 募集中・完了・中止のセッションでの一括拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
 - id: sessions.participation.rule.bulk-reject-atomic
   kind: invariant
   status: active
@@ -613,6 +621,12 @@
   status: accepted
   decision: 一括拒否は、申請の拒否と通知の作成を DB の関数1回（1つのトランザクション）で行う
   reason: サーバーから1件ずつ呼ぶと、途中で失敗したときに一部の申請だけが消え、通知の有無も食い違う（participation-seat-in-db と同じ考え方）
+- id: sessions.decision.participation-bulk-reject-phase
+  status: accepted
+  decision: 一括拒否は、募集を締め切ったあとの準備中と進行中で受け付ける。募集中は1件ずつ承認・拒否する
+  reason: 開始時刻を過ぎると募集中から自動で進行中になるので、準備中だけにすると、残った申請をまとめて断る機会が無いまま開催を迎える（2026-12-19 にユーザーが決めた）。募集中は申請がまだ増えるので、まとめて断ると後から来た申請と扱いがずれる
+  rejected:
+    - 準備中だけで受け付ける: 募集中から自動で進行中になったセッションでは使えない
 - id: sessions.decision.participation-bulk-reject-target
   status: accepted
   decision: 一括拒否の対象は、絞り込みや検索の条件にかかわらず承認待ちの全件にする。確認に件数を出し、フォーカスは「キャンセル」に置く。成功したら件数を示し、フォーカスを一覧の見出しに移す
