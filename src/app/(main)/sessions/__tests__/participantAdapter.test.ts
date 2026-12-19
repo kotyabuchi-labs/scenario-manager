@@ -20,7 +20,7 @@ import {
 
 /**
  * セッション参加申請・管理機能のアダプターテスト
- * 要件: requirements-session-flow.md Section 3.4, 3.6
+ * 要件: requirements-sessions-participation.md（sessions.participation.*）
  *
  * 対応ユーザーストーリー:
  * - US-S105: PLとして、GMのプロフィールを見て安心して参加申請できる

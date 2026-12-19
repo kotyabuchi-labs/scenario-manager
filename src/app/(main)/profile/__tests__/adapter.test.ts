@@ -7,7 +7,7 @@ import { cleanupUsers, createTestUser } from '@/__tests__/helpers/fixtures';
 
 /**
  * プロフィールアダプター関数のテスト
- * 要件: requirements-profile.md 4.2 getUserById, 4.3 updateUserProfile
+ * 要件: requirements-profile.md の profile.update.persists・profile.input.user-name-taken・profile.update.bio-cleared（結び付けは未）
  *
  * テストフィクスチャで2名のユーザーを作成し、テスト後にクリーンアップする。
  */
