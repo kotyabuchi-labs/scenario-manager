@@ -10,7 +10,7 @@
 
 - 詳細: [requirements-sessions-detail.md](requirements-sessions-detail.md)
 - 参加申請・承認・辞退: [requirements-sessions-participation.md](requirements-sessions-participation.md)
-- 一覧: セッション一覧の要件定義書（一覧の担当が書く）
+- 一覧: [requirements-sessions-list.md](requirements-sessions-list.md)
 
 ## 2. 利用者と権限
 
