@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "0afcf280fd3465f5e0c19c53078a7263eadf34b86583b2049bee30c6b89b3237",
+    "fingerprint": "6d5b543b862d54657b1f33d8af2192f4356138c7ab458c6dd8b111370a673f19",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1504,7 +1504,7 @@
         "hash": "7b4e377a9164718dd2badd54db2877e67b59af89072adc5292ece24b9cb88de9"
       },
       {"path": "src/components/blocks/SessionVisibilitySwitch/index.ts", "hash": "881b51019e11256d5e1fe3d1384eddf9872ab8366460d23032bd5b48ceb2140b"},
-      {"path": "src/components/blocks/SideMenu/SideMenu.tsx", "hash": "25d5f4d10fc76bbb0f3c5252b171506c25170193264bfbb13a8c958088ffb3ec"},
+      {"path": "src/components/blocks/SideMenu/SideMenu.tsx", "hash": "8cd6f44c31e16eb4f6d8c2d1bd4482cb549ca36f6a462c3f8a3002064782855a"},
       {"path": "src/components/blocks/SideMenu/index.ts", "hash": "9c6b04b9e30abda27f9e07d3cc154c570412aa2b5f2ebd00f09916ac3918741e"},
       {"path": "src/components/blocks/SideMenu/navItems.ts", "hash": "a7b369cc12df212d2fb423c66bf9b5971c2de6abbcced71cbe7cfbd42e9fecf1"},
       {"path": "src/components/blocks/SideMenu/styles.ts", "hash": "7ee478310477ac226fc73960527dc60ca615e21b5140e4ea37276c96dd6c5922"},
@@ -10286,21 +10286,21 @@
     {
       "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 25, "column": 25},
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 24, "column": 25},
       "symbol": "SideMenu",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 33, "column": 27},
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 32, "column": 27},
       "symbol": "handleHomeClick",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 42, "column": 25},
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 41, "column": 25},
       "symbol": "renderNavLink",
       "slots": []
     },
@@ -35427,61 +35427,61 @@
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#useAuthPrompt",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 28, "column": 26}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 27, "column": 26}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "to": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 33, "column": 27}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 32, "column": 27}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "to": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 42, "column": 25}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 41, "column": 25}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "to": "function:src/components/blocks/SideMenu/navItems.ts#getSideMenuItems",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 30, "column": 17}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 29, "column": 17}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "to": "function:src/context/auth-context.tsx#useAuth",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 27, "column": 48}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 26, "column": 48}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
       "to": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider/callback:useCallback:openAuthPrompt",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 36, "column": 5}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 35, "column": 5}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
       "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#callback:context:module%3Asrc%2Fcomponents%2Fblocks%2FAuthPrompt%2FauthPromptContext.ts%3AAuthPromptContext%3A0:AuthPromptContext%3Adefault",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 36, "column": 5}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 35, "column": 5}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "to": "function:src/components/blocks/SideMenu/navItems.ts#isNavItemActive",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 43, "column": 20}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 42, "column": 20}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 49, "column": 29}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 48, "column": 29}
     },
     {
       "from": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 52, "column": 26}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 51, "column": 26}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupBasicForm.tsx#SignupBasicForm",
@@ -74206,49 +74206,49 @@
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 25, "column": 25}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 24, "column": 25}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 33, "column": 27}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 32, "column": 27}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 42, "column": 25}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 41, "column": 25}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "module:src/components/blocks/AuthPrompt/index.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 10, "column": 1}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 9, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "module:src/components/blocks/SideMenu/navItems.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 7, "column": 1}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "module:src/components/blocks/SideMenu/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 8, "column": 1}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "module:src/context/index.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 11, "column": 1}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 10, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SideMenu/SideMenu.tsx",
       "to": "module:src/styles/interaction.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 12, "column": 1}
+      "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 11, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SideMenu/index.ts",
@@ -276392,17 +276392,17 @@
       },
       {
         "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu",
-        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 25, "column": 25},
+        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 24, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/handleHomeClick",
-        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 33, "column": 27},
+        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 32, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SideMenu/SideMenu.tsx#SideMenu/renderNavLink",
-        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 42, "column": 25},
+        "source": {"file": "src/components/blocks/SideMenu/SideMenu.tsx", "line": 41, "column": 25},
         "kind": "symbol"
       },
       {
