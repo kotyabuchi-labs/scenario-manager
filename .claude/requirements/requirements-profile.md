@@ -39,6 +39,10 @@
   kind: authorization
   status: active
   statement: 本人でも、自分の権限・認証の ID・Discord のアカウント ID を書き換えようとすると、DB を直接呼んだ場合も拒否され、値は変わらない
+- id: profile.access.signup-own-account
+  kind: authorization
+  status: active
+  statement: 登録の操作を DB を直接呼んで実行しても、Discord のアカウント ID にログインしている本人のもの以外を入れた利用者や、一般の利用者以外の権限を持つ利用者は作られない
 ```
 
 ## 3. 範囲
@@ -168,6 +172,10 @@
   kind: behavior
   status: active
   statement: アカウントの欄の「ログアウト」を押すと、ログアウトしてトップ（/）へ移り、ヘッダーにログインの入口が表示される
+- id: profile.account.logout-failure
+  kind: behavior
+  status: active
+  statement: ログアウトに失敗すると、プロフィール設定に留まり、「ログアウトに失敗しました」と表示され、もう一度「ログアウト」を押せる
 ```
 
 ### 5.4 初回の登録
@@ -224,7 +232,11 @@
 - id: profile.signup.after-complete
   kind: behavior
   status: active
-  statement: 登録を終えて「はじめる」を押すと、再読み込みしなくても、ヘッダーに登録で入れた表示名が表示され、マイページを開くと自分の利用者のページが表示される
+  statement: 登録を終えて「はじめる」を押すと、再読み込みしなくても、ヘッダーに登録で入れた表示名が表示される
+- id: profile.signup.after-complete-my-page
+  kind: behavior
+  status: active
+  statement: 登録を終えて「はじめる」を押したあと、再読み込みせずにマイページを開くと、自分の利用者のページが表示される
 - id: profile.signup.pending
   kind: behavior
   status: active
@@ -317,10 +329,26 @@
   kind: constraint
   status: active
   statement: 更新の状態（変更なし・未保存・更新中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
-- id: profile.layout.responsive
+- id: profile.a11y.signup-labels
   kind: constraint
   status: active
-  statement: PC では見え方の面を左、編集の面を右に並べる。スマホでは見え方の面のあとに編集の面を並べ、状態と「変更を取り消す」「更新する」の段は画面の下に固定する
+  statement: 初回の登録の各欄は見出しの文言をアクセシブル名に持ち、説明かエラーの文言が欄の説明として結び付いている。規則に合わない欄と、使われているユーザーIDの欄は aria-invalid が true になる
+- id: profile.a11y.signup-announced
+  kind: constraint
+  status: active
+  statement: 初回の登録の、ユーザーIDの確認の結果（確認中・使用可能・使用済み）と、スキップや登録の結果は、変わるたびに支援技術に読み上げられる。登録の失敗は警告として読み上げられる
+- id: profile.a11y.signup-focus
+  kind: constraint
+  status: active
+  statement: 初回の登録で「次へ」「戻る」を押すと、移った段の最初の欄にフォーカスが移る。ユーザーIDの重複で1段目に戻ったときはユーザーIDの欄に、登録を終えたときは「はじめる」にフォーカスが移る
+- id: profile.layout.pc
+  kind: constraint
+  status: active
+  statement: PC では見え方の面を左、編集の面を右に並べる
+- id: profile.layout.mobile
+  kind: constraint
+  status: active
+  statement: スマホでは見え方の面のあとに編集の面を並べ、状態と「変更を取り消す」「更新する」の段は画面の下に固定する
 ```
 
 ## 9. 決定事項
@@ -380,12 +408,18 @@
   reason: ほかの画面に性能の約束が無く、測る仕組みも無い（ユーザー確認 2026-12-19）
 - id: profile.decision.favorite-scenarios-later
   status: accepted
-  decision: 好きなシナリオは、初回の登録で入れられるが、編集と利用者のページでの表示は後回し（planned）にする
+  decision: 好きなシナリオは、初回の登録で入れられるが、編集（profile.view.favorite-scenarios-edit）と利用者のページでの表示（requirements-users.md の users.profile.favorite-scenarios）は後回し（planned）にする
   reason: 入れたのに見えないのは不自然だが、見せ方のモックが無い（ユーザー確認 2026-12-19）
 - id: profile.decision.favorite-systems-later
   status: accepted
   decision: 初回の登録の2段目の好きなシステム（旧要件と画面モックにある）は、今は作らず planned にする
   reason: シナリオを選ぶ材料として使い道は見えるが、保存先も見せ方もまだ決まっていない（ユーザー確認 2026-12-19）
+- id: profile.decision.logout-failure
+  status: accepted
+  decision: ログアウトに失敗したら、プロフィール設定に留まって失敗を表示する
+  reason: 失敗しても何も出ないと、ログアウトできたかが分からない（ユーザー確認 2026-12-19）
+  rejected:
+    - 約束にしない: ログアウトできたかを利用者が確かめられない
 - id: profile.decision.preview-same-form
   status: accepted
   decision: 見え方のプレビューは、保存前の入力値をそのまま映す。保存のあとで見え方を作り直す処理は持たない

@@ -1312,8 +1312,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     │
     ├─→ /feedback → /feedback/[id]
     │
-    ├─→ /users（仮ページ、Issue #19）
-    │      └─→ /users/[id]
+    ├─→ /users/@{ユーザーID}（利用者のページ。一覧の /users は作らない）
     │
     └─→ /profile（プロフィール設定）
 ```

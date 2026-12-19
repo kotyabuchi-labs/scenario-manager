@@ -26,7 +26,11 @@
 - id: users.access.edit-link-own-only
   kind: behavior
   status: active
-  statement: 利用者のページの「プロフィールを編集」リンクは、本人が自分のページを開いたときだけ表示され、押すとプロフィール設定（/profile）へ移る
+  statement: 利用者のページの「プロフィールを編集」リンクは、本人が自分のページを開いたときだけ表示される
+- id: users.access.edit-link-opens-settings
+  kind: behavior
+  status: active
+  statement: 自分の利用者のページで「プロフィールを編集」を押すと、プロフィール設定（/profile）へ移る
 - id: users.access.private-account-fields
   kind: authorization
   status: active
@@ -34,7 +38,11 @@
 - id: users.access.history-readable-only
   kind: behavior
   status: active
-  statement: 利用者のページの遊んだセッションと GM・PL の回数には、見ている人が読めるセッションだけが入る。未ログインの利用者が開くと、全体公開でないセッションは一覧にも回数にも入らない
+  statement: 利用者のページの遊んだセッションの一覧には、見ている人が読めるセッションだけが入る。未ログインの利用者が開くと、全体公開でないセッションは一覧に入らない
+- id: users.access.stats-readable-only
+  kind: behavior
+  status: active
+  statement: 利用者のページの GM・PL の回数とよく遊ぶシステムは、見ている人が読めるセッションだけから数える。未ログインの利用者が開くと、全体公開でないセッションは数に入らない
 ```
 
 ## 3. 範囲
@@ -80,11 +88,19 @@
 - id: users.profile.stats
   kind: behavior
   status: active
-  statement: 左の面に GM・PL・レビューの3つの数が表示される。GM は完了したセッションのうち本人が GM だったもの、PL は完了したセッションのうち本人が PL だったものの数で、中止したセッションと観戦は数えない。レビューは本人が書いたレビューの件数
+  statement: 左の面に GM と PL の回数が表示される。GM は完了したセッションのうち本人が GM だったもの、PL は完了したセッションのうち本人が PL だったものの数で、中止したセッションと観戦は数えない。遊んだセッションの一覧の100件の上限に関係なく、見ている人が読める完了したセッションをすべて数える
+- id: users.profile.review-count
+  kind: behavior
+  status: active
+  statement: 左の面に、本人が書いたレビューの件数が表示される
 - id: users.profile.frequent-systems
   kind: behavior
   status: active
-  statement: 左の面の「よく遊ぶシステム」に、完了したセッションのシナリオのシステムを、回数の多い順（同じ回数ならシステム名の順）に最大3つ表示する。完了したセッションが無いときは「よく遊ぶシステム」ごと表示しない
+  statement: 左の面の「よく遊ぶシステム」に、見ている人が読める完了したセッションすべての、シナリオのシステムを、回数の多い順（同じ回数ならシステム名の順）に最大3つ表示する
+- id: users.profile.frequent-systems-empty
+  kind: behavior
+  status: active
+  statement: 完了したセッションが無い利用者のページを開くと、「よく遊ぶシステム」は見出しごと表示されない
 - id: users.profile.member-since
   kind: behavior
   status: active
@@ -108,7 +124,11 @@
 - id: users.profile.last-login
   kind: behavior
   status: active
-  statement: 左の面の利用開始の後ろに、最後にログインした日を日本時間で「・最終ログイン 12月3日」の形で表示する。最後のログインの記録が無い利用者は、利用開始だけを表示する
+  statement: 左の面の利用開始の後ろに、最後にログインした日を日本時間で「・最終ログイン 12月3日」の形で表示する
+- id: users.profile.last-login-none
+  kind: behavior
+  status: active
+  statement: 最後のログインの記録が無い利用者のページを開くと、左の面には利用開始だけが表示され、最終ログインは表示されない
 - id: users.profile.last-login-recorded
   kind: behavior
   status: active
@@ -155,6 +175,10 @@
   kind: behavior
   status: active
   statement: 遊んだセッションが100件を超える利用者のページを開くと、開催日時の新しい100件だけが表示される
+- id: users.history.limit-notice
+  kind: behavior
+  status: active
+  statement: 遊んだセッションが100件を超える利用者のページを開くと、遊んだセッションの一覧の下に「新しい100件を表示しています」と表示される。100件以下の利用者には表示しない
 - id: users.history.row
   kind: behavior
   status: active
@@ -250,10 +274,22 @@
   kind: constraint
   status: active
   statement: プロフィール画像の代替テキストは「{表示名}のプロフィール画像」になる
-- id: users.layout.responsive
+- id: users.a11y.rating
   kind: constraint
   status: active
-  statement: PC ではプロフィールの面を左、節を右に並べ、節の右に目次を出す。スマホでは1列にし、プロフィールの面のあとに節を並べ、目次はボタンで下から開く
+  statement: 書いたレビューの星の評価は、「評価 4 / 5」のように点数を含む名前で支援技術に伝わる
+- id: users.a11y.spoiler-focus
+  kind: constraint
+  status: active
+  statement: ネタバレを含むレビューの「表示する」を押すと、現れた本文にフォーカスが移る
+- id: users.layout.pc
+  kind: constraint
+  status: active
+  statement: PC ではプロフィールの面を左、節を右に並べ、節の右に目次を出す
+- id: users.layout.mobile
+  kind: constraint
+  status: active
+  statement: スマホでは1列にし、プロフィールの面のあとに節を並べ、目次はボタンで下から開く
 ```
 
 ## 9. 決定事項
@@ -275,10 +311,24 @@
   reason: セッション履歴と同じ集合にする。中止は遊んでいないので回数に入れない
 - id: users.decision.history-limit
   status: accepted
-  decision: 遊んだセッションは最新100件までにし、ページ送りは付けない
-  reason: 一度に読む量を抑える。100件を超える利用者は当面いない
+  decision: 遊んだセッションの一覧は最新100件までにし、ページ送りは付けない。GM・PL の回数とよく遊ぶシステムは、この上限に関係なく、見ている人が読める完了したセッションをすべて数える
+  reason: 一度に読む量を抑える。100件を超える利用者は当面いない。回数は経歴として見られるので、上限で頭打ちにしない（ユーザー確認 2026-12-19）
   rejected:
     - ページ送り・続きを読む: 今の利用者の規模では要らない
+    - 回数も直近100件の中で数える: 100件を超える利用者の回数が実際より小さくなる
+- id: users.decision.history-limit-notice
+  status: accepted
+  decision: 遊んだセッションが100件を超えるときだけ、新しい100件を表示していることを一覧の下で知らせる
+  reason: 回数は全件から数えるので、100件を超える利用者は回数と一覧の行数が合わなくなる。その理由を画面で分かるようにする（ユーザー確認 2026-12-19）
+  rejected:
+    - 知らせない: 回数と行数の食い違いの理由が分からない
+- id: users.decision.no-list-limits
+  status: accepted
+  decision: 主催中の募集と書いたレビューには、件数の上限を付けない
+  reason: 募集は同時に多くならない。レビューは1つのシナリオに1件で、当面は少ない（ユーザー確認 2026-12-19）
+  rejected:
+    - レビューだけ100件まで: 今の規模では要らない
+    - 両方に上限を付ける: 今の規模では要らない
 - id: users.decision.frequent-systems-max
   status: accepted
   decision: よく遊ぶシステムは最大3つ
@@ -290,7 +340,7 @@
 - id: users.decision.url-by-user-name
   status: accepted
   decision: 利用者のページの URL は「/users/@{ユーザーID}」にし、サイトの中のリンクもこの形にそろえる。内部の ID の URL（/users/{内部の ID}）も引き続き開ける。ユーザーIDを変えたあとの古い URL は見つからない画面にし、転送しない
-  reason: 人に伝えやすく、プロフィール設定の補足文（「プロフィールのURLになります」）とも合う。「@」を付けると、内部の ID と同じ形のユーザーIDがあっても見分けられ、画面の表示（「@taro」）とも同じ形になる。内部の ID の URL を残すのは、既に共有されたリンクを切らないため。転送しないのは、ユーザーIDの変更の履歴を持たずに済ませるため（ユーザー確認 2026-12-19）
+  reason: 人に伝えやすく、プロフィール設定の補足文（「プロフィールのURLになります」）とも合う。「@」を付けると、内部の ID と同じ形のユーザーIDがあっても見分けられ、画面の表示（「@taro」）とも同じ形になる。内部の ID の URL を残すのは、既に共有されたリンクを切らないため。転送しないのは、ユーザーIDの変更の履歴を持たずに済ませるため。古いユーザーIDはほかの利用者が取り直せるので、共有済みの古い URL が別の人のページを開くことがある（ユーザー確認 2026-12-19）
   rejected:
     - 内部の ID の URL だけにして補足文を直す: ユーザーIDで開けることを選んだ
     - /users/{ユーザーID}（@ なし）: 26文字の英大文字と数字だけのユーザーIDが内部の ID と見分けられない
@@ -304,10 +354,11 @@
     - セッションを作った人: 遊んだセッションの GM の判定と食い違う
 - id: users.decision.public-fields
   status: accepted
-  decision: 利用者の情報のうち、Discord のアカウント ID・認証の ID・DM の受け取りの設定（と回答の日時）は本人だけが読めるようにする。画面に出す項目（表示名・ユーザーID・自己紹介・画像・登録日・最終ログイン）は誰でも読める
+  decision: 利用者の情報のうち、Discord のアカウント ID・認証の ID・DM の受け取りの設定（と回答の日時）は本人だけが読めるようにする。ほかの項目（表示名・ユーザーID・自己紹介・画像・登録日・最終ログイン・権限・更新日時・好きなシナリオ）は誰でも読める
   reason: Discord のアカウント ID は Discord 上の本人を特定でき、DM の設定は本人の同意の記録で、他人に見せる理由が無い（ユーザー確認 2026-12-19）
   rejected:
     - 全員が全項目を読める（今の DB）: 本人を特定できる情報と同意の記録が漏れる
+    - 権限と更新日時も本人だけにする: ユーザーが公開と決めた（ユーザー確認 2026-12-19）
 - id: users.decision.last-login-public
   status: accepted
   decision: 最終ログインを記録し、利用者のページに日付だけを出す
