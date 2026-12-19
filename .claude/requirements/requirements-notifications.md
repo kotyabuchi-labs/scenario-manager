@@ -351,7 +351,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.create.application-received-keeper
   kind: invariant
   status: active
-  statement: 作成者でない GM がいるセッションにプレイヤーが参加を申請すると、その GM にも、参加申請が届いた通知が1件作られる
+  statement: 作成者でない GM がいるセッションに、利用者がどの枠でも参加を申請すると、その GM にも、参加申請が届いた通知が1件作られる
 - id: notifications.create.application-approved
   kind: invariant
   status: active

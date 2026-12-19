@@ -69,10 +69,6 @@
   kind: behavior
   status: active
   statement: 作成者でも GM でもないログイン済みの利用者が参加申請の管理画面を開くと、そのセッションの詳細に移る
-- id: sessions.participation.access.applications-page-load-error
-  kind: behavior
-  status: active
-  statement: 主催者が開いた参加申請の管理画面で申請の一覧の取得に失敗すると、読み込めなかったことを示すエラーと「再試行」が表示される
 - id: sessions.participation.access.applications-link-manager-only
   kind: behavior
   status: active
@@ -92,7 +88,7 @@
 - 申請・承認・辞退・中止の通知（[requirements-notifications.md](requirements-notifications.md) の 5.3・6）
 - 募集の一覧と募集詳細からの申請（募集の要件定義書。担当は別）
 - セッション作成時に参加者を指定する操作（セッション作成の要件定義書）
-- 日程調整とスケジュールの提出（日程調整の要件定義書）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、日程調整の要件定義書の `sessions.schedule.withdrawn-kept`
+- 日程調整とスケジュールの提出（日程調整の要件定義書）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、日程調整の要件定義書で扱う（#151）
 - PC（HO）番号の割り当て（Issue #40 で扱う）
 
 参加の枠は GM・プレイヤー・観戦者、参加の状態は申請中・確定・辞退済みの3つ。拒否された申請は記録に残らない（`sessions.participation.rule.reject-allows-reapply`）。
@@ -387,6 +383,10 @@
   kind: constraint
   status: active
   statement: 一括拒否の理由は任意で200文字まで。201文字以上の理由の一括拒否は、サーバーが受け付けず、申請は申請中のまま残る
+- id: sessions.participation.error.applications-load
+  kind: behavior
+  status: active
+  statement: 主催者が開いた参加申請の管理画面で申請の一覧の取得に失敗すると、読み込めなかったことを示すエラーと「再試行」が表示される
 - id: sessions.participation.error.apply
   kind: behavior
   status: active
@@ -532,7 +532,7 @@
     - プレイヤーとして残す: 席が要り、満席では交代できない
 - id: sessions.decision.participation-keeper-replace-confirm
   status: accepted
-  decision: GM の交代の確認には、今の GM と申請者の名前を並べ、フォーカスは「キャンセル」に置く。前の GM が提出したスケジュールは、辞退と同じく残す（日程調整の要件定義書の `sessions.schedule.withdrawn-kept`）
+  decision: GM の交代の確認には、今の GM と申請者の名前を並べ、フォーカスは「キャンセル」に置く。前の GM が提出したスケジュールは、辞退と同じく残す（日程調整の要件定義書で扱う。#151）
   reason: 2026-12-19 にユーザーが決めた。交代は前の GM を参加から外すので、誰が外れるかを確認の中で示し、誤って押しても何も起きない側から始める
 - id: sessions.decision.participation-keeper-withdraw
   status: accepted
@@ -540,6 +540,10 @@
   reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
+- id: sessions.decision.participation-bulk-reject-atomic
+  status: accepted
+  decision: 一括拒否は、申請の拒否と通知の作成を DB の関数1回（1つのトランザクション）で行う
+  reason: サーバーから1件ずつ呼ぶと、途中で失敗したときに一部の申請だけが消え、通知の有無も食い違う（participation-seat-in-db と同じ考え方）
 - id: sessions.decision.participation-bulk-reject-target
   status: accepted
   decision: 一括拒否の対象は、絞り込みや検索の条件にかかわらず承認待ちの全件にする。確認に件数を出し、フォーカスは「キャンセル」に置く。成功したら件数を示し、フォーカスを一覧の見出しに移す
