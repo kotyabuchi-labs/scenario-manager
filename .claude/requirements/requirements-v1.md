@@ -120,18 +120,20 @@ TRPGプレイヤーが**快適にセッションを計画・実行**し、**思�
 | discordId | string | ○ | Discord連携用（ユニーク） |
 | userName | string | ○ | システム内一意のID（変更可） |
 | nickname | string | ○ | 表示名 |
-| bio | string | - | 自己紹介（500文字以内） |
+| bio | string | - | 自己紹介 |
 | image | string | - | プロフィール画像URL |
 | role | enum | ○ | MEMBER / MODERATOR |
 | lastloginAt | timestamp | - | 最終ログイン日時 |
+
+ユーザーID・表示名・自己紹介の入力の規則は [requirements-profile.md](requirements-profile.md) の 7 を正本にする。
 
 ### 3.3 ユーザーストーリー
 
 ```
 US-001: ユーザーとして、Discordアカウントでログインできる
-US-002: ユーザーとして、プロフィールを編集できる
+US-002: ユーザーとして、プロフィールを編集できる（requirements-profile.md）
 US-003: ユーザーとして、自分の参加セッション履歴を確認できる
-US-004: ユーザーとして、自分のレビュー履歴を確認できる
+US-004: ユーザーとして、自分のレビュー履歴を確認できる（requirements-users.md の 5.4）
 US-005: ユーザーとして、お気に入りシナリオを管理できる
 ```
 
@@ -531,9 +533,8 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 | セッション履歴 | /sessions/history | 終わったセッションの一覧 |
 | セッション履歴の詳細 | /sessions/history/[id] | 終わったセッションの詳細 |
 | スケジュール | /schedules | 仮ページ（中身は未実装、Issue #19） |
-| ユーザー一覧 | /users | 仮ページ（中身は未実装、Issue #19） |
-| ユーザー詳細 | /users/[id] | プロフィール・履歴 |
-| プロフィール設定 | /profile | 自分のプロフィールの編集 |
+| ユーザー詳細 | /users/[id] | プロフィール・履歴（[requirements-users.md](requirements-users.md)。一覧の /users は作らない） |
+| プロフィール設定 | /profile | 自分のプロフィールの編集（[requirements-profile.md](requirements-profile.md)） |
 | フィードバック一覧 | /feedback | 要望・不具合の一覧・投稿 |
 | フィードバック詳細 | /feedback/[id] | 詳細・投票・コメント |
 | サービスについて | /about | 概要と権利表記 |
@@ -593,8 +594,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     │
     ├─→ /feedback → /feedback/[id]
     │
-    ├─→ /users（仮ページ、Issue #19）
-    │      └─→ /users/[id]
+    ├─→ /users/@{ユーザーID}（利用者のページ。一覧の /users は作らない）
     │
     └─→ /profile（プロフィール設定）
 ```
