@@ -46,7 +46,7 @@ pnpm quality:changed --base <base-ref> --no-shadow
 | イベント | 静的比較 | runtime |
 | --- | --- | --- |
 | PR → main/develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
-| merge_group（マージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local |
+| merge_group（マージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local （PRのCIが同じ中身・同じ比較元で全件を通っていれば省く。下の `reuse`） |
 | push → develop（mainはキューが検査したコミットがそのまま入るので流さない） | event.before | 全required＋全legacy-local |
 | schedule | default branchのイベントSHA自身 | 全required＋全legacy-local |
 | workflow_dispatch | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
@@ -59,6 +59,7 @@ merge_groupとpushで、headが「比較元を第1親とするマージコミッ
 
 実行は次のjobに分ける。
 
+0. `reuse`（merge_groupだけ）: 組が「組の親へのマージコミット」で、中身（tree）がPRのheadと同じで、PRのheadで成功したTest workflowの計画（`e2e-plan` artifact）が組の親を比較元にした全件（`effectivePlanDigest` が `fullPlanDigest` と同じ）なら、`reuse=true` を出す（`scripts/e2e/mergeQueueReuse.ts`）。このとき1〜5を飛ばし、6は照合せずに成功だけを返す。PRのCIは普段は差分で絞った実行なので、多くの組は全件を流す。前に別のPRがある、最新のmainを取り込んでいない、判断に失敗した、のいずれも全件に倒す。
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して4つのrunnerで実行。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
