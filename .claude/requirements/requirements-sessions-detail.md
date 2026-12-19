@@ -137,7 +137,7 @@
 
 - 参加申請・申請の取り消し・承認・拒否・辞退（[requirements-sessions-participation.md](requirements-sessions-participation.md)）
 - キャラシの登録を促す操作（[requirements-notifications.md](requirements-notifications.md) の 5.4・7・8）
-- 日程の調整・確定とスケジュールの提出（日程調整の要件定義書）。この画面では、そこへ移る導線だけを扱う
+- 日程の調整・確定とスケジュールの提出（[requirements-sessions-schedule.md](requirements-sessions-schedule.md)）。この画面では、そこへ移る導線だけを扱う
 - セッション一覧と2ペインの切り替え（セッション一覧の要件定義書）
 - 終わったセッションの履歴の詳細（セッション履歴の要件定義書）
 - PC（HO）番号の割り当て（Issue #40 で扱う）
@@ -652,7 +652,7 @@
     - 解除でも通知する: 解除は選び直す途中で起きることが多く、次のシナリオを設定すればその通知が届く。短い間に同じ卓から2通届く
 - id: sessions.decision.detail-dropped-old-features
   status: accepted
-  decision: 旧要件にあった会場のリンクの「コピー」ボタンと、観戦者の人数の上限は作らない。リンク集の「Googleカレンダーに追加」は日程調整の要件定義書に任せる
+  decision: 旧要件にあった会場のリンクの「コピー」ボタンと、観戦者の人数の上限は作らない。リンク集の「Googleカレンダーに追加」は[requirements-sessions-schedule.md](requirements-sessions-schedule.md)に任せる
   reason: 2026-12-19 にユーザーが決めた。コピーはリンクを開けば足りる。観戦者は人数で卓が壊れない（sessions.decision.participation-seat-player-only）。カレンダーへの追加は日程の話題
 - id: sessions.decision.detail-cancel-keeps-availability
   status: accepted

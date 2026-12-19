@@ -96,7 +96,7 @@
 - 申請・承認・辞退・中止の通知（[requirements-notifications.md](requirements-notifications.md) の 5.3・6）
 - 募集の一覧と募集詳細からの申請（募集の要件定義書。担当は別）
 - セッション作成時に参加者を指定する操作（セッション作成の要件定義書）
-- 日程調整とスケジュールの提出（日程調整の要件定義書）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、日程調整の要件定義書で扱う（#151）
+- 日程調整とスケジュールの提出（[requirements-sessions-schedule.md](requirements-sessions-schedule.md)）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、[requirements-sessions-schedule.md](requirements-sessions-schedule.md)の `sessions.schedule.withdrawn-kept`
 - PC（HO）番号の割り当て（Issue #40 で扱う）
 
 参加の枠は GM・プレイヤー・観戦者、参加の状態は申請中・確定・辞退済みの3つ。拒否された申請は記録に残らない（`sessions.participation.rule.reject-allows-reapply`）。
@@ -609,7 +609,7 @@
     - プレイヤーとして残す: 席が要り、満席では交代できない
 - id: sessions.decision.participation-keeper-replace-confirm
   status: accepted
-  decision: GM の交代の確認には、今の GM と申請者の名前を並べ、フォーカスは「キャンセル」に置く。前の GM が提出したスケジュールは、辞退と同じく残す（日程調整の要件定義書で扱う。#151）
+  decision: GM の交代の確認には、今の GM と申請者の名前を並べ、フォーカスは「キャンセル」に置く。前の GM が提出したスケジュールは、辞退と同じく残す（[requirements-sessions-schedule.md](requirements-sessions-schedule.md) の `sessions.schedule.withdrawn-kept`）
   reason: 2026-12-19 にユーザーが決めた。交代は前の GM を参加から外すので、誰が外れるかを確認の中で示し、誤って押しても何も起きない側から始める
 - id: sessions.decision.participation-keeper-withdraw
   status: accepted
