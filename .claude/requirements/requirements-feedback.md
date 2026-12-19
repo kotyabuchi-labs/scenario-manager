@@ -1,669 +1,714 @@
-# フィードバック管理システム 詳細要件定義書
+# フィードバック 要件定義書
 
-**作成日**: 2026-01-21
-**最終更新**: 2026-02-15（UX/技術レビュー指摘反映）
+- 状態: 確定
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
+- 関連する計画: docs/plans/done/home-feedback-mock-redesign.md、docs/plans/done/feedback-deferred-items.md、docs/plans/done/dialogs-mock-redesign.md、docs/plans/feedback-screenshot-attachment.md
 
----
+## 1. 目的
 
-## 目次
+利用者が不具合や要望に気づいたとき、どの画面からでもすぐに運営へ送れるようにする。送られた声は、ログイン済みの利用者どうしで見られるようにし、同じ要望は投票とコメントで1か所に集める。運営は状態と優先度を付けて対応を進め、投稿者は詳細の画面で対応の状況を確かめられる。
 
-- [1. 概要](#1-概要)
-- [2. データモデル](#2-データモデル)
-- [3. ユーザー向け機能](#3-ユーザー向け機能)
-- [4. 管理者向け機能](#4-管理者向け機能)
-- [5. 通知機能](#5-通知機能)
-- [6. セキュリティ・荒らし対策](#6-セキュリティ荒らし対策)
-- [7. URL設計](#7-url設計)
-- [8. 実装優先度](#8-実装優先度)
-- [9. ユーザーストーリー](#9-ユーザーストーリー)
+## 2. 利用者と権限
 
----
+表は概要で、約束の正本は下の criteria。投票の権限は [requirements-feedback-vote.md](requirements-feedback-vote.md) の 2 に従う。
 
-## 1. 概要
+| 利用者 | できること | できないこと |
+|--------|-----------|-------------|
+| 未ログイン | なし（一覧と詳細ではログインを案内する） | 一覧・詳細を見る、送る、コメントする |
+| ログイン済み（MEMBER） | 一覧・詳細を見る、送る、コメントする、自分の投稿を編集する（新規・検討中のとき）・削除する（新規のとき） | 他人の投稿を編集・削除する、状態・優先度・運営メモを変える、運営のコメントを書く、運営メモ・優先度・送ったときのページの URL とブラウザの情報を見る |
+| 運営（MODERATOR） | MEMBER のすべて、状態・優先度・運営メモを変える、運営としてコメントする。今後: 投稿の削除・統合、管理の画面 | 他人の投稿の種類・題名・詳細を書き換える |
 
-### 1.1 目的
-
-ユーザーからのバグ報告・機能要望を収集・管理し、開発改善に活かす仕組みを提供する。
-
-### 1.2 設計原則
-
-| 原則 | 説明 |
-|------|------|
-| **低フリクション** | 3クリック以内で報告完了 |
-| **透明性** | 報告の進捗がユーザーに見える |
-| **重複防止** | 同じ要望は投票で集約 |
-| **荒らし防止** | ログイン必須、通報機能 |
-
-### 1.3 決定事項
-
-| 項目 | 決定 |
-|------|------|
-| 通知方法 | システム内通知のみ |
-| 公開範囲 | ログイン済みユーザーのみ |
-| 管理者権限 | 既存のMODERATORロールを使用 |
-| ストレージ | Cloudflare R2（既存のアップロード基盤を再利用） |
-| アイコン | `@phosphor-icons/react/ssr`（プロジェクト規約に準拠） |
-
----
-
-## 2. データモデル
-
-### 2.1 feedbacks テーブル
-
-| フィールド | 型 | 必須 | 説明 |
-|-----------|-----|------|------|
-| feedbackId | ULID | ○ | 主キー |
-| userId | FK | ○ | 投稿者 |
-| category | enum | ○ | BUG / FEATURE / UI_UX / OTHER |
-| title | string | ○ | タイトル（100文字以内） |
-| description | text | ○ | 詳細説明（2000文字以内） |
-| pageUrl | string | - | 報告時のページURL |
-| screenshotUrl | string | - | スクリーンショット（Cloudflare R2） |
-| browserInfo | text | - | UA、画面サイズ等（JSON文字列として格納、自動収集） |
-| status | enum | ○ | NEW / TRIAGED / PLANNED / IN_PROGRESS / DONE / WONT_FIX / DUPLICATE |
-| priority | enum | - | LOW / MEDIUM / HIGH / CRITICAL |
-| voteCount | integer | ○ | 投票数（デフォルト: 0）※ DBトリガーで自動更新（10.4参照） |
-| mergedIntoId | FK | - | 重複時のマージ先 |
-| adminNote | text | - | 管理者メモ（内部用、非公開） |
-| createdAt | timestamp | ○ | 作成日時 |
-| updatedAt | timestamp | ○ | 更新日時 |
-| resolvedAt | timestamp | - | 解決日時 |
-
-### 2.2 feedbackVotes テーブル
-
-| フィールド | 型 | 必須 | 説明 |
-|-----------|-----|------|------|
-| feedbackId | FK | ○ | フィードバックID |
-| userId | FK | ○ | 投票者 |
-| createdAt | timestamp | ○ | 投票日時 |
-
-※ PRIMARY KEY (feedbackId, userId)
-
-### 2.3 feedbackComments テーブル
-
-| フィールド | 型 | 必須 | 説明 |
-|-----------|-----|------|------|
-| commentId | ULID | ○ | 主キー |
-| feedbackId | FK | ○ | フィードバックID |
-| userId | FK | ○ | 投稿者 |
-| content | text | ○ | コメント内容（1000文字以内） |
-| isOfficial | boolean | ○ | 運営からの回答か（デフォルト: false） |
-| createdAt | timestamp | ○ | 作成日時 |
-
-### 2.4 notifications テーブル（システム内通知用）
-
-| フィールド | 型 | 必須 | 説明 |
-|-----------|-----|------|------|
-| notificationId | ULID | ○ | 主キー |
-| userId | FK | ○ | 通知先ユーザー |
-| type | enum | ○ | FEEDBACK_STATUS_CHANGED / FEEDBACK_COMMENT / etc. |
-| title | string | ○ | 通知タイトル |
-| message | text | ○ | 通知本文 |
-| linkUrl | string | - | 遷移先URL |
-| isRead | boolean | ○ | 既読フラグ（デフォルト: false） |
-| createdAt | timestamp | ○ | 作成日時 |
-
-> テーブルの列・保存期間・作り方は `requirements-notifications.md` を正とする（作成から半年で既読・未読を問わず削除。未読の上限は設けない）。
-
-### 2.5 Enum定義
-
-Enum は PostgreSQL で `CREATE TYPE` として定義し、`supabase gen types typescript` で TypeScript 型を再生成する。
-アプリケーション側では `src/db/enum.ts` に `{ value, label }` オブジェクトとして定義する（既存パターンに準拠）。
-
-**カテゴリ**:
-
-| 内部値 | 表示名 |
-|--------|--------|
-| BUG | バグ報告 |
-| FEATURE | 機能要望 |
-| UI_UX | UI/UX改善 |
-| OTHER | その他 |
-
-**ステータス**:
-
-| 内部値 | ユーザー向け表示名 | 説明 |
-|--------|-------------------|------|
-| NEW | 受付中 | 新規（未トリアージ） |
-| TRIAGED | 検討中 | トリアージ済み |
-| PLANNED | 対応予定 | 対応が決定 |
-| IN_PROGRESS | 対応中 | 実装中 |
-| DONE | 完了 | 対応完了 |
-| WONT_FIX | 見送り | 対応しない |
-| DUPLICATE | 統合済み | 重複としてマージ済み |
-
-**優先度**:
-
-| 内部値 | 表示名 |
-|--------|--------|
-| LOW | 低 |
-| MEDIUM | 中 |
-| HIGH | 高 |
-| CRITICAL | 緊急（本番障害等） |
-
-**通知タイプ**:
-
-| 内部値 | 説明 |
-|--------|------|
-| FEEDBACK_STATUS_CHANGED | フィードバックのステータス変更 |
-| FEEDBACK_COMMENT | フィードバックへのコメント |
-| FEEDBACK_MERGED | フィードバックがマージされた |
-
-※ これらの Enum は DB 側に既に作成済み。`src/db/enum.ts` にも定義済み。
-
----
-
-## 3. ユーザー向け機能
-
-### 3.1 フィードバック投稿への導線（全ページ共通）
-
-**配置**: 既存の SpeedDialFAB 内のメニュー項目として統合済み
-
-**アクセス方法**:
-1. 画面右下の SpeedDialFAB を開く
-2. 「フィードバック」メニュー項目を選択
-3. FeedbackModal が表示される
-
-※ SpeedDial 経由で2タップで投稿フォームに到達。「3クリック以内」の原則を満たす。
-
-**フィードバック一覧への導線**:
-- SpeedDialFAB メニューに「みんなのフィードバックを見る」リンクを追加 → `/feedback` へ遷移
-- FeedbackModal 内のヒントボックス「既存のフィードバックを検索する」→ `/feedback` へのリンクとして機能させる
-- モバイル: BottomNav の SpeedDial からも同様にアクセス可能
-
-### 3.2 フィードバック投稿フォーム（モーダル）
-
-**投稿方法はモーダルのみ**。専用ページ（`/feedback/new`）は設けない。既存の FeedbackModal 実装を正とする。
-
-```
-┌─────────────────────────────────────────────────────┐
-│ フィードバックを送る                          [×]   │
-├─────────────────────────────────────────────────────┤
-│                                                     │
-│ 種類:                                               │
-│ [● バグ報告] [○ 機能要望] [○ UI改善] [○ その他]   │
-│                                                     │
-│ タイトル（必須）:                                   │
-│ ┌─────────────────────────────────────────────────┐ │
-│ │                                                 │ │
-│ └─────────────────────────────────────────────────┘ │
-│                                                     │
-│ 詳細（必須）:                                       │
-│ ┌─────────────────────────────────────────────────┐ │
-│ │                                                 │ │
-│ │                                                 │ │
-│ │                                                 │ │
-│ └─────────────────────────────────────────────────┘ │
-│                                                     │
-│ [Camera スクリーンショットを追加]                    │
-│                                                     │
-│ ───────────────────────────────────────────────────│
-│ Lightbulb 同じ要望がないか確認してみましょう        │
-│    [みんなのフィードバックを見る →]  (/feedback)    │
-│ ───────────────────────────────────────────────────│
-│                                                     │
-│ [送信する]  [キャンセル]                           │
-└─────────────────────────────────────────────────────┘
+```criteria
+- id: feedback.access.guest-list-login-required
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者が一覧を開くと、投稿の一覧の代わりに「フィードバックを見るにはログインが必要です」と表示される
+- id: feedback.access.guest-detail-login-required
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者が存在する投稿の詳細を開くと、投稿の中身の代わりに「フィードバックの詳細を見るにはログインが必要です」と表示される
+- id: feedback.access.guest-post-entry-hidden
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者には、クイック操作の「フィードバック」と、ヘッダーの「フィードバックを送る」が表示されない
+- id: feedback.access.edit-button-visibility
+  kind: behavior
+  status: active
+  statement: 詳細の編集ボタンは、投稿者本人が状態が新規か検討中の自分の投稿を開いたときだけ表示される
+- id: feedback.access.delete-button-visibility
+  kind: behavior
+  status: active
+  statement: 詳細の削除ボタンは、投稿者本人が状態が新規の自分の投稿を開いたときだけ表示される
+- id: feedback.access.admin-section-hidden
+  kind: behavior
+  status: active
+  statement: 運営以外の利用者が詳細を開いても、「管理者設定」は表示されない
+- id: feedback.access.priority-hidden
+  kind: behavior
+  status: active
+  statement: 運営以外の利用者が詳細を開いても、優先度は表示されない。運営が開くと、見出しに「優先度 高」のように表示される
+- id: feedback.access.post-requires-login
+  kind: authorization
+  status: active
+  statement: ログインしていない呼び出しでフィードバックを送る操作を実行すると「ログインが必要です」のエラーを返し、投稿は作られない
+- id: feedback.access.comment-requires-login
+  kind: authorization
+  status: active
+  statement: ログインしていない呼び出しでコメントを送る操作を実行すると「ログインが必要です」のエラーを返し、コメントは作られない
+- id: feedback.access.edit-author-only
+  kind: authorization
+  status: active
+  statement: 投稿者以外の利用者（運営を含む）が投稿の種類・題名・詳細を書き換えようとすると拒否され、投稿は変わらない
+- id: feedback.access.edit-status-limited
+  kind: authorization
+  status: active
+  statement: 投稿者が、状態が新規・検討中のどちらでもない自分の投稿の種類・題名・詳細を書き換えようとすると、Server Action を通さずに DB を直接呼んだ場合も拒否され、投稿は変わらない
+- id: feedback.access.delete-author-only
+  kind: authorization
+  status: active
+  statement: 投稿者でも運営でもない利用者が投稿を削除しようとすると拒否され、投稿は残る
+- id: feedback.access.delete-status-limited
+  kind: authorization
+  status: active
+  statement: 投稿者が、状態が新規でない自分の投稿を削除しようとすると、Server Action を通さずに DB を直接呼んだ場合も拒否され、投稿は残る
+- id: feedback.access.admin-fields-moderator-only
+  kind: authorization
+  status: active
+  statement: 運営以外の利用者が投稿の状態・優先度・運営メモを書き換えようとすると拒否され、値は変わらない。ただし投稿者が検討中の自分の投稿を編集して新規に戻す場合は除く
+- id: feedback.access.official-comment-moderator-only
+  kind: authorization
+  status: active
+  statement: 運営以外の利用者が運営のコメントとしてコメントを作ろうとすると拒否され、コメントは作られない
+- id: feedback.access.admin-note-private
+  kind: authorization
+  status: active
+  statement: 運営以外の利用者は、未ログインを含めどの経路からも運営メモを読めない
+- id: feedback.access.context-private
+  kind: authorization
+  status: active
+  statement: 運営以外の利用者は、未ログインを含めどの経路からも、送ったときのページの URL とブラウザの情報を読めない
+- id: feedback.access.guest-cannot-read
+  kind: authorization
+  status: active
+  statement: ログインしていない呼び出しでは、DB を直接呼んでも、投稿・コメント・状態の履歴を読めない
+- id: feedback.access.screenshot-login-only
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しで添付の画像を取得しようとすると拒否され、画像は返らない
+- id: feedback.access.screenshot-referenced-only
+  kind: authorization
+  status: active
+  statement: どの投稿にも添付されていない画像は、ログイン済みの利用者が取得しようとしても返らない
 ```
 
-**自動収集情報**（ユーザー入力不要）:
-- 現在のページURL（`pageUrl`）
-- ブラウザ情報（`browserInfo`）
-  - User Agent
-  - 画面サイズ
-  - 言語設定
+## 3. 範囲
 
-**バリデーション**:
-| フィールド | ルール |
-|-----------|--------|
-| category | 必須、enum値 |
-| title | 必須、1〜100文字 |
-| description | 必須、1〜2000文字 |
-| screenshotUrl | 任意、画像URL形式 |
+### 対象
 
-**レート制限到達時**:
-- フォームを開く前に残り投稿数をチェック
-- 制限到達時はフォームを開かず、メッセージを表示:「本日の投稿上限（10件）に達しました。明日再度お試しください」
+- 送るダイアログ（新規と編集）と、送る入口
+- スクリーンショットの添付と表示
+- 一覧（`/feedback`）の絞り込み・検索・並び順・読み込み
+- 詳細（`/feedback/[id]`）の表示・対応の状況・統合の表示
+- コメント
+- 投稿者による編集と削除
+- 運営による状態・優先度・運営メモの変更と、運営としてのコメント
+- 投稿とコメントの回数の制限
+- 今後の運営の操作（運営による削除・統合・管理の画面・一括操作・通報）。criteria は planned
 
-### 3.3 フィードバック一覧ページ（/feedback）
+### 範囲外
 
-**アクセス条件**: ログイン必須
+- 投票（[requirements-feedback-vote.md](requirements-feedback-vote.md)）
+- 通知の作成と表示（[requirements-notifications.md](requirements-notifications.md)。状態の変更・運営のコメント・統合の通知はそちらの criteria が正本）
+- 画面の要素を選んで添付する機能（GitHub Issue #33。決まったら要件を足す）
+- コメントの編集と削除（今は誰もできない。必要になったら要件を足す）
+- ロードマップの公開・GitHub Issue との連携・似た投稿の自動提案（旧要件の Phase 3。決まっていない）
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│ フィードバック                        [+ 新規投稿]          │
-├─────────────────────────────────────────────────────────────┤
-│ [すべて] [バグ] [機能要望] [UI改善] [自分の投稿]           │
-├─────────────────────────────────────────────────────────────┤
-│ 検索: [________________]                                    │
-│ ステータス: [検討中も表示 ✓]                               │
-│ ソート: [投票数順 ▼]                                       │
-├─────────────────────────────────────────────────────────────┤
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [▲ 42]  検索結果の保存機能が欲しい         [機能要望]  │ │
-│ │         よく使う検索条件を保存して...       [対応予定]  │ │
-│ │         投稿者: yamada  3日前  コメント: 5             │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [▲ 28]  カレンダー表示でセッションが重なる   [バグ]    │ │
-│ │         同じ日に複数セッションがある...      [対応中]   │ │
-│ │         投稿者: tanaka  1週間前  コメント: 3           │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│                                                             │
-│ [もっと見る]                                                │
-└─────────────────────────────────────────────────────────────┘
-```
+## 4. 利用者の流れ
 
-**Empty State（0件時の表示）**:
+ログイン済みの利用者:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│ フィードバック                        [+ 新規投稿]          │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│              まだフィードバックがありません。                │
-│              最初の投稿者になりましょう！                    │
-│                                                             │
-│              [フィードバックを投稿する]                      │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
+1. どの画面でも、クイック操作（PC は右下のボタン、スマホは下のナビ）の「フィードバック」を押す。一覧と詳細では、ヘッダーの「フィードバックを送る」も使える
+2. ダイアログで種類を選び、題名と詳細を書く。必要ならスクリーンショットを添付する
+   - 似た声がないか、ダイアログの「みんなのフィードバックを見る」から一覧で確かめられる
+   - その日の上限（10件）に達していれば、フォームの代わりに上限の案内が出る
+3. 送るとお礼が表示される。送ったときのページの URL とブラウザの情報も一緒に記録される
+4. 一覧で同じ要望を探し、投票やコメントで声を足す
+5. 自分の投稿の詳細で、対応の状況と運営のコメントを確かめる
+   - 新規・検討中のうちは内容を直せる（検討中で直すと新規に戻る）。新規のうちは削除できる
 
-- カテゴリフィルタで0件の場合:「この種類のフィードバックはまだありません」
-- 検索結果0件の場合:「検索条件に一致するフィードバックが見つかりませんでした」
+運営:
 
-**カード表示情報**:
-| 項目 | 説明 |
-|------|------|
-| 投票数 | 左端に大きく表示、投票ボタン兼用 |
-| タイトル | フィードバックタイトル |
-| カテゴリバッジ | バグ報告 / 機能要望 / UI改善 / その他 |
-| ステータスバッジ | 受付中 / 検討中 / 対応予定 / 対応中 / 完了 等（日本語表示） |
-| 説明（冒頭） | 50文字程度でトランケート |
-| 投稿者名 | ユーザー名 |
-| 投稿日時 | 相対時間（3日前 等） |
-| コメント数 | コメントがある場合のみ表示 |
+1. 一覧で状態を絞り込み、詳細を開く
+2. 詳細の「管理者設定」で状態・優先度・運営メモを変えて保存する
+3. コメント欄から書くと、運営のコメント（「運営チーム」）になる
+4. 今後: 重複した投稿を統合する、不適切な投稿を削除する、管理の画面でまとめて扱う
 
-**投票ボタン**: [requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする（表示・操作・アクセシビリティ）。
+## 5. 機能要件
 
-**フィルタ・ソート**:
-| 条件 | 選択肢 |
-|------|--------|
-| カテゴリ | すべて / バグ / 機能要望 / UI改善 / その他 |
-| タブ | すべて / 自分の投稿 |
-| ステータス | デフォルトは対応予定・対応中・完了のみ。トグルで検討中も表示 |
-| 検索 | タイトル・説明の部分一致 |
-| ソート | 投票数順（既定。[requirements-feedback-vote.md](requirements-feedback-vote.md) 5.3） / 新着順 / コメント数順 |
+### 5.1 送る
 
-**表示件数**:
-- 初期表示: 20件
-- 「もっと見る」で20件ずつ追加（オフセットベース）
-- URLにページ情報を含め、将来のカーソルベース移行に備える
-
-### 3.4 フィードバック詳細ページ（/feedback/[id]）
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│ [←] フィードバック詳細                                      │
-├─────────────────────────────────────────────────────────────┤
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [▲ 42]  この要望に投票する                              │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│                                                             │
-│ [機能要望]  [対応予定]                                      │
-│                                                             │
-│ 検索結果の保存機能が欲しい                                  │
-│                                                             │
-│ よく使う検索条件を保存して、ワンクリックで呼び出せると      │
-│ 便利だと思います。例えば「CoC7版・4人・3時間以内」のような  │
-│ 条件をお気に入りとして保存したいです。                      │
-│                                                             │
-│ 投稿者: yamada  2026/01/15                                  │
-│                                                             │
-│ [スクリーンショット]（あれば表示）                          │
-│                                                             │
-│ ※ マージされたフィードバックの場合:                        │
-│ 「このフィードバックには○件の類似投稿が統合されています」  │
-├─────────────────────────────────────────────────────────────┤
-│ コメント (5件)                                              │
-│                                                             │
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ Seal 運営                                               │ │
-│ │ この機能は次回アップデートで対応予定です。              │ │
-│ │ 優先度: 高  予定時期: 2026年2月                         │ │
-│ │ 1/18 13:00                                              │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ suzuki                                                  │ │
-│ │ 私もこれ欲しいです！                                    │ │
-│ │ 1/16 10:30                                              │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│                                                             │
-│ コメントを追加:                                             │
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │                                                         │ │
-│ └─────────────────────────────────────────────────────────┘ │
-│ [コメントする]                                              │
-└─────────────────────────────────────────────────────────────┘
+```criteria
+- id: feedback.post.entry-quick-action
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がどの画面でもクイック操作の「フィードバック」を押すと、フィードバックを送るダイアログが開く
+- id: feedback.post.entry-header
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が PC で一覧か詳細を開くと、ヘッダーに「フィードバックを送る」が表示され、押すとフィードバックを送るダイアログが開く
+- id: feedback.post.see-list-link
+  kind: behavior
+  status: active
+  statement: 送るダイアログの「みんなのフィードバックを見る」を押すと、一覧に移る
+- id: feedback.post.context-notice
+  kind: behavior
+  status: active
+  statement: 送るダイアログに「現在のページURLやブラウザの情報が自動で送信されます」と表示される
+- id: feedback.post.success
+  kind: behavior
+  status: active
+  statement: 種類・題名・詳細を入れて送ると、ダイアログに「ご意見・ご要望をお送りいただきありがとうございます。」と表示される
+- id: feedback.post.appears-in-list
+  kind: behavior
+  status: active
+  statement: 送ったあとに一覧を新着順で開くと、送った投稿が状態「新規」で先頭に表示される
+- id: feedback.post.no-double-submit
+  kind: behavior
+  status: active
+  statement: 送るボタンを押してから応答が返るまでに、もう一度押しても Enter を押しても、投稿は1件しか作られない
 ```
 
-**投票機能**: [requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする。
+### 5.2 スクリーンショット
 
-**コメント機能**:
-- 運営コメントは `Seal` アイコン + 「運営」バッジ付きで視覚的に区別
-- コメントは時系列順（古い順）
-- 1000文字以内
-
-**マージされたフィードバックの表示**:
-- ステータスが DUPLICATE の場合、マージ先フィードバックへのリンクを表示
-- マージ先の詳細ページには「このフィードバックには○件の類似投稿が統合されています」と表示
-
-### 3.5 投稿者向け機能
-
-**編集**: 投稿者本人のみ、ステータスが NEW または TRIAGED の間のみ編集可能
-
-- TRIAGED 状態で編集した場合、ステータスは自動的に NEW に戻る（再トリアージが必要）
-- これにより管理者のトリアージ判断と投稿内容の整合性を保つ
-
-**削除**: 投稿者本人のみ、ステータスがNEWの間のみ削除可能
-
----
-
-## 4. 管理者向け機能
-
-### 4.1 権限
-
-**MODERATOR**ロールを持つユーザーが以下の操作を実行可能:
-
-| 操作 | 説明 |
-|------|------|
-| ステータス変更 | 全フィードバックのステータスを変更 |
-| 優先度設定 | 優先度の設定・変更 |
-| 公式コメント | `isOfficial: true`のコメント投稿 |
-| マージ | 重複フィードバックのマージ |
-| 削除 | 不適切なフィードバックの削除 |
-
-### 4.2 管理ダッシュボード（/admin/feedback）
-
-**アクセス条件**: MODERATORのみ
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│ フィードバック管理                                          │
-├─────────────────────────────────────────────────────────────┤
-│ ┌───────────┬───────────┬───────────┬───────────┐           │
-│ │ 新規: 12  │ 対応中: 5 │ 今週完了: 8│ 総投票: 234│          │
-│ └───────────┴───────────┴───────────┴───────────┘           │
-├─────────────────────────────────────────────────────────────┤
-│ [要トリアージ] [対応予定] [対応中] [すべて]                │
-├─────────────────────────────────────────────────────────────┤
-│ ┌─────────────────────────────────────────────────────────┐ │
-│ │ ☐  検索結果の保存機能が欲しい              投票: 42    │ │
-│ │     [機能要望] [受付中]                     yamada      │ │
-│ │     [ステータス ▼] [優先度 ▼] [マージ] [削除]          │ │
-│ └─────────────────────────────────────────────────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│ 一括操作: [ステータス変更 ▼] [優先度変更 ▼] [実行]        │
-└─────────────────────────────────────────────────────────────┘
+```criteria
+- id: feedback.screenshot.attach
+  kind: behavior
+  status: active
+  statement: 送るダイアログで画像を選んで送ると、その投稿の詳細にその画像が表示される
+- id: feedback.screenshot.any-category
+  kind: behavior
+  status: active
+  statement: 送るダイアログでは、どの種類を選んでもスクリーンショットを添付する欄が表示される
+- id: feedback.screenshot.remove
+  kind: behavior
+  status: active
+  statement: 画像を選んだあとに「外す」を押してから送ると、画像の無い投稿になる
+- id: feedback.screenshot.not-in-edit
+  kind: behavior
+  status: active
+  statement: 編集のダイアログには、スクリーンショットを添付する欄が表示されない
+- id: feedback.screenshot.load-failed
+  kind: behavior
+  status: active
+  statement: 詳細で添付の画像を読み込めないと、画像の代わりに「スクリーンショットを表示できませんでした」と表示される
 ```
 
-**サマリーカード**:
-| 項目 | 説明 |
-|------|------|
-| 新規 | ステータスがNEWの件数 |
-| 対応中 | ステータスがIN_PROGRESSの件数 |
-| 今週完了 | 今週DONEになった件数 |
-| 総投票 | 全フィードバックの投票数合計 |
+### 5.3 一覧
 
-**タブ**:
-| タブ | 表示内容 |
-|------|----------|
-| 要トリアージ | ステータスがNEWのもの |
-| 対応予定 | ステータスがPLANNEDのもの |
-| 対応中 | ステータスがIN_PROGRESSのもの |
-| すべて | 全件（フィルタ可能） |
+並び順の「投票数順」と、一覧の既定の並び順は [requirements-feedback-vote.md](requirements-feedback-vote.md) の 5.3 に従う。
 
-### 4.3 トリアージ操作
-
-フィードバックカードから直接操作:
-
-**ステータス変更**:
-- ドロップダウンで即時変更
-- 変更時に投稿者へ通知
-
-**優先度設定**:
-- ドロップダウンで即時変更
-- LOW / MEDIUM / HIGH / CRITICAL
-
-**マージ**:
-- クリック時にモーダル表示
-- マージ先のフィードバックを検索・選択
-- マージ実行は Supabase RPC（PostgreSQL関数）でアトミックに処理:
-  1. 票をマージ先に引き継ぐ（約束は [requirements-feedback-vote.md](requirements-feedback-vote.md) 5.4 を正とする）
-  2. 元のフィードバックのステータスを DUPLICATE に変更
-  3. `mergedIntoId` にマージ先IDを設定
-  4. 投稿者に通知
-
-**公式コメント**:
-- 詳細ページから投稿
-- `isOfficial: true`で保存
-- 投稿者に通知（Phase 2初期は投稿者のみ。投票者通知はグルーピング実装後に追加）
-
-### 4.4 一括操作
-
-チェックボックスで複数選択し、一括でステータス・優先度を変更可能。
-
----
-
-## 5. 通知機能
-
-### 5.1 システム内通知
-
-> 通知の出来事と画面は `requirements-notifications.md` を正とする。
-
-**通知センター**: ヘッダーのベルアイコン
-
-**通知一覧**: ドロップダウンまたは専用ページ（/notifications）
-
-### 5.2 通知トリガー
-
-**Phase 2 初期**（投稿者のみに通知）:
-
-| イベント | 通知対象 | 通知内容 |
-|----------|----------|----------|
-| ステータス変更 | 投稿者 | 「フィードバックのステータスが○○に変更されました」 |
-| 公式コメント | 投稿者 | 「フィードバックに運営からコメントがつきました」 |
-| 完了（DONE） | 投稿者 | 「フィードバックが対応完了しました」 |
-| マージ | 元の投稿者 | 「フィードバックが類似の投稿と統合されました」 |
-
-**Phase 2 後期**（投票者への通知を追加、グルーピング実装と同時）:
-
-| イベント | 通知対象 | 通知内容 |
-|----------|----------|----------|
-| 公式コメント | 投票者（グルーピング） | 「投票した○件のフィードバックに更新がありました」 |
-| 完了（DONE） | 投票者（グルーピング） | 「投票したフィードバックが対応完了しました」 |
-
-※ 投票者への個別通知（1フィードバックにつき投票者数分のレコード）は行わない。グルーピングで集約する。
-
-### 5.3 通知UI
-
-```
-┌─────────────────────────────────────────────────────┐
-│ 通知                                    [すべて既読] │
-├─────────────────────────────────────────────────────┤
-│ ● フィードバックが対応完了しました        1時間前   │
-│   「検索結果の保存機能」が実装されました            │
-├─────────────────────────────────────────────────────┤
-│ ○ 運営からコメントがつきました            3時間前   │
-│   「カレンダー表示の不具合」に回答がありました      │
-├─────────────────────────────────────────────────────┤
-│ ○ ステータスが変更されました              1日前     │
-│   「UI改善の提案」が対応予定になりました            │
-└─────────────────────────────────────────────────────┘
+```criteria
+- id: feedback.list.default-statuses
+  kind: behavior
+  status: active
+  statement: 状態の条件を指定せずに一覧を開くと、状態が新規・検討中・対応予定・対応中の投稿だけが表示され、完了・対応しない・重複の投稿は表示されない
+- id: feedback.list.filter-category
+  kind: behavior
+  status: active
+  statement: 一覧で種類を1つ選ぶと、その種類の投稿だけが表示される
+- id: feedback.list.filter-status
+  kind: behavior
+  status: active
+  statement: 一覧で状態のチェックを変えると、チェックした状態の投稿だけが表示される
+- id: feedback.list.filter-mine
+  kind: behavior
+  status: active
+  statement: 一覧で「自分の投稿だけ」をオンにすると、自分が送った投稿だけが表示される
+- id: feedback.list.filter-counts
+  kind: behavior
+  status: active
+  statement: 一覧の絞り込みの種類と状態の各項目に、その項目に当てはまる投稿の件数が表示される
+- id: feedback.list.clear
+  kind: behavior
+  status: active
+  statement: 既定と違う条件を選んでいるときだけ「条件をクリア」が表示され、押すと種類・状態・自分の投稿だけ・検索語が既定に戻る
+- id: feedback.list.search
+  kind: behavior
+  status: active
+  statement: 一覧の検索欄に語を入れると、題名か詳細にその語を含む投稿だけが表示される
+- id: feedback.list.sort-newest
+  kind: behavior
+  status: active
+  statement: 一覧を「新着順」にすると、新しく送られた投稿から順に並ぶ
+- id: feedback.list.sort-comments
+  kind: behavior
+  status: active
+  statement: 一覧を「コメント数順」にすると、コメントの多い投稿から順に並ぶ。コメント数が同じ投稿は、新しく送られたものが先に並ぶ
+- id: feedback.list.result-count
+  kind: behavior
+  status: active
+  statement: 一覧の検索欄の右に、条件に合う投稿の件数が「N件」と表示される
+- id: feedback.list.load-more
+  kind: behavior
+  status: active
+  statement: 条件に合う投稿が20件を超えるとき、一覧は最初に20件を表示し、「もっと見る」を押すと次の20件が続けて表示される
+- id: feedback.list.load-end
+  kind: behavior
+  status: active
+  statement: 条件に合う投稿をすべて表示し終えると、一覧の下に「すべてのフィードバックを表示しました」と表示される
+- id: feedback.list.empty-none
+  kind: behavior
+  status: active
+  statement: 投稿が1件も無いとき、一覧に「まだフィードバックがありません」と表示される
+- id: feedback.list.empty-filtered
+  kind: behavior
+  status: active
+  statement: 投稿はあるが条件に合う投稿が無いとき、一覧に「条件に合うフィードバックはありません」と表示される
+- id: feedback.list.card
+  kind: behavior
+  status: active
+  statement: 一覧のカードに、状態・種類・題名・詳細の冒頭・投稿者の名前・投稿日・コメント数が表示される
+- id: feedback.list.card-mine
+  kind: behavior
+  status: active
+  statement: 自分が送った投稿のカードには「あなたの投稿」と表示され、他人の投稿のカードには表示されない
+- id: feedback.list.url-shareable
+  kind: behavior
+  status: active
+  statement: 一覧の種類・状態・自分の投稿だけ・検索語・並び順を変えた URL を別のタブで開くと、同じ条件の一覧が表示される
+- id: feedback.list.open-detail
+  kind: behavior
+  status: active
+  statement: 一覧のカードの題名を押すと、その投稿の詳細が開く
 ```
 
-- ●: 未読
-- ○: 既読
-- クリックで該当フィードバック詳細ページへ遷移
+### 5.4 詳細
 
----
-
-## 6. セキュリティ・荒らし対策
-
-### 6.1 アクセス制御
-
-| 機能 | 未ログイン | MEMBER | MODERATOR |
-|------|-----------|--------|-----------|
-| フィードバック一覧閲覧 | ✕ | ○ | ○ |
-| フィードバック詳細閲覧 | ✕ | ○ | ○ |
-| フィードバック投稿 | ✕ | ○ | ○ |
-| 投票（[requirements-feedback-vote.md](requirements-feedback-vote.md) 2） | ✕ | ○ | ○ |
-| コメント投稿 | ✕ | ○ | ○ |
-| 自分の投稿を編集 | - | ○※ | ○ |
-| ステータス・優先度変更 | ✕ | ✕ | ○ |
-| マージ・削除 | ✕ | ✕ | ○ |
-| 公式コメント | ✕ | ✕ | ○ |
-| 管理ダッシュボード | ✕ | ✕ | ○ |
-
-※ ステータスが NEW または TRIAGED の間のみ。TRIAGED で編集した場合は NEW に自動リセット。
-
-### 6.2 レート制限
-
-**実装方式**: DBカウント方式（Cloudflare Pages のステートレス環境で動作させるため）
-
-- フィードバック投稿: `feedbacks` テーブルで `WHERE user_id = $1 AND created_at > NOW() - INTERVAL '1 day'` をカウント
-- コメント投稿: `feedback_comments` テーブルで `WHERE user_id = $1 AND created_at > NOW() - INTERVAL '1 hour'` をカウント
-
-| 操作 | 制限 | 制限到達時のUI |
-|------|------|----------------|
-| フィードバック投稿 | 1ユーザーあたり1日10件まで | 「本日の投稿上限（10件）に達しました。明日再度お試しください」 |
-| コメント投稿 | 1ユーザーあたり1時間20件まで | 「コメントの投稿上限に達しました。しばらくお待ちください」 |
-| 投票 | 制限なし（[requirements-feedback-vote.md](requirements-feedback-vote.md) 9） | - |
-
-### 6.3 コンテンツフィルタリング
-
-- 同一内容の連続投稿を検知してブロック
-- 将来的にNGワードフィルタを検討
-
-### 6.4 通報機能（Phase 2）
-
-- 不適切なフィードバック・コメントを通報
-- MODERATORが確認して対応
-
----
-
-## 7. URL設計
-
-| パス | 説明 | アクセス |
-|------|------|----------|
-| `/feedback` | フィードバック一覧 | ログイン必須 |
-| `/feedback/[id]` | フィードバック詳細 | ログイン必須 |
-| `/admin/feedback` | 管理ダッシュボード | MODERATOR専用 |
-| `/notifications` | 通知一覧 | ログイン必須 |
-
-※ 新規投稿は FeedbackModal（モーダル）で行う。専用ページは設けない。
-
-### 7.1 クエリパラメータ（/feedback）
-
-| パラメータ | 説明 | 例 |
-|-----------|------|-----|
-| category | カテゴリフィルタ | `category=bug` |
-| status | ステータスフィルタ | `status=planned,in_progress` |
-| q | 検索キーワード | `q=検索` |
-| sort | ソート順 | `sort=votes`, `sort=newest` |
-| mine | 自分の投稿のみ | `mine=true` |
-
----
-
-## 8. 実装優先度
-
-### Phase 1（MVP）
-
-| 機能 | 理由 |
-|------|------|
-| feedbacks, feedbackVotes, feedbackComments テーブル | データ基盤 |
-| フィードバック投稿フォーム（モーダル） | 収集の入口（実装済み） |
-| フィードバック一覧・詳細ページ | 透明性確保 |
-| 一覧ページへの導線（SpeedDial, Modal内リンク） | ページへの到達手段 |
-| 投票機能 | 優先度付けの基盤 |
-| voteCount の DB トリガー | 投票数の整合性保証 |
-| DBカウント方式のレート制限 | 荒らし対策 |
-| 基本的なステータス管理（管理者） | ワークフロー |
-
-### Phase 2
-
-| 機能 | 理由 |
-|------|------|
-| notifications テーブル | 通知基盤 |
-| システム内通知 - 投稿者のみ（ベルアイコン、通知一覧） | ユーザーエンゲージメント |
-| スクリーンショット添付（Cloudflare R2） | バグ報告の質向上 |
-| 管理ダッシュボード（サマリー、一括操作） | 管理効率化 |
-| マージ機能（Supabase RPC） | 重複管理 |
-| 通報機能 | 荒らし対策強化 |
-| 投票者へのグルーピング通知 | エンゲージメント向上（肥大化対策込み） |
-
-### Phase 3（将来検討）
-
-| 機能 | 理由 |
-|------|------|
-| ロードマップ公開ページ | 開発の透明性 |
-| GitHub Issue連携 | 開発プロセス統合 |
-| 類似フィードバックの自動提案 | 重複防止の自動化 |
-
----
-
-## 9. ユーザーストーリー
-
-```
-US-F01: ユーザーとして、どのページからでもフィードバックを送れる
-US-F02: ユーザーとして、バグ報告時にスクリーンショットを添付できる
-US-F03: ユーザーとして、他の人のフィードバックを検索できる
-US-F04: ユーザーとして、フィードバックに投票できる
-US-F05: ユーザーとして、自分の投稿の進捗を確認できる
-US-F06: ユーザーとして、運営の回答をコメントで確認できる
-US-F07: ユーザーとして、フィードバックにコメントできる
-US-F08: ユーザーとして、ステータス変更時に通知を受け取れる
-US-F09: MODERATORとして、新着フィードバックをトリアージできる
-US-F10: MODERATORとして、ステータス・優先度を管理できる
-US-F11: MODERATORとして、公式コメントを投稿できる
-US-F12: MODERATORとして、重複フィードバックをマージできる
-US-F13: MODERATORとして、不適切なフィードバックを削除できる
+```criteria
+- id: feedback.detail.content
+  kind: behavior
+  status: active
+  statement: 詳細に、状態・種類・題名・投稿者の名前・投稿日・最終更新の日・詳細の本文が表示される
+- id: feedback.detail.progress
+  kind: behavior
+  status: active
+  statement: 状態が新規・検討中・対応予定・対応中・完了のどれかの投稿の詳細には、新規から完了までの5段階の対応の状況が表示され、到達した段階にはその段階になった日が表示される
+- id: feedback.detail.closed
+  kind: behavior
+  status: active
+  statement: 状態が対応しない・重複の投稿の詳細には、5段階の代わりに、その状態と、その状態になった日が表示される
+- id: feedback.detail.merged-into-link
+  kind: behavior
+  status: active
+  statement: ほかの投稿に統合された投稿の詳細には「統合先を見る」が表示され、押すと統合先の投稿の詳細に移る
+- id: feedback.detail.merged-list
+  kind: behavior
+  status: active
+  statement: ほかの投稿が統合された投稿の詳細には「統合された投稿」が表示され、統合された投稿が古い順に並び、押すとその投稿の詳細に移る
+- id: feedback.detail.withdrawn-user
+  kind: behavior
+  status: planned
+  statement: 投稿者やコメントを書いた人が退会したあとに詳細を開くと、その投稿とコメントは残り、書いた人の名前の代わりに「退会した利用者」と表示される
+- id: feedback.detail.not-found
+  kind: behavior
+  status: active
+  statement: 存在しない投稿、または ULID の形式でない ID の詳細を開くと、見つからないことを示す画面が表示される
+- id: feedback.detail.back-keeps-conditions
+  kind: behavior
+  status: active
+  statement: 一覧で条件を変えてから詳細を開き、「一覧に戻る」を押すと、同じ条件の一覧に戻る
 ```
 
----
+### 5.5 コメント
 
-## 10. 技術的補足
-
-### 10.1 スクリーンショット保存
-
-- **保存先**: Cloudflare R2（既存の `src/app/api/upload/route.ts` を再利用）
-- **パス**: `feedback-screenshots/{timestamp}-{uuid}.{ext}`
-- **形式**: PNG / JPEG / WebP
-- **最大サイズ**: 5MB
-- **アクセス制御**: 認証済みユーザーのみアップロード可、閲覧はログイン済みユーザー
-
-### 10.2 投票の実装
-
-[requirements-feedback-vote.md](requirements-feedback-vote.md) を正とする。
-
-### 10.3 browserInfo の収集
-
-```typescript
-const collectBrowserInfo = () => ({
-  userAgent: navigator.userAgent,
-  screenWidth: window.screen.width,
-  screenHeight: window.screen.height,
-  viewportWidth: window.innerWidth,
-  viewportHeight: window.innerHeight,
-  language: navigator.language,
-  platform: navigator.platform,
-})
-// JSON.stringify() して text カラムに保存
+```criteria
+- id: feedback.comment.order
+  kind: behavior
+  status: active
+  statement: 詳細のコメントは、書かれた順に古いものから並ぶ
+- id: feedback.comment.count
+  kind: behavior
+  status: active
+  statement: 詳細のコメント欄にコメントの件数が「N件」と表示され、0件のときは「まだコメントはありません」と表示される
+- id: feedback.comment.official-badge
+  kind: behavior
+  status: active
+  statement: 運営のコメントには、書いた人の名前の代わりに「運営チーム」と表示される
+- id: feedback.comment.moderator-is-official
+  kind: behavior
+  status: active
+  statement: 運営がコメントを書いて送ると、そのコメントは「運営チーム」のコメントとして表示される
+- id: feedback.comment.add-immediate
+  kind: behavior
+  status: active
+  statement: コメントを書いて送ると、サーバーの応答を待たずにコメント欄の最後に追加して表示され、入力欄が空になる
+- id: feedback.comment.add-persists
+  kind: behavior
+  status: active
+  statement: コメントを送ったあとにページを再読み込みしても、そのコメントが表示される
 ```
 
-### 10.4 voteCount の整合性保証（DBトリガー）
+### 5.6 投稿者による編集
 
-[requirements-feedback-vote.md](requirements-feedback-vote.md) の 6（不変条件）と 9（決定事項）を正とする。トリガーの定義は `supabase/migrations` にある。
+```criteria
+- id: feedback.edit.prefilled
+  kind: behavior
+  status: active
+  statement: 詳細の編集ボタンを押すと、今の種類・題名・詳細が入った編集のダイアログが開く
+- id: feedback.edit.save
+  kind: behavior
+  status: active
+  statement: 編集のダイアログで内容を変えて保存すると「フィードバックを更新しました。」と表示され、ダイアログが閉じたあとの詳細に新しい内容が表示される
+- id: feedback.edit.triaged-resets-to-new
+  kind: behavior
+  status: active
+  statement: 状態が検討中の自分の投稿を編集して保存すると、詳細の状態が新規になる
+```
 
----
+### 5.7 削除
 
-**以上**
+```criteria
+- id: feedback.delete.confirm-typing
+  kind: behavior
+  status: active
+  statement: 詳細の削除ボタンを押すと「フィードバックを削除しますか？」の確認のダイアログが開き、「削除する」と入力するまで削除を実行できない
+- id: feedback.delete.cancel
+  kind: behavior
+  status: active
+  statement: 確認のダイアログでキャンセルすると、投稿は削除されず詳細がそのまま表示される
+- id: feedback.delete.success
+  kind: behavior
+  status: active
+  statement: 確認のダイアログで削除を実行すると「フィードバックを削除しました」と表示されて一覧に移り、削除した投稿は一覧に表示されない
+- id: feedback.delete.by-moderator
+  kind: behavior
+  status: planned
+  statement: 運営が詳細で投稿を削除すると、状態にかかわらずその投稿が削除され、一覧に表示されなくなる
+```
+
+### 5.8 運営の操作
+
+```criteria
+- id: feedback.admin.save
+  kind: behavior
+  status: active
+  statement: 運営が詳細の「管理者設定」で状態・優先度・運営メモを変えて保存すると、「保存しました」と表示される
+- id: feedback.admin.save-immediate
+  kind: behavior
+  status: active
+  statement: 運営が状態を変えて保存を押すと、サーバーの応答を待たずに詳細の状態と対応の状況が新しい状態で表示される
+- id: feedback.admin.save-persists
+  kind: behavior
+  status: active
+  statement: 運営が状態・優先度・運営メモを保存したあとにページを再読み込みしても、保存した値が表示される
+- id: feedback.admin.context
+  kind: behavior
+  status: planned
+  statement: 運営が詳細を開くと、「管理者設定」に、送ったときのページの URL とブラウザの情報が表示される
+- id: feedback.admin.merge
+  kind: behavior
+  status: planned
+  statement: 運営が投稿Aを投稿Bに統合すると、Aの状態が重複になり、Aの詳細に「統合先を見る」、Bの詳細の「統合された投稿」にAが表示される
+- id: feedback.admin.dashboard
+  kind: behavior
+  status: planned
+  statement: 運営が管理の画面を開くと、新規・対応中・今週完了の件数と、状態ごとのタブで分けた投稿の一覧が表示される
+- id: feedback.admin.bulk-update
+  kind: behavior
+  status: planned
+  statement: 運営が管理の画面で複数の投稿を選び、状態か優先度を選んで実行すると、選んだ投稿すべての値が変わる
+- id: feedback.admin.report
+  kind: behavior
+  status: planned
+  statement: ログイン済みの利用者が投稿かコメントを通報すると、運営の管理の画面にその通報が表示される
+```
+
+## 6. 業務ルールと不変条件
+
+```criteria
+- id: feedback.rule.cascade-on-delete
+  kind: invariant
+  status: active
+  statement: 投稿を削除すると、その投稿のコメントと状態の履歴もすべて削除される
+- id: feedback.rule.screenshot-gone-on-delete
+  kind: invariant
+  status: active
+  statement: 投稿を削除すると、その投稿に添付されていた画像は誰からも取得できなくなる
+- id: feedback.rule.status-history
+  kind: invariant
+  status: active
+  statement: 投稿の状態が変わるたびに、変わったあとの状態と変わった日時が状態の履歴に1件残る。状態が変わらない更新では残らない
+- id: feedback.rule.comment-count-matches
+  kind: invariant
+  status: active
+  statement: 投稿のコメント数は、その投稿に付いているコメントの件数と一致し、0未満にならない
+- id: feedback.rule.new-post-defaults
+  kind: invariant
+  status: active
+  statement: 利用者が送った投稿は、状態が新規で、優先度・運営メモ・統合先が空のまま作られる。送る側が別の値を指定しても変わらない
+- id: feedback.rule.user-deleted-keeps-posts
+  kind: invariant
+  status: planned
+  statement: 利用者を削除しても、その利用者が送った投稿と書いたコメントは削除されずに残る
+- id: feedback.rule.merge-target-undeletable
+  kind: invariant
+  status: planned
+  statement: ほかの投稿が統合されている投稿は、投稿者も運営も、どの経路からも削除できない
+```
+
+## 7. 入力の検証とエラー時の振る舞い
+
+表は概要で、約束の正本は下の criteria。
+
+| 入力項目 | 条件 | 違反したときの扱い |
+|---------|------|-------------------|
+| 種類 | 不具合・機能要望・画面・操作性・その他のどれか | 受け付けない |
+| 題名 | 必須（空白だけは不可）、100文字まで | 欄の下に理由を出す。サーバーも受け付けない |
+| 詳細 | 必須（空白だけは不可）、2000文字まで | 欄の下に理由を出す。サーバーも受け付けない |
+| スクリーンショット | 任意、PNG・JPEG・WebP、5MB まで | 欄の下に理由を出す。サーバーも受け付けない |
+| コメント | 必須（空白だけは不可）、1000文字まで | 入力欄の下に理由を出す。サーバーも受け付けない |
+| 運営メモ | 2000文字まで | 理由を出す。サーバーも受け付けない |
+
+失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言を、それ以外（DB や通信の失敗）は固定の文言を出す（`feedback.decision.error-message-policy`）。
+
+```criteria
+- id: feedback.validation.post-required
+  kind: behavior
+  status: active
+  statement: 題名か詳細を空のまま、または空白だけで送ると、その欄の下に「タイトルを入力してください」または「詳細を入力してください」が表示され、最初に誤りのある欄にフォーカスが移り、投稿は作られない
+- id: feedback.validation.title-max
+  kind: constraint
+  status: active
+  statement: 題名は100文字まで。101文字の題名で送る操作を実行すると、サーバーは受け付けず、投稿は作られない
+- id: feedback.validation.description-max
+  kind: constraint
+  status: active
+  statement: 詳細は2000文字まで。2001文字の詳細で送る操作を実行すると、サーバーは受け付けず、投稿は作られない
+- id: feedback.validation.screenshot-type
+  kind: constraint
+  status: active
+  statement: 添付できる画像は PNG・JPEG・WebP の5MB以下。それ以外のファイルで送る操作を実行すると、サーバーは受け付けず、投稿は作られない
+- id: feedback.validation.screenshot-type-message
+  kind: behavior
+  status: active
+  statement: 送るダイアログで PNG・JPEG・WebP 以外のファイルを選ぶと、「PNG・JPEG・WebP 形式の画像を選んでください」と表示され、画像は添付されない
+- id: feedback.validation.comment-max
+  kind: constraint
+  status: active
+  statement: コメントは1000文字まで。1001文字のコメントを送る操作を実行すると、サーバーは受け付けず、コメントは作られない
+- id: feedback.validation.comment-blank
+  kind: behavior
+  status: active
+  statement: コメントを空のまま、または空白だけで送ると「コメントを入力してください」と表示され、コメントは作られない
+- id: feedback.validation.admin-note-max
+  kind: constraint
+  status: active
+  statement: 運営メモは2000文字まで。2001文字の運営メモを保存する操作を実行すると、サーバーは受け付けず、運営メモは変わらない
+- id: feedback.error.post-failed
+  kind: behavior
+  status: active
+  statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「送信に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
+- id: feedback.error.post-limit-on-open
+  kind: behavior
+  status: active
+  statement: その日の上限に達した利用者が送るダイアログを開くと、フォームの代わりに「1日のフィードバック投稿上限（10件）に達しました。」「明日またお試しください。」と、一覧へのリンクが表示される
+- id: feedback.error.post-limit-on-submit
+  kind: behavior
+  status: active
+  statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。」と表示される
+- id: feedback.error.edit-failed
+  kind: behavior
+  status: active
+  statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「更新に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
+- id: feedback.error.edit-status-changed
+  kind: behavior
+  status: active
+  statement: 編集のダイアログを開いている間に投稿の状態が新規・検討中以外に変わり、保存できなかったとき、入力を保ったまま「受付中または検討中のフィードバックのみ編集できます」と表示される
+- id: feedback.error.delete-failed
+  kind: behavior
+  status: active
+  statement: 削除に失敗したとき、確認のダイアログに「削除に失敗しました。時間をおいて再度お試しください」と表示され、投稿は残る
+- id: feedback.error.comment-failed
+  kind: behavior
+  status: active
+  statement: DB や通信の失敗でコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした。時間をおいてもう一度お試しください。」と表示される
+- id: feedback.error.comment-limit
+  kind: behavior
+  status: active
+  statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントの投稿上限に達しました。しばらくお待ちください。」と表示される
+- id: feedback.error.admin-save-failed
+  kind: behavior
+  status: active
+  statement: 運営の「管理者設定」の保存に失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
+- id: feedback.error.list-fetch-failed
+  kind: behavior
+  status: active
+  statement: 一覧の取得に失敗すると「一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+- id: feedback.error.duplicate-post
+  kind: behavior
+  status: planned
+  statement: 直前の自分の投稿と題名・詳細が同じ投稿を送って受け付けられなかったとき、入力を保ったまま、同じ内容を既に送っていることが表示される
+```
+
+## 8. 非機能要件
+
+```criteria
+- id: feedback.limit.post-daily
+  kind: constraint
+  status: active
+  statement: 運営以外の利用者が、日本時間の同じ日に送れる投稿は10件まで。11件目はサーバーが受け付けず、日本時間の0時を過ぎるとまた送れる
+- id: feedback.limit.comment-hourly
+  kind: constraint
+  status: active
+  statement: 運営以外の利用者が直近1時間に書けるコメントは20件まで。21件目はサーバーが受け付けない
+- id: feedback.limit.moderator-exempt
+  kind: constraint
+  status: active
+  statement: 運営は、投稿とコメントのどちらの上限にもかからない
+- id: feedback.limit.fail-closed
+  kind: constraint
+  status: active
+  statement: 上限の判定に使う件数を確かめられないとき、サーバーは投稿とコメントを受け付けない
+- id: feedback.limit.duplicate-post
+  kind: constraint
+  status: planned
+  statement: 同じ利用者が、直前の自分の投稿と題名・詳細が同じ投稿を送ると、サーバーは受け付けない
+- id: feedback.a11y.result-count-announced
+  kind: constraint
+  status: active
+  statement: 一覧の件数「N件」が変わると、スクリーンリーダーに新しい件数が読み上げられる（aria-live="polite"）
+- id: feedback.a11y.admin-result-announced
+  kind: constraint
+  status: active
+  statement: 運営の「管理者設定」の保存の結果（「保存しました」「保存に失敗しました」）は、スクリーンリーダーに読み上げられる（aria-live="polite"）
+- id: feedback.a11y.admin-pending-keeps-focus
+  kind: constraint
+  status: active
+  statement: 「管理者設定」の保存中は保存ボタンが aria-disabled="true" になり、キーボードのフォーカスはボタンに残る
+```
+
+## 9. 決定事項
+
+```decisions
+- id: feedback.decision.access-login-only
+  status: accepted
+  decision: 一覧と詳細はログイン済みの利用者だけに見せる。未ログインにはログインを案内する
+  reason: ログインを必須にして荒らしを抑え、投稿者の名前を出す前提をそろえるため
+- id: feedback.decision.post-dialog-only
+  status: accepted
+  decision: 送る画面は専用のページを設けず、ダイアログだけにする。入口はクイック操作（全画面）と、一覧・詳細のヘッダーの主な操作
+  reason: どの画面からでも、今見ている画面を離れずに2回の操作で送れるようにするため
+  rejected:
+    - 専用ページ（/feedback/new）: 送るときに今のページを離れ、送ったときのページの URL も取りにくくなる
+- id: feedback.decision.moderator-role
+  status: accepted
+  decision: 運営の操作は、利用者の役割 MODERATOR に許す。別の管理者の役割は作らない
+  reason: 既存の役割で足りるため
+- id: feedback.decision.category-labels
+  status: accepted
+  decision: 種類の表示名を「不具合 / 機能要望 / 画面・操作性 / その他」、状態の表示名を「新規 / 検討中 / 対応予定 / 対応中 / 完了 / 対応しない / 重複」にする。DB の値は変えない
+  reason: 画面モックの表示名に、一覧・詳細・ダイアログでそろえるため
+- id: feedback.decision.default-statuses
+  status: accepted
+  decision: 一覧の状態の既定は、新規・検討中・対応予定・対応中（未完了）の4つにする。状態は7つの個別のチェックで選ぶ
+  reason: 画面モックの初期値。まだ対応が終わっていない声を探すのが主な使い方で、完了したものはチェック1つで足せる
+  rejected:
+    - 対応予定・対応中・完了だけを既定にし、検討中をトグルで足す（旧要件）: 新しい声と検討中の声が既定で見えず、同じ要望を探す役に立たない
+    - 「見送り・統合済みも表示」のトグル1つ: 状態ごとの件数を見せられない
+- id: feedback.decision.empty-message-unified
+  status: accepted
+  decision: 空の状態の文言は「1件も無い」と「条件に合わない」の2つにし、検索で0件のときの専用の文言は設けない
+  reason: 画面モックで空の状態の文言を全画面でそろえたため
+- id: feedback.decision.screenshot-any-category
+  status: accepted
+  decision: スクリーンショットは、どの種類でも1枚まで添付できる
+  reason: 種類を切り替えるたびに添付の欄が出たり消えたりして、スマホで下の欄が上下に動いたため。不具合などに限る理由は弱い
+  rejected:
+    - 不具合・画面・操作性のときだけ添付できる（docs/plans/feedback-screenshot-attachment.md の当初の案）: 種類を選び直すたびに画面が揺れる
+- id: feedback.decision.screenshot-private-storage
+  status: accepted
+  decision: 添付の画像は非公開の保存先に置き、ログイン済みで、かつその画像を添付した投稿があるときだけ返す
+  reason: 公開の保存先に置くと、「ログイン済みだけが見られる」を守れないため
+  rejected:
+    - シナリオの表紙と同じ公開の保存先: 画像の場所を知っていれば誰でも見られる
+- id: feedback.decision.status-history
+  status: accepted
+  decision: 状態の変更を履歴として残し、詳細の対応の状況に段階ごとの日付を出す
+  reason: 投稿者が、いつ対応が進んだかを確かめられるようにするため。通知の作成にも使える
+- id: feedback.decision.edit-delete-window
+  status: accepted
+  decision: 投稿者の編集は状態が新規・検討中のあいだだけ、削除は新規のあいだだけにする。検討中で編集すると新規に戻す
+  reason: 運営が対応を決めたあとに内容が変わると、判断と内容がずれるため。検討中の編集は、運営に見直してもらうために新規に戻す
+- id: feedback.decision.delete-confirm-typing
+  status: accepted
+  decision: 削除の確認では「削除する」と入力させる
+  reason: 投票とコメントもすべて消え、元に戻せないため
+- id: feedback.decision.admin-on-detail
+  status: accepted
+  decision: 運営の操作（状態・優先度・運営メモ）は、詳細の「管理者設定」に置く。管理の画面は後で作る
+  reason: 1件ずつ扱う今の件数では、詳細で足りるため
+- id: feedback.decision.rate-limit-db-count
+  status: accepted
+  decision: 回数の上限は、DB に保存された投稿とコメントの件数を数えて判定する
+  reason: Cloudflare の環境は処理ごとに状態を持てず、メモリで数えられないため
+- id: feedback.decision.rate-limit-calendar-day
+  status: accepted
+  decision: 投稿の上限は、日本時間の日付ごとに数える
+  reason: 上限の案内の「明日またお試しください」と、実際に送れるようになる時刻を一致させるため
+  rejected:
+    - 直近24時間で数える: 「明日」の文言と合わず、いつ送れるようになるかが分からない
+- id: feedback.decision.rate-limit-fail-closed
+  status: accepted
+  decision: 上限の判定に使う件数を確かめられないときは、投稿とコメントを受け付けず、こちら側の不調であることを表示する
+  reason: 件数を読めないときは保存もできない見込みが高い。通すと理由の分からない失敗か、上限の効かない状態になるため
+  rejected:
+    - 件数を確かめられないときは通す: 保存も失敗しやすく、荒らし対策が効かない時間ができる
+- id: feedback.decision.rate-limit-check-on-open
+  status: accepted
+  decision: ダイアログを開くときにも上限を確かめて案内を出すが、この確認に失敗したときはフォームを開く。受け付けるかどうかは送るときのサーバーの判定で決める
+  reason: 開くときの確認は、書く前に知らせるための案内で、守るのは送るときの判定だから
+- id: feedback.decision.moderator-limit-exempt
+  status: accepted
+  decision: 運営は、投稿とコメントのどちらの上限にもかからない
+  reason: 運営がまとめて回答や整理をするときに止まらないようにするため
+- id: feedback.decision.error-message-policy
+  status: accepted
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ
+  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため
+  rejected:
+    - サーバーが返した文をそのまま出す: DB の生のエラー文が出る
+- id: feedback.decision.db-read-scope
+  status: accepted
+  decision: 投稿・コメント・状態の履歴・票は、DB でもログイン済みの利用者だけが読めるようにする。運営メモと、送ったときのページの URL・ブラウザの情報は、運営だけが読める
+  reason: 画面で守っている範囲（ログイン済みだけ）を DB でも守るため。ページの URL とブラウザの情報は運営が不具合を調べるための情報で、ほかの利用者に見せる理由が無いため
+  rejected:
+    - 今のまま未ログインでも読める: 公開の anon キーで、画面でログインを求めている中身を読めてしまう
+    - ログイン済みなら URL とブラウザの情報も読める: 利用者の環境の情報を、ほかの利用者に渡す理由が無い
+- id: feedback.decision.priority-moderator-only
+  status: accepted
+  decision: 優先度は運営だけに表示する。投稿者を含むほかの利用者には、対応の進み具合を状態で伝える
+  reason: 優先度は運営が作業の順番を決めるための値で、「低」を見た投稿者が後回しにされたと受け取りやすいため
+  rejected:
+    - 全員に見せる（画面モックの詳細の見出し）: 上の理由。モックの優先度は運営から見た表示として扱う
+- id: feedback.decision.blank-text-rejected
+  status: accepted
+  decision: 空白（スペースや改行）だけの題名・詳細は、空として受け付けない
+  reason: 中身の無い投稿が一覧に並ぶのを防ぐため。コメントの扱いとそろえる
+- id: feedback.decision.withdrawn-user-keeps-posts
+  status: accepted
+  decision: 投稿やコメントを書いた利用者が退会しても、その投稿とコメントは残し、名前の代わりに「退会した利用者」と表示する
+  reason: ほかの利用者の票とコメント、運営の回答がぶら下がっており、消すと議論ごと失われるため
+  rejected:
+    - 投稿とコメントも一緒に削除する: ほかの利用者の票・コメントと運営の回答まで消える
+- id: feedback.decision.merge-target-undeletable
+  status: accepted
+  decision: ほかの投稿が統合されている投稿は、投稿者も運営も削除できないようにし、DB で守る
+  reason: 統合で複数の投稿の票が集まっており、消すと複数人の声がまとめて失われ、統合元の「統合先を見る」も行き先を失うため
+  rejected:
+    - 統合元の状態を新規に戻す: 統合先に移った票は戻らず、同じ要望が再び分かれる
+    - 統合元に「統合先は削除されました」と出す: 声が失われることは変わらない
+```
+
+## 10. 未決定事項
+
+なし

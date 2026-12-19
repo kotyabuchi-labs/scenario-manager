@@ -10,7 +10,7 @@
 
 ## 2. 利用者と権限
 
-フィードバックを見られる利用者（閲覧の権限）は `requirements-feedback.md` 6.1 に従う。表は概要で、約束の正本は下の criteria。
+フィードバックを見られる利用者（閲覧の権限）は [requirements-feedback.md](requirements-feedback.md) の 2 に従う。表は概要で、約束の正本は下の criteria。
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
@@ -39,6 +39,14 @@
   kind: authorization
   status: active
   statement: 利用者が票数を直接書き換えようとすると拒否され、票数は変わらない
+- id: feedback.vote.access.closed-rejected
+  kind: authorization
+  status: active
+  statement: 利用者が、状態が完了・対応しない・重複の投稿に票を追加または削除しようとすると、DB を直接呼んだ場合も拒否され、票は変わらない
+- id: feedback.vote.access.guest-cannot-read
+  kind: authorization
+  status: active
+  statement: ログインしていない呼び出しでは、誰がどの投稿に投票したかを読めない
 ```
 
 ## 3. 範囲
@@ -53,9 +61,9 @@
 
 ### 範囲外
 
-- フィードバックの閲覧の権限（`requirements-feedback.md` 6.1）
-- 投票した人への通知（`requirements-feedback.md` 5.2 で Phase 2 後期に回している。`requirements-notifications.md` も同じ扱い）
-- 運営ダッシュボードの「総投票」の集計（`requirements-feedback.md` 4.2）
+- フィードバックの閲覧の権限（[requirements-feedback.md](requirements-feedback.md) の 2）
+- 投票した人への通知（[requirements-notifications.md](requirements-notifications.md) で作らないと決めている）
+- 管理の画面の集計（[requirements-feedback.md](requirements-feedback.md) の `feedback.admin.dashboard`）
 
 ## 4. 利用者の流れ
 
@@ -109,7 +117,11 @@
 - id: feedback.vote.display.both-places
   kind: behavior
   status: active
-  statement: 一覧の各カードと詳細の見出しに、票数と、その利用者が投票済みかどうかを示す投票ボタンが表示される
+  statement: 状態が新規・検討中・対応予定・対応中の投稿では、一覧のカードと詳細の見出しに、票数と、その利用者が投票済みかどうかを示す投票ボタンが表示される
+- id: feedback.vote.display.closed-count-only
+  kind: behavior
+  status: active
+  statement: 状態が完了・対応しない・重複の投稿では、一覧のカードと詳細の見出しに、投票ボタンの代わりに押せない票数だけが表示される
 - id: feedback.vote.display.list-follows-detail
   kind: behavior
   status: active
@@ -178,7 +190,22 @@
   statement: ULID の形式でない投稿の ID で投票の操作を実行すると「無効なフィードバックIDです」のエラーを返し、票は記録されない
 ```
 
-投票に失敗したときに画面で何を見せるかは未決定（10. 未決定事項）。
+失敗の表示は、利用者が対処できる理由はその文言、それ以外は固定の文言にする（[requirements-feedback.md](requirements-feedback.md) の `feedback.decision.error-message-policy`）。
+
+```criteria
+- id: feedback.vote.error.reverts
+  kind: behavior
+  status: active
+  statement: 投票ボタンを押して投票の操作が失敗すると、票数と選択状態が押す前の値に戻り、画面のほかの部分はそのまま表示される
+- id: feedback.vote.error.toast-login
+  kind: behavior
+  status: active
+  statement: ログインの期限が切れたまま投票ボタンを押して失敗すると、トーストで「ログインが必要です」と表示される
+- id: feedback.vote.error.toast-other
+  kind: behavior
+  status: active
+  statement: ログイン以外の理由（DB や通信の失敗）で投票の操作が失敗すると、トーストで「投票できませんでした。時間をおいてもう一度お試しください。」と表示される
+```
 
 ## 8. 非機能要件
 
@@ -228,13 +255,28 @@
   status: accepted
   decision: 送信中は disabled ではなく aria-disabled にし、押下だけを無視する
   reason: disabled にするとキーボードで操作している利用者のフォーカスが外れるため
+- id: feedback.decision.vote-failure-toast
+  status: accepted
+  decision: 投票に失敗したら、票数と選択状態を押す前に戻し、トーストで理由を出す。画面全体をエラー表示にしない
+  reason: 押した利用者に、何が失敗したか・もう一度押せばよいかを伝えるため。一覧のカードはボタンの近くに文を置く余地が無いため、トーストにする
+  rejected:
+    - 画面全体をエラー表示にする: 何が失敗したのか分からず、一覧の表示も失う
+    - ボタンの近くに理由を出す: 一覧のカードに置き場所が無い
+- id: feedback.decision.vote-closed-count-only
+  status: accepted
+  decision: 状態が完了・対応しない・重複の投稿には投票できないようにし、票数だけを見せる。既に入っている票は数として残す
+  reason: 対応が終わった声に票を入れても優先度の材料にならないため。重複は統合先に票を集めたいため
+  rejected:
+    - 今のまま投票できる: 終わった声に票が集まり、票数が優先度の材料として役に立たなくなる
+    - 対応しないの投稿だけ投票できる: 判断を見直す材料はコメントで集められる
+- id: feedback.decision.vote-own-post-allowed
+  status: accepted
+  decision: 投稿者も自分の投稿に投票できる
+  reason: 投稿者もその要望を支持している。どの投稿でも増えるのは最大1票なので、票数の比較は歪まない
+  rejected:
+    - 自分の投稿には投票できない: 投稿者だけ支持を示せず、守る価値に比べて制約が増える
 ```
 
 ## 10. 未決定事項
 
-| 項目 | 選択肢 | 決める時期 |
-|------|-------|-----------|
-| 投票に失敗したときの表示 | (a) 票数を元に戻し、ボタンの近くかトーストで理由を出す (b) 画面全体をエラー表示にする（今の実装。フィードバックにエラー境界が無いため） | 次に投票に手を入れるとき |
-| 状態が「完了」「対応しない」「重複」の投稿への投票 | (a) 今のまま投票できる (b) 投票ボタンを無効にする (c) 票数だけ見せる | 統合（5.4）を実装するとき |
-| 自分の投稿への投票 | (a) 今のまま投票できる (b) 自分の投稿には投票できない | 次に投票に手を入れるとき |
-| 誰がどの投稿に投票したかの公開範囲 | (a) 今のまま DB 上は未ログインでも読める（画面では出していない） (b) DB の読み取りもログイン済みに限る (c) 本人の票だけ読める | フィードバックの RLS を見直すとき |
+なし
