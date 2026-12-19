@@ -582,58 +582,15 @@ function matchesPlayerCount(
 
 ### 6.1 セッション属性
 
-| フィールド | 型 | 必須 | 説明 |
-|-----------|-----|------|------|
-| gameSessionId | ULID | ○ | 主キー |
-| scenarioId | FK | ○ | 対象シナリオ |
-| sessionPhase | enum | ○ | フェーズ |
-| keeperId | FK | - | GM（Keeper）|
+データの形の正本は `supabase/migrations/`（型は `src/db/types.ts`）。
 
 ### 6.2 セッションフェーズ
 
-```mermaid
-stateDiagram-v2
-    [*] --> RECRUITING: セッション作成
-    RECRUITING --> PREPARATION: メンバー確定
-    RECRUITING --> CANCELLED: キャンセル
-    PREPARATION --> IN_PROGRESS: セッション開始
-    PREPARATION --> CANCELLED: キャンセル
-    IN_PROGRESS --> COMPLETED: セッション終了
-    IN_PROGRESS --> CANCELLED: 中断
-    COMPLETED --> [*]
-    CANCELLED --> [*]
-```
-
-| フェーズ | 説明 | 可能な操作 |
-|----------|------|------------|
-| RECRUITING | 参加者募集中 | 参加申請、日程調整 |
-| PREPARATION | 準備中（メンバー確定） | キャラシ登録、最終調整 |
-| IN_PROGRESS | セッション進行中 | - |
-| COMPLETED | 完了 | レビュー投稿、動画登録 |
-| CANCELLED | キャンセル | - |
+フェーズの遷移は [requirements-sessions-detail.md](requirements-sessions-detail.md) の `sessions.detail.rule.phase-transitions`・`sessions.detail.rule.auto-start` に移した。
 
 ### 6.3 参加者管理
 
-#### 参加者タイプ
-| タイプ | 説明 |
-|--------|------|
-| PLAYER | プレイヤー |
-| SPECTATOR | 観戦者 |
-
-#### 参加者ステータス
-| ステータス | 説明 |
-|------------|------|
-| PENDING | 参加申請中 / 未確定 |
-| CONFIRMED | 参加確定 |
-
-#### 参加者属性
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| sessionId | FK | セッションID |
-| userId | FK | ユーザーID |
-| participantType | enum | PLAYER / SPECTATOR |
-| participantStatus | enum | PENDING / CONFIRMED |
-| characterSheetUrl | string | キャラクターシートURL |
+参加の枠（GM・プレイヤー・観戦者）と状態（申請中・確定・辞退済み）は [requirements-sessions-participation.md](requirements-sessions-participation.md) に移した。
 
 ### 6.4 日程調整
 
@@ -656,13 +613,13 @@ stateDiagram-v2
 ```
 US-301: GMとして、新規セッションを作成できる
 US-302: GMとして、参加者を募集できる
-US-303: ユーザーとして、セッションに参加申請できる
-US-304: GMとして、参加者を承認/拒否できる
-US-305: 参加者として、キャラクターシートURLを登録できる
+US-303: → requirements-sessions-participation.md の 5.1
+US-304: → requirements-sessions-participation.md の 5.3
+US-305: → requirements-sessions-detail.md の 5.4
 US-306: GMとして、日程候補を提示できる
 US-307: 参加者として、日程候補に可否を回答できる
 US-308: GMとして、日程を確定できる
-US-309: GMとして、セッションフェーズを進められる
+US-309: → requirements-sessions-detail.md の 5.7・6
 US-310: 参加者として、セッション完了後にレビューを投稿できる
 ```
 
