@@ -221,13 +221,15 @@ US-005: ユーザーとして、お気に入りシナリオを管理できる
 
 ### 4.1 シナリオ属性
 
+登録するときの必須の項目と入力の上限は [requirements-scenarios-new.md](requirements-scenarios-new.md) の 7 が正本。
+
 | フィールド | 型 | 必須 | 説明 |
 |-----------|-----|------|------|
 | scenarioId | ULID | ○ | 主キー |
-| name | string | ○ | シナリオ名（100文字以内） |
+| name | string | ○ | シナリオ名 |
 | scenarioSystemId | FK | ○ | 対象システム |
 | author | string | - | 作者名 |
-| description | text | - | 概要（2000文字以内） |
+| description | text | - | 概要 |
 | scenarioImageUrl | string | - | サムネイル画像URL |
 | minPlayer | integer | - | 最小プレイ人数 |
 | maxPlayer | integer | - | 最大プレイ人数 |
@@ -278,7 +280,7 @@ US-005: ユーザーとして、お気に入りシナリオを管理できる
 ```
 US-101: ユーザーとして、シナリオを検索できる
 US-102: ユーザーとして、シナリオ詳細を閲覧できる
-US-103: ユーザーとして、新規シナリオを登録できる
+US-103: → requirements-scenarios-new.md（登録）、requirements-scenarios-import.md（配布ページから読み込む）
 US-104: シナリオ登録者として、自分が登録したシナリオを編集できる
 US-105: MODERATORとして、任意のシナリオを編集・削除できる
 ```

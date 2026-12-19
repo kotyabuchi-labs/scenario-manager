@@ -5,7 +5,7 @@ import { scenarioFormSchema } from '../_components/schema';
 /**
  * シナリオ登録フォームのZodスキーマバリデーションテスト
  *
- * 要件: requirements-scenario-new.md
+ * 要件: requirements-scenarios-new.md
  *
  * テストID対応:
  * - SN-10〜23: バリデーション

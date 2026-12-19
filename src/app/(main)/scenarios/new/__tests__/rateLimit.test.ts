@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 /**
  * シナリオ登録レートリミットのテスト（TDDモード - Green Phase）
  *
- * 要件: requirements-scenario-new.md
+ * 要件: requirements-scenarios-new.md
  *
  * テストID対応:
  * - SN-60: レートリミット超過時にエラーメッセージが表示される
