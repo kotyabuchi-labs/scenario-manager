@@ -533,6 +533,45 @@ export default function Page() {
     ).toBe(true);
   });
 
+  it('JSXの属性にも渡すローカルconstを、spreadの供給として読む', () => {
+    const result = inspect(`
+import { save } from './actions';
+const Panel = ({ onClick, variant = 'panel' }) =>
+  variant === 'sheet' ? <button id="sheet" onClick={onClick}/> : <button id="panel" onClick={onClick}/>;
+const Holder = ({ filters }) => <main/>;
+export default function Page({ isOpen }) {
+  const filters = { onClick: save };
+  if (isOpen) return <Holder filters={filters}/>;
+  return <Panel {...filters}/>;
+}
+`);
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#save'] },
+    ]);
+  });
+
+  it('関数の引数に渡すローカルconstは、書き換えうるのでspreadの供給に使わない', () => {
+    const result = inspect(`
+import { save } from './actions';
+declare const consume: (value: object) => void;
+export default function Page() {
+  const attributes = { onClick: save };
+  consume(attributes);
+  return <button {...attributes}/>;
+}
+`);
+    expect(
+      result.candidates
+        .filter(
+          ({ site }) => site.kind === 'interaction' && site.event === 'click',
+        )
+        .map(({ value }) => value.kind),
+    ).toEqual(['unknown']);
+  });
+
   it('モジュールまたは外部レンダー関数で作ったconstは証明に使わない', () => {
     const result = inspect(`
 const attributes = { onClick: save };
