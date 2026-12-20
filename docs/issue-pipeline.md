@@ -81,7 +81,7 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 - **順番**: `承認済み`（実装）を `起票`（調査）より先に、同じ段階なら `priority:high` → `mid` → `low` → なし、同じ優先度なら古い順。
 - **権限**: `起票` / `承認済み` を付けたのが書き込み権限のある人（admin / maintain / write）の場合だけ処理する。Claude に渡す issue のコメントも、書き込み権限のある人とパイプライン自身のものだけに絞る（公開リポジトリなので、他人のコメントによるプロンプトインジェクションを防ぐため）。
 - **ラベルとコメントはワークフローが付ける**: Claude には gh での issue 編集を禁止し、結果を JSON（`--json-schema`）で返させる。実装段階では PR が本当にできたかを GitHub に問い合わせてから `レビュー中` にする。
-- **認証**: Claude API には APIキーを使わず、Workload Identity Federation で認証する。GitHub が実行ごとに発行する OIDC トークン（`id-token: write`）を、Console のルールに一致した場合だけ Claude API のトークンに交換する。ルールは main ブランチの実行（`repo:kotyabuchi/scenario-manager:ref:refs/heads/main`）だけを通すので、PR のブランチやフォークからは使えない。本体は `workflow_dispatch` / `schedule`、`claude.yml` は `issue_comment` で動き、どれも main 扱いになる。PR のレビューやコード行へのコメント（subject が `pull_request` になる）では動かないため、`claude.yml` はそれらを受け付けない。リポジトリにはキーが無いので、漏れて使い回される心配がない。
+- **認証**: Claude API には APIキーを使わず、Workload Identity Federation で認証する。GitHub が実行ごとに発行する OIDC トークン（`id-token: write`）を、Console のルールに一致した場合だけ Claude API のトークンに交換する。ルールは main ブランチの実行（`repo:kotyabuchi-labs/scenario-manager:ref:refs/heads/main`）だけを通すので、PR のブランチやフォークからは使えない。本体は `workflow_dispatch` / `schedule`、`claude.yml` は `issue_comment` で動き、どれも main 扱いになる。PR のレビューやコード行へのコメント（subject が `pull_request` になる）では動かないため、`claude.yml` はそれらを受け付けない。リポジトリにはキーが無いので、漏れて使い回される心配がない。
 - **PR は Claude GitHub App のトークンで作る**: `GITHUB_TOKEN` で作った PR では CI（`test.yml`）が動かないため。
 - **品質ゲートは PR の CI に任せる**: 実装の段では E2E と Supabase を使う段（`pnpm quality:changed` を含む）を回さない。同じ検査を CI が流すため、ワークフローの中で二重に回して時間と API 費用を使わない。Claude は `pnpm check` / `pnpm typecheck` / 関係する Vitest に加え、`src`・`e2e`・`supabase` を変えたときは `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base origin/main` まで確認する。Codex ハーネスも使わない。`.github/workflows/` は Claude GitHub App の権限で変更できない。
 - **Claude の作業中は CI の環境変数を外す**: Actions では `CI` と `GITHUB_ACTIONS` が付き、E2E の台帳の道具は CI の検証役として動く（台帳の更新を拒み、比較元を起動イベントから決める）。Claude は変更を書く側なので、`claude-code-action` の `settings` で Claude の作業中だけ両方を空にし、手元と同じ動きにしている（実装の段・CI 修正・`@claude`）。PR の CI（`test.yml`）は変えていない。
@@ -106,9 +106,9 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
    1. Console の [Workload identity](https://platform.claude.com/keys/workload-identity) を開き（「Claude API に接続」→「CI パイプライン」からも行ける）、**Connect workload** →「GitHub Actions」を選ぶ
    2. 発行元（issuer）はそのまま（`https://token.actions.githubusercontent.com`、discovery）
    3. 一致条件（match）は次のとおりにする。main ブランチで動くこのリポジトリのワークフローだけを通す
-      - subject prefix: `repo:kotyabuchi/scenario-manager:ref:refs/heads/main`
+      - subject prefix: `repo:kotyabuchi-labs/scenario-manager:ref:refs/heads/main`
       - audience: `https://api.anthropic.com`
-      - claims: `repository_owner` = `kotyabuchi`
+      - claims: `repository_owner` = `kotyabuchi-labs`
    4. サービスアカウントとルールの名前は例えば `scenario-manager-actions`。scope は `workspace:developer`、トークンの寿命は既定（600秒）のままでよい（長い実行でもアクションが自動で取り直す）。ワークスペースは1つに絞る
    5. 作成後、次の4つの値を控える: 組織 ID（[Organization](https://platform.claude.com/settings/organization) ページ）、ルール ID（`fdrl_...`）、サービスアカウント ID（`svac_...`）、ワークスペース ID（`wrkspc_...`）
    6. ウィザードは作成後15分間、交換の成功を待つ。ここで動作確認しなくてもよい（ルールの詳細ページからあとで確かめられる）
