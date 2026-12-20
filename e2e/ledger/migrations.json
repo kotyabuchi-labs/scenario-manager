@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "b01a66614066bd3c4bc57228417ffc3a4927bbe5",
+      "policy": [
+        {
+          "deltaId": "f6ee0bc2376e399001a59af8d94a92e21cdb8db63b331dc49e564956fd44c757",
+          "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
+          "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
       "policy": [
         {
