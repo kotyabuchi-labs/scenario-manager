@@ -53,17 +53,15 @@ command -v similarity-ts
 
 ### Step 2: 重複検出の実行
 
-プロジェクトルートで `similarity-ts` を実行する。
+プロジェクトルートで、CI（`.github/workflows/duplicates.yml`）と同じ設定で `similarity-ts` を実行する。
 
 ```bash
-similarity-ts --print 2>/dev/null
+similarity-ts src --print --threshold 0.92 --no-types \
+  --exclude __tests__ --exclude '*.stories.tsx' \
+  --exclude '*.test.ts' --exclude '*.test.tsx' 2>/dev/null
 ```
 
-出力をパースし、以下の閾値でフィルタリングする:
-- **Similarity >= 70%**
-- **Score >= 5.0**
-
-両方を満たすペアのみを検出結果として扱う。
+出力に出た組をすべて検出結果として扱う。対象を `src` に絞り閾値を 0.92 にしているのは、`scripts/e2e` やテスト・Story を含めたり閾値を下げたりすると、形が似ているだけの別物の関数が数百件の組になり、本当の重複が埋もれるため。
 
 **検出件数が 0 件の場合**: 総合評価 A のレポートを生成して完了（Step 5 へスキップ）。
 
@@ -109,7 +107,7 @@ similarity-ts --print 2>/dev/null
 > **レビュー日時**: YYYY-MM-DD
 > **検出ツール**: similarity-ts vX.X.X
 > **対象**: src/ 配下 TypeScript ファイル
-> **閾値**: Similarity >= 70%, Score >= 5.0
+> **閾値**: Similarity >= 92%（src 配下、テスト・Story を除く）
 > **総合評価**: {A / B / C / D}
 
 ## サマリー
@@ -148,7 +146,7 @@ similarity-ts --print 2>/dev/null
 **総合評価基準**:
 | 評価 | 基準 |
 |------|------|
-| A | Score >= 5.0 の検出件数 = 0 |
+| A | 検出件数 = 0 |
 | B | 1-3件、Easy のみ |
 | C | 4-10件、または Medium 含む |
 | D | 11件超、または Hard 含む |

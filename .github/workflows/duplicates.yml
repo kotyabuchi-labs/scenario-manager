@@ -12,6 +12,9 @@ jobs:
     name: Detect Code Duplicates
     runs-on: ubuntu-latest
     continue-on-error: true
+    env:
+      # バージョンを固定し、キャッシュのキーにも入れる（v1 のままだと最初に入れた版が使われ続ける）
+      SIMILARITY_TS_VERSION: 0.5.0
     steps:
       - uses: actions/checkout@v4
 
@@ -20,17 +23,27 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/similarity-ts
-          key: ${{ runner.os }}-similarity-ts-v1
+          key: ${{ runner.os }}-similarity-ts-${{ env.SIMILARITY_TS_VERSION }}
 
       - name: Install similarity-ts
         if: steps.cache-bin.outputs.cache-hit != 'true'
-        run: cargo install similarity-ts
+        run: cargo install similarity-ts --version "$SIMILARITY_TS_VERSION" --locked
 
       - name: Run similarity-ts
         id: similarity
         run: |
           set +e
-          OUTPUT=$(~/.cargo/bin/similarity-ts 2>/tmp/similarity-stderr.txt)
+          # 対象はアプリのコード（src）だけ。scripts/e2e の解析ツールやテスト・Story を含めると、
+          # 形の似た別物の関数どうしが数百件の組になって本当の重複が埋もれる。
+          # 閾値 0.92 未満の組は、手元で確かめた限りほぼすべて中身の違う関数だった。
+          OUTPUT=$(~/.cargo/bin/similarity-ts src \
+            --threshold 0.92 \
+            --no-types \
+            --exclude __tests__ \
+            --exclude '*.stories.tsx' \
+            --exclude '*.test.ts' \
+            --exclude '*.test.tsx' \
+            2>/tmp/similarity-stderr.txt)
           EXIT_CODE=$?
           set -e
 
@@ -39,7 +52,7 @@ jobs:
             echo "status=error" >> "$GITHUB_OUTPUT"
             echo "count=0" >> "$GITHUB_OUTPUT"
           else
-            COUNT=$(echo "$OUTPUT" | grep "^Similarity:" | awk -F'Score: ' '{print $2}' | awk '{if ($1+0 >= 5.0) print}' | wc -l || true)
+            COUNT=$(echo "$OUTPUT" | grep -c "^Similarity:" || true)
             echo "status=ok" >> "$GITHUB_OUTPUT"
             echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           fi
@@ -53,7 +66,7 @@ jobs:
           script: |
             const marker = '<!-- similarity-ts-report -->';
             const count = '${{ steps.similarity.outputs.count }}';
-            const body = marker + `\n### 重複コード検出\n\nsimilarity-ts が **${count} 件**の類似コードブロックを検出しました（Score >= 5.0）。\n\n詳細はアーティファクト \`similarity-report\` またはローカルで \`/find-duplicates\` を実行してください。`;
+            const body = marker + `\n### 重複コード検出\n\nsimilarity-ts が **${count} 件**の類似コードブロックを検出しました（src 配下、テスト・Story を除く、類似度 92% 以上）。\n\n詳細はアーティファクト \`similarity-report\` またはローカルで \`/find-duplicates\` を実行してください。`;
 
             const { data: comments } = await github.rest.issues.listComments({
               issue_number: context.issue.number,
