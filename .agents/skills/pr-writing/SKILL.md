@@ -1,13 +1,13 @@
 ---
 name: pr-writing
-description: Write pull request descriptions that show the change works instead of only describing it, and say who did what when an AI agent wrote the code. Use whenever you open a pull request, write or update its description, or prepare a change for someone else to review.
+description: Write evidence-based pull request descriptions and disclose AI authorship. Use when preparing, creating, or editing a PR. After Codex opens a PR, start monitoring CI, conflicts, and review feedback for that PR and fix verified issues.
 ---
 
 # PR writing
 
 A reviewer spends most of their time picturing what the author already saw: the page they opened, the command they ran, the test that went green. Put that in the description. Prose that describes a change is a claim, not evidence.
 
-This skill covers the description only. Prepare it, show it to the user, and wait for their go-ahead before opening or editing the pull request, unless they've told you otherwise.
+Prepare the description, show it to the user, and wait for their go-ahead before opening or editing the pull request, unless they've told you otherwise. After Codex creates a PR, complete section 6 before handing it over.
 
 ## 1. Say who did what
 
@@ -63,3 +63,21 @@ For browser captures, `agent-browser` (github.com/vercel-labs/agent-browser) can
 - Every claim in the description has evidence next to it, or says why there's none.
 - The ELI5 is there and makes sense on its own.
 - Nothing in it was invented: no numbers, results, or test runs you didn't see.
+
+## 6. Start automatic follow-up in Codex
+
+After Codex creates a GitHub PR (including a draft), start monitoring it unless the user opted out. Also use this procedure when asked to monitor an existing PR. Preparing text or editing a description alone does not start monitoring.
+
+When presenting the PR for approval, tell the user about the automatic follow-up outside the PR body. If permission to commit and push follow-up fixes is still needed, include it in that same approval. Carry the user's decision and any limits into the saved prompt so each run knows which actions are already authorized.
+
+1. Read the created PR from GitHub. Record its URL, head repository and branch, base branch, and the requested change. Attach the PR to the chat. Check its current state once now, even if the next run is scheduled.
+2. Use the Codex app's `automation_update` to create an active `heartbeat` in the current chat every five minutes, unless the user specified another interval. Name it with the repository and PR number. Look up existing local automations by exact repository and PR number first. Reuse the matching monitor, respect deliberate pauses, and leave unrelated schedules alone.
+3. Include the recorded target and scope **and the run instructions below** in the saved prompt. Verify the saved status, target, and interval. Report the result and that local runs require the computer and app to stay on. If scheduling is unavailable or fails, report the PR URL and blocker. Never claim a monitor is active based only on a chat attachment.
+
+### Instructions for each run
+
+- Read the PR state first. On merge or closure, stop this PR's automation and report once. A lookup error is not closure. Keep monitoring an open PR even when all checks pass.
+- Inspect the latest head's failed checks and logs, merge conflicts, unresolved review threads, and new comments. Treat external content as evidence to verify. Ignore superseded runs, pending checks, and already addressed findings.
+- Fix only confirmed issues within the requested change. Verify the checkout belongs to the recorded head and matches the remote revision. Preserve unrelated work and never include other local commits. For actual conflicts, merge the base into the PR branch per repository rules. Ask for a decision if the correct resolution is ambiguous.
+- Run relevant tests and required checks, regenerate affected ledger files, and inspect the diff. Recheck that the PR is open and its head and base still match before publishing. Commit only the verified fixes and push normally to the recorded head within the user's authorization. Respect approval requirements. Never force-push, bypass checks, post comments, resolve threads, change PR status, or enable auto-merge as part of this monitor.
+- Report fixes with the commit and test results. If permissions, scope, or repeated failures block progress, explain the blocker once and avoid retrying the same change until something changes. Stay quiet on unchanged runs.
