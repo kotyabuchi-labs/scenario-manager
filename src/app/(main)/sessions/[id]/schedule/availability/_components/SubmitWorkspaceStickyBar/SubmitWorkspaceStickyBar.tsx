@@ -1,7 +1,5 @@
 import { stickySummaryStrong } from '../styles';
-import {
-  calcSelectedTimeBlocksTotalMinutes,
-} from '../timeBlockPresentation';
+import { calcSelectedTimeBlocksTotalMinutes } from '../timeBlockPresentation';
 import { WorkspaceStickyBar } from '../WorkspaceStickyBar';
 
 import { formatMinutesLabel } from '@/lib/availability/timeBlockUtils';

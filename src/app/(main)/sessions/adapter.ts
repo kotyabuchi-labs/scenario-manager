@@ -14,8 +14,8 @@ import {
   SessionVisibilities,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
-import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getCurrentUserId as getCurrentUserIdOrThrow } from '@/lib/currentUser';
+import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,

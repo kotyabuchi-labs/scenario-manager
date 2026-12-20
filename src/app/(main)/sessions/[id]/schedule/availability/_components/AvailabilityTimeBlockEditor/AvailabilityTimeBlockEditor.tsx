@@ -15,9 +15,9 @@ import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
 import {
-  THIRTY_MINUTES_MINUTES,
   calcTimeBlockMinutes,
   formatMinutesLabel,
+  THIRTY_MINUTES_MINUTES,
 } from '@/lib/availability/timeBlockUtils';
 
 import type { ReactNode } from 'react';

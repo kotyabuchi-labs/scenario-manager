@@ -3,10 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import {
-  checkDistributeUrlDuplicate,
-  createScenario,
-} from '../adapter';
+import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
 import { checkScenarioCreation } from '../scenarioCreationCheck';
 import { scenarioFormSchema } from './_components/schema';
 
