@@ -130,7 +130,7 @@ for (const b of s.bindings) {
 - `layers` は `executions` の profile の layer（`browser` / `storybook` / `integration`）を含める（`INVALID_REQUIREMENT_LAYER`）。
 - PC とスマホの両方で確かめるなら、project ごとに `executions` を1行ずつ書く。
 - `notApplicable` は `{ "aspect", "reason", "reference" }`。`reference` には、その観点を代わりに確かめている契約の target や仕様の場所を書く。
-- `basis` には要件定義書・テスト・実装のファイルを書き、計画書（`docs/plans/`）は書かない。計画書は完了すると `docs/plans/done/` に移るが、`basis` を書き換えると契約の変更として移行の理由（手順3）が要る。
+- `basis` には要件定義書・テスト・実装のファイルを書き、計画書（`docs/plans/`）は書かない。計画書は完了すると消すので参照が切れる。`basis` を書き換えると契約の変更として移行の理由（手順3）が要るため、古い契約に残った計画書の参照は書き換えずに置いている。
 
 ### 3. シナリオに case を書く（`scenarios/<機能>.json`）
 

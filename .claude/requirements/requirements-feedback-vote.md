@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/home-feedback-mock-redesign.md
+- 関連する計画: home-feedback-mock-redesign（6a40b053）
 
 ## 1. 目的
 

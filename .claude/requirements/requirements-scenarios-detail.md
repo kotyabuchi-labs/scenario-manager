@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/remove-intercepting-routes.md、docs/plans/done/sessions-mock-redesign.md、docs/plans/done/mock-consistency.md
+- 関連する計画: remove-intercepting-routes（6a40b053）、sessions-mock-redesign（9f8dc1de）、mock-consistency（5ef238c8）
 
 ## 1. 目的
 
@@ -346,7 +346,7 @@ GM をやりたい利用者:
 - id: scenarios.decision.detail-always-two-pane
   status: accepted
   decision: 詳細の URL は、一覧から開いても直接開いても再読み込みしても、同じ2ペインの画面で表示する。見出しへのフォーカスとスライドインは、一覧から開いたときだけ行う
-  reason: 横取りのルートでは、画面内の遷移と直開きで見た目が変わり、/scenarios/new が詳細として横取りされて404になったため（docs/plans/done/remove-intercepting-routes.md）
+  reason: 横取りのルートでは、画面内の遷移と直開きで見た目が変わり、/scenarios/new が詳細として横取りされて404になったため（計画 remove-intercepting-routes（6a40b053））
   rejected:
     - 一覧から開いたときだけ2ペイン、直開きは単独ページ: 同じ URL で見た目が変わる
 - id: scenarios.decision.detail-inline-actions

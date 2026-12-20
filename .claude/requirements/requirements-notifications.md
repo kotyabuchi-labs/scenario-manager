@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」ボードと、全画面のヘッダーの簡易通知）
-- 関連する計画: [docs/plans/done/notifications.md](../../docs/plans/done/notifications.md)
+- 関連する計画: notifications（3324cf67）
 
 ## 1. 目的
 

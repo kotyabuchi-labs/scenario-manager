@@ -1,6 +1,6 @@
 // lefthook の pre-push から呼ぶ。CI で落ちるまで気づけない台帳の静的検査
 // （CI の E2E plan と同じ。台帳の更新忘れなど）を、push の前に確かめる。
-// main の取り込みはマージキューが代わりに検査するので求めない（docs/plans/done/merge-queue.md）。
+// main の取り込みはマージキューが代わりに検査するので求めない（計画 merge-queue（655031a3））。
 // 標準入力には git が「<local ref> <local sha> <remote ref> <remote sha>」を1行ずつ渡す。
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';

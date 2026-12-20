@@ -4,7 +4,7 @@ import { reviewFormSchema } from '../schema';
 
 /**
  * レビューフォームスキーマのバリデーションテスト
- * 要件: requirements-review-ui.md
+ * 要件: requirements-scenarios-review.md
  *
  * バリデーションルール:
  * - rating: 1〜5の整数（任意）

@@ -3,7 +3,7 @@ name: Test
 on:
   pull_request:
     branches: [main, develop, feat/ui-local-test-prerequisite]
-  # マージキュー（docs/plans/done/merge-queue.md）。組の親と PR をマージしたコミットを全件で検査する。
+  # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
   # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
   merge_group:
     types: [checks_requested]

@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/scenario-search-redesign.md、docs/plans/done/search-layout-redesign-plan.md、docs/plans/done/remove-intercepting-routes.md
+- 関連する計画: scenario-search-redesign（6a40b053）、search-layout-redesign-plan（6a40b053）、remove-intercepting-routes（6a40b053）
 
 ## 1. 目的
 

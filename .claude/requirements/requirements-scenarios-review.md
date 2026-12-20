@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/profile-mock-redesign.md、docs/plans/done/session-history-mock-redesign.md
+- 関連する計画: profile-mock-redesign（9934d3bf）、session-history-mock-redesign（2cea1c3b）
 
 ## 1. 目的
 
@@ -438,7 +438,7 @@
 - id: scenarios.decision.review-shared-card
   status: accepted
   decision: レビューのカードはユーザー詳細と共通の部品にし、違いは見出し（シナリオ詳細では投稿者、ユーザー詳細ではシナリオ）だけにする。役割は、紐づいたセッションの GM なら GM、それ以外は PL とする
-  reason: 同じレビューを2つの画面で同じ形に見せるため（docs/plans/profile-mock-redesign.md、2026-12-03 のユーザーの判断）
+  reason: 同じレビューを2つの画面で同じ形に見せるため（計画 profile-mock-redesign（9934d3bf）、2026-12-03 のユーザーの判断）
 - id: scenarios.decision.review-error-message-policy
   status: accepted
   decision: 保存・削除に失敗したときは、利用者が対処できる理由（投稿済み・文字数）はその文言を、それ以外は固定の文言を出す

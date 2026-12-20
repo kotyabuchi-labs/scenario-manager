@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「セッション」ボードの SessionsMain と、カレンダー表示のボード）
-- 関連する計画: [docs/plans/done/sessions-mock-redesign.md](../../docs/plans/done/sessions-mock-redesign.md)、[docs/plans/done/session-calendar-v89.md](../../docs/plans/done/session-calendar-v89.md)
+- 関連する計画: sessions-mock-redesign（9f8dc1de）、session-calendar-v89（12389d2b）
 
 ## 1. 目的
 

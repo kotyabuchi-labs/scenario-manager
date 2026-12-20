@@ -110,7 +110,7 @@ storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「�
 3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。`satisfies` に criteria の ID を書く。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
 4. spec の tag、または統合テストの `meta.ledger` で test を case に結ぶ。
 
-契約の `basis` には要件定義書・テスト・実装のファイルを書き、計画書は書かない（完了で `docs/plans/done/` に移ると、書き換えに移行の理由が要る）。既存の契約の `expectation` を書き換えたときの理由の記録（`migrations.json`）は、その Batch で文章を書き終えてから締めの前に1回だけ書く（文章を変えるたびに `deltaId` が変わる）。
+契約の `basis` には要件定義書・テスト・実装のファイルを書き、計画書は書かない（計画書は完了すると消すので参照が切れ、書き換えるにも移行の理由が要る）。既存の契約の `expectation` を書き換えたときの理由の記録（`migrations.json`）は、その Batch で文章を書き終えてから締めの前に1回だけ書く（文章を変えるたびに `deltaId` が変わる）。
 
 結び付きは、台帳の対象外の受け入れテストも含めて検査する。
 
