@@ -37,11 +37,27 @@ jobs:
       issue_number: ${{ steps.pick.outputs.issue_number }}
       stage: ${{ steps.pick.outputs.stage }}
     steps:
+      # Claude API の認証設定（WIF）が無いまま動かすと、選んだ issue がすぐ失敗して「要確認」になる。
+      # 設定されるまでは何も選ばずに終える
+      - name: Claude API の認証設定を確かめる
+        id: auth
+        env:
+          RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ORG_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+        run: |
+          if [ -z "$RULE_ID" ] || [ -z "$ORG_ID" ]; then
+            echo "::warning::Variables の ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID が未設定のため、issue を選ばずに終了します（docs/issue-pipeline.md の「最初の設定」）"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.auth.outputs.ready == 'true'
         with:
           sparse-checkout: .github/scripts/issue-pipeline
           persist-credentials: false
       - id: pick
+        if: steps.auth.outputs.ready == 'true'
         uses: actions/github-script@v7
         env:
           REQUESTED_ISSUE: ${{ inputs.issue_number }}
@@ -60,7 +76,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write # Claude GitHub App のトークンを OIDC で受け取るため
+      id-token: write # OIDC トークンで Claude API（WIF）と Claude GitHub App のトークンを受け取るため
       actions: write # 終わったあとに次の実行を起動するため
     env:
       ISSUE_NUMBER: ${{ needs.pick.outputs.issue_number }}
@@ -109,7 +125,12 @@ jobs:
         uses: anthropics/claude-code-action@v1
         timeout-minutes: 40
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
+          # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           # このジョブは workflow_dispatch / schedule でしか動かない。
           # 次の実行を GITHUB_TOKEN で起動すると実行者が github-actions[bot] になるため許可する
           allowed_bots: github-actions
@@ -154,7 +175,12 @@ jobs:
         uses: anthropics/claude-code-action@v1
         timeout-minutes: 100
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
+          # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           allowed_bots: github-actions
           additional_permissions: |
             actions: read
