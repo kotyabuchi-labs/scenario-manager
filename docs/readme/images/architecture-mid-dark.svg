@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="648" viewBox="0 0 620 648" role="img" font-family="'Noto Sans JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="648" viewBox="0 0 620 648" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
 <title>システム構成。利用者のブラウザは Cloudflare Workers 上の Web アプリ（Next.js 16 を OpenNext で動かす）につながる。Web アプリは Supabase（PostgreSQL と Discord ログインの Auth）にデータを読み書きし、シナリオやフィードバックの画像を Cloudflare R2 に保存する。別の Worker の Discord Bot は、10分ごとに Supabase を読んで Discord のサーバーと DM に通知を送り、スラッシュコマンドも受け付ける。</title>
 <rect x="0.0" y="0.0" width="620.0" height="76.0" rx="12" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
 <text x="16.0" y="26.0" font-size="14" font-weight="600" fill="#9DA9A1" text-anchor="start">利用者</text>

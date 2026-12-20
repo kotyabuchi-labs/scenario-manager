@@ -1,41 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="838" height="128" viewBox="0 0 838 128" role="img" font-family="'Noto Sans JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
-<title>セッションの流れ。1 募集する（セッションを作って参加者を募る）→2 参加を決める（届いた申請を承認・拒否する）→3 予定を集める（参加者がスケジュールを出す）→4 日程を確定（全員がそろう候補から選ぶ）→5 記録を残す（遊んだらメモやレビューを書く）</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="128" viewBox="0 0 838 128" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<title>セッションの流れ。1 募集する（セッションを作って募集する）→2 参加を決める（届いた申請を承認・拒否する）→3 予定を集める（参加者が予定を出す）→4 日程を確定（全員がそろう候補から選ぶ）→5 記録を残す（履歴で振り返り、レビューを書く）</title>
 <rect x="1.0" y="1.0" width="148.0" height="126.0" rx="14" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <circle cx="28.0" cy="30" r="14" fill="#26593B"/>
 <text x="28.0" y="35.5" font-size="15" font-weight="700" fill="#F6F9F7" text-anchor="middle">1</text>
 <text x="16.0" y="72.0" font-size="17" font-weight="700" fill="#16261B" text-anchor="start">募集する</text>
-<text x="16.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">セッションを作っ</text>
-<text x="16.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">て参加者を募る</text>
+<text x="16.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">セッションを</text>
+<text x="16.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">作って募集する</text>
 <path d="M154.0 64.0 L168.0 64.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M160.8 67.5 L168.0 64.0 L160.8 60.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="173.0" y="1.0" width="148.0" height="126.0" rx="14" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <circle cx="200.0" cy="30" r="14" fill="#26593B"/>
 <text x="200.0" y="35.5" font-size="15" font-weight="700" fill="#F6F9F7" text-anchor="middle">2</text>
 <text x="188.0" y="72.0" font-size="17" font-weight="700" fill="#16261B" text-anchor="start">参加を決める</text>
-<text x="188.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">届いた申請を承認</text>
-<text x="188.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">・拒否する</text>
+<text x="188.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">届いた申請を</text>
+<text x="188.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">承認・拒否する</text>
 <path d="M326.0 64.0 L340.0 64.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M332.8 67.5 L340.0 64.0 L332.8 60.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="345.0" y="1.0" width="148.0" height="126.0" rx="14" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <circle cx="372.0" cy="30" r="14" fill="#26593B"/>
 <text x="372.0" y="35.5" font-size="15" font-weight="700" fill="#F6F9F7" text-anchor="middle">3</text>
 <text x="360.0" y="72.0" font-size="17" font-weight="700" fill="#16261B" text-anchor="start">予定を集める</text>
-<text x="360.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">参加者がスケジュ</text>
-<text x="360.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">ールを出す</text>
+<text x="360.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">参加者が</text>
+<text x="360.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">予定を出す</text>
 <path d="M498.0 64.0 L512.0 64.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M504.8 67.5 L512.0 64.0 L504.8 60.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="517.0" y="1.0" width="148.0" height="126.0" rx="14" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <circle cx="544.0" cy="30" r="14" fill="#26593B"/>
 <text x="544.0" y="35.5" font-size="15" font-weight="700" fill="#F6F9F7" text-anchor="middle">4</text>
 <text x="532.0" y="72.0" font-size="17" font-weight="700" fill="#16261B" text-anchor="start">日程を確定</text>
-<text x="532.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">全員がそろう候補</text>
-<text x="532.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">から選ぶ</text>
+<text x="532.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">全員がそろう</text>
+<text x="532.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">候補から選ぶ</text>
 <path d="M670.0 64.0 L684.0 64.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M676.8 67.5 L684.0 64.0 L676.8 60.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="689.0" y="1.0" width="148.0" height="126.0" rx="14" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <circle cx="716.0" cy="30" r="14" fill="#26593B"/>
 <text x="716.0" y="35.5" font-size="15" font-weight="700" fill="#F6F9F7" text-anchor="middle">5</text>
 <text x="704.0" y="72.0" font-size="17" font-weight="700" fill="#16261B" text-anchor="start">記録を残す</text>
-<text x="704.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">遊んだらメモやレ</text>
-<text x="704.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">ビューを書く</text>
+<text x="704.0" y="98.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">履歴で振り返り、</text>
+<text x="704.0" y="119.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">レビューを書く</text>
 </svg>

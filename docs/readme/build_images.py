@@ -24,7 +24,7 @@ OUT_DIR = Path(__file__).resolve().parent / "images"
 IMAGE_PATH = "docs/readme/images"
 
 FONT = (
-    "'Noto Sans JP','Hiragino Sans','Hiragino Kaku Gothic ProN',"
+    "'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN',"
     "'Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif"
 )
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
@@ -105,56 +105,56 @@ VARIANTS = [
 CONTENT = {
     "title": "シナプレ管理くん",
     "tagline": "TRPGセッションをもっと快適に。",
-    "lead": "シナリオ探しから日程調整、遊んだ記録まで。",
+    "lead": "シナリオ探しから|日程調整、|遊んだ記録まで。",
     "chips": ["シナリオ検索", "セッション募集", "日程調整", "プレイ記録", "Discord連携"],
     "features": [
         {
             "icon": "search",
             "tint": "green",
             "title": "シナリオを探す",
-            "text": "システム・人数・時間・タグで絞り込み、レビューを読んで選べる",
+            "text": "システム・人数・時間・|タグで絞り込み、|レビューを読んで選べる",
             "points": [
-                "BOOTH・TALTOの配布ページのURLから登録",
-                "お気に入り・プレイ済みで手元を整理",
+                "BOOTH・TALTOの配布ページの|URLから登録",
+                "お気に入り・プレイ済みで|手元を整理",
             ],
         },
         {
             "icon": "calendar",
             "tint": "pink",
             "title": "セッションを立てる",
-            "text": "募集を出して参加申請を受け付け、全員がそろう日程を決められる",
+            "text": "募集を出して参加申請を受け付け、|全員がそろう日程を決められる",
             "points": [
-                "スケジュールを重ねておすすめ候補を表示",
-                "Discordで提出や開催をリマインド",
+                "スケジュールを重ねて|おすすめ候補を表示",
+                "Discordで提出や開催を|リマインド",
             ],
         },
         {
             "icon": "history",
             "tint": "blue",
             "title": "遊んだ記録を残す",
-            "text": "遊んだセッションを履歴にまとめ、いつでも振り返れる",
+            "text": "遊んだセッションを履歴にまとめ、|いつでも振り返れる",
             "points": [
-                "遊んだセッションと一緒に遊んだ人を一覧",
-                "シナリオにプレイ動画とレビューを残せる",
+                "遊んだセッションと|一緒に遊んだ人を一覧",
+                "シナリオにプレイ動画と|レビューを残せる",
             ],
         },
         {
             "icon": "spoiler",
             "tint": "sand",
             "title": "ネタバレから守る",
-            "text": "未プレイの人が、うっかり内容を知ってしまわないようにする",
+            "text": "未プレイの人が、|うっかり内容を知らないようにする",
             "points": [
-                "ネタバレありの感想は押すまで隠す",
-                "ネタバレを含むプレイ動画も隠して表示",
+                "ネタバレありの感想は|押すまで隠す",
+                "ネタバレを含むプレイ動画も|隠して表示",
             ],
         },
     ],
     "flow": [
-        ("募集する", "セッションを作って参加者を募る"),
-        ("参加を決める", "届いた申請を承認・拒否する"),
-        ("予定を集める", "参加者がスケジュールを出す"),
-        ("日程を確定", "全員がそろう候補から選ぶ"),
-        ("記録を残す", "遊んだらメモやレビューを書く"),
+        ("募集する", "セッションを|作って募集する"),
+        ("参加を決める", "届いた申請を|承認・拒否する"),
+        ("予定を集める", "参加者が|予定を出す"),
+        ("日程を確定", "全員がそろう|候補から選ぶ"),
+        ("記録を残す", "履歴で振り返り、|レビューを書く"),
     ],
 }
 
@@ -171,31 +171,56 @@ def char_width(ch: str) -> float:
         if ch in "il.,:;'|!()[]":
             return 0.34
         if ch.isupper() or ch in "mwMW@%&":
-            return 0.72
+            return 0.75
         return 0.6
-    return 1.0
+    # 端末のフォントや太字で少し広がるので、全角は1文字より広めに見積もる
+    return 1.05
 
 
 def text_width(text: str, size: float) -> float:
     return sum(char_width(c) for c in text) * size
 
 
-def wrap(text: str, size: float, max_width: float) -> list[str]:
-    """日本語は1文字ずつ、句読点の直後を優先して折り返す。"""
+NO_LINE_START = set("、。，．・：；？！ー）」』】ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ")
+
+
+def plain(value: str) -> str:
+    """折り返しの目印 | を除いた文言。"""
+    return value.replace("|", "")
+
+
+def wrap_chars(text: str, size: float, max_width: float) -> list[str]:
+    """1文字ずつ折り返す。行頭に句読点や小さい仮名が来ないよう、前の文字ごと送る。"""
     lines: list[str] = []
     current = ""
     for ch in text:
         if text_width(current + ch, size) > max_width and current:
-            # 句読点の直後で切れるなら、そこまで戻す
-            cut = max(current.rfind("、"), current.rfind("・"), current.rfind("。"))
-            if cut >= len(current) * 0.5:
-                lines.append(current[: cut + 1])
-                current = current[cut + 1 :] + ch
+            if ch in NO_LINE_START and len(current) > 1:
+                lines.append(current[:-1])
+                current = current[-1] + ch
             else:
                 lines.append(current)
                 current = ch
         else:
             current += ch
+    if current:
+        lines.append(current)
+    return lines
+
+
+def wrap(text: str, size: float, max_width: float) -> list[str]:
+    """文言の | を切れ目の候補として折り返す。1つの切れ目に収まらないときは1文字ずつ折り返す。"""
+    lines: list[str] = []
+    current = ""
+    for segment in text.split("|"):
+        if text_width(current + segment, size) <= max_width:
+            current += segment
+            continue
+        if current:
+            lines.append(current)
+        parts = wrap_chars(segment, size, max_width)
+        lines.extend(parts[:-1])
+        current = parts[-1]
     if current:
         lines.append(current)
     return lines
@@ -347,12 +372,12 @@ def chip(x: float, y: float, label: str, size: float, t: dict) -> tuple[str, flo
 
 def hero(v: Variant, t: dict) -> str:
     c = CONTENT
-    alt = f"{c['title']}　{c['tagline']}{c['lead']}"
+    alt = f"{c['title']}　{c['tagline']}{plain(c['lead'])}"
     if v.name == "narrow":
         w, pad = v.width, 4
         body = mascot(pad, 8, 84, t, animate=True)
         body += text(pad + 100, 52, c["title"], 30, t["text"], 700)
-        body += text(pad + 100, 82, c["tagline"], 16, t["sub"], 600)
+        body += text(pad + 100, 82, c["tagline"], 15, t["sub"], 600)
         y = 128
         for line in wrap(c["lead"], 17, w - pad * 2):
             body += text(pad, y, line, 17, t["text"], 500)
@@ -376,7 +401,7 @@ def hero(v: Variant, t: dict) -> str:
     body = mascot(8, 12, m_size, t, animate=True)
     body += text(tx, 74 if big else 62, c["title"], title_size, t["text"], 700)
     body += text(tx, 116 if big else 98, c["tagline"], 24 if big else 20, t["accent"], 700)
-    body += text(tx, 154 if big else 132, c["lead"], 18 if big else 16, t["sub"], 500)
+    body += text(tx, 154 if big else 132, plain(c["lead"]), 18 if big else 16, t["sub"], 500)
     x, y = tx, 178 if big else 150
     size = 15 if big else 14
     for label in c["chips"]:
@@ -416,7 +441,7 @@ def feature_card(x: float, y: float, w: float, f: dict, t: dict, size: float) ->
 def features(v: Variant, t: dict) -> str:
     fs = CONTENT["features"]
     alt = "できること。" + " ".join(
-        f"{f['title']}：{f['text']}。{'、'.join(f['points'])}。" for f in fs
+        f"{f['title']}：{plain(f['text'])}。{'、'.join(plain(p) for p in f['points'])}。" for f in fs
     )
     size = 15
     gap = 14
@@ -440,7 +465,7 @@ def features(v: Variant, t: dict) -> str:
 
 def flow(v: Variant, t: dict) -> str:
     steps = CONTENT["flow"]
-    alt = "セッションの流れ。" + "→".join(f"{i + 1} {s[0]}（{s[1]}）" for i, s in enumerate(steps))
+    alt = "セッションの流れ。" + "→".join(f"{i + 1} {s[0]}（{plain(s[1])}）" for i, s in enumerate(steps))
     body = ""
     if v.name == "wide":
         n = len(steps)
@@ -475,7 +500,7 @@ def flow(v: Variant, t: dict) -> str:
         body += f'<circle cx="18" cy="{cy:.1f}" r="15" fill="{t["accent"]}"/>\n'
         body += text(18, cy + 5.5, str(i + 1), 15, t["card"], 700, "middle")
         body += text(46, cy + 6, title, size + 2, t["text"], 700)
-        body += text(46, cy + 32, desc, size, t["sub"])
+        body += text(46, cy + 32, plain(desc), size, t["sub"])
         y += row_h
     return svg_doc(v.width, int(y - 8), alt, body)
 
