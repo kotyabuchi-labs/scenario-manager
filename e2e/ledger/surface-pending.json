@@ -23410,11 +23410,11 @@
       ],
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx#ImportReviewForm/onSubmit",
+        "ownerId": "function:src/app/(main)/scenarios/uploadScenarioImage.ts#uploadScenarioImage",
         "syntaxHash": "746c7ded8d0e715f91341da6bc024c2a9efd76eaf27c51b1b82b268929b50e9e",
         "occurrence": 0
       },
-      "bindingDigest": "f80fffabd8cb54aacae90ec494a1e10b193f1d67aedaf016608f1785fd461957"
+      "bindingDigest": "2d74957f16999694010e11af25068f484d4e89db1ec1cd2356072a028ae7fee5"
     },
     {
       "category": "unresolved-binding",
@@ -23433,7 +23433,7 @@
         "syntaxHash": "d2f572f10c244eb04eabd98b6f22aa80f82b96d7a7a5fe7d24a3547d3e650214",
         "occurrence": 0
       },
-      "bindingDigest": "f80fffabd8cb54aacae90ec494a1e10b193f1d67aedaf016608f1785fd461957"
+      "bindingDigest": "2d74957f16999694010e11af25068f484d4e89db1ec1cd2356072a028ae7fee5"
     },
     {
       "category": "unresolved-binding",
@@ -23711,11 +23711,11 @@
       ],
       "code": "SURFACE_CALLBACK_UNKNOWN",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/new/_components/ScenarioForm.tsx#ScenarioForm/onSubmit",
+        "ownerId": "function:src/app/(main)/scenarios/uploadScenarioImage.ts#uploadScenarioImage",
         "syntaxHash": "746c7ded8d0e715f91341da6bc024c2a9efd76eaf27c51b1b82b268929b50e9e",
         "occurrence": 0
       },
-      "bindingDigest": "4e61154c567dfbd71f4577791cf9495ff0d34165d19d94b2f644eeb594d03d18"
+      "bindingDigest": "1c5b02d57254cb0c5ac6cdf6651fbd706ecd88d381ce25fcaf459fc3197cd27b"
     },
     {
       "category": "unresolved-binding",
@@ -23733,7 +23733,7 @@
         "syntaxHash": "d2f572f10c244eb04eabd98b6f22aa80f82b96d7a7a5fe7d24a3547d3e650214",
         "occurrence": 0
       },
-      "bindingDigest": "4e61154c567dfbd71f4577791cf9495ff0d34165d19d94b2f644eeb594d03d18"
+      "bindingDigest": "1c5b02d57254cb0c5ac6cdf6651fbd706ecd88d381ce25fcaf459fc3197cd27b"
     },
     {
       "category": "unresolved-binding",
