@@ -132,7 +132,7 @@ Serenaメモリ（`.serena/memories/`）:
 
 ## Progress Management
 
-進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したものは `docs/plans/done/`）。
+進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したら消し、経緯はコミットの本文に残す）。
 
 ## Database Schema
 

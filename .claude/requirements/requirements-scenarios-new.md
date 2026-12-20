@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/scenario-new-import-mock-redesign.md、docs/plans/done/import-url-detection.md、docs/plans/done/dialogs-mock-redesign.md
+- 関連する計画: scenario-new-import-mock-redesign（507a4c44）、import-url-detection（6a40b053）、dialogs-mock-redesign（800056d8）
 
 ## 1. 目的
 
@@ -426,7 +426,7 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 - id: scenarios.decision.new-import-banner
   status: accepted
   decision: 配布URLに BOOTH・TALTO の URL が入ったら、その URL から読み込む画面への案内を出す
-  reason: 手入力を始めたあとでも、読み込みに切り替えられるようにするため（docs/plans/done/import-url-detection.md）
+  reason: 手入力を始めたあとでも、読み込みに切り替えられるようにするため（計画 import-url-detection（6a40b053））
 - id: scenarios.decision.new-after-submit
   status: accepted
   decision: 登録したら完了の画面を出さず、「シナリオを登録しました」を出して詳細に移る
@@ -454,7 +454,7 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   decision: プレイ時間は1〜48時間（60〜2880分）にし、画面とサーバーで同じ範囲を守る
   reason: 画面は時間単位で入れるので、サーバーだけ広いと画面で入れられない値が直接の呼び出しで入るため（2026-12-19 ユーザー判断）
   rejected:
-    - 30〜480分（旧要件）: 画面を時間単位の入力に作り直したときに決めた1〜48時間（docs/plans/done/scenario-new-import-mock-redesign.md）と合わない
+    - 30〜480分（旧要件）: 画面を時間単位の入力に作り直したときに決めた1〜48時間（計画 scenario-new-import-mock-redesign（507a4c44））と合わない
     - サーバーは1〜14400分のまま: 画面と範囲がずれる
 - id: scenarios.decision.new-duplicate-check
   status: accepted

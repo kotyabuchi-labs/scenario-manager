@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/profile-mock-redesign.md
+- 関連する計画: profile-mock-redesign（9934d3bf）
 
 ## 1. 目的
 
@@ -423,11 +423,11 @@
 - id: profile.decision.preview-same-form
   status: accepted
   decision: 見え方のプレビューは、保存前の入力値をそのまま映す。保存のあとで見え方を作り直す処理は持たない
-  reason: 画面モックの「ほかの人からの見え方」は、入力しながら見え方を確かめる形になっている（docs/plans/done/profile-mock-redesign.md）
+  reason: 画面モックの「ほかの人からの見え方」は、入力しながら見え方を確かめる形になっている（計画 profile-mock-redesign（9934d3bf））
 - id: profile.decision.save-blocked-states
   status: accepted
   decision: 変更が無い・入力エラーがある・送信中の間は「更新する」を aria-disabled にし、押しても送らない
-  reason: 画面モックの送信の段に合わせた。押せない理由は状態の文言で伝える（docs/plans/done/profile-mock-redesign.md）
+  reason: 画面モックの送信の段に合わせた。押せない理由は状態の文言で伝える（計画 profile-mock-redesign（9934d3bf））
 ```
 
 ## 10. 未決定事項

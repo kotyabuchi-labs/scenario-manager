@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/session-availability-confirmation-redesign.md
+- 関連する計画: session-availability-confirmation-redesign（6a40b053）
 
 ## 1. 目的
 

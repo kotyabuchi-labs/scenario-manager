@@ -22,7 +22,7 @@ argument-hint: "[plan-file-name]"
 - `docs/plans/` 内で一致するファイルを探す（拡張子 `.md` は省略可能）
 
 引数がない場合:
-- `docs/plans/` 直下の `.md` ファイル（完了した計画を置く `done/` は除く）を更新日時の降順で取得
+- `docs/plans/` 直下の `.md` ファイルを更新日時の降順で取得
 - **最新4件をユーザーに提示し、AskUserQuestion で選択させる**
 
 ```

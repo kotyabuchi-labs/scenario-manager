@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/scenario-auto-import.md、docs/plans/done/import-url-detection.md、docs/plans/done/scenario-new-import-mock-redesign.md
+- 関連する計画: scenario-auto-import（6a40b053）、import-url-detection（6a40b053）、scenario-new-import-mock-redesign（507a4c44）
 
 ## 1. 目的
 
@@ -52,7 +52,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - 登録の入口のダイアログと、手で入力する登録の画面（[requirements-scenarios-new.md](requirements-scenarios-new.md)）
 - BOOTH・TALTO 以外のサイト（今は対応しない。足すときは要件を足す）
 - 概要・表紙の画像・ゲームシステム・タグを配布ページから読み込むこと（`scenarios.decision.import-facts-only`）
-- 読み込んだ結果のキャッシュ（docs/plans/done/scenario-auto-import.md で見送り）
+- 読み込んだ結果のキャッシュ（計画 scenario-auto-import（6a40b053） で見送り）
 
 ## 4. 利用者の流れ
 
@@ -170,7 +170,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 
 ### 5.4 利用規約と削除の要請
 
-読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（docs/plans/done/scenario-auto-import.md の「利用規約・通報機能」）。利用規約のページそのものは、ランディング・about の文書が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
+読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（計画 scenario-auto-import（6a40b053） の「利用規約・通報機能」）。利用規約のページそのものは、ランディング・about の文書が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
 
 ```criteria
 - id: scenarios.import.rights.copyright-note
@@ -292,7 +292,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - id: scenarios.decision.import-facts-only
   status: accepted
   decision: 配布ページから読み込むのは、シナリオ名・作者・プレイ人数・プレイ時間の事実の情報だけにする。概要と表紙の画像は読み込まず、利用者が入れる
-  reason: 概要文や画像は著作物で、配布ページから写すと権利の問題になりうるため（docs/plans/done/scenario-auto-import.md）
+  reason: 概要文や画像は著作物で、配布ページから写すと権利の問題になりうるため（計画 scenario-auto-import（6a40b053））
   rejected:
     - 概要の冒頭だけを読み込む、要約して入れる（scenario-new-import-mock-redesign の案 B・C・D）: 各サイトの規約を確かめるまで見送る
 - id: scenarios.decision.import-sites
@@ -304,7 +304,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
   decision: 読み込んだ項目は、読み取りの確かさにかかわらずすべて直せるようにし、読み込んだ値かどうかを印で示す
   reason: 読み取りが確かな項目でも配布ページ側の誤りがありうるため（2026-12-04 ユーザー判断。J6）
   rejected:
-    - 確かに読み取れた項目は直せないようにする（docs/plans/done/scenario-auto-import.md の当初の案）: 配布ページの誤りを直せない
+    - 確かに読み取れた項目は直せないようにする（計画 scenario-auto-import（6a40b053） の当初の案）: 配布ページの誤りを直せない
 - id: scenarios.decision.import-choose-system
   status: accepted
   decision: ゲームシステムとハンドアウト形式は配布ページから推定せず、未選択から利用者が選ぶ
@@ -316,7 +316,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - id: scenarios.decision.import-client-domain-check
   status: accepted
   decision: URL のドメインは、読み込みを始める前にブラウザでも確かめる
-  reason: 対応していない URL で待たせずに理由を出せるため。サーバーでも同じ確認をする（docs/plans/done/import-url-detection.md）
+  reason: 対応していない URL で待たせずに理由を出せるため。サーバーでも同じ確認をする（計画 import-url-detection（6a40b053））
 - id: scenarios.decision.import-no-done-screen
   status: accepted
   decision: 読み込んで登録したあとの流れは、手で入力する登録と同じ（`scenarios.decision.new-after-submit`）。読み込み用の完了の画面は作らない
@@ -326,7 +326,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - id: scenarios.decision.import-fetch-safety
   status: accepted
   decision: 配布ページを取りに行くときは、許したホスト以外へ行かない、10秒で打ち切る、5MB までしか読まない、名乗りの User-Agent を付ける
-  reason: 利用者が渡した URL をサーバーが取りに行くので、内部のアドレスや大きな応答を悪用されないようにするため（docs/plans/done/scenario-auto-import.md）
+  reason: 利用者が渡した URL をサーバーが取りに行くので、内部のアドレスや大きな応答を悪用されないようにするため（計画 scenario-auto-import（6a40b053））
 - id: scenarios.decision.import-fetch-strict
   status: accepted
   decision: 許したホストかどうかはリダイレクトの先でも確かめ、5MB の上限は応答の大きさの宣言が無くても読んだ量で守る

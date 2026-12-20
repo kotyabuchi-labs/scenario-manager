@@ -30,7 +30,7 @@
 | ② 画面モック | `/mock-design` で Artifact の画面モックを作り、承認をもらう。URL を要件定義書の「画面モック」に書く。モックで約束が増えたら①に戻る | 同上 |
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
-| ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を `docs/plans/done/` に移す | メインの Claude・レビューのエージェント |
+| ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を消す（`plan-mode.md` の「完了した計画」） | メインの Claude・レビューのエージェント |
 | ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
 小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
@@ -203,7 +203,7 @@ t_wada 流の `tdd` スキルが使える環境では、それに従ってよい
 
 ## 進捗追跡
 
-未実装の機能・技術的な課題は GitHub Issue（`gh issue list`）で管理する。進行中の実装は `docs/plans/` の計画書のチェックボックスで追跡し、完了した計画は `docs/plans/done/` に移す。
+未実装の機能・技術的な課題は GitHub Issue（`gh issue list`）で管理する。進行中の実装は `docs/plans/` の計画書のチェックボックスで追跡し、完了した計画は消す（経緯はコミットの本文に残す）。
 
 ## バグ修正フロー
 

@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/profile-mock-redesign.md
+- 関連する計画: profile-mock-redesign（9934d3bf）
 
 ## 1. 目的
 
@@ -56,7 +56,7 @@
 
 - プロフィールの編集と、表示名・ユーザーID・自己紹介の入力の規則（[requirements-profile.md](requirements-profile.md)）
 - プロフィール画像の取得（Discord のアイコンをログインのたびに写す）は認証の担当（[requirements-auth.md](requirements-auth.md)）
-- 利用者の一覧（`/users`）。ページは削除した（docs/plans/done/profile-mock-redesign.md の決定事項）
+- 利用者の一覧（`/users`）。ページは削除した（計画 profile-mock-redesign（9934d3bf） の決定事項）
 - 募集のカード・遊んだセッションの行・レビューのカードの見た目そのもの。全画面で同じ形にする（メモリ `same-meaning-same-display`）。それぞれの部品の約束は、使う画面の要件定義書と部品の Story に置く
 
 ## 4. 利用者の流れ

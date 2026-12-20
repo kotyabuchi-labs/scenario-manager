@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/done/home-feedback-mock-redesign.md、docs/plans/done/feedback-deferred-items.md、docs/plans/done/dialogs-mock-redesign.md、docs/plans/feedback-screenshot-attachment.md
+- 関連する計画: home-feedback-mock-redesign（6a40b053）、feedback-deferred-items（6a40b053）、dialogs-mock-redesign（800056d8）、feedback-screenshot-attachment（7533289d）
 
 ## 1. 目的
 
@@ -624,7 +624,7 @@
   decision: スクリーンショットは、どの種類でも1枚まで添付できる
   reason: 種類を切り替えるたびに添付の欄が出たり消えたりして、スマホで下の欄が上下に動いたため。不具合などに限る理由は弱い
   rejected:
-    - 不具合・画面・操作性のときだけ添付できる（docs/plans/feedback-screenshot-attachment.md の当初の案）: 種類を選び直すたびに画面が揺れる
+    - 不具合・画面・操作性のときだけ添付できる（計画 feedback-screenshot-attachment（7533289d） の当初の案）: 種類を選び直すたびに画面が揺れる
 - id: feedback.decision.screenshot-private-storage
   status: accepted
   decision: 添付の画像は非公開の保存先に置き、ログイン済みで、かつその画像を添付した投稿があるときだけ返す

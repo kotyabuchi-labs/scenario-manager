@@ -143,4 +143,3 @@ UI不足も選択時にはcore不足と合わせて評価する。未解決の�
 
 staged hookはindex上のschema・ID・参照だけを検査する。全体の再抽出と実行証拠は品質ゲート・CIで確認する。CIのreceiptにはUI不足・移行史・観測元・snapshotのdigestを含め、別HEADや古いreceiptの流用を拒否する。
 
-この文書はBatch 14の実装説明。実受入の完了状況は [作業記録](e2e-ledger-resume.md) と [品質ゲートの運用](e2e-quality.md) を参照する。

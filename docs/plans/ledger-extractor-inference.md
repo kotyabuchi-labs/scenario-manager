@@ -2,7 +2,7 @@
 
 ## Context
 
-E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts`）は、静的にたどれない呼び出し・描画を保留として記録する。保留が比較元より増えると CI で管理者の承認が要る。前の PR #97（計画 `docs/plans/done/ledger-extractor-resolution.md`）で 887 → 771 件に減らし、範囲の外にした分を [#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95) にまとめた。この計画はその続き。
+E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts`）は、静的にたどれない呼び出し・描画を保留として記録する。保留が比較元より増えると CI で管理者の承認が要る。前の PR #97（計画 計画 ledger-extractor-resolution（aa449f19））で 887 → 771 件に減らし、範囲の外にした分を [#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95) にまとめた。この計画はその続き。
 
 今の main（4cb43992）の保留は 771 件。
 
