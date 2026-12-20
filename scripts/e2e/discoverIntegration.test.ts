@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { discoverIntegration } from './discoverIntegration';
+import { discoverIntegration, orderByFile } from './discoverIntegration';
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -89,8 +89,45 @@ for(const row of rows) test(row.name,${claim},()=>{throw Error('body ran')});`);
     await expect(discoverIntegration({ root })).rejects.toThrow('実行不能');
   }, 45_000);
 
+  it('時間切れは、打ち切った時間を示して失敗する', async () => {
+    const root = fixture(
+      `import {test} from 'vitest';test('case',${claim},()=>{});`,
+    );
+    await expect(discoverIntegration({ root, timeoutMs: 1 })).rejects.toThrow(
+      'Vitest収集を1msで打ち切りました',
+    );
+  }, 45_000);
+
   it('claim欠落をlegacy扱いにせず拒否する', async () => {
     const root = fixture("import {test} from 'vitest';test('case',()=>{});");
     await expect(discoverIntegration({ root })).rejects.toThrow();
   }, 45_000);
+});
+
+describe('orderByFile', () => {
+  it('ファイルのパス順に並べ、ファイルの中の順を保つ', () => {
+    const tests = [
+      { file: 'src/b.integration.test.ts', testId: 'b-1' },
+      { file: 'src/a.integration.test.ts', testId: 'a-2' },
+      { file: 'src/b.integration.test.ts', testId: 'b-0' },
+      { file: 'src/a.integration.test.ts', testId: 'a-1' },
+    ];
+
+    expect(orderByFile(tests).map(({ testId }) => testId)).toEqual([
+      'a-2',
+      'a-1',
+      'b-1',
+      'b-0',
+    ]);
+  });
+
+  it('収集の終わった順が違っても同じ並びになる', () => {
+    const a = [
+      { file: 'src/a.test.ts', testId: '1' },
+      { file: 'src/a.test.ts', testId: '2' },
+    ];
+    const b = [{ file: 'src/b.test.ts', testId: '3' }];
+
+    expect(orderByFile([...b, ...a])).toEqual(orderByFile([...a, ...b]));
+  });
 });

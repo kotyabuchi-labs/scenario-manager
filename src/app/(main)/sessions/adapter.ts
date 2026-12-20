@@ -405,7 +405,7 @@ export const getNextUpcomingSession = async (
     for (const ids of chunkIds(sessionIds)) {
       const { data, error } = await supabase
         .from('game_sessions')
-        .select('game_session_id, session_name, schedule_date, scheduled_at')
+        .select('game_session_id, session_name, schedule_date')
         .in('game_session_id', ids)
         .in('session_phase', upcomingSessionPhases)
         .eq('schedule_phase', SchedulePhases.CONFIRMED.value);
@@ -420,7 +420,6 @@ export const getNextUpcomingSession = async (
       for (const row of data) {
         const schedule = getUpcomingSessionSchedule(
           row.schedule_date,
-          row.scheduled_at,
           blocks.data.get(row.game_session_id) ?? [],
           today,
         );

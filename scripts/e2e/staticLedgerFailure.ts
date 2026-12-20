@@ -1,7 +1,10 @@
 import { isNil } from 'ramda';
 
 import { writeArtifact } from './ledgerArtifacts';
-import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
+import {
+  LEDGER_REBASELINE_APPROVAL_MISMATCH,
+  LedgerRebaselineApprovalError,
+} from './ledgerRebaseline';
 import { writeProgressStderr } from './progressStderr';
 import {
   buildSurfacePendingDiagnostic,
@@ -52,21 +55,28 @@ export const recordStaticLedgerFailure = ({
   const coreIssues =
     error instanceof StaticCoreIssuesError ? error.coreIssues : undefined;
   if (error instanceof StaticCoreIssuesError) error = error.surfaceError;
-  const diagnostic =
+  const approval =
+    error instanceof LedgerRebaselineApprovalError ? error : undefined;
+  const pendingError =
     error instanceof SurfacePendingSubsetError
-      ? buildSurfacePendingDiagnostic(error, bindings)
-      : undefined;
+      ? error
+      : approval?.surfacePendingError;
+  const diagnostic = isNil(pendingError)
+    ? undefined
+    : buildSurfacePendingDiagnostic(pendingError, bindings);
   const isInvalidArguments = error instanceof InvalidLedgerCheckArgumentsError;
   let failure = 'STATIC_LEDGER_CHECK_FAILED';
-  if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
-  else if (error instanceof LedgerRebaselineApprovalError)
-    failure = 'LEDGER_REBASELINE_APPROVAL_MISMATCH';
+  if (!isNil(approval)) failure = LEDGER_REBASELINE_APPROVAL_MISMATCH;
+  else if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
   else if (isInvalidArguments) failure = 'INVALID_ARGUMENTS';
   const report = {
     stage,
     status: 'failed',
     ...revisions,
     failure,
+    ...(isNil(approval)
+      ? {}
+      : { reason: approval.reason, approvalRequest: approval.request }),
     ...(isNil(diagnostic) ? {} : { details: diagnostic.details }),
     ...(isNil(coreIssues) ? {} : { coreIssues }),
   };
@@ -75,13 +85,23 @@ export const recordStaticLedgerFailure = ({
     `[e2e-static] ${JSON.stringify({
       failure,
       artifactPath,
+      ...(isNil(approval)
+        ? {}
+        : {
+            reason: approval.reason,
+            digest: approval.request.entry.digest,
+            addedCore: approval.request.core.length,
+            addedSurface: approval.request.surface.length,
+          }),
       ...diagnostic?.summary,
       ...(isNil(coreIssues) ? {} : { coreIssues: coreIssues.length }),
       ...(isInvalidArguments ? { usage: LEDGER_CHECK_USAGE } : {}),
     })}\n`,
   );
+  if (!isNil(approval)) return approval;
   const surfaceReplay = readSurfaceReplayDiagnostic(error);
+  const message = pendingError?.deficiencyMessage;
   return isNil(surfaceReplay)
-    ? new Error(failure)
+    ? new Error(message ? `${failure}: ${message}` : failure)
     : createSurfaceReplayDiagnosticError(surfaceReplay);
 };

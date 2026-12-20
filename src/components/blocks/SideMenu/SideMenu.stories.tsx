@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from '@storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 
 import { SideMenu } from './SideMenu';

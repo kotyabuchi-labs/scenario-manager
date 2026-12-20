@@ -10,7 +10,7 @@ import {
 import { readWorkingFiles } from './gitWorkingFiles';
 import { buildSnapshotInventories } from './snapshotInventory';
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -22,6 +22,10 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+vi.mock('node:child_process', async (importOriginal) => {
+  const original = await importOriginal<typeof import('node:child_process')>();
+  return { ...original, spawnSync: vi.fn(original.spawnSync) };
+});
 vi.mock('./gitWorkingFiles', async (importOriginal) => {
   const original = await importOriginal<typeof import('./gitWorkingFiles')>();
   return { ...original, readWorkingFiles: vi.fn(original.readWorkingFiles) };
@@ -36,6 +40,7 @@ const renamePayload = Array.from(
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.mocked(readWorkingFiles).mockReset();
+  vi.mocked(spawnSync).mockClear();
   for (const root of roots.splice(0)) {
     if (dirname(realpathSync.native(root)) !== temp)
       throw new Error('Git snapshot fixtureの削除先が不正です');
@@ -200,6 +205,29 @@ describe('Git snapshot', { timeout: 30_000 }, () => {
         eventBase: head,
       }).snapshot,
     ).toMatchObject({ base, head, eventBase: head, mode: 'ci' });
+  });
+
+  it('注釈付きtagをcommitへ解決し、option形式やrangeのrevisionを拒否する', () => {
+    const { root, git, base } = fixture();
+    git(['tag', '-a', 'fixture-tag', '-m', 'fixture']);
+    expect(
+      captureGitSnapshot({ root, base: 'fixture-tag', mode: 'local' }).snapshot
+        .base,
+    ).toBe(base);
+    for (const revision of ['--git-dir', `${base}..HEAD`, 'missing'])
+      expect(() =>
+        captureGitSnapshot({ root, base: revision, mode: 'local' }),
+      ).toThrow();
+  });
+
+  it('1回の採取でgitを起動する回数を、差分の再取得なしに抑える', () => {
+    const { commit, capture } = fixture();
+    commit();
+    vi.mocked(spawnSync).mockClear();
+    capture();
+    expect(
+      vi.mocked(spawnSync).mock.calls.filter(([command]) => command === 'git'),
+    ).toHaveLength(11);
   });
 
   it('大小文字だけのworking renameを変更なしとして扱わない', () => {

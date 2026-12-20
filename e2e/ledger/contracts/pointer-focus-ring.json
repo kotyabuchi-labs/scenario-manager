@@ -1,0 +1,29 @@
+[
+  {
+    "target": "module:src/app/_components/InteractionModalityTracker.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "メニューとセレクトをクリックで開いて項目を選ぶと、フォーカスはトリガーに戻るがリングは出ない。続けてTabでトリガーへ移るとリングが出る。アイコン付きの field の入力欄をクリックで入ると、外枠に実線のリングが出る。",
+        "basis": [
+          "src/components/elements/menu/menu.stories.tsx",
+          "src/components/elements/select/select.stories.tsx",
+          "src/components/elements/input/input.stories.tsx",
+          ".storybook/tests/pointer-focus-ring.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pointer-and-keyboard",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

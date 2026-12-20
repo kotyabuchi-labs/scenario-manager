@@ -1,0 +1,527 @@
+[
+  {
+    "scenarioId": "notifications-create",
+    "title": "通知が作られる出来事と受け手",
+    "cases": [
+      {
+        "caseId": "notifications-create-application-received",
+        "title": "参加申請で作成者に参加申請が届いた通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-on-reapply",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.application-received"]
+      },
+      {
+        "caseId": "notifications-create-application-approved",
+        "title": "日程が確定したセッションの承認で申請者に申請が承認された通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-confirmed",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.application-approved"]
+      },
+      {
+        "caseId": "notifications-create-schedule-requested-on-approval",
+        "title": "日程が調整中のセッションの承認で申請者にスケジュールの提出の依頼だけが1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "schedule-adjusting",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.schedule-requested-on-approval"]
+      },
+      {
+        "caseId": "notifications-create-participant-added",
+        "title": "招待されて参加者に加わった人にだけ参加者に追加された通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:create_session_transaction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "invited-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.participant-added"]
+      },
+      {
+        "caseId": "notifications-create-participant-withdrawn",
+        "title": "確定した参加者の辞退で作成者に辞退の通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-on-withdrawal",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.participant-withdrawn"]
+      },
+      {
+        "caseId": "notifications-create-no-notice-on-cancel",
+        "title": "承認前の申請の取り下げではどの利用者にも通知ができない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-cancel",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.create.no-notice-on-application-withdrawal"
+        ]
+      },
+      {
+        "caseId": "notifications-create-no-notice-on-pending-withdrawal",
+        "title": "承認前の申請者の辞退ではどの利用者にも通知ができない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-pending-withdrawal",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-create-no-self-notice",
+        "title": "作成者自身の参加者の行から作成者本人あての通知ができない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:create_session_transaction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-self-notice",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-create-unread-on-create",
+        "title": "作られた通知が未読で始まる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unread-on-create",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.unread-on-create"]
+      },
+      {
+        "caseId": "notifications-create-date-confirmed",
+        "title": "日程の確定と組み直しで確定した参加者それぞれに日程が確定した通知が1件ずつできる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-confirm",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-change",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.date-confirmed"]
+      },
+      {
+        "caseId": "notifications-create-session-cancelled",
+        "title": "中止で確定した参加者と申請中の人それぞれに中止の通知が1件ずつできる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-cancel",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.session-cancelled"]
+      },
+      {
+        "caseId": "notifications-create-session-cancelled-by-phase",
+        "title": "状態の変更で中止にしたときも確定した参加者と申請中の人それぞれに中止の通知が1件ずつできる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-phase-cancel",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-create-feedback-status-changed",
+        "title": "運営が状態を変えると投稿者にだけ状態の通知が1件でき、投票した人にはできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#updateStatusAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-status",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.feedback-status-changed"]
+      },
+      {
+        "caseId": "notifications-create-feedback-official-comment",
+        "title": "運営が公式のコメントを書くと投稿者にだけコメントの通知が1件でき、投票した人にはできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-on-official-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.feedback-official-comment"]
+      },
+      {
+        "caseId": "notifications-create-no-notice-on-unofficial-comment",
+        "title": "運営でない利用者のコメントでは誰にも通知ができない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-notice-on-unofficial-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.no-notice-on-unofficial-comment"]
+      },
+      {
+        "caseId": "notifications-lifecycle-feedback-deleted",
+        "title": "投稿者が投稿を消すと、その投稿の状態の通知とコメントの通知がすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "delete-with-notices",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.lifecycle.feedback-deleted"]
+      }
+    ]
+  }
+]

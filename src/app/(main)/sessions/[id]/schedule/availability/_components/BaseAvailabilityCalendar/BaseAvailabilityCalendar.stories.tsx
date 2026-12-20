@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { calendarLegendItems } from '../calendarDays';
 import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';

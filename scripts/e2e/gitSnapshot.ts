@@ -1,9 +1,9 @@
 import {
-  assertGitCommit,
-  gitObjectFormat,
   gitOid,
+  gitShaSchema,
   readGitBlobs,
   resolveGitCommit,
+  resolveGitCommits,
 } from './gitObjects';
 import { readGitChanges, readGitIndex, readGitTree } from './gitRecords';
 import {
@@ -71,22 +71,35 @@ export const captureGitSnapshot = ({
   runtimeInputPaths = [],
 }: CaptureOptions): GitSnapshotCapture => {
   const root = resolve(directory);
-  assertWorkingRoot(root);
-  const objectFormat = gitObjectFormat(root);
-  const head = resolveGitCommit(root, 'HEAD');
+  const objectFormat = assertWorkingRoot(root);
+  if (mode === 'local' && eventBase !== undefined)
+    throw new Error('イベントbaseはCIのGit snapshotでだけ指定できます');
+  // CIのbaseとイベントbaseはcommit自体のSHAだけを受け付け、解決後の一致を確かめる。
+  const fixedBase =
+    mode === 'ci' ? gitShaSchema.parse(requestedBase) : requestedBase;
+  const fixedEventBase =
+    eventBase === undefined ? undefined : gitShaSchema.parse(eventBase);
+  const [head, base, resolvedEventBase] = resolveGitCommits(
+    root,
+    objectFormat,
+    [
+      'HEAD',
+      fixedBase,
+      ...(fixedEventBase === undefined ? [] : [fixedEventBase]),
+    ],
+  );
   if (
+    !head ||
     (mode === 'ci' && !expectedHead) ||
     (expectedHead && gitOid(objectFormat, expectedHead) !== head)
   )
     throw new Error('checkout HEADが要求されたhead SHAと一致しません');
-  const base =
-    mode === 'ci'
-      ? assertGitCommit(root, requestedBase)
-      : resolveGitCommit(root, requestedBase);
-  if (mode === 'local' && eventBase !== undefined)
-    throw new Error('イベントbaseはCIのGit snapshotでだけ指定できます');
-  const resolvedEventBase =
-    eventBase === undefined ? undefined : assertGitCommit(root, eventBase);
+  if (
+    !base ||
+    (mode === 'ci' && base !== fixedBase) ||
+    resolvedEventBase !== fixedEventBase
+  )
+    throw new Error('revisionはcommit自体のSHAで指定してください');
   const indexEntries = readGitIndex(root, objectFormat);
   const trees = {
     base: readGitTree(root, objectFormat, base),
@@ -109,6 +122,8 @@ export const captureGitSnapshot = ({
     runtimeInputPaths,
     false,
   );
+  // base・headはcommitのSHAで固定しているため、HEADとindexが変わらなければ差分も変わらない。
+  // 差分は取り直さず、HEADとindexの再読込で採取中の変化を検出する。
   if (
     JSON.stringify(working.workingFiles) !==
       JSON.stringify(after.workingFiles) ||
@@ -117,8 +132,6 @@ export const captureGitSnapshot = ({
       JSON.stringify(after.ignoredInputs) ||
     JSON.stringify(indexEntries) !==
       JSON.stringify(readGitIndex(root, objectFormat)) ||
-    JSON.stringify(gitChanges) !==
-      JSON.stringify(readGitChanges(root, base, head)) ||
     head !== resolveGitCommit(root, 'HEAD')
   )
     throw new Error(

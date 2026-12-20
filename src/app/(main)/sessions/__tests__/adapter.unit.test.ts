@@ -215,7 +215,6 @@ const confirmedSession = (id: string, overrides: Row = {}): Row => ({
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
   schedule_date: `${today}T19:00:00`,
-  scheduled_at: null,
   ...overrides,
 });
 

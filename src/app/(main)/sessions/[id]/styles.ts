@@ -257,6 +257,27 @@ export const memo_content = css({
   py: '4.5',
 });
 
+export const participants_actions = css({
+  ml: 'auto',
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'flex-start',
+  justifyContent: 'flex-end',
+  gap: '2',
+});
+
+export const participants_remind = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: '1',
+});
+
+export const participants_remindHint = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
 export const emptyText = css({
   fontSize: 'sm',
   color: 'text.secondary',
@@ -505,12 +526,6 @@ export const sessionActions_inline = css({
 export const sessionActions_card = css({
   display: 'grid',
   gap: '2',
-});
-
-export const sessionActions_menuTrigger = css({
-  '&[data-pointer-dismissed="true"]:focus-visible': {
-    outline: 'none',
-  },
 });
 
 export const detailBar = cva({

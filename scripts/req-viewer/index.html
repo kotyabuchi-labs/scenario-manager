@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>要件とテスト台帳ビュワー</title>
+<meta name="claude:search" content="要件定義書の受け入れ条件と、E2E テスト台帳の case・入口・テストファイル・実装の場所・関連する GitHub Issue をつないで読むビュワー。左の一覧で機能と話題の文書を選び、一覧の画面で種類・状態・テストの結び付き・Issue の有無で条件を絞り込める。条件や case を押すと右の欄に台帳の内容、テストとコードの抜粋、Issue、GitHub へのリンクが出る。トレーサビリティ表やテスト管理ツールに近い画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--muted:light-dark(#5d5852,#a39d95);
+--line:light-dark(#d3cec6,#3a3530);--soft:light-dark(#f3f1ed,#2a2622);--acc:light-dark(#c8371e,#ec6a4f);--acc-ink:#fff;
+--blue:light-dark(#2456a6,#86aef0);--gold:light-dark(#7a5c10,#e2c46f);--green:light-dark(#2f6b3a,#8fd19c);--ink2:light-dark(#3b3732,#cfc9c1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Schibsted Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+code,pre{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px}
+code{overflow-wrap:anywhere}
+a{color:var(--acc)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* id で当てる左の一覧の規則より前に置き、詳細度の順をそろえる */
+.doc h1{display:none}
+.row .t{display:block;font-weight:600;line-height:1.35}
+.row .s{display:block;font-size:13px;color:var(--muted)}
+.row.closed .t{text-decoration:line-through;opacity:.6}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,420px);height:100%}
+#side{background:var(--ink);color:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#side h1{font-size:22px;line-height:1.1;margin:0;padding:20px 18px 6px;font-weight:700}
+#side .gen{padding:0 18px 12px;font-size:13px;opacity:.75}
+.seg{display:flex;margin:0 14px 10px;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:40px;font-size:14px;white-space:nowrap;background:none;border:0;cursor:pointer;color:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+#q{margin:0 14px 10px;min-height:40px;border-radius:8px;border:0;padding:0 12px;font-size:16px;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg)}
+#q::placeholder{color:color-mix(in srgb,var(--bg) 60%,transparent)}
+#list{list-style:none;margin:0;padding:0 8px 12px;overflow:auto;flex:1}
+#list button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;color:var(--bg)}
+#list button:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
+#list button[aria-current=true]{background:var(--bg);color:var(--ink)}
+#list .t{display:block;font-weight:600;line-height:1.35}
+#list .s{display:block;font-size:13px;opacity:.75}
+#list .feat{margin-top:8px}
+#list .feat .t{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+#list .topic{padding-inline-start:22px}
+.refbox{padding:10px 14px 16px;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:13px}
+.refbox label{display:block;opacity:.8;margin-bottom:4px}
+.srcbox{padding:10px 14px 12px;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:13px}
+.srcbox[hidden]{display:none}
+.srcbox label{display:block;opacity:.8;margin-bottom:4px}
+.srcbox .acts{display:flex;gap:6px;margin-top:6px}
+.srcbox .acts button{flex:1;min-height:36px;border-radius:6px;border:0;cursor:pointer;background:color-mix(in srgb,var(--bg) 20%,var(--ink));color:var(--bg)}
+.srcbox .acts button.pri{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.srcbox .acts button[aria-disabled=true]{opacity:.5;cursor:progress}
+.srcbox .msg{margin:6px 0 0;opacity:.85;white-space:pre-wrap;overflow-wrap:anywhere;max-height:8em;overflow:auto}
+#ref,#src{width:100%;min-height:36px;border-radius:6px;border:0;padding:0 10px;font-size:16px;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg)}
+#main{overflow:auto;padding:28px clamp(16px,3vw,40px) 60px}
+#insp{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:22px 20px 60px}
+.dochead h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0 0 10px;font-weight:700}
+.metas{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px;margin-bottom:14px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.filters .lab{font-size:13px;color:var(--muted);min-width:4.5em}
+.filters button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:disabled{opacity:.45;cursor:not-allowed}
+.fbox{margin:0 0 20px}
+.lq{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;width:min(420px,100%)}
+.doc{background:var(--panel);border-radius:12px;padding:clamp(16px,3vw,36px);max-width:900px}
+.doc h2{font-size:22px;margin:32px 0 10px;padding-top:12px;border-top:2px solid var(--ink)}
+.doc h2:first-of-type{margin-top:0}
+.doc h3{font-size:17px;margin:22px 0 8px}
+.doc p,.doc li{max-width:70ch}
+.doc table,.tbl{border-collapse:collapse;font-size:14px;margin:10px 0}
+.doc th,.doc td,.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:start;vertical-align:top}
+.doc th,.tbl th{border-bottom:2px solid var(--ink)}
+.tbl td.n{text-align:end;font-variant-numeric:tabular-nums}
+.tbl tr.sub td:first-child{padding-inline-start:26px}
+.tw{overflow-x:auto}
+pre{overflow-x:auto;background:var(--soft);border-radius:8px;padding:10px 12px;margin:10px 0}
+/* 文字の段: 1 主役 / 2 状態 / 3 補足 / 4 補助（ID・種類・節など、探すときだけ見るもの） */
+.t1{font-size:17px;font-weight:600;line-height:1.5;color:var(--ink)}
+.t2{font-size:13px;font-weight:700;line-height:1.3}
+.t3{font-size:14px;font-weight:400;line-height:1.6;color:var(--ink2)}
+.t4{font-size:12px;font-weight:400;line-height:1.4;color:var(--muted)}
+.t4 code{font-size:12px}
+.card{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px 20px;margin:10px 0;background:var(--panel)}
+/* 左の帯はテストの状態。色だけに頼らず、状態の札に文字と記号でも出す */
+.card::before{content:"";position:absolute;inset:10px auto 10px 0;width:4px;border-radius:0 3px 3px 0;background:var(--line)}
+.card[data-tstate=linked]::before{background:var(--green)}
+.card[data-tstate=pending]::before{background:repeating-linear-gradient(var(--muted) 0 4px,transparent 4px 7px)}
+.card[data-tstate=gap]::before{background:var(--acc)}
+.card.hit{outline:2px solid var(--acc);outline-offset:2px}
+.card[data-status=planned]{border-style:dashed}
+.card[data-status=retired],.card[data-status=superseded]{opacity:.62}
+.card .t1,.card .t3{margin:0 0 10px}
+.cap{display:block;margin:0 0 2px}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 8px;border-radius:6px;border:0;font-family:inherit}
+button.badge{cursor:pointer}
+.badge svg{width:14px;height:14px;flex:none}
+.b-linked{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.b-pending{color:var(--ink2);background:var(--soft);outline:1px dashed var(--muted);outline-offset:-1px}
+.b-gap{color:var(--acc-ink);background:var(--acc)}
+.b-plan,.b-sup{color:var(--muted);background:var(--soft)}
+.issue{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.issue .ty{font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;color:var(--acc-ink)}
+.ty.bug{background:var(--acc)}.ty.enhancement{background:var(--blue)}
+.issue.closed{opacity:.55}.issue.closed .num{text-decoration:line-through}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;padding-top:8px;border-top:1px solid var(--line);margin:0}
+#insp .meta{border-top:0;padding-top:0;margin:0 0 6px}
+.n-rows{list-style:none;margin:0;padding:0}
+.n-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.n-row .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rowmain{display:block;width:100%;text-align:start;border:0;background:none;padding:0;margin:0 0 4px;cursor:pointer}
+.rowmain:hover{text-decoration:underline;text-underline-offset:3px}
+.big{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.big small{font-size:18px;font-weight:600;color:var(--muted)}
+.sbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin:10px 0 6px;max-width:520px}
+.sbar i{display:block;height:100%;background:var(--green)}
+.sub2{color:var(--ink2);margin-bottom:8px}
+.tbl td.zero{color:var(--muted)}
+.tbl tr.total td{border-top:2px solid var(--ink);font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.lk{min-height:32px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);max-width:100%;overflow-wrap:anywhere;text-align:start}
+.lk:hover{border-color:var(--ink)}
+.lk.strong{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.idref{border:0;background:none;padding:0;cursor:pointer;color:var(--acc);text-decoration:underline;text-underline-offset:2px}
+.none{color:var(--acc);font-weight:600}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:14px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
+.rej{margin:0 0 10px;padding:0;list-style:none}
+.rej li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:4px 0;border-top:1px dashed var(--line)}
+.rej li span:first-child{text-decoration:line-through;text-decoration-color:var(--muted)}
+@media(max-width:600px){.n-row{grid-template-columns:1fr}.n-row .side{flex-direction:row;align-items:center;flex-wrap:wrap}}
+#insp h3{font-size:22px;line-height:1.15;margin:4px 0 8px}
+#insp h4{font-size:14px;margin:20px 0 6px;color:var(--muted);font-weight:600}
+.back{min-height:36px;border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font-weight:600}
+.close{display:none}
+.row{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;cursor:pointer}
+.row:hover{background:var(--soft)}
+.snip{font-size:12.5px;line-height:1.5;padding:8px 0}
+.snip span{display:block;white-space:pre;padding:0 10px}
+.snip span.on{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.snip i{display:inline-block;width:3.2em;color:var(--muted);font-style:normal;user-select:none}
+.bars{display:grid;gap:8px;margin:8px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.bar b{display:block;height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar b i{display:block;height:100%;background:var(--ink)}
+.bar.acc b i{background:var(--acc)}
+.bar.ok b i{background:var(--green)}
+.note{font-size:13px;color:var(--muted)}
+#list .empty{padding:10px}
+.gap-top{margin-top:8px}
+.scn{background:var(--panel);border-radius:12px;padding:clamp(16px,3vw,28px);max-width:1100px}
+#loading{padding:40px;font-size:18px}
+.app[hidden]{display:none}
+@media(max-width:1200px){.app{grid-template-columns:280px minmax(0,1fr)}#insp{position:fixed;inset:0 0 0 auto;width:min(460px,100%);box-shadow:-12px 0 40px rgb(0 0 0/.25);display:none;z-index:5}#insp.open{display:block}.close{display:inline-flex;float:inline-end}}
+@media(max-width:820px){html,body{height:auto}.app{display:block}#side{max-height:none}#list{max-height:38vh}#main{padding-top:20px}}
+</style>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+</head>
+<body>
+<div id="loading" role="status">データを読み込み中…</div>
+<div class="app" hidden>
+  <nav id="side" aria-label="一覧">
+    <h1>要件とテスト台帳</h1>
+    <div class="gen" id="gen"></div>
+    <div class="seg" role="group" aria-label="表示する画面">
+      <button type="button" id="v-docs" aria-pressed="true">要件定義書</button>
+      <button type="button" id="v-list" aria-pressed="false">一覧</button>
+      <button type="button" id="v-ledger" aria-pressed="false">台帳</button>
+    </div>
+    <input id="q" type="search" placeholder="名前・ID で絞り込む" aria-label="左の一覧を絞り込む">
+    <ul id="list"></ul>
+    <div class="srcbox" id="srcbox" hidden>
+      <label for="src">データを読むフォルダー（リポジトリのルート）</label>
+      <input id="src" type="text" autocomplete="off" spellcheck="false" placeholder="例: C:\Development\…\scenario-manager">
+      <div class="acts">
+        <button type="button" id="src-read">読み直す</button>
+        <button type="button" id="src-build" class="pri">作り直す</button>
+      </div>
+      <p class="msg" id="src-msg" role="status"></p>
+    </div>
+    <div class="refbox">
+      <label for="ref">GitHub で開く参照先（ブランチかコミット）</label>
+      <input id="ref" type="text" autocomplete="off" spellcheck="false">
+    </div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+  <aside id="insp" aria-label="詳細" tabindex="-1"></aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let D;
+const S={view:'docs',doc:null,feat:null,scn:null,q:'',stack:[],
+  docF:{kind:'all',status:'all',test:'all'},
+  listF:{feature:'all',kind:'all',status:'all',test:'all',issue:'all',q:''},
+  pending:null};
+const ix={};
+let lqTimer;
+
+// テストとの結び付きの状態の表示名。gap は active なのに結び付けにも不足にも無い食い違い（品質ゲートで止まるはずのもの）
+const TEST_LABEL={linked:'結び付け済み',pending:'不足',gap:'食い違い',none:'対象外'};
+
+const load=async()=>{
+  const r=await fetch('data.json');
+  if(!r.ok)throw new Error(`data.json を取得できません（${r.status}）`);
+  const rd=r.body.getReader();const parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#loading').textContent=`データを読み込み中… ${Math.round(n/1024)} KB`}
+  const buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(buf));
+};
+
+const index=()=>{
+  ix.crit={};ix.case={};ix.scnOfCase={};ix.casesByTarget={};ix.casesByCrit={};ix.scn={};ix.doc={};ix.critsByIssue={};
+  for(const d of D.docs){ix.doc[d.file]=d;
+    for(const c of d.criteria)ix.crit[c.id]={...c,doc:d.file,feature:d.feature};
+    for(const c of d.decisions)ix.crit[c.id]={...c,doc:d.file,feature:d.feature,isDecision:true}}
+  for(const s of D.scenarios){ix.scn[s.scenarioId]=s;for(const c of s.cases){ix.case[c.caseId]=c;ix.scnOfCase[c.caseId]=s;
+    for(const ch of c.checks)ix.casesByTarget[ch.target]=[...(ix.casesByTarget[ch.target]??[]),c];
+    for(const id of c.satisfies)ix.casesByCrit[id]=[...(ix.casesByCrit[id]??[]),c]}}
+  for(const [id,ns] of Object.entries(D.issuesByCriterion))for(const n of ns)ix.critsByIssue[n]=[...(ix.critsByIssue[n]??[]),id];
+  ix.docsByIssue={};for(const [f,ns] of Object.entries(D.issuesByDoc))for(const n of ns)ix.docsByIssue[n]=[...(ix.docsByIssue[n]??[]),f];
+};
+const docKey=f=>f.replace(/^.*requirements-/,'').replace(/\.md$/,'');
+const docName=d=>d.title.replace(/ ?(詳細)?要件定義書$/,'');
+const feat=s=>s.split(/[.-]/)[0].replace(/s$/,'');
+// 明示の結び付けが無いときの推定: 機能名がシナリオ ID かテストのパスに含まれる case
+const related=word=>{const w=feat(word);if(w.length<3)return [];
+  return D.scenarios.flatMap(s=>s.cases.filter(c=>s.scenarioId.includes(w)||c.caseId.includes(w)||c.tests.some(t=>t.file.toLowerCase().includes(w))))};
+
+const ref=()=>$('#ref').value.trim()||D.branch||'main';
+const gh=(file,line)=>`https://github.com/${D.repo}/blob/${encodeURIComponent(ref()).replace(/%2F/g,'/')}/${encodeURI(file)}${line?`#L${line}`:''}`;
+const ghA=(file,line,label)=>`<a class="lk" href="${esc(gh(file,line))}" target="_blank" rel="noopener">${esc(label??`${file}${line?`:${line}`:''}`)} ↗</a>`;
+const snip=(key,hl)=>{const s=D.snippets[key];if(!s)return '';
+  return `<pre class="snip">${s.lines.map((l,i)=>`<span class="${s.start+i===hl?'on':''}"><i>${s.start+i}</i>${esc(l)}</span>`).join('')}</pre>`};
+const stateOf=id=>D.coverage.states[id]??'none';
+const idRef=id=>`<button type="button" class="idref" data-crit="${esc(id)}"><code>${esc(id)}</code></button>`;
+
+// ---- 段2: 状態の札。色だけに頼らず、記号と文字でも示す ----
+const ICON={
+  linked:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+  pending:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/></svg>',
+  gap:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 12h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 11.6v.9" stroke="currentColor" stroke-width="1.8"/></svg>'};
+const linkCount=id=>{const t=(D.testsByCriteria[id]??[]).length,c=(ix.casesByCrit[id]??[]).length;return t||c?`テスト ${t}・case ${c}`:'結び付きなし'};
+// テストの状態。detail のときは結び付きの数も添え、押すと右の欄を開くボタンにする
+const testBadge=(id,detail)=>{const s=stateOf(id);
+  if(s==='none')return detail&&linkCount(id)!=='結び付きなし'?`<button type="button" class="lk" data-crit="${esc(id)}">${linkCount(id)}</button>`:'';
+  const body=`${ICON[s]}${TEST_LABEL[s]}${detail?`：${linkCount(id)}`:''}`;
+  return detail?`<button type="button" class="badge t2 b-${s}" data-crit="${esc(id)}">${body}</button>`:`<span class="badge t2 b-${s}">${body}</span>`};
+// active・accepted は既定なので出さず、それ以外の状態だけを札にする
+const STATUS_LABEL={planned:'後回し（planned）',retired:'廃止（retired）',superseded:'置き換え済み',rejected:'不採用（rejected）'};
+const statusBadge=s=>STATUS_LABEL[s]?`<span class="badge t2 b-${s==='planned'?'plan':'sup'}">${STATUS_LABEL[s]}</span>`:'';
+
+// ---- Issue ----
+const issueKind=i=>i.labels.includes('bug')?'bug':i.labels.includes('enhancement')?'enhancement':'';
+// 読み上げでも番号・状態・種類・題名が分かるようにする
+const issueLabel=i=>`#${i.number}（${i.state==='CLOSED'?'完了':'未完了'}${issueKind(i)==='bug'?'・不具合':issueKind(i)==='enhancement'?'・改善':''}）${i.title}`;
+const issueChip=n=>{const i=D.issues[n];if(!i)return '';
+  const k=issueKind(i),closed=i.state==='CLOSED';
+  return `<button type="button" class="issue t2${closed?' closed':''}" data-issue="${n}" title="${esc(i.title)}" aria-label="${esc(issueLabel(i))}">${k?`<span class="ty ${k}">${k==='bug'?'不具合':'改善'}</span>`:''}<span class="num">#${n}</span>${closed?'<span class="t4">完了</span>':''}</button>`};
+const issueChips=id=>(D.issuesByCriterion[id]??[]).map(issueChip).join('');
+const issueRow=n=>{const i=D.issues[n];if(!i)return '';
+  return `<button type="button" class="row ${i.state==='CLOSED'?'closed':''}" data-issue="${n}"><span class="t">#${n} ${esc(i.title)}</span><span class="s">${esc(i.state==='CLOSED'?'closed':'open')}${i.labels.length?`・${esc(i.labels.join('、'))}`:''}</span></button>`};
+const issueRows=ns=>ns.length?ns.map(issueRow).join(''):'<p class="note">なし</p>';
+const noIssueNote=()=>D.issuesFetched?'':'<p class="note">Issue を取得できなかったため、Issue は出していません（生成した環境で gh が使えませんでした）。</p>';
+
+// ---- 左の一覧 ----
+const countsLine=c=>c.active?`結び付け ${c.linked}/${c.active}${c.gap?`・食い違い ${c.gap}`:''}`:'旧形式';
+const renderList=()=>{
+  const q=S.q.toLowerCase();let html='';
+  if(S.view==='ledger'){
+    html=D.scenarios.filter(s=>!q||(s.scenarioId+s.title+s.cases.map(c=>c.caseId+c.title).join()).toLowerCase().includes(q)).map(s=>{
+      const impl=s.cases.filter(c=>c.status==='implemented').length;
+      return `<li><button type="button" data-scn="${esc(s.scenarioId)}" aria-current="${s.scenarioId===S.scn}"><span class="t">${esc(s.title)}</span><span class="s">${esc(s.scenarioId)}・case ${s.cases.length}${impl<s.cases.length?`（実装済み ${impl}）`:''}</span></button></li>`}).join('');
+  }else{
+    html=D.features.map(f=>{
+      const docs=f.docs.map(x=>ix.doc[x]).filter(d=>!q||(d.title+d.file+f.id).toLowerCase().includes(q));
+      if(!docs.length)return '';
+      const fc=D.coverage.byFeature[f.id];
+      const head=`<li class="feat"><button type="button" data-feat="${esc(f.id)}" aria-current="${S.view==='docs'&&S.feat===f.id}"><span class="t">${esc(f.id)}</span><span class="s">${esc(countsLine(fc))}</span></button></li>`;
+      return head+docs.map(d=>`<li class="topic"><button type="button" data-doc="${esc(d.file)}" aria-current="${S.view==='docs'&&!S.feat&&d.file===S.doc}">
+        <span class="t">${esc(docName(d))}</span><span class="s">${d.format==='new'?esc(countsLine(D.coverage.byDoc[d.file])):'旧形式'}${d.status?`・${esc(d.status)}`:''}</span></button></li>`).join('');
+    }).join('');
+  }
+  $('#list').innerHTML=html||'<li class="s empty">該当なし</li>';
+};
+
+// ---- 絞り込みのボタン ----
+const filterRow=(group,label,opts,cur,disabled)=>`<div class="filters" role="group" aria-label="${esc(label)}で絞り込む"><span class="lab">${esc(label)}</span>${opts.map(([v,l])=>`<button type="button" data-f="${esc(group)}" data-v="${esc(v)}" aria-pressed="${cur===v}"${disabled?' disabled':''}>${esc(l)}</button>`).join('')}</div>`;
+const uniq=a=>[...new Set(a)];
+
+// ---- 本体: 要件定義書 ----
+const decisionLinksOf=id=>{const L=D.decisionLinks;return {replaces:L.replaces[id]??[],retires:L.retires[id]??[],retiredBy:L.retiredBy[id]??[]}};
+// 段の組み立て: 段1 主役の文 → 段2 状態の行 → 段3 補足 → 段4 補助の行（ID・種類・節）
+const stateRow=parts=>{const h=parts.join('');return h?`<div class="state">${h}</div>`:''};
+const labeled=(label,html)=>`<p class="t3"><span class="t4 cap">${esc(label)}</span>${html}</p>`;
+const critCard=c=>{
+  const extra=Object.entries(c).filter(([k])=>!['id','kind','status','statement','section','line'].includes(k));
+  const by=decisionLinksOf(c.id).retiredBy;
+  return `<article class="card" id="c-${esc(c.id)}" data-kind="${esc(c.kind)}" data-status="${esc(c.status)}" data-tstate="${esc(stateOf(c.id))}">
+  <p class="t1">${esc(c.statement)}</p>
+  ${stateRow([testBadge(c.id,true),statusBadge(c.status),issueChips(c.id)])}
+  ${extra.map(([k,v])=>labeled(k,esc(typeof v==='object'?JSON.stringify(v):v))).join('')}
+  ${c.status==='retired'?labeled('置き換えた判断',by.length?by.map(idRef).join('、'):'判断の文にこの ID を書いたものはありません'):''}
+  <div class="meta t4"><code>${esc(c.id)}</code><span>${esc(c.kind)}</span>${c.section?`<span>${esc(c.section)}</span>`:''}</div></article>`};
+// rejected は「- 捨てた案: 捨てた理由」の並び（YAML では1件ずつ1つのキーを持つ対応）
+const rejectedRows=r=>(Array.isArray(r)?r:[]).flatMap(x=>typeof x==='object'&&x?Object.entries(x):[[String(x),'']]);
+const decCard=c=>{
+  const L=decisionLinksOf(c.id),rej=rejectedRows(c.rejected);
+  return `<article class="card" id="c-${esc(c.id)}" data-kind="decision" data-status="${esc(c.status)}" data-tstate="none">
+  <p class="t1">${esc(c.decision)}</p>
+  ${stateRow([c.supersededBy?`<span class="badge t2 b-sup">置き換え済み → ${idRef(c.supersededBy)}</span>`:statusBadge(c.status),issueChips(c.id)])}
+  ${c.reason?labeled('理由',esc(c.reason)):''}
+  ${L.replaces.length?labeled('置き換え元',L.replaces.map(idRef).join('、')):''}
+  ${L.retires.length?labeled('やめた約束',L.retires.map(idRef).join('、')):''}
+  ${rej.length?`<span class="t4 cap">捨てた案（左）と捨てた理由（右）</span><ul class="rej t4">${rej.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>`:''}
+  <div class="meta t4"><code>${esc(c.id)}</code><span>${esc(c.status==='accepted'?'採用中':c.status)}</span></div></article>`};
+
+marked.use({gfm:true,renderer:{html(a){return esc(typeof a==='string'?a:a?.text)},table(h,b){return `<div class="tw"><table><thead>${typeof h==='string'?h:''}</thead><tbody>${b??''}</tbody></table></div>`}}});
+const renderMd=d=>{
+  // criteria / decisions の囲みはカードにし、それ以外を Markdown として描く
+  const out=[];let buf=[],blk=null;const byLine=new Map([...d.criteria,...d.decisions].map(c=>[c.line,c]));
+  // 冒頭の題名と「- 状態:」などの3行は見出しに出すので、本文からは省く
+  const lines=d.markdown.split(/\r?\n/).map(l=>/^- (状態|画面モック|関連する計画): /.test(l)?'':l);
+  lines.forEach((l,i)=>{
+    if(!blk&&/^```(criteria|decisions)\s*$/.test(l)){out.push(marked.parse(buf.join('\n')));buf=[];blk=[];return}
+    if(blk&&l.trim()==='```'){out.push(blk.map(c=>c.decision?decCard(c):critCard(c)).join(''));blk=null;return}
+    if(blk){const c=byLine.get(i+1);if(c)blk.push(c);return}
+    buf.push(l);
+  });
+  out.push(marked.parse(buf.join('\n')));
+  return out.join('');
+};
+// 本文のリンクと `ID` を、ビュワーの中でたどれるようにする
+const wireBody=(root,d)=>{
+  for(const a of root.querySelectorAll('.doc a[href]')){const h=a.getAttribute('href');
+    if(/^https?:/.test(h)){a.target='_blank';a.rel='noopener';continue}
+    if(h.startsWith('#'))continue;
+    const base=d.file.split('/').slice(0,-1);const parts=h.split('#')[0].split('/');
+    for(const p of parts){if(p==='..')base.pop();else if(p!=='.')base.push(p)}
+    const path=base.join('/');if(ix.doc[path]){a.dataset.doc=path;a.href=`#doc-${docKey(path)}`}else{a.href=gh(path);a.target='_blank';a.rel='noopener'}}
+  for(const code of root.querySelectorAll('.doc :not(pre)>code')){
+    if(code.closest('.card'))continue;
+    const id=code.textContent.trim();if(!ix.crit[id])continue;
+    const b=document.createElement('button');b.type='button';b.className='idref';b.dataset.crit=id;b.title=ix.crit[id].statement??ix.crit[id].decision??'';
+    code.replaceWith(b);b.append(code);
+  }
+};
+const renderDoc=()=>{
+  const d=ix.doc[S.doc];if(!d)return;
+  const F=S.docF;
+  const kinds=[['all','すべて'],...uniq(d.criteria.map(c=>c.kind)).map(k=>[k,k]),...(d.decisions.length?[['decision','decisions']]:[])];
+  const statuses=[['all','すべて'],...uniq(d.criteria.map(c=>c.status)).map(s=>[s,s])];
+  const tests=[['all','すべて'],...['linked','pending','gap'].map(s=>[s,TEST_LABEL[s]])];
+  $('#main').innerHTML=`<header class="dochead"><h2>${esc(docName(d))}</h2>
+   <div class="metas"><button type="button" class="idref" data-feat="${esc(d.feature)}">機能: ${esc(d.feature)}</button>${d.status?`<span>状態: ${esc(d.status)}</span>`:''}${d.mock&&/^https:/.test(d.mock)?`<a href="${esc(d.mock)}" target="_blank" rel="noopener">画面モック ↗</a>`:''}${d.plan&&d.plan!=='なし'?`<a href="${esc(gh(d.plan.replace(/`/g,'')))}" target="_blank" rel="noopener">計画 ↗</a>`:''}<a href="${esc(gh(d.file))}" target="_blank" rel="noopener">${esc(d.file)} ↗</a></div>
+   ${d.format==='new'?`<div class="fbox" data-scope="doc">${filterRow('kind','種類',kinds,F.kind)}${filterRow('status','状態',statuses,F.status)}${filterRow('test','テスト',tests,F.test)}</div>`:'<p class="note">旧形式の文書です。criteria のブロックが無いため、台帳とは機能名からの推定でだけつなげます。</p>'}</header>
+   <div class="doc">${renderMd(d)}</div>`;
+  wireBody($('#main'),d);
+  applyDocFilter();
+};
+const applyDocFilter=()=>{const F=S.docF;
+  for(const el of $('#main').querySelectorAll('.card[data-kind]')){
+    const isDec=el.dataset.kind==='decision';
+    const okKind=F.kind==='all'||el.dataset.kind===F.kind;
+    // 状態とテストの絞り込みは criteria にだけ効かせ、使っている間は decisions を隠す
+    const okStatus=F.status==='all'?true:!isDec&&el.dataset.status===F.status;
+    const okTest=F.test==='all'?true:!isDec&&el.dataset.tstate===F.test;
+    el.hidden=!(okKind&&okStatus&&okTest)}};
+
+// ---- 本体: 機能のまとめ ----
+// 0 は薄くして、目が数のあるところへ行くようにする。食い違いは赤い札に記号と文字も添える
+const num=(v,cls='')=>`<td class="n${v?'':' zero'}${cls}">${v}</td>`;
+const gapCell=v=>v?`<td class="n"><span class="badge t2 b-gap">${ICON.gap}${v}</span></td>`:num(0);
+const countCells=c=>`${num(c.active)}${num(c.linked)}${num(c.pending)}${gapCell(c.gap)}`;
+const renderFeat=()=>{
+  const f=D.features.find(x=>x.id===S.feat);if(!f)return;
+  const fc=D.coverage.byFeature[f.id];
+  const docIssues=uniq(f.docs.flatMap(x=>D.issuesByDoc[x]??[])).sort((a,b)=>a-b);
+  const pct=fc.active?Math.round(fc.linked/fc.active*100):0;
+  $('#main').innerHTML=`<header class="dochead"><h2>${esc(f.id)}</h2><div class="metas"><span>話題の文書 ${f.docs.length}</span></div></header>
+  <div class="scn">
+   ${fc.active?`<div class="t4">active な criteria のうち、テストに結び付いた数</div>
+   <div class="big">${fc.linked} <small>/ ${fc.active}</small></div>
+   <div class="sbar" role="img" aria-label="結び付け ${pct}%"><i style="width:${pct}%"></i></div>
+   <div class="t2 sub2">不足 ${fc.pending}・食い違い ${fc.gap}${fc.gap?'（品質ゲートで止まるはずなので台帳を更新してください）':''}</div>`:'<p class="t3">この機能の文書はすべて旧形式で、criteria のブロックがありません。</p>'}
+   <h3>文書ごとの件数</h3>
+   <div class="tw"><table class="tbl"><thead><tr><th>文書</th><th>active</th><th>結び付け済み</th><th>不足</th><th>食い違い</th><th>Issue</th></tr></thead><tbody>
+   ${f.docs.map(x=>{const d=ix.doc[x],c=D.coverage.byDoc[x];return `<tr><td><button type="button" class="idref" data-doc="${esc(x)}">${esc(docName(d))}</button>${d.format==='old'?' <span class="t4">旧形式</span>':''}</td>${countCells(c)}${num((D.issuesByDoc[x]??[]).length)}</tr>`}).join('')}
+   <tr class="total"><td>合計</td>${countCells(fc)}${num(docIssues.length)}</tr></tbody></table></div>
+   ${fc.active?`<div class="links"><button type="button" class="lk strong" data-listfeat="${esc(f.id)}">この機能の criteria を一覧で絞り込む</button></div>`:''}
+   <h3>文書を指している Issue</h3>${noIssueNote()}<p class="note">本文に文書のファイル名を書いた Issue です。criteria の ID で指している Issue は、各 criteria に出ます。</p>${issueRows(docIssues)}
+  </div>`;
+};
+
+// ---- 本体: 一覧（全文書の criteria） ----
+let allCache;
+const allCriteria=()=>{if(!allCache)allCache=D.docs.flatMap(d=>d.criteria.map(c=>ix.crit[c.id]));return allCache};
+const matchList=c=>{const F=S.listF;
+  if(F.feature!=='all'&&c.feature!==F.feature)return false;
+  if(F.kind!=='all'&&c.kind!==F.kind)return false;
+  if(F.status!=='all'&&c.status!==F.status)return false;
+  if(F.test!=='all'&&stateOf(c.id)!==F.test)return false;
+  const hasIssue=(D.issuesByCriterion[c.id]??[]).length>0;
+  if(F.issue==='yes'&&!hasIssue)return false;
+  if(F.issue==='no'&&hasIssue)return false;
+  const q=F.q.toLowerCase();return !q||(c.id+c.statement).toLowerCase().includes(q)};
+const renderListView=()=>{
+  const F=S.listF,all=allCriteria();
+  const totals=D.features.filter(f=>D.coverage.byFeature[f.id].active);
+  const opts=(vals,lab)=>[['all','すべて'],...vals.map(v=>[v,lab?.[v]??v])];
+  $('#main').innerHTML=`<header class="dochead"><h2>criteria の一覧</h2><div class="metas"><span>全文書の criteria ${all.length} 件</span><span>テストの状態は品質ゲートと同じ読み方（criteria-pending.json と、テストの meta.criteria・台帳の case の satisfies）</span></div></header>
+  <div class="scn">
+   <h3>機能・文書ごとの件数（active）</h3>
+   <div class="tw"><table class="tbl"><thead><tr><th>機能・文書</th><th>active</th><th>結び付け済み</th><th>不足</th><th>食い違い</th></tr></thead><tbody>
+   ${totals.map(f=>`<tr><td><button type="button" class="idref" data-listfeat="${esc(f.id)}"><strong>${esc(f.id)}</strong></button></td>${countCells(D.coverage.byFeature[f.id])}</tr>${f.docs.filter(x=>D.coverage.byDoc[x].active).map(x=>`<tr class="sub"><td><button type="button" class="idref" data-doc="${esc(x)}">${esc(docName(ix.doc[x]))}</button></td>${countCells(D.coverage.byDoc[x])}</tr>`).join('')}`).join('')}
+   </tbody></table></div>
+   ${D.coverage.uncounted.length?`<p class="note">結び付けはあるが品質ゲートが数えないもの（case が planned、invariant・authorization を integration 以外で確かめている）: ${D.coverage.uncounted.map(idRef).join(' ')}</p>`:''}
+   <h3>絞り込み</h3>
+   <div class="fbox" data-scope="list">
+    ${filterRow('feature','機能',opts(D.features.filter(f=>D.coverage.byFeature[f.id].active).map(f=>f.id)),F.feature)}
+    ${filterRow('kind','種類',opts(uniq(all.map(c=>c.kind))),F.kind)}
+    ${filterRow('status','状態',opts(uniq(all.map(c=>c.status))),F.status)}
+    ${filterRow('test','テスト',opts(['linked','pending','gap','none'],TEST_LABEL),F.test)}
+    ${filterRow('issue','Issue',[['all','すべて'],['yes','あり'],['no','なし']],F.issue,!D.issuesFetched)}
+    <input class="lq" id="lq" type="search" placeholder="ID・文で絞り込む" aria-label="criteria を ID と文で絞り込む" value="${esc(F.q)}">
+   </div>${noIssueNote()}
+   <p class="note" id="lcount" aria-live="polite"></p>
+   <div id="lrows"></div>
+  </div>`;
+  renderListRows();
+};
+const renderListRows=()=>{
+  const rows=allCriteria().filter(matchList);
+  if(!$('#lcount'))return;
+  $('#lcount').textContent=`${rows.length} 件`;
+  // 左に主役の文と補助の行、右に状態（テストと Issue）だけを置く2列
+  $('#lrows').innerHTML=`<ul class="n-rows">${rows.map(c=>`<li class="n-row"><div>
+   <button type="button" class="rowmain t1" data-crit="${esc(c.id)}">${esc(c.statement)}</button>
+   <div class="t4"><code>${esc(c.id)}</code>・${esc(c.kind)}・<button type="button" class="idref" data-doc="${esc(c.doc)}">${esc(docName(ix.doc[c.doc]))}</button></div></div>
+   <div class="side">${testBadge(c.id,false)}${statusBadge(c.status)}${issueChips(c.id)}</div></li>`).join('')}</ul>`;
+};
+
+// ---- 本体: 台帳のシナリオ ----
+const caseRow=c=>`<button type="button" class="row" data-case="${esc(c.caseId)}"><span class="t">${esc(c.title)}</span><span class="s">${esc(c.caseId)}・${esc(c.layer)}・${esc(c.status)}・テスト ${c.tests.length}・入口 ${c.checks.length}</span></button>`;
+// case の状態: planned は後回し、implemented でテストが見つからないものは食い違いとして目立たせる
+const caseBadge=c=>c.status==='planned'?statusBadge('planned'):c.tests.length?`<span class="badge t2 b-linked">${ICON.linked}実装済み：テスト ${c.tests.length}</span>`:`<span class="badge t2 b-gap">${ICON.gap}テストが見つからない</span>`;
+const renderScn=()=>{
+  const s=ix.scn[S.scn];if(!s)return;
+  $('#main').innerHTML=`<header class="dochead"><h2>${esc(s.title)}</h2><div class="metas"><span>${esc(s.scenarioId)}</span>${ghA(s.file,null,s.file)}</div></header>
+  <div class="scn">${s.cases.map(c=>`<article class="card" data-status="${c.status==='planned'?'planned':''}" data-tstate="${c.status==='planned'?'none':c.tests.length?'linked':'gap'}">
+   <p class="t1">${esc(c.title)}</p>
+   <div class="state">${caseBadge(c)}<button type="button" class="lk" data-case="${esc(c.caseId)}">詳しく</button>${c.tests.map(t=>`<button type="button" class="lk" data-test="${esc(t.file)}|${t.line}">${esc(t.file.split('/').pop())}:${t.line}</button>`).join('')}</div>
+   <div class="meta t4"><code>${esc(c.caseId)}</code><span>${esc(c.layer)}</span></div></article>`).join('')}</div>`;
+};
+
+// ---- 右の欄 ----
+const bar=(l,n,t,tone)=>`<div class="bar${tone?` ${tone}`:''}"><span>${esc(l)}</span><b><i style="width:${t?Math.round(n/t*100):0}%"></i></b><span>${n}/${t}</span></div>`;
+const coverageBars=c=>`<div class="bars">${bar('結び付け済み',c.linked,c.active,'ok')}${bar('不足',c.pending,c.active)}${c.gap?bar('食い違い',c.gap,c.active,'acc'):''}</div>
+  ${c.gap?`<p class="note"><span class="badge t2 b-gap">${ICON.gap}食い違い</span> は active なのに、テストにも不足（criteria-pending.json）にも無い criteria です。品質ゲートで止まるはずなので、台帳を更新してください。</p>`:''}`;
+const summary=()=>{
+  if(S.view==='ledger'){
+    const all=D.scenarios.flatMap(s=>s.cases),impl=all.filter(c=>c.status==='implemented').length,withT=all.filter(c=>c.tests.length).length;
+    const pend=Object.values(D.pendingByTarget).reduce((n,a)=>n+a.length,0);
+    return `<h3>台帳のまとめ</h3><div class="bars">${bar('実装済み case',impl,all.length)}${bar('テストあり case',withT,all.length)}</div>
+    <dl class="kv"><dt>シナリオ</dt><dd>${D.scenarios.length}</dd><dt>入口（契約）</dt><dd>${Object.keys(D.contracts).length}</dd><dt>既知の不足</dt><dd>${pend} 件（pending-baseline）</dd></dl>
+    <p class="note">左の一覧からシナリオを選び、case を押すと入口・実装・テストをたどれます。</p>`}
+  if(S.view==='list'){
+    const t={active:0,linked:0,pending:0,gap:0};for(const c of Object.values(D.coverage.byFeature))for(const k in t)t[k]+=c[k];
+    return `<h3>全体のまとめ</h3><h4>テストと結び付いた active な criteria</h4>${coverageBars(t)}
+    <p class="note">ID を押すと、テスト・case・Issue をここに出します。</p>`}
+  if(S.feat){const fc=D.coverage.byFeature[S.feat];
+    return `<h3>${esc(S.feat)} のまとめ</h3><h4>テストと結び付いた active な criteria</h4>${fc.active?coverageBars(fc):'<p class="note">新形式の文書がありません。</p>'}`}
+  const d=ix.doc[S.doc];if(!d)return '';
+  const docIssues=D.issuesByDoc[d.file]??[];
+  if(d.format!=='new'){const r=related(docKey(d.file));return `<h3>${esc(d.title)}</h3><h4>この文書を指している Issue</h4>${noIssueNote()}${issueRows(docIssues)}<h4>台帳の case（推定）</h4><p class="note">旧形式のため criteria がありません。機能名「${esc(feat(docKey(d.file)))}」から推定した台帳の case です。</p>${r.map(caseRow).join('')||'<p class="none">見つかりません</p>'}`}
+  const kinds={};for(const c of d.criteria)kinds[c.kind]=(kinds[c.kind]??0)+1;
+  const c=D.coverage.byDoc[d.file];
+  return `<h3>この文書のまとめ</h3><h4>テストと結び付いた active な criteria</h4>${coverageBars(c)}
+   ${c.pending?`<p class="note">不足の ${c.pending} 件は、テストや case から ID で指されていません（結び方は docs/testing/e2e-ledger-howto.md の「criteria とテストを結ぶ」）。</p>`:''}
+   <h4>種類ごとの件数</h4><div class="bars">${Object.entries(kinds).map(([k,n])=>bar(k,n,d.criteria.length)).join('')}${d.decisions.length?bar('decisions',d.decisions.length,d.criteria.length):''}</div>
+   <h4>この文書を指している Issue</h4>${noIssueNote()}<p class="note">本文に文書のファイル名を書いた Issue です。</p>${issueRows(docIssues)}`;
+};
+const testRow=t=>`<button type="button" class="row" data-test="${esc(t.file)}|${t.line}"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.layer)}・${esc(t.file)}:${t.line}</span></button>`;
+const targetRow=(id,aspect)=>{const t=D.targets[id]??{label:id};return `<button type="button" class="row" data-target="${esc(id)}"><span class="t">${esc(t.label)}${aspect?`（${esc(aspect)}）`:''}</span><span class="s">${esc(t.file??'')}${t.line?`:${t.line}`:''}</span></button>`};
+const critRow=x=>`<button type="button" class="row" data-crit="${esc(x)}"><span class="t">${esc(ix.crit[x]?.statement??ix.crit[x]?.decision??x)}</span><span class="s">${esc(x)}</span></button>`;
+
+const views={
+  crit(id){const c=ix.crit[id];if(!c)return '<p>見つかりません</p>';
+    const issues=D.issuesByCriterion[id]??[];
+    const issuePart=`<h4>関連する Issue（本文がこの ID を指すもの）</h4>${noIssueNote()}${issueRows(issues)}`;
+    const docLink=`<div class="links gap-top"><button type="button" class="lk" data-jump="${esc(id)}">文書の中で見る</button>${ghA(c.doc,c.line,`${c.doc.split('/').pop()}:${c.line}`)}</div>`;
+    if(c.isDecision){const L=decisionLinksOf(id);
+      return `<h3>${esc(c.decision)}</h3>${stateRow([c.supersededBy?`<span class="badge t2 b-sup">置き換え済み</span>`:statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.status==='accepted'?'採用中':c.status)}</span></div>${docLink}
+      <dl class="kv"><dt>理由</dt><dd>${esc(c.reason)}</dd></dl>
+      ${c.supersededBy?`<h4>置き換え先</h4>${critRow(c.supersededBy)}`:''}${L.replaces.length?`<h4>置き換え元</h4>${L.replaces.map(critRow).join('')}`:''}${L.retires.length?`<h4>やめた約束</h4>${L.retires.map(critRow).join('')}`:''}${issuePart}`}
+    const tests=D.testsByCriteria[id]??[],cases=ix.casesByCrit[id]??[],rel=related(id).filter(x=>!cases.includes(x));
+    const by=decisionLinksOf(id).retiredBy;
+    return `<h3>${esc(c.statement)}</h3>${stateRow([testBadge(id,false),statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.kind)}</span>${c.section?`<span>${esc(c.section)}</span>`:''}</div>${docLink}
+    ${c.status==='retired'?`<h4>置き換えた判断（文にこの ID を書いたもの）</h4>${by.map(critRow).join('')||'<p class="note">見つかりません</p>'}`:''}
+    ${issuePart}
+    <h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
+    <h4>結び付いた case（satisfies）</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}
+    <h4>同じ機能の台帳（推定・${rel.length}件）</h4><p class="note">機能名「${esc(feat(id))}」がシナリオ・case・テストのパスに含まれるものです。この条件を確かめているとは限りません。</p>${rel.map(caseRow).join('')}`},
+  issue(n){const i=D.issues[n];if(!i)return '<p>見つかりません</p>';
+    const crits=ix.critsByIssue[n]??[],docs=ix.docsByIssue[n]??[];
+    return `<h3>#${n} ${esc(i.title)}</h3><div class="meta t4"><span>${esc(i.state==='CLOSED'?'完了（closed）':'未完了（open）')}</span>${i.labels.map(l=>`<span>${esc(l)}</span>`).join('')}</div>
+    <div class="links"><a class="lk" href="${esc(i.url)}" target="_blank" rel="noopener">GitHub で開く ↗</a></div>
+    ${docs.length?`<h4>指している文書</h4>${docs.map(f=>`<button type="button" class="row" data-doc="${esc(f)}"><span class="t">${esc(docName(ix.doc[f]))}</span><span class="s">${esc(f)}</span></button>`).join('')}`:''}
+    <h4>指している criteria・decisions（${crits.length}）</h4>${crits.map(critRow).join('')||'<p class="note">なし</p>'}`},
+  case(id){const c=ix.case[id];if(!c)return '<p>見つかりません</p>';const s=ix.scnOfCase[id];
+    return `<h3>${esc(c.title)}</h3><div class="state">${caseBadge(c)}</div><div class="meta t4"><code>${esc(id)}</code><span>${esc(c.layer)}</span></div>
+    <dl class="kv"><dt>シナリオ</dt><dd><button type="button" class="back" data-scn="${esc(s.scenarioId)}">${esc(s.title)}</button></dd>${c.fixture?`<dt>fixture</dt><dd>${esc(c.fixture)}</dd>`:''}${c.roles.length?`<dt>役割</dt><dd>${esc(c.roles.join('、'))}</dd>`:''}${c.projects.length?`<dt>実行</dt><dd>${esc(c.projects.join('、'))}</dd>`:''}${c.variants.length?`<dt>variant</dt><dd>${esc(c.variants.join('、'))}</dd>`:''}</dl>
+    <div class="links">${ghA(s.file,null,'台帳のファイル')}</div>
+    ${c.satisfies.length?`<h4>満たす criteria</h4>${c.satisfies.map(critRow).join('')}`:''}
+    <h4>確かめる入口（実装）</h4>${c.checks.map(ch=>targetRow(ch.target,ch.aspect)).join('')||'<p class="none">なし</p>'}
+    <h4>テスト</h4>${c.tests.map(testRow).join('')||'<p class="none">テストが見つかりません</p>'}`},
+  target(id){const t=D.targets[id];if(!t)return '<p>見つかりません</p>';const ct=D.contracts[id],cases=ix.casesByTarget[id]??[],pend=D.pendingByTarget[id]??[];
+    return `<h3>${esc(t.label)}</h3><div class="meta t4"><code>${esc(id)}</code><span>${esc(t.kind)}</span>${ct?`<span>${esc(ct.classification)}</span>`:''}</div>
+    ${t.entry?`<dl class="kv"><dt>入口</dt><dd>${esc(t.entry.url??t.entry.id)}</dd></dl>`:''}
+    <h4>実装</h4>${t.file?`<div class="links">${ghA(t.file,t.line)}</div>${snip(t.snippet,t.line)}`:'<p class="none">場所が分かりません</p>'}
+    ${ct?`<h4>契約</h4>${ct.requirements.map(r=>`<div class="card"><p class="t1">${esc(r.expectation)}</p><div class="meta t4"><span>${esc(r.aspect)}</span>${r.layers.map(l=>`<span>${esc(l)}</span>`).join('')}${r.projects.length?`<span>${esc(r.projects.join('、'))}</span>`:''}</div></div>`).join('')}<div class="links">${ghA(ct.file,null,'契約のファイル')}</div>`:''}
+    ${pend.length?`<h4>既知の不足（${pend.length}）</h4>${pend.map(p=>`<p class="note">${esc(p.aspect)}${p.layer?` / ${esc(p.layer)}`:''}${p.caseId?` / ${esc(p.caseId)}`:''}</p>`).join('')}`:''}
+    <h4>この入口を確かめる case</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}`},
+  test(key){const [file,l]=key.split('|'),line=+l;
+    const t=[...Object.values(D.testsByCriteria).flat(),...D.scenarios.flatMap(s=>s.cases.flatMap(c=>c.tests))].find(x=>x.file===file&&x.line===line);
+    const cases=D.scenarios.flatMap(s=>s.cases).filter(c=>c.tests.some(x=>x.file===file&&x.line===line));
+    const crits=Object.entries(D.testsByCriteria).filter(([,a])=>a.some(x=>x.file===file&&x.line===line)).map(([k])=>k);
+    return `<h3>${esc(t?.title??file)}</h3><div class="meta t4"><span>${esc(t?.layer)}</span><code>${esc(file)}:${line}</code></div>
+    <div class="links">${ghA(file,line)}</div>${t?snip(t.snippet,line):''}
+    ${crits.length?`<h4>指している criteria</h4>${crits.map(critRow).join('')}`:''}
+    <h4>case</h4>${cases.map(caseRow).join('')||'<p class="note">なし</p>'}`},
+};
+const renderInsp=()=>{
+  const top=S.stack.at(-1);const body=top?views[top.type](top.id):summary();
+  $('#insp').innerHTML=`<button type="button" class="lk close" data-close>閉じる</button>${S.stack.length?`<button type="button" class="back" data-back>← ${S.stack.length>1?'戻る':'まとめに戻る'}</button>`:''}${body}`;
+  $('#insp').scrollTop=0;
+};
+// 開いたら欄に移り、閉じたら開く前の場所に戻す（狭い画面では欄が本文を覆うため）
+let opener=null;
+const focusInsp=()=>$('#insp').focus({preventScroll:true});
+const open=(type,id)=>{if(!$('#insp').contains(document.activeElement))opener=document.activeElement;S.stack.push({type,id});renderInsp();$('#insp').classList.add('open');focusInsp()};
+const closeInsp=()=>{$('#insp').classList.remove('open');if(opener?.isConnected)opener.focus();opener=null};
+
+// ---- 画面の切り替え（#doc-xxx / #feat-xxx / #list / #scn-xxx） ----
+const setSeg=()=>{for(const [id,v] of [['#v-docs','docs'],['#v-list','list'],['#v-ledger','ledger']])$(id).setAttribute('aria-pressed',S.view===v)};
+const route=()=>{
+  clearTimeout(lqTimer);
+  const h=location.hash.slice(1);S.feat=null;
+  if(h.startsWith('scn-')&&ix.scn[h.slice(4)]){S.view='ledger';S.scn=h.slice(4)}
+  else if(h==='scn'){S.view='ledger'}
+  else if(h==='list'){S.view='list'}
+  else if(h.startsWith('feat-')&&D.features.some(f=>f.id===h.slice(5))){S.view='docs';S.feat=h.slice(5)}
+  else{const d=D.docs.find(x=>`doc-${docKey(x.file)}`===h)??ix.doc[S.doc]??D.docs.find(x=>x.format==='new')??D.docs[0];S.view='docs';if(S.doc!==d.file)S.docF={kind:'all',status:'all',test:'all'};S.doc=d.file}
+  const was=document.activeElement,inList=was?.closest?.('#list'),key=inList?['doc','feat','scn'].find(k=>was.dataset[k]!==undefined):null,val=key?was.dataset[key]:null;
+  const fromPage=!inList&&was&&was!==document.body&&(was.closest('#main')||was.closest('#insp')||was.closest('.seg'));
+  setSeg();S.stack=[];renderList();
+  if(key)[...$('#list').querySelectorAll(`[data-${key}]`)].find(x=>x.dataset[key]===val)?.focus();
+  if(S.view==='list')renderListView();
+  else if(S.view==='ledger'){if(S.scn&&ix.scn[S.scn])renderScn();else $('#main').innerHTML='<p class="note">左の一覧からシナリオを選んでください。</p>'}
+  else if(S.feat)renderFeat();
+  else renderDoc();
+  renderInsp();$('#main').scrollTop=0;
+  if(fromPage)$('#main').focus({preventScroll:true});
+  if(S.pending){const id=S.pending;S.pending=null;showCrit(id);open('crit',id)}
+};
+const go=h=>{if(location.hash===`#${h}`)route();else location.hash=h};
+const showCrit=id=>{S.docF={kind:'all',status:'all',test:'all'};
+  for(const b of $('#main').querySelectorAll('[data-scope=doc] button'))b.setAttribute('aria-pressed',b.dataset.v==='all');applyDocFilter();
+  const el=document.getElementById(`c-${id}`);if(el){el.scrollIntoView({block:'center'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1600)}};
+// 文書の中の条件へ移る。別の文書なら、ハッシュの切り替えで描き直したあとに開く
+const jumpCrit=id=>{const c=ix.crit[id];if(!c)return;
+  if(S.view!=='docs'||S.feat||S.doc!==c.doc){S.pending=id;S.doc=c.doc;go(`doc-${docKey(c.doc)}`);return}
+  showCrit(id);open('crit',id)};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest(':is(button,a):is([data-doc],[data-feat],[data-listfeat],[data-scn],[data-case],[data-target],[data-test],[data-crit],[data-jump],[data-issue],[data-f],[data-back],[data-close])');if(!b)return;
+  if(b.matches('a[data-doc]')){e.preventDefault();go(`doc-${docKey(b.dataset.doc)}`);return}
+  if(b.dataset.f!==undefined){const scope=b.closest('[data-scope]').dataset.scope;const F=scope==='doc'?S.docF:S.listF;F[b.dataset.f]=b.dataset.v;
+    for(const x of b.parentNode.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+    if(scope==='doc')applyDocFilter();else renderListRows();return}
+  if(b.dataset.doc!==undefined){go(`doc-${docKey(b.dataset.doc)}`)}
+  else if(b.dataset.feat!==undefined)go(`feat-${b.dataset.feat}`);
+  else if(b.dataset.listfeat!==undefined){S.listF={...S.listF,feature:b.dataset.listfeat};go('list')}
+  else if(b.dataset.scn!==undefined)go(`scn-${b.dataset.scn}`);
+  else if(b.dataset.case!==undefined)open('case',b.dataset.case);
+  else if(b.dataset.target!==undefined)open('target',b.dataset.target);
+  else if(b.dataset.test!==undefined)open('test',b.dataset.test);
+  else if(b.dataset.issue!==undefined)open('issue',b.dataset.issue);
+  else if(b.dataset.jump!==undefined)jumpCrit(b.dataset.jump);
+  // 右の欄と本文の ID は文書の中の場所へ移る。カードとカードの中の印は、右の欄に詳しく出す
+  else if(b.dataset.crit!==undefined){if(b.closest('#insp')||b.classList.contains('idref'))jumpCrit(b.dataset.crit);else open('crit',b.dataset.crit)}
+  else if(b.dataset.back!==undefined){S.stack.pop();renderInsp();focusInsp()}
+  else if(b.dataset.close!==undefined)closeInsp();
+});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){S.listF.q=e.target.value;clearTimeout(lqTimer);lqTimer=setTimeout(renderListRows,120)}});
+$('#v-docs').onclick=()=>go(S.feat?`feat-${S.feat}`:`doc-${docKey(S.doc??D.docs[0].file)}`);
+$('#v-list').onclick=()=>go('list');
+$('#v-ledger').onclick=()=>{S.q='';$('#q').value='';go(S.scn?`scn-${S.scn}`:'scn')};
+$('#q').oninput=e=>{S.q=e.target.value;renderList()};
+$('#ref').onchange=e=>{store.set('reqviewer.ref',e.target.value.trim());route()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#insp').classList.contains('open'))closeInsp()});
+window.addEventListener('hashchange',route);
+
+// 表示するデータを差し替える。note は生成日時の行の末尾に添える注記
+const show=(d,note)=>{D=d;index();
+  $('#ref').value=store.get('reqviewer.ref')||D.branch||'main';
+  const dt=new Date(D.generatedAt);
+  $('#gen').textContent=`生成 ${dt.toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'})}・${D.branch}@${D.commit.slice(0,7)}${D.dirty?'（未コミットの変更を含む）':''}${note?`・${note}`:''}`;
+  $('#loading')?.remove();$('.app').hidden=false;route();
+};
+
+// Artifact をデスクトップアプリとして入れたときだけ、手元のチェックアウトの data.json を読み、pnpm req-viewer で作り直せるようにする
+const desk={api:null,busy:false};
+const srcDir=()=>$('#src').value.trim().replace(/[\\/]+$/,'');
+const srcMsg=t=>{$('#src-msg').textContent=t};
+const setBusy=b=>{desk.busy=b;for(const id of ['#src-read','#src-build'])$(id).setAttribute('aria-disabled',String(b))};
+const readLocal=async()=>{
+  const dir=srcDir();
+  if(!dir){srcMsg('フォルダーを入れてください');return false}
+  store.set('reqviewer.src',dir);
+  try{
+    const d=JSON.parse(await desk.api.fs.readFile(`${dir}/test-results/req-viewer/data.json`,'utf8'));
+    show(d);srcMsg('');return true;
+  }catch(e){
+    srcMsg(String(e.message).startsWith('ENOENT')?'このフォルダーにはデータがありません。「作り直す」で作ってください':`読めませんでした: ${e.message}`);
+    return false;
+  }
+};
+const buildLocal=async()=>{
+  const dir=srcDir();
+  if(!dir){srcMsg('フォルダーを入れてください');return}
+  srcMsg('pnpm req-viewer を実行中…');
+  const r=await desk.api.childProcess.exec('pnpm req-viewer',{cwd:dir,timeout:180000});
+  if(r.code!==0){srcMsg(`作り直せませんでした（終了コード ${r.code}）\n${(r.stderr||r.stdout).trim().split('\n').slice(-6).join('\n')}`);return}
+  await readLocal();
+};
+const run=fn=>async()=>{if(desk.busy)return;setBusy(true);try{await fn()}catch(e){srcMsg(`失敗しました: ${e.message}`)}finally{setBusy(false)}};
+$('#src-read').onclick=run(readLocal);
+$('#src-build').onclick=run(buildLocal);
+$('#src').onkeydown=e=>{if(e.key==='Enter')run(readLocal)()};
+
+// claude.use が答えないビュー（ファイルで直接開いたときなど）で待ち続けないよう、少し待って諦める
+const getDesktop=async()=>{
+  if(typeof window.claude?.use!=='function')return null;
+  return Promise.race([window.claude.use('desktop').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),5000))]);
+};
+const drawIcon=()=>{
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#141210';g.beginPath();g.roundRect(8,8,240,240,48);g.fill();
+  g.lineCap='round';g.lineJoin='round';
+  for(const [i,y] of [70,128,186].entries()){
+    g.strokeStyle=i===2?'#5d5852':'#ec6a4f';g.lineWidth=16;g.beginPath();g.moveTo(52,y);g.lineTo(68,y+14);g.lineTo(92,y-14);g.stroke();
+    g.strokeStyle='#ece8e2';g.lineWidth=14;g.beginPath();g.moveTo(120,y);g.lineTo(204,y);g.stroke();
+  }
+  return c.toDataURL('image/png');
+};
+
+(async()=>{
+  const desktop=await getDesktop();
+  if(desktop?.fs){
+    desk.api=desktop;
+    desktop.app.dock.setIcon(drawIcon()).catch(()=>{});
+    $('#src').value=store.get('reqviewer.src')??'';
+    $('#srcbox').hidden=false;
+    const state=await desktop.permissions.state('full-access').catch(()=>'unavailable');
+    if(state==='granted'&&srcDir()){setBusy(true);const ok=await readLocal().finally(()=>setBusy(false));if(ok)return}
+    srcMsg(state==='denied'?'手元のファイルを読む許可がありません。アプリの権限で「フルアクセス」を許可してください'
+      :state==='unavailable'?'このアプリでは手元のファイルを読めません'
+      :srcDir()?'「読み直す」を押すと、このフォルダーのデータを読みます（初回は許可を求めます）'
+      :'リポジトリのフォルダーを入れて「読み直す」を押してください（初回は許可を求めます）');
+  }
+
+  show(await load(),desk.api?'Artifact に入れたデータ':'');
+})().catch(err=>{const l=$('#loading');if(!l){srcMsg(`読み込めませんでした: ${err.message}`);return}
+  l.setAttribute('role','alert');l.textContent=`データを読み込めませんでした: ${err.message}`});
+}
+</script>
+</body>
+</html>

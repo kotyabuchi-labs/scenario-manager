@@ -36,7 +36,7 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind }],
+          [{ role: 'operator', actor: kind }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const { sessionId, applicantId, outsiderId } = session;
             const userId = kind === 'applicant' ? applicantId : outsiderId;
@@ -108,7 +108,7 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
       async (context) => {
         await withApplicationIntegrationFixture(
           context,
-          [{ role: 'operator', kind: variant }],
+          [{ role: 'operator', actor: variant }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
             const result = await withIntegrationRequest(
               actors[variant],
@@ -146,7 +146,7 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
     async (context) => {
       await withApplicationIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'applicant' }],
+        [{ role: 'operator', actor: 'applicant' }],
         async ({ actors, session, journal, initial, snapshot }, evidence) => {
           const { sessionId, applicantId } = session;
           // 誤って作成された本人行も、既存の所有cleanupで回収する。

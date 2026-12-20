@@ -95,7 +95,7 @@ describe('延期した旧testの変更記録', () => {
           legacy: input.current,
           execution: input.execution,
           baselineExecution: input.baseExecution,
-          deferredLiveChanges: result,
+          baselineChanges: result,
         }).issues,
       ),
     ).toEqual([]);

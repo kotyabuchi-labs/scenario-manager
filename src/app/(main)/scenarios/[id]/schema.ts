@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * レビュー投稿フォームのバリデーションスキーマ
- * 要件: requirements-review-ui.md
+ * 要件: requirements-scenarios-review.md
  *
  * - rating: 1〜5の整数（任意）
  * - openComment: 公開コメント・最大2000文字（任意）

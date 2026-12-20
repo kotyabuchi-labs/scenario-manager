@@ -8,10 +8,10 @@ import {
 import {
   createCiPartitionManifest,
   digestCiFullCollection,
+  isEmptyPlan,
 } from './ciPartition';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
-import { runQualityChecks } from './qualityChecks';
 import { selectedPreparation } from './selectedPreparation';
 import { assertNoOpDecision } from './selectionNoOp';
 import { prepareVerificationDirectory } from './verificationContext';
@@ -21,7 +21,10 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { CiProgress } from './ciDiagnostics';
 
-/** 品質前段と全体M1を完了してから、同じ入力に対する分割manifestを公開する。 */
+/**
+ * 全体M1と変更選択を完了してから、同じ入力に対する分割manifestを公開する。
+ * lint・型・純粋testはE2Eの計画に使わないため別jobで並行させ、最終ゲートがそれらの成功を要求する。
+ */
 export const planCiVerification = async (
   root: string,
   env: NodeJS.ProcessEnv,
@@ -33,18 +36,9 @@ export const planCiVerification = async (
   onProgress?.({ phase: 'inputs' });
   const initial = await captureCiInputs(root, context.eventPolicy);
   const id = randomBytes(6).toString('hex');
-  const directory = prepareVerificationDirectory(root, id);
+  prepareVerificationDirectory(root, id);
   const checkpoint = () =>
     assertCiUnchanged(root, env, context, initial).then(() => {});
-  onProgress?.({ phase: 'quality' });
-  await runQualityChecks({
-    root,
-    directory,
-    signal,
-    env,
-    checkpoint,
-    onStage: (qualityCheck) => onProgress?.({ phase: 'quality', qualityCheck }),
-  });
   onProgress?.({ phase: 'static-ledger' });
   const selection = await prepareChangedVerification({
     root,
@@ -116,6 +110,7 @@ export const planCiVerification = async (
     validateRunnerSelection(partition);
   }
   const { manifest } = partition;
+  const legacyLocal = !isEmptyPlan(partition.plans['legacy-local']);
   await checkpoint();
   signal.throwIfAborted();
   onProgress?.({ phase: 'artifacts' });
@@ -126,5 +121,7 @@ export const planCiVerification = async (
     phase: 'plan',
     workflow: context.workflow,
     head: context.eventPolicy.head,
+    // legacy-localのjobを起動するか。空のshardは最終ゲートが計画を作り直して照合する。
+    legacyLocal,
   };
 };

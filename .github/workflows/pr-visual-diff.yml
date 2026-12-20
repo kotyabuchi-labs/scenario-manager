@@ -1,0 +1,234 @@
+name: Visual Diff
+
+# PR の変更で見た目が変わりうる Storybook の Story を、main との分岐点と head で撮り比べ、
+# PR の Artifacts タブに「Visual Diff」として公開する。情報を出すだけで、マージの条件にはしない。
+#
+# 同じ PR で繰り返し動くときは、次の順でやらなくてよい作業を省く（計画 pr-artifacts（69db8e70） の「同じ PR で繰り返し動くときのコスト」）。
+#   1. 前回の公開から画面に関わる変更が無ければ、依存も入れずに終える（タブは前回の版を出し続ける）
+#   2. 比較元の Storybook のビルドは merge-base ごとにキャッシュする
+#   3. 撮影は鍵（比較元: merge-base と Story、head: Story が依存するファイルの中身）ごとにキャッシュし、同じ鍵なら撮り直さない
+# GitHub の Actions のキャッシュは PR ごとに分かれるので、ほかの PR とは共有しない。
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-diff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # キャッシュのパスは restore と save で同じ文字列にする（パスもキャッシュの版に含まれる）。
+  # どれも gitignore された test-results/ の下に置く。
+  STATE_DIR: test-results/visual-diff-cache/state
+  SB_BASE: test-results/visual-diff-cache/sb-base
+  SHOTS_IN: test-results/visual-diff-cache/shots
+  SHOTS_OUT: test-results/visual-diff-cache/shots-next
+
+jobs:
+  # 前回の公開から画面に関わる変更があるかだけを、依存を入れずに判定する。
+  plan:
+    name: Plan
+    # fork と Dependabot の PR は公開のジョブに書き込みの token が渡らないため対象にしない
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    # Playwright 1.57 は ubuntu-latest（26.04）の chromium に対応していないため、版を固定する
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.decide.outputs.skip }}
+      base_sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # skipCheck.ts を型を外して直接動かすため Node 24 が要る。.github/actions/setup と版をそろえる
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - name: 比較元（main との分岐点）
+        id: base
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: echo "sha=$(git merge-base "origin/${BASE_REF}" HEAD)" >> "$GITHUB_OUTPUT"
+      - name: 前回の状態を戻す
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.STATE_DIR }}
+          key: visual-diff-state-${{ github.event.pull_request.number }}-none
+          restore-keys: visual-diff-state-${{ github.event.pull_request.number }}-
+      - name: 前回から画面に関わる変更があるか
+        id: decide
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: |
+          node scripts/e2e/pr-artifacts/visual-diff/skipCheck.ts --state "${STATE_DIR}/state.json" --base-sha "${BASE_SHA}" > "${RUNNER_TEMP}/decision.txt"
+          cat "${RUNNER_TEMP}/decision.txt" >> "$GITHUB_OUTPUT"
+          echo "撮るかの判定: $(sed -n 's/^reason=//p' "${RUNNER_TEMP}/decision.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+  # PR のコードを動かすジョブ。書き込みの権限と認証情報を持たせない。
+  capture:
+    name: Capture
+    needs: plan
+    if: ${{ needs.plan.outputs.skip == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      action: ${{ steps.run.outputs.action }}
+    env:
+      BASE_SHA: ${{ needs.plan.outputs.base_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: 変更されたファイル
+        run: git -c core.quotepath=off diff --name-only "${BASE_SHA}" HEAD > "${RUNNER_TEMP}/changed-files.txt"
+      - name: Playwright のブラウザーのキャッシュ
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Playwright のブラウザーを入れる
+        if: ${{ steps.playwright-cache.outputs.cache-hit != 'true' }}
+        run: pnpm exec playwright install chromium
+      - run: pnpm exec playwright install-deps chromium
+      - name: head の Storybook をビルドする
+        run: pnpm exec storybook build --test --stats-json "${RUNNER_TEMP}/sb-head" -o "${RUNNER_TEMP}/sb-head" --quiet
+      - name: 比較元の Storybook のキャッシュを戻す
+        id: base-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.SB_BASE }}
+          key: visual-diff-sb-base-${{ needs.plan.outputs.base_sha }}
+      - name: 比較元の Storybook をビルドする
+        if: ${{ steps.base-cache.outputs.cache-hit != 'true' }}
+        run: |
+          out="$(pwd)/${SB_BASE}"
+          git worktree add --detach "${RUNNER_TEMP}/base" "${BASE_SHA}"
+          cd "${RUNNER_TEMP}/base"
+          pnpm install --frozen-lockfile
+          pnpm prepare
+          pnpm exec storybook build --test -o "${out}" --quiet
+      - if: ${{ steps.base-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.SB_BASE }}
+          key: visual-diff-sb-base-${{ needs.plan.outputs.base_sha }}
+      - name: 前回までの撮影を戻す
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.SHOTS_IN }}
+          key: visual-diff-shots-${{ github.event.pull_request.number }}-none
+          restore-keys: visual-diff-shots-${{ github.event.pull_request.number }}-
+      - name: 撮って比べる
+        id: run
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pnpm visual-diff \
+            --base "${SB_BASE}" \
+            --head "${RUNNER_TEMP}/sb-head" \
+            --changed-files "${RUNNER_TEMP}/changed-files.txt" \
+            --base-sha "${BASE_SHA}" \
+            --head-sha "${HEAD_SHA}" \
+            --out test-results/visual-diff \
+            --store-in "${SHOTS_IN}" \
+            --store-out "${SHOTS_OUT}"
+          summary=test-results/visual-diff/summary.json
+          echo "action=$(jq -r '.action' "${summary}")" >> "$GITHUB_OUTPUT"
+          echo "captured=$(jq -r '.shots.captured' "${summary}")" >> "$GITHUB_OUTPUT"
+          {
+            jq -r '"対象 \(.selected) 件（上限で撮らなかった \(.skipped) 件）: 変化 \(.changed)・追加 \(.added)・削除 \(.removed)・撮れなかった \(.failed)・差なし \(.unchanged)。撮影 \(.shots.captured) 枚、前回から使い回し \(.shots.reused) 枚"' "${summary}"
+            echo '<details><summary>summary.json</summary>'; echo; echo '```json'; jq . "${summary}"; echo '```'; echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # キャッシュの版はパスで決まるので、使った撮影を戻した先と同じパスに置き換えてから保存する。
+      # すべて前回の撮影を使ったときは、前回のキャッシュと中身が同じなので保存しない
+      - name: この実行で使った撮影を置く
+        id: shots
+        if: ${{ steps.run.outputs.captured != '' && steps.run.outputs.captured != '0' }}
+        run: |
+          # すべて撮り損ねたときは置く撮影が無い。キャッシュは保存しない
+          if [ ! -d "${SHOTS_OUT}" ]; then
+            echo "撮れた画像が無いため、撮影のキャッシュは保存しない"
+            exit 0
+          fi
+          rm -rf "${SHOTS_IN}"
+          mv "${SHOTS_OUT}" "${SHOTS_IN}"
+          echo "撮影のキャッシュの大きさ: $(du -sh "${SHOTS_IN}" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: この実行で使った撮影を保存する
+        if: ${{ steps.shots.outputs.ready == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.SHOTS_IN }}
+          key: visual-diff-shots-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/visual-diff/
+          if-no-files-found: error
+          retention-days: 7
+
+  # 公開だけをするジョブ。PR のコードは取り出さず、受け取った HTML を本文として送るだけにする。
+  publish:
+    name: Publish
+    needs: capture
+    if: ${{ needs.capture.outputs.action == 'publish' || needs.capture.outputs.action == 'delete' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: visual-diff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: visual-diff
+      - name: Artifacts タブに公開する（画面に関わる変更が無くなったときは消す）
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ACTION: ${{ needs.capture.outputs.action }}
+        run: |
+          # 撮っている間に push が進んだ・PR が閉じたときは、古い結果で上書きしない
+          pr="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '[.state, .head.sha] | @tsv')"
+          read -r state head <<< "${pr}"
+          if [ "${state}" != open ] || [ "${head}" != "${HEAD_SHA}" ]; then
+            echo "PR が閉じているか head が進んだため何もしない（state=${state} head=${head}）"
+            exit 0
+          fi
+          endpoint="repos/${REPO}/pulls/${PR_NUMBER}/artifacts/Visual%20Diff"
+          if [ "${ACTION}" = delete ]; then
+            # 前に公開したものが無ければ 404 になる。それは消す物が無いだけなので成功にする
+            status="$(gh api --method DELETE "${endpoint}" --include --silent 2>&1 | head -n 1 || true)"
+            echo "${status}"
+            case "${status}" in *" 204"*|*" 404"*) ;; *) exit 1 ;; esac
+          else
+            gh api --method PUT "${endpoint}" \
+              -f type=embedded_html \
+              -f commit_oid="${HEAD_SHA}" \
+              -F body=@visual-diff/visual-diff.html \
+              --silent
+          fi
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      # 公開まで済んだときだけ状態を残す。途中で取り消された実行の状態で、次の push を省かないため
+      - name: 状態を置く
+        if: ${{ steps.publish.outputs.done == 'true' }}
+        run: |
+          mkdir -p "${STATE_DIR}"
+          cp visual-diff/state.json "${STATE_DIR}/state.json"
+      - if: ${{ steps.publish.outputs.done == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.STATE_DIR }}
+          key: visual-diff-state-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,8 +1,8 @@
 import { composeStories } from '@storybook/react';
-import { fn } from '@storybook/test';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
+import { fn } from 'storybook/test';
 import { describe, expect, it, vi } from 'vitest';
 
 import { recruitmentDetailPath } from '../../../__mocks__/RecruitmentsStoryFrame';

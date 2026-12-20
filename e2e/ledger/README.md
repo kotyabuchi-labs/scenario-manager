@@ -19,18 +19,24 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較ref>
 ```
 
-updateは再抽出と保存を行い、新しい不足をbaselineへ追加する更新は拒否します。解消済み項目は取り除きます。既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
+updateは再抽出と保存を行い、解消済みの不足を取り除きます。契約と UI 操作の不足（`pending-baseline.json`・`surface-pending.json`）が増える更新は拒否します。criteria の比較条件は[不足の基準を更新する手順](../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pendingjson)を参照してください。
+
+updateで更新するファイル
+
+- `inventory.generated.json`・`legacy-tests.generated.json` は、入口の抽出結果と旧 test の目録です。
+- `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
+- `criteria-pending.json` は、満たすテストがない active の criteria の不足基準です。
+
+既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
 
 ## 初回bootstrapのレビュー
-
-`pnpm e2e:ledger:bootstrap`はbaselineがない場合だけ使用する、初回導入用の生成コマンドです。既存baselineを上書きせず、通常checkからは呼びません。
 
 初期状態は不足110項目と未解決診断363項目、計473項目です。診断はowner・構文hash・同一構文の出現番号で識別し、行移動では増えません。同じ位置から始まる入れ子のcallを区別した結果、旧位置キーで統合されていた16件も保持しています。例外で消してはいません。
 
 初回PRでは全baseline、契約、legacy目録、抽出器の範囲をレビューします。比較baseにbaselineがないという理由だけではCIを通しません。レビュー後、リポジトリ管理者がActions変数`E2E_LEDGER_BOOTSTRAP_APPROVAL`へ次のJSONを設定します。秘密情報ではありません。
 
 ```json
-{"base":"<PR eventのbase SHA>","head":"<レビュー済みhead SHA>","digest":"<bootstrapが出力したbaselineDigest>"}
+{"base":"<PR eventのbase SHA>","head":"<レビュー済みhead SHA>","digest":"<pnpm e2e:ledger:checkがstatic-gate.jsonに出したbaselineDigest>"}
 ```
 
 3値の完全一致が必要です。head・base・不足内容が変わったら再レビューします。取り込み後は変数を削除できます。通常変更ではGit objectのbase baselineと比較するため、この変数で不足増加を許可できません。base commitが取得できない場合は常に失敗します。workflow/checker自体の変更はコードレビューとbranch protectionの管理対象です。

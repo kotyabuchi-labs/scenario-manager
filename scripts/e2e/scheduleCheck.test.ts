@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
 import { createSourceFixture } from './fixtures/createSource';
-import { scheduleEvidenceFixture } from './fixtures/scheduleCheck';
+import {
+  SCHEDULE_EVIDENCE_TEST_COUNT,
+  scheduleEvidenceFixture,
+} from './fixtures/scheduleCheck';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
@@ -13,11 +16,10 @@ import { runScheduleCheck } from './scheduleCheck';
 vi.mock('./discover', () => ({ discover: vi.fn() }));
 vi.mock('./ledger', () => ({ loadLedger: vi.fn() }));
 vi.mock('./inventory', () => ({ buildInventory: vi.fn() }));
-vi.mock('./extractors/surfaceRoots', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./extractors/surfaceRoots')>()),
-  loadStorySurfaceContext: vi.fn(),
+vi.mock('./source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./source')>()),
+  loadProductAndStorySources: vi.fn(() => [{}, {}]),
 }));
-vi.mock('./source', () => ({ loadSource: vi.fn() }));
 vi.mock('./requirements', () => ({ validateLedger: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: vi.fn() }));
@@ -58,7 +60,13 @@ describe('日程browserの実行入口', () => {
     setup();
     expect(await runScheduleCheck('/repository')).toMatchObject({
       status: 'passed',
-      evidence: { issues: [], counts: { expected: 8, passed: 8 } },
+      evidence: {
+        issues: [],
+        counts: {
+          expected: SCHEDULE_EVIDENCE_TEST_COUNT,
+          passed: SCHEDULE_EVIDENCE_TEST_COUNT,
+        },
+      },
     });
     expect(discover).toHaveBeenCalledWith({
       root: '/repository',

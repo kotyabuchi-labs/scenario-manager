@@ -1,12 +1,14 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { planGateRun, reportGateStage, reportGateStep } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
 import { runIntegrationEnvironment } from './runIntegrationCheck';
 import { runIsolatedCheck } from './runIsolatedCheck';
 import { runLegacy } from './runLegacy';
 import { runStorybookVerification } from './runStorybookVerification';
 import { validateScheduleCheckEvidence } from './scheduleCheckEvidence';
+import { createVerificationAppBuild } from './verificationAppBuild';
 import {
   prepareVerificationStage,
   verificationStagePath,
@@ -117,11 +119,18 @@ export const runVerificationStages = async (input: {
     if (isNil(stage)) throw new Error('予定したstageがありません。');
     return stage;
   };
+  // Docker を使う列（integration → isolated → app-*）と Storybook の列を並行に流す。
+  // 片方が止まったら、続けてよい場合を除いてもう片方にも中断を伝える。
+  const dockerController = new AbortController();
+  const storybookController = new AbortController();
+  const dockerSignal = AbortSignal.any([signal, dockerController.signal]);
+  const storybookSignal = AbortSignal.any([signal, storybookController.signal]);
   const hooksFor = (
     stage: VerificationStageResult,
+    laneSignal: AbortSignal,
   ): VerificationStageHooks => ({
     context: stage.context,
-    signal,
+    signal: laneSignal,
     checkpoint: (phase) => checkpoint(`${stage.context.stageId}:${phase}`),
     onExit: ({ exitCode, signal: exitSignal }) => {
       stage.exitCode = exitCode;
@@ -144,51 +153,189 @@ export const runVerificationStages = async (input: {
       stage.report = null;
     }
   };
-  const announce = (id: string) => {
-    signal.throwIfAborted();
+  const progress = (value: Record<string, string>) => {
     try {
       process.stderr.write(
-        `[e2e-verify] ${JSON.stringify({ stage: id, verificationId: input.context.verificationId })}\n`,
+        `[e2e-verify] ${JSON.stringify({ ...value, verificationId: input.context.verificationId })}\n`,
       );
     } catch {
       /* 表示失敗で所有環境の後始末を妨げない。 */
     }
   };
-  try {
-    if (stages.some(({ context }) => context.stageId === 'integration')) {
-      const integration = stageFor('integration');
-      announce('integration');
-      const integrationResult = await runIntegrationEnvironment(
-        root,
-        prepared.integrationExpected,
-        hooksFor(integration),
-        integrationSelection,
-      );
-      readReport(integration);
-      integration.cleanup = integrationResult.environment?.cleanup ?? null;
-      if (!isNil(integrationResult.evidence))
-        integration.evidence.result = integrationResult.evidence;
-      runs.push({
-        stageId: 'integration',
-        runId: integrationResult.runId,
-        status: integrationResult.status,
-      });
-      if (integrationResult.status !== 'passed') {
-        integration.processCleanup.errorCount++;
-        if (
-          !input.continueAfterFailure ||
-          !hasReleasedStageResources(integration)
-        )
-          return { stages, runs };
-      }
-    }
+  // 2つの列が並行するので、キューの表示には動いているstageをすべて出す。
+  const activeStages = new Set<string>();
+  const showActiveStages = () => {
+    if (activeStages.size > 0) reportGateStage([...activeStages].join(' + '));
+  };
+  const announce = (id: string, laneSignal: AbortSignal) => {
+    laneSignal.throwIfAborted();
+    activeStages.add(id);
+    showActiveStages();
+    reportGateStep(id, 'running');
+    progress({ stage: id });
+  };
+  // 重なった区間を測れるよう、stageの終わりも記録する。
+  const finish = (id: string, status: string) => {
+    activeStages.delete(id);
+    showActiveStages();
+    reportGateStep(id, status === 'passed' ? 'passed' : 'failed');
+    progress({ stage: id, status: 'done' });
+  };
+  /** runnerが例外で抜けたとき、その列で動いていた段を失敗として閉じる。 */
+  const failRunning = (ids: readonly string[]) => {
+    for (const id of ids) if (activeStages.has(id)) finish(id, 'failed');
+  };
+  const hasIsolated = selectedDefinitions.some(({ id }) => id === 'isolated');
+  const hasLegacy = selectedDefinitions.some(({ kind }) => kind === 'legacy');
+  const appBuild =
+    hasIsolated || hasLegacy ? createVerificationAppBuild(root) : undefined;
+  const hasStage = (id: string) =>
+    stages.some(({ context }) => context.stageId === id);
+  // キューの表示に、この検証で流す段を全体の一覧として足す（announceと同じ名前）。
+  planGateRun([
+    ...(hasStage('integration') ? ['integration'] : []),
+    ...(hasIsolated && !isNil(appBuild) ? ['isolated'] : []),
+    ...(hasLegacy && !isNil(appBuild) ? ['app'] : []),
+    ...(hasStage('storybook') ? ['storybook'] : []),
+  ]);
+  // Storybookは、isolatedがあればその終了後に起動する。PCの実測で、isolatedのfixture作成が
+  // Storybookの起動と重なった区間で失敗したため。PCの実測ではlegacy（4構成）が約880秒、Storybookが約250秒で、
+  // Storybookはlegacyの裏に収まる。legacyが無い計画ではisolatedの後に直列になる（Batch 3までと同じ）。
+  // isolatedが無ければNextのビルド後（ビルドとCPUを取り合わないため）、ビルドも無ければintegrationの後に起動する。
+  // Docker側が先へ進めなくなったときは、その時点で起動する。
+  let openStorybook: () => void = () => undefined;
+  const storybookReady = new Promise<void>((resolve) => {
+    openStorybook = resolve;
+  });
+  if (!hasIsolated) void appBuild?.settled().then(openStorybook);
 
-    if (stages.some(({ context }) => context.stageId === 'storybook')) {
+  const runDockerLane = async () => {
+    const stop = () => storybookController.abort();
+    try {
+      if (stages.some(({ context }) => context.stageId === 'integration')) {
+        const integration = stageFor('integration');
+        announce('integration', dockerSignal);
+        const integrationResult = await runIntegrationEnvironment(
+          root,
+          prepared.integrationExpected,
+          hooksFor(integration, dockerSignal),
+          integrationSelection,
+        );
+        readReport(integration);
+        integration.cleanup = integrationResult.environment?.cleanup ?? null;
+        if (!isNil(integrationResult.evidence))
+          integration.evidence.result = integrationResult.evidence;
+        runs.push({
+          stageId: 'integration',
+          runId: integrationResult.runId,
+          status: integrationResult.status,
+        });
+        finish('integration', integrationResult.status);
+        if (integrationResult.status !== 'passed') {
+          integration.processCleanup.errorCount++;
+          if (
+            !input.continueAfterFailure ||
+            !hasReleasedStageResources(integration)
+          )
+            return stop();
+        }
+      }
+      if (isNil(appBuild)) openStorybook();
+
+      if (hasIsolated && !isNil(appBuild)) {
+        const isolated = stageFor('isolated');
+        announce('isolated', dockerSignal);
+        const isolatedSelection = playwrightSelectionFor('isolated');
+        const isolatedResult = await runIsolatedCheck(root, {
+          stage: 'schedule-browser',
+          receipt: 'test-results/quality/schedule-check.json',
+          label: 'schedule-check',
+          config: 'playwright.isolated.config.ts',
+          appBuild,
+          verification: hooksFor(isolated, dockerSignal),
+          ...(isolatedSelection ? { selection: isolatedSelection } : {}),
+          validate: (value) =>
+            validateScheduleCheckEvidence({
+              ...value,
+              expected: prepared.scheduleExpected,
+            }),
+        });
+        readReport(isolated);
+        isolated.cleanup = isolatedResult.environment?.cleanup ?? null;
+        if (!isNil(isolatedResult.evidence))
+          isolated.evidence.result = isolatedResult.evidence;
+        runs.push({
+          stageId: 'isolated',
+          runId: isolatedResult.runId,
+          status: isolatedResult.status,
+        });
+        finish('isolated', isolatedResult.status);
+        openStorybook();
+        if (isolatedResult.status !== 'passed') {
+          isolated.processCleanup.errorCount++;
+          if (
+            !input.continueAfterFailure ||
+            !hasReleasedStageResources(isolated)
+          )
+            return stop();
+        }
+      }
+
+      if (hasLegacy && !isNil(appBuild)) {
+        announce('app', dockerSignal);
+        const legacy = await runLegacy(root, [], {
+          appBuild,
+          verification: (project) =>
+            hooksFor(stageFor(`app-${project}`), dockerSignal),
+        });
+        const legacyStages = legacy.projects.map((project) => {
+          const stage = stageFor(`app-${project.project}`);
+          readReport(stage);
+          stage.cleanup = project.environment.cleanup;
+          stage.evidence.result = {
+            issues:
+              project.status === 'passed' && legacy.status === 'passed'
+                ? []
+                : [{ code: 'LEGACY_FAILED' }],
+            counts: { total: project.results?.length ?? 0 },
+            resultsChecked:
+              legacy.status === 'passed' && !isNil(legacy.results),
+          };
+          if (project.status !== 'passed') stage.processCleanup.errorCount++;
+          runs.push({
+            stageId: stage.context.stageId,
+            runId: project.runId ?? null,
+            status: project.status,
+          });
+          return stage;
+        });
+        finish('app', legacy.status);
+        if (
+          legacy.status !== 'passed' &&
+          (!input.continueAfterFailure ||
+            !legacyStages.every(hasReleasedStageResources))
+        )
+          stop();
+      }
+    } catch {
+      // 個別ownerのfinally完了後に到達する。未起動行も残して共通checkerへ渡す。
+      failRunning(['integration', 'isolated', 'app']);
+      stop();
+    } finally {
+      openStorybook();
+    }
+  };
+
+  const runStorybookLane = async () => {
+    if (!stages.some(({ context }) => context.stageId === 'storybook')) return;
+    const stop = () => dockerController.abort();
+    try {
+      await untilReadyOrAborted(storybookReady, storybookSignal);
       const storybook = stageFor('storybook');
-      announce('storybook');
+      announce('storybook', storybookSignal);
       const storybookResult = await runStorybookVerification(
         root,
-        hooksFor(storybook),
+        hooksFor(storybook, storybookSignal),
         playwrightSelectionFor('storybook'),
       );
       readReport(storybook);
@@ -221,73 +368,46 @@ export const runVerificationStages = async (input: {
         runId: null,
         status: storybookResult.status,
       });
+      finish('storybook', storybookResult.status);
       if (
         storybookResult.status !== 'passed' &&
         (!input.continueAfterFailure || !hasReleasedStageResources(storybook))
       )
-        return { stages, runs };
+        stop();
+    } catch {
+      failRunning(['storybook']);
+      stop();
     }
+  };
 
-    if (stages.some(({ context }) => context.stageId === 'isolated')) {
-      const isolated = stageFor('isolated');
-      announce('isolated');
-      const isolatedSelection = playwrightSelectionFor('isolated');
-      const isolatedResult = await runIsolatedCheck(root, {
-        stage: 'schedule-browser',
-        receipt: 'test-results/quality/schedule-check.json',
-        label: 'schedule-check',
-        config: 'playwright.isolated.config.ts',
-        verification: hooksFor(isolated),
-        ...(isolatedSelection ? { selection: isolatedSelection } : {}),
-        validate: (value) =>
-          validateScheduleCheckEvidence({
-            ...value,
-            expected: prepared.scheduleExpected,
-          }),
-      });
-      readReport(isolated);
-      isolated.cleanup = isolatedResult.environment?.cleanup ?? null;
-      if (!isNil(isolatedResult.evidence))
-        isolated.evidence.result = isolatedResult.evidence;
-      runs.push({
-        stageId: 'isolated',
-        runId: isolatedResult.runId,
-        status: isolatedResult.status,
-      });
-      if (isolatedResult.status !== 'passed') {
-        isolated.processCleanup.errorCount++;
-        if (!input.continueAfterFailure || !hasReleasedStageResources(isolated))
-          return { stages, runs };
-      }
-    }
-
-    if (stages.some(({ context }) => context.stageId.startsWith('app-'))) {
-      announce('app');
-      const legacy = await runLegacy(root, [], (project) =>
-        hooksFor(stageFor(`app-${project}`)),
-      );
-      for (const project of legacy.projects) {
-        const stage = stageFor(`app-${project.project}`);
-        readReport(stage);
-        stage.cleanup = project.environment.cleanup;
-        stage.evidence.result = {
-          issues:
-            project.status === 'passed' && legacy.status === 'passed'
-              ? []
-              : [{ code: 'LEGACY_FAILED' }],
-          counts: { total: project.results?.length ?? 0 },
-          resultsChecked: legacy.status === 'passed' && !isNil(legacy.results),
-        };
-        if (project.status !== 'passed') stage.processCleanup.errorCount++;
-        runs.push({
-          stageId: stage.context.stageId,
-          runId: project.runId ?? null,
-          status: project.status,
-        });
-      }
-    }
-  } catch {
-    // 個別ownerのfinally完了後に到達する。未起動行も残して共通checkerへ渡す。
+  try {
+    await Promise.all([runDockerLane(), runStorybookLane()]);
+  } finally {
+    // 両方の列の後始末を待ってから消す。削除失敗の原因は呼び出し元が非公開ログに残す。
+    await appBuild?.dispose();
   }
+  // 終わった順に関係なく、記録はstageの固定順に並べる。
+  const order = (stageId: string) =>
+    stages.findIndex(({ context }) => context.stageId === stageId);
+  runs.sort((left, right) => order(left.stageId) - order(right.stageId));
   return { stages, runs };
+};
+
+/** 開始の合図か中断のどちらかを待つ。中断なら例外にする。 */
+const untilReadyOrAborted = async (
+  ready: Promise<void>,
+  signal: AbortSignal,
+) => {
+  signal.throwIfAborted();
+  let onAbort: () => void = () => undefined;
+  const aborted = new Promise<void>((resolve) => {
+    onAbort = resolve;
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+  try {
+    await Promise.race([ready, aborted]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
+  signal.throwIfAborted();
 };

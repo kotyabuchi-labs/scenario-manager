@@ -5,6 +5,7 @@ import {
   localCommandEnvironment,
   runLocalCommand,
 } from './environmentCommands';
+import { ensureGateQueue, reportGatePhase } from './gateQueue';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
 import { preflightPlaywrightSelection } from './preflightPlaywrightSelection';
 import {
@@ -61,6 +62,9 @@ export const runStorybookVerification = async (
       verification,
     });
     await verification.checkpoint('before-tests');
+    // 6007は固定portのため、Docker段と同じ順番待ちに入ってから使う。
+    await ensureGateQueue({ worktreeRoot: root, signal: verification.signal });
+    reportGatePhase('Storybookテスト実行中');
     await assertFreePort();
     const cli = createRequire(join(root, 'package.json')).resolve(
       '@playwright/test/cli',

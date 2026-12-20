@@ -2,6 +2,10 @@ import { expect, it, vi } from 'vitest';
 
 import { runCiCli } from './ci';
 import { planCiVerification } from './ciPlan';
+import {
+  pendingAdditionsDigest,
+  verifyLedgerRebaselineApproval,
+} from './ledgerRebaseline';
 import { recordStaticLedgerFailure } from './staticLedgerFailure';
 import { createSurfaceReplayDiagnosticError } from './surfaceReplayFailure';
 
@@ -145,6 +149,61 @@ it('実CLIは既存failureを上書きせず今回の安全な診断をstdoutに
   }
 }, 20_000);
 
+it('承認依頼をCIのfailure.jsonとジョブのログに出す', async () => {
+  const temp = realpathSync(tmpdir());
+  const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
+  const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  const approvedEntry = { digest: 'f'.repeat(64), note: '非公開メモ' };
+  const additions = { core: ['fixture-core-diagnostic'], surface: [] };
+  const entry = { digest: pendingAdditionsDigest(additions), note: '' };
+  const artifactPath = 'test-results/quality/static-gate.json';
+  vi.mocked(planCiVerification).mockImplementationOnce(
+    async (cwd, env, _signal, onProgress) => {
+      onProgress?.({ phase: 'static-ledger' });
+      try {
+        verifyLedgerRebaselineApproval(
+          additions,
+          env.E2E_LEDGER_REBASELINE_APPROVAL,
+        );
+      } catch (error) {
+        throw recordStaticLedgerFailure({ root: cwd, artifactPath, error });
+      }
+      throw new Error('テスト用の承認が照合を通過しました');
+    },
+  );
+  try {
+    const report = await runCiCli(['plan'], root, {
+      ...process.env,
+      GITHUB_ACTIONS: 'false',
+      E2E_LEDGER_REBASELINE_APPROVAL: JSON.stringify([approvedEntry]),
+    });
+    const failure = readFileSync(
+      join(root, 'test-results/ci/plan/failure.json'),
+      'utf8',
+    );
+    expect(JSON.parse(failure)).toEqual(report);
+    expect(report).toMatchObject({
+      code: 'CI_STATIC_LEDGER_FAILED',
+      reason: 'unmatched',
+      ledgerApproval: { entry, ...additions },
+    });
+    const log = stderr.mock.calls.map(([line]) => String(line)).join('');
+    const entryLines = log
+      .split('\n')
+      .filter((line) => line.startsWith('[ci-ledger-approval] '));
+    expect(entryLines).toEqual([
+      `[ci-ledger-approval] ${JSON.stringify(entry)}`,
+    ]);
+    for (const output of [failure, log]) {
+      expect(output).not.toContain(approvedEntry.digest);
+      expect(output).not.toContain(approvedEntry.note);
+    }
+  } finally {
+    stderr.mockRestore();
+    removeOwnedRoot(root, temp);
+  }
+});
+
 it.each([
   true,
   false,
@@ -157,6 +216,7 @@ it.each([
     phase: 'plan',
     workflow: { runId: '123456', attempt: 2 },
     head: 'a'.repeat(40),
+    legacyLocal: true,
   } as const;
   vi.mocked(planCiVerification).mockImplementationOnce(
     async (_root, _env, _signal, onProgress) => {
@@ -164,16 +224,9 @@ it.each([
       now = 15;
       onProgress?.({ phase: 'inputs' });
       now = 20;
-      onProgress?.({ phase: 'quality' });
-      now = 22;
-      onProgress?.({
-        phase: 'quality',
-        qualityCheck: 'typecheck',
-        verificationId: '0'.repeat(12),
-        issueCount: 7,
-      });
+      onProgress?.({ phase: 'static-ledger' });
       now = 40;
-      onProgress?.({ phase: 'quality', qualityCheck: 'typecheck' });
+      onProgress?.({ phase: 'static-ledger', issueCount: 0 });
       if (onProgress) {
         Reflect.apply(onProgress, undefined, [
           { phase: 'quality', qualityCheck: 'private-command' },
@@ -183,7 +236,7 @@ it.each([
         ]);
       }
       now = 45;
-      onProgress?.({ phase: 'quality', qualityCheck: 'test:e2e-tools' });
+      onProgress?.({ phase: 'selection' });
       now = 52;
       onProgress?.({ phase: 'artifacts' });
       now = 60;
@@ -206,9 +259,8 @@ it.each([
             { availableParallelism: availableParallelism() },
             { phase: 'context', elapsedMs: 5 },
             { phase: 'inputs', elapsedMs: 5 },
-            { phase: 'quality', elapsedMs: 2 },
-            { phase: 'quality', qualityCheck: 'typecheck', elapsedMs: 23 },
-            { phase: 'quality', qualityCheck: 'test:e2e-tools', elapsedMs: 7 },
+            { phase: 'static-ledger', elapsedMs: 25 },
+            { phase: 'selection', elapsedMs: 7 },
             { phase: 'artifacts', elapsedMs: 8 },
           ]
         : [],
@@ -289,6 +341,35 @@ it.each([
     expect(readFileSync(output, 'utf8')).toBe('diagnostic_written=true\n');
   } finally {
     stderr.mockRestore();
+    removeOwnedRoot(root, temp);
+  }
+});
+
+it.each([
+  true,
+  false,
+])('plannerの成功時はlegacy-localを流すか(%s)をstep出力に書く', async (legacyLocal) => {
+  const temp = realpathSync(tmpdir());
+  const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
+  try {
+    const output = join(root, 'step-output');
+    writeFileSync(output, '');
+    vi.mocked(planCiVerification).mockResolvedValueOnce({
+      status: 'passed',
+      phase: 'plan',
+      workflow: { runId: '123456', attempt: 2 },
+      head: 'b'.repeat(40),
+      legacyLocal,
+    });
+    await expect(
+      runCiCli(['plan'], root, {
+        ...process.env,
+        GITHUB_ACTIONS: 'true',
+        GITHUB_OUTPUT: output,
+      }),
+    ).resolves.toMatchObject({ status: 'passed', legacyLocal });
+    expect(readFileSync(output, 'utf8')).toBe(`legacy_local=${legacyLocal}\n`);
+  } finally {
     removeOwnedRoot(root, temp);
   }
 });

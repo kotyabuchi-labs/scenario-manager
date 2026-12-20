@@ -1,6 +1,5 @@
 import { isNil } from 'ramda';
 
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { assertGitFilePaths } from './gitRecords';
 import {
   type GitSnapshotCapture,
@@ -8,7 +7,7 @@ import {
   getSnapshotFiles,
 } from './gitSnapshot';
 import { buildInventory } from './inventory';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { isGeneratedLibraryPath } from './sourceFiles';
 import { createStablePackageSystem } from './sourceSnapshotSystem';
 
@@ -99,8 +98,7 @@ export const buildSnapshotInventories = (
       },
     };
     const inventory = buildInventory(
-      loadSource(input.root, snapshot),
-      loadStorySurfaceContext(input.root, snapshot),
+      ...loadProductAndStorySources(input.root, snapshot),
     );
     if (!isNil(digest)) inventoriesByInput.set(digest, inventory);
     return inventory;

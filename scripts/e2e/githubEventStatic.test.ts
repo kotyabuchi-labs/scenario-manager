@@ -1,33 +1,52 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineDigest, buildPendingItems } from './baseline';
+import { baselineDigest, buildPendingItems, pendingKey } from './baseline';
 import { assertCiStaticReport } from './ciStaticReport';
+import { readRequirements } from './criteria';
+import {
+  behaviorRequirementsFixture,
+  criterionFixture,
+  emptyCriteriaCoverage,
+  emptyCriteriaState,
+  REQUIREMENTS_FILE_FIXTURE,
+} from './fixtures/criteria';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import events from './fixtures/githubEvents.json';
 import { createLedgerFixture } from './fixtures/ledger';
 import { inventoryFixture } from './fixtures/selection';
-import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceLedgerFixture,
+} from './fixtures/surfaceLedger';
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
 import { serializeInventory } from './inventory';
-import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
+import {
+  LedgerRebaselineApprovalError,
+  pendingAdditionsDigest,
+} from './ledgerRebaseline';
 import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, type StaticState } from './staticGate';
+import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
-import {
-  serializeSurfacePending,
-  surfacePendingDigest,
-} from './surfaceMigration';
+import { serializeSurfacePending, surfacePendingKey } from './surfaceMigration';
 import {
   SURFACE_MIGRATION_INTRODUCTION,
   SURFACE_MIGRATION_V1_ORIGIN,
 } from './surfaceMigrationHistory';
+import {
+  buildSurfacePendingDiagnostic,
+  SurfacePendingSubsetError,
+} from './surfacePendingDiagnostic';
 import * as trustedRevision from './trustedRevision';
 
 const roots: ReturnType<typeof createGithubEventGit>[] = [];
 // イベントとcoreの比較境界。UI移行は専用の実境界testで照合する。
 vi.mock('./surfaceGate', async (original) => ({
   ...(await original<typeof import('./surfaceGate')>()),
-  checkSurfaceState: vi.fn(async () => surfaceLedgerFixture().receipt),
+  checkSurfaceState: vi.fn(async () => ({
+    receipt: surfaceLedgerFixture().receipt,
+    addedDiagnostics: [],
+  })),
 }));
 // UI証跡の独立照合はsurfaceReceipt.test.tsで扱う。
 vi.mock('./surfaceReceipt', async (original) => ({
@@ -52,6 +71,7 @@ const createState = (): StaticState => ({
   },
   registrations: 0,
   surfacePending: surfaceLedgerFixture().pending,
+  criteriaState: emptyCriteriaState(),
 });
 
 const createFixture = () => {
@@ -79,6 +99,222 @@ const createFixture = () => {
   return { ...repo, state, save };
 };
 
+describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () => {
+  it.each([
+    'planned',
+    'retired',
+    'removed',
+    'legacy',
+  ] as const)('%s への変更に既存のpolicy形式で記録を求める', async (status) => {
+    const { root, state, save, write, commit } = createFixture();
+    const old = criterionFixture();
+    const other = criterionFixture({ id: 'sample.feature.other' });
+    save(state);
+    write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old, other]));
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [old.id, other.id] }),
+    );
+    const base = commit('activeの要件定義書と不足基準');
+
+    const remaining = status === 'legacy' ? [] : [other.id];
+    const requirements =
+      status === 'legacy'
+        ? '# 旧形式の要件定義書'
+        : behaviorRequirementsFixture(
+            status === 'removed' ? [other] : [{ ...old, status }, other],
+          );
+    write(REQUIREMENTS_FILE_FIXTURE, requirements);
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: remaining }),
+    );
+    state.criteriaState.requirements = readRequirements(root);
+    const head = commit('要件を下げる');
+    const check = () =>
+      checkStaticState({ root, state, revisions: { base, head } });
+
+    const result = await check();
+    const changed = result.criteriaCoverage.downgraded.find(
+      ({ id }) => id === old.id,
+    );
+    if (!changed) throw new Error('criteriaの降格が記録されていません');
+    const affected = status === 'legacy' ? [old.id, other.id] : [old.id];
+    expect(result.issues).toHaveLength(affected.length);
+    expect(result.issues).toEqual(
+      expect.arrayContaining(
+        affected.map((id) => ({
+          code: 'MISSING_POLICY_MIGRATION',
+          subject: id,
+          message: expect.stringContaining(REQUIREMENTS_FILE_FIXTURE),
+        })),
+      ),
+    );
+    expect(changed.delta).toMatchObject({
+      kind: 'CRITERION_DOWNGRADED',
+      subject: old.id,
+      before: 'active',
+      after: status === 'removed' || status === 'legacy' ? null : status,
+    });
+
+    write(
+      ARTIFACTS.migrations,
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            base,
+            policy: result.criteriaCoverage.downgraded.map(({ delta }) => ({
+              deltaId: delta.id,
+              reason: '受け入れ条件の対象変更',
+              reference: REQUIREMENTS_FILE_FIXTURE,
+            })),
+            legacy: [],
+          },
+        ],
+      }),
+    );
+    expect((await check()).issues).toEqual([]);
+  });
+});
+
+/** マージキューの組のイベントを、組の親と head から組み立てる。 */
+const resolveMergeGroup = (root: string, base: string, head: string) => {
+  const ref = `refs/heads/gh-readonly-queue/main/pr-42-${head}`;
+  return resolveGithubEventPolicy({
+    root,
+    event: parseGithubEvent({
+      name: 'merge_group',
+      context: { ...events.merge_group.context, sha: head, ref },
+      payload: {
+        ...events.merge_group.payload,
+        merge_group: {
+          ...events.merge_group.payload.merge_group,
+          head_sha: head,
+          head_ref: ref,
+          base_sha: base,
+        },
+      },
+    }),
+  });
+};
+
+describe('マージキューの移行記録', { timeout: 30_000 }, () => {
+  it('比較元にbaselineが無い組は、PR用の初回承認に落とさず止める', async () => {
+    const { root, state, save, commit } = createFixture();
+    save(state, false);
+    const base = commit('baseline未導入');
+    save(state);
+    const head = commit('baselineを導入');
+    const eventPolicy = resolveMergeGroup(root, base, head);
+    await expect(
+      checkStaticState({
+        root,
+        state,
+        revisions: { base, head, eventPolicy },
+        bootstrapApproval: JSON.stringify({
+          base,
+          head,
+          digest: baselineDigest(state.baseline),
+        }),
+      }),
+    ).rejects.toThrow('マージキューの比較元にbaselineがありません');
+  });
+
+  // main が先に進んだあと、古い分岐点の PR が要件を下げ、その分岐点で移行記録を書く。
+  const createQueuedDowngrade = () => {
+    const { root, state, save, write, git } = createFixture();
+    const commitAll = (name: string) => {
+      git('add', '--all');
+      git('-c', 'core.hooksPath=', 'commit', '--quiet', '-m', name);
+      return git('rev-parse', 'HEAD');
+    };
+    const old = criterionFixture();
+    save(state);
+    write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old]));
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
+    );
+    const fork = commitAll('activeの要件定義書');
+    write('docs/other.md', 'ほかのPR');
+    const queueBase = commitAll('ほかのPRがmainに入る');
+    git('checkout', '--quiet', '-b', 'feature', fork);
+    write(
+      REQUIREMENTS_FILE_FIXTURE,
+      behaviorRequirementsFixture([{ ...old, status: 'planned' }]),
+    );
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [] }),
+    );
+    state.criteriaState.requirements = readRequirements(root);
+    const downgraded = commitAll('要件を下げる');
+    return {
+      root,
+      state,
+      git,
+      write,
+      commitAll,
+      fork,
+      queueBase,
+      downgraded,
+    };
+  };
+
+  it.each([
+    ['fork', []],
+    ['queue-base', ['UNRELATED_MIGRATION', 'MISSING_POLICY_MIGRATION']],
+  ] as const)('PRの分岐点で書いた記録だけをキューで使う（記録の位置: %s）', async (recordAt, codes) => {
+    const fixture = createQueuedDowngrade();
+    const { root, state, git, write, commitAll, fork, queueBase } = fixture;
+    const first = await checkStaticState({
+      root,
+      state,
+      revisions: { base: fork, head: fixture.downgraded },
+    });
+    write(
+      ARTIFACTS.migrations,
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            base: recordAt === 'fork' ? fork : queueBase,
+            policy: first.criteriaCoverage.downgraded.map(({ delta }) => ({
+              deltaId: delta.id,
+              reason: '受け入れ条件の対象変更',
+              reference: REQUIREMENTS_FILE_FIXTURE,
+            })),
+            legacy: [],
+          },
+        ],
+      }),
+    );
+    const prHead = commitAll('移行記録');
+    git('checkout', '--quiet', '--detach', queueBase);
+    git(
+      '-c',
+      'core.hooksPath=',
+      'merge',
+      '--quiet',
+      '--no-ff',
+      '-m',
+      'queue',
+      prHead,
+    );
+    const head = git('rev-parse', 'HEAD');
+    const eventPolicy = resolveMergeGroup(root, queueBase, head);
+    const result = await checkStaticState({
+      root,
+      state,
+      revisions: { base: queueBase, head, eventPolicy },
+    });
+    expect(result.issues.map(({ code }) => code).sort()).toEqual(
+      [...codes].sort(),
+    );
+  });
+});
+
 const resolvePush = (
   root: string,
   before: string,
@@ -98,6 +334,91 @@ const resolvePush = (
     base: staticBase.kind === 'push-bootstrap' ? head : staticBase.sha,
     head,
     eventPolicy,
+  };
+};
+
+const renderDiagnostic = {
+  category: 'render-diagnostic',
+  entry: { kind: 'product', id: 'page:src/app/page.tsx' },
+  code: 'SURFACE_UNRESOLVED_RENDER_VALUE',
+  mountSiteIds: [],
+  anchor: {
+    ownerId: 'function:render',
+    syntaxHash: 'a'.repeat(64),
+    occurrence: 0,
+  },
+} satisfies StaticState['surfacePending']['items'][number];
+
+const createDiagnosticPush = (withCore = true) => {
+  const { root, commit, save, state, write } = createFixture();
+  const surface = surfaceLedgerFixture();
+  const saveSurface = (migration = surface.migration) => {
+    write(
+      SURFACE_ARTIFACTS.pending,
+      serializeSurfacePending(state.surfacePending),
+    );
+    write(SURFACE_ARTIFACTS.migration, JSON.stringify(migration));
+  };
+  save(state);
+  saveSurface();
+  const before = commit('old pending lists');
+  const otherBefore = commit('comparison without new pending items');
+  if (withCore) {
+    state.inventory.diagnostics.push({
+      code: 'UNRESOLVED_CALL',
+      message: '呼出先が不明です',
+      severity: 'warning',
+      anchor: {
+        ownerId: 'module:file.txt',
+        syntaxHash: 'a'.repeat(64),
+        occurrence: 0,
+      },
+    });
+    state.baseline.items = buildPendingItems([], state.inventory.diagnostics);
+  }
+  state.surfacePending.items.push(renderDiagnostic);
+  save(state);
+  saveSurface();
+  const head = commit('new analyzer diagnostics');
+  const additions = {
+    core: state.baseline.items.map(pendingKey),
+    surface: [surfacePendingKey(renderDiagnostic)],
+  };
+  const entry = { digest: pendingAdditionsDigest(additions), note: '' };
+  const approval = JSON.stringify([
+    { digest: '0'.repeat(64), note: 'PR #42' },
+    entry,
+    { digest: 'f'.repeat(64), note: 'PR #43' },
+  ]);
+  const check = async (
+    ledgerRebaselineApproval?: string,
+    revisions = resolvePush(root, before, head),
+  ) => {
+    const actual =
+      await vi.importActual<typeof import('./surfaceGate')>('./surfaceGate');
+    vi.mocked(checkSurfaceState).mockImplementationOnce(
+      actual.checkSurfaceState,
+    );
+    return checkStaticState({
+      root,
+      state,
+      revisions,
+      ledgerRebaselineApproval,
+    });
+  };
+  return {
+    root,
+    state,
+    commit,
+    save,
+    saveSurface,
+    migration: surface.migration,
+    head,
+    otherBefore,
+    additions,
+    entry,
+    approval,
+    check,
   };
 };
 
@@ -145,6 +466,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       ...surfaceLedgerFixture().receipt,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: true,
       historicalComparison: 'unavailable',
     });
@@ -208,6 +530,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       ...surfaceLedgerFixture().receipt,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: true,
       historicalComparison: 'baseline-not-introduced',
     });
@@ -321,16 +644,19 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     const receipt = surfaceLedgerFixture().receipt;
     const digest = 'a'.repeat(64);
     const withHistory = {
-      ...receipt,
-      surfaceMigrationHistory: {
-        schemaVersion: 1,
-        observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
-        introductionSha: SURFACE_MIGRATION_INTRODUCTION,
-        snapshotDigest: digest,
-        baselineDigest: digest,
-        surfaceMigrationDigest: digest,
-        surfacePendingDigest: digest,
+      receipt: {
+        ...receipt,
+        surfaceMigrationHistory: {
+          schemaVersion: 1,
+          observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
+          introductionSha: SURFACE_MIGRATION_INTRODUCTION,
+          snapshotDigest: digest,
+          baselineDigest: digest,
+          surfaceMigrationDigest: digest,
+          surfacePendingDigest: digest,
+        },
       },
+      addedDiagnostics: [],
     } satisfies Awaited<ReturnType<typeof checkSurfaceState>>;
     const check = (current = state, approval = bootstrapApproval) =>
       checkStaticState({
@@ -400,78 +726,239 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     ).not.toContain('UNRELATED_MIGRATION');
   });
 
-  it('実在するbeforeのpushではheadの不足増加を拒否する', async () => {
-    const { root, commit, save, state } = createFixture();
-    save(state);
-    const before = commit('old baseline');
-    state.inventory.diagnostics.push({
-      code: 'UNRESOLVED_CALL',
-      message: '呼出先が不明です',
-      severity: 'warning',
-      anchor: {
-        ownerId: 'module:file.txt',
-        syntaxHash: 'a'.repeat(64),
-        occurrence: 0,
-      },
+  it('pushでUI診断だけが増え、承認がなければ追加キーとdigestを返す', async () => {
+    const { check, additions, entry } = createDiagnosticPush(false);
+    await expect(check()).rejects.toThrow(LedgerRebaselineApprovalError);
+    await expect(check()).rejects.toMatchObject({
+      reason: 'missing',
+      request: { entry, ...additions },
     });
-    state.baseline.items = buildPendingItems([], state.inventory.diagnostics);
-    save(state);
-    const head = commit('new debt');
-    const revisions = resolvePush(root, before, head);
-    const result = await checkStaticState({ root, state, revisions });
-    expect(result.isBootstrap).toBe(false);
-    expect(result.issues.map(({ code }) => code)).toContain('NEW_PENDING_ITEM');
   });
 
-  it('作り直しの承認が両一覧と一致すれば、coreの未解決の呼び出しの追加だけを通す', async () => {
-    const { root, commit, save, state, ...repo } = createFixture();
-    save(state);
-    const before = commit('old baseline');
-    state.inventory.diagnostics.push({
-      code: 'UNRESOLVED_CALL',
-      message: '呼出先が不明です',
-      severity: 'warning',
-      anchor: {
-        ownerId: 'module:file.txt',
-        syntaxHash: 'a'.repeat(64),
-        occurrence: 0,
+  it('pushではcoreとUIの追加を1つのdigestで承認し、比較SHAが変わっても使える', async () => {
+    const { root, commit, otherBefore, additions, entry, approval, check } =
+      createDiagnosticPush();
+    const request = { entry, ...additions };
+    await expect(check()).rejects.toMatchObject({ reason: 'missing', request });
+    const report = await check(approval);
+    expect(report.issues).toEqual([]);
+    expect(report).not.toHaveProperty('addedDiagnostics');
+
+    const otherHead = commit('same analyzer diagnostics');
+    const revisions = resolvePush(root, otherBefore, otherHead);
+    await expect(check(undefined, revisions)).rejects.toMatchObject({
+      reason: 'missing',
+      request,
+    });
+    await expect(check(approval, revisions)).resolves.toMatchObject({
+      issues: [],
+    });
+    const coreOnly = pendingAdditionsDigest({ ...additions, surface: [] });
+    await expect(
+      check(JSON.stringify([{ digest: coreOnly }]), revisions),
+    ).rejects.toMatchObject({ reason: 'unmatched', request });
+  });
+
+  it('作り直し承認が不一致でも、保存から漏れたcore診断を証跡に残す', async () => {
+    const { check, save, state, approval } = createDiagnosticPush();
+    save({ ...state, baseline: { schemaVersion: 1, items: [] } });
+    const unmatched = JSON.stringify([{ digest: '0'.repeat(64) }]);
+    await expect(check(unmatched)).rejects.toMatchObject({
+      name: StaticCoreIssuesError.name,
+      coreIssues: expect.arrayContaining([
+        expect.objectContaining({ code: 'MISSING_BASELINE_ITEM' }),
+      ]),
+      surfaceError: expect.objectContaining({ reason: 'unmatched' }),
+    });
+    const result = await check(approval);
+    expect(result.issues.map(({ code }) => code)).toEqual([
+      'MISSING_BASELINE_ITEM',
+    ]);
+  });
+
+  it('作り直し承認が一致しても保存に残った古いcore診断は拒否する', async () => {
+    const { check, save, state, approval } = createDiagnosticPush();
+    save({
+      ...state,
+      baseline: {
+        ...state.baseline,
+        items: [
+          ...state.baseline.items,
+          {
+            category: 'source-diagnostic',
+            code: 'UNRESOLVED_CALL',
+            anchor: {
+              ownerId: 'module:old.ts',
+              syntaxHash: 'a'.repeat(64),
+              occurrence: 0,
+            },
+          },
+        ],
       },
     });
-    state.baseline.items = buildPendingItems([], state.inventory.diagnostics);
-    save(state);
-    const surface = surfaceLedgerFixture();
-    repo.write(
-      SURFACE_ARTIFACTS.pending,
-      serializeSurfacePending(surface.pending),
-    );
-    repo.write(SURFACE_ARTIFACTS.migration, JSON.stringify(surface.migration));
-    const head = commit('analyzer debt');
-    const revisions = resolvePush(root, before, head);
-    const approval = (baselineDigestValue: string) =>
-      JSON.stringify({
-        base: revisions.base,
-        head: revisions.head,
-        pendingDigest: surfacePendingDigest(surface.pending),
-        baselineDigest: baselineDigestValue,
-      });
+    const result = await check(approval);
+    expect(result.issues.map(({ code }) => code)).toEqual([
+      'STALE_BASELINE_ITEM',
+    ]);
+  });
 
-    const result = await checkStaticState({
-      root,
-      state,
-      revisions,
-      ledgerRebaselineApproval: approval(baselineDigest(state.baseline)),
-    });
-    expect(result.issues.map(({ code }) => code)).not.toContain(
-      'NEW_PENDING_ITEM',
-    );
-    await expect(
-      checkStaticState({
+  it.each([
+    { isExisting: false, edit: 'none', expected: 'pass' },
+    { isExisting: false, edit: 'outside', expected: 'pass' },
+    {
+      isExisting: false,
+      edit: 'inside',
+      expected: 'UI_SURFACE_NEW_DEFICIENCY_CHANGED',
+    },
+    { isExisting: true, edit: 'none', expected: 'pass' },
+    { isExisting: true, edit: 'outside', expected: 'pass' },
+    {
+      isExisting: true,
+      edit: 'inside',
+      expected: 'UI_SURFACE_EXISTING_DEFICIENCY_CHANGED',
+    },
+    {
+      isExisting: false,
+      edit: 'new-file',
+      expected: 'UI_SURFACE_NEW_DEFICIENCY_CHANGED',
+    },
+  ])('UI契約待ち（既存=$isExisting、変更=$edit）', async ({
+    isExisting,
+    edit,
+    expected,
+  }) => {
+    const { root, state, save, write, commit } = createFixture();
+    const { site, binding, deficiency, pending } = surfaceDeficiencyFixture();
+    const { migration } = surfaceLedgerFixture();
+    const file = site.source.file;
+    const source = [
+      'export default function Page() { return (',
+      '<button',
+      '  onClick={() => {}}',
+      '  >保存',
+      '</button>',
+      '); }',
+    ];
+    const saveSurface = () => {
+      save(state);
+      write(
+        SURFACE_ARTIFACTS.pending,
+        serializeSurfacePending(state.surfacePending),
+      );
+      write(SURFACE_ARTIFACTS.migration, JSON.stringify(migration));
+    };
+    const page = {
+      id: binding.entry.id,
+      kind: 'page' as const,
+      source: { file, line: 1, column: 1 },
+      slots: [],
+    };
+    if (edit !== 'new-file') state.inventory.nodes.push(page);
+    if (isExisting) {
+      state.inventory.surfaceAnalysis.sites.push(site);
+      state.inventory.surfaceAnalysis.bindings.push(binding);
+      state.surfacePending = pending;
+    }
+    if (edit !== 'new-file') write(file, source.join('\n'));
+    saveSurface();
+    const base = commit('比較元のUI');
+
+    if (edit === 'new-file') state.inventory.nodes.push(page);
+    if (!isExisting) {
+      state.inventory.surfaceAnalysis.sites.push(site);
+      state.inventory.surfaceAnalysis.bindings.push(binding);
+      state.surfacePending = pending;
+    }
+    if (edit === 'inside') source[3] = '  >変更';
+    if (edit === 'outside') source[0] += ' // コメント';
+    write(file, source.join('\n'));
+    saveSurface();
+    const head = commit('現在のUI');
+    const additions = {
+      core: [],
+      surface: isExisting ? [] : [surfacePendingKey(deficiency)],
+    };
+    const entry = { digest: pendingAdditionsDigest(additions), note: '' };
+    const approval = JSON.stringify([entry]);
+    const actual =
+      await vi.importActual<typeof import('./surfaceGate')>('./surfaceGate');
+    const check = (ledgerRebaselineApproval?: string) => {
+      vi.mocked(checkSurfaceState).mockImplementationOnce(
+        actual.checkSurfaceState,
+      );
+      return checkStaticState({
         root,
         state,
-        revisions,
-        ledgerRebaselineApproval: approval('0'.repeat(64)),
-      }),
-    ).rejects.toThrow(LedgerRebaselineApprovalError);
+        revisions: resolvePush(root, base, head),
+        ledgerRebaselineApproval,
+      });
+    };
+
+    if (expected === 'pass') {
+      await expect(check(approval)).resolves.toMatchObject({ issues: [] });
+      if (isExisting) {
+        await expect(check()).resolves.toMatchObject({ issues: [] });
+      } else {
+        await expect(check()).rejects.toMatchObject({
+          reason: 'missing',
+          request: { entry, ...additions },
+          surfacePendingError: expect.objectContaining({
+            name: SurfacePendingSubsetError.name,
+          }),
+        });
+        await expect(
+          check(JSON.stringify([{ digest: '0'.repeat(64) }])),
+        ).rejects.toMatchObject({
+          reason: 'unmatched',
+          request: { entry, ...additions },
+        });
+      }
+    } else {
+      const error = await check(approval).catch((error: unknown) => error);
+      expect(error).toBeInstanceOf(SurfacePendingSubsetError);
+      if (!(error instanceof SurfacePendingSubsetError))
+        throw new Error('UI不足の診断がありません');
+      expect(error.items).toEqual([deficiency]);
+      expect(buildSurfacePendingDiagnostic(error, [binding]).details).toEqual([
+        {
+          entry: binding.entry.id,
+          site: site.id,
+          code: expected,
+          target: binding.id,
+          aspect: 'contract',
+        },
+      ]);
+    }
+  });
+
+  it('作り直し承認が一致してもUI移行記録の変更を拒否する', async () => {
+    const { check, saveSurface, migration, approval } =
+      createDiagnosticPush(false);
+    saveSurface({ ...migration, newObservationDigest: '0'.repeat(64) });
+    await expect(check(approval)).rejects.toThrow('移行記録は変更できません');
+  });
+
+  it('作り直し承認と保存が一致してもUIの観測との食い違いを拒否する', async () => {
+    const { check, state, approval } = createDiagnosticPush(false);
+    state.surfacePending.items = [];
+    await expect(check(approval)).rejects.toThrow(
+      '保存UI不足が現在の観測と一致しません',
+    );
+  });
+
+  it('保留を減らすだけのpushは承認が未設定でも不正でも通す', async () => {
+    const { root, head, state, commit, save, saveSurface, check } =
+      createDiagnosticPush();
+    state.baseline.items = [];
+    state.inventory.diagnostics = [];
+    state.surfacePending.items = [];
+    save(state);
+    saveSurface();
+    const revisions = resolvePush(root, head, commit('remove diagnostics'));
+    await expect(check(undefined, revisions)).resolves.toMatchObject({
+      issues: [],
+    });
+    await expect(check('{', revisions)).resolves.toMatchObject({ issues: [] });
   });
 
   it('scheduleは固定HEADの保存済みbaselineがない場合、旧初回承認で通さない', async () => {

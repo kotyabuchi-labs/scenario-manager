@@ -1,4 +1,4 @@
-import { userEvent, within } from '@storybook/test';
+import { userEvent, within } from 'storybook/test';
 
 import { mockCalendarDates, mockHomeDate } from './_mocks';
 import { HomeCalendar } from './HomeCalendar';

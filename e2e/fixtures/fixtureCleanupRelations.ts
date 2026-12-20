@@ -32,7 +32,10 @@ export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'users', table: 'game_schedule_time_blocks', column: 'created_by' },
   { parent: 'users', table: 'game_sessions', column: 'created_by_id' },
   { parent: 'users', table: 'game_sessions', column: 'keeper_id' },
-  { parent: 'users', table: 'notifications', column: 'user_id' },
+  { parent: 'users', table: 'notifications', column: 'recipient_id' },
+  { parent: 'users', table: 'notifications', column: 'actor_id' },
+  { parent: 'game_sessions', table: 'notifications', column: 'session_id' },
+  { parent: 'feedbacks', table: 'notifications', column: 'feedback_id' },
   { parent: 'users', table: 'scenarios', column: 'created_by_id' },
   {
     parent: 'users',
@@ -61,6 +64,11 @@ export const FIXTURE_PARENT_REFERENCES = [
   {
     parent: 'game_sessions',
     table: 'session_availability_time_blocks',
+    column: 'session_id',
+  },
+  {
+    parent: 'game_sessions',
+    table: 'session_discord_channels',
     column: 'session_id',
   },
   { parent: 'game_sessions', table: 'session_links', column: 'session_id' },

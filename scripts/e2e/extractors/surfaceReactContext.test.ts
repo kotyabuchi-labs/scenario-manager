@@ -46,6 +46,30 @@ describe('React Context.Providerの宣言位置', () => {
     );
   });
 
+  it('React 19の<Context value>はまだ子を描く部品として読まず、既存Providerのtagは別名でも安定する', () => {
+    const render = (alias: string) =>
+      extract(`import { A as ${alias} } from '../contexts';
+      export default function Page() {
+        return <>
+          <${alias}.Provider value={null}><button id="legacy" onClick={save}/></${alias}.Provider>
+          <${alias} value={null}><button id="direct" onClick={save}/></${alias}>
+        </>;
+      }`);
+    const original = render('First');
+    const renamed = render('Renamed');
+    // <Context value>の読み取りはlayoutの外枠のテストがそろうまで後回しにする（#95の計画のBatch 11）。
+    expect(original.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+    expect(original.candidates).toHaveLength(1);
+    expect(original.candidates[0]?.site.locator).toContain(
+      'package:react#Context.Provider:module:src/contexts.ts:A:0',
+    );
+    expect(renamed.candidates.map(({ site }) => site.id)).toEqual(
+      original.candidates.map(({ site }) => site.id),
+    );
+  });
+
   it('同じ関数の別のブロックにある同名Contextを区別する', () => {
     const result = extract(`import { createContext } from 'react';
       declare const choose: boolean;

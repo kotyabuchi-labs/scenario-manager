@@ -1,5 +1,5 @@
-import { expect, userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { createScenario, scenarios, systems, tags } from './fixtures';

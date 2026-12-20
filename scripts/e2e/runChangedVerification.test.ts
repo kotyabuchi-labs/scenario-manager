@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { inputFingerprintSchema } from './fingerprint';
 import { createVerificationRunResult as runResult } from './fixtures/changedVerificationRun';
+import { emptyCriteriaCoverage } from './fixtures/criteria';
 import {
   calendarFile,
   impactFixture,
@@ -156,6 +157,7 @@ const prepare = (path: string, forceFull = false) => {
       mode: 'local' as const,
       issues: [],
       policyDeltas: [],
+      criteriaCoverage: emptyCriteriaCoverage(),
       isBootstrap: false,
       baselineDigest: 'e'.repeat(64),
       registrations: 55,

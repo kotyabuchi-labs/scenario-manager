@@ -28,6 +28,22 @@
     ]
   },
   {
+    "id": "notification",
+    "actors": [
+      "anonymous",
+      "creator-only",
+      "keeper-only",
+      "applicant",
+      "confirmed-player",
+      "outsider",
+      "moderator"
+    ]
+  },
+  {
+    "id": "notification-inbox",
+    "actors": ["applicant", "keeper-only"]
+  },
+  {
     "id": "scenario-stories",
     "actors": []
   },
@@ -49,6 +65,10 @@
   },
   {
     "id": "input-stories",
+    "actors": []
+  },
+  {
+    "id": "focus-ring-stories",
     "actors": []
   },
   {
@@ -76,11 +96,35 @@
     "actors": []
   },
   {
+    "id": "session-detail-operation-stories",
+    "actors": []
+  },
+  {
     "id": "page-primary-action-stories",
     "actors": []
   },
   {
     "id": "detail-card-action-stories",
+    "actors": []
+  },
+  {
+    "id": "session-new-form-stories",
+    "actors": []
+  },
+  {
+    "id": "recruitment-list-operation-stories",
+    "actors": []
+  },
+  {
+    "id": "scenarios-browse-stories",
+    "actors": []
+  },
+  {
+    "id": "sessions-browse-stories",
+    "actors": []
+  },
+  {
+    "id": "scenario-new-form-stories",
     "actors": []
   }
 ]

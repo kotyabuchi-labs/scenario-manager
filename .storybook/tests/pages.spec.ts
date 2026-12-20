@@ -339,8 +339,9 @@ test(
     const bottomNav = page.getByRole('navigation', {
       name: 'モバイルナビゲーション',
     });
+    // ページ全体が scroll-behavior: smooth なので、指定しないとスクロールが動いている途中で位置を測ってしまう。
     await apply.evaluate((element) =>
-      element.scrollIntoView({ block: 'center' }),
+      element.scrollIntoView({ block: 'center', behavior: 'instant' }),
     );
     await expect(apply).toBeInViewport({ ratio: 1 });
     const [applyBox, navBox] = await Promise.all([

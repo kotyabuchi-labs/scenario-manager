@@ -2,6 +2,7 @@ import { composeStories } from '@storybook/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
+import { fn } from 'storybook/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerUser } from './actions';
@@ -254,7 +255,7 @@ describe('SignupModal', () => {
   });
 
   it('完了画面を直接開くと「はじめる」にフォーカスがある', async () => {
-    const onComplete = vi.fn();
+    const onComplete = fn();
     const user = userEvent.setup();
     render(<Completion onComplete={onComplete} />);
 

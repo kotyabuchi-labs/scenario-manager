@@ -31,22 +31,9 @@
   結果集約 → 統合レポート（docs/reviews/diff-review-*.md）
 ```
 
-### TDD系（自律実行）
+### TDD
 
-| エージェント | 用途 | 呼び出し方 |
-|-------------|------|-----------|
-| **tdd-implementer** | Greenフェーズ: 失敗テストを通す実装 | 自動 or Task tool |
-| **tdd-refactorer** | Refactorフェーズ: コード品質改善 | 自動 or Task tool |
-
-**TDDフロー**:
-```
-/gen-test (スキル) → tdd-implementer (サブエージェント) → tdd-refactorer (サブエージェント)
-        ↓                    ↓                              ↓
-      Red              Green（自律実行）           Refactor（自律実行）
-   対話的テスト生成     テスト通過まで自動実装      過剰実装検出時に自動呼び出し
-```
-
-**自動連携**: `tdd-implementer`が過剰実装を検出した場合、`tdd-refactorer`を自動呼び出し（最大3回）
+TDD の実装はサブエージェントに任せず、メインのセッションで回す（`.claude/rules/tdd-workflow.md`）。
 
 ## 使い方
 
@@ -104,13 +91,8 @@ pnpm storybook  # Storybook (localhost:6006)
 ```
 
 ### 新規ページの作成
-```
-1. 要件定義を確認
-2. ui-implementer でコンポーネント設計
-3. frontend-design skill でUI実装
-4. agent-browser で表示確認
-5. ui-reviewer で品質チェック
-```
+
+`.claude/rules/tdd-workflow.md` の流れ（`/build-feature` が入口）で、メインのセッションが実装する。ui-implementer は使わない。完成後の見た目の点検に ui-reviewer を使ってよい。
 
 ## 出力ディレクトリ
 
@@ -122,7 +104,7 @@ pnpm storybook  # Storybook (localhost:6006)
 
 ## 関連ドキュメント
 
-- 要件定義: `.claude/requirements/requirements-v1.md`
+- 要件定義: `.claude/requirements/`（書き方は `.claude/templates/requirements-template.md`）
 - プロジェクト概要: `CLAUDE.md`
 - デザイントークン: `src/styles/tokens/`
 - レシピ: `src/styles/recipes/`

@@ -1,5 +1,5 @@
-import { expect, userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { recruitmentListArgs } from '../../__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './RecruitmentBrowse';

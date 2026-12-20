@@ -1,0 +1,473 @@
+[
+  {
+    "scenarioId": "notifications-remind",
+    "title": "キャラシの登録を促す",
+    "cases": [
+      {
+        "caseId": "notifications-create-character-sheet-requested",
+        "title": "GM・作成者が促すと、未登録の確定したプレイヤーにだけ依頼の通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:request_character_sheets",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-deny",
+        "title": "GM・作成者以外が促す操作を拒否し、通知を作らない",
+        "status": "implemented",
+        "satisfies": ["notifications.access.remind-gm-only"],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-rpc-deny",
+        "title": "GM・作成者以外が RPC を直接呼んでも拒否され、通知は作られない",
+        "status": "implemented",
+        "satisfies": ["notifications.access.remind-gm-only"],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:request_character_sheets",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-invalid",
+        "title": "形の正しくないセッションIDを拒否する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "invalid-session-id",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-once-per-day",
+        "title": "同じ日の2回目は受け付けず、通知は増えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator", "co-operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-then-keeper",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-day-boundary",
+        "title": "1回目が日本時間の今日なら受け付けず、日本時間の昨日なら受け付ける",
+        "status": "implemented",
+        "satisfies": ["notifications.remind.once-per-day"],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-concurrent",
+        "title": "作成者と GM が同時に促しても、依頼の通知は1件しかできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator", "co-operator"],
+        "checks": [
+          {
+            "target": "rpc:request_character_sheets",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-and-keeper",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "notifications-remind-no-targets",
+        "title": "未登録のプレイヤーがいないと受け付けず、その日の1回も使わない",
+        "status": "implemented",
+        "satisfies": [
+          "notifications.create.character-sheet-requested",
+          "notifications.remind.no-targets-rejected"
+        ],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator", "co-operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "registered-sheet",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  },
+  {
+    "scenarioId": "notifications-remind-stories",
+    "title": "セッション詳細のキャラシの登録を促すボタン",
+    "cases": [
+      {
+        "caseId": "storybook-request-character-sheets-visibility",
+        "title": "キャラシの登録を促すボタンは GM と作成者にだけ出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.access.remind-button-gm-only"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "roles-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-sent",
+        "title": "キャラシの登録を促すと、送ったことを画面の上部に出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.sent"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-no-targets",
+        "title": "未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.no-targets-disabled"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-once-per-day",
+        "title": "同じ日の2回目に押すと、今日はもう送ったことを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.once-per-day-message"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-request-character-sheets-error",
+        "title": "促す操作が失敗すると、画面の上部に送れなかったことを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-list-stories",
+        "roles": [],
+        "satisfies": ["notifications.remind.error-message"],
+        "checks": [
+          {
+            "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

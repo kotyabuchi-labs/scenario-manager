@@ -1,6 +1,7 @@
 import { composeStories } from '@storybook/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { fn } from 'storybook/test';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { boothParsed, taltoParsed } from '../__fixtures__/parsedScenario';
@@ -149,7 +150,7 @@ describe('ImportReviewForm', () => {
 
   it('URLを入れ直すボタンを押すとonBackを呼ぶ', async () => {
     const user = userEvent.setup();
-    const onBack = vi.fn();
+    const onBack = fn();
     render(<Booth onBack={onBack} />);
 
     await user.click(screen.getByRole('button', { name: 'URLを入れ直す' }));

@@ -159,11 +159,25 @@ test(
           .click();
       };
       await dismissTwice(page, open, dialog, '戻る');
+      const reason = dialog.getByRole('textbox', { name: /取り消し理由/ });
+      const confirmText = dialog.getByRole('textbox', {
+        name: /と入力してください/,
+      });
+      // 入力してから閉じると、閉じきったときに入力が消える
       await open();
       await expect(dialog).toBeVisible();
-      await dialog
-        .getByRole('textbox', { name: /と入力してください/ })
-        .fill('取り消す');
+      await reason.fill('急用のため');
+      await confirmText.fill('取り');
+      await expect(reason).toHaveValue('急用のため');
+      await expect(confirmText).toHaveValue('取り');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await open();
+      await expect(dialog).toBeVisible();
+      await expect(reason).toHaveValue('');
+      await expect(confirmText).toHaveValue('');
+      await reason.fill('急用のため');
+      await confirmText.fill('取り消す');
       await dialog
         .getByRole('button', { name: 'セッションを取り消す', exact: true })
         .click();
@@ -189,9 +203,18 @@ test(
       name: 'セッションから辞退しますか？',
     });
     await dismissTwice(page, open, dialog, '戻る');
+    const reason = dialog.getByRole('textbox', { name: /辞退の理由/ });
+    // 入力してから閉じると、閉じきったときに入力が消える
     await open();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('textbox').fill('予定が合わなくなりました');
+    await reason.fill('予定が合わなくなりました');
+    await expect(reason).toHaveValue('予定が合わなくなりました');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await open();
+    await expect(dialog).toBeVisible();
+    await expect(reason).toHaveValue('');
+    await reason.fill('予定が合わなくなりました');
     await dialog.getByRole('button', { name: '辞退する', exact: true }).click();
     await expect(dialog).toBeHidden({ timeout: 15_000 });
   },
@@ -212,9 +235,25 @@ test(
       detail.getByRole('button', { name: '参加申請', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'セッションに参加申請' });
     await dismissTwice(page, open, dialog, 'キャンセル');
+    const radios = dialog.getByRole('radio');
+    const message = dialog.getByRole('textbox', { name: /一言メッセージ/ });
+    // 選び直して入力してから閉じると、閉じきったときに初期の選択と空の入力に戻る
     await open();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('radio').first().check();
+    await expect(radios.first()).toBeChecked();
+    await radios.nth(1).check();
+    await message.fill('よろしくお願いします');
+    await expect(radios.nth(1)).toBeChecked();
+    await expect(message).toHaveValue('よろしくお願いします');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await open();
+    await expect(dialog).toBeVisible();
+    await expect(radios.first()).toBeChecked();
+    await expect(radios.nth(1)).not.toBeChecked();
+    await expect(message).toHaveValue('');
+    await radios.nth(1).check();
+    await message.fill('よろしくお願いします');
     await dialog
       .getByRole('button', { name: '申請を送る', exact: true })
       .click();

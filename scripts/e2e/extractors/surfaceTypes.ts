@@ -18,8 +18,16 @@ import type {
 type Frame = {
   ownerId: string;
   mountSiteIds: readonly string[];
+  contextValues?: ReadonlyMap<
+    ts.VariableDeclaration,
+    { value: ts.Expression | undefined; frame: Frame }
+  >;
   arrayItem?: ReadonlyMap<ts.Symbol, ts.Expression>;
   arraySites?: readonly { location: string; root: ts.Node }[];
+  parameterCallbacks?: ReadonlyMap<
+    ts.Symbol,
+    ts.ArrowFunction | ts.FunctionExpression
+  >;
 };
 type EntryRoot = { entry: SurfaceEntry; node: FunctionNode };
 type BoundValue =
@@ -29,9 +37,12 @@ type BoundValue =
       frame: Frame;
       source: SourceLocation;
       sourceNode?: ts.Node;
+      optional?: boolean;
+      valueType?: ts.Type;
     }
   | { kind: 'absent' }
-  | { kind: 'unknown'; node: ts.Node };
+  | { kind: 'unknown'; node: ts.Node; optional?: boolean; valueType?: ts.Type }
+  | { kind: 'runtime-local'; name: 'reset' };
 type Candidate = {
   entry: SurfaceEntry;
   site: SurfaceSite;

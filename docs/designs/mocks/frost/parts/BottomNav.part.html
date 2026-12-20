@@ -13,7 +13,7 @@
 .bn-item:hover{background:#eef2ef}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-    <header style="display: flex; align-items: baseline; gap: 14px; padding: 10px 8px 0">
+    <header style="display: flex; align-items: baseline; gap: 14px; padding: 0 8px">
       <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">スマホの下のナビ</h1>
       <p style="margin: 0; font-size: 14px; color: #5f6962">画面の下に浮かぶカプセルと、右の丸いボタン（クイック操作）</p>
     </header>
@@ -29,10 +29,11 @@
               <div style="display: flex; align-items: center; gap: 10px; padding-top: 30px">
                 <span style="width: 36px; height: 36px; border-radius: 12px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"></path></svg></span>
                 <p style="margin: 0; flex-grow: 1; font-size: 18px; font-weight: 700; color: #151e18">{{p.page}}</p>
-                <span aria-label="通知（未読 3件）" style="position: relative; width: 40px; height: 40px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center">
+                <!-- スマホのベル: パネルを出さず、押すと通知の画面（既定は未読だけ）へ移る -->
+                <a href="Notifications.dc.html" aria-label="通知（未読 3件）" style="position: relative; width: 40px; height: 40px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
                   <span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
-                </span>
+                </a>
                 <span aria-label="マイページ" style="width: 40px; height: 40px; border-radius: 50%; background: #dad7ea; color: #303d34; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">あ</span>
               </div>
               <sc-for list="{{p.cards}}" as="c" hint-placeholder-count="5">
@@ -234,7 +235,7 @@ class Component extends DCLogic {
       { k: '印', v: '対応が必要な件数は accent の丸に白い数字（通知のベルと同じ形）。件数を出さない新着は 10px の点。どちらもタブの aria-label に「（対応が必要 2件）」のように言葉で入れる。' },
       { k: 'クイック操作', v: '丸いボタンで開く。開くと accent の地に ×、幕を敷き、ボタンの上にメニュー（幅 248、角丸 26）を出す。最初の項目にフォーカス。Escape・幕・× で閉じ、丸いボタンにフォーカスを戻す。' },
       { k: '読み進めるとき', v: '下へスクロールすると、選んでいるタブだけの小さなカプセル（高さ 52）と小さな丸いボタン（52）に縮む。上へ戻すか、縮んだタブを押すと元に戻る。消してしまわない。' },
-      { k: 'ヘッダーへ移すもの', v: '通知（ベルと件数）とマイページ（アバター）はスマホのヘッダーの右に置く。下のナビには入れない。' },
+      { k: 'ヘッダーへ移すもの', v: '通知（ベルと件数）とマイページ（アバター）はスマホのヘッダーの右に置く。下のナビには入れない。スマホのベルはパネルを出さず、押すと通知の画面へ移る。' },
     ];
     return { accent, phones, actions, rules };
   }

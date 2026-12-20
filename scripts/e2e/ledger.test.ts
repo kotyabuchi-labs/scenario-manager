@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ACTOR_ROLES,
   caseSchema,
   contractSchema,
   exceptionSchema,
@@ -50,6 +51,37 @@ describe('台帳schemaと参照整合', () => {
     expect(parts(result).testCase.executions).toHaveLength(2);
   });
 
+  it('caseのsatisfiesに形式が合うcriteria IDを保持する', () => {
+    const ledger = createLedgerFixture();
+    const { testCase } = parts(ledger);
+    testCase.satisfies = ['sample.feature.add', 'sample.feature.remove.saved'];
+
+    expect(parts(parseLedger(ledger)).testCase.satisfies).toEqual([
+      'sample.feature.add',
+      'sample.feature.remove.saved',
+    ]);
+  });
+
+  it.each([
+    ['IDの形式違反', ['sample.feature']],
+    ['文字列以外の要素', [1]],
+    ['配列以外の値', 'sample.feature.add'],
+  ])('caseのsatisfiesにある%sをschemaで拒否する', (_name, satisfies) => {
+    const { testCase } = parts(createLedgerFixture());
+    const result = caseSchema.safeParse({ ...testCase, satisfies });
+    expect(result.success).toBe(false);
+  });
+
+  it('同じcaseのsatisfiesにあるcriteria IDの重複を拒否する', () => {
+    const ledger = createLedgerFixture();
+    const { testCase } = parts(ledger);
+    testCase.satisfies = ['sample.feature.add', 'sample.feature.add'];
+
+    expect(() => parseLedger(ledger)).toThrow(
+      `${testCase.caseId} satisfies: 重複があります`,
+    );
+  });
+
   it('Storybookの名前なしprojectを有効な実行条件として扱う', () => {
     const ledger = createLedgerFixture();
     const { testCase, requirement } = parts(ledger);
@@ -81,6 +113,26 @@ describe('台帳schemaと参照整合', () => {
       actorBindings: [{ role: 'operator', actor: 'keeper' }],
     });
     expect(parts(parseLedger(ledger)).testCase.executions).toHaveLength(3);
+  });
+
+  it('一覧に無いroleの実行条件を読み込みで拒否する', () => {
+    const { execution } = parts(createLedgerFixture());
+    expect(() =>
+      executionSchema.parse({
+        ...execution,
+        actorBindings: [{ role: 'co-opeartor', actor: 'keeper' }],
+      }),
+    ).toThrow();
+  });
+
+  it.each(ACTOR_ROLES)('一覧のrole %s の実行条件を読み込める', (role) => {
+    const { execution } = parts(createLedgerFixture());
+    expect(
+      executionSchema.parse({
+        ...execution,
+        actorBindings: [{ role, actor: 'keeper' }],
+      }).actorBindings,
+    ).toEqual([{ role, actor: 'keeper' }]);
   });
 
   it('targetとaspectを個別checkの組として保持し、直積へ展開しない', () => {
@@ -385,7 +437,7 @@ describe('台帳schemaと参照整合', () => {
       project: 'integration',
       runtime: 'vitest-node' as const,
       variant: 'creator-only',
-      actorBindings: [{ role: 'operator', actor: 'creator' }],
+      actorBindings: [{ role: 'operator' as const, actor: 'creator' }],
     };
     requirement.aspect = aspect;
     requirement.layers = ['integration'];

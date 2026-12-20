@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { digestCiPartitionManifest } from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
-import { ciPartitionArtifactsFixture } from './fixtures/ciPartitionArtifacts';
+import {
+  ciPartitionArtifactsFixture,
+  ciPartitionSkippedLegacyFixture,
+} from './fixtures/ciPartitionArtifacts';
 import { verificationReportSchema } from './verificationSchema';
 
 describe('CIの分割結果の集約', () => {
@@ -56,6 +59,45 @@ describe('CIの分割結果の集約', () => {
   ] as const)('必須jobの結果が%sなら集約しない', (status) => {
     const input = ciPartitionArtifactsFixture();
     input.jobResults['legacy-local'] = status;
+    expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
+  });
+
+  it('PRでlegacy-localが空ならjobのskipを受け入れ、実行したshardだけを照合する', () => {
+    const input = ciPartitionSkippedLegacyFixture();
+    expect(aggregateCiPartition(input)).toMatchObject({
+      status: 'passed',
+      shards: [{ id: 'required', verificationId: '111111111111' }],
+      skippedShards: ['legacy-local'],
+    });
+  });
+
+  it.each([
+    'success',
+    'failure',
+    'cancelled',
+  ] as const)('空のlegacy-localのjob結果が%sなら集約しない', (status) => {
+    const input = ciPartitionSkippedLegacyFixture();
+    input.jobResults['legacy-local'] = status;
+    expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
+  });
+
+  it('空のlegacy-localに実行artifactがあれば拒否する', () => {
+    const input = ciPartitionSkippedLegacyFixture();
+    const run = ciPartitionArtifactsFixture();
+    expect(() =>
+      aggregateCiPartition({
+        ...input,
+        shards: { ...input.shards, 'legacy-local': run.shards['legacy-local'] },
+      }),
+    ).toThrow(/artifact集合/u);
+  });
+
+  it('plannerやrequiredのskipは空のshardが無くても成功にしない', () => {
+    const input = ciPartitionSkippedLegacyFixture();
+    input.jobResults.required = 'skipped';
+    expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
+    input.jobResults.required = 'success';
+    input.jobResults.planner = 'skipped';
     expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
   });
 

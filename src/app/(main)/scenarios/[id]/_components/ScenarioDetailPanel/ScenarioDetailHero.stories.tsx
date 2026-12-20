@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { scenarioFixture } from './fixtures';
 import { ScenarioDetailActions } from './ScenarioDetailActions';

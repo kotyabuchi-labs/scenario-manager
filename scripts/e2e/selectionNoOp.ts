@@ -1,6 +1,10 @@
 import { isNil } from 'ramda';
 
-import { type LoadedImpactRules, matchesImpactPath } from './loadImpactRules';
+import {
+  type LoadedImpactRules,
+  matchesDocsPath,
+  matchesImpactPath,
+} from './loadImpactRules';
 import {
   type SelectionDecision,
   selectionDecisionSchema,
@@ -89,7 +93,9 @@ export const assertNoOpDecision = (input: {
   for (const path of [...paths].sort()) {
     const hits = (patterns: Parameters<typeof matchesImpactPath>[1][]) =>
       patterns.some((pattern) => matchesImpactPath(path, pattern));
-    const allowed = rules.current.docsOnly.filter(({ paths }) => hits(paths));
+    const allowed = rules.current.docsOnly.filter(({ paths }) =>
+      paths.some((pattern) => matchesDocsPath(path, pattern)),
+    );
     if (
       !path.endsWith('.md') ||
       allowed.length === 0 ||

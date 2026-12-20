@@ -14,7 +14,8 @@ export const datePickerControl = defineRecipe({
     transitionProperty: 'colors',
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
-    _focusWithin: { outline: 'focusRing' },
+    // カレンダーを閉じて中のボタンへフォーカスが戻ったときは、キーボード操作のときだけ示す
+    _focusVisibleWithin: { outline: 'focusRing' },
     _hover: { bg: 'bg.muted' },
   },
   variants: {

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 
 import type { Ledger, LedgerIssue } from '../../e2e/ledger/schema';
+import type { Criterion } from './criteria';
 
 const text = z.string().trim().min(1);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -29,6 +30,7 @@ export const policyDeltaSchema = z.strictObject({
     'CASE_CHECKS_REMOVED',
     'CASE_EXECUTIONS_REMOVED',
     'CASE_BINDINGS_REMOVED',
+    'CRITERION_DOWNGRADED',
     'PROFILE_REMOVED',
     'PROFILE_LAYER_CHANGED',
     'PROFILE_EXECUTIONS_REMOVED',
@@ -69,6 +71,31 @@ const normalize = (value: JsonValue): JsonValue => {
 const canonical = (value: unknown) =>
   JSON.stringify(normalize(jsonValueSchema.parse(value)));
 
+const buildPolicyDelta = (
+  kind: PolicyDelta['kind'],
+  subject: string,
+  before: unknown,
+  after: unknown,
+): PolicyDelta => {
+  const content = {
+    kind,
+    subject,
+    before: normalize(jsonValueSchema.parse(before)),
+    after: normalize(jsonValueSchema.parse(after)),
+  };
+  return {
+    id: createHash('sha256').update(canonical(content)).digest('hex'),
+    ...content,
+  };
+};
+
+/** activeの終了を、caseの降格と同じbase単位の移行記録へ結び付ける。 */
+export const criterionDowngradeDelta = (
+  criterion: Pick<Criterion, 'id'>,
+  status: Exclude<Criterion['status'], 'active'> | null,
+): PolicyDelta =>
+  buildPolicyDelta('CRITERION_DOWNGRADED', criterion.id, 'active', status);
+
 /** 件数減少とは独立して、要件・免除・実行条件を弱め得る変更を列挙する。 */
 export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
   const deltas: PolicyDelta[] = [];
@@ -79,16 +106,7 @@ export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
     after: unknown,
   ) => {
     if (canonical(before) === canonical(after)) return;
-    const content = {
-      kind,
-      subject,
-      before: normalize(jsonValueSchema.parse(before)),
-      after: normalize(jsonValueSchema.parse(after)),
-    };
-    deltas.push({
-      id: createHash('sha256').update(canonical(content)).digest('hex'),
-      ...content,
-    });
+    deltas.push(buildPolicyDelta(kind, subject, before, after));
   };
   const shrunk = (
     kind: PolicyDelta['kind'],

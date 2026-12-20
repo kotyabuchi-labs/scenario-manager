@@ -1,5 +1,5 @@
-import { expect, fn, userEvent, within } from '@storybook/test';
 import { addDays, set, subMonths } from 'date-fns';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import {
   PageStoryFrame,

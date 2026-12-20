@@ -3,8 +3,12 @@ name: Test
 on:
   pull_request:
     branches: [main, develop, feat/ui-local-test-prerequisite]
+  # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
+  # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
+  merge_group:
+    types: [checks_requested]
   push:
-    branches: [main, develop]
+    branches: [develop]
   schedule:
     - cron: '30 18 * * 0'
   workflow_dispatch:
@@ -13,10 +17,66 @@ permissions:
   contents: read
 
 jobs:
+  # マージキューの組が、PR の CI で既に全件を通ったものと同じ検査になるなら、重い検査を省く。
+  # 組の中身（tree）が PR の head と同じで、PR の CI が組の親を比較元に全件を流して成功しているときだけ（scripts/e2e/mergeQueueReuse.ts）。
+  # PR の CI は普段は差分で絞った実行なので、多くの組は従来どおり全件を流す。判断できないときも全件に倒す。
+  reuse:
+    name: Merge queue reuse
+    # merge_group 以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.decide.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Find the successful PR run
+        id: pr_run
+        run: |
+          merged="$(git rev-parse --verify --quiet HEAD^2 || true)"
+          if [ -z "$merged" ]; then exit 0; fi
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$merged&event=pull_request&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | select(. != null) | "\(.id) \(.run_attempt)"' || true)"
+          if [ -z "$run" ]; then exit 0; fi
+          read -r id attempt <<< "$run"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.pr_run.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: e2e-plan-${{ steps.pr_run.outputs.run_id }}-${{ steps.pr_run.outputs.attempt }}
+          path: test-results/ci/reuse
+          run-id: ${{ steps.pr_run.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Decide whether to reuse the PR run
+        id: decide
+        run: pnpm exec tsx scripts/e2e/mergeQueueReuse.ts
+        env:
+          PR_RUN_ID: ${{ steps.pr_run.outputs.run_id }}
+          PR_RUN_ATTEMPT: ${{ steps.pr_run.outputs.attempt }}
+          PR_MANIFEST_PATH: test-results/ci/reuse/manifest.json
+
   planner:
-    name: Quality and E2E plan
+    name: E2E plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: reuse
+    # reuseが失敗しても全件を流す（省くのは再利用できると判断できたときだけ）。
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    outputs:
+      # PRで変更選択がlegacyを要さないとき false。aggregateは台帳から作り直した計画で空を確かめる。
+      legacy_local: ${{ steps.verify.outputs.legacy_local }}
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -27,11 +87,12 @@ jobs:
       - &setup
         id: setup
         uses: ./.github/actions/setup
-      - name: Quality, static ledger and E2E plan
+      - name: Static ledger and E2E plan
         id: verify
         run: pnpm e2e:ci plan
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          # 承認の配列を渡し、比較元と比べて増えた保留の集合の digest と照合する。
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -50,10 +111,33 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # lint・型・unit testはE2Eの計画に使わないため、plannerと並行して流してE2E jobの開始を早める。
+  # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
+  # 全検査のpackage scriptが固定コマンドであることも照合する。
+  quality:
+    name: Quality (${{ matrix.check }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ['check:ci', typecheck, 'test:unit', 'test:e2e-tools']
+    steps:
+      - *checkout
+      - *setup
+      - name: Run ${{ matrix.check }}
+        run: pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$CHECK"
+        env:
+          CHECK: ${{ matrix.check }}
+
   fixtures:
     name: E2E policy fixtures (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +145,9 @@ jobs:
     steps:
       - *checkout
       - *setup
+      # Windowsではpathや改行の差が出る抽出・選択・分割の検査に絞る。
       - name: Check events, extraction and selection without runtime owners
+        if: runner.os == 'Windows'
         run: >-
           pnpm test:e2e-tools
           scripts/e2e/githubEvent.test.ts
@@ -85,7 +171,6 @@ jobs:
           scripts/e2e/surfaceHistoryCheck.test.ts
           scripts/e2e/surfaceGate.test.ts
           scripts/e2e/ledgerSurfaceRefresh.test.ts
-          scripts/e2e/ledgerSurfaceRecovery.test.ts
           scripts/e2e/surfaceReceipt.test.ts
           scripts/e2e/ciPartition.test.ts
           scripts/e2e/ciPartitionAggregate.test.ts
@@ -105,9 +190,13 @@ jobs:
 
   e2e-required:
     name: E2E required
+    # 公開リポジトリの標準 runner（4 vCPU）は無料で時間の上限が無い。Blacksmith（#45）は速いが、無料枠を超えて課金されたため戻した。
+    # ubuntu-latest は 26.04 で、Playwright 1.57 がブラウザの依存を入れられないため、24.04 に固定する。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
+    # plannerの祖先のreuseがskipされると、既定のsuccess()はこのjobも飛ばす。plannerの結果だけで決める。
+    if: ${{ !cancelled() && needs.planner.result == 'success' }}
     steps:
       - *checkout
       - *setup
@@ -159,9 +248,11 @@ jobs:
 
   e2e-legacy-local:
     name: E2E legacy-local
+    # E2E required と同じく、Playwright の対応する 24.04 に固定する。
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: planner
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_local == 'true' }}
     steps:
       - *checkout
       - *setup
@@ -200,8 +291,11 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, fixtures, e2e-required, e2e-legacy-local]
+    needs: [reuse, planner, quality, fixtures, e2e-required, e2e-legacy-local]
     steps:
+      - name: Accept the PR run verified with the same tree
+        if: needs.reuse.outputs.reuse == 'true'
+        run: echo '::notice::PR の CI が同じ中身・同じ比較元で全件を通っているため、キューの検査を省きました（Merge queue reuse の log）。'
       - *checkout
       - *setup
       - if: needs.planner.result == 'success'
@@ -221,7 +315,7 @@ jobs:
           path: test-results/ci/legacy-local
       - name: Verify job outcomes and shard artifacts
         id: verify
-        if: ${{ always() && steps.setup.outcome == 'success' }}
+        if: ${{ always() && steps.setup.outcome == 'success' && needs.reuse.outputs.reuse != 'true' }}
         run: pnpm e2e:ci aggregate
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
@@ -230,7 +324,9 @@ jobs:
           CI_REQUIRED_RESULT: ${{ needs.e2e-required.result }}
           CI_LEGACY_RESULT: ${{ needs.e2e-legacy-local.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
-      - uses: actions/upload-artifact@v4
+          CI_QUALITY_RESULT: ${{ needs.quality.result }}
+      - if: needs.reuse.outputs.reuse != 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: e2e-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/aggregate/receipt.json

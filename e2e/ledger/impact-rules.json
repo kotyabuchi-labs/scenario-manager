@@ -174,6 +174,16 @@
       "id": "repository-readme",
       "reason": "リポジトリ案内は実行設定・台帳・テストデータから独立している。",
       "paths": [{ "kind": "file", "path": "README.md" }]
+    },
+    {
+      "id": "agent-rules",
+      "reason": "開発の規約は AI エージェントが読む文書で、実行設定・台帳・テストデータから読み込まれない。",
+      "paths": [{ "kind": "directory", "path": ".claude/rules" }]
+    },
+    {
+      "id": "project-docs",
+      "reason": "計画・設計・手引きの文書は、実行設定・台帳・テストデータから読み込まれない。配下の .md だけが対象。",
+      "paths": [{ "kind": "directory", "path": "docs" }]
     }
   ]
 }

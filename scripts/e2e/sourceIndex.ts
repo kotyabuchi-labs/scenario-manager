@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import type { SourceLocation } from './inventorySchema';
@@ -20,7 +21,7 @@ type FunctionRecord = {
   source: SourceLocation;
 };
 
-const isFunction = (node: ts.Node): node is FunctionNode =>
+export const isFunction = (node: ts.Node): node is FunctionNode =>
   (ts.isFunctionDeclaration(node) ||
     ts.isFunctionExpression(node) ||
     ts.isArrowFunction(node) ||
@@ -54,6 +55,63 @@ const isWrapper = (node: ts.Node) =>
   ts.isTypeAssertionExpression(node) ||
   ts.isSatisfiesExpression(node) ||
   ts.isNonNullExpression(node);
+
+/** 内側の関数を除いて、関数自身の戻り値が1つに決まる場合だけ返す。 */
+export const singleReturn = (
+  body: ts.ConciseBody,
+): ts.Expression | undefined => {
+  if (!ts.isBlock(body)) return body;
+  const returns: ts.ReturnStatement[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isReturnStatement(node)) returns.push(node);
+    else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(body, visit);
+  return returns.length === 1 ? returns[0]?.expression : undefined;
+};
+
+/** 単一の戻り値が括弧で囲まれた場合も、内側のオブジェクトを取り出す。 */
+const hookReturnObject = (body: ts.ConciseBody) => {
+  let returned = singleReturn(body);
+  while (!isNil(returned) && ts.isParenthesizedExpression(returned))
+    returned = returned.expression;
+  return !isNil(returned) && ts.isObjectLiteralExpression(returned)
+    ? returned
+    : undefined;
+};
+
+/** キーが上書きされず、値の式を直接参照できるプロパティだけを取り出す。 */
+const hookPropertyValue = (
+  object: ts.ObjectLiteralExpression,
+  name: string | undefined,
+) => {
+  let value: ts.Expression | undefined;
+  for (const property of object.properties) {
+    if (
+      ts.isSpreadAssignment(property) ||
+      ts.isComputedPropertyName(property.name)
+    )
+      return undefined;
+    if (staticName(property.name) !== name) continue;
+    if (!isNil(value)) return undefined;
+    if (
+      ts.isShorthandPropertyAssignment(property) &&
+      isNil(property.objectAssignmentInitializer)
+    ) {
+      value = property.name;
+    } else if (ts.isPropertyAssignment(property) && name !== '__proto__') {
+      const expression = property.initializer;
+      if (
+        !ts.isIdentifier(expression) &&
+        !ts.isArrowFunction(expression) &&
+        !ts.isFunctionExpression(expression)
+      )
+        return undefined;
+      value = expression;
+    } else return undefined;
+  }
+  return value;
+};
 
 type ActionAnnotation =
   | { valid: true; token: string }
@@ -306,13 +364,72 @@ export const createSourceIndex = (context: SourceContext) => {
     const symbol = context.checker.getSymbolAtLocation(expression);
     return symbol ? resolve(symbol, seen) : undefined;
   };
+  /** shorthand ではプロパティのシンボルではなく、値として参照されるシンボルを返す。 */
+  const valueSymbol = (node: ts.Node) =>
+    ts.isIdentifier(node) &&
+    ts.isShorthandPropertyAssignment(node.parent) &&
+    node.parent.name === node
+      ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
+      : context.checker.getSymbolAtLocation(node);
+
+  /** プロジェクト内で同期的に呼び出せるフックの実装宣言を探す。 */
+  const hookDeclaration = (call: ts.Expression | undefined) => {
+    if (
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      !isNil(call.questionDotToken) ||
+      !ts.isIdentifier(call.expression) ||
+      !/^use[A-Z0-9]/u.test(call.expression.text)
+    )
+      return undefined;
+    const record = resolveExpression(call.expression, new Set());
+    if (isNil(record) || record.source.file.split('/').includes('node_modules'))
+      return undefined;
+    const hook = record.node;
+    if (
+      ts.isConstructorDeclaration(hook) ||
+      ('asteriskToken' in hook && !isNil(hook.asteriskToken)) ||
+      (ts.canHaveModifiers(hook) &&
+        ts
+          .getModifiers(hook)
+          ?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword))
+    )
+      return undefined;
+    return hook;
+  };
+
+  /** const の分割代入元がフックの単一のオブジェクト戻り値なら、対応する値の式を返す。 */
+  const hookReturnValue = (binding: ts.BindingElement) => {
+    const { parent: pattern, name, propertyName, initializer } = binding;
+    if (
+      !ts.isIdentifier(name) ||
+      !isNil(initializer) ||
+      !isNil(binding.dotDotDotToken) ||
+      !ts.isObjectBindingPattern(pattern) ||
+      !ts.isVariableDeclaration(pattern.parent) ||
+      !ts.isVariableDeclarationList(pattern.parent.parent) ||
+      (pattern.parent.parent.flags & ts.NodeFlags.Const) === 0
+    )
+      return undefined;
+    const key = propertyName ?? name;
+    if (ts.isComputedPropertyName(key)) return undefined;
+    const hook = hookDeclaration(pattern.parent.initializer);
+    if (isNil(hook)) return undefined;
+    const object = hookReturnObject(hook.body);
+    return isNil(object)
+      ? undefined
+      : hookPropertyValue(object, staticName(key));
+  };
   return {
+    checker: context.checker,
     functions,
     location,
     filePath,
     moduleId,
     getFunction,
     enclosingFunction,
+    hookReturnValue,
+    valueSymbol,
     resolveFunction: (expression: ts.Expression) =>
       resolveExpression(expression, new Set()),
     resolveSymbol: (symbol: ts.Symbol) => resolve(symbol, new Set()),

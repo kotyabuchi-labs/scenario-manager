@@ -11,6 +11,7 @@ import { validateFixtureCheckEvidence } from './fixtureCheckEvidence';
 import { appFixture } from './fixtures/isolatedApp';
 import { withIsolatedApp } from './isolatedApp';
 import { runIsolatedCheck } from './runIsolatedCheck';
+import { createVerificationAppBuild } from './verificationAppBuild';
 
 import {
   existsSync,
@@ -83,7 +84,9 @@ const setup = () => {
     });
   const state = {
     hasAppClosed: false,
+    hasDisposedBuild: false,
     hasEnvironmentClosed: false,
+    shouldFailBuildDisposal: false,
     shouldFailBrowser: false,
     shouldWriteReport: true,
     shouldFailCredentials: false,
@@ -147,8 +150,19 @@ const setup = () => {
     return '';
   });
   vi.mocked(withIsolatedApp).mockImplementation(
-    async (_connection, signal, operation, progress) => {
+    async (_connection, appBuild, signal, operation, progress) => {
       expect(receipt()).toMatchObject({ status: 'running', phase: 'app' });
+      if (!vi.isMockFunction(appBuild.dispose)) {
+        const dispose = appBuild.dispose;
+        vi.spyOn(appBuild, 'dispose').mockImplementation(async () => {
+          expect(state.hasAppClosed).toBe(true);
+          expect(existsSync(file)).toBe(true);
+          state.hasDisposedBuild = true;
+          if (state.shouldFailBuildDisposal)
+            throw new Error('private-build-dispose-error');
+          await dispose();
+        });
+      }
       try {
         for (const phase of ['build', 'readiness'] as const) {
           await progress?.({ phase, runId: manifest.runId });
@@ -272,6 +286,7 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
       true,
     );
     expect(existsSync(value.file)).toBe(false);
+    expect(value.state.hasDisposedBuild).toBe(true);
     const runner = vi
       .mocked(runLocalCommand)
       .mock.calls.find(([tool]) => tool === 'node');
@@ -379,6 +394,33 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
     );
   });
 
+  it('借りたビルドはapp終了と環境回収の後も呼び出し元に残す', async () => {
+    const value = setup();
+    const appBuild = createVerificationAppBuild(value.root);
+    const dispose = vi.spyOn(appBuild, 'dispose');
+    value.releaseAll();
+    try {
+      const result = await runIsolatedCheck(value.root, {
+        stage: 'fixture-check',
+        receipt: 'test-results/quality/fixture-check.json',
+        label: 'fixture-check',
+        config: 'playwright.isolated.config.ts',
+        appBuild,
+        validate: ({ report, journals }) =>
+          validateFixtureCheckEvidence(report, journals),
+      });
+      expect(result.status).toBe('passed');
+      expect(vi.mocked(withIsolatedApp).mock.calls[0]?.[1]).toBe(appBuild);
+      expect(dispose).not.toHaveBeenCalled();
+      expect(value.state.hasAppClosed && value.state.hasEnvironmentClosed).toBe(
+        true,
+      );
+      expect(existsSync(value.file)).toBe(false);
+    } finally {
+      await appBuild.dispose();
+    }
+  });
+
   it('credentials失敗はappへ進む前の段階として保存する', async () => {
     const value = setup();
     value.state.shouldFailCredentials = true;
@@ -390,6 +432,34 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
     expect(value.state.hasEnvironmentClosed).toBe(true);
     expect(JSON.stringify(value.receipt())).not.toContain(
       'private-credentials-error',
+    );
+  });
+
+  it.each([
+    false,
+    true,
+  ])('ビルド成果物を削除できないと検証を失敗にする（browser失敗: %s）', async (browserFailed) => {
+    const value = setup();
+    value.releaseAll();
+    value.state.shouldFailBuildDisposal = true;
+    value.state.shouldFailBrowser = browserFailed;
+    expect(await runFixtureCheck(value.root)).toMatchObject({
+      status: 'failed',
+      // 先に失敗した段があれば、その名前を後始末の失敗で上書きしない。
+      phase: browserFailed ? 'evidence' : 'build-dispose',
+      environment: { passed: false, cleanup: null },
+    });
+    expect(value.state.hasDisposedBuild).toBe(true);
+    expect(value.state.hasEnvironmentClosed).toBe(true);
+    expect(existsSync(value.file)).toBe(false);
+    const log = readFileSync(
+      join(value.workdir, 'isolated-failure.private.log'),
+      'utf8',
+    );
+    expect(log).toContain('private-build-dispose-error');
+    expect(log.includes('browser runnerが失敗しました')).toBe(browserFailed);
+    expect(JSON.stringify(value.receipt())).not.toContain(
+      'private-build-dispose-error',
     );
   });
 });

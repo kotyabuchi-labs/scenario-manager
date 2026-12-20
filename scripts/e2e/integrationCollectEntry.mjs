@@ -56,6 +56,11 @@ try {
       server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     },
   );
+  // Windowsのviteは最初のfile解決（realpath）で`net use`をexecし、realpathの方式を決める。
+  // vite 7ではこれがtest moduleの解決まで遅れるため、封鎖の前に一度file解決して済ませる。
+  await context.vite.pluginContainer.resolveId(
+    path.join(request.root, 'package.json'),
+  );
   // config:falseの固定tool初期化後、test module/globalSetup評価より前に封鎖する。
   require('./discoveryGuard.cjs');
   const collected = await context.collect();

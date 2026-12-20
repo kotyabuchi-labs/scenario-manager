@@ -35,6 +35,26 @@
             "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "surface:5368e7e73473d09c071c7bc363655c2d8d4ef2ebf17c05719b90901980f31808",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:9969b1f13b5dc2c22fe59b138e592136e35b7cdfb682ed4096a832eb9a29f3e5",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:9dbc28d6ada2f6698dd3240fe541d7a5d21895812e6dc4627596adecafd0d56c",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:b40ad9605e1fc47c42e2c76648f6b5e55255e5efcd4756953e6253c8900f80fe",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [

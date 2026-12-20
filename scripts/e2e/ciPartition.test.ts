@@ -47,20 +47,26 @@ describe('CIの有効計画とowner分割', () => {
     ).toThrow('分割と一致しません');
   });
 
-  it('文書のみの変更判断を保持して固定Storybookと全legacyを追加する', () => {
+  it('PRの文書のみの変更では固定Storybookだけを流し、legacy-localを空にする', () => {
     const input = ciPartitionFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(manifest.changeDecision).toEqual(input.changeDecision);
     expect(manifest.changeDecision?.requestedRequiredKeys).toEqual([]);
-    expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
+    expect(manifest.projectionReasons.map(({ code }) => code)).toEqual([
       'CI_FIXED_SMOKE',
-    );
+    ]);
     expect(plans.required.requirements).toEqual([input.storyRow]);
     expect(plans.required.allowedExtraTests).toEqual([]);
-    expect(plans['legacy-local'].requirements).toEqual([input.appRow]);
-    expect(plans['legacy-local'].allowedExtraTests).toEqual(
-      input.fullPlan.allowedExtraTests,
-    );
+    expect(plans['legacy-local']).toEqual({
+      schemaVersion: 1,
+      requirements: [],
+      allowedExtraTests: [],
+    });
+    expect(manifest.shards[1]).toMatchObject({
+      id: 'legacy-local',
+      requiredKeys: [],
+      extraKeys: [],
+    });
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
       input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
     );
@@ -68,6 +74,31 @@ describe('CIの有効計画とowner分割', () => {
       manifest,
       plans,
     });
+  });
+
+  it('PRでも変更選択がlegacyを要すれば全app登録と全legacy extrasを流す', () => {
+    const input = ciPartitionFixture();
+    input.changeDecision.mode = 'partial';
+    input.changeDecision.requestedRequiredKeys = [input.storyRow.key];
+    input.changeDecision.legacyPolicy = 'legacy-local';
+    input.changeDecision.reasons = [selectionReason('UNKNOWN_CHANGE')];
+    const { manifest, plans } = createCiPartitionManifest(input);
+    expect(plans['legacy-local'].requirements).toEqual([input.appRow]);
+    expect(plans['legacy-local'].allowedExtraTests).toEqual(
+      input.fullPlan.allowedExtraTests,
+    );
+    expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
+      'LEGACY_REGRESSION_EXECUTION',
+    );
+  });
+
+  it('保存manifestで空のlegacy-localに登録を足しても再射影で拒否する', () => {
+    const input = ciPartitionFixture();
+    const { manifest } = createCiPartitionManifest(input);
+    manifest.shards[1].requiredKeys.push(input.appRow.key);
+    expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
+      /分割/u,
+    );
   });
 
   it('runner fallbackは元の判断を保持し、再射影で全件集合を保証する', () => {
@@ -115,6 +146,9 @@ describe('CIの有効計画とowner分割', () => {
       input.isolatedRow,
     ]);
     expect(plans['legacy-local'].requirements).toEqual([input.appRow]);
+    expect(plans['legacy-local'].allowedExtraTests).toEqual(
+      input.fullPlan.allowedExtraTests,
+    );
     expect(manifest.changeDecision?.requestedRequiredKeys).toEqual([
       input.appRow.key,
     ]);
@@ -232,27 +266,39 @@ describe('CI固定smokeの完全性', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/exact key/u);
   });
 
-  it('比較元が旧testのままでも、同じ14キーをapp smokeのcaseに結べば必須caseとして流す', () => {
+  it('app smokeのcaseはPRの固定smokeに含めず、全件イベントで流す', () => {
     const input = ciPartitionFixture(false, 'case');
     const { manifest, plans } = createCiPartitionManifest(input);
     const smokeKeys = input.fullPlan.requirements
       .filter(({ claim }) => claim?.caseId === APP_SMOKE_CASE)
       .map(({ key }) => key);
     expect(smokeKeys).toHaveLength(14);
-    // 差分が docs だけでも、app smoke の14件はどれかの実行計画に必ず入る
+    // PRの差分が docs だけなら app smoke は流さず、mainへのpush等の全件で流す
+    expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
+      'scenario-search-reset',
+    ]);
+    expect(plans['legacy-local'].requirements).toEqual([]);
+    expect(manifest.fixedSmoke.legacyKeys).toEqual(
+      input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
+    );
+    const eventPolicy = githubEventPolicySchema.parse({
+      ...input.eventPolicy,
+      event: 'push',
+      eventRef: 'refs/heads/main',
+      impactBase: null,
+      execution: 'full-required',
+    });
+    const full = createCiPartitionManifest({
+      ...input,
+      eventPolicy,
+      changeDecision: null,
+    });
     expect(
-      [...plans.required.requirements, ...plans['legacy-local'].requirements]
+      full.plans['legacy-local'].requirements
         .map(({ key }) => key)
         .filter((key) => smokeKeys.includes(key))
         .sort(),
     ).toEqual([...smokeKeys].sort());
-    expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
-      'scenario-search-reset',
-      APP_SMOKE_CASE,
-    ]);
-    expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
-    );
   });
 
   it.each([

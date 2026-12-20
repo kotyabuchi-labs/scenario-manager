@@ -92,3 +92,10 @@ export const updateSessionPhaseAction = fn<
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const requestCharacterSheetsAction = fn<
+  typeof Actions.requestCharacterSheetsAction
+>(async () => {
+  await waitForMockAction();
+  return ok({ status: 'SENT' });
+});

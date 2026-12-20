@@ -39,6 +39,54 @@ describe('参加申請・取消のintegration証拠', () => {
     }
   });
 
+  it('申請の操作でトリガーが作った通知がjournalにあっても照合を通す', () => {
+    const input = integrationResultFixture({ includeApplication: true });
+    const { journal, meta } = application(input);
+    const creator = meta.actors.find(({ kind }) => kind === 'creator-only');
+    const applicant = meta.actors.find(({ kind }) => kind === 'applicant');
+    if (
+      isNil(creator) ||
+      creator.kind === 'anonymous' ||
+      isNil(applicant) ||
+      applicant.kind === 'anonymous'
+    )
+      throw new Error('申請fixtureのactorが不足しています');
+    journal.resources.push({
+      resource: {
+        kind: 'notifications',
+        id: '22222222-2222-4222-8222-222222222222',
+        recipientId: creator.appUserId,
+        actorId: applicant.appUserId,
+      },
+      status: 'removed',
+    });
+    expect(validateIntegrationEvidence(input).issues).toEqual([]);
+  });
+
+  it('表に無いcaseを通知fixtureの証拠として通さない', () => {
+    for (const caseId of [
+      'schedule-action-allow',
+      'session-application-apply',
+    ]) {
+      const input = integrationResultFixture({ includeApplication: true });
+      const expected = input.expected.find(
+        ({ claim }) => claim.caseId === caseId,
+      );
+      if (isNil(expected)) throw new Error('証拠fixtureが不足しています');
+      expected.fixture = 'notification';
+      expect(codes(input)).toContain('FIXTURE_KIND_MISMATCH');
+    }
+  });
+
+  it('Objectの既定の名前のcaseも、例外で止まらず通知fixtureとして拒否する', () => {
+    const input = integrationResultFixture({ includeApplication: true });
+    const expected = input.expected[0];
+    if (isNil(expected)) throw new Error('証拠fixtureが不足しています');
+    expected.fixture = 'notification';
+    expected.claim.caseId = 'constructor';
+    expect(codes(input)).toContain('FIXTURE_KIND_MISMATCH');
+  });
+
   it('日程fixtureやkeeperのrosterを申請の証拠として借用しない', () => {
     for (const fault of ['fixture', 'roster']) {
       const input = integrationResultFixture({ includeApplication: true });

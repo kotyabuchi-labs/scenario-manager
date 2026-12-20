@@ -7,7 +7,10 @@ import {
   writeCiArtifact,
 } from './ciContext';
 import { aggregateCiPartition } from './ciPartitionAggregate';
-import { ciPartitionManifestSchema } from './ciPartitionSchema';
+import {
+  ciPartitionManifestSchema,
+  ciShardIdSchema,
+} from './ciPartitionSchema';
 
 import type { CiProgress } from './ciDiagnostics';
 import type { CiShardId } from './ciPartitionSchema';
@@ -20,15 +23,18 @@ export const aggregateCiVerification = async (
   onProgress?: CiProgress,
 ) => {
   onProgress?.({ phase: 'aggregate' });
+  // shardのjobは、空の計画でskipした場合を集約側で作り直した計画と照合する。
   if (
-    [
-      env.CI_PLANNER_RESULT,
-      env.CI_REQUIRED_RESULT,
-      env.CI_LEGACY_RESULT,
-      env.CI_FIXTURES_RESULT,
-    ].some((result) => result !== 'success')
+    [env.CI_PLANNER_RESULT, env.CI_FIXTURES_RESULT, env.CI_QUALITY_RESULT].some(
+      (result) => result !== 'success',
+    )
   )
     throw new Error('CIの必須jobが成功していません。');
+  const jobResults = {
+    planner: env.CI_PLANNER_RESULT ?? '',
+    required: env.CI_REQUIRED_RESULT ?? '',
+    'legacy-local': env.CI_LEGACY_RESULT ?? '',
+  };
   onProgress?.({ phase: 'context' });
   const context = await readCiContext(root, env);
   onProgress?.({ phase: 'inputs' });
@@ -67,15 +73,13 @@ export const aggregateCiVerification = async (
     manifest,
     ...context,
     ...ledgers,
-    jobResults: {
-      planner: env.CI_PLANNER_RESULT ?? '',
-      required: env.CI_REQUIRED_RESULT ?? '',
-      'legacy-local': env.CI_LEGACY_RESULT ?? '',
-    },
-    shards: {
-      required: shard('required'),
-      'legacy-local': shard('legacy-local'),
-    },
+    jobResults,
+    // 成功したjobの成果物だけを読む。skipしたshardが空かどうかは集約が判定する。
+    shards: Object.fromEntries(
+      ciShardIdSchema.options
+        .filter((id) => jobResults[id] === 'success')
+        .map((id) => [id, shard(id)]),
+    ),
   });
   await assertCiUnchanged(root, env, context, initial);
   signal.throwIfAborted();

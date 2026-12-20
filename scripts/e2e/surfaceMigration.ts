@@ -1,7 +1,6 @@
 import { isNil } from 'ramda';
 
 import { deficiencyKey, orderedBindings } from './ledgerIdentity';
-import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
 import {
   surfaceMigrationSchema,
   surfacePendingItemSchema,
@@ -18,6 +17,7 @@ import type {
   SurfacePending,
   SurfacePendingItem,
 } from './surfaceMigrationSchema';
+import type { SurfaceDeficiencyReason } from './surfacePendingDiagnostic';
 
 const digest = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -176,46 +176,58 @@ export const assertSurfaceMigrationUnchanged = (
     throw new Error('既存のUI初期移行記録は変更できません。');
 };
 
-/** 移行後の保留は、承認された作り直しのときだけ契約不足以外を追加できる。 */
+/** 移行履歴と保存済みの観測を照合し、承認対象になる追加保留を返す。 */
 export const checkSurfacePending = ({
   base,
   head,
   current,
-  rebaseline,
+  allowDiagnostics,
+  isUpdate,
+  isSiteChanged,
 }: {
   base: SavedSurfaceState;
   head: SavedSurfaceState;
   current: SurfacePending;
-  rebaseline?: {
-    base: string;
-    head: string;
-    /** 承認を照合するときだけ読む。 */
-    readBaselineDigest: () => string;
-    approval: string | undefined;
-  };
+  // 診断と、変更されていないsiteの契約待ちを承認候補にできる。
+  allowDiagnostics?: boolean;
+  // updateの追加拒否では、rebaselineを案内する。
+  isUpdate?: boolean;
+  isSiteChanged?: (target: string) => boolean;
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
   const { added } = comparePending(base.pending, current);
-  if (added.length) {
-    const approval = rebaseline?.approval;
-    if (isNil(rebaseline) || isNil(approval) || !approval.trim())
-      throw new SurfacePendingSubsetError(added);
-    verifyLedgerRebaselineApproval(
-      {
-        base: rebaseline.base,
-        head: rebaseline.head,
-        pendingDigest: surfacePendingDigest(head.pending),
-        baselineDigest: rebaseline.readBaselineDigest(),
-      },
-      approval,
-    );
-    const newDeficiencies = added.filter(
-      ({ category }) => category === 'deficiency',
-    );
-    if (newDeficiencies.length)
-      throw new SurfacePendingSubsetError(newDeficiencies);
-  }
+  const addedKeys = new Set(added.map(surfacePendingKey));
+  const reasons = new Map<SurfacePendingItem, SurfaceDeficiencyReason>();
+  const rejected = normalizePending(current).items.filter((item) => {
+    const isAdded = addedKeys.has(surfacePendingKey(item));
+    if (item.category === 'deficiency') {
+      // 初期移行の履歴検査では従来の集合制約を維持する。
+      if (!isNil(isSiteChanged) && isSiteChanged(item.deficiency.target)) {
+        reasons.set(
+          item,
+          isAdded
+            ? 'UI_SURFACE_NEW_DEFICIENCY_CHANGED'
+            : 'UI_SURFACE_EXISTING_DEFICIENCY_CHANGED',
+        );
+        return true;
+      }
+      if (isAdded && allowDiagnostics !== true) {
+        if (!isNil(isSiteChanged))
+          reasons.set(
+            item,
+            isUpdate
+              ? 'UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE'
+              : 'UI_SURFACE_DEFICIENCY_UNAPPROVED',
+          );
+        return true;
+      }
+      return isAdded && isNil(isSiteChanged);
+    }
+    return isAdded && allowDiagnostics !== true;
+  });
+  if (rejected.length) throw new SurfacePendingSubsetError(rejected, reasons);
   assertSavedPending(head.pending, current);
+  return added;
 };
 
 export type { SavedSurfaceState, SurfaceMigrationInput, SurfaceObservation };

@@ -13,9 +13,23 @@ inventory v2は、従来のroute・Action・関数・RPCのgraphを保持し、`
 | `resolution` | 既存targetへ解決、ローカル処理、省略、外部遷移、未解決のいずれか |
 | `diagnostic` | 静的に確定できなかった処理。入口・mount経路と構文の証拠を残す |
 
-productとStorybookは別のTypeScript Programで解析する。Storyのmockを製品のActionに置き換えたり、Storybookだけの操作をproductの契約として数えたりしない。行番号は表示用であり、空行の追加だけで別の操作にはしない。同じ構造で区別できないsiteは診断に残す。
+productとStorybookは別のTypeScript Programで解析する。Storyのmockを製品のActionに置き換えたり、Storybookだけの操作をproductの契約として数えたりしない。行番号は安定 ID から分離する。site の `source.startLine`・`source.endLine` は要素全体の範囲で、契約待ちの変更判定にも使う。空行の追加だけで別の操作にはしない。同じ構造で区別できないsiteは診断に残す。
 
 直接のalias、props、単純wrapper、標準のbind、確認済みのReact/RHF等の書き方を扱う。receiverの書換え、動的callback、未知のcomponentやspreadなど、確定できない経路は未解決として残す。任意のJavaScriptの実行結果を静的解析だけで再現する仕組みではない。
+
+扱う書き方（core と UI で同じ許可リスト `scripts/e2e/extractors/trustedCalls.ts` を使う）:
+
+- 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`useRef` の DOM 要素の `focus`・`blur`、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。
+- nuqs の `useQueryState`・`useQueryStates` のセッターはローカルの状態として扱う。`shallow: false` でも同じで、URL の検索パラメーターを変えて同じページの Server Component を描き直すだけで、pathname も Action も変わらない。
+- `error.tsx`・`global-error.tsx` の `reset`、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
+- 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
+- 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。
+- zod の検証（`safeParse`・`parse` など）は、schema の組み立てをたどれて、`refine`・`superRefine`・`transform` などに渡した callback をたどれるときだけ許し、callback への辺を張る（`zodConstruction.ts`）。`parseAsync`・`safeParseAsync`・`decode` はまだ確かめずに許している。
+- Supabase のクエリビルダーの鎖（`select`・`eq`・`update` など）は、受け手が `.from`・`.rpc` から始まると証明できるときだけ許す（`databaseBuilderOrigin.ts`）。`.from` の client は、引数で受けた client でも、全呼び出し元が実クライアントを渡すなら解決する。呼び出し元は、export した関数なら program 全体から集める。client の使い方は、メソッドの呼び出し、同じプロジェクトの関数へそのまま渡すこと、auth-js の `client.auth.<メソッド>()` の呼び出しに限る（`databaseParameters.ts`）。
+- react の `cache(fn)` で包んだ const の呼び出しは、包んだ関数への辺にする（`reactCache.ts`）。包んだ関数が単一の return の object literal で client を返し、全呼び出し元が const の分割代入で受けて読むだけなら、受けた client の `.from` も解決する。
+- 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。
+
+まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
 
 ## 抽出とテストの証拠は別
 
@@ -27,20 +41,16 @@ UIの既定観点は `render`。保存や認可の既存Action/RPC契約は引�
 
 ## v1からの初期移行
 
-通常更新から初期化はできない。専用ローカルコマンドを使う。
+UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration.json` に保存している。移行を作り直すコマンドは無く、通常更新から初期化もできない。
 
-```powershell
-pnpm exec tsx scripts/e2e/ledgerRefresh.ts migrate-surface --base 8bbfed403163222a566589e56f4c83854219e56f
-```
-
-このSHAはM3受入後のv1祖先。移行は同じextractorで旧版と現在を再観測し、旧版のcore投影が保存済みv1と完全一致することを確認する。package・lock・Pandaの由来とGit/input snapshotも固定し、途中変更や再現できない入力を許さない。旧テストを現在の登録で代用しない。
+移行の比較元は M3 受入後の v1 祖先 `8bbfed403163222a566589e56f4c83854219e56f`。移行は同じextractorで旧版と現在を再観測し、旧版のcore投影が保存済みv1と完全一致することを確認する。package・lock・Pandaの由来とGit/input snapshotも固定し、途中変更や再現できない入力を許さない。旧テストを現在の登録で代用しない。
 
 - 旧版に存在したUI不足を `O`、現在の契約と実登録から得た不足を `H` とする。
 - `H ⊆ O` を要求する。初回移行に新たな未解決や契約不足を紛れ込ませられない。
 - 保存するUI不足は `H` と完全一致させ、解消済みキーは `O − H` として記録する。
 - coreの `pending-baseline.json` とUI不足は分ける。UI不足を既存exceptionへ移しても、UI側の増加検査からは除外しない。
 
-保存先は `inventory.generated.json` と、新設の `surface-pending.json` / `surface-migration.json`。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。`bootstrap` は旧v1用で廃止され、無条件のv2初期化経路はない。
+保存先は `inventory.generated.json` と、新設の `surface-pending.json` / `surface-migration.json`。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
 
 初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やschedule/dispatchから初期化経路へ戻ることはできない。
 
@@ -50,50 +60,80 @@ pnpm exec tsx scripts/e2e/ledgerRefresh.ts migrate-surface --base 8bbfed40316322
 2. 通常の `pnpm e2e:ledger:update` で生成物を更新する。実際のスクリプト引数は `package.json` を参照する。
 3. `pnpm quality:changed --base <比較元>` を実行し、静的台帳とrunnerのreceiptを確認する。
 
-通常更新ではtrusted HEADのUI不足より増えたキー、解消済みキーの再追加、移行史の変更を拒否する。静的検査では比較元の履歴・現行の再観測・保存内容を独立に照合する。全requiredへ実行範囲を広げても、この静的エラーを免除しない。
+通常更新ではtrusted HEADのUI不足より増えたキー、契約待ちの site の行変更、移行史の変更を拒否する。静的検査では比較元の履歴・現行の再観測・保存内容を独立に照合する。全requiredへ実行範囲を広げても、この静的エラーを免除しない。
+
+### 名前を変えたときに保留のキーが変わるか
+
+保留のキーに入る構文の hash（`diagnosticSyntaxHash`。UI の `bindingDigest` の入力も同じ）は、自作の値の名前を抜いて作る。抜くのは、式として参照される識別子と、変数・関数・引数・import の別名の宣言の名前のうち、宣言がすべて抽出対象のソース（`styled-system/` を除く）にあるもの。
+
+| 変える名前 | 保留のキー | surface・site の ID |
+|---|---|---|
+| 定数・変数・引数・ローカル関数の名前、import の別名 | 変わらない | 変わらない（下の例外を除く） |
+| プロパティ名（`a.b` の `b`、object のキー、省略記法 `{ onSave }`・`({ onSave })`、JSX の属性名） | 変わる | 属性名は変わる |
+| 診断を含む関数・部品の名前（anchor の `ownerId`） | 変わる | 変わる |
+| 同じファイルの配列（site の `array:map:<名前>`）、locator の `value:<変数名>` | 変わらない | 変わる |
+| パッケージ・`styled-system/` から import した名前（`useState`・`css` など） | 変わる | 変わりうる |
+
+同じ形で、自作の値の名前だけが違う式（`A.map(…)` と `B.map(…)`）は同じ hash になり、同じ関数の中では `occurrence` の連番で区別する。片方を解くと、残りの連番がずれてキーが変わることがある。
 
 ## 台帳の作り直し
 
-画面刷新などで、解析器が確定できない診断を入れ替える場合は、比較元と新しい2つの一覧（UI の保留一覧 `surface-pending.json` と core の不足一覧 `pending-baseline.json`）を管理者が確認する。入れ替えてよいのは診断だけで、契約不足（`deficiency`）は増やせない。
+画面刷新や抽出器の変更で、解析器が確定できない診断や、既存の UI に新たに見つかった契約不足が増える場合は、比較元と比べて**増えた**保留の集合を管理者が承認する。
 
-承認なしで比較元に無いキーが見つかると、UI 側は `UI_SURFACE_PENDING_ADDED` で失敗し、core 側は `NEW_PENDING_ITEM` を issues に出す。承認の形式が不正か値が一致しない場合は `LEDGER_REBASELINE_APPROVAL_MISMATCH` で失敗する。UI 側の検査が例外で止まっても、先に見つかった core 側の issues は証跡の `coreIssues` に残る。
+UI の契約不足（`deficiency`）には、binding の site の要素の行によって次の規則を適用する。
 
-ローカルでは比較元の完全な SHA を指定して候補を書き出し、差分を確認してコミットする。
+| 比較元の契約不足 | site の要素の行 | 扱い |
+| --- | --- | --- |
+| 無い | 変更されていない | 契約待ちとして rebaseline し、追加キーの digest が承認されれば通る |
+| 無い | 変更された | 契約・テストが必要 |
+| ある | 変更されていない | 保存一覧が観測と一致すれば通る |
+| ある | 変更された | 契約待ちを解消する |
 
-```bash
-base='<比較元コミットの完全なSHA>'
-pnpm e2e:ledger:rebaseline --base "$base"
+固定比較元からの `git diff -U0 --find-renames` の現行側 hunk と、site の要素の開始行〜終了行が重なるかを確認する。削除だけの hunk は要素の内側に境界がある場合に変更とする。新規ファイルは変更扱いにする。site の行範囲を証明できない場合も契約・テストが必要。抽出の前後と検査の最後に HEAD・index・作業ファイルの内容の一致を確認する。行差分は契約不足の判定で必要になった時に一度だけ取得する。CI の証跡の再照合は固定 base と head のコミットを読む。変更された要素の不足は承認が一致しても通らない。
+
+### 増えた集合と承認の形
+
+- 増えた集合: core は、比較元の `pending-baseline.json` に無く、現在の観測にある source-diagnostic のキー。UI は、比較元の `surface-pending.json` に無く、現在の観測にある診断と、行が変わっていない site の契約待ちのキー。
+- 承認は Actions のリポジトリ変数 `E2E_LEDGER_REBASELINE_APPROVAL` に、次の配列で設定する。1 PR に1要素で、複数の PR を同時に並べられる。`note` は PR 番号などのメモで、照合には使わない。
+
+```json
+[{ "digest": "<64桁の16進>", "note": "#83" }]
 ```
 
-書き出しは core 不足一覧を比較元と比べ、UI の保留一覧も比較元と比べる。どちらかに比較元に無い契約不足が含まれる場合は、保存せずに止まる。出力の `pendingDigest` と `baselineDigest` は書き出した2つの一覧のハッシュで、コミット後に下の手順で求める値と一致する。
+- `digest` は増えた集合だけから作る: `sha256(JSON.stringify({ schemaVersion: 1, core: <増えた core のキーを昇順>, surface: <増えた UI のキーを昇順> }) + "\n")`。比較元と head を含まないので、push や main の取り込みでは、増えた集合が変わらない限り無効にならない。マージキューの検査（比較元は組の親の main）でも同じ集合になり、同じ要素で通る。ただし、別の PR のブランチを base にして積んだ PR は、下の PR が main に入って分岐点が変わると、増えた集合から下の PR の分が抜けて digest が変わる。そのときは main を取り込んで、新しい `entry` を登録し直す。
+- 増えた集合が変わると digest も変わり、新しい `entry` が出る。先にマージされた PR が同じキーを足していた場合や、main 側の変更で `bindingDigest` が変わった場合がこれにあたるので、登録し直す。
+- 増えた項目が0件なら変数を読まない。保留が減るだけの PR には、承認も移行記録も要らない。ただし件数が減っても、`bindingDigest` の入れ替わりなどで増えた項目が出ることはある。
 
-承認 JSON の項目は `base`、`head`、`pendingDigest`、`baselineDigest`。コミット後に、対象 HEAD に保存した2つの一覧からハッシュを求める。
+### 承認の頼み方と設定の手順
+
+1. 承認が要ると、検査は `LEDGER_REBASELINE_APPROVAL_MISMATCH` で失敗する。`reason` は `missing`（変数が無い・空配列）、`invalid`（JSON や形の不正。古い `{base, head, ...}` の形も含む）、`unmatched`（一致する digest が無い）のどれか。
+2. 失敗の証跡に、足すべき `entry` が出る。手元では `test-results/quality/static-gate.json` の `approvalRequest` と標準エラーの1行 JSON、push の前は pre-push の警告、CI では `test-results/ci/plan/failure.json` の `ledgerApproval` とジョブのログの `[ci-ledger-approval]` の行。`approvalRequest` には増えた `core`・`surface` のキーも並ぶので、中身を確かめる。承認の値そのものは、どこにも出さない。
+3. 管理者が、その `entry`（`note` に PR 番号を書く）を変数の配列に足し、対象の実行を再実行する。CI は planner・各 shard・aggregate で同じ変数を使う。エージェントは `gh variable set` を実行しない。
+4. PR がマージキューの検査を通って main に入ったら、その要素を配列から消す（main にはキューが検査したコミットがそのまま入り、main への push では検査を流さない）。ただし、その PR のブランチから切ったブランチが、まだ main を取り込まずに古い分岐点で比べているあいだは、その要素も要るので残し、それらが main を取り込んでから消す。最後の要素を消すときは、空配列を残さず変数を削除する。
+
+ローカルでは、比較元の完全な SHA を指定して候補を書き出し、差分を確かめてコミットする。書き出しは、行が変わった site の契約不足があれば保存せずに止まり、増えた項目があれば出力に `approvalRequest` を返す。
 
 ```bash
-head=$(git rev-parse HEAD)
-approval=$(pnpm exec tsx -e '
-  import { execFileSync } from "node:child_process";
-  import { baselineDigest } from "./scripts/e2e/baseline";
-  import { surfacePendingDigest } from "./scripts/e2e/surfaceMigration";
-  const [base, head] = process.argv.slice(1);
-  const show = (path) => JSON.parse(execFileSync("git", [
-    "show", `${head}:${path}`,
-  ], { encoding: "utf8" }));
-  process.stdout.write(JSON.stringify({
-    base,
-    head,
-    pendingDigest: surfacePendingDigest(show("e2e/ledger/surface-pending.json")),
-    baselineDigest: baselineDigest(show("e2e/ledger/pending-baseline.json")),
-  }));
-' "$base" "$head")
-
-E2E_LEDGER_REBASELINE_APPROVAL="$approval" pnpm e2e:ledger:check --base "$base"
-E2E_LEDGER_REBASELINE_APPROVAL="$approval" pnpm quality:changed --base "$base" --all
+pnpm e2e:ledger:rebaseline --base <比較元コミットの完全なSHA>
+E2E_LEDGER_REBASELINE_APPROVAL='[{"digest":"<出力の entry.digest>"}]' pnpm e2e:ledger:check --base <比較元コミットの完全なSHA>
 ```
 
-CI では管理者が同じ形式の JSON を Actions のリポジトリ変数 `E2E_LEDGER_REBASELINE_APPROVAL` に設定する。PR の実行ではイベントの `pull_request.base.sha` と `pull_request.head.sha`、取り込み後の push ではイベントの `before` と `after` を使う。上の生成例の `base` と `head` を対象イベントの値に合わせ、`printf '%s\n' "$approval"` で得た JSON を登録して対象の実行を再実行する。CI は planner、各 shard、aggregate で同じ承認を使う。対象の実行が完了したら変数を削除する。
+### 承認があっても拒否するもの
 
-承認が一致していても、比較元にない `deficiency` キーの追加、`surface-migration.json` の変更、保存した一覧と現在の観測の不一致は拒否する。初期移行と bootstrap にはそれぞれ既存の検査が適用される。
+行が変わった site の契約不足、`surface-migration.json` の変更、保存した一覧と現在の観測の食い違い（`MISSING_BASELINE_ITEM`・`STALE_BASELINE_ITEM`・保存 UI 不足の不一致）。`pnpm e2e:ledger:update` は、増えたキーを書き出さずに止まる（書き出しは上の `rebaseline` を使う）。初期移行と bootstrap には承認を使わず、それぞれ既存の検査を適用する。
+
+| 公開診断 | 直し方 |
+| --- | --- |
+| `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 新しく書いた・直した要素の契約とテストを足す |
+| `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 変更した要素に残っている契約待ちを解消する |
+| `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 契約とテストを足すか、rebaseline の承認依頼に含まれるキーを管理者に確認してもらう |
+| `UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE` | update で行が変わっていない契約不足を追加しようとした。契約とテストを足すか、rebaseline と承認を使う |
+
+判定を変えるのは移行後の不足一覧の保守規則である。必須化する entry・観点・診断・選択の規則を示す `SURFACE_RULE_DIGEST` は従来の値を使う。
+
+### 変数の形を切り替えたときの順番
+
+変数は1つの形しか持てないので、旧い形を読むコードの PR と新しい形を読むコードの PR を同時に承認できない。(1) 新しい形を入れた PR を先にマージし、(2) マージキューの検査で新しい形の要素を使い、(3) ほかの PR は main を取り込んでから新しい形で承認を取る。
 
 ## 変更影響の選択
 
@@ -103,4 +143,3 @@ UI不足も選択時にはcore不足と合わせて評価する。未解決の�
 
 staged hookはindex上のschema・ID・参照だけを検査する。全体の再抽出と実行証拠は品質ゲート・CIで確認する。CIのreceiptにはUI不足・移行史・観測元・snapshotのdigestを含め、別HEADや古いreceiptの流用を拒否する。
 
-この文書はBatch 14の実装説明。実受入の完了状況は [作業記録](e2e-ledger-resume.md) と [品質ゲートの運用](e2e-quality.md) を参照する。

@@ -1,6 +1,7 @@
 import { inputStamp } from './fingerprintPaths';
 import {
   type GitObjectFormat,
+  gitObjectFormatSchema,
   gitRead,
   hashGitBlob,
   MAX_GIT_FILE_BYTES,
@@ -57,16 +58,26 @@ export const isPrivateGitPath = (path: string) =>
     );
 
 const samePath = (left: string, right: string) => relative(left, right) === '';
-export const assertWorkingRoot = (root: string) => {
-  const gitRoot = gitRead(root, ['rev-parse', '--show-toplevel'])
+/** 物理checkout rootであることを確かめ、同じ起動で読んだobject formatを返す。 */
+export const assertWorkingRoot = (root: string): GitObjectFormat => {
+  const lines = gitRead(root, [
+    'rev-parse',
+    '--show-toplevel',
+    '--show-object-format',
+  ])
     .toString('utf8')
-    .trimEnd();
+    .split('\n');
+  const [gitRoot, format, end, ...rest] = lines;
   if (
+    gitRoot === undefined ||
+    end !== '' ||
+    rest.length ||
     !samePath(resolve(gitRoot), root) ||
     !samePath(realpathSync(root), root) ||
     !lstatSync(root).isDirectory()
   )
     throw new Error('Git snapshotには物理checkout rootが必要です');
+  return gitObjectFormatSchema.parse(format);
 };
 
 const workingStat = (root: string, path: string) => {
@@ -136,6 +147,7 @@ export const readWorkingFiles = (
   index: readonly GitIndexEntry[],
   runtimeInputPaths: readonly string[],
   retainContents = true,
+  includePath: (path: string) => boolean = () => true,
 ) => {
   const untracked = gitTokens(
     gitRead(root, ['ls-files', '--others', '--exclude-standard', '-z', '--']),
@@ -147,7 +159,7 @@ export const readWorkingFiles = (
   if (runtimePaths.some(isPrivateGitPath))
     throw new Error('公開対象外のpathが実行入力に含まれています');
   const paths = [...new Set([...gitPaths, ...runtimePaths])]
-    .filter((path) => !isPrivateGitPath(path))
+    .filter((path) => !isPrivateGitPath(path) && includePath(path))
     .sort();
   for (const path of paths) assertGitPath(path);
   assertUniqueGitPaths(paths);

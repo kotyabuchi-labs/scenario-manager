@@ -1,6 +1,5 @@
 'use client';
 
-import { BookOpen } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -72,7 +71,9 @@ export const SideMenu = () => {
           onClick={handleHomeClick}
         >
           <span className={styles.brandTile}>
-            <BookOpen size={24} weight="fill" aria-hidden="true" />
+            <svg width="28" height="28" aria-hidden="true">
+              <use href="/mascot.svg#mascot" />
+            </svg>
           </span>
           <span className={`${styles.brandLabel} ${underlineLabel}`}>
             シナプレ管理くん

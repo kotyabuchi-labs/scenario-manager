@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { userEvent, within } from '@storybook/test';
+import { userEvent, within } from 'storybook/test';
 
 import { ScenarioKeywordSearch } from '../ScenarioListPanel/ScenarioKeywordSearch';
 

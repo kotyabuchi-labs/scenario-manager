@@ -7,6 +7,7 @@ import * as styles from './styles';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { BottomNav } from '@/components/blocks/BottomNav';
 import { GlobalHeader } from '@/components/blocks/GlobalHeader';
+import { RefetchNotificationsOnNavigation } from '@/components/blocks/NotificationBell';
 import { SideMenu } from '@/components/blocks/SideMenu';
 import { SpeedDialFAB } from '@/components/blocks/SpeedDialFAB';
 
@@ -31,6 +32,7 @@ export const MainLayoutContent = ({
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
     <ResetListReturnPosition />
+    <RefetchNotificationsOnNavigation />
     <AuthPopupListener />
     <AuthPromptProvider>
       <SideMenu />

@@ -4,12 +4,18 @@ import {
 } from '../ciPartition';
 import { discoverySchema } from '../discoverySchema';
 import { integrationCollectionSchema } from '../integrationSchema';
-import { ciPartitionArtifactsFixture } from './ciPartitionArtifacts';
+import {
+  ciPartitionArtifactsFixture,
+  ciPartitionSkippedLegacyFixture,
+} from './ciPartitionArtifacts';
 import { snapshotFixture } from './selection';
 
-/** 実runnerを使わず、正規の計画と両shardの成功証拠を用意する。 */
-export const ciRuntimeFixture = () => {
-  const fixture = ciPartitionArtifactsFixture();
+/** 実runnerを使わず、正規の計画と実行したshardの成功証拠を用意する。 */
+const runtimeFrom = <
+  F extends ReturnType<typeof ciPartitionSkippedLegacyFixture>,
+>(
+  fixture: F,
+) => {
   const { eventPolicy, manifest, shards, workflow } = fixture;
   const integrationCollection = integrationCollectionSchema.parse({
     schemaVersion: 1,
@@ -106,3 +112,11 @@ export const ciRuntimeFixture = () => {
     },
   };
 };
+
+/** legacy-localも流したPRの実行環境。 */
+export const ciRuntimeFixture = () =>
+  runtimeFrom(ciPartitionArtifactsFixture());
+
+/** legacy-localを飛ばしたPRの実行環境。 */
+export const ciRuntimeSkippedLegacyFixture = () =>
+  runtimeFrom(ciPartitionSkippedLegacyFixture());

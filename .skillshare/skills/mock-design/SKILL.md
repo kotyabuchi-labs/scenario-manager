@@ -51,8 +51,8 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
    @@SCRIPT
    class Component extends DCLogic { renderVals() { … } }
    ```
-   - `nav`: `home` / `scenario` / `session` / `recruit` / `notice` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
-   - `guest: true` で未ログインのサイドメニュー（通知・マイページ・設定を出さない）。
+   - `nav`: `home` / `scenario` / `session` / `recruit` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
+   - `guest: true` で未ログインのサイドメニュー（マイページ・設定を出さない）。通知はサイドメニューに無く、ヘッダーのベルだけが入口（通知のボードは `none`）。
 2. 組み立てる: `node .claude/skills/mock-design/scripts/gen.mjs <画面名> <scratchpad の project フォルダ>`
 3. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `hlist` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
 
@@ -78,6 +78,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 
 - 足した・直したボードを表で示す（画面、置き場所、中身）。
 - 実装にない中身を描いたもの、統一ルールを変えたもの、モックと実装でずれていると気づいたものを分けて書く。
+- モックで約束（表示する条件・文言・操作の結果）が増えた・変わったら、要件定義書と関連する定義書を同じ変更の中で直す（`tdd-workflow.md` の「決め事・仕様が変わったら」）。
 - 統一ルールを変えたら、[references/consistency.md](references/consistency.md) を同じ変更の中で直す。実装へ伝える変更点の一覧が必要なら `docs/designs/` に書く（例: `docs/designs/mock-consistency-2026-12-02.md`）。
 
 ## ボードを画像にする（実装との見比べ）

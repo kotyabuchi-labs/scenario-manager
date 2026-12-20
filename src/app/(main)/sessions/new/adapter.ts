@@ -33,7 +33,10 @@ type NullableParamKeys =
  * StrictOmit により、型再生成でパラメータ名が変更された場合は
  * NullableParamKeys の該当キーでコンパイルエラーが発生する。
  */
-type CreateSessionRpcArgs = StrictOmit<GeneratedArgs, NullableParamKeys> & {
+export type CreateSessionRpcArgs = StrictOmit<
+  GeneratedArgs,
+  NullableParamKeys
+> & {
   p_scenario_id: string | null;
   p_scheduled_at: string | null;
   p_recruited_player_count: number | null;

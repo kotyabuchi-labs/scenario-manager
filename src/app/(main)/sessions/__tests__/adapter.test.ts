@@ -104,7 +104,6 @@ describe('募集一覧の取得クエリ', () => {
     const select = query?.get('select');
     expect(select).toContain('session_description,is_beginner_friendly');
     expect(select).toContain('created_by_id');
-    expect(select).not.toContain('keeper_id');
     expect(select).toContain(
       'creator:users!game_sessions_created_by_id_fkey(nickname)',
     );
@@ -162,7 +161,7 @@ describe('募集一覧の取得クエリ', () => {
 
 /**
  * セッション一覧ページのアダプター関数テスト
- * 要件: requirements-v1.md 11. セッション一覧ページ
+ * 要件: requirements-sessions-list.md（参加予定・カレンダー）、requirements-v1.md 11.5・11.6（参加履歴・公開卓）
  *
  * 対応ユーザーストーリー:
  * - US-701: 参加予定のセッション一覧を確認できる

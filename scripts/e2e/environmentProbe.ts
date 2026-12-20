@@ -1,4 +1,5 @@
 import { isNil } from 'ramda';
+import { z } from 'zod';
 
 import { ISOLATED_SUPABASE_PORTS } from '../../e2e/isolatedRuntime';
 import { runEnvironment } from './environment';
@@ -11,16 +12,23 @@ import {
   localCommandEnvironment,
   runLocalCommand,
 } from './environmentCommands';
+import { EnvironmentLockError } from './environmentDiagnostic';
 import { createDockerDriver } from './environmentDocker';
 import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
 import { createEnvironmentPlan } from './environmentOwnership';
 import { environmentLeaseSchema } from './environmentSchema';
+import {
+  delay,
+  ensureGateQueue,
+  reportGateBlocked,
+  reportGatePhase,
+} from './gateQueue';
 import { writeArtifact } from './ledgerArtifacts';
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -58,6 +66,180 @@ type EnvironmentProbeProgress = {
     | 'cleanup';
   runId?: string;
   workdir?: string;
+};
+
+/** `pnpm gate:queue` に出す段の中の進み具合。 */
+const PHASE_LABELS: Record<EnvironmentProbeProgress['phase'], string> = {
+  'checking-cli': 'CLIの確認',
+  locking: '順番待ち・環境lock',
+  'preparing-inputs': '入力の準備',
+  starting: 'Supabase起動中',
+  inspecting: 'DBの検査',
+  working: 'テスト実行中',
+  cleanup: '後片付け中',
+};
+
+/** 環境lockが取れないときに取り直す間隔。 */
+const LOCK_RETRY_MS = 15_000;
+/** 取れないまま、この時間を過ぎたら復旧手順も案内する。 */
+const LOCK_GUIDE_AFTER_MS = 120_000;
+/** 持ち主がもういない lock を待つ上限。 */
+const DEAD_LOCK_WAIT_MS = 5 * 60_000;
+/**
+ * 古い版の lock など、持ち主の生死が分からない場合の上限。キューを通らない古い版の
+ * 全件の検証（45分前後）を正常に待ち切れるよう、それより十分に長くする。
+ */
+const UNKNOWN_LOCK_WAIT_MS = 90 * 60_000;
+const MAX_PROCESS_ID = 2_147_483_647;
+const ENVIRONMENT_LOCK_STALLED = 'ENVIRONMENT_LOCK_STALLED';
+const lockOwnerSchema = z.object({
+  runId: z.string().min(1),
+  worktreeRoot: z.string().min(1),
+  ownerNonce: z.string().min(1),
+  pid: z.number().int().positive().max(MAX_PROCESS_ID).optional(),
+});
+
+/** 実際に競合した lock だけを読み、生死の判断と表示に使う。 */
+const readLockOwner = async (path: string) => {
+  try {
+    if (!(await lstat(path)).isFile()) return null;
+    const value: unknown = JSON.parse(await readFile(path, 'utf8'));
+    const parsed = lockOwnerSchema.safeParse(value);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    // 書き込み途中などで読めない lock の持ち主は不明とする。
+    return null;
+  }
+};
+
+/** signal 0 で存在だけを確かめる。アクセス拒否で持ち主がいないとは判断しない。 */
+const isProcessAlive = (pid: number): boolean | null => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error) {
+      if (error.code === 'ESRCH') return false;
+      if (error.code === 'EPERM') return true;
+    }
+    return null;
+  }
+};
+
+const conflictingLockPath = (error: unknown) => {
+  if (
+    !(error instanceof EnvironmentLockError) ||
+    error.operation !== 'lock-file'
+  )
+    return null;
+  const cause = error.cause instanceof Error ? error.cause.cause : null;
+  if (
+    cause instanceof Error &&
+    'code' in cause &&
+    cause.code === 'EEXIST' &&
+    'path' in cause &&
+    typeof cause.path === 'string'
+  )
+    return cause.path;
+  return null;
+};
+
+type LockWaitOptions = {
+  retryMs?: number;
+  deadAfterMs?: number;
+  unknownAfterMs?: number;
+  isProcessAlive?: typeof isProcessAlive;
+};
+type LockConflict = {
+  path: string;
+  nonce: string | undefined;
+  alive: boolean | null;
+  since: number;
+};
+
+/**
+ * 順番が来ても環境 lock が残っていれば、消さずに取り直す。
+ * 持ち主が動いている間は待ち、死んでいる場合と不明な場合で上限を分ける。
+ */
+export const acquireWhenFree = async (
+  options: Parameters<typeof acquireEnvironmentLock>[0],
+  signal: AbortSignal,
+  {
+    retryMs = LOCK_RETRY_MS,
+    deadAfterMs = DEAD_LOCK_WAIT_MS,
+    unknownAfterMs = UNKNOWN_LOCK_WAIT_MS,
+    isProcessAlive: checkProcess = isProcessAlive,
+  }: LockWaitOptions = {},
+) => {
+  const startedAt = performance.now();
+  let blockedSince: string | null = null;
+  let hasGuided = false;
+  let conflict: LockConflict | null = null;
+  try {
+    for (;;) {
+      signal.throwIfAborted();
+      let path: string;
+      try {
+        return await acquireEnvironmentLock(options);
+      } catch (error) {
+        const blockedPath = conflictingLockPath(error);
+        if (isNil(blockedPath)) throw error;
+        path = blockedPath;
+      }
+
+      const owner = await readLockOwner(path);
+      const pid = owner?.pid;
+      const alive = isNil(pid) ? null : checkProcess(pid);
+      const now = performance.now();
+      const waited = now - startedAt;
+      const nonce = owner?.ownerNonce;
+      // 持ち主や生死が変わったら、新しい状態になってからの待ち時間を測る。
+      if (
+        isNil(conflict) ||
+        conflict.path !== path ||
+        conflict.nonce !== nonce ||
+        conflict.alive !== alive
+      )
+        conflict = { path, nonce, alive, since: now };
+
+      const detail = `runId: ${owner?.runId ?? '不明'}、worktree: ${owner?.worktreeRoot ?? '不明'}、pid: ${pid ?? '不明'}、lock: ${path}`;
+      blockedSince ??= new Date().toISOString();
+      await reportGateBlocked({
+        reason: 'environment-lock',
+        detail,
+        since: blockedSince,
+      });
+
+      const limit = alive === false ? deadAfterMs : unknownAfterMs;
+      const elapsed = now - conflict.since;
+      if (alive !== true && elapsed >= limit) {
+        const reason =
+          alive === false
+            ? '持ち主の process が終了しています'
+            : '持ち主の生死を確認できません';
+        const message = `${ENVIRONMENT_LOCK_STALLED}: 環境lockを${Math.floor(waited / 1_000)}秒待っても取得できませんでした。${reason}。${detail}。docs/testing/e2e-environment.md の「ロック・所有権・後始末」の手順で残った資源とlockを確認してください。`;
+        process.stderr.write(`[gate-queue] ${message}\n`);
+        throw Object.assign(new Error(message), {
+          code: ENVIRONMENT_LOCK_STALLED,
+        });
+      }
+      process.stderr.write(
+        `[gate-queue] 環境lockが残っているため取り直しを待ちます。持ち主: ${detail}\n`,
+      );
+      if (!hasGuided && waited >= LOCK_GUIDE_AFTER_MS) {
+        hasGuided = true;
+        process.stderr.write(
+          `[gate-queue] ${Math.floor(waited / 60_000)}分取れていません。持ち主が動いていなければ、docs/testing/e2e-environment.md の手順で残った資源とlockを確かめてください。lockは自動では消しません。\n`,
+        );
+      }
+      await delay(
+        alive === true ? retryMs : Math.min(retryMs, limit - elapsed),
+        signal,
+      );
+    }
+  } finally {
+    if (!isNil(blockedSince)) await reportGateBlocked(null);
+  }
 };
 
 const probeWithSignal = async (
@@ -107,18 +289,22 @@ const probeWithSignal = async (
   const projectId = `sm-e2e-${runId}`;
   signal.throwIfAborted();
   progress({ phase: 'locking', runId });
-  const lock = await acquireEnvironmentLock({
-    registryRoot: join(
-      await realpath(tmpdir()),
-      'scenario-manager-e2e-locks-v1',
-    ),
-    repoKey: repoRoot,
-    worktreeRoot,
-    runId,
-    ownerNonce,
-    projectId,
-    ports: [...Object.values(PORTS), ...additionalPorts],
-  });
+  await ensureGateQueue({ worktreeRoot, signal });
+  const lock = await acquireWhenFree(
+    {
+      registryRoot: join(
+        await realpath(tmpdir()),
+        'scenario-manager-e2e-locks-v1',
+      ),
+      repoKey: repoRoot,
+      worktreeRoot,
+      runId,
+      ownerNonce,
+      projectId,
+      ports: [...Object.values(PORTS), ...additionalPorts],
+    },
+    signal,
+  );
   let isLifecycleOwner = false;
   try {
     signal.throwIfAborted();
@@ -348,6 +534,7 @@ export const probeEnvironment = async (
       root,
       controller.signal,
       (value) => {
+        reportGatePhase(PHASE_LABELS[value.phase]);
         try {
           onProgress?.(value);
         } catch {

@@ -12,7 +12,10 @@ import {
 } from './ciContext';
 import { runCiShard } from './ciShard';
 import { assertCiStaticReport } from './ciStaticReport';
-import { ciRuntimeFixture } from './fixtures/ciRuntime';
+import {
+  ciRuntimeFixture,
+  ciRuntimeSkippedLegacyFixture,
+} from './fixtures/ciRuntime';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { readArtifact } from './ledgerArtifacts';
@@ -58,6 +61,7 @@ const env = {
   CI_PLANNER_RESULT: 'success',
   CI_REQUIRED_RESULT: 'success',
   CI_LEGACY_RESULT: 'success',
+  CI_QUALITY_RESULT: 'success',
 };
 const signal = new AbortController().signal;
 const surface = surfaceLedgerFixture();
@@ -128,6 +132,18 @@ beforeEach(() => {
 });
 
 describe('CI worker', () => {
+  it('plannerが空にしたshardは実行せずに拒否する', async () => {
+    const skipped = ciRuntimeSkippedLegacyFixture();
+    artifacts.set('plan/manifest.json', skipped.fixture.manifest);
+    vi.mocked(readCiContext).mockResolvedValue(skipped.context);
+    vi.mocked(captureCiInputs).mockResolvedValue(skipped.initial);
+    vi.mocked(prepareVerificationDetails).mockResolvedValue(skipped.prepared);
+    await expect(runCiShard(root, env, 'legacy-local', signal)).rejects.toThrow(
+      '空のshard',
+    );
+    expect(vi.mocked(runVerification)).not.toHaveBeenCalled();
+  });
+
   it.each([
     'required',
     'legacy-local',
@@ -345,6 +361,7 @@ describe('CI aggregate', () => {
     'CI_PLANNER_RESULT',
     'CI_REQUIRED_RESULT',
     'CI_LEGACY_RESULT',
+    'CI_QUALITY_RESULT',
   ])('%sの失敗を成功artifactで代用しない', async (name) => {
     await expect(
       aggregateCiVerification(root, { ...env, [name]: 'skipped' }, signal),

@@ -1,6 +1,7 @@
 import { composeStories } from '@storybook/react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { fn } from 'storybook/test';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -25,10 +26,10 @@ const createProps = () =>
     hasKeeper: true,
     isLoggedIn: true,
     participantStatus: null,
-    onApply: vi.fn<RecruitmentApplyCardProps['onApply']>(async () =>
+    onApply: fn<RecruitmentApplyCardProps['onApply']>(async () =>
       ok(undefined),
     ),
-    onCancel: vi.fn<RecruitmentApplyCardProps['onCancel']>(async () =>
+    onCancel: fn<RecruitmentApplyCardProps['onCancel']>(async () =>
       ok(undefined),
     ),
   }) satisfies RecruitmentApplyCardProps;

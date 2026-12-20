@@ -1,4 +1,4 @@
-import { userEvent, within } from '@storybook/test';
+import { userEvent, within } from 'storybook/test';
 
 import { mockActivities } from './_mocks';
 import { ActivityTimeline } from './ActivityTimeline';

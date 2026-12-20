@@ -16,6 +16,7 @@ import { parseLedger } from './ledger';
 import { readFile } from 'node:fs/promises';
 
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { GitObjectFormat } from './gitObjects';
 
 const approvalSchema = z.strictObject({
   base: gitShaSchema,
@@ -67,10 +68,24 @@ export const resolveRevisions = async ({
   };
 };
 
-const readTree = (root: string, revision: string) => {
+type RevisionTree = {
+  format: GitObjectFormat;
+  entries: ReturnType<typeof readGitTree>;
+};
+
+// commitのSHAは中身を固定するので、同じ版のファイル一覧は1回だけGitから読む。
+// 検査は1回の実行で同じ比較元を何度も読み、そのたびにGitを3回起動していた。
+const trees = new Map<string, RevisionTree>();
+
+const readTree = (root: string, revision: string): RevisionTree => {
+  const key = `${root}\0${revision}`;
+  const cached = trees.get(key);
+  if (!isNil(cached)) return cached;
   const commit = assertGitCommit(root, revision);
   const format = gitObjectFormat(root);
-  return { format, entries: readGitTree(root, format, commit) };
+  const tree = { format, entries: readGitTree(root, format, commit) };
+  trees.set(key, tree);
+  return tree;
 };
 
 const findBlob = (
@@ -105,6 +120,27 @@ export const readRevisionFile = (
   return readGitBlobs(root, format, [entry.oid])
     .get(entry.oid)
     ?.toString('utf8');
+};
+
+/** 固定commitのディレクトリ直下にある名前を返す。 */
+export const readRevisionDirectoryNames = (
+  root: string,
+  revision: string,
+  directory: string,
+) => {
+  assertGitPath(directory);
+  const { entries } = readTree(root, revision);
+  const prefix = `${directory}/`;
+  if (
+    entries.some(
+      ({ path }) => path === directory || directory.startsWith(`${path}/`),
+    )
+  )
+    throw new Error(`${directory}: ディレクトリではありません`);
+  return entries
+    .filter(({ path }) => path.startsWith(prefix))
+    .map(({ path }) => path.slice(prefix.length))
+    .filter((name) => !name.includes('/'));
 };
 
 /** 比較元の台帳をGit objectから再構成し、部分欠落を未導入扱いにしない。 */

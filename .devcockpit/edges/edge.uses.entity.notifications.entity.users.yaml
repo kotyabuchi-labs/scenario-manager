@@ -2,5 +2,5 @@ id: edge.uses.entity.notifications.entity.users
 kind: uses
 source: entity.notifications
 target: entity.users
-label: user_id
+label: recipient_id
 properties: {}

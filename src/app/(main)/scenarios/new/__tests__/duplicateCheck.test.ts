@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  *
  * 注意: Supabase接続が必要なため、Vitest単体実行時はスキップされる。
  *
- * 要件: requirements-scenario-new.md
+ * 要件: requirements-scenarios-new.md
  *
  * テストID対応:
  * - SN-30: 同一システムで同名シナリオが存在する場合、エラーメッセージが表示される

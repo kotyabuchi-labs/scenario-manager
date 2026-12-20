@@ -22,7 +22,6 @@ const meta = {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      defaultValue: 'md',
     },
   },
 } satisfies Meta<typeof Menu.Root>;

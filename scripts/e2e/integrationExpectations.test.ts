@@ -7,14 +7,14 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の34条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の119条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(34);
+    expect(expected).toHaveLength(119);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
-    expect(applications).toHaveLength(10);
+    expect(applications).toHaveLength(33);
     expect(
       applications.find(({ claim }) => claim.variant === 'outsider-self')
         ?.actorBindings,
@@ -128,6 +128,55 @@ describe('integration必要集合', () => {
     'session-application-cancel',
     'session-application-cancel-deny',
     'session-application-cancel-invalid',
+    'session-application-approve',
+    'session-application-approve-deny',
+    'session-application-approve-invalid',
+    'session-withdraw',
+    'session-withdraw-deny',
+    'session-withdraw-invalid',
+    'session-cancel',
+    'session-cancel-deny',
+    'session-cancel-invalid',
+    'session-phase-update',
+    'session-phase-update-deny',
+    'session-phase-update-invalid',
+    'session-create-rpc',
+    'session-create-rpc-deny',
+    'session-create-rpc-atomic',
+    'notifications-create-application-received',
+    'notifications-create-application-approved',
+    'notifications-create-schedule-requested-on-approval',
+    'notifications-create-participant-added',
+    'notifications-create-participant-withdrawn',
+    'notifications-create-no-notice-on-cancel',
+    'notifications-create-no-notice-on-pending-withdrawal',
+    'notifications-create-no-self-notice',
+    'notifications-create-unread-on-create',
+    'notifications-create-date-confirmed',
+    'notifications-create-session-cancelled',
+    'notifications-create-session-cancelled-by-phase',
+    'feedback-status-update',
+    'feedback-status-update-deny',
+    'feedback-status-update-invalid',
+    'feedback-comment-create',
+    'feedback-comment-create-deny',
+    'feedback-comment-create-invalid',
+    'feedback-delete',
+    'feedback-delete-deny',
+    'feedback-delete-invalid',
+    'notifications-create-feedback-status-changed',
+    'notifications-create-feedback-official-comment',
+    'notifications-create-no-notice-on-unofficial-comment',
+    'notifications-lifecycle-feedback-deleted',
+    'notifications-summary-read',
+    'notifications-summary-read-deny',
+    'notifications-mark-read',
+    'notifications-mark-read-deny',
+    'notifications-mark-read-invalid',
+    'notifications-mark-all-read',
+    'notifications-mark-all-read-deny',
+    'notifications-mark-all-read-invalid',
+    'notifications-no-direct-write',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)
@@ -162,6 +211,18 @@ describe('integration必要集合', () => {
       for (const execution of item.executions)
         execution.actorBindings = [{ role: 'operator', actor: 'creator-only' }];
     expect(() => createIntegrationExpectations(ledger, collection)).toThrow();
+  });
+
+  it('通知の表に無いcaseを通知fixtureとして受け付けない', async () => {
+    const { ledger, collection } = await integrationLedgerFixture();
+    const item = ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === 'schedule-action-allow');
+    if (!item) throw new Error('日程fixture不足');
+    item.fixture = 'notification';
+    expect(() => createIntegrationExpectations(ledger, collection)).toThrow(
+      'caseとfixture',
+    );
   });
 
   it('caseを残して1つの申請variantと実登録だけを減らしても拒否する', async () => {

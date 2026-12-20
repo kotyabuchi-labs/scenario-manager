@@ -1,9 +1,12 @@
+import { isNil } from 'ramda';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { SOURCE_READING_TESTS } from './e2eToolsSourceReaders';
 import { runLocalCommand } from './environmentCommands';
 import { captureInputs } from './fingerprint';
 import { snapshotFixture } from './fixtures/selection';
 import { verificationFixture } from './fixtures/verification';
+import { ensureGateQueue, planGateRun, reportGateStep } from './gateQueue';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { runQualityChanged } from './qualityChanged';
@@ -18,6 +21,7 @@ import { loadVerificationArtifacts } from './verificationReceipt';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  existsSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
@@ -36,6 +40,12 @@ vi.mock('./environmentCommands', async (original) => ({
   runLocalCommand: vi.fn(),
 }));
 vi.mock('./fingerprint', () => ({ captureInputs: vi.fn() }));
+vi.mock('./gateQueue', () => ({
+  ensureGateQueue: vi.fn(async () => {}),
+  planGateRun: vi.fn(),
+  reportGateStage: vi.fn(),
+  reportGateStep: vi.fn(),
+}));
 vi.mock('./gitSnapshot', () => ({ captureGitSnapshot: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runChangedVerification', () => ({
@@ -55,6 +65,12 @@ const PRIVATE = 'fixture-token=private-text';
 const TEMP = realpathSync(tmpdir());
 const roots: string[] = [];
 const SNAPSHOT = snapshotFixture([]);
+const CHANGED_SOURCE = 'src/app/globals.css';
+const RUNTIME_INPUT = 'styled-system/css/index.mjs';
+const SOURCE_SNAPSHOT = snapshotFixture([
+  { origin: 'unstaged', status: 'M', newPath: CHANGED_SOURCE },
+]);
+const DECLARED_TESTS = SOURCE_READING_TESTS.map(({ file }) => file);
 const INPUTS: Awaited<ReturnType<typeof captureInputs>> = {
   schemaVersion: 1,
   algorithm: 'sha256',
@@ -68,6 +84,35 @@ const temporaryRoot = () => {
   const root = mkdtempSync(join(TEMP, 'quality-changed-'));
   roots.push(root);
   return root;
+};
+
+const writeToolsReport = (resultFile: string, files: string[]) => {
+  writeFileSync(
+    resultFile,
+    JSON.stringify({
+      numTotalTests: files.length,
+      testResults: files.map((file) => ({
+        name: join(ROOT, file).replaceAll('\\', '/'),
+      })),
+    }),
+  );
+};
+
+const mockRelatedRun = (files: string[]) => {
+  const directory = temporaryRoot();
+  const resultFile = join(directory, 'e2e-tools-results.json');
+  vi.mocked(captureGitSnapshot).mockReturnValue({
+    snapshot: {
+      ...SOURCE_SNAPSHOT,
+      reasons: [{ code: 'UNVERSIONED_RUNTIME_INPUT', paths: [RUNTIME_INPUT] }],
+    },
+  });
+  vi.mocked(prepareVerificationDirectory).mockReturnValue(directory);
+  vi.mocked(runLocalCommand).mockImplementation(async (_tool, args) => {
+    if (args[1] === 'related') writeToolsReport(resultFile, files);
+    return '';
+  });
+  return resultFile;
 };
 
 const mockSelection = (
@@ -200,8 +245,10 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
   const { partialId, fullId } = mockSelection('partial', true);
   const result = await runQualityChanged(ROOT, { base: 'HEAD' });
   expect(result).toMatchObject({
+    schemaVersion: 2,
     status: 'passed',
     phase: 'complete',
+    e2eTools: { scope: 'full', reason: 'EMPTY_DIFF', paths: [] },
     verifiedRunIds: [partialId, fullId],
   });
   expect(
@@ -248,6 +295,224 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
     'test-results/quality/changed.json',
     expect.stringContaining(result.qualityId),
   );
+});
+
+it('src の変更と版管理外の実入力で related を実行し、両方の receipt に保存する', async () => {
+  mockSelection('partial');
+  const executedTests = [...DECLARED_TESTS, 'scripts/e2e/selection.test.ts'];
+  const resultFile = mockRelatedRun([...executedTests].reverse());
+  const result = await runQualityChanged(ROOT, { base: 'HEAD', shadow: false });
+
+  expect(vi.mocked(runLocalCommand).mock.calls.at(-1)?.[1].slice(1)).toEqual([
+    'related',
+    '--run',
+    '--config',
+    'scripts/e2e/vitest.config.ts',
+    '--reporter=default',
+    '--reporter=json',
+    `--outputFile.json=${resultFile}`,
+    CHANGED_SOURCE,
+    RUNTIME_INPUT,
+    ...DECLARED_TESTS,
+  ]);
+  expect(result).toMatchObject({
+    schemaVersion: 2,
+    status: 'passed',
+    checks: { 'test:e2e-tools': 'passed' },
+  });
+  expect(result.e2eTools).toEqual({
+    scope: 'related',
+    sources: [CHANGED_SOURCE],
+    runtimeInputs: [RUNTIME_INPUT],
+    declaredTests: DECLARED_TESTS,
+    executedTests: executedTests.sort(),
+  });
+  const contents = `${JSON.stringify(result, null, 2)}\n`;
+  expect(writeArtifact).toHaveBeenCalledWith(
+    ROOT,
+    result.receiptPath,
+    contents,
+  );
+  expect(writeArtifact).toHaveBeenCalledWith(
+    ROOT,
+    'test-results/quality/changed.json',
+    contents,
+  );
+});
+
+it.each([
+  ['呼び出したセッションの ID', 'local_0123-abcd', 'local_0123-abcd'],
+  ['セッションが無ければ null', undefined, null],
+])('最初の保存から changed.json に%sを書く', async (_label, id, expected) => {
+  const env = { ...process.env };
+  Reflect.deleteProperty(env, 'CLAUDE_CODE_HOST_SESSION_ID');
+  if (!isNil(id)) env.CLAUDE_CODE_HOST_SESSION_ID = id;
+  const result = await runQualityChanged(ROOT, {
+    base: 'HEAD',
+    shadow: false,
+    env,
+  });
+
+  const first = vi
+    .mocked(writeArtifact)
+    .mock.calls.find(
+      ([, path]) => path === 'test-results/quality/changed.json',
+    );
+  expect(JSON.parse(String(first?.[2]))).toMatchObject({
+    status: 'running',
+    sessionId: expected,
+  });
+  expect(result.sessionId).toBe(expected);
+});
+
+it('並んだ時刻・順番が来た時刻・終わった時刻を changed.json に書く', async () => {
+  const ARRIVED = '2026-12-16T01:00:00.000Z';
+  const STARTED = '2026-12-16T01:04:00.000Z';
+  const FINISHED = '2026-12-16T01:42:00.000Z';
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(ARRIVED));
+    vi.mocked(ensureGateQueue).mockImplementation(async () => {
+      vi.setSystemTime(new Date(STARTED));
+    });
+    const capture = vi.mocked(captureInputs).getMockImplementation();
+    vi.mocked(captureInputs).mockImplementation(async (...args) => {
+      vi.setSystemTime(new Date(FINISHED));
+      if (isNil(capture))
+        throw new Error('captureInputs の既定のモックがありません');
+      return capture(...args);
+    });
+    const result = await runQualityChanged(ROOT, {
+      base: 'HEAD',
+      shadow: false,
+    });
+
+    const first = vi
+      .mocked(writeArtifact)
+      .mock.calls.find(
+        ([, path]) => path === 'test-results/quality/changed.json',
+      );
+    expect(JSON.parse(String(first?.[2]))).toMatchObject({
+      status: 'running',
+      arrivedAt: ARRIVED,
+      startedAt: null,
+      finishedAt: null,
+    });
+    expect(result).toMatchObject({
+      arrivedAt: ARRIVED,
+      startedAt: STARTED,
+      finishedAt: FINISHED,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('全体の段を品質検査・選択の順に予定し、各段の始まりと終わりを報告する', async () => {
+  mockSelection('full-required');
+  const SELECTION_ID = '3'.repeat(12);
+  const selected = vi.mocked(runChangedVerification).getMockImplementation();
+  vi.mocked(runChangedVerification).mockImplementation(async (...args) => {
+    args[1]?.onReceipt?.({
+      phase: 'full-required',
+      selectionId: SELECTION_ID,
+      receiptPath: `test-results/verification/${SELECTION_ID}/selection-receipt.json`,
+    });
+    if (isNil(selected))
+      throw new Error('runChangedVerification の既定のモックがありません');
+    return selected(...args);
+  });
+  const result = await runQualityChanged(ROOT, { base: 'HEAD', shadow: false });
+
+  expect(result).toMatchObject({ status: 'passed', failure: null });
+  expect(vi.mocked(planGateRun).mock.calls).toEqual([
+    [['check:ci', 'typecheck', 'test:unit', 'test:e2e-tools', 'selection']],
+  ]);
+  expect(vi.mocked(reportGateStep).mock.calls).toEqual([
+    ['check:ci', 'running'],
+    ['check:ci', 'passed'],
+    ['typecheck', 'running'],
+    ['typecheck', 'passed'],
+    ['test:unit', 'running'],
+    ['test:unit', 'passed'],
+    ['test:e2e-tools', 'running'],
+    ['test:e2e-tools', 'passed'],
+    ['selection', 'running'],
+    ['selection', 'passed'],
+  ]);
+});
+
+it('checkpoint の前に related のレポートを照合し、宣言テストが欠けていれば差分選択を起動しない', async () => {
+  const resultFile = mockRelatedRun(DECLARED_TESTS.slice(1));
+  vi.mocked(captureInputs).mockImplementation(async () => {
+    // checkpoint で補われるファイルを、照合時点では実行済みとみなさない。
+    if (existsSync(resultFile)) writeToolsReport(resultFile, DECLARED_TESTS);
+    return INPUTS;
+  });
+  const result = await runQualityChanged(ROOT, { base: 'HEAD' });
+
+  expect(result).toMatchObject({
+    status: 'failed',
+    phase: 'test:e2e-tools',
+    failure: 'QUALITY_CHECK_FAILED',
+    checks: { 'test:e2e-tools': 'failed' },
+    e2eTools: {
+      scope: 'related',
+      sources: [CHANGED_SOURCE],
+      runtimeInputs: [RUNTIME_INPUT],
+      declaredTests: DECLARED_TESTS,
+      executedTests: null,
+    },
+  });
+  expect(runChangedVerification).not.toHaveBeenCalled();
+});
+
+it.each([
+  { forceFull: false, reason: 'OUTSIDE_SCOPE', paths: ['e2e/example.spec.ts'] },
+  { forceFull: true, reason: 'FORCED', paths: [] },
+])('$reason では e2e-tools に固定の全件引数を渡す', async ({
+  forceFull,
+  reason,
+  paths,
+}) => {
+  const snapshot = forceFull
+    ? SOURCE_SNAPSHOT
+    : snapshotFixture([
+        ...SOURCE_SNAPSHOT.changedPaths,
+        { origin: 'unstaged', status: 'M', newPath: 'e2e/example.spec.ts' },
+      ]);
+  vi.mocked(captureGitSnapshot).mockReturnValue({ snapshot });
+  mockSelection(forceFull ? 'full-required' : 'partial');
+
+  const result = await runQualityChanged(ROOT, {
+    base: 'HEAD',
+    forceFull,
+    shadow: false,
+  });
+
+  expect(vi.mocked(runLocalCommand).mock.calls.at(-1)?.[1].slice(1)).toEqual([
+    'run',
+    '--config',
+    'scripts/e2e/vitest.config.ts',
+  ]);
+  expect(result.status).toBe('passed');
+  expect(result.e2eTools).toEqual({ scope: 'full', reason, paths });
+});
+
+it('前段も含めて順番待ちに並んでから入力を固定する', async () => {
+  mockSelection('partial', true);
+  const order: string[] = [];
+  vi.mocked(ensureGateQueue).mockImplementation(async () => {
+    order.push('queue');
+  });
+  vi.mocked(captureInputs).mockImplementation(async () => {
+    order.push('inputs');
+    return INPUTS;
+  });
+  await runQualityChanged(ROOT, { base: 'HEAD' });
+  expect(order[0]).toBe('queue');
+  expect(order).toContain('inputs');
+  expect(ensureGateQueue).toHaveBeenCalledTimes(1);
 });
 
 it('差分準備の各段階と子receiptを親へ保存し、安全な内容だけをstderrへ出す', async () => {
@@ -357,6 +622,9 @@ it('全件fallbackの同じrunを二重に照合しない', async () => {
 
 it('CIでは静的比較のSHAと影響比較のSHAを分けて固定する', async () => {
   const staticBase = 'e'.repeat(40);
+  vi.mocked(captureGitSnapshot).mockReturnValue({
+    snapshot: { ...SOURCE_SNAPSHOT, mode: 'ci' },
+  });
   vi.mocked(resolveRevisions).mockResolvedValue({
     base: staticBase,
     head: SNAPSHOT.head,
@@ -374,7 +642,11 @@ it('CIでは静的比較のSHAと影響比較のSHAを分けて固定する', as
   });
   mockSelection('docs-only');
   const result = await runQualityChanged(ROOT, { shadow: false });
-  expect(result).toMatchObject({ status: 'passed', base: SNAPSHOT.base });
+  expect(result).toMatchObject({
+    status: 'passed',
+    base: SNAPSHOT.base,
+    e2eTools: { scope: 'full', reason: 'CI', paths: [] },
+  });
   expect(captureGitSnapshot).toHaveBeenCalledWith(
     expect.objectContaining({ base: SNAPSHOT.base, eventBase: staticBase }),
   );
@@ -483,6 +755,41 @@ it('中断をコマンドへ伝え、コマンドが終了するまでrunを完�
   expect(runChangedVerification).not.toHaveBeenCalled();
 });
 
+it('指定した検査だけを固定順で実行し、未指定の検査も固定コマンドを照合する', async () => {
+  await runQualityChecks({
+    root: ROOT,
+    directory: DIRECTORY,
+    signal: new AbortController().signal,
+    checks: ['typecheck', 'check:ci'],
+  });
+  expect(
+    vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args.slice(1)),
+  ).toEqual([['check'], ['typegen'], ['--noEmit']]);
+  vi.mocked(runLocalCommand).mockClear();
+  const root = temporaryRoot();
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({
+      scripts: {
+        'check:ci': 'biome check',
+        typecheck:
+          'next typegen && node node_modules/@typescript/native/bin/tsc --noEmit',
+        'test:unit': 'vitest run --passWithNoTests',
+        'test:e2e-tools': 'vitest run --config scripts/e2e/vitest.config.ts',
+      },
+    }),
+  );
+  await expect(
+    runQualityChecks({
+      root,
+      directory: root,
+      signal: new AbortController().signal,
+      checks: ['check:ci'],
+    }),
+  ).rejects.toThrow('固定コマンド');
+  expect(runLocalCommand).not.toHaveBeenCalled();
+});
+
 it('package scriptが固定のreadonlyコマンドから逸脱した場合は実行しない', async () => {
   const root = temporaryRoot();
   writeFileSync(
@@ -519,10 +826,12 @@ it('実CLIはbase未指定の一時cwdで準備段階の失敗とreceiptを返�
   expect(output.stderr).toBe('');
   const receipt = JSON.parse(output.stdout);
   expect(receipt).toMatchObject({
+    schemaVersion: 2,
     status: 'failed',
     phase: 'preparation',
     failure: 'PREPARATION_FAILED',
     checks: {},
+    e2eTools: null,
   });
   expect(
     JSON.parse(

@@ -1,0 +1,506 @@
+[
+  {
+    "target": "page:src/app/(main)/notifications/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "通知の画面をPCとスマホで開くと、見出し「通知」と未読の件数、左の列の「通知の種類」、日ごとのまとまり（今日・昨日・今週・それより前）の見出しの下に通知の行が出る。未ログインならログインを促す表示が出て、通知の行は1件も出ない。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/notifications/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "通知の画面の読み込み中をPCとスマホで表示し、「通知を読み込み中」を状態として通知する。プレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/loading.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/notifications/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "通知の読み出しに失敗したときの画面をPCとスマホで表示し、「通知の取得に失敗しました」と再試行のボタンを出す。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/error.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cd2c96e006a21fe5c2ba3cb3a5b466191c3572f23583c3093e84471330428a91",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの未ログインの通知の画面のStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e94012aaf89cbeecdca33479a82a8136c83082772ee5b21f174fed36a1891610",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの未ログインの通知の画面のStoryで、「トップへ戻る」はサイトのトップ（/）へのリンクになっている。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e9b551bc4f685971d66b8f0be8bf6bc90c27b01ef970b3c7ac7cb564e6c37e80",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで通知のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したresetが1回呼ばれる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ff83d5e7631855ae7b9ce906c0169d721953fe49751a423c545d296d53be613c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの、通知が31件ある通知の画面のStoryを「すべて」で開くと最初に30件が出る。「もっと見る」を押すと31件目が出て、ボタンが消える。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationList/NotificationList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの、未読の通知が無い通知の画面のStoryでは「未読の通知はありません」が出る。「すべての通知を見る」を押すと、その表示が消えて既読の通知が日ごとのまとまりで出る。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d2f8c45d9cfc33758dc6b3dc789b6f56dbbc16b2bf994b60db7b25f12b2f10ed",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで種類に「フィードバック」を選んで「すべて既読にする」を押すと、フィードバックの未読が無くなりボタンが押せなくなる。「セッション」に切り替えると未読の通知が残っていて、ボタンは押せる。未読の通知が無いStoryではボタンが押せない。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/_components/NotificationsContent/NotificationsContent.tsx",
+          "src/app/(main)/notifications/_components/NotificationsContent/useNotificationRead.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/NotificationRow/NotificationRow.tsx#NotificationRow",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "隔離された受け手が通知の画面を「すべて」で開くと、未読の通知の行に「未読」が出る。その行を押して通知の画面から移ったあと、通知の画面を開き直すと、その通知は「未読」の無い既読の行として出て、未読の件数は0件になる。",
+        "basis": [
+          "e2e/isolated/notifications.spec.ts",
+          "src/components/blocks/NotificationRow/NotificationRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2f58d71ef66587a539273c272ae83f4380c18b823364e56dc6094aab712b49c0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで、「表示する通知」の「すべて」を押すと既読の通知も日ごとのまとまりで出て、「未読だけ」を押すと既読だけの日のまとまりが消える。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:31a4f7791b4f425ea73d54cab8f7dad2e844bfe97c7485941d76b74d144b02c2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで、「表示する通知」の「すべて」を押すと既読の通知も日ごとのまとまりで出て、「未読だけ」を押すと既読だけの日のまとまりが消える。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationViewFilter/NotificationViewFilter.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:10eab3c211de4b43ef7033b2afebfb152a74e484c0a6463532acf433b189902d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:712f528d9ca40eec54134c88af3709abbd6c2fb6a985fb0a8749598e376947a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e6aabe42d0c80deff4126485fc6ac0bc407000be08294967bcf793ed699daf5e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -1,4 +1,4 @@
-import type { ScenarioListItem } from '../../interface';
+import type { ScenarioCategoryCounts, ScenarioListItem } from '../../interface';
 
 const timestamp = '2026-07-01T00:00:00.000Z';
 
@@ -155,3 +155,11 @@ export const scenarios = [
     createdAt: '2026-07-06T00:00:00.000Z',
   }),
 ];
+
+/** 未ログインでは個人の分類（お気に入り・プレイ済み・未プレイ）の件数が無い */
+export const guestCategoryCounts: ScenarioCategoryCounts = {
+  all: 128,
+  fav: null,
+  played: null,
+  unplayed: null,
+};

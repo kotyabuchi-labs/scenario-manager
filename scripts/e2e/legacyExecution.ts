@@ -19,11 +19,11 @@ type LegacyExecutionInput = {
   legacy: unknown;
   execution: unknown;
   baselineExecution?: unknown;
-  /** 比較元で延期した旧testのうち、記録で本文変更・廃止を認めた key。 */
-  deferredLiveChanges?: DeferredLiveChanges;
+  /** 比較元の行のうち、移行記録で本文変更（延期した旧testのみ）・削除を認めた key。 */
+  baselineChanges?: BaselineChanges;
   results?: unknown;
 };
-type DeferredLiveChanges = {
+type BaselineChanges = {
   rebaselined: ReadonlySet<string>;
   retired: ReadonlySet<string>;
 };
@@ -65,7 +65,7 @@ const checkBaseline = (
   baseline: LegacyExecution,
   current: Map<string, LegacyExecutionEntry>,
   add: AddIssue,
-  deferredLive: DeferredLiveChanges,
+  changes: BaselineChanges,
 ) => {
   const previous = entriesByKey(baseline, 'DUPLICATE_BASELINE', add);
   for (const entry of current.values()) {
@@ -96,7 +96,7 @@ const checkBaseline = (
       !(
         old.disposition === 'deferred-live' &&
         entry.disposition === 'deferred-live' &&
-        deferredLive.rebaselined.has(entry.key)
+        changes.rebaselined.has(entry.key)
       )
     )
       add(
@@ -137,7 +137,7 @@ const checkBaseline = (
       );
   }
   for (const key of previous.keys())
-    if (!current.has(key) && !deferredLive.retired.has(key))
+    if (!current.has(key) && !changes.retired.has(key))
       add('REMOVED_EXECUTION_ENTRY', key, '旧testの実行先が失われています。');
 };
 
@@ -426,7 +426,7 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       legacyExecutionSchema.parse(input.baselineExecution),
       entries,
       add,
-      input.deferredLiveChanges ?? {
+      input.baselineChanges ?? {
         rebaselined: new Set(),
         retired: new Set(),
       },

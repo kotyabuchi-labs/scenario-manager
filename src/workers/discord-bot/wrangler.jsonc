@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  // シナプレ管理くん Discord Bot（HTTP Interactions + Cron）
+  // secrets: DISCORD_BOT_TOKEN / DISCORD_PUBLIC_KEY / DISCORD_APPLICATION_ID /
+  //          SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY
+  //   pnpm wrangler secret put <NAME> -c src/workers/discord-bot/wrangler.jsonc
+  "name": "scenario-manager-discord-bot",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // LogTape の出力レベル判定（src/lib/logger.ts）に使う
+  "vars": {
+    "NODE_ENV": "production",
+    "APP_BASE_URL": "https://scenario-manager.kotyabuchi.workers.dev"
+  },
+  "triggers": {
+    // 無料プランの Cron Triggers はアカウントあたり5本。通知（1本目）とチャンネルの同期・削除（2本目）の2本に抑える。
+    // 2本目は schedules.ts の CHANNEL_MAINTENANCE_CRON と一致させる
+    "crons": ["*/10 * * * *", "5,15,25,35,45,55 * * * *"]
+  },
+  "observability": {
+    "logs": { "enabled": true }
+  }
+}

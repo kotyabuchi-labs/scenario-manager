@@ -39,6 +39,51 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_guilds: {
+        Row: {
+          configured_by_discord_id: string;
+          created_at: string;
+          guild_id: string;
+          is_reminder_enabled: boolean;
+          notify_channel_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          configured_by_discord_id: string;
+          created_at?: string;
+          guild_id: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          configured_by_discord_id?: string;
+          created_at?: string;
+          guild_id?: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      discord_notification_log: {
+        Row: {
+          created_at: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Insert: {
+          created_at?: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Update: {
+          created_at?: string;
+          is_delivered?: boolean;
+          notification_key?: string;
+        };
+        Relationships: [];
+      };
       feedback_comments: {
         Row: {
           comment_id: string;
@@ -374,45 +419,82 @@ export type Database = {
       };
       notifications: {
         Row: {
+          actor_id: string | null;
+          comment_id: string | null;
           created_at: string;
+          feedback_id: string | null;
+          feedback_status:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read: boolean;
-          link_url: string | null;
-          message: string;
           notification_id: string;
-          title: string;
+          recipient_id: string;
+          session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
-          updated_at: string;
-          user_id: string;
         };
         Insert: {
+          actor_id?: string | null;
+          comment_id?: string | null;
           created_at?: string;
+          feedback_id?: string | null;
+          feedback_status?:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read?: boolean;
-          link_url?: string | null;
-          message: string;
-          notification_id: string;
-          title: string;
+          notification_id?: string;
+          recipient_id: string;
+          session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
-          updated_at?: string;
-          user_id: string;
         };
         Update: {
+          actor_id?: string | null;
+          comment_id?: string | null;
           created_at?: string;
+          feedback_id?: string | null;
+          feedback_status?:
+            | Database['public']['Enums']['feedback_status']
+            | null;
           is_read?: boolean;
-          link_url?: string | null;
-          message?: string;
           notification_id?: string;
-          title?: string;
+          recipient_id?: string;
+          session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
-          updated_at?: string;
-          user_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'notifications_user_id_fkey';
-            columns: ['user_id'];
+            foreignKeyName: 'notifications_actor_id_fkey';
+            columns: ['actor_id'];
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedback_comments';
+            referencedColumns: ['comment_id'];
+          },
+          {
+            foreignKeyName: 'notifications_feedback_id_fkey';
+            columns: ['feedback_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedbacks';
+            referencedColumns: ['feedback_id'];
+          },
+          {
+            foreignKeyName: 'notifications_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'notifications_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
           },
         ];
       };
@@ -602,6 +684,66 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      session_discord_channels: {
+        Row: {
+          category_id: string | null;
+          category_name: string | null;
+          channels: Json;
+          created_at: string;
+          delete_after: string | null;
+          guild_id: string;
+          is_ready: boolean;
+          last_synced_at: string | null;
+          session_id: string;
+          synced_members: Json;
+          template_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          category_id?: string | null;
+          category_name?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id: string;
+          is_ready?: boolean;
+          last_synced_at?: string | null;
+          session_id: string;
+          synced_members?: Json;
+          template_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          category_name?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id?: string;
+          is_ready?: boolean;
+          last_synced_at?: string | null;
+          session_id?: string;
+          synced_members?: Json;
+          template_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_discord_channels_guild_id_fkey';
+            columns: ['guild_id'];
+            isOneToOne: false;
+            referencedRelation: 'discord_guilds';
+            referencedColumns: ['guild_id'];
+          },
+          {
+            foreignKeyName: 'session_discord_channels_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
           },
         ];
       };
@@ -849,6 +991,8 @@ export type Database = {
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
+          discord_dm_answered_at: string | null;
+          discord_dm_enabled: boolean;
           favorite_scenarios: string | null;
           image: string | null;
           lastlogin_at: string | null;
@@ -863,6 +1007,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;
@@ -877,6 +1023,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;
@@ -1041,6 +1189,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      request_character_sheets: {
+        Args: { p_session_id: string };
+        Returns: string;
+      };
       search_scenarios: {
         Args: {
           p_author?: string;
@@ -1103,9 +1255,16 @@ export type Database = {
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
       notification_type:
+        | 'APPLICATION_RECEIVED'
+        | 'APPLICATION_APPROVED'
+        | 'PARTICIPANT_ADDED'
+        | 'PARTICIPANT_WITHDRAWN'
+        | 'SCHEDULE_REQUESTED_ON_APPROVAL'
+        | 'DATE_CONFIRMED'
+        | 'SESSION_CANCELLED'
+        | 'CHARACTER_SHEET_REQUESTED'
         | 'FEEDBACK_STATUS_CHANGED'
-        | 'FEEDBACK_COMMENT'
-        | 'FEEDBACK_MERGED';
+        | 'FEEDBACK_COMMENT';
       participant_status: 'PENDING' | 'CONFIRMED' | 'WITHDRAWN';
       participant_type: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
       role: 'MODERATOR' | 'MEMBER';
@@ -1265,9 +1424,16 @@ export const Constants = {
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
       notification_type: [
+        'APPLICATION_RECEIVED',
+        'APPLICATION_APPROVED',
+        'PARTICIPANT_ADDED',
+        'PARTICIPANT_WITHDRAWN',
+        'SCHEDULE_REQUESTED_ON_APPROVAL',
+        'DATE_CONFIRMED',
+        'SESSION_CANCELLED',
+        'CHARACTER_SHEET_REQUESTED',
         'FEEDBACK_STATUS_CHANGED',
         'FEEDBACK_COMMENT',
-        'FEEDBACK_MERGED',
       ],
       participant_status: ['PENDING', 'CONFIRMED', 'WITHDRAWN'],
       participant_type: ['KEEPER', 'PLAYER', 'SPECTATOR'],

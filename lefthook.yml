@@ -7,6 +7,13 @@ pre-commit:
     # lint・型・全体テストはquality:changedとCI plannerの共通ゲートで実行する。
     # hookはindex上の台帳だけを検査し、working treeをcommit内容の保証にしない。
 
+    # 要件定義書の書式。台帳と同じく、作業ツリーではなく index の内容を検査する。
+    - name: requirements-check
+      glob:
+        - ".claude/requirements/**"
+      run: pnpm requirements:check --staged
+      fail_text: "要件定義書の書式検査に失敗しました"
+
     - name: agents-md-sync
       glob:
         - ".claude/rules/*.md"
@@ -21,3 +28,37 @@ pre-commit:
         - ".skillshare/**"
       run: skillshare sync -p && git add .claude/skills .agents/skills
       fail_text: "スキルの同期に失敗しました。skillshare をインストールしてから pnpm skills:sync を実行してください"
+
+    # 要件と台帳のビュワーのデータ（test-results/req-viewer/data.json）を作り直す。
+    # data.json はコミットしない生成物なので、作り直さないと古いまま残る。実装の行の抜粋も
+    # 表示するため入力は src 全体に及ぶので、絞り込まずに毎回流す（約2秒）。
+    # 生成に失敗してもコミットは止めない（ビュワーは確認用で、コミット内容の検査ではない）。
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました（コミットは続けます）。pnpm req-viewer で確かめてください"
+
+# main を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
+post-merge:
+  jobs:
+    # 取り込みで pnpm-lock.yaml が変わっていれば、依存をそろえる（scripts/e2e/ensureDeps.mjs）。
+    # 古い依存のままだと、古い Next が書いた next-env.d.ts などで品質ゲートが落ちる。
+    # ビュワーの生成が新しい依存を使えるよう、req-viewer より前に置く。
+    - name: ensure-deps
+      run: node scripts/e2e/ensureDeps.mjs .
+
+    - name: req-viewer
+      run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました。pnpm req-viewer で確かめてください"
+
+# ブランチを切り替えたとき（3番目の引数が 1）だけ、依存をそろえる。ファイル単位の checkout では流さない。
+post-checkout:
+  jobs:
+    - name: ensure-deps
+      run: if [ "{3}" = "1" ]; then node scripts/e2e/ensureDeps.mjs .; fi
+
+pre-push:
+  jobs:
+    # CI で落ちるまで気づけない台帳の静的検査を push の前に確かめる（scripts/pre-push-check.mjs）。
+    # CI の E2E plan と同じく PR の分岐点と比べる。src・e2e・scripts/e2e・supabase を変えたブランチだけ。1〜2分
+    - name: pre-push-check
+      run: node scripts/pre-push-check.mjs
+      use_stdin: true
+      fail_text: "push の前の確認に失敗しました（上の表示を参照）"

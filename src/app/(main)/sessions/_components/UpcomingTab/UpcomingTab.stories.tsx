@@ -1,5 +1,5 @@
-import { expect, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { expect, within } from 'storybook/test';
 
 import {
   createUpcomingSession,

@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { editorNote } from '../ConfirmAvailabilityWorkspace/styles';
 import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';

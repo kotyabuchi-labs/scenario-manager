@@ -4,11 +4,20 @@ import { recipes, slotRecipes } from './recipes';
 import { semanticTokens } from './semanticTokens';
 import { tokens } from './tokens';
 
+// マウス・タップの後にスクリプトで戻ったフォーカス（モーダルを閉じた後のトリガーなど）にはリングを出さない。
+// 直前の操作は InteractionModalityTracker が <html data-modality> に記録する。
+// テキスト入力欄はクリックでも入力位置を示すため、操作の種類によらず対象にする。
+// :where で包み、既存の詳細度を変えない
+const textEntrySelector =
+  'input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=button], [type=submit], [type=reset]), textarea, [contenteditable]:not([contenteditable=false])';
+const showFocusRingSelector = `:where(html:not([data-modality=pointer]) *, ${textEntrySelector})`;
+
 export default definePreset({
   name: 'custom-preset',
   conditions: {
     extend: {
-      focusVisibleWithin: '&:has(:focus-visible)',
+      focusVisible: `&:is(:focus-visible, [data-focus-visible])${showFocusRingSelector}`,
+      focusVisibleWithin: `&:has(:focus-visible${showFocusRingSelector})`,
     },
   },
   utilities: {

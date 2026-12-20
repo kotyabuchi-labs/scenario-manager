@@ -1,5 +1,5 @@
-import { fn } from '@storybook/test';
 import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
 
 import { ConfirmWorkspaceLayout } from './ConfirmWorkspaceLayout';
 

@@ -1,25 +1,25 @@
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  registerGitFixtureTemplates,
+  removeFixtureRoot,
+} from './fixtures/gitFixtureTemplates';
 import fixture from './fixtures/source/project.json';
 import routeFixture from './fixtures/source/routes.json';
 import { buildInventory } from './inventory';
-import { loadSource } from './source';
+import { loadProductAndStorySources, loadSource } from './source';
 
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
-const temp = realpathSync.native(os.tmpdir());
 const roots: string[] = [];
 const git = (root: string, ...args: string[]) =>
   execFileSync('git', args, {
@@ -32,24 +32,30 @@ const write = (root: string, file: string, content: string) => {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   writeFileSync(path.join(root, file), content);
 };
+
+// 改行の種類ごとに、ページだけを index に載せた雛形を作る。
+const copyTemplate = registerGitFixtureTemplates(
+  'inventory-source-',
+  [false, true],
+  (root, crlf: boolean) => {
+    for (const [file, content] of Object.entries(fixture)) {
+      write(root, file, crlf ? content.replaceAll('\n', '\r\n') : content);
+    }
+    git(root, 'init', '--quiet');
+    git(root, 'add', '--', 'src/app/page.tsx');
+    return { root };
+  },
+);
+
 const createProject = (crlf = false) => {
-  const root = mkdtempSync(path.join(temp, 'inventory-source-'));
+  const { root } = copyTemplate(crlf);
   roots.push(root);
-  for (const [file, content] of Object.entries(fixture)) {
-    write(root, file, crlf ? content.replaceAll('\n', '\r\n') : content);
-  }
-  git(root, 'init', '--quiet');
-  git(root, 'add', '--', 'src/app/page.tsx');
   return root;
 };
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const root of roots.splice(0)) {
-    if (path.dirname(realpathSync.native(root)) !== temp)
-      throw new Error('fixtureの削除範囲が不正です');
-    rmSync(root, { recursive: true, force: true });
-  }
+  for (const root of roots.splice(0)) removeFixtureRoot(root);
 });
 
 describe('loadSource', () => {
@@ -195,6 +201,33 @@ describe('loadSource', () => {
       'src/lib/value.stories.tsx',
     ]);
     expect(loadSource(root).manifest).toEqual(product.manifest);
+  });
+
+  it('productとstoryを1つのProgramで読んでも、productのcontextにはstoryのファイルを見せない', () => {
+    const root = createProject();
+    const story = 'src/StoryOnly.stories.tsx';
+    write(root, story, 'export default {}; export const Example = {};');
+    const [product, storybook] = loadProductAndStorySources(root);
+    const paths = (files: readonly ts.SourceFile[]) =>
+      files.map(({ fileName }) =>
+        path.relative(root, fileName).replaceAll('\\', '/'),
+      );
+    expect(paths(storybook.projectFiles)).toContain(story);
+    expect(paths(product.projectFiles)).not.toContain(story);
+  });
+
+  it('入口からたどった範囲がProgramの読み込みより狭いときは、黙って進まずに止める', () => {
+    const root = createProject();
+    // JSDoc の import 型は ts.preProcessFile では拾えないが、JS の Program は読み込む。
+    write(root, 'src/lib/onlyFromJsdoc.test.ts', 'export type Value = string;');
+    write(
+      root,
+      'src/lib/jsdocEntry.js',
+      "/** @param {import('./onlyFromJsdoc.test').Value} value */\nexport const pass = (value) => value;",
+    );
+    expect(() => loadProductAndStorySources(root)).toThrow(
+      'src/lib/onlyFromJsdoc.test.ts',
+    );
   });
 
   it('trackedとuntrackedを列挙しtests・stories・生成物・ignoreを入口から除く', () => {
@@ -352,6 +385,42 @@ describe('loadSource', () => {
       source.program
         .getSourceFiles()
         .some((file) => file.text.includes('export const remote = 1')),
+    ).toBe(false);
+  });
+
+  it('入れ子のcheckoutでも、祖先directoryのnode_modulesは読まずエラーにもしない', () => {
+    // 親リポジトリの中に作ったgit worktreeを模す。package解決が祖先へ遡っても、
+    // 祖先にnode_modulesが無い環境（CI等）と同じく未解決として扱う。
+    const outer = createProject();
+    write(
+      outer,
+      'node_modules/ancestor-only/package.json',
+      JSON.stringify({ name: 'ancestor-only', types: 'index.d.ts' }),
+    );
+    write(
+      outer,
+      'node_modules/ancestor-only/index.d.ts',
+      'export declare const ancestor: number;',
+    );
+    const root = path.join(outer, 'nested');
+    for (const [file, content] of Object.entries(fixture))
+      write(root, file, content);
+    write(
+      root,
+      'src/importer.ts',
+      "import { ancestor } from 'ancestor-only'; export { ancestor };",
+    );
+    git(root, 'init', '--quiet');
+    git(root, 'add', '--', 'src/app/page.tsx', 'src/importer.ts');
+    const source = loadSource(root);
+    expect(source.files.map((file) => file.path)).toContain('src/importer.ts');
+    expect(
+      source.diagnostics.map((diagnostic) => diagnostic.code),
+    ).not.toContain('SOURCE_OUTSIDE_ROOT');
+    expect(
+      source.program
+        .getSourceFiles()
+        .some((file) => file.text.includes('ancestor: number')),
     ).toBe(false);
   });
 

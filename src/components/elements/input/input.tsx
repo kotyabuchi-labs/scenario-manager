@@ -2,12 +2,12 @@
 
 import { forwardRef, useCallback, useRef } from 'react';
 import { ark } from '@ark-ui/react/factory';
-import { styled } from 'styled-system/jsx';
 
+import { styled } from '@/styled-system/jsx';
 import { input, inputGroup } from '@/styled-system/recipes';
 
 import type { ReactNode } from 'react';
-import type { ComponentProps } from 'styled-system/types';
+import type { ComponentProps } from '@/styled-system/types';
 import type { FieldFocusStyle, FieldSize } from '@/styles/recipes/input';
 
 const StyledInput = styled(ark.input, input);

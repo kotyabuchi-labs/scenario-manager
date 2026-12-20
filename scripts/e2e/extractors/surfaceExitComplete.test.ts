@@ -30,6 +30,14 @@ const inspect = (
     }),
   ).surfaceAnalysis;
 
+const exitComplete = (result: ReturnType<typeof inspect>) =>
+  result.bindings
+    .filter(({ siteId }) => {
+      const site = result.sites.find(({ id }) => id === siteId);
+      return site?.kind === 'interaction' && site.event === 'exit-complete';
+    })
+    .map(({ branches }) => branches[0]?.resolution);
+
 describe('Ark Dialogに転送される終了コールバック', () => {
   it('供給していない終了コールバックだけを省き、子の操作は追跡する', () => {
     const result = inspect('return <Modal />;');
@@ -41,35 +49,58 @@ describe('Ark Dialogに転送される終了コールバック', () => {
     ]);
   });
 
+  it('供給した終了コールバックを、Dialogの閉じ終わりの操作として追跡する', () => {
+    const result = inspect('return <Modal onExitComplete={save} />;');
+    expect(result.diagnostics).toEqual([]);
+    expect(exitComplete(result)).toEqual([
+      { kind: 'resolved', targetIds: ['action:src/app/actions.ts#save'] },
+    ]);
+  });
+
   it.each([
-    ['実値', 'return <Modal onExitComplete={save} />;', {}],
-    ['既定値', 'return <Modal />;', { binding: 'onExitComplete = save' }],
-    ['未知な供給', 'return <Modal {...opaque} />;', {}],
+    [
+      '既定値',
+      'return <Modal />;',
+      { binding: 'onExitComplete = save' },
+      'resolved',
+    ],
+    ['未知な供給', 'return <Modal {...opaque} />;', {}, 'unresolved'],
     [
       '供給値の書き換え',
       'const attrs = {}; attrs.onExitComplete = save; return <Modal {...attrs} />;',
       {},
+      'unresolved',
     ],
     [
       '受取値の再代入',
       'return <Modal />;',
       { before: 'onExitComplete = save;' },
+      'unresolved',
     ],
+    // 後ろのrootPropsが上書きするので、未知なspreadの値は届かない。
     [
       '転送先の未知spread',
       'return <Modal />;',
       { destination: '<Dialog.Root {...opaque} {...rootProps} />' },
+      'optional-absent',
     ],
-    [
-      '正規Dialog以外',
-      'return <Modal />;',
-      { destination: '<div {...rootProps} />' },
-    ],
-  ])('%sの診断を保持する', (_name, mount, options) => {
+  ])('%sは閉じ終わりの操作を%sにする', (_name, mount, options, kind) => {
     expect(
-      inspect(mount, options).diagnostics.filter(
+      exitComplete(inspect(mount, options)).map(
+        (resolution) => resolution?.kind,
+      ),
+    ).toEqual([kind]);
+  });
+
+  it('正規Dialog以外へ転送した終了コールバックは診断を残す', () => {
+    const result = inspect('return <Modal />;', {
+      destination: '<div {...rootProps} />',
+    });
+    expect(
+      result.diagnostics.filter(
         ({ code }) => code === 'SURFACE_UNSUPPORTED_EVENT',
       ),
     ).toHaveLength(1);
+    expect(exitComplete(result)).toEqual([]);
   });
 });

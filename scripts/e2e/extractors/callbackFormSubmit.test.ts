@@ -81,17 +81,12 @@ describe('intrinsic formの末尾にあるRHF送信', () => {
 
   it.each([
     { body: 'void handleSubmit(() => save());' },
-    { body: 'void handleSubmit(() => save(), invalid)();' },
     { body: 'void handleSubmit?.(() => save())();' },
     { body: 'void handleSubmit(() => save())?.();' },
-    { body: 'void handleSubmit(() => save())(event);' },
-    { body: 'void handleSubmit(save)();' },
-    { body: 'void handleSubmit(() => save())(); event.preventDefault();' },
     {
       body: 'handleSubmit = (_valid) => async () => {}; void handleSubmit(() => save())();',
     },
     { initializer: '({ handleSubmit: (valid: () => void) => valid })' },
-    { element: '<button onClick={submit}/>' },
   ])('確定できない送信には検証枝をつけない %j', (options) => {
     const result = inspect(form(options));
     expect(result.bindings[0]?.branches).toHaveLength(1);
@@ -99,6 +94,133 @@ describe('intrinsic formの末尾にあるRHF送信', () => {
       role: 'handler',
       resolution: { kind: 'unresolved', targetIds: [] },
     });
+  });
+
+  it.each([
+    'const submitForm = handleSubmit(save); void submitForm(event);',
+    'void handleSubmit(save)(event);',
+    'void handleSubmit(() => save())(event);',
+    'void handleSubmit(save)();',
+  ])('送信関数を実際に呼ぶ場合は検証枝を追う %s', (body) => {
+    const result = inspect(form({ body }));
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },
+      { role: 'invalid', resolution: { kind: 'local' } },
+    ]);
+  });
+
+  it('その場のRHF送信でも成功と失敗を別の枝にする', () => {
+    const result = inspect(
+      form({
+        body: 'void handleSubmit(() => save(), invalid)();',
+      }),
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },
+      {
+        role: 'invalid',
+        resolution: {
+          kind: 'resolved',
+          targetIds: ['action:src/app/actions.ts#invalid'],
+        },
+      },
+    ]);
+  });
+
+  it('送信後の未解決のイベント操作も両方の枝で診断する', () => {
+    const result = inspect(
+      form({
+        body: 'void handleSubmit(() => save())(); event.preventDefault();',
+      }),
+    );
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'unresolved', targetIds: [save] } },
+      {
+        role: 'invalid',
+        resolution: { kind: 'unresolved', targetIds: [] },
+      },
+    ]);
+  });
+
+  it('formに直接指定するRHF送信の検証枝を維持する', () => {
+    const result = inspect(
+      form({ element: '<form onSubmit={handleSubmit(save, invalid)}/>' }),
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },
+      {
+        role: 'invalid',
+        resolution: {
+          kind: 'resolved',
+          targetIds: ['action:src/app/actions.ts#invalid'],
+        },
+      },
+    ]);
+  });
+
+  it('form以外の操作から保存した送信関数を呼ぶ場合も追う', () => {
+    const result = inspect(`
+      import { useForm } from 'react-hook-form';
+      import { save } from './actions';
+      export default function Page() {
+        const { handleSubmit } = useForm();
+        const submit = handleSubmit(save);
+        return <button onClick={async (event) => await submit(event)} />;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },
+      { role: 'invalid', resolution: { kind: 'local' } },
+    ]);
+  });
+
+  it('送信関数を再代入した場合は検証枝を付けない', () => {
+    const result = inspect(
+      form({
+        body: 'let send = handleSubmit(save); send = replacement; void send(event);',
+      }),
+    );
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'handler', resolution: { kind: 'unresolved', targetIds: [] } },
+    ]);
+  });
+
+  it('letに保存した送信関数は生成と呼出の両方を診断する', () => {
+    const result = inspect(
+      form({ body: 'let send = handleSubmit(save); void send(event);' }),
+    );
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'handler', resolution: { kind: 'unresolved', targetIds: [] } },
+    ]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_CALL_UNKNOWN',
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
+  });
+
+  it('同じ送信関数を2回呼ぶと両方の検証枝に未解決を残す', () => {
+    const result = inspect(
+      form({
+        body: 'const send = handleSubmit(save); void send(event); void send(event);',
+      }),
+    );
+    expect(result.bindings[0]?.branches).toMatchObject([
+      {
+        role: 'valid',
+        resolution: { kind: 'unresolved', targetIds: [save] },
+      },
+      {
+        role: 'invalid',
+        resolution: { kind: 'unresolved', targetIds: [] },
+      },
+    ]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_CALLBACK_UNKNOWN',
+    ]);
   });
 
   it('早期returnが選ばれると検証もActionも追わない', () => {

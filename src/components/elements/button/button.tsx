@@ -2,14 +2,14 @@
 
 import { forwardRef, type ReactNode } from 'react';
 import { ark } from '@ark-ui/react/factory';
-import { styled } from 'styled-system/jsx';
 
 import { Spinner } from '../spinner/spinner';
 import * as styles from './styles';
 
+import { styled } from '@/styled-system/jsx';
 import { button } from '@/styled-system/recipes';
 
-import type { ComponentProps } from 'styled-system/types';
+import type { ComponentProps } from '@/styled-system/types';
 
 export const StyledButton = styled(ark.button, button);
 

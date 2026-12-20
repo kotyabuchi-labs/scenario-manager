@@ -14,17 +14,14 @@ const meta = {
     status: {
       control: 'select',
       options: statuses,
-      defaultValue: 'primary',
     },
     variant: {
       control: 'select',
       options: variants,
-      defaultValue: 'solid',
     },
     size: {
       control: 'select',
       options: sizes,
-      defaultValue: 'md',
     },
     loading: {
       control: 'boolean',

@@ -21,7 +21,6 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
       "@/styled-system/*": ["./styled-system/*"],
       "@storybook-mocks/*": ["./.storybook/mocks/*"],

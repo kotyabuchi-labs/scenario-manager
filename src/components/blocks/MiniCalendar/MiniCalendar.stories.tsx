@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { MiniCalendar } from './MiniCalendar';
 import * as styles from './styles';

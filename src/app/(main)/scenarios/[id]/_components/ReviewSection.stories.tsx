@@ -1,4 +1,4 @@
-import { userEvent, within } from '@storybook/test';
+import { userEvent, within } from 'storybook/test';
 
 import { ReviewSection } from './ReviewSection';
 import { reviewFixtures } from './ScenarioDetailPanel/fixtures';

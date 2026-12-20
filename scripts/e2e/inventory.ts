@@ -1,11 +1,12 @@
+import stringify from 'json-stringify-pretty-compact';
+
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
 import { extractRoutes } from './extractors/routes';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { inventorySchema, inventoryV1Schema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { createSourceIndex } from './sourceIndex';
 import { analyzeSurfaceInventory } from './surfaceInventory';
 
@@ -25,6 +26,11 @@ import type { Inventory, InventoryV1 } from './inventorySchema';
 import type { SourceContext } from './source';
 
 const DEFAULT_OUTPUT = 'e2e/ledger/inventory.generated.json';
+/**
+ * 目録の1行の上限（字下げを含む）。これに収まるオブジェクト・配列は1行に書く。
+ * source・locator のような短い値まで展開すると、目録の行数と大きさがほぼ倍になるため。
+ */
+const INVENTORY_LINE_LENGTH = 160;
 
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
@@ -44,7 +50,7 @@ export const serializeInventory = (input: Inventory) => {
     compare(JSON.stringify(a), JSON.stringify(b)),
   );
   inventory.surfaceAnalysis.storyReferences.sort((a, b) => compare(a.id, b.id));
-  return `${JSON.stringify(inventory, null, 2)}\n`;
+  return `${stringify(inventory, { maxLength: INVENTORY_LINE_LENGTH })}\n`;
 };
 
 /** 新しいUI観測を既存coreへ混ぜず、保存v1との厳格な比較に使う。 */
@@ -188,10 +194,7 @@ const main = () => {
       throw new Error('使用法: inventory.ts [--check] [--output 相対パス]');
   }
   const root = process.cwd();
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   // 比較・保存に失敗しても、解析診断を確認できるよう先に出力する。
   // CLIの構造化結果。時刻や秘密情報は出力しない。
   process.stdout.write(

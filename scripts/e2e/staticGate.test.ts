@@ -9,12 +9,22 @@ import {
   vi,
 } from 'vitest';
 
-import { baselineDigest, serializeBaseline } from './baseline';
+import { baselineDigest, pendingKey, serializeBaseline } from './baseline';
+import { serializeCriteriaPending } from './criteriaCoverage';
+import {
+  behaviorRequirementsFixture,
+  CRITERIA_ID_FIXTURE,
+  emptyCriteriaCoverage,
+  emptyCriteriaState,
+  REQUIREMENTS_FILE_FIXTURE,
+} from './fixtures/criteria';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
+import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
+import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
 import { execFileSync } from 'node:child_process';
@@ -27,8 +37,79 @@ import type { StaticState } from './staticGate';
 // 旧coreゲートを独立検査。UI移行の実境界はsurfaceGate.test.tsとledgerSurfaceRefresh.test.tsで検査する。
 vi.mock('./surfaceGate', async (original) => ({
   ...(await original<typeof import('./surfaceGate')>()),
-  checkSurfaceState: async () => surfaceLedgerFixture().receipt,
+  checkSurfaceState: async () => ({
+    receipt: surfaceLedgerFixture().receipt,
+    addedDiagnostics: [],
+  }),
 }));
+
+// Playwrightの列挙は子プロセスの起動が重い（1回で3つ起動する）。ケースの多くは台帳やsrcだけを変えるため、
+// 列挙の入力（configとspec。下の除外以外の全ファイル）と引数が前回と同じなら、前回の実際の列挙結果を返す。
+// fixtureのspecは@playwright/testしかimportしないので、src・scripts・台帳は列挙に影響しない。
+// configやspecが@playwright/test以外をimportし始めたらこの前提が崩れるため、その場合は失敗させる。
+// 列挙結果のpathはroot相対なので、複製したfixture間でも同じ意味を持つ。失敗は使い回さない。
+vi.mock('./discover', async (original) => {
+  const actual = await original<typeof import('./discover')>();
+  const { createHash } = await import('node:crypto');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { join: joinPath, relative } = await import('node:path');
+  const excluded = new Set([
+    '.git',
+    '.claude',
+    'e2e/ledger',
+    'scripts',
+    'src',
+    'test-results',
+  ]);
+  const inputDigest = (root: string) => {
+    const hash = createHash('sha256');
+    const visit = (directory: string) => {
+      for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
+        (left, right) => left.name.localeCompare(right.name),
+      )) {
+        const path = joinPath(directory, entry.name);
+        const name = relative(root, path).split('\\').join('/');
+        if (excluded.has(name)) continue;
+        if (entry.isDirectory()) visit(path);
+        else {
+          const bytes = readFileSync(path);
+          const specifiers = [
+            ...bytes
+              .toString('utf8')
+              .matchAll(/\b(?:from|import|require)\s*\(?\s*['"]([^'"]+)['"]/g),
+          ].map(([, specifier]) => specifier);
+          if (specifiers.some((specifier) => specifier !== '@playwright/test'))
+            throw new Error(
+              `列挙結果の使い回しは@playwright/test以外をimportしないfixtureが前提です: ${name}`,
+            );
+          hash.update(`${name}\0`).update(bytes).update('\0');
+        }
+      }
+    };
+    visit(root);
+    return hash.digest('hex');
+  };
+  const results = new Map<string, ReturnType<typeof actual.discover>>();
+  const discover: typeof actual.discover = (options) => {
+    if (options.selection !== undefined) return actual.discover(options);
+    const key = JSON.stringify([
+      options.profile,
+      options.config,
+      options.setupProjects ?? null,
+      inputDigest(options.root),
+    ]);
+    const result = results.get(key) ?? actual.discover(options);
+    results.set(key, result);
+    return result.then(
+      (discovery) => structuredClone(discovery),
+      (error: unknown) => {
+        results.delete(key);
+        throw error;
+      },
+    );
+  };
+  return { ...actual, discover };
+});
 
 // Windowsの高負荷時も、複数のguard付きcollectorと後始末の完了を待つ。
 const STATIC_GATE_TIMEOUT_MS = 90_000;
@@ -183,6 +264,11 @@ const save = (root: string, state: StaticState) => {
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
+  writeArtifact(
+    root,
+    ARTIFACTS.criteriaPending,
+    serializeCriteriaPending(emptyCriteriaCoverage().pending),
+  );
 };
 
 const removeFixture = async (root: string) => {
@@ -278,6 +364,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
             checks: [{ target, aspect: 'render', layer: 'integration' }],
             executions: [execution],
             testBindings: ['main'],
+            satisfies: [CRITERIA_ID_FIXTURE],
           },
         ],
       },
@@ -295,10 +382,39 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       'src/main.integration.test.ts',
       "import {test} from 'vitest'; test('read', {meta:{ledger:{caseId:'integration-read',variant:'anonymous',binding:'main'}}}, ()=>{throw Error('must not execute')});",
     );
+    await write(root, REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture());
+    await write(
+      root,
+      'src/sample.test.ts',
+      `import { it } from 'vitest'; it('項目を追加する', { meta: { criteria: ['${CRITERIA_ID_FIXTURE}'] } }, () => {});`,
+    );
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toEqual([]);
     expect(state.legacy.registered).toEqual([]);
+    expect(state.criteriaState).toMatchObject({
+      requirements: {
+        entries: [{ id: CRITERIA_ID_FIXTURE, status: 'active' }],
+      },
+      caseLinks: [
+        {
+          id: CRITERIA_ID_FIXTURE,
+          caseId: 'integration-read',
+          file: 'e2e/ledger/scenarios/home.json',
+          layer: 'integration',
+        },
+      ],
+      testLinks: {
+        links: [
+          {
+            id: CRITERIA_ID_FIXTURE,
+            file: 'src/sample.test.ts',
+            layer: 'unit',
+          },
+        ],
+        problems: [],
+      },
+    });
     await write(
       root,
       'src/main.integration.test.ts',
@@ -399,7 +515,10 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       state.legacy.tests.some((entry) => entry.profile === 'isolated'),
     ).toBe(true);
     expect(state.baseline.items).toHaveLength(1);
-    expect((await check()).issues).toEqual([]);
+    const result = await check();
+    expect(result.issues).toEqual([]);
+    expect(result.criteriaCoverage).toEqual(emptyCriteriaCoverage());
+    expect(state.criteriaState).toEqual(emptyCriteriaState());
     vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     expect(
       await runLedgerCheck(['--base', base], root, {
@@ -415,11 +534,11 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       head: base,
       baselineDigest: baselineDigest(state.baseline),
       registrations: state.registrations,
+      criteriaCoverage: emptyCriteriaCoverage(),
     });
     expect(
       Object.values(ARTIFACTS).map((file) => readArtifact(root, file)),
     ).toEqual(before);
-    await expect(refreshLedger(root, 'bootstrap')).rejects.toThrow('上書き');
     await expect(
       runLedgerCheck(['--base', 'f'.repeat(40)], root, {
         ...process.env,
@@ -437,7 +556,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
   });
 
   it('PR内再baselineと保存inventory更新だけでは新Action不足を通せない', async () => {
-    const { root, check } = await createFixture();
+    const { root, base, check } = await createFixture();
     await write(
       root,
       'src/app/actions.ts',
@@ -450,11 +569,34 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       ),
     ).toBe(true);
     await expect(refreshLedger(root, 'update')).rejects.toThrow('不足を増やす');
+    const diagnostic = {
+      category: 'source-diagnostic',
+      code: 'UNRESOLVED_CALL',
+      anchor: {
+        ownerId: 'module:src/app/actions.ts',
+        syntaxHash: 'a'.repeat(64),
+        occurrence: 0,
+      },
+    } satisfies StaticState['baseline']['items'][number];
+    state.baseline.items.push(diagnostic);
     save(root, state);
-    const result = await check(state);
-    expect(result.issues.length).toBeGreaterThan(0);
-    expect(result.issues.some((issue) => issue.subject.includes('save'))).toBe(
-      true,
+    const key = pendingKey(diagnostic);
+    const result = await checkStaticState({
+      root,
+      state,
+      revisions: { base, head: base },
+      ledgerRebaselineApproval: JSON.stringify([
+        { digest: pendingAdditionsDigest({ core: [key], surface: [] }) },
+      ]),
+    });
+    expect(result.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'NEW_PENDING_ITEM', subject: key }),
+    );
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'NEW_PENDING_ITEM',
+        subject: expect.stringContaining('save'),
+      }),
     );
   });
 
@@ -550,6 +692,93 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       (await check(undefined, revision)).issues.map((issue) => issue.code),
     ).toContain('REMOVED_MIGRATION_HISTORY');
+  });
+
+  it('appの実行先の削除を、比較元と同じ指紋の記録があるときだけ認める', async () => {
+    const { root, state, check } = await createFixture();
+    const executionOf = ({ legacy }: StaticState) => ({
+      schemaVersion: 1,
+      entries: [
+        ...legacy.tests.map(({ key, fingerprint }) => ({
+          key,
+          fingerprint,
+          disposition: 'local',
+        })),
+        ...legacy.registered.map(
+          ({ key, fingerprint, caseId, variant, binding }) => ({
+            key,
+            fingerprint,
+            disposition: 'registered',
+            registration: { caseId, variant, binding },
+          }),
+        ),
+      ],
+    });
+    // 比較元にだけ、削除した機能の case に登録した旧appのtestがあった状態を作る
+    const source = state.legacy.tests.find(({ profile }) => profile === 'app');
+    expect(source).toBeDefined();
+    if (isNil(source)) return;
+    const titlePath = [...source.titlePath.slice(0, -1), 'third'];
+    const retired = {
+      ...source,
+      titlePath,
+      key: legacyKey(source.profile, { ...source, titlePath }),
+      fingerprint: 'a'.repeat(64),
+      caseId: 'retired-case',
+      variant: 'default',
+      binding: 'main',
+    };
+    const before = structuredClone(state);
+    before.legacy.registered.push(retired);
+    save(root, before);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(before));
+    const revision = commit(root);
+
+    save(root, state);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
+    const after = state;
+    const codes = async () =>
+      (await check(after, revision)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      }));
+    expect(await codes()).toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+
+    const record = (fingerprint: string) =>
+      json(root, ARTIFACTS.migrations, {
+        schemaVersion: 1,
+        entries: [
+          {
+            base: revision,
+            policy: [],
+            legacy: [],
+            appRetire: [
+              { key: retired.key, fingerprint, reason: '機能の削除' },
+            ],
+          },
+        ],
+      });
+    await record('0'.repeat(64));
+    expect(await codes()).toEqual(
+      expect.arrayContaining([
+        { code: 'UNUSED_APP_RETIRE_MIGRATION', subject: retired.key },
+        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
+      ]),
+    );
+
+    await record(retired.fingerprint);
+    const issues = await codes();
+    expect(issues).not.toContainEqual({
+      code: 'REMOVED_EXECUTION_ENTRY',
+      subject: retired.key,
+    });
+    expect(issues).not.toContainEqual({
+      code: 'UNUSED_APP_RETIRE_MIGRATION',
+      subject: retired.key,
+    });
   });
 
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {

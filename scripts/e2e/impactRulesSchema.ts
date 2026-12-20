@@ -30,12 +30,16 @@ export const impactRulesSchema = z
     databaseWide: z.array(rule),
     docsOnly: z.array(
       rule.extend({
+        // ディレクトリ指定は配下の .md だけに効く（matchesDocsPath）。
         paths: z
           .array(
-            impactPathSchema.extend({
-              kind: z.literal('file'),
-              path: gitPathSchema.refine((path) => path.endsWith('.md')),
-            }),
+            z.union([
+              impactPathSchema.extend({
+                kind: z.literal('file'),
+                path: gitPathSchema.refine((path) => path.endsWith('.md')),
+              }),
+              impactPathSchema.extend({ kind: z.literal('directory') }),
+            ]),
           )
           .min(1),
       }),

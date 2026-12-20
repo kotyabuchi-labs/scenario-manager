@@ -4,6 +4,7 @@ import { isNil } from 'ramda';
 import { DESKTOP_DEVICE, MOBILE_DEVICE } from './e2e/devices';
 import {
   LEGACY_STATE_FILE,
+  LEGACY_WORKERS,
   legacyProjectSchema,
 } from './e2e/fixtures/legacySchema';
 import { ISOLATED_BASE_URL } from './e2e/isolatedRuntime';
@@ -21,7 +22,7 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   forbidOnly: true,
-  workers: 1,
+  workers: isNil(selected) ? 1 : LEGACY_WORKERS[selected],
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 10_000 },
@@ -29,6 +30,7 @@ export default defineConfig({
   outputDir: `test-results/legacy/${runId}/artifacts`,
   reporter: [
     ['list'],
+    ['./scripts/e2e/reporters/connectionFailures.ts'],
     ...playwrightVerificationReporter(
       './scripts/e2e/reporters/results.ts',
       'app',
@@ -44,6 +46,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      fullyParallel: true,
       use: { ...DESKTOP_DEVICE },
       testIgnore: [
         /auth/,
@@ -53,6 +56,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
+      fullyParallel: true,
       use: { ...MOBILE_DEVICE },
       testIgnore: [
         /auth/,

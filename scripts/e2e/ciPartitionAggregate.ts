@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import {
   digestCiPartitionManifest,
+  isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
 import {
@@ -27,7 +28,10 @@ type ShardArtifacts = {
   verification: Parameters<typeof validateCiShardArtifacts>[0]['verification'];
 };
 
-/** 独立した各runの証拠を保存planに再照合し、全体の分割契約を検証する。 */
+/**
+ * 独立した各runの証拠を保存planに再照合し、全体の分割契約を検証する。
+ * 作り直した計画が空のshardだけ、jobのskipと成果物なしを受け入れる。
+ */
 export const aggregateCiPartition = (input: {
   manifest: unknown;
   workflow: CiWorkflow;
@@ -39,19 +43,24 @@ export const aggregateCiPartition = (input: {
   surfaceMigrationHistoryDigest?: string;
   shards: Partial<Record<CiShardId, ShardArtifacts>>;
 }) => {
+  if (input.jobResults.planner !== 'success')
+    throw new Error('CIの必須jobが成功していません。');
+  // 空のshardはplannerの出力でなく、manifestと台帳から作り直した計画で判定する。
+  const { manifest, plans } = validateCiPartitionManifest(input);
   const ids = ciShardIdSchema.options;
+  const isEmpty = (id: CiShardId) => isEmptyPlan(plans[id]);
   if (
-    input.jobResults.planner !== 'success' ||
-    ids.some((id) => input.jobResults[id] !== 'success')
+    ids.some(
+      (id) => input.jobResults[id] !== (isEmpty(id) ? 'skipped' : 'success'),
+    )
   )
     throw new Error('CIの必須jobが成功していません。');
+  const executed = ids.filter((id) => !isEmpty(id));
   if (
-    Object.keys(input.shards).length !== ids.length ||
-    ids.some((id) => !Object.hasOwn(input.shards, id))
+    Object.keys(input.shards).length !== executed.length ||
+    executed.some((id) => !Object.hasOwn(input.shards, id))
   )
     throw new Error('CIの分割実行artifact集合が一致しません。');
-
-  const { manifest, plans } = validateCiPartitionManifest(input);
   if (
     !isDeepStrictEqual(
       manifest.workflow,
@@ -67,21 +76,25 @@ export const aggregateCiPartition = (input: {
     );
   const manifestDigest = digestCiPartitionManifest(manifest);
   const seen = new Set<string>();
-  const shards = manifest.shards.map((shard) => {
-    const { id } = shard;
-    const artifacts = input.shards[id];
-    if (isNil(artifacts)) throw new Error('CI分割実行artifactがありません。');
-    const verified = validateCiShardArtifacts({
-      manifest,
-      shard: id,
-      expectedPlan: plans[id],
-      ...artifacts,
+  const shards = manifest.shards
+    .filter(({ id }) => !isEmpty(id))
+    .map((shard) => {
+      const { id } = shard;
+      const artifacts = input.shards[id];
+      if (isNil(artifacts)) throw new Error('CI分割実行artifactがありません。');
+      const verified = validateCiShardArtifacts({
+        manifest,
+        shard: id,
+        expectedPlan: plans[id],
+        ...artifacts,
+      });
+      if (seen.has(verified.verificationId))
+        throw new Error(
+          'CI分割実行の由来またはverification IDが一致しません。',
+        );
+      seen.add(verified.verificationId);
+      return verified;
     });
-    if (seen.has(verified.verificationId))
-      throw new Error('CI分割実行の由来またはverification IDが一致しません。');
-    seen.add(verified.verificationId);
-    return verified;
-  });
   return {
     schemaVersion: 1 as const,
     status: 'passed' as const,
@@ -98,5 +111,6 @@ export const aggregateCiPartition = (input: {
     coverageGaps: manifest.changeDecision?.coverageGaps ?? [],
     integrationLegacyExecuted: false as const,
     shards,
+    skippedShards: ids.filter(isEmpty),
   };
 };

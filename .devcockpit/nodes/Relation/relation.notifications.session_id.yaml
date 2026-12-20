@@ -1,0 +1,12 @@
+id: relation.notifications.session_id
+kind: Relation
+name: session_id → game_sessions.game_session_id
+description: public.notifications.session_id は public.game_sessions.game_session_id を参照する。
+parentId: entity.notifications
+properties:
+  implementation:
+    - file: src/db/types.ts
+      confidence: 1
+      provenance: explicit
+  metadata:
+    cardinality: many-to-one

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
 import {
   buildSurfaceMigrationRecord,
   checkSurfaceMigration,
@@ -175,6 +176,30 @@ describe('UI不足の初期移行', () => {
 });
 
 describe('移行後のUI不足', () => {
+  it('契約待ちを追加できる比較でも、変更された既存の不足は拒否する', () => {
+    const { pending: current, deficiency } = surfaceDeficiencyFixture();
+    const migration = buildSurfaceMigrationRecord(migrationInput());
+    const base = { migration, pending: current };
+    const input = { base, head: base, current, allowDiagnostics: true };
+    expect(
+      checkSurfacePending({ ...input, isSiteChanged: () => false }),
+    ).toEqual([]);
+    expect(() =>
+      checkSurfacePending({ ...input, isSiteChanged: () => true }),
+    ).toThrow('行が変わった既存の契約待ち');
+    const empty = { migration, pending: pending() };
+    expect(
+      checkSurfacePending({
+        ...input,
+        base: empty,
+        isSiteChanged: () => false,
+      }),
+    ).toEqual([deficiency]);
+    expect(() =>
+      checkSurfacePending({ ...input, base: empty, isSiteChanged: () => true }),
+    ).toThrow('行が変わった新しい契約不足');
+  });
+
   it('解消を許し、初回の旧集合にあったキーも解消後は再追加できない', () => {
     const input = migrationInput();
     const migration = buildSurfaceMigrationRecord(input);
@@ -190,6 +215,33 @@ describe('移行後のUI不足', () => {
         current: base.pending,
       }),
     ).toThrow(SurfacePendingSubsetError);
+  });
+
+  it('増えた診断は既定で拒否し、allowDiagnostics を明示したときだけ返す', () => {
+    const input = migrationInput();
+    const migration = buildSurfaceMigrationRecord(input);
+    const base = { migration, pending: input.current.pending };
+    const next = pending(renderDiagnostic, unresolvedBinding);
+    const head = { migration, pending: next };
+    expect(() => checkSurfacePending({ base, head, current: next })).toThrow(
+      SurfacePendingSubsetError,
+    );
+    expect(() =>
+      checkSurfacePending({
+        base,
+        head,
+        current: next,
+        allowDiagnostics: false,
+      }),
+    ).toThrow(SurfacePendingSubsetError);
+    expect(
+      checkSurfacePending({
+        base,
+        head,
+        current: next,
+        allowDiagnostics: true,
+      }),
+    ).toEqual([unresolvedBinding]);
   });
 
   it('UI不足を保存から消しても観測に残る場合と移行履歴変更を拒否する', () => {

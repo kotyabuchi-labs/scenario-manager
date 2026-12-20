@@ -61,6 +61,23 @@ describe('inventoryの保存', () => {
     );
   });
 
+  it('短いオブジェクトは1行に書き、160文字を超えるものだけ展開する', () => {
+    const inventory = example();
+    const serialized = serializeInventory(inventory);
+    const lines = serialized.split('\n');
+    const node = lines.find((line) => line.includes('"id": "page:A"'));
+    expect(node).toMatch(
+      /^ {4}\{"id": "page:A", .*"source": \{"file": "src\/app\/A\/page\.tsx", "line": 1, "column": 1\}.*\},?$/,
+    );
+    expect(lines).toContain('  "nodes": [');
+    expect(lines.every((line) => line.length <= 160)).toBe(true);
+    // 書き出しはnodeをIDの順に並べる（example は z, A の順）。
+    const sorted = { ...inventory, nodes: [...inventory.nodes].reverse() };
+    expect(JSON.parse(serialized)).toEqual(
+      JSON.parse(JSON.stringify(inventorySchema.parse(sorted))),
+    );
+  });
+
   it('更新後のcheckは成功し、一時ファイルを残さない', () => {
     const root = temporaryRoot();
     saveInventory(root, 'inventory.json', example(), false);
@@ -94,6 +111,8 @@ describe('inventoryの保存', () => {
     expect(readdirSync(outside)).toEqual([]);
   });
 
+  // 子のNodeがTypeScript本体を含む約500ファイルを読み込む。Windowsでは起動と読込みが重く、
+  // 既定の5秒を超えるため、子プロセスを起動するテストと同じ上限にする。
   it('staleなcheckでも構文エラーの位置を出力し、生成物を変更しない', () => {
     const root = temporaryRoot();
     execFileSync('git', ['init', '--quiet'], { cwd: root, windowsHide: true });
@@ -118,14 +137,15 @@ describe('inventoryの保存', () => {
         '--output',
         'inventory.json',
       ],
-      { cwd: root, encoding: 'utf8', windowsHide: true },
+      { cwd: root, encoding: 'utf8', timeout: 20_000, windowsHide: true },
     );
+    expect(result.error).toBeUndefined();
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('src/app/page.tsx');
     expect(result.stdout).toContain('"severity":"error"');
     expect(result.stderr).toContain('最新ではありません');
     expect(readFileSync(join(root, 'inventory.json'), 'utf8')).toBe('stale');
-  });
+  }, 30_000);
 
   it('生成物の欠落とルート外の出力を拒否する', () => {
     const root = temporaryRoot();

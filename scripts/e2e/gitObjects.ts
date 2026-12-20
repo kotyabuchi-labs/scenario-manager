@@ -16,9 +16,9 @@ export const gitFileModeSchema = z.enum([
   '160000',
 ]);
 export type GitObjectFormat = z.infer<typeof gitObjectFormatSchema>;
-const MAX_GIT_OUTPUT_BYTES = 16 * 1024 * 1024;
-// 生成した目録（inventory.generated.json）は刷新後のコードで約10MBになる。
-// gitから読める出力の上限と同じにして、1ファイルの上限が先に尽きないようにする。
+const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+// 生成した目録（inventory.generated.json）は、UI の抽出が見える範囲を広げるたびに大きくなる
+// （2026-12 の #95 で 10MB から 17MB）。gitから読める出力の上限と同じにして、1ファイルの上限が先に尽きないようにする。
 export const MAX_GIT_FILE_BYTES = MAX_GIT_OUTPUT_BYTES;
 const MAX_GIT_BLOB_SET_BYTES = 128 * 1024 * 1024;
 
@@ -66,9 +66,13 @@ export const gitRead = (
   return result.stdout;
 };
 
-export const resolveGitCommit = (root: string, revision: string) => {
+const assertRevisionName = (revision: string) => {
   if (!revision.trim() || /[\r\n\0]/.test(revision))
     throw new Error('比較元のrevisionが不正です');
+};
+
+export const resolveGitCommit = (root: string, revision: string) => {
+  assertRevisionName(revision);
   return gitShaSchema.parse(
     gitRead(root, [
       'rev-parse',
@@ -79,6 +83,34 @@ export const resolveGitCommit = (root: string, revision: string) => {
       .toString('utf8')
       .trim(),
   );
+};
+
+/**
+ * 複数のrevisionを1回の起動でcommitへ解決する。
+ * 名前はstdinの1行ずつで渡すため、optionやrangeとして解釈されず、解決できなければ失敗する。
+ */
+export const resolveGitCommits = (
+  root: string,
+  format: GitObjectFormat,
+  revisions: readonly string[],
+) => {
+  for (const revision of revisions) assertRevisionName(revision);
+  if (!revisions.length) return [];
+  const lines = gitRead(
+    root,
+    ['cat-file', '--batch-check'],
+    revisions.map((revision) => `${revision}^{commit}\n`).join(''),
+  )
+    .toString('utf8')
+    .split('\n');
+  if (lines.length !== revisions.length + 1 || lines.at(-1) !== '')
+    throw new Error('Git commitの応答件数が一致しません');
+  return lines.slice(0, -1).map((line) => {
+    const [oid, type, size, ...rest] = line.split(' ');
+    if (!oid || type !== 'commit' || !/^\d+$/.test(size ?? '') || rest.length)
+      throw new Error('比較元のrevisionをcommitへ解決できません');
+    return gitOid(format, oid);
+  });
 };
 
 export const assertGitCommit = (root: string, revision: string) => {

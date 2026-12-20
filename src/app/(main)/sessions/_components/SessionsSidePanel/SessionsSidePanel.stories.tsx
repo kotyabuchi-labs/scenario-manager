@@ -1,5 +1,5 @@
-import { expect, fn, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { expect, fn, within } from 'storybook/test';
 
 import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionsSidePanel } from './SessionsSidePanel';

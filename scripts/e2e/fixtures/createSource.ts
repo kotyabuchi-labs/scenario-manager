@@ -1,5 +1,6 @@
 import ts from 'typescript';
 
+import { isProjectSourceFile, sideEffectAssetPath } from '../source';
 import { isSourceEntry } from '../sourceFiles';
 
 import { createHash } from 'node:crypto';
@@ -73,11 +74,23 @@ export const createSourceFixture = (
       path: path.posix.relative(root, file),
       hash: hash(text),
     }));
+  const assetFiles = new Set(
+    files.flatMap(({ path: file, sourceFile }) =>
+      sourceFile.statements.flatMap((statement) => {
+        const asset = sideEffectAssetPath(statement, file);
+        return asset !== undefined && contents.has(absolute(asset))
+          ? [asset]
+          : [];
+      }),
+    ),
+  );
   return {
     root,
     program,
     checker: program.getTypeChecker(),
     files,
+    projectFiles: program.getSourceFiles().filter(isProjectSourceFile(program)),
+    assetFiles: assetFiles as ReadonlySet<string>,
     manifest: {
       files: manifestFiles,
       fingerprint: hash(JSON.stringify(manifestFiles)),

@@ -1,7 +1,11 @@
 import { isNil } from 'ramda';
 
 import { type ImpactGraph, traceImpact } from './impactGraph';
-import { type LoadedImpactRules, matchesImpactPath } from './loadImpactRules';
+import {
+  type LoadedImpactRules,
+  matchesDocsPath,
+  matchesImpactPath,
+} from './loadImpactRules';
 import {
   type SelectionReason,
   selectionDecisionSchema,
@@ -257,10 +261,10 @@ export const selectImpacts = (input: SelectInput) => {
       widen(selectionReason('UNKNOWN_CHANGE', { changedPaths }), true);
 
     const docsRules = rules.current.docsOnly.filter((rule) =>
-      rule.paths.some((pattern) => matchesImpactPath(path, pattern)),
+      rule.paths.some((pattern) => matchesDocsPath(path, pattern)),
     );
     const baseAllowsDocs = rules.base?.docsOnly.some((rule) =>
-      rule.paths.some((pattern) => matchesImpactPath(path, pattern)),
+      rule.paths.some((pattern) => matchesDocsPath(path, pattern)),
     );
     if (!isClassified && !isSource && baseAllowsDocs && docsRules.length > 0) {
       reasons.push(

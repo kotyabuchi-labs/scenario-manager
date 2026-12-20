@@ -1,6 +1,7 @@
 import { composeStories } from '@storybook/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { fn } from 'storybook/test';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { boothParsed } from '../__fixtures__/parsedScenario';
@@ -59,7 +60,7 @@ describe('UrlInputStep', () => {
 
   it('入力したBOOTHのURLを読み込み、成功した解析結果をonParsedに渡す', async () => {
     const user = userEvent.setup();
-    const onParsed = vi.fn();
+    const onParsed = fn();
     vi.mocked(parseScenarioUrlAction).mockResolvedValueOnce(ok(boothParsed));
     render(<Default onParsed={onParsed} />);
 
@@ -76,7 +77,7 @@ describe('UrlInputStep', () => {
 
   it('解析に失敗するとURL欄に返されたエラーを表示し、onParsedを呼ばない', async () => {
     const user = userEvent.setup();
-    const onParsed = vi.fn();
+    const onParsed = fn();
     const message = '配布ページを読み込めませんでした';
     vi.mocked(parseScenarioUrlAction).mockResolvedValueOnce(
       err(new Error(message)),

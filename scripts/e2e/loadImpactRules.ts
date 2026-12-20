@@ -13,6 +13,10 @@ export const matchesImpactPath = (path: string, pattern: ImpactPath): boolean =>
   path === pattern.path ||
   (pattern.kind === 'directory' && path.startsWith(`${pattern.path}/`));
 
+/** 文書だけの変更として扱える path か。ディレクトリ指定でも .md 以外は対象にしない。 */
+export const matchesDocsPath = (path: string, pattern: ImpactPath): boolean =>
+  path.endsWith('.md') && matchesImpactPath(path, pattern);
+
 /** 台帳に無い契約の対象・case を参照している規則の ID を返す。 */
 export const findUnknownImpactReferences = (
   rules: z.infer<typeof impactRulesSchema>,

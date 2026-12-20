@@ -47,7 +47,7 @@ export const datePicker_trigger = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   outline: 'none',
-  _focusWithin: {
+  _focusVisible: {
     color: 'border.focus',
   },
   _hover: {

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 /** 実 Git が初期化した物理 fixture に、テスト用の固定設定を追記する。 */
 export const appendGitFixtureConfig = (
   root: string,
-  name: 'Snapshot fixture' | 'Revision fixture',
+  name: 'Snapshot fixture' | 'Revision fixture' | 'Origin fixture',
 ) => {
   const config = join(root, '.git', 'config');
   if (!lstatSync(config).isFile() || realpathSync.native(config) !== config) {

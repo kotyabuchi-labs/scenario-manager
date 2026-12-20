@@ -33,7 +33,7 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const actor = fixture.actors['creator-only'];
           const missingId = ulid();
@@ -83,7 +83,7 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
       async (context) => {
         await withIntegrationFixture(
           context,
-          [{ role: 'operator', kind: 'creator-only' }],
+          [{ role: 'operator', actor: 'creator-only' }],
           async (fixture, evidence) => {
             const actor = fixture.actors['creator-only'];
             const saved = await seedIntegrationSchedule(fixture);
@@ -147,7 +147,7 @@ describe.sequential('カレンダーの利用者JWT境界', () => {
     async (context) => {
       await withIntegrationFixture(
         context,
-        [{ role: 'operator', kind: 'creator-only' }],
+        [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const actor = fixture.actors['creator-only'];
           const before = await fixture.snapshot();

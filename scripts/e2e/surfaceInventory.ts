@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { resolveSurfaceCallbacks } from './extractors/callbacks';
 import { extractDependencies } from './extractors/dependencies';
 import {
@@ -52,7 +54,7 @@ export const analyzeSurfaceInventory = ({
     ],
     storyReferences: [],
   };
-  if (storyContext) {
+  if (!isNil(storyContext)) {
     const storyIndex = createSourceIndex(storyContext);
     const storyRoots = storySurfaceRoots(storyContext, storyIndex);
     const storySurfaces = extractSurfaces({

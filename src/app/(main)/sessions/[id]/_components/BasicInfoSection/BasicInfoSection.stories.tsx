@@ -1,4 +1,4 @@
-import { fn, userEvent, within } from '@storybook/test';
+import { fn, userEvent, within } from 'storybook/test';
 
 import { createScenarioSystem } from '../../../__mocks__/sessionMocks';
 import { BasicInfoSection } from './BasicInfoSection';
@@ -48,6 +48,8 @@ const mockParticipants: ParticipantWithUser[] = [
       nickname: 'GM太郎',
       authUserId: '00000000-0000-4000-8000-000000000021',
       discordAccountId: '123456789',
+      discordDmEnabled: false,
+      discordDmAnsweredAt: null,
       image: null,
       bio: null,
       favoriteScenarios: null,

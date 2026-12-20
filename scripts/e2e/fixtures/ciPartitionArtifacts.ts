@@ -8,6 +8,7 @@ import {
   ciShardEnvelopeSchema,
 } from '../ciPartitionSchema';
 import { inputFingerprintSchema } from '../fingerprint';
+import { selectionReason } from '../selectionSchema';
 import { digestVerificationPlan } from '../verificationPlanDigest';
 import { verificationReceiptSchema } from '../verificationReceiptSchema';
 import {
@@ -185,9 +186,26 @@ const shardArtifacts = (
   };
 };
 
-export const ciPartitionArtifactsFixture = () => {
+const partitionArtifacts = (legacy: 'run' | 'skip') => {
   const input = ciPartitionFixture();
+  if (legacy === 'run') {
+    input.changeDecision.mode = 'partial';
+    input.changeDecision.requestedRequiredKeys = [input.storyRow.key];
+    input.changeDecision.legacyPolicy = 'legacy-local';
+    input.changeDecision.reasons = [selectionReason('UNKNOWN_CHANGE')];
+  }
   const { manifest, plans } = createCiPartitionManifest(input);
+  return {
+    input,
+    manifest,
+    plans,
+    required: shardArtifacts('required', manifest, plans.required),
+  };
+};
+
+/** PRで変更選択がlegacyを要し、全app登録と全legacy extrasも流した分割実行の成果物。 */
+export const ciPartitionArtifactsFixture = () => {
+  const { input, manifest, plans, required } = partitionArtifacts('run');
   return {
     ...input,
     manifest,
@@ -197,12 +215,27 @@ export const ciPartitionArtifactsFixture = () => {
       'legacy-local': 'success',
     },
     shards: {
-      required: shardArtifacts('required', manifest, plans.required),
+      required,
       'legacy-local': shardArtifacts(
         'legacy-local',
         manifest,
         plans['legacy-local'],
       ),
     },
+  };
+};
+
+/** PRの文書のみの変更でlegacy-localが空になり、そのjobを飛ばした分割実行の成果物。 */
+export const ciPartitionSkippedLegacyFixture = () => {
+  const { input, manifest, required } = partitionArtifacts('skip');
+  return {
+    ...input,
+    manifest,
+    jobResults: {
+      planner: 'success',
+      required: 'success',
+      'legacy-local': 'skipped',
+    },
+    shards: { required },
   };
 };
