@@ -1475,6 +1475,15 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/lib/requestRateLimit.ts#limitRequest",
+        "syntaxHash": "46ea6eae8716489adf44d4059296589d490bc21f728214fc55f1fb444f2b3a5d",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "module:src/components/elements/input/input.tsx",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0

@@ -1,9 +1,13 @@
+import { limitRequest } from '@/lib/requestRateLimit';
 import { updateSession } from '@/lib/supabase/middleware';
 
 import type { NextRequest } from 'next/server';
 
-// Edge middleware for Cloudflare Pages
 export async function middleware(request: NextRequest) {
+  // 描画や Supabase への問い合わせより前に、同じ IP からの過剰なアクセスを止める。
+  const limited = await limitRequest(request);
+  if (limited) return limited;
+
   return await updateSession(request);
 }
 
