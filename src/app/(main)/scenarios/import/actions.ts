@@ -5,10 +5,10 @@ import { isNil } from 'ramda';
 
 import {
   checkDistributeUrlDuplicate,
-  checkScenarioNameDuplicate,
   createScenario,
   getUserByAuthUserId,
 } from '../adapter';
+import { checkScenarioCreation } from '../scenarioCreationCheck';
 import { importFormSchema } from './_components/schema';
 
 import { checkRateLimit } from '@/lib/rateLimit';
@@ -90,87 +90,30 @@ export const parseScenarioUrlAction = async (
 export const createImportedScenarioAction = async (
   input: ImportFormValues,
 ): Promise<Result<{ scenarioId: string }>> => {
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
+  const checkResult = await checkScenarioCreation(input, importFormSchema);
+  if (!checkResult.success) {
+    return err(checkResult.error);
   }
 
-  // Zodバリデーション
-  const parsed = importFormSchema.safeParse(input);
-  if (!parsed.success) {
-    return err(
-      new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-    );
-  }
-
-  // ユーザーIDとロールを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
-  if (!userResult.success) {
-    return err(userResult.error);
-  }
-
-  if (isNil(userResult.data)) {
-    return err(new Error('ユーザーが見つかりません'));
-  }
-
-  const { userId, role } = userResult.data;
-
-  // レートリミットチェック（シナリオ作成: 1時間5件）
-  const rateLimitResult = await checkRateLimit({
-    userId,
-    action: 'create_scenario',
-    userRole: role,
-  });
-
-  if (!rateLimitResult.success) {
-    return err(rateLimitResult.error);
-  }
-
-  if (!rateLimitResult.data.allowed) {
-    return err(
-      new Error(
-        rateLimitResult.data.message ??
-          'しばらく時間をおいてから再度お試しください',
-      ),
-    );
-  }
-
-  // シナリオ名の重複チェック
-  const nameDuplicateResult = await checkScenarioNameDuplicate({
-    name: parsed.data.name,
-    scenarioSystemId: parsed.data.scenarioSystemId,
-  });
-
-  if (!nameDuplicateResult.success) {
-    return err(nameDuplicateResult.error);
-  }
-
-  if (nameDuplicateResult.data.isDuplicate) {
-    return err(new Error('同じシステムに同名のシナリオが既に登録されています'));
-  }
+  const { userId, data } = checkResult.data;
 
   // シナリオ作成（ソース情報付き）
   const createResult = await createScenario(
     {
-      name: parsed.data.name,
-      scenarioSystemId: parsed.data.scenarioSystemId,
-      handoutType: parsed.data.handoutType,
-      author: parsed.data.author,
-      description: parsed.data.description,
-      minPlayer: parsed.data.minPlayer,
-      maxPlayer: parsed.data.maxPlayer,
-      minPlaytime: parsed.data.minPlaytime,
-      maxPlaytime: parsed.data.maxPlaytime,
-      scenarioImageUrl: parsed.data.scenarioImageUrl,
-      distributeUrl: parsed.data.distributeUrl,
-      tagIds: parsed.data.tagIds,
-      sourceType: parsed.data.sourceType,
-      sourceUrl: parsed.data.sourceUrl,
+      name: data.name,
+      scenarioSystemId: data.scenarioSystemId,
+      handoutType: data.handoutType,
+      author: data.author,
+      description: data.description,
+      minPlayer: data.minPlayer,
+      maxPlayer: data.maxPlayer,
+      minPlaytime: data.minPlaytime,
+      maxPlaytime: data.maxPlaytime,
+      scenarioImageUrl: data.scenarioImageUrl,
+      distributeUrl: data.distributeUrl,
+      tagIds: data.tagIds,
+      sourceType: data.sourceType,
+      sourceUrl: data.sourceUrl,
       sourceFetchedAt: new Date().toISOString(),
     },
     userId,
