@@ -1,8 +1,9 @@
 import { isNil } from 'ramda';
 
-import { getCurrentUserId, listNotifications } from './adapter';
+import { listNotifications } from './adapter';
 
 import { getAppLogger } from '@/lib/logger';
+import { getCurrentUserId } from '@/lib/currentUser';
 
 const logger = getAppLogger(['app', 'notifications']);
 

@@ -10,10 +10,10 @@ const { getCurrentUserId, countUnread, listNotifications } = vi.hoisted(() => ({
   listNotifications: vi.fn(),
 }));
 vi.mock('@/app/(main)/notifications/adapter', () => ({
-  getCurrentUserId,
   countUnread,
   listNotifications,
 }));
+vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
 
 describe('GET /api/notifications/summary', () => {
   beforeEach(() => {

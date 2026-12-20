@@ -2,15 +2,12 @@
 
 import { isNil } from 'ramda';
 
-import {
-  getCurrentUserId,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from './adapter';
+import { markAllNotificationsRead, markNotificationRead } from './adapter';
 import { notificationCategorySchema, notificationIdSchema } from './schema';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, type Result } from '@/types/result';
+import { getCurrentUserId } from '@/lib/currentUser';
 
 const logger = getAppLogger(['app', 'notifications']);
 

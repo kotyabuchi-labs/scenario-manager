@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
-import {
-  countUnread,
-  getCurrentUserId,
-  listNotifications,
-} from '@/app/(main)/notifications/adapter';
+import { countUnread, listNotifications } from '@/app/(main)/notifications/adapter';
 import { getAppLogger } from '@/lib/logger';
+import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { NotificationSummary } from '@/app/(main)/notifications/interface';
 
