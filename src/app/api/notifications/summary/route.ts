@@ -3,9 +3,9 @@ import { isNil } from 'ramda';
 
 import {
   countUnread,
-  getCurrentUserId,
   listNotifications,
 } from '@/app/(main)/notifications/adapter';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 
 import type { NotificationSummary } from '@/app/(main)/notifications/interface';

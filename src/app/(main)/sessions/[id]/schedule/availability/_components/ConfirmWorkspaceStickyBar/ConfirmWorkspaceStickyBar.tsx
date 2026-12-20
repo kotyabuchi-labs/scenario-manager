@@ -3,13 +3,13 @@ import { isNil } from 'ramda';
 import { stickySummaryStrong } from '../styles';
 import {
   calcSelectedTimeBlocksTotalMinutes,
-  formatMinutesLabel,
   getProgressStatus,
 } from '../timeBlockPresentation';
 import { WorkspaceStickyBar } from '../WorkspaceStickyBar';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
+import { formatMinutesLabel } from '@/lib/availability/timeBlockUtils';
 
 import type { ComponentProps } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';

@@ -1,0 +1,53 @@
+# Claude API のキー不要接続（Workload Identity Federation）を確かめる
+#
+# Actions の画面から手動で実行する（main で実行すること。WIF のルールは main の実行だけを通す）。
+# 実行するたびに、Claude へ短いメッセージを1回送る（課金される）。
+# Console のウィザードが出したテスト用ワークフローを元に、ID をリポジトリの Variables から読むようにしたもの。
+name: Anthropic WIF Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  call-claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    env:
+      FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+      WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+    steps:
+      - name: GitHub の OIDC トークンを取る
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('https://api.anthropic.com')
+            core.setSecret(token)
+            core.exportVariable('JWT', token)
+      - name: Claude API のトークンに交換し、Claude を呼ぶ
+        run: |
+          REQUEST=$(jq -n \
+            --arg assertion "$JWT" \
+            --arg rule "$FEDERATION_RULE_ID" \
+            --arg org "$ORGANIZATION_ID" \
+            --arg svac "$SERVICE_ACCOUNT_ID" \
+            --arg ws "$WORKSPACE_ID" \
+            '{grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: $assertion,
+              federation_rule_id: $rule, organization_id: $org, service_account_id: $svac, workspace_id: $ws}')
+          ACCESS_TOKEN=$(curl -sS https://api.anthropic.com/v1/oauth/token \
+            -H "content-type: application/json" \
+            --data "$REQUEST" | jq -er '.access_token // error(tojson)')
+          echo "::add-mask::$ACCESS_TOKEN"
+          curl -sS https://api.anthropic.com/v1/messages \
+            -H "authorization: Bearer $ACCESS_TOKEN" \
+            -H "anthropic-version: 2026-10-21" \
+            -H "content-type: application/json" \
+            --data '{"model": "claude-sonnet-5-5", "max_tokens": 64,
+              "messages": [{"role": "user", "content": "接続テストです。「OK」とだけ返してください。"}]}' \
+            | jq -e 'if .type == "error" then error(tojson) else .content end'
