@@ -167,6 +167,38 @@ jobs:
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh pr close:*)" "Bash(gh pr edit:*)" "Bash(gh pr comment:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)" "Bash(gh run rerun:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["fixed","flaky","needs_info","failed"]},"summary":{"type":"string"}},"required":["status","summary"]}'
 
+      # claude-code-action は Claude の出力を隠すため、API エラーで止まっても理由がログに残らない。
+      # 実行記録の最後の結果から、エラーの種類と文言だけを出す（プロンプトや Claude の作業内容は出さない）。
+      # Claude が作業ツリーを書き換えうるので、スクリプトファイルにせずここに書く
+      - name: Claude が止まった理由をログに出す
+        if: failure() && steps.claude.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          if [ ! -f "$file" ]; then
+            echo "Claude の実行記録がない（Claude Code が起動する前に止まった）"
+            exit 0
+          fi
+          read -r api_error api_error_status < <(jq -r '
+            [.[] | select(.type == "result")] | last // {}
+            | "\(.api_error // "-" | gsub("[^a-z_]"; "")) \(.api_error_status // "-" | tostring | gsub("[^0-9]"; ""))"' "$file") || true
+          echo "::error title=Claude が止まった理由::api_error=${api_error:--} api_error_status=${api_error_status:--}"
+          # 記録の文字列がワークフローコマンドとして解釈されないよう、出力の間はコマンドを止める
+          token="stop-$(openssl rand -hex 16)"
+          echo "::stop-commands::$token"
+          jq -r '
+            [.[] | select(.type == "result")] | last
+            | if . == null then "結果の記録がない（Claude Code が結果を返す前に止まった）"
+              else
+                "subtype: \(.subtype)",
+                "is_error: \(.is_error)",
+                "terminal_reason: \(.terminal_reason // "-")",
+                "api_error: \(.api_error // "-")",
+                "api_error_status: \(.api_error_status // "-")",
+                (if .is_error == true then "result: \(.result // "" | .[0:1000])" else empty end)
+              end' "$file" || echo "実行記録を読めなかった"
+          echo "::$token::"
+
       # 結果を反映するスクリプトは default branch のものを、Claude が終わってから取り出す
       # （作業ツリーの版は Claude が書き換えうる）
       - name: 結果を反映するスクリプトを取り出す
