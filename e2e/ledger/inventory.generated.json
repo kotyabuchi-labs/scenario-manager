@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "6d5b543b862d54657b1f33d8af2192f4356138c7ab458c6dd8b111370a673f19",
+    "fingerprint": "65bf100b86ca8f72c4b0b3a30e9646763386b117f3ebe84f37c994e2535b9528",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -440,7 +440,7 @@
       {"path": "src/app/(main)/scenarios/[id]/distribution.ts", "hash": "a04b23cc8dfdc64f1ed3b3c14184383d3b69ba56f909a42b28961675e578a279"},
       {"path": "src/app/(main)/scenarios/[id]/interface.ts", "hash": "cd5ca03d7c8b0bb3ff2ccdd5311db5279219b14ab774c654dcf340f0ba38d96e"},
       {"path": "src/app/(main)/scenarios/[id]/relatedSessions.ts", "hash": "9bfe5718fe7838e215394a31a8e49b8e221d2075e04439320e3b4453d88ae3c5"},
-      {"path": "src/app/(main)/scenarios/[id]/schema.ts", "hash": "337aa69bd758b4c36f8556026a05328971ad36df1a32befc2f0d90208ea71d21"},
+      {"path": "src/app/(main)/scenarios/[id]/schema.ts", "hash": "cf05c8b5f5b89f62ac1a3c21ec2b4cae1371cd087e1426dc88ef1e9b1587409c"},
       {"path": "src/app/(main)/scenarios/[id]/sections.ts", "hash": "0fb3da2bf2d2e226a97e58d517fed206e4fc3b15b913929c4d6b2ba690bd7329"},
       {"path": "src/app/(main)/scenarios/[id]/viewModel.ts", "hash": "ed096f5c3ec0175316f949e461280a4d744c8e8c1c6b6fe4b913c90f09ae0fe5"},
       {"path": "src/app/(main)/scenarios/_components/ScenarioCard.tsx", "hash": "edbf8248918213c1d903add39653ea30323494d9c1c40f51b2b0b1a23724db77"},
