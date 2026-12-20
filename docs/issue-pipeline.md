@@ -108,7 +108,11 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
    3. 一致条件（match）は次のとおりにする。main ブランチで動くこのリポジトリのワークフローだけを通す
       - subject prefix: `repo:kotyabuchi-labs/scenario-manager:ref:refs/heads/main`
       - audience: `https://api.anthropic.com`
-      - claims: `repository_owner` = `kotyabuchi-labs`
+      - claims（追加のクレーム条件。値はどれも文字列として完全一致で比べる）:
+        - `ref` = `refs/heads/main`
+        - `repository` = `kotyabuchi-labs/scenario-manager`
+        - `repository_owner` = `kotyabuchi-labs`
+        - `repository_owner_id` = `365076315`（Organization の数値 ID。名前を手放して別人が同じ名前を取っても通さないため。`gh api repos/kotyabuchi-labs/scenario-manager --jq .owner.id` で確かめられる）
    4. サービスアカウントとルールの名前は例えば `scenario-manager-actions`。scope は `workspace:developer`、トークンの寿命は既定（600秒）のままでよい（長い実行でもアクションが自動で取り直す）。ワークスペースは1つに絞る
    5. 作成後、次の4つの値を控える: 組織 ID（[Organization](https://platform.claude.com/settings/organization) ページ）、ルール ID（`fdrl_...`）、サービスアカウント ID（`svac_...`）、ワークスペース ID（`wrkspc_...`）
    6. ウィザードは作成後15分間、交換の成功を待つ。ここで動作確認しなくてもよい（ルールの詳細ページからあとで確かめられる）
