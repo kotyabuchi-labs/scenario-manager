@@ -3,7 +3,10 @@ import { ja } from 'date-fns/locale';
 import { isNil } from 'ramda';
 
 import { ParticipantTypes } from '@/db/enum';
-import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import {
+  calcTotalTimeBlockMinutes,
+  formatMinutesLabel,
+} from '@/lib/availability/timeBlockUtils';
 
 import type {
   AvailabilityTimeBlockInput,
@@ -12,20 +15,6 @@ import type {
 } from '../interface';
 
 const toDate = (value: string): Date => new Date(value);
-
-export const formatMinutesLabel = (minutes: number): string => {
-  const safeMinutes = Math.max(0, Math.floor(minutes));
-  const hours = Math.floor(safeMinutes / 60);
-  const rest = safeMinutes % 60;
-
-  if (hours > 0 && rest > 0) {
-    return `${hours}時間${rest}分`;
-  }
-  if (hours > 0) {
-    return `${hours}時間`;
-  }
-  return `${rest}分`;
-};
 
 /** おすすめ候補に参加できる人数を、必須参加者と観戦者に分けて表示する。 */
 export const formatCoverageLabel = ({

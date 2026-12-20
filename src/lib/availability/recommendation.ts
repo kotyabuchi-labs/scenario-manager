@@ -2,6 +2,7 @@ import {
   calcGapMinutes,
   calcTimeBlockMinutes,
   calcTotalTimeBlockMinutes,
+  formatMinutesLabel,
   getUtcDateKey,
   sortTimeBlocksByStart,
 } from './timeBlockUtils';
@@ -73,20 +74,6 @@ const buildCoverageSummary = (
   coveredRequiredUsers,
   coveredSpectators,
 });
-
-const minutesToLabel = (minutes: number): string => {
-  const safeMinutes = Math.max(0, Math.floor(minutes));
-  const hours = Math.floor(safeMinutes / 60);
-  const restMinutes = safeMinutes % 60;
-
-  if (hours > 0 && restMinutes > 0) {
-    return `${hours}時間${restMinutes}分`;
-  }
-  if (hours > 0) {
-    return `${hours}時間`;
-  }
-  return `${restMinutes}分`;
-};
 
 const groupLabel = (group: RecommendationGroupType): string =>
   group === 'all_users' ? '全ユーザー参加可' : '観戦者を除けば全員参加可';
@@ -323,7 +310,7 @@ const createSingleRecommendationItem = (
       ? ['1回で最低プレイ時間を満たす']
       : []),
     groupLabel(group),
-    `共通 ${minutesToLabel(durationMinutes)}`,
+    `共通 ${formatMinutesLabel(durationMinutes)}`,
   ];
 
   return {
@@ -438,7 +425,7 @@ const createComboRecommendationItem = (
       : []),
     ...(metrics.sameDay ? ['同日で完結'] : []),
     groupLabel(group),
-    `合計 ${minutesToLabel(metrics.totalMinutes)}`,
+    `合計 ${formatMinutesLabel(metrics.totalMinutes)}`,
   ];
 
   return {

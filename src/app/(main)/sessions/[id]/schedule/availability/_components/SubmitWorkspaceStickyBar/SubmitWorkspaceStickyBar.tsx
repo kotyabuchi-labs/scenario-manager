@@ -1,9 +1,10 @@
 import { stickySummaryStrong } from '../styles';
 import {
   calcSelectedTimeBlocksTotalMinutes,
-  formatMinutesLabel,
 } from '../timeBlockPresentation';
 import { WorkspaceStickyBar } from '../WorkspaceStickyBar';
+
+import { formatMinutesLabel } from '@/lib/availability/timeBlockUtils';
 
 import type { ComponentProps } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';

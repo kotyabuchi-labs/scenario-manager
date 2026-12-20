@@ -7,7 +7,6 @@ import { Minus, Plus } from '@phosphor-icons/react/ssr';
 import { addMinutes, format } from 'date-fns';
 
 import { sectionStack } from '../styles';
-import { formatMinutesLabel } from '../timeBlockPresentation';
 import { type TimeBlockEditorValues, timeBlockEditorSchema } from './schema';
 import * as styles from './styles';
 
@@ -16,8 +15,9 @@ import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
 import {
-  calcTimeBlockMinutes,
   THIRTY_MINUTES_MINUTES,
+  calcTimeBlockMinutes,
+  formatMinutesLabel,
 } from '@/lib/availability/timeBlockUtils';
 
 import type { ReactNode } from 'react';

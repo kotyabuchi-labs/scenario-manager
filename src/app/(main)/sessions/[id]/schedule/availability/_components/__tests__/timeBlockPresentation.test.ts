@@ -4,7 +4,6 @@ import {
   calcSelectedTimeBlocksTotalMinutes,
   formatCandidateSum,
   formatCoverageLabel,
-  formatMinutesLabel,
   formatTimeBlockDateTimeRange,
   getProgressStatus,
 } from '../timeBlockPresentation';
@@ -56,32 +55,6 @@ describe('formatCandidateSum', () => {
         totalMinutes: 210,
       }),
     ).toBe('2件セット / 合計 3時間30分');
-  });
-});
-
-describe('formatMinutesLabel', () => {
-  it('分のみの場合は「N分」と表示する', () => {
-    expect(formatMinutesLabel(30)).toBe('30分');
-  });
-
-  it('時間のみの場合は「N時間」と表示する', () => {
-    expect(formatMinutesLabel(120)).toBe('2時間');
-  });
-
-  it('時間と分がある場合は「N時間M分」と表示する', () => {
-    expect(formatMinutesLabel(90)).toBe('1時間30分');
-  });
-
-  it('0分の場合は「0分」と表示する', () => {
-    expect(formatMinutesLabel(0)).toBe('0分');
-  });
-
-  it('負の値は0分として扱う', () => {
-    expect(formatMinutesLabel(-10)).toBe('0分');
-  });
-
-  it('小数は切り捨てる', () => {
-    expect(formatMinutesLabel(90.7)).toBe('1時間30分');
   });
 });
 
