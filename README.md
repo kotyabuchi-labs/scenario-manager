@@ -14,7 +14,6 @@
 - [よく使うコマンド](#よく使うコマンド)
 - [テストと品質検査](#テストと品質検査)
 - [CI とマージ](#ci-とマージ)
-- [issue 自動対応パイプライン](#issue-自動対応パイプライン)
 - [ディレクトリ構成](#ディレクトリ構成)
 - [ドキュメント](#ドキュメント)
 - [権利表記](#権利表記)
@@ -44,7 +43,7 @@
 | 日程調整のリマインド | 日程調整中のセッションについて、毎日20時台に、未提出の人へ提出を、全員が出したら GM へ確定を DM で促す |
 | 開催前の通知 | 確定した日程の開始が24時間以内、1時間以内に近づいたとき、参加メンバーへ DM で1回ずつ知らせる |
 
-DM は、DM 通知に同意している人（`users.discord_dm_enabled` がオンの人）にだけ送ります。
+DM は、DM 通知に同意している人にだけ送ります。
 
 ## セッションの流れ
 
@@ -75,10 +74,10 @@ DM は、DM 通知に同意している人（`users.discord_dm_enabled` がオ�
 
 <picture><source media="(min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="docs/readme/images/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/images/architecture-narrow-dark.svg"><img src="docs/readme/images/architecture-narrow-light.svg" width="100%" alt="システム構成。利用者のブラウザは Cloudflare Workers 上の Web アプリ（Next.js 16 を OpenNext で動かす）につながる。Web アプリは Supabase（PostgreSQL と Discord ログインの Auth）にデータを読み書きし、シナリオやフィードバックの画像を Cloudflare R2 に保存する。別の Worker の Discord Bot は、10分ごとに Supabase を読んで Discord のサーバーと DM に通知を送り、スラッシュコマンドも受け付ける。"></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="docs/readme/images/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/images/architecture-mid-dark.svg"><img src="docs/readme/images/architecture-mid-light.svg" width="100%" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="docs/readme/images/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/images/architecture-dark.svg"><img src="docs/readme/images/architecture-light.svg" alt=""></picture>
 
-- **Web アプリ**（Worker 名 `scenario-manager`）: Next.js を OpenNext で Cloudflare Workers に載せている。設定は [`wrangler.jsonc`](wrangler.jsonc)。
+- **Web アプリ**: Next.js を OpenNext で Cloudflare Workers に載せている。
 - **Supabase**: データ（PostgreSQL）と認証（Discord でのログイン）。スキーマは [`supabase/migrations/`](supabase/migrations) で管理する。
-- **Cloudflare R2**: シナリオの画像（`scenario-images`）とフィードバックに添える画像（`feedback-screenshots`）を置く。
-- **Discord Bot**（Worker 名 `scenario-manager-discord-bot`）: Web アプリとは別の Worker。10分ごとの定期実行で Supabase を読み、通知を送る。設定は [`src/workers/discord-bot/wrangler.jsonc`](src/workers/discord-bot/wrangler.jsonc)。
+- **Cloudflare R2**: シナリオの画像と、フィードバックに添える画像を置く。
+- **Discord Bot**: Web アプリとは別の Worker。定期実行で Supabase を読み、通知を送る。
 
 ## 開発の始め方
 
@@ -97,13 +96,7 @@ pnpm install --frozen-lockfile
 pnpm prepare        # PandaCSS のコードを生成する（styled-system/）
 ```
 
-`.env.local` に接続先の Supabase を書きます（値はリポジトリに含めていません）。
-
-| 変数 | 用途 |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase の URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase の anon キー |
-| `R2_PUBLIC_URL` | R2 の画像を配信する URL（任意） |
+`.env.local` に、接続先の Supabase の URL と anon キーを書きます。必要な環境変数は [`src/env.d.ts`](src/env.d.ts) にあります（値はリポジトリに含めていません）。
 
 ### 起動
 
@@ -150,22 +143,8 @@ main には**マージキュー**を通ったコミットだけが入ります�
 | [Visual Diff](.github/workflows/pr-visual-diff.yml) | PR | 見た目が変わりうる Story を main と撮り比べ、PR の Artifacts に出す（マージの条件にはしない） |
 | [Code Duplication Check](.github/workflows/duplicates.yml) | PR | 似たコードを検出して PR にコメントする（失敗にはしない） |
 | [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイする |
-| [Claude](.github/workflows/claude.yml) | issue・PR の会話欄の `@claude` | 書き込み権限のある人のコメントに Claude が応える |
 
-## issue 自動対応パイプライン
-
-issue に付けたラベルを合図に、GitHub Actions 上の Claude Code が**調査 → 人の承認 → 実装 → PR 作成**を1件ずつ進めます。
-
-```
-起票 ─▶ 調査中 ─▶ 調査済み ─(人が承認)─▶ 承認済み ─▶ 作業中 ─▶ レビュー中 ─(マージ)─▶ 完了
-```
-
-1. issue を書いて `起票` を付けると、Claude が調査して結果をコメントする
-2. 方針でよければ `承認済み` を付けると、Claude が実装して PR を作る
-3. PR の CI が落ちたら Claude が直しにいく。直してほしい点は PR の会話欄に `@claude` で書く
-4. PR をマージすると issue が閉じる
-
-ラベルの意味や前提（先に片付けておく issue）の指定方法は [issue 自動対応パイプライン](docs/issue-pipeline.md) にあります。
+このほか、メンテナが確認した issue は、GitHub Actions 上の Claude Code が調査と実装を進め、PR を作ります。PR のマージは人が判断します。
 
 ## ディレクトリ構成
 
@@ -199,7 +178,6 @@ issue に付けたラベルを合図に、GitHub Actions 上の Claude Code が*
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | 開発のルールとコマンド（AI エージェント向けだが、人が読んでもよい） |
 | [`.claude/rules/`](.claude/rules) | コーディング規約・テスト・スタイルなどのルール |
 | [docs/testing/](docs/testing) | E2E 台帳・品質ゲート・テスト環境 |
-| [docs/issue-pipeline.md](docs/issue-pipeline.md) | issue 自動対応パイプライン |
 | [docs/requirements-migration.md](docs/requirements-migration.md) | 要件定義書の新形式化の進め方 |
 | [docs/readme/](docs/readme) | この README の図の作り方 |
 

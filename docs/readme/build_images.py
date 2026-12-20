@@ -548,18 +548,18 @@ def architecture(v: Variant, t: dict) -> str:
         body += rect(196, 8, 404, 336, "none", t["line"], 16, dash=True)
         body += text(214, 32, "Cloudflare Workers", 14, t["sub"], 600)
         body += node(
-            214, 46, 368, 124, t, "Web アプリ", "Next.js 16 + OpenNext",
-            ["画面・Server Actions・API"], "scenario-manager", strong=True,
+            214, 46, 368, 104, t, "Web アプリ", "Next.js 16 + OpenNext",
+            ["画面・Server Actions・API"], strong=True,
         )
         body += node(
-            214, 204, 368, 124, t, "Discord Bot", "通知とスラッシュコマンド",
-            ["10分ごとの定期実行"], "scenario-manager-discord-bot", strong=True,
+            214, 224, 368, 104, t, "Discord Bot", "通知とスラッシュコマンド",
+            ["10分ごとの定期実行"], strong=True,
         )
         body += node(636, 30, 202, 112, t, "Cloudflare R2", "画像の保存先", ["シナリオ画像", "フィードバックの画像"])
         body += node(636, 172, 202, 156, t, "Supabase", "データと認証", ["PostgreSQL", "Auth（Discordログイン）"])
         body += arrow(160, 88, 212, 88, a)
         body += arrow(582, 80, 634, 80, a)
-        body += arrow(582, 140, 634, 200, a)
+        body += arrow(582, 130, 634, 200, a)
         body += arrow(582, 270, 634, 270, a)
         body += arrow(162, 280, 212, 280, a, both=True)
         return svg_doc(v.width, 346, ARCH_ALT, body)
@@ -577,9 +577,9 @@ def architecture(v: Variant, t: dict) -> str:
     y += 76
     body += down(y, w / 2)
     y += 34
-    body += node(0, y, w, 120, t, "Cloudflare Workers ／ Web アプリ", "Next.js 16 + OpenNext",
-                 ["画面・Server Actions・API"], "scenario-manager", strong=True)
-    y += 120
+    body += node(0, y, w, 100, t, "Cloudflare Workers ／ Web アプリ", "Next.js 16 + OpenNext",
+                 ["画面・Server Actions・API"], strong=True)
+    y += 100
     body += down(y, half / 2)
     body += down(y, half + 16 + half / 2)
     y += 34
@@ -590,9 +590,9 @@ def architecture(v: Variant, t: dict) -> str:
     y += 118
     body += arrow(half + 16 + half / 2, y + 30, half + 16 + half / 2, y + 4, a)
     y += 34
-    body += node(0, y, w, 120, t, "Cloudflare Workers ／ Discord Bot", "通知とスラッシュコマンド",
-                 ["10分ごとの定期実行"], "scenario-manager-discord-bot", strong=True)
-    y += 120
+    body += node(0, y, w, 100, t, "Cloudflare Workers ／ Discord Bot", "通知とスラッシュコマンド",
+                 ["10分ごとの定期実行"], strong=True)
+    y += 100
     body += down(y, w / 2, both=True)
     y += 34
     body += node(0, y, w, 76, t, "Discord", "サーバー・DM", [])

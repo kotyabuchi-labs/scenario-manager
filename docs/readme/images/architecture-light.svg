@@ -10,16 +10,14 @@
 <text x="16.0" y="306.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">通知の受け取り</text>
 <rect x="196.0" y="8.0" width="404.0" height="336.0" rx="16" fill="none" stroke="#D3DDD6" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="214.0" y="32.0" font-size="14" font-weight="600" fill="#5B675E" text-anchor="start">Cloudflare Workers</text>
-<rect x="214.0" y="46.0" width="368.0" height="124.0" rx="12" fill="#E0EEE4" stroke="#26593B" stroke-width="1.5"/>
+<rect x="214.0" y="46.0" width="368.0" height="104.0" rx="12" fill="#E0EEE4" stroke="#26593B" stroke-width="1.5"/>
 <text x="230.0" y="72.0" font-size="14" font-weight="600" fill="#26593B" text-anchor="start">Web アプリ</text>
 <text x="230.0" y="96.0" font-size="18" font-weight="700" fill="#16261B" text-anchor="start">Next.js 16 + OpenNext</text>
 <text x="230.0" y="120.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">画面・Server Actions・API</text>
-<text x="230.0" y="141.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace">scenario-manager</text>
-<rect x="214.0" y="204.0" width="368.0" height="124.0" rx="12" fill="#E0EEE4" stroke="#26593B" stroke-width="1.5"/>
-<text x="230.0" y="230.0" font-size="14" font-weight="600" fill="#26593B" text-anchor="start">Discord Bot</text>
-<text x="230.0" y="254.0" font-size="18" font-weight="700" fill="#16261B" text-anchor="start">通知とスラッシュコマンド</text>
-<text x="230.0" y="278.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">10分ごとの定期実行</text>
-<text x="230.0" y="299.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace">scenario-manager-discord-bot</text>
+<rect x="214.0" y="224.0" width="368.0" height="104.0" rx="12" fill="#E0EEE4" stroke="#26593B" stroke-width="1.5"/>
+<text x="230.0" y="250.0" font-size="14" font-weight="600" fill="#26593B" text-anchor="start">Discord Bot</text>
+<text x="230.0" y="274.0" font-size="18" font-weight="700" fill="#16261B" text-anchor="start">通知とスラッシュコマンド</text>
+<text x="230.0" y="298.0" font-size="14" font-weight="400" fill="#5B675E" text-anchor="start">10分ごとの定期実行</text>
 <rect x="636.0" y="30.0" width="202.0" height="112.0" rx="12" fill="#F6F9F7" stroke="#D3DDD6" stroke-width="1.5"/>
 <text x="652.0" y="56.0" font-size="14" font-weight="600" fill="#5B675E" text-anchor="start">Cloudflare R2</text>
 <text x="652.0" y="80.0" font-size="18" font-weight="700" fill="#16261B" text-anchor="start">画像の保存先</text>
@@ -34,8 +32,8 @@
 <path d="M204.8 91.5 L212.0 88.0 L204.8 84.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M582.0 80.0 L634.0 80.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M626.8 83.5 L634.0 80.0 L626.8 76.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M582.0 140.0 L634.0 200.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
-<path d="M626.7 196.8 L634.0 200.0 L631.9 192.3" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M582.0 130.0 L634.0 200.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
+<path d="M626.9 196.3 L634.0 200.0 L632.5 192.1" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M582.0 270.0 L634.0 270.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
 <path d="M626.8 273.5 L634.0 270.0 L626.8 266.5" fill="none" stroke="#26593B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M162.0 280.0 L212.0 280.0" stroke="#26593B" stroke-width="2" stroke-linecap="round"/>
