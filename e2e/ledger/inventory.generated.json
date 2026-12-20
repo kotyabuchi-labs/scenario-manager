@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "6d5b543b862d54657b1f33d8af2192f4356138c7ab458c6dd8b111370a673f19",
+    "fingerprint": "d495b9c1d633459f2c81917a7f46c0bc3a30f47044ccd912470eeef096cf1317",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1364,6 +1364,7 @@
       {"path": "src/app/layout.tsx", "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"},
       {"path": "src/app/manifest.ts", "hash": "2cbfd15003303d884f7281075018a8a2123d57959a7f2734ec39b4506278a03e"},
       {"path": "src/app/page.tsx", "hash": "000eb32742aec146386488fa84e1e7110f506e67b9296288a3287f820c31e842"},
+      {"path": "src/app/robots.ts", "hash": "d0d29c7778b0815840645cdb558b24966ca75b7f21a281a2d60d548ff116bd3f"},
       {"path": "src/app/styles.ts", "hash": "5dc090d35c70bcd2638a03c50efecbf07241aa8f859b42c5e9c2ac5f5c2af338"},
       {"path": "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx", "hash": "82f2bce7974129a81bab10ef636cf6f149cc1c9630acc755bd815b62270bf81e"},
       {"path": "src/components/blocks/AuthPrompt/AuthPromptProvider.tsx", "hash": "48d1f4e998ecd2dab8b099e806f577cf1169dd5a136e2be4f4e12b55b4bc1279"},
@@ -1681,6 +1682,7 @@
       {"path": "src/lib/queryClient.ts", "hash": "18940ca4342458cc8a78e028539a5599ae4655081f3ff3dfa12b855f61cd2080"},
       {"path": "src/lib/rateLimit.ts", "hash": "03d4ed89252f2af834f131906e1211997a85d7eead041416c5773dbcc4b48407"},
       {"path": "src/lib/recruitmentCard.ts", "hash": "67d67d901b8eade94780b4f063218c7b0767278b909145c3f86c7360c7cb1b09"},
+      {"path": "src/lib/requestRateLimit.ts", "hash": "2ed093696f4d3fe5d111040d501bada6dea593971b2b60158376c80cdc14f064"},
       {"path": "src/lib/reviewRole.ts", "hash": "526f249b951188216b968c8ce772c440e0408304b959a6afa853c0c31205aff8"},
       {"path": "src/lib/scenario-fetcher/booth-parser.ts", "hash": "b8f02e70a223165e3fb8ccf4cb50ab27ff40b6b57682bf20e6d3e32eee745dbf"},
       {"path": "src/lib/scenario-fetcher/index.ts", "hash": "3452ae2545e13e24e391651843a55d994f919dc65e25f7ae027955f7292071d7"},
@@ -1702,7 +1704,7 @@
       {"path": "src/lib/systemColor.ts", "hash": "b11d7cde9664395646f75ff3ca66d32966a8ab696a929ad8fb4283ca5565cda4"},
       {"path": "src/lib/tagColor.ts", "hash": "3282be1b955d6c1b5110cfbb478ec0a199f7974a31376ebebeb3877823d7e65a"},
       {"path": "src/lib/validateUlid.ts", "hash": "d7d148d5f184fc0515b4f0d4b980d6a597084711aa386ba3d599e412557e85c4"},
-      {"path": "src/middleware.ts", "hash": "fd5847574c7fc1a7714f29d3183e1a108d9d0c6ed0647927e4f976f6624446ff"},
+      {"path": "src/middleware.ts", "hash": "be3ded8aa95d1416b7b52af3490f55da8b628061bc11679cda9f4b1e686023a4"},
       {"path": "src/store/systemMessage.ts", "hash": "58476941c4438d81b978cdaccf6f284a7a8c42ee9c413be6ae25d481d7e753cc"},
       {"path": "src/styles/control.ts", "hash": "d23a6c1fc26b116235c547e1184d74a8fdac0d8271ee31da65a5cea5767a6969"},
       {"path": "src/styles/interaction.ts", "hash": "b62dba762dbc1a4a2a32a77d6f3cd002f06c261b4e364ae229cadf44c40f9b34"},
@@ -9311,6 +9313,13 @@
       "slots": []
     },
     {
+      "id": "function:src/app/robots.ts#robots",
+      "kind": "function",
+      "source": {"file": "src/app/robots.ts", "line": 30, "column": 1},
+      "symbol": "robots",
+      "slots": []
+    },
+    {
       "id": "function:src/components/blocks/AuthPrompt/AuthPromptDialog.tsx#AuthPromptDialog",
       "kind": "function",
       "source": {"file": "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx", "line": 20, "column": 33},
@@ -11856,6 +11865,13 @@
       "kind": "function",
       "source": {"file": "src/lib/recruitmentCard.ts", "line": 44, "column": 35},
       "symbol": "getRecruitmentDate",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/requestRateLimit.ts#limitRequest",
+      "kind": "function",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 16, "column": 29},
+      "symbol": "limitRequest",
       "slots": []
     },
     {
@@ -17373,6 +17389,7 @@
     {"id": "module:src/app/layout.tsx", "kind": "module", "source": {"file": "src/app/layout.tsx", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/app/manifest.ts", "kind": "module", "source": {"file": "src/app/manifest.ts", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/app/page.tsx", "kind": "module", "source": {"file": "src/app/page.tsx", "line": 1, "column": 1}, "slots": []},
+    {"id": "module:src/app/robots.ts", "kind": "module", "source": {"file": "src/app/robots.ts", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/app/styles.ts", "kind": "module", "source": {"file": "src/app/styles.ts", "line": 1, "column": 1}, "slots": []},
     {
       "id": "module:src/components/blocks/AuthPrompt/AuthPromptDialog.tsx",
@@ -19070,6 +19087,7 @@
     {"id": "module:src/lib/queryClient.ts", "kind": "module", "source": {"file": "src/lib/queryClient.ts", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/lib/rateLimit.ts", "kind": "module", "source": {"file": "src/lib/rateLimit.ts", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/lib/recruitmentCard.ts", "kind": "module", "source": {"file": "src/lib/recruitmentCard.ts", "line": 1, "column": 1}, "slots": []},
+    {"id": "module:src/lib/requestRateLimit.ts", "kind": "module", "source": {"file": "src/lib/requestRateLimit.ts", "line": 1, "column": 1}, "slots": []},
     {"id": "module:src/lib/reviewRole.ts", "kind": "module", "source": {"file": "src/lib/reviewRole.ts", "line": 1, "column": 1}, "slots": []},
     {
       "id": "module:src/lib/scenario-fetcher/booth-parser.ts",
@@ -37248,6 +37266,12 @@
       "source": {"file": "src/lib/recruitmentCard.ts", "line": 48, "column": 22}
     },
     {
+      "from": "function:src/lib/requestRateLimit.ts#limitRequest",
+      "to": "module:src/lib/requestRateLimit.ts",
+      "kind": "unresolved",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 26, "column": 25}
+    },
+    {
       "from": "function:src/lib/scenario-fetcher/booth-parser.ts#boothParser/parse",
       "to": "function:src/lib/scenario-fetcher/booth-parser.ts#extractJsonLd",
       "kind": "calls",
@@ -38005,9 +38029,15 @@
     },
     {
       "from": "function:src/middleware.ts#middleware",
+      "to": "function:src/lib/requestRateLimit.ts#limitRequest",
+      "kind": "calls",
+      "source": {"file": "src/middleware.ts", "line": 8, "column": 25}
+    },
+    {
+      "from": "function:src/middleware.ts#middleware",
       "to": "function:src/lib/supabase/middleware.ts#updateSession",
       "kind": "calls",
-      "source": {"file": "src/middleware.ts", "line": 7, "column": 16}
+      "source": {"file": "src/middleware.ts", "line": 11, "column": 16}
     },
     {
       "from": "function:src/styles/tokens/tone.ts#buildAccent",
@@ -69337,6 +69367,12 @@
       "source": {"file": "src/app/page.tsx", "line": 5, "column": 1}
     },
     {
+      "from": "module:src/app/robots.ts",
+      "to": "function:src/app/robots.ts#robots",
+      "kind": "contains",
+      "source": {"file": "src/app/robots.ts", "line": 30, "column": 1}
+    },
+    {
       "from": "module:src/app/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
@@ -79465,6 +79501,24 @@
       "source": {"file": "src/lib/recruitmentCard.ts", "line": 3, "column": 1}
     },
     {
+      "from": "module:src/lib/requestRateLimit.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 27, "column": 5}
+    },
+    {
+      "from": "module:src/lib/requestRateLimit.ts",
+      "to": "function:src/lib/requestRateLimit.ts#limitRequest",
+      "kind": "contains",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 16, "column": 29}
+    },
+    {
+      "from": "module:src/lib/requestRateLimit.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 5, "column": 1}
+    },
+    {
       "from": "module:src/lib/reviewRole.ts",
       "to": "function:src/lib/reviewRole.ts#getReviewRole",
       "kind": "contains",
@@ -80066,9 +80120,15 @@
     },
     {
       "from": "module:src/middleware.ts",
-      "to": "module:src/lib/supabase/middleware.ts",
+      "to": "module:src/lib/requestRateLimit.ts",
       "kind": "imports",
       "source": {"file": "src/middleware.ts", "line": 1, "column": 1}
+    },
+    {
+      "from": "module:src/middleware.ts",
+      "to": "module:src/lib/supabase/middleware.ts",
+      "kind": "imports",
+      "source": {"file": "src/middleware.ts", "line": 2, "column": 1}
     },
     {
       "from": "module:src/styles/interaction.ts",
@@ -83775,6 +83835,17 @@
       "anchor": {
         "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea/setViewport",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
+        "occurrence": 0
+      }
+    },
+    {
+      "code": "UNRESOLVED_CALL",
+      "message": "呼出先の実装を単一の関数へ解決できません。",
+      "severity": "warning",
+      "source": {"file": "src/lib/requestRateLimit.ts", "line": 26, "column": 25},
+      "anchor": {
+        "ownerId": "function:src/lib/requestRateLimit.ts#limitRequest",
+        "syntaxHash": "46ea6eae8716489adf44d4059296589d490bc21f728214fc55f1fb444f2b3a5d",
         "occurrence": 0
       }
     }
