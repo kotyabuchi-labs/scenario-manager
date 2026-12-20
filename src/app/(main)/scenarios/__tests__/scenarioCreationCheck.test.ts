@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
 
 import { err, ok } from '@/types/result';
 
@@ -20,13 +19,28 @@ vi.mock('../adapter', () => ({
 vi.mock('@/lib/rateLimit', () => ({
   checkRateLimit: dependencies.checkRateLimit,
 }));
+// 入口ごとのスキーマは、名前とシステムだけを確かめる形に差し替える（どちらを使うかを見分けるため文言を変える）。
+vi.mock('../new/_components/schema', async () => {
+  const { z } = await import('zod');
+  return {
+    scenarioFormSchema: z.object({
+      name: z.string().min(1, '手入力: シナリオ名を入力してください'),
+      scenarioSystemId: z.string().min(1, 'システムを選択してください'),
+    }),
+  };
+});
+vi.mock('../import/_components/schema', async () => {
+  const { z } = await import('zod');
+  return {
+    importFormSchema: z.object({
+      name: z.string().min(1, '取り込み: シナリオ名を入力してください'),
+      scenarioSystemId: z.string().min(1, 'システムを選択してください'),
+    }),
+  };
+});
 
 import { checkScenarioCreation } from '../scenarioCreationCheck';
 
-const schema = z.object({
-  name: z.string().min(1, 'シナリオ名を入力してください'),
-  scenarioSystemId: z.string().min(1, 'システムを選択してください'),
-});
 const input = { name: '狂気山脈', scenarioSystemId: 'system-1' };
 
 describe('checkScenarioCreation', () => {
@@ -45,7 +59,7 @@ describe('checkScenarioCreation', () => {
   });
 
   it('すべて通れば、利用者 ID と検証した入力を返す', async () => {
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result).toEqual({
       success: true,
@@ -62,7 +76,7 @@ describe('checkScenarioCreation', () => {
   it('未ログインなら「ログインが必要です」で失敗し、入力の検証より先に止める', async () => {
     dependencies.getUser.mockResolvedValue({ data: { user: null } });
 
-    const result = await checkScenarioCreation({ name: '' }, schema);
+    const result = await checkScenarioCreation({ name: '' }, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -71,18 +85,34 @@ describe('checkScenarioCreation', () => {
   });
 
   it('入力が正しくなければ、最初の検証エラーの文言で失敗する', async () => {
-    const result = await checkScenarioCreation({ ...input, name: '' }, schema);
+    const result = await checkScenarioCreation(
+      { ...input, name: '' },
+      'manual',
+    );
 
     expect(result.success).toBe(false);
     if (!result.success)
-      expect(result.error.message).toBe('シナリオ名を入力してください');
+      expect(result.error.message).toBe('手入力: シナリオ名を入力してください');
     expect(dependencies.getUserByAuthUserId).not.toHaveBeenCalled();
+  });
+
+  it('取り込みのときは取り込みのスキーマで確かめる', async () => {
+    const result = await checkScenarioCreation(
+      { ...input, name: '' },
+      'import',
+    );
+
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.message).toBe(
+        '取り込み: シナリオ名を入力してください',
+      );
   });
 
   it('利用者が見つからなければ「ユーザーが見つかりません」で失敗する', async () => {
     dependencies.getUserByAuthUserId.mockResolvedValue(ok(null));
 
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -94,7 +124,7 @@ describe('checkScenarioCreation', () => {
       err(new Error('db down')),
     );
 
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error.message).toBe('db down');
@@ -105,7 +135,7 @@ describe('checkScenarioCreation', () => {
       ok({ allowed: false, message: '登録の上限に達しました' }),
     );
 
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -116,7 +146,7 @@ describe('checkScenarioCreation', () => {
   it('レート制限の文言が無ければ、共通の文言で失敗する', async () => {
     dependencies.checkRateLimit.mockResolvedValue(ok({ allowed: false }));
 
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -130,7 +160,7 @@ describe('checkScenarioCreation', () => {
       ok({ isDuplicate: true }),
     );
 
-    const result = await checkScenarioCreation(input, schema);
+    const result = await checkScenarioCreation(input, 'manual');
 
     expect(result.success).toBe(false);
     if (!result.success)

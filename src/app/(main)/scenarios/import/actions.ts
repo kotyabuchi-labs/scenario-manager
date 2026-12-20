@@ -9,7 +9,6 @@ import {
   getUserByAuthUserId,
 } from '../adapter';
 import { checkScenarioCreation } from '../scenarioCreationCheck';
-import { importFormSchema } from './_components/schema';
 
 import { checkRateLimit } from '@/lib/rateLimit';
 import { fetchAndParseScenario } from '@/lib/scenario-fetcher';
@@ -90,7 +89,7 @@ export const parseScenarioUrlAction = async (
 export const createImportedScenarioAction = async (
   input: ImportFormValues,
 ): Promise<Result<{ scenarioId: string }>> => {
-  const checkResult = await checkScenarioCreation(input, importFormSchema);
+  const checkResult = await checkScenarioCreation(input, 'import');
   if (!checkResult.success) {
     return err(checkResult.error);
   }

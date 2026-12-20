@@ -5,7 +5,6 @@ import { isNil } from 'ramda';
 
 import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
 import { checkScenarioCreation } from '../scenarioCreationCheck';
-import { scenarioFormSchema } from './_components/schema';
 
 import { err, ok, type Result } from '@/types/result';
 
@@ -21,7 +20,7 @@ type CreateScenarioResult = {
 export const createScenarioAction = async (
   input: ScenarioFormValues,
 ): Promise<Result<CreateScenarioResult>> => {
-  const checkResult = await checkScenarioCreation(input, scenarioFormSchema);
+  const checkResult = await checkScenarioCreation(input, 'manual');
   if (!checkResult.success) {
     return err(checkResult.error);
   }
