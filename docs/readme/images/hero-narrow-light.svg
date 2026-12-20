@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="232" viewBox="0 0 380 232" role="img" font-family="'Noto Sans JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<title>シナプレ管理くん　TRPGセッションをもっと快適に。シナリオ探しから日程調整、遊んだ記録まで。</title>
+<style>@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-36px)}}.float{animation:float 4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.float{animation:none}}</style>
+<g transform="translate(4.0 8.0) scale(0.0840)">
+<g class="float">
+<ellipse cx="500" cy="246" rx="62" ry="86" fill="#F4405C"/>
+<ellipse cx="374" cy="412" rx="96" ry="60" fill="#F4405C"/>
+<ellipse cx="626" cy="412" rx="96" ry="60" fill="#F4405C"/>
+<path fill="#16261B" fill-rule="evenodd" d="M110 415 a390 390 0 0 1 780 0 V894 a78 78 0 0 1 -156 0 V780 a78 78 0 0 0 -156 0 V830 a78 78 0 0 1 -156 0 V780 a78 78 0 0 0 -156 0 V894 a78 78 0 0 1 -156 0 Z M443 246 a57 80 0 1 0 114 0 a57 80 0 1 0 -114 0 Z M284 412 a90 55 0 1 0 180 0 a90 55 0 1 0 -180 0 Z M536 412 a90 55 0 1 0 180 0 a90 55 0 1 0 -180 0 Z"/>
+</g>
+</g>
+<text x="104.0" y="52.0" font-size="30" font-weight="700" fill="#16261B" text-anchor="start">シナプレ管理くん</text>
+<text x="104.0" y="82.0" font-size="16" font-weight="600" fill="#5B675E" text-anchor="start">TRPGセッションをもっと快適に。</text>
+<text x="4.0" y="128.0" font-size="17" font-weight="500" fill="#16261B" text-anchor="start">シナリオ探しから日程調整、遊んだ記録まで。</text>
+<rect x="4.0" y="150.0" width="114.0" height="30.0" rx="15.0" fill="#E0EEE4"/>
+<text x="61.0" y="170.4" font-size="15" font-weight="600" fill="#26593B" text-anchor="middle">シナリオ検索</text>
+<rect x="126.0" y="150.0" width="129.0" height="30.0" rx="15.0" fill="#E0EEE4"/>
+<text x="190.5" y="170.4" font-size="15" font-weight="600" fill="#26593B" text-anchor="middle">セッション募集</text>
+<rect x="263.0" y="150.0" width="84.0" height="30.0" rx="15.0" fill="#E0EEE4"/>
+<text x="305.0" y="170.4" font-size="15" font-weight="600" fill="#26593B" text-anchor="middle">日程調整</text>
+<rect x="4.0" y="190.0" width="99.0" height="30.0" rx="15.0" fill="#E0EEE4"/>
+<text x="53.5" y="210.4" font-size="15" font-weight="600" fill="#26593B" text-anchor="middle">プレイ記録</text>
+<rect x="111.0" y="190.0" width="114.9" height="30.0" rx="15.0" fill="#E0EEE4"/>
+<text x="168.4" y="210.4" font-size="15" font-weight="600" fill="#26593B" text-anchor="middle">Discord連携</text>
+</svg>
