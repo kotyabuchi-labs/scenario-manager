@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "609d1dd1b8b92c57d4b80bc5323de7a0c8c06c60d30e57676c51f72cc7c1b173",
+    "fingerprint": "50fc6e4ce24279a8fd22589639a8d5fc2b6d5fc598d75110b6eabcaaf31637b2",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -567,7 +567,7 @@
       {"path": "src/app/(main)/scenarios/import/_components/index.ts", "hash": "3fd383294dcf4ffc8d8071a25bb0dadaaed6f973b11ad6472293ac5631fe95bb"},
       {"path": "src/app/(main)/scenarios/import/_components/schema.ts", "hash": "0742a8eee9ad5275b7dae45570e01565fe59e3cf7eb0728053da320a68171284"},
       {"path": "src/app/(main)/scenarios/import/_components/styles.ts", "hash": "78fd7df9dcf11be769f8079c76446d5fa82938048cc406f2ed0cda179677f933"},
-      {"path": "src/app/(main)/scenarios/import/actions.ts", "hash": "33343ff00bcbed4fc7640993ba0a75678243784e24551fa053a9b74a2ea07e40"},
+      {"path": "src/app/(main)/scenarios/import/actions.ts", "hash": "f4b81608d10845ae7a1976e8979014e2076e54619c752b7e5ce00c3d945df09e"},
       {"path": "src/app/(main)/scenarios/import/importReview.ts", "hash": "4a23025af607b473c62fc077f3317053b4f28b2e070e3a224e31a72a4e179187"},
       {"path": "src/app/(main)/scenarios/import/loading.tsx", "hash": "a01d34f289239ea35a02ea296b6c232e8c20819d20b3cdfe2100de81534fdbde"},
       {"path": "src/app/(main)/scenarios/import/page.tsx", "hash": "fdc85a2f15b9915c521533a94bce47d49dfe5b6d79b09333efa3287365d8de4a"},
@@ -589,13 +589,13 @@
       {"path": "src/app/(main)/scenarios/new/_components/index.ts", "hash": "e651f3ba94b94048744f663e2e9d33859d6058768e1e892d83853f6a4aff6e5c"},
       {"path": "src/app/(main)/scenarios/new/_components/schema.ts", "hash": "c849622bd2fd6510a5903f33779689705a5ee659dddb7d25b5ffbce50eebc33d"},
       {"path": "src/app/(main)/scenarios/new/_components/styles.ts", "hash": "6626bb74e056f4e2cb4e969ff93228579347f914172bf0cbaaa5f8d1e646e4fc"},
-      {"path": "src/app/(main)/scenarios/new/actions.ts", "hash": "40f2ab8096537a1f8da2f24c78400ca4c4b94073888423ffa2851e25890c2936"},
+      {"path": "src/app/(main)/scenarios/new/actions.ts", "hash": "8e30a087b79c212a446b47b0814f8efe8941ef59e58d0cbe22c6a33b4c3a3873"},
       {"path": "src/app/(main)/scenarios/new/creationSections.ts", "hash": "8b2063717f734a27778af53d54e75e4582d7ffae0e3006c84ec6487b9c76a088"},
       {"path": "src/app/(main)/scenarios/new/loading.tsx", "hash": "27143fa36067ded1c76f9c4e3b4ff4ce917a4efeaa6b1a6fa8749fec33a80370"},
       {"path": "src/app/(main)/scenarios/new/page.tsx", "hash": "8510f8d6d784f304ae15ee2bb33d9f0e2609dc52c58889a0547c633f32cbe721"},
       {"path": "src/app/(main)/scenarios/playtimeUnits.ts", "hash": "301b0431a3b0c0611f09a0621492f8bb9c3c61bd8a6a1001d3b7ddfcb137de23"},
       {"path": "src/app/(main)/scenarios/routePaths.ts", "hash": "3c569768c90b9df81ef186d6fa9193c5fa7133de7aa7aeb73abbd4202727c791"},
-      {"path": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "hash": "6df18e498e3bdd9d7e6527ceb237e526f5a6530ac80145cf7e8ff28f0a81e9bc"},
+      {"path": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "hash": "91737ed5c6d8f3e6e2db463e764408522e2d52eb89db0f0e096716f611955999"},
       {"path": "src/app/(main)/scenarios/searchParams.ts", "hash": "8f0729ccd3a887c1817e6ae89d3038f86f003e2f36e5f13a3133ad8bc88c9653"},
       {"path": "src/app/(main)/scenarios/searchQuery.ts", "hash": "81ea33c3913e2248bbb74abb9e4448b04d591dd29e8ae23601bf5c1d68215020"},
       {"path": "src/app/(main)/scenarios/uploadScenarioImage.ts", "hash": "f647d3ee60b90f1bdb65ddc94d2b22303d13e506296f3fbab85816380bf26c61"},
@@ -1951,21 +1951,21 @@
     {
       "id": "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "kind": "action",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 90, "column": 14},
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 89, "column": 14},
       "symbol": "createImportedScenarioAction",
       "slots": []
     },
     {
       "id": "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "kind": "action",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 25, "column": 14},
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 24, "column": 14},
       "symbol": "parseScenarioUrlAction",
       "slots": []
     },
     {
       "id": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "kind": "action",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 21, "column": 14},
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 20, "column": 14},
       "symbol": "createScenarioAction",
       "slots": []
     },
@@ -4990,14 +4990,14 @@
     {
       "id": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 90, "column": 45},
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 89, "column": 45},
       "symbol": "createImportedScenarioAction",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 25, "column": 39},
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 24, "column": 39},
       "symbol": "parseScenarioUrlAction",
       "slots": []
     },
@@ -5214,7 +5214,7 @@
     {
       "id": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 21, "column": 37},
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 20, "column": 37},
       "symbol": "createScenarioAction",
       "slots": []
     },
@@ -5270,7 +5270,7 @@
     {
       "id": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 17, "column": 38},
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 24, "column": 38},
       "symbol": "checkScenarioCreation",
       "slots": []
     },
@@ -20166,19 +20166,19 @@
       "from": "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "kind": "exports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 90, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 89, "column": 14}
     },
     {
       "from": "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "kind": "exports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 25, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 24, "column": 14}
     },
     {
       "from": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "kind": "exports",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 21, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 20, "column": 14}
     },
     {
       "from": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
@@ -25434,103 +25434,103 @@
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 101, "column": 30}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 100, "column": 30}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 93, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 92, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 123, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 122, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 95, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 94, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 128, "column": 10}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 127, "column": 10}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 71, "column": 36}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 70, "column": 36}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getUserByAuthUserId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 39, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 38, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/lib/rateLimit.ts#checkRateLimit",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 51, "column": 33}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 50, "column": 33}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/lib/scenario-fetcher/index.ts#fetchAndParseScenario",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 84, "column": 16}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 83, "column": 16}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 29, "column": 26}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 28, "column": 26}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 35, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 34, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 41, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 40, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 45, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 44, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 58, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 57, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 62, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 61, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 76, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 75, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 80, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 79, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/importReview.ts#getEditedFields",
@@ -25740,49 +25740,49 @@
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 33, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 32, "column": 38}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 47, "column": 30}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 46, "column": 30}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 24, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 23, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 26, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 25, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 38, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 37, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 42, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 41, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 66, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 65, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 72, "column": 10}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 71, "column": 10}
     },
     {
       "from": "function:src/app/(main)/scenarios/new/page.tsx#ScenarioNewPage",
@@ -25812,85 +25812,85 @@
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 74, "column": 37}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 85, "column": 37}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getUserByAuthUserId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 42, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 53, "column": 28}
+    },
+    {
+      "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
+      "to": "function:src/app/(main)/scenarios/new/_components/schema.ts#parseOptionalNumber",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 45, "column": 9}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/lib/rateLimit.ts#checkRateLimit",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 54, "column": 33}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 65, "column": 33}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 24, "column": 26}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 31, "column": 26}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 30, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 37, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 36, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 47, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 44, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 55, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 48, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 59, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 61, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 72, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 65, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 76, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 80, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 91, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 84, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 95, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 87, "column": 10}
-    },
-    {
-      "from": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
-      "to": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
-      "kind": "unresolved",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 34, "column": 18}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 98, "column": 10}
     },
     {
       "from": "function:src/app/(main)/scenarios/searchQuery.ts#buildNameMap",
@@ -52647,25 +52647,19 @@
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 90, "column": 45}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 89, "column": 45}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 25, "column": 39}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 24, "column": 39}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "module:src/app/(main)/scenarios/adapter.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/import/actions.ts",
-      "to": "module:src/app/(main)/scenarios/import/_components/schema.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
@@ -52677,25 +52671,25 @@
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "module:src/lib/rateLimit.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 14, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 13, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "module:src/lib/scenario-fetcher/index.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 16, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/actions.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 17, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 16, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/import/importReview.ts",
@@ -53481,19 +53475,13 @@
       "from": "module:src/app/(main)/scenarios/new/actions.ts",
       "to": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 21, "column": 37}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 20, "column": 37}
     },
     {
       "from": "module:src/app/(main)/scenarios/new/actions.ts",
       "to": "module:src/app/(main)/scenarios/adapter.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/scenarios/new/actions.ts",
-      "to": "module:src/app/(main)/scenarios/new/_components/schema.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/new/actions.ts",
@@ -53505,7 +53493,7 @@
       "from": "module:src/app/(main)/scenarios/new/actions.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/new/loading.tsx",
@@ -53625,7 +53613,7 @@
       "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
       "to": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 17, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 24, "column": 38}
     },
     {
       "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
@@ -53635,21 +53623,33 @@
     },
     {
       "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
-      "to": "module:src/lib/rateLimit.ts",
+      "to": "module:src/app/(main)/scenarios/import/_components/schema.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
+      "to": "module:src/app/(main)/scenarios/new/_components/schema.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
+      "to": "module:src/lib/rateLimit.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 6, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/scenarioCreationCheck.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 7, "column": 1}
+      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/scenarios/searchParams.ts",
@@ -83261,17 +83261,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/listQuery.ts#updateScenarioFavoriteInLists",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
-        "occurrence": 0
-      }
-    },
-    {
-      "code": "UNRESOLVED_CALL",
-      "message": "呼出先の実装を単一の関数へ解決できません。",
-      "severity": "warning",
-      "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 34, "column": 18},
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
-        "syntaxHash": "f372ab6b0e81e8f95c02309aedc84ce37982693528df3933026b965a52c881b4",
         "occurrence": 0
       }
     },
@@ -272147,12 +272136,12 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
-        "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 90, "column": 45},
+        "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 89, "column": 45},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
-        "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 25, "column": 39},
+        "source": {"file": "src/app/(main)/scenarios/import/actions.ts", "line": 24, "column": 39},
         "kind": "symbol"
       },
       {
@@ -272437,7 +272426,7 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 21, "column": 37},
+        "source": {"file": "src/app/(main)/scenarios/new/actions.ts", "line": 20, "column": 37},
         "kind": "symbol"
       },
       {
@@ -272472,7 +272461,7 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/scenarioCreationCheck.ts#checkScenarioCreation",
-        "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 17, "column": 38},
+        "source": {"file": "src/app/(main)/scenarios/scenarioCreationCheck.ts", "line": 24, "column": 38},
         "kind": "symbol"
       },
       {
