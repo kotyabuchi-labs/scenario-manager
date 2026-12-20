@@ -81,7 +81,7 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 - **順番**: `承認済み`（実装）を `起票`（調査）より先に、同じ段階なら `priority:high` → `mid` → `low` → なし、同じ優先度なら古い順。
 - **権限**: `起票` / `承認済み` を付けたのが書き込み権限のある人（admin / maintain / write）の場合だけ処理する。Claude に渡す issue のコメントも、書き込み権限のある人とパイプライン自身のものだけに絞る（公開リポジトリなので、他人のコメントによるプロンプトインジェクションを防ぐため）。
 - **ラベルとコメントはワークフローが付ける**: Claude には gh での issue 編集を禁止し、結果を JSON（`--json-schema`）で返させる。実装段階では PR が本当にできたかを GitHub に問い合わせてから `レビュー中` にする。
-- **認証**: Claude API には APIキーを使わず、Workload Identity Federation で認証する。GitHub が実行ごとに発行する OIDC トークン（`id-token: write`）を、Console のルールに一致した場合だけ Claude API のトークンに交換する。ルールは main ブランチの実行（`repo:kotyabuchi-labs/scenario-manager:ref:refs/heads/main`）だけを通すので、PR のブランチやフォークからは使えない。本体は `workflow_dispatch` / `schedule`、`claude.yml` は `issue_comment` で動き、どれも main 扱いになる。PR のレビューやコード行へのコメント（subject が `pull_request` になる）では動かないため、`claude.yml` はそれらを受け付けない。リポジトリにはキーが無いので、漏れて使い回される心配がない。
+- **認証**: Claude API には APIキーを使わず、Workload Identity Federation で認証する。GitHub が実行ごとに発行する OIDC トークン（`id-token: write`）を、Console のルールに一致した場合だけ Claude API のトークンに交換する。ルールは main ブランチの実行（`repo:kotyabuchi-labs/scenario-manager:ref:refs/heads/main`）だけを通すので、PR のブランチやフォークからは使えない。本体は `workflow_dispatch` / `schedule`、CI 修正（`issue-pipeline-ci-fix.yml`）は `workflow_run`、`claude.yml` は `issue_comment` で動き、どれも main 扱いになる。PR のレビューやコード行へのコメント（subject が `pull_request` になる）では動かないため、`claude.yml` はそれらを受け付けない。リポジトリにはキーが無いので、漏れて使い回される心配がない。
 - **PR は Claude GitHub App のトークンで作る**: `GITHUB_TOKEN` で作った PR では CI（`test.yml`）が動かないため。
 - **品質ゲートは PR の CI に任せる**: 実装の段では E2E と Supabase を使う段（`pnpm quality:changed` を含む）を回さない。同じ検査を CI が流すため、ワークフローの中で二重に回して時間と API 費用を使わない。Claude は `pnpm check` / `pnpm typecheck` / 関係する Vitest に加え、`src`・`e2e`・`supabase` を変えたときは `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base origin/main` まで確認する。Codex ハーネスも使わない。`.github/workflows/` は Claude GitHub App の権限で変更できない。
 - **Claude の作業中は CI の環境変数を外す**: Actions では `CI` と `GITHUB_ACTIONS` が付き、E2E の台帳の道具は CI の検証役として動く（台帳の更新を拒み、比較元を起動イベントから決める）。Claude は変更を書く側なので、`claude-code-action` の `settings` で Claude の作業中だけ両方を空にし、手元と同じ動きにしている（実装の段・CI 修正・`@claude`）。PR の CI（`test.yml`）は変えていない。
@@ -118,7 +118,7 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
    - `ANTHROPIC_SERVICE_ACCOUNT_ID`
    - `ANTHROPIC_WORKSPACE_ID`
 
-   この4つが未設定の間、本体は issue を選ばずに終わる（ラベルを付けても失敗にはならず、待つだけ）。
+   この4つが未設定の間、本体は issue を選ばずに終わり、CI 修正も動かない（ラベルを付けても失敗にはならず、待つだけ）。
 5. **Claude GitHub App**: https://github.com/apps/claude がこのリポジトリに入っていることを確かめる（入っていなければインストールする）。
 6. **ラベル**: このリポジトリには作成済み（`前提待ち` を含む9つ）。作り直すときや別のリポジトリで使うときは `bash scripts/issue-pipeline/setup-labels.sh` を実行する。
 
