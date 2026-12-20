@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="608" viewBox="0 0 620 608" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<title>システム構成。利用者のブラウザは Cloudflare Workers 上の Web アプリ（Next.js 16 を OpenNext で動かす）につながる。Web アプリは Supabase（PostgreSQL と Discord ログインの Auth）にデータを読み書きし、シナリオやフィードバックの画像を Cloudflare R2 に保存する。別の Worker の Discord Bot は、10分ごとに Supabase を読んで Discord のサーバーと DM に通知を送り、スラッシュコマンドも受け付ける。</title>
+<rect x="0.0" y="0.0" width="620.0" height="76.0" rx="12" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<text x="16.0" y="26.0" font-size="14" font-weight="600" fill="#9DA9A1" text-anchor="start">利用者</text>
+<text x="16.0" y="50.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">ブラウザ（PC・スマホ）</text>
+<path d="M310.0 80.0 L310.0 106.0" stroke="#88C99E" stroke-width="2" stroke-linecap="round"/>
+<path d="M306.5 98.8 L310.0 106.0 L313.5 98.8" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0.0" y="110.0" width="620.0" height="100.0" rx="12" fill="#1A2B21" stroke="#88C99E" stroke-width="1.5"/>
+<text x="16.0" y="136.0" font-size="14" font-weight="600" fill="#88C99E" text-anchor="start">Cloudflare Workers ／ Web アプリ</text>
+<text x="16.0" y="160.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">Next.js 16 + OpenNext</text>
+<text x="16.0" y="184.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">画面・Server Actions・API</text>
+<path d="M151.0 214.0 L151.0 240.0" stroke="#88C99E" stroke-width="2" stroke-linecap="round"/>
+<path d="M147.5 232.8 L151.0 240.0 L154.5 232.8" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M469.0 214.0 L469.0 240.0" stroke="#88C99E" stroke-width="2" stroke-linecap="round"/>
+<path d="M465.5 232.8 L469.0 240.0 L472.5 232.8" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0.0" y="244.0" width="302.0" height="118.0" rx="12" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<text x="16.0" y="270.0" font-size="14" font-weight="600" fill="#9DA9A1" text-anchor="start">Cloudflare R2</text>
+<text x="16.0" y="294.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">画像の保存先</text>
+<text x="16.0" y="318.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">シナリオ画像</text>
+<text x="16.0" y="339.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">フィードバックの画像</text>
+<rect x="318.0" y="244.0" width="302.0" height="118.0" rx="12" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<text x="334.0" y="270.0" font-size="14" font-weight="600" fill="#9DA9A1" text-anchor="start">Supabase</text>
+<text x="334.0" y="294.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">データと認証</text>
+<text x="334.0" y="318.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">PostgreSQL</text>
+<text x="334.0" y="339.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">Auth（Discord）</text>
+<path d="M469.0 392.0 L469.0 366.0" stroke="#88C99E" stroke-width="2" stroke-linecap="round"/>
+<path d="M472.5 373.2 L469.0 366.0 L465.5 373.2" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0.0" y="396.0" width="620.0" height="100.0" rx="12" fill="#1A2B21" stroke="#88C99E" stroke-width="1.5"/>
+<text x="16.0" y="422.0" font-size="14" font-weight="600" fill="#88C99E" text-anchor="start">Cloudflare Workers ／ Discord Bot</text>
+<text x="16.0" y="446.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">通知とスラッシュコマンド</text>
+<text x="16.0" y="470.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">10分ごとの定期実行</text>
+<path d="M310.0 500.0 L310.0 526.0" stroke="#88C99E" stroke-width="2" stroke-linecap="round"/>
+<path d="M306.5 518.8 L310.0 526.0 L313.5 518.8" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313.5 507.2 L310.0 500.0 L306.5 507.2" fill="none" stroke="#88C99E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0.0" y="530.0" width="620.0" height="76.0" rx="12" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<text x="16.0" y="556.0" font-size="14" font-weight="600" fill="#9DA9A1" text-anchor="start">Discord</text>
+<text x="16.0" y="580.0" font-size="18" font-weight="700" fill="#E6EDF3" text-anchor="start">サーバー・DM</text>
+</svg>

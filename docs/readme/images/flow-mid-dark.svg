@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="326" viewBox="0 0 620 326" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<title>セッションの流れ。1 募集する（セッションを作って募集する）→2 参加を決める（届いた申請を承認・拒否する）→3 予定を集める（参加者が予定を出す）→4 日程を確定（全員がそろう候補から選ぶ）→5 記録を残す（履歴で振り返り、レビューを書く）</title>
+<path d="M18 40.0 V70.0" stroke="#2E3A33" stroke-width="3" stroke-linecap="round"/>
+<circle cx="18" cy="22.0" r="15" fill="#88C99E"/>
+<text x="18.0" y="27.5" font-size="15" font-weight="700" fill="#121A15" text-anchor="middle">1</text>
+<text x="46.0" y="28.0" font-size="17" font-weight="700" fill="#E6EDF3" text-anchor="start">募集する</text>
+<text x="46.0" y="54.0" font-size="15" font-weight="400" fill="#9DA9A1" text-anchor="start">セッションを作って募集する</text>
+<path d="M18 106.0 V136.0" stroke="#2E3A33" stroke-width="3" stroke-linecap="round"/>
+<circle cx="18" cy="88.0" r="15" fill="#88C99E"/>
+<text x="18.0" y="93.5" font-size="15" font-weight="700" fill="#121A15" text-anchor="middle">2</text>
+<text x="46.0" y="94.0" font-size="17" font-weight="700" fill="#E6EDF3" text-anchor="start">参加を決める</text>
+<text x="46.0" y="120.0" font-size="15" font-weight="400" fill="#9DA9A1" text-anchor="start">届いた申請を承認・拒否する</text>
+<path d="M18 172.0 V202.0" stroke="#2E3A33" stroke-width="3" stroke-linecap="round"/>
+<circle cx="18" cy="154.0" r="15" fill="#88C99E"/>
+<text x="18.0" y="159.5" font-size="15" font-weight="700" fill="#121A15" text-anchor="middle">3</text>
+<text x="46.0" y="160.0" font-size="17" font-weight="700" fill="#E6EDF3" text-anchor="start">予定を集める</text>
+<text x="46.0" y="186.0" font-size="15" font-weight="400" fill="#9DA9A1" text-anchor="start">参加者が予定を出す</text>
+<path d="M18 238.0 V268.0" stroke="#2E3A33" stroke-width="3" stroke-linecap="round"/>
+<circle cx="18" cy="220.0" r="15" fill="#88C99E"/>
+<text x="18.0" y="225.5" font-size="15" font-weight="700" fill="#121A15" text-anchor="middle">4</text>
+<text x="46.0" y="226.0" font-size="17" font-weight="700" fill="#E6EDF3" text-anchor="start">日程を確定</text>
+<text x="46.0" y="252.0" font-size="15" font-weight="400" fill="#9DA9A1" text-anchor="start">全員がそろう候補から選ぶ</text>
+<circle cx="18" cy="286.0" r="15" fill="#88C99E"/>
+<text x="18.0" y="291.5" font-size="15" font-weight="700" fill="#121A15" text-anchor="middle">5</text>
+<text x="46.0" y="292.0" font-size="17" font-weight="700" fill="#E6EDF3" text-anchor="start">記録を残す</text>
+<text x="46.0" y="318.0" font-size="15" font-weight="400" fill="#9DA9A1" text-anchor="start">履歴で振り返り、レビューを書く</text>
+</svg>
