@@ -252,7 +252,8 @@ jobs:
           fi
           read -r api_error api_error_status < <(jq -r '
             [.[] | select(.type == "result")] | last // {}
-            | "\(.api_error // "-" | gsub("[^a-z_]"; "")) \(.api_error_status // "-" | tostring | gsub("[^0-9]"; ""))"' "$file") || true
+            | [(.api_error // "" | tostring | gsub("[^a-z_]"; "")), (.api_error_status // "" | tostring | gsub("[^0-9]"; ""))]
+            | map(if . == "" then "-" else . end) | join(" ")' "$file") || true
           echo "::error title=Claude が止まった理由::api_error=${api_error:--} api_error_status=${api_error_status:--}"
           # 記録の文字列がワークフローコマンドとして解釈されないよう、出力の間はコマンドを止める
           token="stop-$(openssl rand -hex 16)"
