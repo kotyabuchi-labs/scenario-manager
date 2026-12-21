@@ -17,9 +17,9 @@ const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
   [
     'typecheck',
-    '@typescript/native/bin/tsc',
+    'tsrs/bin/tsrs',
     ['--noEmit'],
-    'next typegen && node node_modules/@typescript/native/bin/tsc --noEmit',
+    'next typegen && node node_modules/tsrs/bin/tsrs --noEmit',
   ],
   [
     'test:unit',
@@ -40,7 +40,7 @@ type QualityCheck = (typeof CHECKS)[number][0];
 type QualityCheckStatus = 'running' | 'passed' | 'failed';
 
 /**
- * `exports` で bin を公開しないパッケージ（TypeScript 7 等）もあるため、
+ * `exports` で bin を公開しないパッケージ（tsrs 等）もあるため、
  * package.json の位置からエントリーのパスを組み立てる。
  */
 const resolveEntry = (require: NodeJS.Require, entry: string) => {
