@@ -7,10 +7,10 @@
     "build-feature": "6469e2e8127c71793ec9d9c85eebd47c3745cec97032d1608115742e834d7155",
     "codex-implement": "f5a5719a8d78a154695ca04871fddc7baab0bb8cfb6c8e83456d089d55202d24",
     "exec-plan": "9fcf9663de57e88c3880b8dfe5cd4396dce4402e4d48b0487aac2e295a793960",
-    "find-duplicates": "3967f10311503866959f0568f506ec46d618f7fe3bbbf5cdc167c25ee00e9b77",
-    "gen-test": "ca0f952add6a8eacc5ceb8d814cfbaf5099645ed62a0baac78b0133102dd80b6",
+    "find-duplicates": "be1f8cafbe25133579c7bcf0e8f9139fb8ed2efada30487f23b292267ca1f04b",
+    "gen-test": "fe3af7db3efe99d32c9c6ce1da981fa68e3f6aec4ce3dfd9b012353744c3d009",
     "mock-design": "207aa05e66872bef71d94f46410535d92fa530808ed8984f411a4ae558ce8bb4",
-    "requirements": "1ec8f1bdea62a0c2aea5cd7a0ad09543f734985c815a8c018850c6b636b0ff23",
+    "requirements": "cfb62bcea4c429bfb9b010a2cf200d006d2a09a59fba6d1b7f8ffcf1605310a3",
     "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
     "review-impl": "037e3efc5767e20106d79f582c76d29f3f2b0a675c401213bf7e2ee486c86ca8",
     "review-plan": "a88f59ab9ab9c5b4375394e94337cebf5dedd4913527b61c51b29df7296700f5",
@@ -19,23 +19,23 @@
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
   "mtimes": {
-    "agentation": 1797263478294073800,
-    "apply-plan-review": 1797263478295589600,
-    "apply-review": 1797694097103047500,
-    "audit-test-overlap": 1797263478298789200,
-    "build-feature": 1797694097103734000,
-    "codex-implement": 1797263478301443400,
-    "exec-plan": 1797750534921518100,
-    "find-duplicates": 1797263478305462600,
-    "gen-test": 1797750534922518000,
-    "mock-design": 1797694097109247200,
-    "requirements": 1797750534924625900,
-    "review-diff": 1797263478326366200,
-    "review-impl": 1797750534925626200,
-    "review-plan": 1797750534926630000,
-    "supabase-migrate": 1797263478329890300,
-    "supabase-postgres-best-practices": 1797263478381089600,
-    "web-design-guidelines": 1797263478382709300
+    "agentation": 1797764998527261600,
+    "apply-plan-review": 1797764998528775100,
+    "apply-review": 1797764998529781400,
+    "audit-test-overlap": 1797764998531285700,
+    "build-feature": 1797764998532286700,
+    "codex-implement": 1797764998533287400,
+    "exec-plan": 1797764998534786900,
+    "find-duplicates": 1797811896299415200,
+    "gen-test": 1797765008381947500,
+    "mock-design": 1797764998543360800,
+    "requirements": 1797765008382946600,
+    "review-diff": 1797764998550870400,
+    "review-impl": 1797764998552378500,
+    "review-plan": 1797764998553875700,
+    "supabase-migrate": 1797764998554876400,
+    "supabase-postgres-best-practices": 1797764998581441100,
+    "web-design-guidelines": 1797764998582443500
   },
   "naming": {
     "agentation": "flat",
@@ -75,5 +75,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-20T16:09:29.2486835+09:00"
+  "updated_at": "2026-12-21T09:11:46.5992704+09:00"
 }
