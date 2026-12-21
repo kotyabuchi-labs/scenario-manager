@@ -13,15 +13,15 @@ import {
   SessionPhases,
   SessionVisibilities,
 } from '@/db/enum';
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { getCurrentUserId as getCurrentUserIdOrThrow } from '@/lib/currentUser';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
-import { createClient, createDbClient } from '@/lib/supabase/server';
+import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
@@ -54,21 +54,11 @@ import type { UpcomingListGroup } from './upcomingGroups';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * 現在のユーザーIDを取得
+ * 現在のユーザーIDを取得。セッションの画面は、途中で失敗しても未ログインとして表示を続ける。
  */
 export const getCurrentUserId = async (): Promise<string | null> => {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return null;
-    }
-
-    const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
-    return result.success ? result.data : null;
+    return await getCurrentUserIdOrThrow();
   } catch {
     return null;
   }

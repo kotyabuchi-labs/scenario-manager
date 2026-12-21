@@ -98,3 +98,18 @@ export const sortTimeBlocksByStart = <T extends TimeBlockLike>(
       parseTime(a.startAt) - parseTime(b.startAt) ||
       parseTime(a.endAt) - parseTime(b.endAt),
   );
+
+/** 分を「1時間30分」「2時間」「30分」の形で表す。負の値は0分、小数は切り捨てる。 */
+export const formatMinutesLabel = (minutes: number): string => {
+  const safeMinutes = Math.max(0, Math.floor(minutes));
+  const hours = Math.floor(safeMinutes / 60);
+  const rest = safeMinutes % 60;
+
+  if (hours > 0 && rest > 0) {
+    return `${hours}時間${rest}分`;
+  }
+  if (hours > 0) {
+    return `${hours}時間`;
+  }
+  return `${rest}分`;
+};
