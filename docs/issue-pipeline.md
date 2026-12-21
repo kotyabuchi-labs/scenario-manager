@@ -128,6 +128,14 @@ GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズで
 
 任意: リポジトリの Variables に `CLAUDE_ISSUE_MODEL` を作るとモデルを変えられる（既定は `claude-opus-5-5`）。安く済ませたいなら `claude-sonnet-5-5`。
 
+## Claude が失敗したとき
+
+claude-code-action は Claude の出力を隠すため、失敗の理由はアクションのログには出ない。
+本体と CI 修正では、Claude が失敗したあとに「Claude が止まった理由をログに出す」が動き、実行記録の最後の結果（エラーの種類・HTTP ステータス・エラー文）だけを出す。実行の概要にも注釈で出る。
+
+- `api_error_status` が 401 / 403: WIF の設定（ルールの条件、Variables の4つ）を疑う
+- 404: モデル名（`CLAUDE_ISSUE_MODEL`）や、ワークスペースで使えるモデルを疑う
+
 ## 費用の目安
 
 API は使った分だけ月 $100 のクレジットから引かれる（Claude Opus 5.5 は入力 $4 / 出力 $20、100万トークンあたり）。
