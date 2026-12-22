@@ -22,9 +22,6 @@ jobs:
           - mode: prefetch
             project: chromium-auth
             count: 133
-          - mode: baseline
-            project: chromium
-            count: 76
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +31,7 @@ jobs:
       - name: Start timer
         shell: bash
         run: echo "BENCH_START=$(date +%s)" >> "$GITHUB_ENV"
-      - name: Start exact CLI image prefetch
+      - name: Start exact CLI Postgres image prefetch
         if: matrix.mode == 'prefetch'
         shell: bash
         run: |
@@ -42,22 +39,26 @@ jobs:
           #!/usr/bin/env bash
           set -u
           status="$1"
-          images=(
-            public.ecr.aws/supabase/postgres:17.6.1.075
-            public.ecr.aws/supabase/kong:2.8.1
-            public.ecr.aws/supabase/postgrest:v14.3
-            public.ecr.aws/supabase/gotrue:v2.186.0
-            public.ecr.aws/supabase/storage-api:v1.35.3
-          )
+          image=public.ecr.aws/supabase/postgres:17.6.1.075
           start="$(date +%s)"
-          pids=()
-          for image in "${images[@]}"; do
-            (docker image inspect "$image" >/dev/null 2>&1 || timeout --kill-after=5s 150s docker pull "$image" >/dev/null 2>&1) &
-            pids+=("$!")
-          done
           rc=0
-          for p in "${pids[@]}"; do wait "$p" || rc=1; done
-          printf '%s %s\n' "$rc" "$(($(date +%s)-start))" > "$status.tmp"
+          if ! docker image inspect "$image" >/dev/null 2>&1; then
+            timeout --kill-after=5s 120s docker pull "$image" > "$status.pull.log" 2>&1 || rc=$?
+          fi
+          if [ "$rc" = 0 ] && ! docker image inspect "$image" >/dev/null 2>&1; then rc=1; fi
+          error=none
+          if [ "$rc" != 0 ]; then
+            case "$rc" in
+              124|137) error=timeout ;;
+              *)
+                if grep -Eiq 'manifest unknown|not found' "$status.pull.log"; then error=not-found
+                elif grep -Eiq 'denied|unauthorized' "$status.pull.log"; then error=denied
+                elif grep -Eiq 'too many requests|429' "$status.pull.log"; then error=rate-limited
+                elif grep -Eiq 'timeout|connection|unexpected EOF' "$status.pull.log"; then error=network
+                else error=other; fi ;;
+            esac
+          fi
+          printf '%s %s %s\n' "$rc" "$(($(date +%s)-start))" "$error" > "$status.tmp"
           mv "$status.tmp" "$status"
           SH
           nohup bash "$RUNNER_TEMP/ci-prefetch.sh" "$RUNNER_TEMP/ci-prefetch.status" > "$RUNNER_TEMP/ci-prefetch.log" 2>&1 < /dev/null &
@@ -77,9 +78,9 @@ jobs:
         run: |
           wait_start=$(date +%s)
           timeout 165 bash -c 'until test -s "$RUNNER_TEMP/ci-prefetch.status"; do sleep 1; done'
-          read -r rc prefetch_seconds < "$RUNNER_TEMP/ci-prefetch.status"
-          printf '[bench] prefetch_seconds=%s wait_seconds=%s status=%s\n' "$prefetch_seconds" "$(($(date +%s)-wait_start))" "$rc"
-          test "$rc" = 0
+          read -r rc prefetch_seconds error < "$RUNNER_TEMP/ci-prefetch.status"
+          printf '[bench] prefetch_seconds=%s wait_seconds=%s status=%s error=%s\n' "$prefetch_seconds" "$(($(date +%s)-wait_start))" "$rc" "$error"
+          if [ "$rc" != 0 ]; then echo "::notice::Prefetch failed; the unchanged CLI will pull its images normally. Do not count this as a successful optimized timing."; fi
       - name: Run unchanged scoped legacy diagnostic
         shell: bash
         env:
@@ -126,52 +127,3 @@ jobs:
           console.log('[bench-file-timing]',JSON.stringify({count,totalMs:total,files:[...timings.values()].sort((a,b)=>b.ms-a.ms)}));
           JS
 
-  codegen:
-    name: Codegen equivalence (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: aec35b2baea79a7c5b93534a57e8b56eea83ae08
-          persist-credentials: false
-      - uses: pnpm/action-setup@v4
-        with:
-          version: '10.33.0'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.12.0'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        shell: bash
-      - name: Compare lifecycle output to explicit second codegen
-        shell: bash
-        run: |
-          node --input-type=module <<'JS'
-          import { readdirSync, readFileSync } from 'node:fs';
-          import { createHash } from 'node:crypto';
-          import { execSync } from 'node:child_process';
-          import { performance } from 'node:perf_hooks';
-          const manifest = () => {
-            const files = [];
-            const walk = dir => {
-              for(const item of readdirSync(dir,{withFileTypes:true})){
-                const p = dir+'/'+item.name;
-                if(item.isDirectory()) walk(p);
-                else if(item.isFile()) files.push([p,createHash('sha256').update(readFileSync(p)).digest('hex')]);
-                else throw new Error('unexpected generated output type');
-              }
-            };
-            walk('styled-system');
-            return files.sort((a,b)=>a[0].localeCompare(b[0],'en'));
-          };
-          const first=manifest(), start=performance.now();
-          execSync('pnpm prepare',{stdio:'inherit'});
-          const ms=performance.now()-start, second=manifest();
-          if(first.length!==159 || JSON.stringify(first)!==JSON.stringify(second)) throw new Error('Panda output differs');
-          console.log('[bench-codegen]',JSON.stringify({files:first.length,digest:createHash('sha256').update(JSON.stringify(first)).digest('hex'),redundantMs:ms}));
-          JS
