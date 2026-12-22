@@ -71,7 +71,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 | constraint のアクセシビリティ | component / Storybook |
 | constraint の対応環境（スマホなど） | Storybook か isolated の project（`mobile-chrome`） |
 
-**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す（別の計画 `docs/plans/pgtap-quality-gate.md` で足す予定）。仕組みが無いうちは、この層の criteria は不足として残す。
+**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す。仕組みが無いうちは、この層の criteria は不足として残す。
 
 アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
 
