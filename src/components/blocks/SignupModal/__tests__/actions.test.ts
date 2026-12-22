@@ -6,16 +6,14 @@ import { SIGNUP_DETAILS_MAX_LENGTH } from '../schema';
 const {
   createClient,
   getUser,
-  from,
-  insert,
+  rpc,
   logError,
   syncDiscordAvatar,
   deleteAvatar,
 } = vi.hoisted(() => ({
   createClient: vi.fn(),
   getUser: vi.fn(),
-  from: vi.fn(),
-  insert: vi.fn(),
+  rpc: vi.fn(),
   logError: vi.fn(),
   syncDiscordAvatar: vi.fn(),
   deleteAvatar: vi.fn(),
@@ -30,18 +28,22 @@ vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({ error: logError }),
 }));
 
-const basicProfile = { userName: 'taro_trpg', nickname: '太郎' };
+const basicProfile = {
+  userName: 'taro_trpg',
+  nickname: '太郎',
+  discordDmEnabled: true,
+};
 const DISCORD_AVATAR_URL =
   'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
+const RPC = 'register_current_user';
 const COPIED_AVATAR = '/api/avatars/01JABCDEFGHJKMNPQRSTVWXYZ0/x.png';
 
 describe('registerUser', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    createClient.mockResolvedValue({ auth: { getUser }, from });
+    createClient.mockResolvedValue({ auth: { getUser }, rpc });
     getUser.mockResolvedValue({ data: { user: { id: 'auth-user-123' } } });
-    from.mockReturnValue({ insert });
-    insert.mockResolvedValue({ error: null });
+    rpc.mockResolvedValue({ error: null });
     syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
     deleteAvatar.mockResolvedValue({ success: true, data: undefined });
   });
@@ -72,8 +74,9 @@ describe('registerUser', () => {
         discordAvatarUrl: DISCORD_AVATAR_URL,
         currentImage: null,
       });
-      expect(insert).toHaveBeenCalledWith(
-        expect.objectContaining({ image: COPIED_AVATAR }),
+      expect(rpc).toHaveBeenCalledWith(
+        RPC,
+        expect.objectContaining({ p_image: COPIED_AVATAR }),
       );
     });
 
@@ -86,8 +89,9 @@ describe('registerUser', () => {
       const result = await registerUser(basicProfile);
 
       expect(result.success).toBe(true);
-      expect(insert).toHaveBeenCalledWith(
-        expect.objectContaining({ image: DISCORD_AVATAR_URL }),
+      expect(rpc).toHaveBeenCalledWith(
+        RPC,
+        expect.objectContaining({ p_image: DISCORD_AVATAR_URL }),
       );
     });
 
@@ -96,7 +100,7 @@ describe('registerUser', () => {
         success: true,
         data: COPIED_AVATAR,
       });
-      insert.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
+      rpc.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
 
       const result = await registerUser(basicProfile);
 
@@ -108,41 +112,57 @@ describe('registerUser', () => {
     });
   });
 
-  it('基本情報だけで登録できる', async () => {
-    const result = await registerUser(basicProfile);
+  it('任意項目が空なら、値を送らずに登録する', async () => {
+    const result = await registerUser({
+      ...basicProfile,
+      bio: '',
+      favoriteScenarios: '',
+    });
 
     expect(result).toEqual({ success: true, userId: expect.any(String) });
-    expect(from).toHaveBeenCalledExactlyOnceWith('users');
-    expect(insert).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        auth_user_id: 'auth-user-123',
-        user_name: 'taro_trpg',
-        nickname: '太郎',
-        bio: null,
-        favorite_scenarios: null,
-      }),
-    );
+    expect(rpc).toHaveBeenCalledExactlyOnceWith(RPC, {
+      p_user_id: result.success ? result.userId : '',
+      p_user_name: 'taro_trpg',
+      p_nickname: '太郎',
+      p_dm_enabled: true,
+    });
   });
 
-  it('任意項目も登録できる', async () => {
+  it('任意項目と、受け取らない回答も登録できる', async () => {
     const result = await registerUser({
       ...basicProfile,
       bio: '自己紹介テキスト',
       favoriteScenarios: '好きなシナリオ',
+      discordDmEnabled: false,
     });
 
     expect(result.success).toBe(true);
-    expect(insert).toHaveBeenCalledExactlyOnceWith(
+    expect(rpc).toHaveBeenCalledExactlyOnceWith(
+      RPC,
       expect.objectContaining({
-        bio: '自己紹介テキスト',
-        favorite_scenarios: '好きなシナリオ',
+        p_bio: '自己紹介テキスト',
+        p_favorite_scenarios: '好きなシナリオ',
+        p_dm_enabled: false,
       }),
     );
   });
 
+  it('DM 通知の回答が無い入力は、受け取らない扱いで補わずに拒否する', async () => {
+    const { discordDmEnabled: _, ...withoutAnswer } = basicProfile;
+
+    // Server Action は型の外から呼べるので、実行時に欠けている場合を確かめる
+    const result = await registerUser(withoutAnswer as typeof basicProfile);
+
+    expect(result).toEqual({
+      success: false,
+      error: 'DM通知を受け取るかどうかを選んでください',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it.each([
     {
-      input: { userName: '', nickname: '' },
+      input: { ...basicProfile, userName: '', nickname: '' },
       message: 'ユーザーIDを入力してください',
     },
     {
@@ -161,7 +181,7 @@ describe('registerUser', () => {
   });
 
   it('23505はユーザーID欄の重複エラーとして返す', async () => {
-    insert.mockResolvedValue({
+    rpc.mockResolvedValue({
       error: {
         code: '23505',
         message:
@@ -182,7 +202,7 @@ describe('registerUser', () => {
       message:
         'duplicate key value violates unique constraint "users_auth_user_id_unique"',
     };
-    insert.mockResolvedValue({ error });
+    rpc.mockResolvedValue({ error });
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
@@ -193,7 +213,7 @@ describe('registerUser', () => {
 
   it('その他のDBエラーは記録し、利用者には固定文を返す', async () => {
     const error = { code: '42501', message: 'permission denied for users' };
-    insert.mockResolvedValue({ error });
+    rpc.mockResolvedValue({ error });
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,

@@ -1147,6 +1147,18 @@ export type Database = {
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      register_current_user: {
+        Args: {
+          p_bio?: string;
+          p_dm_enabled: boolean;
+          p_favorite_scenarios?: string;
+          p_image?: string;
+          p_nickname: string;
+          p_user_id: string;
+          p_user_name: string;
+        };
+        Returns: undefined;
+      };
       replace_availability_time_blocks: {
         Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
         Returns: {

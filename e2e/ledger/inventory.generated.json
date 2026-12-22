@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "4c42befa28a9a9cca66a484287fc9dc2d1382990ee4d29820c15f499fef9ea9f",
+    "fingerprint": "58c5c8b1a3d76eb7c6d43808cf366f8e227db4dd6a6ea37eaeca69e90c769889",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1511,15 +1511,17 @@
       {"path": "src/components/blocks/SideMenu/styles.ts", "hash": "7ee478310477ac226fc73960527dc60ca615e21b5140e4ea37276c96dd6c5922"},
       {"path": "src/components/blocks/SignupModal/SignupBasicForm.tsx", "hash": "407874e54b0f60b74ae9c537063cf7edabde00944e96d94e5dc14a4c20d626a3"},
       {"path": "src/components/blocks/SignupModal/SignupCompletion.tsx", "hash": "3b235ec6bae867c068c23ecaa7d9b55775336915775e7e55b1a0ea6e000d7bc6"},
-      {"path": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "hash": "d7f395a5a1cb5ccda1501ed7944d0d2e0908ad8e30c3c2dfe4365b2b95b8f488"},
+      {"path": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "hash": "bbf8b02efe19d25010a6b10285175dfc746289b3eaa97848cd57eea55a5e5cd9"},
       {"path": "src/components/blocks/SignupModal/SignupDetailsForm.tsx", "hash": "373c1a19ece16e819dbbc351934bda3c047f88ffc361fab737b183d023c29ec7"},
-      {"path": "src/components/blocks/SignupModal/SignupModal.tsx", "hash": "4fd00e1d214290277f84a4a130526b4c7dc72484f0f6194173b403f1d99e514b"},
-      {"path": "src/components/blocks/SignupModal/SignupSteps.tsx", "hash": "53d85263648e6ef37dc5b4bdf4b8cb6c009378c2b45e365eb41b6c6f56afa268"},
-      {"path": "src/components/blocks/SignupModal/actions.ts", "hash": "4df436e0a3274e9d708541ae9e815edad644155c0f80e9b58e101266f33ba497"},
+      {"path": "src/components/blocks/SignupModal/SignupModal.tsx", "hash": "4c0856e1af9f087bbd1551bf1101445eaa043a28afc292daacb83d6f06419e1d"},
+      {"path": "src/components/blocks/SignupModal/SignupNotification.tsx", "hash": "1854bfd340bfe71358a836e9776741eb96ecd0a097ce5911bb497ab0d3f51a38"},
+      {"path": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "hash": "fc138a480ba6f3d647726f37a989d5444d1e0971f7c680637a429c09e89a9844"},
+      {"path": "src/components/blocks/SignupModal/SignupSteps.tsx", "hash": "772f52cb92e7c48a382bfe0deb156782adc6d8cec66064cac45f51f052c70558"},
+      {"path": "src/components/blocks/SignupModal/actions.ts", "hash": "ba9d21a5bf87e55c2640eafb74d121a2645ee9497608b43683bd004012276e46"},
       {"path": "src/components/blocks/SignupModal/adapter.ts", "hash": "d35399ca88da6ae3477c94dd1a30962a4a4bf566ae75b250abf49a9f64c1896c"},
       {"path": "src/components/blocks/SignupModal/index.ts", "hash": "dc863ceec69cee0794848fe9ec97dc3792eea5bae39d9c9f6d2a57e507d756b5"},
-      {"path": "src/components/blocks/SignupModal/schema.ts", "hash": "136044d6f503d87c05dcea060507e20577652f3038079bd3da7beb502b8e8c34"},
-      {"path": "src/components/blocks/SignupModal/styles.ts", "hash": "a02efd933abad8f6f5b08fe863b09bb5eba91783a575f00a805621c6fac47cf4"},
+      {"path": "src/components/blocks/SignupModal/schema.ts", "hash": "8c6f93a0f5570fa4cb0e109bed7c420c355bf765507349c23b2a865311a7073e"},
+      {"path": "src/components/blocks/SignupModal/styles.ts", "hash": "c530183cf41583407dcb9cfe246362e80c5607f1f70d7a6bae839cb2afe1d7d4"},
       {"path": "src/components/blocks/SignupModal/utils.ts", "hash": "6ca7b281f7c1856e31652fa5f25ff7c8bc6be24d0a6dcfc0bdb2bf234a8ef42c"},
       {"path": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx", "hash": "fee776523c751a14464031da62d4fed0deedccb67113bd5bad36e395f4719c5e"},
       {"path": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx", "hash": "08bedff464e186319064fced7d14b4b00b79b240497049aeceb1b75cfcf0da94"},
@@ -1659,7 +1661,7 @@
       {"path": "src/context/index.ts", "hash": "6bcbcd5585fee43c8a9e9ae094f03085ecbfca06623b26e01859b4c76a857c4c"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
       {"path": "src/db/helpers.ts", "hash": "a72349a38d2b8ffc2022fb569c95ea261a50b10a62146df4cf3f698bbe46475f"},
-      {"path": "src/db/types.ts", "hash": "8019ab486ac17fc1f86fbfc73c4ffff651232222e474bc7e8b400667c169eec6"},
+      {"path": "src/db/types.ts", "hash": "204551f866dd8418ff188c34bd5738ec2439724518e3494f79679dfd884ec18e"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
       {"path": "src/hooks/useDebouncedValue.ts", "hash": "0016d7cd8fe1b3e58e609d1d196390e43bab06f076ad9b4fd1ce93cc6102aad4"},
@@ -2151,7 +2153,7 @@
     {
       "id": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
       "kind": "action",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 27, "column": 14},
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 25, "column": 14},
       "symbol": "registerUser",
       "slots": []
     },
@@ -10344,7 +10346,7 @@
     {
       "id": "function:src/components/blocks/SignupModal/SignupDetailsFooter.tsx#SignupDetailsFooter",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 13, "column": 36},
+      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 14, "column": 36},
       "symbol": "SignupDetailsFooter",
       "slots": []
     },
@@ -10358,63 +10360,105 @@
     {
       "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 59, "column": 28},
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 61, "column": 28},
       "symbol": "SignupModal",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/callback:prop:ddbeb08daded9d8d87c941568c5ab59ab104abbeb066ca9ba338ff47b2f89c4d:0",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 160, "column": 21},
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 215, "column": 21},
       "symbol": "callback:prop:ddbeb08daded9d8d87c941568c5ab59ab104abbeb066ca9ba338ff47b2f89c4d:0",
       "slots": []
     },
     {
-      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleBack",
+      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/getInitialFocus",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 134, "column": 22},
-      "symbol": "handleBack",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 153, "column": 27},
+      "symbol": "getInitialFocus",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 120, "column": 24},
+      "symbol": "handleAnswer",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleNotificationBack",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 148, "column": 34},
+      "symbol": "handleNotificationBack",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleSkip",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 115, "column": 22},
+      "symbol": "handleSkip",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderContent",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 159, "column": 25},
+      "symbol": "renderContent",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 139, "column": 24},
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 187, "column": 24},
       "symbol": "renderFooter",
-      "slots": []
-    },
-    {
-      "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-      "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 107, "column": 25},
-      "symbol": "submitProfile",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderBasicFooter",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 39, "column": 27},
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 41, "column": 27},
       "symbol": "renderBasicFooter",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderCompletionFooter",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 49, "column": 32},
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 51, "column": 32},
       "symbol": "renderCompletionFooter",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35},
+      "symbol": "SignupNotification",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41},
+      "symbol": "SignupNotificationFooter",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5},
+      "symbol": "handleAnswerClick",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/SignupSteps.tsx#SignupSteps",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 9, "column": 28},
+      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 11, "column": 28},
       "symbol": "SignupSteps",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 27, "column": 29},
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 25, "column": 29},
       "symbol": "registerUser",
       "slots": []
     },
@@ -18172,6 +18216,18 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
       "kind": "module",
       "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 1, "column": 1},
@@ -19910,6 +19966,13 @@
       "slots": []
     },
     {
+      "id": "rpc:register_current_user",
+      "kind": "rpc",
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29},
+      "symbol": "register_current_user",
+      "slots": []
+    },
+    {
       "id": "rpc:replace_availability_time_blocks",
       "kind": "rpc",
       "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 279, "column": 35},
@@ -20317,7 +20380,7 @@
       "from": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
       "to": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 27, "column": 14}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 25, "column": 14}
     },
     {
       "from": "api:src/app/(auth)/auth/callback/route.ts#GET",
@@ -35529,91 +35592,115 @@
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/callback:prop:ddbeb08daded9d8d87c941568c5ab59ab104abbeb066ca9ba338ff47b2f89c4d:0",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 160, "column": 21}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 215, "column": 21}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleBack",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/getInitialFocus",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 223, "column": 21}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/getInitialFocus",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 134, "column": 22}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 153, "column": 27}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 120, "column": 24}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleNotificationBack",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 148, "column": 34}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleSkip",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 115, "column": 22}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderContent",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 228, "column": 8}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderContent",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 159, "column": 25}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 170, "column": 15}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 225, "column": 15}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 139, "column": 24}
-    },
-    {
-      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 133, "column": 29}
-    },
-    {
-      "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 107, "column": 25}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 187, "column": 24}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderBasicFooter",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 142, "column": 16}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 190, "column": 16}
     },
     {
       "from": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderCompletionFooter",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 153, "column": 16}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 208, "column": 16}
     },
     {
-      "from": "function:src/components/blocks/SignupModal/SignupSteps.tsx#SignupSteps",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 12, "column": 24}
+      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 46, "column": 20}
     },
     {
-      "from": "function:src/components/blocks/SignupModal/SignupSteps.tsx#SignupSteps",
-      "to": "module:styled-system/types/recipe.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 19, "column": 24}
+      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 55, "column": 20}
+    },
+    {
+      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5}
     },
     {
       "from": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "to": "function:src/lib/storage/discordAvatar.ts#deleteAvatar",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 73, "column": 32}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 71, "column": 32}
     },
     {
       "from": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "to": "function:src/lib/storage/discordAvatar.ts#syncDiscordAvatar",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 54, "column": 26}
-    },
-    {
-      "from": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
-      "to": "function:src/lib/supabase/discordAuth.ts#getDiscordAccountIdFromAuthUser",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 64, "column": 27}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 53, "column": 26}
     },
     {
       "from": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 41, "column": 28}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 40, "column": 28}
     },
     {
       "from": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
-      "to": "table:users",
+      "to": "rpc:register_current_user",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 61, "column": 29}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29}
     },
     {
       "from": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB",
@@ -74428,25 +74515,25 @@
       "from": "module:src/components/blocks/SignupModal/SignupDetailsFooter.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupDetailsFooter.tsx#SignupDetailsFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 13, "column": 36}
+      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 14, "column": 36}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupDetailsFooter.tsx",
       "to": "module:src/components/blocks/SignupModal/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 1, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 3, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupDetailsFooter.tsx",
       "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 3, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupDetailsFooter.tsx",
       "to": "module:src/components/elements/modal/index.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 4, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupDetailsForm.tsx",
@@ -74482,55 +74569,67 @@
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 59, "column": 28}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 61, "column": 28}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/callback:prop:ddbeb08daded9d8d87c941568c5ab59ab104abbeb066ca9ba338ff47b2f89c4d:0",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 160, "column": 21}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 215, "column": 21}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleBack",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/getInitialFocus",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 134, "column": 22}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 153, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 120, "column": 24}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleNotificationBack",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 148, "column": 34}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleSkip",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 115, "column": 22}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderContent",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 159, "column": 25}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 139, "column": 24}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 149, "column": 27}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 107, "column": 25}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 187, "column": 24}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderBasicFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 39, "column": 27}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 41, "column": 27}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderCompletionFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 49, "column": 32}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 51, "column": 32}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 113, "column": 30}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 127, "column": 30}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
@@ -74558,9 +74657,21 @@
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
+      "to": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
       "kind": "imports",
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 14, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 15, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
@@ -74572,25 +74683,73 @@
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/blocks/SignupModal/schema.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 14, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 16, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 16, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 18, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/elements/modal/index.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 17, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 19, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
+      "to": "module:src/components/blocks/SignupModal/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 29, "column": 7}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "module:src/components/blocks/SignupModal/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+      "to": "module:src/components/elements/modal/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupSteps.tsx#SignupSteps",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 9, "column": 28}
+      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 11, "column": 28}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
@@ -74599,16 +74758,22 @@
       "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 3, "column": 1}
     },
     {
+      "from": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 24, "column": 24}
+    },
+    {
       "from": "module:src/components/blocks/SignupModal/actions.ts",
       "to": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 27, "column": 29}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 25, "column": 29}
     },
     {
       "from": "module:src/components/blocks/SignupModal/actions.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 15, "column": 16}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 14, "column": 16}
     },
     {
       "from": "module:src/components/blocks/SignupModal/actions.ts",
@@ -74630,15 +74795,9 @@
     },
     {
       "from": "module:src/components/blocks/SignupModal/actions.ts",
-      "to": "module:src/lib/supabase/discordAuth.ts",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 10, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/actions.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 11, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/adapter.ts",
@@ -74656,43 +74815,103 @@
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 10, "column": 21}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 103, "column": 28}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 101, "column": 28}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 109, "column": 30}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 107, "column": 30}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 11, "column": 21}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 116, "column": 30}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 118, "column": 30}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 124, "column": 27}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 126, "column": 34}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 135, "column": 31}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 133, "column": 37}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 144, "column": 32}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 140, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 148, "column": 23}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 161, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 171, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 178, "column": 28}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 184, "column": 33}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 192, "column": 37}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 197, "column": 39}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 201, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 212, "column": 31}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 221, "column": 32}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
@@ -74704,55 +74923,55 @@
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 56, "column": 31}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 58, "column": 31}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 58, "column": 25}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 60, "column": 25}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 64, "column": 22}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 66, "column": 22}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 69, "column": 30}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 71, "column": 30}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 76, "column": 30}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 78, "column": 30}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 82, "column": 26}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 84, "column": 26}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 87, "column": 40}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 89, "column": 40}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 96, "column": 26}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 98, "column": 26}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/cva.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 32, "column": 27}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 34, "column": 27}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
@@ -74764,7 +74983,7 @@
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 32, "column": 27}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 34, "column": 27}
     },
     {
       "from": "module:src/components/blocks/SignupModal/utils.ts",
@@ -267419,7 +267638,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 106, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 111, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "0f40d52cdc1663afcbf543570552a485c44610dcba9e7579e54738950fa3737e",
@@ -267431,7 +267650,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 114, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 119, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "75fc43595927187d43dd66185e2471a152fa53d0c55b722274e95bc3366594ac",
@@ -267443,13 +267662,25 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 126, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 131, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
-          "syntaxHash": "98d170d64080c5e16d52f8e9ad1b2e7f9294cf2ff41ba8f0c8622ebddb9931c2",
+          "syntaxHash": "e6d9a443faf894539807a87132c76514dce4e71b553425512fa4acb63bed243f",
           "occurrence": 0
         },
-        "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Submitting"},
+        "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step3Default"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 136, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
+          "syntaxHash": "eff142eae850a3e74c1db05ac4d3b18634bb11ac641c59be6c2691d2a13bff8b",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step3Mobile"},
         "mountSiteIds": []
       },
       {
@@ -267458,7 +267689,19 @@
         "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 145, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
-          "syntaxHash": "36f8155d64133c8da0aaadbb63b0601b6ddf6b884b00333ea8e16e79af756f5d",
+          "syntaxHash": "f73216d9b72f2c2925a741c46485a34e7adb77a44310a6ea366cb0b9634860a6",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Submitting"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 164, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
+          "syntaxHash": "b1397d5434e35825bf70e59c336795950d4fac401b945830f7fbeed646cf7933",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#SubmitError"},
@@ -267467,10 +267710,10 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 166, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 185, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
-          "syntaxHash": "5d9b024d03b2bc3bb9bcc432451cbd0c559af2b44951b2e364dddc640b3212be",
+          "syntaxHash": "d9bfa9b53ac59ac3574243c9ac924543316f7bfa04365405a06579aeed04502b",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Completion"},
@@ -267479,7 +267722,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 180, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 199, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "0331e36081dec20035fd0f7796b5f7f47a5b9dad78e3d92f2cec0bef3d14158f",
@@ -267491,7 +267734,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 33, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 38, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "6b91c6c72347e21034e5d98237be91d874f1fda629b6da5578e9506765b74959",
@@ -267503,7 +267746,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 46, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 51, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "28aace69ea81bb7fa44f0ef876dcf3f971bb64f9d52a360b1150b76c712ade30",
@@ -267515,7 +267758,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 64, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 69, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "3791c3553f1979a3833f92d6e687bbb3bce5c2de8ae9b4bd5beb0191ac4c227f",
@@ -267527,7 +267770,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 78, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 83, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "04776e7f96a98dcb31d1faf7014ff32af1a5d02b613f9009f4f9e70180783787",
@@ -267539,7 +267782,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 92, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 97, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/SignupModal/SignupModal.stories.tsx",
           "syntaxHash": "6560cb237c91e8a2cde202101df3606e1a91900197077e1bb9d13839c8f087b1",
@@ -276498,7 +276741,7 @@
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupDetailsFooter.tsx#SignupDetailsFooter",
-        "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 13, "column": 36},
+        "source": {"file": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "line": 14, "column": 36},
         "kind": "symbol"
       },
       {
@@ -276508,67 +276751,97 @@
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1WithErrors/play",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 54, "column": 9},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 59, "column": 9},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.stories.tsx#SubmitError/beforeEach",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 148, "column": 15},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 167, "column": 15},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.stories.tsx#SubmitError/play",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 154, "column": 9},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 173, "column": 9},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.stories.tsx#Submitting/beforeEach",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 129, "column": 15},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 148, "column": 15},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.stories.tsx#Submitting/play",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 136, "column": 9},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 155, "column": 9},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 59, "column": 28},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 61, "column": 28},
         "kind": "symbol"
       },
       {
-        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleBack",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 134, "column": 22},
+        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/getInitialFocus",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 153, "column": 27},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 120, "column": 24},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleNotificationBack",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 148, "column": 34},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleSkip",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 115, "column": 22},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderContent",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 159, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/renderFooter",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 139, "column": 24},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/submitProfile",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 107, "column": 25},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 187, "column": 24},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderBasicFooter",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 39, "column": 27},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 41, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupModal.tsx#renderCompletionFooter",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 49, "column": 32},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 51, "column": 32},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/SignupSteps.tsx#SignupSteps",
-        "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 9, "column": 28},
+        "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 11, "column": 28},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/SignupModal/actions.ts#registerUser",
-        "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 27, "column": 29},
+        "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 25, "column": 29},
         "kind": "symbol"
       },
       {
@@ -282966,6 +283239,16 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
         "source": {"file": "src/components/blocks/SignupModal/SignupSteps.tsx", "line": 1, "column": 1},
         "kind": "symbol"
@@ -283986,6 +284269,7 @@
       },
       {"id": "rpc:count_scenario_players", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35}, "kind": "symbol"},
       {"id": "rpc:create_session_transaction", "source": {"file": "src/app/(main)/sessions/new/adapter.ts", "line": 170, "column": 65}, "kind": "symbol"},
+      {"id": "rpc:register_current_user", "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29}, "kind": "symbol"},
       {
         "id": "rpc:replace_confirmed_schedule_time_blocks",
         "source": {"file": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts", "line": 94, "column": 35},
@@ -289641,57 +289925,67 @@
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Closed",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 180, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 199, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Completion",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 166, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 185, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1Available",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 78, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 83, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1Checking",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 64, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 69, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1Default",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 33, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 38, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1Taken",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 92, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 97, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step1WithErrors",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 46, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 51, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step2Default",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 106, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 111, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step2Filled",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 114, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 119, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step3Default",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 131, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Step3Mobile",
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 136, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#SubmitError",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 145, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 164, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/components/blocks/SignupModal/SignupModal.stories.tsx#Submitting",
-        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 126, "column": 14},
+        "source": {"file": "src/components/blocks/SignupModal/SignupModal.stories.tsx", "line": 145, "column": 14},
         "kind": "entry"
       },
       {

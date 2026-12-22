@@ -3,14 +3,13 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { signupFormSchema, signupStep2Schema } from './schema';
+import { registerUserSchema } from './schema';
 
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
-import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
 
-import type { SignupFormValues, SignupStep2Input } from './schema';
+import type { RegisterUserInput } from './schema';
 
 const logger = getAppLogger(['app', 'auth']);
 const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
@@ -18,14 +17,13 @@ const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
 const UNIQUE_VIOLATION_CODE = '23505';
 /** users.user_name の一意制約（supabase/migrations/0000） */
 const USER_NAME_UNIQUE_CONSTRAINT = 'users_user_name_unique';
-const registerUserSchema = signupFormSchema.extend(signupStep2Schema.shape);
 
 type RegisterUserResult =
   | { success: true; userId: string }
   | { success: false; error: string; field?: 'userName' };
 
 export const registerUser = async (
-  input: SignupFormValues & SignupStep2Input,
+  input: RegisterUserInput,
 ): Promise<RegisterUserResult> => {
   const parsed = registerUserSchema.safeParse(input);
   if (!parsed.success) {
@@ -35,7 +33,8 @@ export const registerUser = async (
     };
   }
 
-  const { userName, nickname, bio, favoriteScenarios } = parsed.data;
+  const { userName, nickname, bio, favoriteScenarios, discordDmEnabled } =
+    parsed.data;
 
   try {
     const supabase = await createClient();
@@ -58,15 +57,14 @@ export const registerUser = async (
     });
     const image = avatar.success ? avatar.data : discordAvatarUrl;
 
-    const { error } = await supabase.from('users').insert({
-      user_id: userId,
-      auth_user_id: authUser.id,
-      discord_account_id: getDiscordAccountIdFromAuthUser(authUser),
-      user_name: userName,
-      nickname,
-      bio: bio || null,
-      favorite_scenarios: favoriteScenarios || null,
-      image,
+    const { error } = await supabase.rpc('register_current_user', {
+      p_user_id: userId,
+      p_user_name: userName,
+      p_nickname: nickname,
+      p_dm_enabled: discordDmEnabled,
+      ...(bio && { p_bio: bio }),
+      ...(favoriteScenarios && { p_favorite_scenarios: favoriteScenarios }),
+      ...(!isNil(image) && { p_image: image }),
     });
 
     if (!isNil(error)) {
