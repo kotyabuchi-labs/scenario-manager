@@ -1,68 +1,290 @@
 name: CI follow-up experiment
-
 on:
   push:
     branches: ['perf/ci-followup-experiment']
-
 permissions:
   contents: read
-
 jobs:
-  legacy:
-    name: Legacy diagnostic (${{ matrix.mode }}, ${{ matrix.project }})
-    runs-on: ubuntu-24.04
+  experiment-plan:
+    name: Experiment plan (not production gate)
+    runs-on: ubuntu-latest
     timeout-minutes: 20
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          ref: 1fd1b889f2c2a839ea559b555ed16c5102091a58
+          fetch-depth: 0
+          persist-credentials: false
+      - &helpers
+        name: Materialize experiment helpers outside checkout
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/pg-prefetch.py" <<'PYCODE'
+          """Candidate: best-effort same-runner Postgres image prefetch, never start services."""
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import signal
+          import subprocess
+          import sys
+          import tempfile
+          import time
+
+          CLI_IMAGE = {"2.75.0": "public.ecr.aws/supabase/postgres:17.6.1.075"}
+          PULL_BUDGET = 120
+          JOIN_BUDGET = 15
+          KILL_GRACE = 2
+          POLL = .2
+
+          def run_docker(args, state, budget):
+              with (state / "docker.log").open("ab") as out:
+                  try:
+                      child = subprocess.Popen(["docker", *args], stdin=subprocess.DEVNULL,
+                                               stdout=out, stderr=out, start_new_session=True)
+                  except OSError:
+                      return "unavailable"
+                  deadline = time.monotonic() + budget
+                  while child.poll() is None:
+                      if (state / "stop").exists() or time.monotonic() >= deadline:
+                          result = "cancelled" if (state / "stop").exists() else "timeout"
+                          try:
+                              os.killpg(child.pid, signal.SIGTERM)
+                              child.wait(timeout=KILL_GRACE)
+                          except subprocess.TimeoutExpired:
+                              os.killpg(child.pid, signal.SIGKILL)
+                              child.wait()
+                          except ProcessLookupError:
+                              child.wait()
+                          return result
+                      time.sleep(POLL)
+                  return "ok" if child.returncode == 0 else "failed"
+
+          def worker(state, image):
+              start = time.monotonic()
+              outcome = run_docker(["image", "inspect", image], state, 5)
+              if outcome == "ok":
+                  outcome = "cached"
+              elif outcome == "failed":
+                  outcome = run_docker(["pull", image], state, PULL_BUDGET)
+                  if outcome == "ok":
+                      outcome = run_docker(["image", "inspect", image], state, 5)
+                      outcome = "pulled" if outcome == "ok" else outcome
+              record = {"status": outcome, "prefetch_seconds": round(time.monotonic()-start, 2)}
+              (state / "done.tmp").write_text(json.dumps(record))
+              (state / "done.tmp").replace(state / "done")
+
+          def start():
+              schema = Path("scripts/e2e/environmentSchema.ts").read_text()
+              matches = re.findall(r"cliVersion: z\.literal\('([0-9.]+)'\)", schema)
+              if len(matches) != 1 or matches[0] not in CLI_IMAGE:
+                  print("[prefetch] unsupported CLI pin; skipped")
+                  return
+              if any(os.environ.get(k) for k in ("INTERNAL_IMAGE_REGISTRY", "SUPABASE_INTERNAL_IMAGE_REGISTRY")):
+                  print("[prefetch] non-default registry; skipped")
+                  return
+              # Same daemon as the gate; don't pull from remote or custom contexts.
+              if os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
+                  print("[prefetch] custom Docker context; skipped")
+                  return
+              try:
+                  endpoint = subprocess.check_output(
+                      ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
+                      stderr=subprocess.DEVNULL, timeout=3, text=True).strip()
+              except (OSError, subprocess.SubprocessError):
+                  print("[prefetch] Docker context unavailable; skipped")
+                  return
+              if not re.fullmatch(r"unix:///[^\r\n]+", endpoint):
+                  print("[prefetch] nonlocal Docker context; skipped")
+                  return
+              state = Path(tempfile.mkdtemp(prefix="pg-prefetch-", dir=os.environ["RUNNER_TEMP"]))
+              # Publish the state pointer before spawning, so a launch cannot become
+              # untracked if writing GITHUB_ENV fails. If launch fails, mark it unavailable.
+              with open(os.environ["GITHUB_ENV"], "a") as out:
+                  out.write(f"PG_PREFETCH_STATE={state}\n")
+              try:
+                  with (state / "worker.log").open("wb") as out:
+                      subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "worker", str(state),
+                                        CLI_IMAGE[matches[0]]], stdin=subprocess.DEVNULL,
+                                        stdout=out, stderr=out, start_new_session=True)
+              except OSError:
+                  (state / "done").write_text(json.dumps({"status":"unavailable"}))
+                  return
+              print("[prefetch] started")
+
+          def join(stop_immediately=False):
+              start = time.monotonic()
+              raw = os.environ.get("PG_PREFETCH_STATE")
+              if not raw:
+                  print("[prefetch] skipped; CLI remains responsible")
+                  return
+              state = Path(raw)
+              while not stop_immediately and not (state/"done").exists() and time.monotonic()-start < JOIN_BUDGET:
+                  time.sleep(POLL)
+              if not (state/"done").exists():
+                  (state/"stop").touch()
+                  deadline = time.monotonic() + KILL_GRACE + 2
+                  while not (state/"done").exists() and time.monotonic()<deadline:
+                      time.sleep(POLL)
+              record = {"status": "unconfirmed"}
+              if (state/"done").exists():
+                  record = json.loads((state/"done").read_text())
+              record["wait_seconds"] = round(time.monotonic()-start, 2)
+              print("[prefetch] " + json.dumps(record))
+              # A verified pull failure/cancellation falls back to the unchanged CLI.
+              # If the worker cannot be confirmed stopped, fail infrastructure safely:
+              # do not risk overlapping unbounded background and normal pulls.
+              if record["status"] == "unconfirmed":
+                  raise SystemExit("prefetch worker exit not confirmed")
+
+          if __name__ == "__main__":
+              try:
+                  if sys.argv[1] == "start": start()
+                  elif sys.argv[1] == "join": join()
+                  elif sys.argv[1] == "stop": join(stop_immediately=True)
+                  elif sys.argv[1] == "worker": worker(Path(sys.argv[2]), sys.argv[3])
+                  else: raise ValueError("unknown operation")
+              except Exception:
+                  print("[prefetch] helper failed", file=sys.stderr)
+                  if sys.argv[1] in ("join", "stop") and os.environ.get("PG_PREFETCH_STATE"):
+                      raise SystemExit(1)
+          PYCODE
+          cat > "$RUNNER_TEMP/bench.mts" <<'TSCODE'
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          import { isDeepStrictEqual } from 'node:util';
+
+          const root = process.cwd();
+          const dir = process.env.RUNNER_TEMP!;
+          const op = process.argv[2];
+          const fixedHead = '1fd1b889f2c2a839ea559b555ed16c5102091a58';
+          const git = (args: string[]) => execFileSync('git', args, {cwd:root,encoding:'utf8'}).trim();
+          const hash = (value:unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+          const ensure = (ok:unknown, label:string) => { if (!ok) throw new Error(label); };
+          const binding = Object.freeze({ scope:'legacy-postgres-prefetch-experiment-only-v3', runId:process.env.GITHUB_RUN_ID, attempt:Number(process.env.GITHUB_RUN_ATTEMPT), head:fixedHead, tree:git(['rev-parse','HEAD^{tree}']) });
+          ensure(git(['rev-parse','HEAD'])===fixedHead,'fixed head mismatch');
+          ensure(/^\d+$/.test(binding.runId??'') && Number.isSafeInteger(binding.attempt) && binding.attempt>0,'workflow identity missing');
+          const load = (name:string) => import(pathToFileURL(join(root,'scripts/e2e',name+'.ts')).href);
+          const {prepareVerificationDetails} = await load('prepareVerification');
+          const {digestVerificationPlan} = await load('verificationPlanDigest');
+          const {digestCiFullCollection} = await load('ciPartition');
+          const platforms = {
+           desktop: {projects:['chromium','chromium-auth'],required:175,extras:34,digest:'527767d82b7da36c61359c4ba93bb136e76ef916cbb228c1691ef635a51c9103'},
+           mobile: {projects:['mobile-chrome','mobile-chrome-auth'],required:155,extras:43,digest:'5fcc098d6f79b23eacbbd806885bba323d1bd5d9f8952c025a14363114ee98ca'},
+          } as const;
+          type Platform = keyof typeof platforms;
+          const {selectedPreparation} = await load('selectedPreparation');
+          const {runVerification} = await load('verificationRun');
+          const {loadVerificationArtifacts} = await load('verificationReceipt');
+          const {hasReleasedStageResources} = await load('verificationRelease');
+          const {verificationReportSchema} = await load('verificationSchema');
+          const prepared = await prepareVerificationDetails(root);
+          const fullPlanDigest = digestVerificationPlan(prepared.plan);
+          const collectionDigest = digestCiFullCollection(prepared.discoveries,prepared.integrationCollection);
+          ensure(fullPlanDigest==='cdf7505f3f7e22cf739483f08c32c70bc02867066230a0b211016bf5435378ae','full plan digest changed');
+          ensure(collectionDigest==='f518d5f1e3d67b89785d37fdf7579ad24a03ef009972345a1a3c2abc97ef72ee','full collection digest changed');
+
+          function project(platform:Platform) {
+            const shape=platforms[platform];
+            const take=({profile,test}:any)=>profile==='app' && shape.projects.includes(test.project as never);
+            const plan={schemaVersion:1,requirements:prepared.plan.requirements.filter(take),allowedExtraTests:prepared.plan.allowedExtraTests.filter(take)};
+            ensure(plan.requirements.length===shape.required && plan.allowedExtraTests.length===shape.extras && plan.requirements.every((r:any)=>r.kind==='business'),'plan scope count mismatch');
+            const keys=[...plan.requirements,...plan.allowedExtraTests].map(({key}:any)=>key);
+            ensure(new Set(keys).size===keys.length,'duplicate keys');
+            const required=new Set(plan.requirements.map(({key}:any)=>key));
+            ensure(plan.requirements.every(({dependencies}:any)=>dependencies.every((key:string)=>required.has(key))),'cross-shard dependency');
+            ensure(digestVerificationPlan(plan)===shape.digest,'known production shard plan digest differs');
+            return {plan,keys};
+          }
+          const projected={desktop:project('desktop'),mobile:project('mobile')};
+          const appKeys=[...prepared.plan.requirements,...prepared.plan.allowedExtraTests].filter(({profile}:any)=>profile==='app').map(({key}:any)=>key).sort();
+          const bothKeys=[...projected.desktop.keys,...projected.mobile.keys].sort();
+          ensure(isDeepStrictEqual(appKeys,bothKeys) && new Set(bothKeys).size===407,'legacy union/overlap mismatch');
+          const manifest={...binding,fullPlanDigest,collectionDigest,inputDigest:prepared.inputs.digest,platforms};
+          const manifestFile=join(dir,'bench-plan','manifest.json');
+          if(op==='plan'){
+            mkdirSync(join(dir,'bench-plan'),{recursive:true});
+            writeFileSync(manifestFile,JSON.stringify(manifest)+'\n',{flag:'wx'});
+            console.log('[bench-plan]',JSON.stringify(manifest));
+          } else if(op==='worker'){
+            const platform=process.env.PLATFORM as Platform;
+            const mode=process.env.MODE;
+            ensure(Object.hasOwn(platforms,platform) && ['baseline','prefetch'].includes(mode??''),'invalid matrix');
+            const supplied=JSON.parse(readFileSync(manifestFile,'utf8'));
+            ensure(isDeepStrictEqual(supplied,manifest),'different experiment plan/attempt/input');
+            const shape=platforms[platform]; const {plan}=projected[platform];
+            // This is an experiment-specific selection binding, never a GitHub CI event or aggregate.
+            const selection={snapshotDigest:hash({head:fixedHead,tree:binding.tree}),fullPlanDigest,decisionDigest:hash({manifest,platform,keys:projected[platform].keys})};
+            const started=Date.now();
+            const verified=await runVerification(root,{
+              ...selectedPreparation(prepared,{plan},{shouldAllowFullProfile:true}),
+              mode:'partial',selection,
+              checkpoint:async()=>{ensure(git(['rev-parse','HEAD'])===fixedHead,'head changed during experiment');},
+            });
+            ensure(verified.status==='passed','scoped verification failed');
+            const saved=loadVerificationArtifacts(root,verified.verificationId);
+            ensure(isDeepStrictEqual(saved.receipt.selection,selection) && digestVerificationPlan(saved.plan)===shape.digest,'saved artifact differs');
+            const receipt=saved.receipt;
+            const stages=receipt.execution!.stages;
+            ensure(isDeepStrictEqual(stages.map((s:any)=>s.context.stageId),shape.projects.map(p=>'app-'+p)),'project order changed');
+            ensure(stages.every(hasReleasedStageResources),'resource cleanup not complete');
+            const rows=stages.flatMap((s:any)=>verificationReportSchema.parse(s.report).tests.map((r:any)=>JSON.stringify([r.project,r.testId,r.repeatEachIndex,r.expectedStatus,r.outcome,r.results.map((a:any)=>[a.retry,a.status,a.errorCount,a.failureKind??null])]))).sort();
+            ensure(rows.length===shape.required+shape.extras,'result count differs');
+            const legacy=JSON.parse(readFileSync(join(root,'test-results/quality/legacy-run.json'),'utf8'));
+            ensure(legacy.status==='verified-subset-passed' && isDeepStrictEqual(legacy.projects.map((p:any)=>p.project),shape.projects),'legacy adapter scope/status mismatch');
+            ensure(legacy.projects.every((p:any)=>p.status==='passed' && p.cleanup.status==='complete' && p.environment.passed===true),'legacy project cleanup failed');
+            const results=legacy.projects.flatMap((p:any)=>p.results.map((r:any)=>JSON.stringify([r.key,r.fingerprint,r.status,r.expectedStatus]))).sort();
+            ensure(results.length===shape.required+shape.extras && new Set(results).size===results.length,'legacy result count or duplicates');
+            const summary={...binding,platform,mode,fullPlanDigest,collectionDigest,inputDigest:prepared.inputs.digest,shardPlanDigest:shape.digest,verificationId:receipt.verificationId,ownerIds:receipt.execution!.runs.map((r:any)=>r.runId),projects:legacy.projects.map((p:any)=>({project:p.project,count:p.results.length,cleanup:p.cleanup.status})),required:shape.required,extras:shape.extras,resultsDigest:hash(rows),adapterResultsDigest:hash(results),verificationSeconds:Math.round((Date.now()-started)/1000),elapsedAfterCheckoutSeconds:Math.round(Date.now()/1000-Number(process.env.BENCH_START)),status:'experiment-scoped-passed'};
+            mkdirSync(join(dir,'bench-summary'),{recursive:true});
+            writeFileSync(join(dir,'bench-summary','summary.json'),JSON.stringify(summary)+'\n',{flag:'wx'});
+            console.log('[bench-result]',JSON.stringify(summary));
+          } else throw new Error('unknown experiment command');
+          TSCODE
+      - &setup
+        uses: ./.github/actions/setup
+      - run: pnpm exec tsx "$RUNNER_TEMP/bench.mts" plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench-plan/manifest.json
+          if-no-files-found: error
+          retention-days: 7
+
+  legacy:
+    name: Legacy experiment (${{ matrix.platform }}, ${{ matrix.mode }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: experiment-plan
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - mode: baseline
-            project: chromium-auth
-            count: 133
-          - mode: prefetch
-            project: chromium-auth
-            count: 133
+        platform: [desktop, mobile]
+        mode: [baseline, prefetch]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: aec35b2baea79a7c5b93534a57e8b56eea83ae08
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Start timer
+      - *checkout
+      - name: Start timer after checkout
         shell: bash
         run: echo "BENCH_START=$(date +%s)" >> "$GITHUB_ENV"
-      - name: Start exact CLI Postgres image prefetch
+      - *helpers
+      - name: Start optional exact-image prefetch
         if: matrix.mode == 'prefetch'
         shell: bash
         run: |
-          cat > "$RUNNER_TEMP/ci-prefetch.sh" <<'SH'
-          #!/usr/bin/env bash
-          set -u
-          status="$1"
-          image=public.ecr.aws/supabase/postgres:17.6.1.075
-          start="$(date +%s)"
-          rc=0
-          if ! docker image inspect "$image" >/dev/null 2>&1; then
-            timeout --kill-after=5s 120s docker pull "$image" > "$status.pull.log" 2>&1 || rc=$?
+          if command -v python3 >/dev/null; then
+            python3 "$RUNNER_TEMP/pg-prefetch.py" start
+          else
+            echo '[prefetch] python3 unavailable; skipped'
           fi
-          if [ "$rc" = 0 ] && ! docker image inspect "$image" >/dev/null 2>&1; then rc=1; fi
-          error=none
-          if [ "$rc" != 0 ]; then
-            case "$rc" in
-              124|137) error=timeout ;;
-              *)
-                if grep -Eiq 'manifest unknown|not found' "$status.pull.log"; then error=not-found
-                elif grep -Eiq 'denied|unauthorized' "$status.pull.log"; then error=denied
-                elif grep -Eiq 'too many requests|429' "$status.pull.log"; then error=rate-limited
-                elif grep -Eiq 'timeout|connection|unexpected EOF' "$status.pull.log"; then error=network
-                else error=other; fi ;;
-            esac
-          fi
-          printf '%s %s %s\n' "$rc" "$(($(date +%s)-start))" "$error" > "$status.tmp"
-          mv "$status.tmp" "$status"
-          SH
-          nohup bash "$RUNNER_TEMP/ci-prefetch.sh" "$RUNNER_TEMP/ci-prefetch.status" > "$RUNNER_TEMP/ci-prefetch.log" 2>&1 < /dev/null &
-      - uses: ./.github/actions/setup
+      - *setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench-plan
       - uses: supabase/setup-cli@v3
         with:
           version: '2.75.0'
@@ -72,58 +294,57 @@ jobs:
           test "$(head -c 4 "$binary" | od -An -tx1 | tr -d '[:space:]')" = 7f454c46
           test "$(supabase --version)" = 2.75.0
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Wait for prefetch
+      - name: Finish or cancel prefetch before scoped verification
         if: matrix.mode == 'prefetch'
         shell: bash
         run: |
-          wait_start=$(date +%s)
-          timeout 165 bash -c 'until test -s "$RUNNER_TEMP/ci-prefetch.status"; do sleep 1; done'
-          read -r rc prefetch_seconds error < "$RUNNER_TEMP/ci-prefetch.status"
-          printf '[bench] prefetch_seconds=%s wait_seconds=%s status=%s error=%s\n' "$prefetch_seconds" "$(($(date +%s)-wait_start))" "$rc" "$error"
-          if [ "$rc" != 0 ]; then echo "::notice::Prefetch failed; the unchanged CLI will pull its images normally. Do not count this as a successful optimized timing."; fi
-      - name: Run unchanged scoped legacy diagnostic
+          if [ -n "${PG_PREFETCH_STATE:-}" ]; then
+            python3 "$RUNNER_TEMP/pg-prefetch.py" join
+          fi
+      - name: Execute scoped legacy verification (not production gate)
         shell: bash
         env:
-          PROJECT: ${{ matrix.project }}
-        run: |
-          pnpm test:e2e:legacy:local --project "$PROJECT"
-          printf '[bench] elapsed_after_checkout_seconds=%s\n' "$(($(date +%s)-BENCH_START))"
-      - name: Verify diagnostic results and summarize file durations
+          PLATFORM: ${{ matrix.platform }}
+          MODE: ${{ matrix.mode }}
+        run: pnpm exec tsx "$RUNNER_TEMP/bench.mts" worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-summary-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.platform }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bench-summary/summary.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Stop remaining optional prefetch
+        if: ${{ always() && env.PG_PREFETCH_STATE != '' }}
         shell: bash
-        env:
-          EXPECTED: ${{ matrix.count }}
-          PROJECT: ${{ matrix.project }}
-        run: |
-          node --input-type=module <<'JS'
-          import { readFileSync } from 'node:fs';
-          import { createHash } from 'node:crypto';
-          const r = JSON.parse(readFileSync('test-results/quality/legacy-run.json','utf8'));
-          const [p] = r.projects;
-          const expected = Number(process.env.EXPECTED);
-          if (r.status !== 'partial-passed' || r.projects.length !== 1 || p.project !== process.env.PROJECT ||
-              p.status !== 'passed' || p.cleanup.status !== 'complete' || p.environment.passed !== true ||
-              p.results.length !== expected || new Set(p.results.map(x=>x.key)).size !== expected)
-            throw new Error('diagnostic result did not preserve scope and cleanup');
-          const canonical = p.results.map(x=>JSON.stringify([x.key,x.fingerprint,x.status,x.expectedStatus])).sort();
-          console.log('[bench-result]', JSON.stringify({project:p.project,count:expected,resultsDigest:createHash('sha256').update(JSON.stringify(canonical)).digest('hex'),cleanup:p.cleanup.status}));
-          if (!/^[a-f0-9]{12}$/.test(p.runId)) throw new Error('invalid generated run ID');
-          const report = JSON.parse(readFileSync('test-results/legacy/'+p.runId+'/playwright.json','utf8'));
-          const timings = new Map();
-          let count=0, total=0;
-          const visit = s => {
-            for(const spec of s.specs??[]) {
-              if(!/^[A-Za-z0-9_./-]+\.spec\.tsx?$/.test(spec.file) || spec.file.includes('..')) throw new Error('unexpected spec path');
-              for(const test of spec.tests??[]) {
-                const d = test.results?.[0]?.duration;
-                if(!Number.isFinite(d) || d<0 || test.results.length!==1) throw new Error('invalid diagnostic duration');
-                const row = timings.get(spec.file)??{file:spec.file,count:0,ms:0};
-                row.count++; row.ms+=d; timings.set(spec.file,row); count++; total+=d;
-              }
-            }
-            for(const child of s.suites??[]) visit(child);
-          };
-          for(const s of report.suites??[]) visit(s);
-          if(count!==expected) throw new Error('timing count mismatch');
-          console.log('[bench-file-timing]',JSON.stringify({count,totalMs:total,files:[...timings.values()].sort((a,b)=>b.ms-a.ms)}));
-          JS
+        run: python3 "$RUNNER_TEMP/pg-prefetch.py" stop
 
+  compare:
+    name: Compare scoped legacy results (not production gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: legacy
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-summary-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/bench-compare
+      - name: Verify same attempt, coverage, result digests and distinct owners
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          rows=[json.loads(p.read_text()) for p in Path(os.environ['RUNNER_TEMP'],'bench-compare').glob('*/summary.json')]
+          assert len(rows)==4
+          assert {(r['platform'],r['mode']) for r in rows}=={(p,m) for p in ('desktop','mobile') for m in ('baseline','prefetch')}
+          assert all(r['scope']=='legacy-postgres-prefetch-experiment-only-v3' and r['runId']==os.environ['GITHUB_RUN_ID'] and r['attempt']==int(os.environ['GITHUB_RUN_ATTEMPT']) and r['head']=='1fd1b889f2c2a839ea559b555ed16c5102091a58' and r['status']=='experiment-scoped-passed' for r in rows)
+          assert len({r['tree'] for r in rows})==len({r['fullPlanDigest'] for r in rows})==len({r['collectionDigest'] for r in rows})==len({r['inputDigest'] for r in rows})==1
+          assert len({r['verificationId'] for r in rows})==4
+          owners=[i for r in rows for i in r['ownerIds']]
+          assert len(owners)==len(set(owners))==8 and all(owners)
+          for p,c,e in [('desktop',175,34),('mobile',155,43)]:
+              a,b=sorted((r for r in rows if r['platform']==p),key=lambda r:r['mode'])
+              assert all(r['required']==c and r['extras']==e and sum(x['count'] for x in r['projects'])==c+e and all(x['cleanup']=='complete' for x in r['projects']) for r in (a,b))
+              assert all(a[k]==b[k] for k in ('shardPlanDigest','resultsDigest','adapterResultsDigest','projects'))
+              print('[bench-compare]',json.dumps({'platform':p,'cases':c+e,'matched':True,'baselineSeconds':a['elapsedAfterCheckoutSeconds'],'prefetchSeconds':b['elapsedAfterCheckoutSeconds'],'verificationBaselineSeconds':a['verificationSeconds'],'verificationPrefetchSeconds':b['verificationSeconds']}))
+          PY
