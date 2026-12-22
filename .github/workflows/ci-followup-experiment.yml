@@ -1,0 +1,177 @@
+name: CI follow-up experiment
+
+on:
+  push:
+    branches: ['perf/ci-followup-experiment']
+
+permissions:
+  contents: read
+
+jobs:
+  legacy:
+    name: Legacy diagnostic (${{ matrix.mode }}, ${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: baseline
+            project: chromium-auth
+            count: 133
+          - mode: prefetch
+            project: chromium-auth
+            count: 133
+          - mode: baseline
+            project: chromium
+            count: 76
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: aec35b2baea79a7c5b93534a57e8b56eea83ae08
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Start timer
+        shell: bash
+        run: echo "BENCH_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Start exact CLI image prefetch
+        if: matrix.mode == 'prefetch'
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/ci-prefetch.sh" <<'SH'
+          #!/usr/bin/env bash
+          set -u
+          status="$1"
+          images=(
+            public.ecr.aws/supabase/postgres:17.6.1.075
+            public.ecr.aws/supabase/kong:2.8.1
+            public.ecr.aws/supabase/postgrest:v14.3
+            public.ecr.aws/supabase/gotrue:v2.186.0
+            public.ecr.aws/supabase/storage-api:v1.35.3
+          )
+          start="$(date +%s)"
+          pids=()
+          for image in "${images[@]}"; do
+            (docker image inspect "$image" >/dev/null 2>&1 || timeout --kill-after=5s 150s docker pull "$image" >/dev/null 2>&1) &
+            pids+=("$!")
+          done
+          rc=0
+          for p in "${pids[@]}"; do wait "$p" || rc=1; done
+          printf '%s %s\n' "$rc" "$(($(date +%s)-start))" > "$status.tmp"
+          mv "$status.tmp" "$status"
+          SH
+          nohup bash "$RUNNER_TEMP/ci-prefetch.sh" "$RUNNER_TEMP/ci-prefetch.status" > "$RUNNER_TEMP/ci-prefetch.log" 2>&1 < /dev/null &
+      - uses: ./.github/actions/setup
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.75.0'
+      - name: Verify native CLI
+        run: |
+          binary="$(command -v supabase)"
+          test "$(head -c 4 "$binary" | od -An -tx1 | tr -d '[:space:]')" = 7f454c46
+          test "$(supabase --version)" = 2.75.0
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Wait for prefetch
+        if: matrix.mode == 'prefetch'
+        shell: bash
+        run: |
+          wait_start=$(date +%s)
+          timeout 165 bash -c 'until test -s "$RUNNER_TEMP/ci-prefetch.status"; do sleep 1; done'
+          read -r rc prefetch_seconds < "$RUNNER_TEMP/ci-prefetch.status"
+          printf '[bench] prefetch_seconds=%s wait_seconds=%s status=%s\n' "$prefetch_seconds" "$(($(date +%s)-wait_start))" "$rc"
+          test "$rc" = 0
+      - name: Run unchanged scoped legacy diagnostic
+        shell: bash
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          pnpm test:e2e:legacy:local --project "$PROJECT"
+          printf '[bench] elapsed_after_checkout_seconds=%s\n' "$(($(date +%s)-BENCH_START))"
+      - name: Verify diagnostic results and summarize file durations
+        shell: bash
+        env:
+          EXPECTED: ${{ matrix.count }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const r = JSON.parse(readFileSync('test-results/quality/legacy-run.json','utf8'));
+          const [p] = r.projects;
+          const expected = Number(process.env.EXPECTED);
+          if (r.status !== 'partial-passed' || r.projects.length !== 1 || p.project !== process.env.PROJECT ||
+              p.status !== 'passed' || p.cleanup.status !== 'complete' || p.environment.passed !== true ||
+              p.results.length !== expected || new Set(p.results.map(x=>x.key)).size !== expected)
+            throw new Error('diagnostic result did not preserve scope and cleanup');
+          const canonical = p.results.map(x=>JSON.stringify([x.key,x.fingerprint,x.status,x.expectedStatus])).sort();
+          console.log('[bench-result]', JSON.stringify({project:p.project,count:expected,resultsDigest:createHash('sha256').update(JSON.stringify(canonical)).digest('hex'),cleanup:p.cleanup.status}));
+          if (!/^[a-f0-9]{12}$/.test(p.runId)) throw new Error('invalid generated run ID');
+          const report = JSON.parse(readFileSync('test-results/legacy/'+p.runId+'/playwright.json','utf8'));
+          const timings = new Map();
+          let count=0, total=0;
+          const visit = s => {
+            for(const spec of s.specs??[]) {
+              if(!/^[A-Za-z0-9_./-]+\.spec\.tsx?$/.test(spec.file) || spec.file.includes('..')) throw new Error('unexpected spec path');
+              for(const test of spec.tests??[]) {
+                const d = test.results?.[0]?.duration;
+                if(!Number.isFinite(d) || d<0 || test.results.length!==1) throw new Error('invalid diagnostic duration');
+                const row = timings.get(spec.file)??{file:spec.file,count:0,ms:0};
+                row.count++; row.ms+=d; timings.set(spec.file,row); count++; total+=d;
+              }
+            }
+            for(const child of s.suites??[]) visit(child);
+          };
+          for(const s of report.suites??[]) visit(s);
+          if(count!==expected) throw new Error('timing count mismatch');
+          console.log('[bench-file-timing]',JSON.stringify({count,totalMs:total,files:[...timings.values()].sort((a,b)=>b.ms-a.ms)}));
+          JS
+
+  codegen:
+    name: Codegen equivalence (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: aec35b2baea79a7c5b93534a57e8b56eea83ae08
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        shell: bash
+      - name: Compare lifecycle output to explicit second codegen
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { readdirSync, readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { execSync } from 'node:child_process';
+          import { performance } from 'node:perf_hooks';
+          const manifest = () => {
+            const files = [];
+            const walk = dir => {
+              for(const item of readdirSync(dir,{withFileTypes:true})){
+                const p = dir+'/'+item.name;
+                if(item.isDirectory()) walk(p);
+                else if(item.isFile()) files.push([p,createHash('sha256').update(readFileSync(p)).digest('hex')]);
+                else throw new Error('unexpected generated output type');
+              }
+            };
+            walk('styled-system');
+            return files.sort((a,b)=>a[0].localeCompare(b[0],'en'));
+          };
+          const first=manifest(), start=performance.now();
+          execSync('pnpm prepare',{stdio:'inherit'});
+          const ms=performance.now()-start, second=manifest();
+          if(first.length!==159 || JSON.stringify(first)!==JSON.stringify(second)) throw new Error('Panda output differs');
+          console.log('[bench-codegen]',JSON.stringify({files:first.length,digest:createHash('sha256').update(JSON.stringify(first)).digest('hex'),redundantMs:ms}));
+          JS
