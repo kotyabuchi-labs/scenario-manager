@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import {
   APP_SMOKE_CASE,
   BOOTSTRAP_SMOKE_KEY_DIGEST,
@@ -16,6 +17,7 @@ import {
   type CiShardId,
   type CiWorkflow,
   ciPartitionManifestSchema,
+  ciShardIdSchema,
 } from './ciPartitionSchema';
 import { type LegacyManifest, legacyKey } from './legacy';
 import { projectSelection } from './projectSelection';
@@ -225,46 +227,63 @@ const partitionPlans = (
   fullPlan: VerificationPlan,
   ledger: Ledger,
 ) => {
-  const plans: Record<CiShardId, VerificationPlan> = {
-    required: {
-      schemaVersion: 1,
-      requirements: plan.requirements.filter(
-        ({ profile }) => profile !== 'app',
-      ),
-      allowedExtraTests: [],
-    },
-    'legacy-local': {
-      schemaVersion: 1,
-      requirements: plan.requirements.filter(
-        ({ profile }) => profile === 'app',
-      ),
-      allowedExtraTests: plan.allowedExtraTests,
-    },
-  };
   const keys = [...plan.requirements, ...plan.allowedExtraTests].map(
     ({ key }) => key,
   );
-  // legacyは登録と変更の対応が無いため、全app業務登録と全legacy extrasか、空のどちらかだけを許す。
-  const legacy = plans['legacy-local'];
-  const isLegacyEmpty = isEmptyPlan(legacy);
+  const legacy = fullAppPlan(plan);
+  // appはPC/SP両方をまとめて全件選択するか、空のどちらか。実行先だけ独立させる。
   if (
     new Set(keys).size !== keys.length ||
     plan.allowedExtraTests.some(({ profile }) => profile !== 'app') ||
-    (!isLegacyEmpty &&
-      (!isDeepStrictEqual(
-        legacy.requirements,
-        fullAppPlan(fullPlan).requirements,
-      ) ||
-        !isDeepStrictEqual(
-          legacy.allowedExtraTests,
-          fullPlan.allowedExtraTests,
-        )))
+    !plan.requirements.some(
+      ({ profile, kind }) => profile !== 'app' && kind === 'business',
+    ) ||
+    (!isEmptyPlan(legacy) &&
+      (!isDeepStrictEqual(legacy, fullAppPlan(fullPlan)) ||
+        !legacy.requirements.some(({ kind }) => kind === 'business')))
   )
     throw new Error('全app業務登録と全legacy extrasを一意に分割できません。');
 
+  const shardFor = ({
+    profile,
+    test,
+  }:
+    | VerificationPlan['requirements'][number]
+    | VerificationPlan['allowedExtraTests'][number]): CiShardId => {
+    if (profile === 'app') {
+      const project = legacyProjectSchema.parse(test.project);
+      return project === 'chromium' || project === 'chromium-auth'
+        ? 'legacy-desktop'
+        : 'legacy-mobile';
+    }
+    if (
+      profile === 'integration' ||
+      profile === 'isolated' ||
+      profile === 'storybook'
+    )
+      return profile;
+    throw new Error('未知のCI実行profileです。');
+  };
+  const planFor = (id: CiShardId): VerificationPlan => ({
+    schemaVersion: 1,
+    requirements: plan.requirements.filter((entry) => shardFor(entry) === id),
+    allowedExtraTests: plan.allowedExtraTests.filter(
+      (entry) => shardFor(entry) === id,
+    ),
+  });
+  const plans = {
+    integration: planFor('integration'),
+    isolated: planFor('isolated'),
+    storybook: planFor('storybook'),
+    'legacy-desktop': planFor('legacy-desktop'),
+    'legacy-mobile': planFor('legacy-mobile'),
+  };
   for (const shard of Object.values(plans)) {
-    if (shard === legacy && isLegacyEmpty) continue;
-    if (!shard.requirements.some(({ kind }) => kind === 'business'))
+    if (isEmptyPlan(shard)) continue;
+    if (
+      !shard.requirements.some(({ kind }) => kind === 'business') &&
+      (shard.requirements.length !== 0 || shard.allowedExtraTests.length === 0)
+    )
       throw new Error('CI shardに業務登録がありません。');
     const required = new Set(shard.requirements.map(({ key }) => key));
     if (
@@ -274,6 +293,11 @@ const partitionPlans = (
     )
       throw new Error('CI shardをまたぐか不足するrunner依存があります。');
   }
+  const splitKeys = Object.values(plans).flatMap((shard) =>
+    [...shard.requirements, ...shard.allowedExtraTests].map(({ key }) => key),
+  );
+  if (!isDeepStrictEqual(splitKeys.sort(), keys.sort()))
+    throw new Error('CI shardのexact key集合が一致しません。');
   const selectedCases = new Set(
     plan.requirements.flatMap(({ claim }) =>
       isNil(claim) ? [] : [claim.caseId],
@@ -403,7 +427,7 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       : { surfaceMigrationHistoryDigest: input.surfaceMigrationHistoryDigest }),
     ...(input.runnerSelectionFallback ? { runnerSelectionFallback: true } : {}),
     projectionReasons,
-    shards: [describe('required'), describe('legacy-local')],
+    shards: ciShardIdSchema.options.map(describe),
   });
   return { manifest, plans };
 };

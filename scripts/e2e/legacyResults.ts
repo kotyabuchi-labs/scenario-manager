@@ -235,13 +235,23 @@ export const parseLegacyProjectResults = (
 export const aggregateLegacyResults = (
   input: Omit<LegacySelectionInput, 'project'> & {
     projects: { project: string; results: unknown }[];
+    /** CIの固定planから導いた実行project。指定しない場合は従来の全projectを要求する。 */
+    verifiedProjects?: readonly string[];
   },
 ): LegacyExecutionResult[] => {
   const { legacy } = validateLegacyDiscovery(input);
   const execution = legacyExecutionSchema.parse(input.execution);
-  const expected = new Set(
+  const allProjects = new Set(
     legacyAppEntries(legacy).map((entry) => entry.project),
   );
+  const expected = new Set(input.verifiedProjects ?? allProjects);
+  if (
+    expected.size === 0 ||
+    (!isNil(input.verifiedProjects) &&
+      expected.size !== input.verifiedProjects.length) ||
+    [...expected].some((project) => !allProjects.has(project))
+  )
+    throw new Error('集約projectが未知または重複しています。');
   const seen = new Set<string>();
   const results: LegacyExecutionResult[] = [];
   for (const value of input.projects) {
@@ -254,8 +264,11 @@ export const aggregateLegacyResults = (
   }
   if (seen.size !== expected.size)
     throw new Error('全projectの結果が揃っていません。');
-  const validation = validateLegacyExecution({ legacy, execution, results });
-  if (validation.issues.length > 0)
-    throw new Error('全体結果が旧test実行先と一致しません。');
+  // project毎のcheckProjectは部分でも必須。full時の全体照合はそのまま維持する。
+  if (expected.size === allProjects.size) {
+    const validation = validateLegacyExecution({ legacy, execution, results });
+    if (validation.issues.length > 0)
+      throw new Error('全体結果が旧test実行先と一致しません。');
+  }
   return results;
 };

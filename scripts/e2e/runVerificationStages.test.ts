@@ -313,6 +313,47 @@ describe('verification stage失敗の保持', () => {
   });
 
   it.each([
+    'verified-subset-passed',
+    'partial-passed',
+    'passed',
+  ] as const)('固定PC shardは%sの証拠を判定する', async (status) => {
+    const fixture = setup();
+    const { prepared, context } = fixture.input;
+    prepared.plan.requirements = prepared.plan.requirements.filter(
+      ({ profile, test }) =>
+        profile === 'app' &&
+        (test.project === 'chromium' || test.project === 'chromium-auth'),
+    );
+    context.selectionDigest = digestVerificationPlan(prepared.plan);
+    mocks.legacy.mockImplementation(
+      async (
+        _root: string,
+        _args: string[],
+        { verification, verifiedProjects }: LegacyOptions,
+      ) => {
+        expect(verifiedProjects).toEqual(['chromium', 'chromium-auth']);
+        const projects = verifiedProjects.map((project) => {
+          fixture.closeAndSave(verification(project));
+          return fixture.legacyResult(project);
+        });
+        return { status, projects, results: [{}] };
+      },
+    );
+    const { stages, runs } = await runVerificationStages(fixture.input);
+    expect(stages.map(({ context: stage }) => stage.stageId)).toEqual([
+      'app-chromium',
+      'app-chromium-auth',
+    ]);
+    expect(runs).toHaveLength(2);
+    const issues = fixture.check(stages).issues;
+    if (status === 'verified-subset-passed') expect(issues).toEqual([]);
+    else
+      expect(issues).toContainEqual(
+        expect.objectContaining({ code: 'BOUNDARY_EVIDENCE_FAILED' }),
+      );
+  });
+
+  it.each([
     'returned-failure',
     'throw',
   ])('runner %sで次のDBを起動せず未起動stageを残す', async (fault) => {

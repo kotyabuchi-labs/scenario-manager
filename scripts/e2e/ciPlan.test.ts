@@ -144,7 +144,7 @@ describe('CI planner', () => {
       phase: 'plan',
       workflow: setup.context.workflow,
       head: setup.context.eventPolicy.head,
-      legacyLocal: false,
+      activeShards: ['storybook'],
     });
     expect(order).toEqual([
       'prepare',
@@ -165,8 +165,11 @@ describe('CI planner', () => {
     expect(
       manifest.shards.map(({ id, requiredKeys }) => [id, requiredKeys]),
     ).toEqual([
-      ['required', [setup.fixture.storyRow.key]],
-      ['legacy-local', []],
+      ['integration', []],
+      ['isolated', []],
+      ['storybook', [setup.fixture.storyRow.key]],
+      ['legacy-desktop', []],
+      ['legacy-mobile', []],
     ]);
     expect(writes[1]).toEqual([
       root,
@@ -189,7 +192,15 @@ describe('CI planner', () => {
       // 全件へ戻した計画ではlegacy-localも流す。
       await expect(
         planCiVerification(root, env, signal),
-      ).resolves.toMatchObject({ status: 'passed', legacyLocal: true });
+      ).resolves.toMatchObject({
+        status: 'passed',
+        activeShards: [
+          'isolated',
+          'storybook',
+          'legacy-desktop',
+          'legacy-mobile',
+        ],
+      });
       const manifest = ciPartitionManifestSchema.parse(
         vi.mocked(writeCiArtifact).mock.calls[0]?.[2],
       );
@@ -199,12 +210,20 @@ describe('CI planner', () => {
       expect(manifest.projectionReasons).toContainEqual(
         expect.objectContaining({ code: 'RUNNER_SELECTION_UNREPRESENTABLE' }),
       );
-      expect(prepare.mock.results[1]?.value).toMatchObject({
-        runnerSelections: [
-          expect.objectContaining({ unfiltered: true }),
-          expect.objectContaining({ unfiltered: true }),
-        ],
-      });
+      // 全件へのfallbackでも非appは各profileの無絞りrunnerとして照合する。
+      const results = prepare.mock.results
+        .slice(1)
+        .flatMap(({ value }) => value?.runnerSelections ?? []);
+      expect(results).toEqual([
+        expect.objectContaining({
+          unfiltered: true,
+          expected: expect.objectContaining({ profile: 'isolated' }),
+        }),
+        expect.objectContaining({
+          unfiltered: true,
+          expected: expect.objectContaining({ profile: 'storybook' }),
+        }),
+      ]);
     } finally {
       prepare.mockRestore();
     }

@@ -90,8 +90,12 @@ export const runCiCli = async (
         controller.signal,
         onProgress,
       );
-      // 空のlegacy-localはjobを起動しない。最終ゲートが計画を作り直して照合する。
-      writeStepOutput(env, `legacy_local=${result.legacyLocal}`);
+      // 空のshardはjobを起動しない。最終ゲートが計画を作り直して照合する。
+      for (const id of ciShardIdSchema.options)
+        writeStepOutput(
+          env,
+          `${id.replaceAll('-', '_')}=${result.activeShards.includes(id)}`,
+        );
       return result;
     }
     if (job === 'aggregate')

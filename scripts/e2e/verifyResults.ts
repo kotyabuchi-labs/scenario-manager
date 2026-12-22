@@ -61,6 +61,8 @@ export const verifyResults = (input: {
   inputDigestBefore: string;
   inputDigestAfter: string;
   stages: unknown[];
+  /** CIの部分実行でlegacy extrasだけを持つshardに限る。 */
+  allowLegacyExtrasOnly?: boolean;
 }) => {
   const issues: { code: string; subject: string }[] = [];
   const add = (code: string, subject: string) => {
@@ -78,7 +80,13 @@ export const verifyResults = (input: {
   if (
     expected.size !== plan.requirements.length ||
     extras.size !== plan.allowedExtraTests.length ||
-    !plan.requirements.some(({ kind }) => kind === 'business') ||
+    (!plan.requirements.some(({ kind }) => kind === 'business') &&
+      !(
+        input.allowLegacyExtrasOnly === true &&
+        plan.requirements.length === 0 &&
+        plan.allowedExtraTests.length > 0 &&
+        plan.allowedExtraTests.every(({ profile }) => profile === 'app')
+      )) ||
     plan.requirements.some(
       (entry) => entry.key !== verificationTestKey(entry.profile, entry.test),
     ) ||

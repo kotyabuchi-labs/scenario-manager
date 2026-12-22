@@ -24,7 +24,12 @@ const shardArtifacts = (
   manifest: CiPartitionManifest,
   plan: VerificationPlan,
 ) => {
-  const verificationId = id === 'required' ? '111111111111' : '222222222222';
+  const verificationId =
+    id === 'storybook'
+      ? '111111111111'
+      : id === 'legacy-desktop'
+        ? '222222222222'
+        : '333333333333';
   const selectionDigest = digestVerificationPlan(plan);
   const rows = [...plan.requirements, ...plan.allowedExtraTests];
   const stageIds = new Set(
@@ -121,6 +126,7 @@ const shardArtifacts = (
     stages,
     inputDigestBefore: fixtureInputDigest,
     inputDigestAfter: fixtureInputDigest,
+    ...(plan.requirements.length === 0 ? { allowLegacyExtrasOnly: true } : {}),
   });
   if (verification.issues.length > 0)
     throw new Error('CI artifact fixtureの結果が不正です。');
@@ -163,7 +169,7 @@ const shardArtifacts = (
     },
     verification,
     failure: null,
-    legacyLocalRequested: id === 'legacy-local',
+    legacyLocalRequested: id === 'legacy-desktop' || id === 'legacy-mobile',
     integrationLegacyExecuted: false,
   });
   const envelope = ciShardEnvelopeSchema.parse({
@@ -199,27 +205,35 @@ const partitionArtifacts = (legacy: 'run' | 'skip') => {
     input,
     manifest,
     plans,
-    required: shardArtifacts('required', manifest, plans.required),
+    storybook: shardArtifacts('storybook', manifest, plans.storybook),
   };
 };
 
 /** PRで変更選択がlegacyを要し、全app登録と全legacy extrasも流した分割実行の成果物。 */
 export const ciPartitionArtifactsFixture = () => {
-  const { input, manifest, plans, required } = partitionArtifacts('run');
+  const { input, manifest, plans, storybook } = partitionArtifacts('run');
   return {
     ...input,
     manifest,
     jobResults: {
       planner: 'success',
-      required: 'success',
-      'legacy-local': 'success',
+      integration: 'skipped',
+      isolated: 'skipped',
+      storybook: 'success',
+      'legacy-desktop': 'success',
+      'legacy-mobile': 'success',
     },
     shards: {
-      required,
-      'legacy-local': shardArtifacts(
-        'legacy-local',
+      storybook,
+      'legacy-desktop': shardArtifacts(
+        'legacy-desktop',
         manifest,
-        plans['legacy-local'],
+        plans['legacy-desktop'],
+      ),
+      'legacy-mobile': shardArtifacts(
+        'legacy-mobile',
+        manifest,
+        plans['legacy-mobile'],
       ),
     },
   };
@@ -227,15 +241,18 @@ export const ciPartitionArtifactsFixture = () => {
 
 /** PRの文書のみの変更でlegacy-localが空になり、そのjobを飛ばした分割実行の成果物。 */
 export const ciPartitionSkippedLegacyFixture = () => {
-  const { input, manifest, required } = partitionArtifacts('skip');
+  const { input, manifest, storybook } = partitionArtifacts('skip');
   return {
     ...input,
     manifest,
     jobResults: {
       planner: 'success',
-      required: 'success',
-      'legacy-local': 'skipped',
+      integration: 'skipped',
+      isolated: 'skipped',
+      storybook: 'success',
+      'legacy-desktop': 'skipped',
+      'legacy-mobile': 'skipped',
     },
-    shards: { required },
+    shards: { storybook },
   };
 };
