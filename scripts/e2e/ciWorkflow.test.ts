@@ -30,3 +30,21 @@ it('plannerの後続jobは、reuseがskipされても既定のsuccess()で飛ば
       /^ {4}if: \$\{\{ !cancelled\(\) && needs\.planner\.result == 'success'/mu,
     );
 });
+
+it('再利用候補でないtreeや成功runが無い場合にsetupと判定を流さない', () => {
+  const [reuse] = workflow.split(/^ {2}planner:$/mu);
+  expect(reuse).toBeDefined();
+  expect(reuse).toMatch(/HEAD\^2\^\{tree\}/u);
+  expect(reuse).toMatch(
+    /if \[ "\$head_tree" != "\$merged_tree" \]; then[u\s\S]*?exit 0/u,
+  );
+  expect(reuse).toMatch(
+    /if: steps\.pr_run\.outputs\.run_id != ''\n\s+uses: \.\/\.github\/actions\/setup/u,
+  );
+  expect(reuse).toMatch(
+    /name: Decide whether to reuse the PR run\n\s+if: steps\.pr_run\.outputs\.run_id != ''/u,
+  );
+  expect(reuse).toMatch(
+    /reuse: \$\{\{ steps\.decide\.outputs\.reuse == 'true' \}\}/u,
+  );
+});
