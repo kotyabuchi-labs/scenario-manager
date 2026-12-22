@@ -23,6 +23,10 @@ import { withSurfaceNodes } from './surfaceProjection';
 import { createVerificationPlan } from './verificationPlan';
 
 import type { Ledger } from '../../e2e/ledger/schema';
+import type { Discovery } from './discoverySchema';
+import type { InputFingerprint } from './fingerprint';
+import type { IntegrationCollection } from './integrationSchema';
+import type { Inventory } from './inventorySchema';
 import type { VerificationExtraTest } from './verificationSchema';
 
 const fulfilled = <T>(result: PromiseSettledResult<T>): T => {
@@ -60,8 +64,27 @@ const scopeProfile = (ledger: Ledger, profile: string): Ledger => ({
 });
 
 /** DBやアプリの起動前に全collectorの終了を待ち、実行する全集合を固定する。 */
-export const prepareVerificationDetails = async (root: string) => {
+export type StaticCollection = {
+  inventory: Inventory;
+  isolated: Discovery;
+  storybook: Discovery;
+  integration: IntegrationCollection;
+};
+
+/** 同一planner内・静的検査で採取済みの共通入力だけ再利用する。
+ * appは静的検査と実行時のconfigが異なるため、常に再列挙する。 */
+export const prepareVerificationDetails = async (
+  root: string,
+  shared?: { inputs: InputFingerprint; collection: StaticCollection },
+) => {
   const inputs = await captureInputs(root);
+  if (
+    shared &&
+    Object.values(compareInputs(shared.inputs, inputs)).some(
+      (paths) => paths.length > 0,
+    )
+  )
+    throw new Error('静的検査中に実行入力が変化しました。');
   const results = await Promise.allSettled([
     loadLedger(root),
     discover({
@@ -70,19 +93,21 @@ export const prepareVerificationDetails = async (root: string) => {
       config: 'playwright.legacy-local.config.ts',
       setupProjects: [],
     }),
-    discover({
-      root,
-      profile: 'isolated',
-      config: 'playwright.isolated.config.ts',
-      setupProjects: [],
-    }),
-    discover({
-      root,
-      profile: 'storybook',
-      config: '.storybook/playwright.config.ts',
-      setupProjects: [],
-    }),
-    discoverIntegration({ root }),
+    shared?.collection.isolated ??
+      discover({
+        root,
+        profile: 'isolated',
+        config: 'playwright.isolated.config.ts',
+        setupProjects: [],
+      }),
+    shared?.collection.storybook ??
+      discover({
+        root,
+        profile: 'storybook',
+        config: '.storybook/playwright.config.ts',
+        setupProjects: [],
+      }),
+    shared?.collection.integration ?? discoverIntegration({ root }),
   ]);
   const ledger = fulfilled(results[0]);
   const app = fulfilled(results[1]);
@@ -93,7 +118,8 @@ export const prepareVerificationDetails = async (root: string) => {
   const bindings = bindDiscovery(ledger, discoveries);
   const validation = validateLedger({
     inventory: withSurfaceNodes(
-      buildInventory(...loadProductAndStorySources(root)),
+      shared?.collection.inventory ??
+        buildInventory(...loadProductAndStorySources(root)),
     ),
     ledger,
     registrations: bindings.registrations,
