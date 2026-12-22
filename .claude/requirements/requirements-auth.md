@@ -86,6 +86,7 @@ OAuth callback 後にリダイレクト元ページ上でモーダルが自動�
 ダイアログの中の入力項目・初期値・ユーザーIDの確認・ステップの移動・スキップ・登録の操作は、[requirements-profile.md の 5.4](./requirements-profile.md) に、入力の規則は [同じ文書の 7](./requirements-profile.md) にある（ここには書かない）。
 
 - 登録完了後 → モーダルを閉じて現在のページに留まる（ページ内容をリフレッシュ）
+- 利用者を確認できないとき（ログインの切れ・未登録・障害）の扱い → [requirements-auth-viewer.md](./requirements-auth-viewer.md)
 
 ### 2.6 /login・/signup ページの廃止
 

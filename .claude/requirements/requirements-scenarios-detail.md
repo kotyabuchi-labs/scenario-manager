@@ -305,6 +305,10 @@ GM をやりたい利用者:
   kind: behavior
   status: active
   statement: プレイ済みの人数の読み込みに失敗すると、プレイ済みの人数は「0人」ではなく「—」と表示される
+- id: scenarios.detail.error.preference-reason
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存が、ログインが切れていたか利用者を確認できなかったために失敗すると、画面上部のメッセージで、保存できなかったことに続けてその理由（requirements-auth-viewer.md の 7 の文言）が表示される
 ```
 
 ## 8. 非機能要件

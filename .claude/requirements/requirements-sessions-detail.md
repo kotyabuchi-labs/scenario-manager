@@ -565,6 +565,10 @@
   kind: behavior
   status: active
   statement: 募集の締め切り・セッションの取り消し・完了が失敗すると、ダイアログは開いたままエラーを表示する
+- id: sessions.detail.error.viewer-reason
+  kind: behavior
+  status: active
+  statement: セッション詳細での保存・変更の操作が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
 ```
 
 ## 8. 非機能要件
