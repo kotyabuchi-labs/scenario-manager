@@ -63,19 +63,19 @@ merge_groupとpushで、headが「比較元を第1親とするマージコミッ
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して4つのrunnerで実行。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
-4. `e2e-required`: manifestの非app必須登録を実行。
-5. `e2e-legacy-local`: app必須登録とlegacy extrasを専用local DBで実行。PRで変更選択がlegacyを要さないときは、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
+4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
+5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録とlegacy extrasをPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRで変更選択がshardを要さないときは、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
 lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
 
-各workerも全登録を再収集し、head・workflow run/attempt・入力・全plan・全collectionがplannerと一致したときだけ起動する。集約は台帳から作り直した計画で空のshardを判定し、空のshardはjobのskipとartifactの不在だけを、空でないshardは成功とartifactを求める。workerも空のshardを起動されたら実行せずに失敗する。集約は片方の欠落、計画と合わないskip、別attempt、別verification IDの混在、requiredの失敗、資源の未回収を拒否する。
+各workerも全登録を再収集し、head・workflow run/attempt・入力・全plan・全collectionがplannerと一致したときだけ起動する。集約は台帳から作り直した計画で空のshardを判定し、空のshardはjobのskipとartifactの不在だけを、空でないshardは成功とartifactを求める。workerも空のshardを起動されたら実行せずに失敗する。集約は一つでも欠落したshard、計画と合わないskip、別attempt、別verification IDの混在、requiredの失敗、資源の未回収を拒否する。
 
 失敗したworkflowを再実行するときはActionsの **Re-run all jobs** を選ぶ。失敗jobだけを再実行すると、新しいattemptに成功済みjobの成果物がないため照合できない。
 
 PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、マージキュー・developへのpush・定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
-PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をmainへのマージ後の全件実行で初めて見つけることがある。不明な変更は従来どおり全件へ広げる。閉包後にowner境界で分け、app必須18とlegacy extras312を混同しない。全件時は非app必須37＋app必須18＋extras312、計367の物理登録になる。
+PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をmainへのマージ後の全件実行で初めて見つけることがある。不明な変更は従来どおり全件へ広げる。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
 
 ## 成果物と合否の限界
 
@@ -85,7 +85,7 @@ quality-receipt（`schemaVersion: 2`）の `e2eTools` は、`test:e2e-tools` を
 
 `sessionId` は、実行を呼び出した Claude Code のセッションの ID（`local_…`。デスクトップアプリが渡す環境変数 `CLAUDE_CODE_HOST_SESSION_ID`）で、渡されていなければ `null`。最初の保存から入るので、ゲートの状況ボードは終わった結果からもセッション名を引ける。`arrivedAt` はコマンドを始めて順番待ちに並んだ時刻、`startedAt` は順番が来て検査を始めた時刻（順番が来る前に終わったら `null`）、`finishedAt` は結果が決まった時刻（実行中は `null`）。順番待ちの時間は `startedAt - arrivedAt`、検査にかかった時間は `finishedAt - startedAt`。どれも合否の照合には使わない。
 
-CI公開artifactは `test-results/ci/plan`、`required`、`legacy-local`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
+CI公開artifactは `test-results/ci/plan`、`integration`、`isolated`、`storybook`、`legacy-desktop`、`legacy-mobile`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
 
 CIコマンドが失敗すると、Actionsログに段階と固定エラーコードを出す。分かる場合は品質チェック名、検証ID、指摘件数、後始末状態も含む。実行して落ちたテストは、計画で宣言済みのものに限り、最大20件までファイルの相対パスとタイトルを出す。名前は列挙時の宣言から取り、エラー本文やtraceは含めない。照合で止まった場合は、外れた比較（固定入力・検証計画・収集結果のdigest、実行中のイベント・Git snapshot・固定入力の変化、未コミット変更）を固定名で出す。比較した値や差分は出さない。後始末の `complete` は全stageの資源解放を照合できたことを示す。`unknown` には未起動のstageや証拠不足が含まれ、資源の残留は確定していない。その実行で新規保存できた `failure.json` だけを成功判定の成果物と分け、別名のartifactで7日保存する。
 
