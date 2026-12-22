@@ -37,11 +37,24 @@ const VAGUE_WORDS =
 
 const documentState = z.enum(['検討中', '確定']);
 const nonBlank = z.string().refine((value) => value.trim().length > 0);
+export const criterionScopeSchema = z.enum([
+  'screen',
+  'screen-operation',
+  'server-read',
+  'server-write',
+  'http-api',
+  'background',
+]);
 const criteriaSchema = z.strictObject({
   id: z.string().regex(CRITERIA_ID),
   kind: z.enum(['behavior', 'invariant', 'authorization', 'constraint']),
   status: z.enum(['active', 'planned', 'retired']),
   statement: nonBlank,
+  scope: z
+    .array(criterionScopeSchema)
+    .min(1)
+    .refine((scopes) => new Set(scopes).size === scopes.length)
+    .optional(),
 });
 const decisionSchema = z.strictObject({
   id: z.string().regex(DECISION_ID),
@@ -195,6 +208,8 @@ const checkCriterion = (
     at(
       `status が ${criteriaSchema.shape.status.options.join(' | ')} のどれでもない: ${describeValue(value.status)}`,
     );
+  if (invalidFields.has('scope'))
+    at('scope は重複のない適用対象の種類の配列にする');
   if (invalidFields.has('statement')) at('statement が無い');
   else if (typeof value.statement === 'string') {
     const vague = value.statement.match(VAGUE_WORDS);

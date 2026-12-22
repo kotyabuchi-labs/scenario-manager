@@ -88,7 +88,19 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.atomic-operation",
+        "reason": "設定行の挿入成功または既存行のUPDATE。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+        "reference": "src/app/(main)/scenarios/[id]/adapter.ts:358"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "設定行の挿入成功または既存行のUPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/scenarios/[id]/adapter.ts:358"
+      }
+    ]
   },
   {
     "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
@@ -179,6 +191,18 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.atomic-operation",
+        "reason": "設定行の挿入またはUPDATE。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+        "reference": "src/app/(main)/scenarios/[id]/adapter.ts:401"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "設定行の挿入またはUPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/scenarios/[id]/adapter.ts:401"
+      }
+    ]
   }
 ]

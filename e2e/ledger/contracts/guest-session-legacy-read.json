@@ -132,7 +132,19 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.login-prompt",
+        "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+        "reference": "src/app/(main)/recruitments/layout.tsx:1"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+        "reference": "src/app/(main)/recruitments/layout.tsx:1"
+      }
+    ]
   },
   {
     "target": "page:src/app/(main)/sessions/(browse)/page.tsx",

@@ -20,7 +20,11 @@ import { createGithubEventGit } from './fixtures/githubEventGit';
 const ID = CRITERIA_ID_FIXTURE;
 const CASE_FILE = 'e2e/ledger/scenarios/sample.json';
 const TEST_FILE = 'src/example.test.ts';
-const pending = (...ids: string[]) => ({ schemaVersion: 1 as const, ids });
+const pending = (...ids: string[]) => ({
+  schemaVersion: 2 as const,
+  ids,
+  scoped: [],
+});
 const stateFor = (...entries: ReturnType<typeof criterionFixture>[]) => {
   const state = emptyCriteriaState();
   state.requirements.entries = entries;
@@ -275,6 +279,24 @@ describe('criteria の結び付きと不足', () => {
         message: expect.stringContaining(REQUIREMENTS_FILE_FIXTURE),
       },
     ]);
+  });
+
+  it('比較元のv1の不足基準は読み取れても現在の保存形式はv2を要求する', () => {
+    const repo = createGithubEventGit();
+    repos.push(repo);
+    repo.write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture());
+    const historical = { schemaVersion: 1, ids: [ID] };
+    repo.write(CRITERIA_PENDING_PATH, JSON.stringify(historical));
+    const base = readCriteriaComparison(
+      repo.root,
+      repo.commit('旧形式の不足基準'),
+    );
+    const result = evaluateCriteriaCoverage(stateFor(criterionFixture()), base);
+    expect(base.pending).toEqual(historical);
+    expect(result.pending).toEqual(pending(ID));
+    expect(
+      checkCriteriaPending(result, base.pending, JSON.stringify(historical)),
+    ).toEqual([expect.objectContaining({ code: 'INVALID_CRITERIA_PENDING' })]);
   });
 
   it('activeがすべて満たされていても空の不足基準を保存する', () => {

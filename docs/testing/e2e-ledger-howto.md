@@ -14,7 +14,7 @@
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
-| `criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 満たすテストがない active の criteria の ID |
+| `criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 満たすテストがない active の criteria の ID と、共通要件の入口・観点・実行条件ごとの不足 |
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
@@ -392,6 +392,21 @@ it(
 - テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。`each`・`fails`・`only`・`runIf`・`skip`・`skipIf`・`todo` で修飾した suite の中のテストにも付けられない。
 
 ### 不足の基準を更新する（`criteria-pending.json`）
+
+scope 付きの共通要件は、inventory から対象候補を展開する。対象の契約の `requirements[].commonCriteria` に ID と `variants` を、個別要件により非適用なら `commonCriteriaNotApplicable` に ID・理由・参照先を記録する。
+
+case の `checks[].commonCriteria` に共通要件の ID を列挙する。対象・観点・レイヤー・実行条件が契約と一致し、実際の実行登録がある場合に、その対象の証拠となる。共通要件を `satisfies`・`meta.criteria` で直接指すと検査に失敗する。
+
+```json
+{
+  "aspect": "response",
+  "commonCriteria": [
+    { "id": "common.error.api-unavailable", "variants": ["auth-unavailable", "db-unavailable"] }
+  ]
+}
+```
+
+これは契約の追記箇所の抜粋で、既存の実行条件にも該当する variant が必要。初期移行時の未分類・未検証の共通要件は v2 の不足基準の `scoped` に記録する。契約の実行条件を追加する際はそのテストも追加する。`ids` は通常・共通両方の不足 ID の集計で、`scoped` は対象・観点・レイヤー・実行条件ごとの詳細である。`static-gate.json` の `criteriaCoverage.scoped` では適用先別の充足・非適用・不足を確認できる。新しい対象への未分類・未検証の増加や検証済みの対象の回帰は静的ゲートが拒否する。
 
 `pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending.json` から取り除く。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
 

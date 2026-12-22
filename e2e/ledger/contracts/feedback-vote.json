@@ -78,6 +78,28 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      }
+    ]
   }
 ]

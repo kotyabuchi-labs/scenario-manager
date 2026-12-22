@@ -22,7 +22,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:93"
+      }
+    ]
   },
   {
     "target": "surface:41ad319a5226b65cec8a5b6a379bbbee706dc41837c004d2ac0de941908fe41c",
@@ -47,7 +104,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:128"
+      }
+    ]
   },
   {
     "target": "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803",
@@ -90,6 +204,23 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:103"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:103"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx:103"
+      }
+    ]
   }
 ]

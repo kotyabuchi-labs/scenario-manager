@@ -401,6 +401,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 表は概要で、約束の正本は下の criteria。
 
 | 入力項目 | 条件 | 違反したときの扱い |
@@ -480,6 +482,18 @@
   kind: behavior
   status: active
   statement: 日程の確定で、セッションの状態を読めなかったときは「日程の状態を確認できませんでした。時間を置いて再試行してください」、保存できなかったときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
+```
+
+
+```criteria
+- id: sessions.schedule.error.workspace-load
+  kind: behavior
+  status: active
+  statement: スケジュールの提出または日程の確定の画面で表示に必要な情報を取得できなかった場合、見つからない画面の代わりに取得できなかったことと再試行が表示される
+- id: sessions.schedule.error.permission-check
+  kind: behavior
+  status: active
+  statement: スケジュールの提出または日程の確定の画面で操作権限の確認に失敗した場合、セッションの詳細へ移らず、権限を確認できなかった旨と再試行が表示される
 ```
 
 ## 8. 非機能要件

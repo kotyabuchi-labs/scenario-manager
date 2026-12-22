@@ -22,7 +22,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx:129"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx:129"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ToolsSection/LinkFormDialog.tsx:129"
+      }
+    ]
   },
   {
     "target": "surface:15ef9679f3f38e931f05a6ce4d8d0f8167d07500e9690c18cb535cc4b15a33b5",
@@ -47,7 +64,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      }
+    ]
   },
   {
     "target": "surface:e7a59ab4c7831fb1cdec0ea9266718591b3829308e8a491e31f27dfcd49fae32",
@@ -72,7 +111,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx）",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:f2358b16deee83d49e25e3fed89ab90ab03aa7a05c58530e3df7107ecb66292b",
@@ -97,7 +193,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:c0cb3726b450cc487f73e3588f482a6120fddccd1a46e260d8b7c9ca407f0fee",
@@ -122,7 +275,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（BasicInfoEditForm.tsx, BasicInfoSection.tsx, ScenarioSearchModal.tsx）",
+        "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx:264"
+      }
+    ]
   },
   {
     "target": "surface:9d6670a71c41cd6251b08df2b1cd7fac38cbb6041c98af365f7200142bdfa058",
@@ -147,7 +357,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:147"
+      }
+    ]
   },
   {
     "target": "surface:9b76efecd6b67fc1ae7d34e9db50be7fb9e4173429cd39003e9c35cf351f6d9c",
@@ -172,7 +439,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:119"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:119"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:119"
+      }
+    ]
   },
   {
     "target": "surface:c3336336ffe07ca48cfa281672901c35cf07351bed6ff16770b840c9bb3eb62b",
@@ -197,7 +481,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      }
+    ]
   },
   {
     "target": "surface:8c61a7de648643487681da85d9d0181852b40b6325f3f89f353f593b1f992d78",
@@ -247,7 +588,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:65343d263e661affa779f153ea320ceca0fd966a233ae53ec18884faf5124ce9",
@@ -272,7 +670,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:e7bea03900b934e4ade200d5ac3fc446054ba6906737b7e0b2fa692135df6c91",
@@ -297,7 +752,34 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      }
+    ]
   },
   {
     "target": "surface:9af6d98f7680c7d3096f3b75f2f28fbf45e02f2430845d7af8ce87399d4a803c",
@@ -322,7 +804,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      }
+    ]
   },
   {
     "target": "surface:bc00f877ccb8314133e524f8d9aec27d52c5bf19e3bdb4112aa8555084470d4a",
@@ -347,7 +886,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:9d779c318b4b5d6a69171acdd031629f87eb561fce398a2025abf8c305977a74",
@@ -397,7 +993,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:151"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:151"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:151"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:151"
+      }
+    ]
   },
   {
     "target": "surface:39d765dbb3009e194632b240d1479244b87cf44a4a74b78ea9a158d24dcd4118",
@@ -422,7 +1040,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:911f9dceeb8f9560db939500d7bf3b2b003db25ed68c87cea6ba0ff0c1f08459",
@@ -447,7 +1122,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:adb754bc8bef50a1022517b20ba0a3282bf9b2c5eb0d3ade13d916068ee589a6",
@@ -472,7 +1204,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      }
+    ]
   },
   {
     "target": "surface:758450242f3646a9a9e89c9f3418c5552259e91dbaf2e097ba3c5512220c97a2",
@@ -497,7 +1251,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:a33891b54d85fb9cccb523219470c6480e392fd4bb5fb7f211f8c78f663b39ac",
@@ -522,7 +1333,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:b163558715b9541cfa3bfcab6123a03e0cd54037950902ae9e3fcba2a5915f5e",
@@ -547,7 +1415,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx:118"
+      }
+    ]
   },
   {
     "target": "surface:af899de8a599c5835c979c7dc570320a1f3350ca95785f31236279c465871665",
@@ -572,7 +1462,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:c218a95c66df7eb038b99bd1fd1403b03823862b6161c19a724ef88371238e81",
@@ -597,7 +1544,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:95f7233ccdbe55d332b90b48a5f4993bec2ced397b8c44c1e6716384cab4aeb1",
@@ -622,7 +1626,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:f993a25ef7168d3a0b908157e5ab51f3bd71c25bdd4764083edcd2ecff786d01",
@@ -647,7 +1708,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:d9effdec4eab5226dade6fa8d3aaf68c94318a14f6c5b32ed8e851cdf83c012e",
@@ -672,7 +1790,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      }
+    ]
   },
   {
     "target": "surface:ea46200f87716637b023ef17174c11a3c94ed8b176be2ce983b702b41f163cae",
@@ -697,7 +1837,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:14aee71b48b72c825afe6e78cb89ae3e44f763bd2524401d9ad4031ee60220df",
@@ -722,7 +1919,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:36aacf2e5e11b1a015a9506098b05f6d18415bfd0e1e73bdb8e5fcc333b3db98",
@@ -747,7 +2001,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:71acdddf28622f4d3512caefd7a3e5d951e92158957c752844b8772489ed0987",
@@ -772,7 +2083,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelApplicationDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/ModalDismissButton.tsx:24"
+      }
+    ]
   },
   {
     "target": "surface:22174831df726699db5fa5e775f40870a79db94522c9d43974d2ff354da9ef61",
@@ -797,7 +2165,34 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      }
+    ]
   },
   {
     "target": "surface:4a6bded3708870a13a2304cdb0a20d73fae20421751800fbe1d87a9dcc90ffdc",
@@ -823,7 +2218,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      }
+    ]
   },
   {
     "target": "surface:764f549a4ccd53672a1e9c1d643a125ab0834f76ab39e8f23af755d992b7328d",
@@ -849,7 +2301,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/input/input.tsx:76"
+      }
+    ]
   },
   {
     "target": "surface:9bc713fa8baebab56b5c0432e7a5af8b03f6259daa4dcaad84acf4c043c18195",
@@ -875,7 +2384,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（CancelSessionDialog.tsx, ConfirmDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      }
+    ]
   },
   {
     "target": "surface:70296cc34ce1f42acf7023c123fb320bda649c4d56e428c0e1fe685e37896606",
@@ -901,7 +2467,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      }
+    ]
   },
   {
     "target": "surface:9d18df49b843e529af731aaa5c986bd8fc1254485b402e26ed5976fe927967cf",
@@ -927,7 +2550,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（SessionActions.tsx, WithdrawDialog.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:70ce09f56de0e164a26c798b8091443e7e53847d9b4e43366d0b42d4a4784324",
@@ -953,7 +2633,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/modal/modal.tsx:183"
+      }
+    ]
   },
   {
     "target": "surface:b0afe8d018df85582960d253bc62e587b0d738144f35e2e6265d7265a6e71746",
@@ -979,7 +2716,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:176"
+      }
+    ]
   },
   {
     "target": "surface:fa2fb0a1bc67045aa5a1762975dff2ce36d14f945492e45e558d59389bf86bb8",
@@ -1005,6 +2799,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（ParticipationRequestDialog.tsx, SessionActions.tsx）",
+        "reference": "src/components/elements/textarea/textarea.tsx:38"
+      }
+    ]
   }
 ]

@@ -456,6 +456,8 @@ GM（募集したセッションの作成者）:
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 利用者が入力する項目は無い。失敗しうる操作は、既読にする操作とキャラシの登録を促す操作。
 
 | 操作 | 失敗したときの扱い |
@@ -480,6 +482,22 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+```
+
+
+```criteria
+- id: notifications.error.bell-initial-load
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が画面を開きベル用の通知の取得に失敗すると、未読0件として表示されず、通知を確認できなかったことが分かる
+- id: notifications.error.bell-refresh
+  kind: behavior
+  status: active
+  statement: ベルの通知を取り直す処理に失敗すると、最後に取得できた未読件数と通知の表示は残り、最新の状態を確認できなかった旨が表示される
+- id: notifications.error.list-load
+  kind: behavior
+  status: active
+  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知を取得できませんでした」と再試行の導線が表示される
 ```
 
 ## 8. 非機能要件

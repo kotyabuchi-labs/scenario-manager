@@ -36,7 +36,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      }
+    ]
   },
   {
     "target": "surface:68b0e4640f77eec1d8735e45ca09cf3fc53f6ffa57a7d0fbe8c9b798240b332b",
@@ -75,7 +132,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      }
+    ]
   },
   {
     "target": "surface:da80655c72475c9c4ade34f379131feec3edf687eecc2101d44d3f0f71013090",
@@ -117,7 +231,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      }
+    ]
   },
   {
     "target": "surface:bbe06c564cc5f7157224c4bdc6a01f08306d23291b78206c7cc516f0513a533a",
@@ -159,7 +330,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      }
+    ]
   },
   {
     "target": "surface:5f0d3ab14d24f70375d0d41c85e7d997188b28fe36e0e070b6029da9cad6c556",
@@ -201,7 +429,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      }
+    ]
   },
   {
     "target": "surface:ace00f3e40e3a597e7600306508439c1adf10b48427702ad1d3d46b1e71e47bd",
@@ -243,7 +528,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      }
+    ]
   },
   {
     "target": "surface:07011a36e2c299c9d71cb5287d134b06b84abc7d106d052f09f0f0f65b21f45a",
@@ -285,7 +627,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:42"
+      }
+    ]
   },
   {
     "target": "surface:344eff21909705528e1b717618cae9289818ae02116bf9499749e795fbe096ac",
@@ -327,6 +726,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/page.tsx）",
+        "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx:46"
+      }
+    ]
   }
 ]

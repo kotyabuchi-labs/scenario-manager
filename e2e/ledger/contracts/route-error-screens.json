@@ -130,7 +130,39 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+        "reference": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+        "reference": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx"
+      }
+    ]
   },
   {
     "target": "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc",
@@ -164,7 +196,39 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      }
+    ]
   },
   {
     "target": "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89",
@@ -198,6 +262,38 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+        "reference": "src/components/blocks/RouteError/RouteError.tsx:21"
+      }
+    ]
   }
 ]

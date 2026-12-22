@@ -134,7 +134,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx:250"
+      }
+    ]
   },
   {
     "target": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",

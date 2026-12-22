@@ -138,6 +138,13 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "セッションのフェーズUPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/sessions/[id]/adapter.ts:292"
+      }
+    ]
   }
 ]

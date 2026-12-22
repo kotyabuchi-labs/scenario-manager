@@ -74,6 +74,9 @@ export const parseLedger = (input: unknown) => {
   const actors = new Set(ledger.fixtures.flatMap((item) => item.actors));
   const groups = new Map(ledger.executionGroups.map((item) => [item.id, item]));
   const caseIndex = new Map(cases.map((item) => [item.caseId, item]));
+  const contractIndex = new Map(
+    ledger.contracts.map((item) => [item.target, item]),
+  );
   for (const fixture of ledger.fixtures) unique(fixture.actors, fixture.id);
   for (const profile of ledger.profiles) {
     unique(
@@ -132,6 +135,24 @@ export const parseLedger = (input: unknown) => {
       `${contract.target} aspect`,
     );
     for (const requirement of contract.requirements) {
+      unique(
+        (requirement.commonCriteria ?? []).map(({ id }) => id),
+        `${contract.target} ${requirement.aspect} commonCriteria`,
+      );
+      for (const criterion of requirement.commonCriteria ?? []) {
+        unique(
+          criterion.variants,
+          `${contract.target} ${criterion.id} variants`,
+        );
+        requireReference(
+          criterion.variants.every((variant) =>
+            requirement.executions.some(
+              (execution) => execution.variant === variant,
+            ),
+          ),
+          `${contract.target}: ${criterion.id} のvariantが存在しません`,
+        );
+      }
       unique(requirement.layers, `${contract.target} layer`);
       for (const layer of requirement.layers)
         assertEvidenceLayer(requirement.aspect, layer);
@@ -149,6 +170,18 @@ export const parseLedger = (input: unknown) => {
         );
       }
     }
+    unique(
+      (contract.commonCriteriaNotApplicable ?? []).map(({ id }) => id),
+      `${contract.target} commonCriteriaNotApplicable`,
+    );
+    for (const item of contract.commonCriteriaNotApplicable ?? []) {
+      requireReference(
+        !contract.requirements.some((requirement) =>
+          requirement.commonCriteria?.some(({ id }) => id === item.id),
+        ),
+        `${contract.target}: ${item.id} の適用と非適用を同時に指定できません`,
+      );
+    }
   }
   for (const item of cases) {
     const fixture = fixtures.get(item.fixture);
@@ -160,11 +193,30 @@ export const parseLedger = (input: unknown) => {
     unique(item.testBindings, `${item.caseId} testBindings`);
     unique(item.satisfies ?? [], `${item.caseId} satisfies`);
     unique(
-      item.checks.map((check) => JSON.stringify(check)),
+      item.checks.map(({ target, aspect, layer }) =>
+        JSON.stringify([target, aspect, layer]),
+      ),
       `${item.caseId} checks`,
     );
     validateExecutions(item.executions, [item.layer], item.caseId);
     for (const check of item.checks) {
+      unique(
+        check.commonCriteria ?? [],
+        `${item.caseId} ${check.target} commonCriteria`,
+      );
+      for (const id of check.commonCriteria ?? []) {
+        const mapping = contractIndex
+          .get(check.target)
+          ?.requirements.find(({ aspect }) => aspect === check.aspect)
+          ?.commonCriteria?.find((entry) => entry.id === id);
+        requireReference(
+          !isNil(mapping) &&
+            item.executions.every(({ variant }) =>
+              mapping.variants.includes(variant),
+            ),
+          `${item.caseId}: ${check.target} ${id} の共通要件の契約・variantがありません`,
+        );
+      }
       requireReference(
         check.layer === item.layer,
         `${item.caseId}: check layerが一致しません`,

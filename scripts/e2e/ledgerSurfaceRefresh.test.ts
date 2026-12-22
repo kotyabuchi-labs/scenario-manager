@@ -285,7 +285,7 @@ describe('通常更新の保存境界', () => {
         SAVED.get(ARTIFACTS.criteriaPending),
         ARTIFACTS.criteriaPending,
       ),
-    ).toEqual({ schemaVersion: 1, ids: [] });
+    ).toEqual({ schemaVersion: 2, ids: [], scoped: [] });
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
   });
 
@@ -367,7 +367,7 @@ describe('通常更新の保存境界', () => {
     );
     HEAD_FILES.set(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
+      JSON.stringify({ schemaVersion: 2, ids: [old.id], scoped: [] }),
     );
     state.criteriaState.requirements.entries.push(old, added);
     state.criteriaState.testLinks.links.push({
@@ -386,7 +386,7 @@ describe('通常更新の保存境界', () => {
         SAVED.get(ARTIFACTS.criteriaPending),
         ARTIFACTS.criteriaPending,
       ),
-    ).toEqual({ schemaVersion: 1, ids: [added.id] });
+    ).toEqual({ schemaVersion: 2, ids: [added.id], scoped: [] });
   });
 
   it('固定HEADで解消済みのcriteriaの不足を書き戻さない', async () => {
@@ -402,7 +402,7 @@ describe('通常更新の保存境界', () => {
     );
     HEAD_FILES.set(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [] }),
+      JSON.stringify({ schemaVersion: 2, ids: [], scoped: [] }),
     );
     state.criteriaState.requirements.entries.push(old);
 

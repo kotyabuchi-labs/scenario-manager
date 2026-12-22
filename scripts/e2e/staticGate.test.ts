@@ -518,7 +518,14 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const result = await check();
     expect(result.issues).toEqual([]);
     expect(result.criteriaCoverage).toEqual(emptyCriteriaCoverage());
-    expect(state.criteriaState).toEqual(emptyCriteriaState());
+    expect(state.criteriaState).toEqual({
+      ...emptyCriteriaState(),
+      scopedInput: {
+        inventory: state.inventory,
+        ledger: state.ledger,
+        registrations: expect.any(Array),
+      },
+    });
     vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     expect(
       await runLedgerCheck(['--base', base], root, {

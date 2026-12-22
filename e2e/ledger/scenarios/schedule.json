@@ -431,7 +431,8 @@
           {
             "target": "rpc:replace_confirmed_schedule_time_blocks",
             "aspect": "atomicity",
-            "layer": "integration"
+            "layer": "integration",
+            "commonCriteria": ["common.error.atomic-operation"]
           }
         ],
         "executions": [

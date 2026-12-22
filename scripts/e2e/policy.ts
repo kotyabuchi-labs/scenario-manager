@@ -31,6 +31,9 @@ export const policyDeltaSchema = z.strictObject({
     'CASE_EXECUTIONS_REMOVED',
     'CASE_BINDINGS_REMOVED',
     'CRITERION_DOWNGRADED',
+    'CRITERION_SCOPE_REMOVED',
+    'COMMON_CRITERIA_REMOVED',
+    'COMMON_CRITERIA_EXEMPTION_CHANGED',
     'PROFILE_REMOVED',
     'PROFILE_LAYER_CHANGED',
     'PROFILE_EXECUTIONS_REMOVED',
@@ -96,8 +99,23 @@ export const criterionDowngradeDelta = (
 ): PolicyDelta =>
   buildPolicyDelta('CRITERION_DOWNGRADED', criterion.id, 'active', status);
 
+export const criterionScopeDelta = (
+  criterion: Criterion,
+  scope: NonNullable<Criterion['scope']>,
+): PolicyDelta =>
+  buildPolicyDelta(
+    'CRITERION_SCOPE_REMOVED',
+    criterion.id,
+    criterion.scope ?? [],
+    scope,
+  );
+
 /** 件数減少とは独立して、要件・免除・実行条件を弱め得る変更を列挙する。 */
-export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
+export const comparePolicy = (
+  base: Ledger,
+  head: Ledger,
+  previouslyScopedCriteria?: ReadonlySet<string>,
+): PolicyDelta[] => {
   const deltas: PolicyDelta[] = [];
   const changed = (
     kind: PolicyDelta['kind'],
@@ -171,6 +189,17 @@ export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
             requirement.executions,
             current.executions,
           );
+          const previousCriteria = requirement.commonCriteria ?? [];
+          const currentCriteria = current.commonCriteria ?? [];
+          for (const previous of previousCriteria) {
+            const next = currentCriteria.find(({ id }) => id === previous.id);
+            shrunk(
+              'COMMON_CRITERIA_REMOVED',
+              `${subject}#${previous.id}`,
+              previous.variants,
+              next?.variants ?? [],
+            );
+          }
         },
       );
     },
@@ -185,6 +214,28 @@ export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
         `${contract.target}#${exemption.aspect}`,
         old?.notApplicable.find((value) => value.aspect === exemption.aspect) ??
           null,
+        exemption,
+      );
+    }
+    for (const exemption of contract.commonCriteriaNotApplicable ?? []) {
+      const previousExemption = old?.commonCriteriaNotApplicable?.find(
+        ({ id }) => id === exemption.id,
+      );
+      // 共通要件を初めて導入する際の非適用は契約の理由・参照先で審査する。
+      // 比較元で有効だった共通要件や既存の適用・非適用を変更するときは移行記録を要求する。
+      if (
+        previouslyScopedCriteria &&
+        !previouslyScopedCriteria.has(exemption.id) &&
+        isNil(previousExemption) &&
+        !old?.requirements.some((requirement) =>
+          requirement.commonCriteria?.some(({ id }) => id === exemption.id),
+        )
+      )
+        continue;
+      changed(
+        'COMMON_CRITERIA_EXEMPTION_CHANGED',
+        `${contract.target}#${exemption.id}`,
+        previousExemption ?? null,
         exemption,
       );
     }
@@ -234,7 +285,35 @@ export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
         },
       );
       shrunk('CASE_ROLES_REMOVED', subject, old.roles, next.roles);
-      shrunk('CASE_CHECKS_REMOVED', subject, old.checks, next.checks);
+      const checkIdentity = ({
+        target,
+        aspect,
+        layer,
+      }: Ledger['scenarios'][number]['cases'][number]['checks'][number]) => ({
+        target,
+        aspect,
+        layer,
+      });
+      shrunk(
+        'CASE_CHECKS_REMOVED',
+        subject,
+        old.checks.map(checkIdentity),
+        next.checks.map(checkIdentity),
+      );
+      for (const previous of old.checks) {
+        const current = next.checks.find(
+          (entry) =>
+            canonical(checkIdentity(entry)) ===
+            canonical(checkIdentity(previous)),
+        );
+        if (current)
+          shrunk(
+            'COMMON_CRITERIA_REMOVED',
+            `${subject}#${previous.target}#${previous.aspect}`,
+            previous.commonCriteria ?? [],
+            current.commonCriteria ?? [],
+          );
+      }
       shrunk(
         'CASE_EXECUTIONS_REMOVED',
         subject,

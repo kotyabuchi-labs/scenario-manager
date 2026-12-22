@@ -132,7 +132,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.login-prompt",
+        "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+        "reference": "src/app/(main)/recruitments/page.tsx:1"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+        "reference": "src/app/(main)/recruitments/page.tsx:1"
+      },
+      {
+        "id": "common.error.partial-read",
+        "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+        "reference": "src/app/(main)/recruitments/page.tsx:1"
+      }
+    ]
   },
   {
     "target": "api:src/app/api/sessions/search/route.ts#GET",
@@ -171,7 +188,49 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "reason": "ゲストにも公開されている読み取りAPI",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "reason": "ゲスト公開のAPI",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/sessions/search/route.ts:9"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/sessions/search/route.ts",

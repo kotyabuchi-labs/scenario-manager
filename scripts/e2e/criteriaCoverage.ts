@@ -7,7 +7,14 @@ import {
   readRequirementsFrom,
 } from './criteria';
 import { parseArtifact } from './ledgerArtifacts';
-import { criterionDowngradeDelta } from './policy';
+import { criterionDowngradeDelta, criterionScopeDelta } from './policy';
+import {
+  evaluateScopedCriteria,
+  scopedMissing,
+  scopedPendingKey,
+  scopedPendingSchema,
+  scopedTargetKey,
+} from './scopedCriteria';
 import {
   readRevisionDirectoryNames,
   readRevisionFile,
@@ -16,15 +23,25 @@ import {
 import type { LedgerCase, LedgerIssue } from '../../e2e/ledger/schema';
 import type { Criterion, readRequirements } from './criteria';
 import type { readCriteriaLinks } from './criteriaLinks';
+import type { ScopedInput } from './scopedCriteria';
 
 export const CRITERIA_PENDING_PATH = 'e2e/ledger/criteria-pending.json';
 
 const pendingSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   ids: z.array(z.string().regex(CRITERIA_ID)),
+  scoped: z.array(scopedPendingSchema),
 });
+const historicalPendingSchema = z.union([
+  pendingSchema,
+  z.strictObject({
+    schemaVersion: z.literal(1),
+    ids: z.array(z.string().regex(CRITERIA_ID)),
+  }),
+]);
 
 type CriteriaPending = z.infer<typeof pendingSchema>;
+type HistoricalPending = z.infer<typeof historicalPendingSchema>;
 type Requirements = ReturnType<typeof readRequirements>;
 type CriteriaLinks = ReturnType<typeof readCriteriaLinks>;
 type CaseLink = Pick<LedgerCase, 'caseId' | 'layer' | 'status'> & {
@@ -43,12 +60,13 @@ type CriteriaState = {
   requirements: Requirements;
   testLinks: CriteriaLinks;
   caseLinks: CaseLink[];
+  scopedInput?: ScopedInput;
 };
 
 const location = ({ file, line }: Pick<Criterion, 'file' | 'line'>) =>
   `${file}:${line}`;
 
-const parsePending = (contents: string) =>
+export const parseCriteriaPending = (contents: string) =>
   pendingSchema.parse(parseArtifact(contents, CRITERIA_PENDING_PATH));
 
 /** 要件と不足基準を同じ固定コミットから読む。 */
@@ -64,14 +82,18 @@ export const readCriteriaComparison = (root: string, revision: string) => {
   const contents = readRevisionFile(root, revision, CRITERIA_PENDING_PATH);
   return {
     requirements,
-    pending: isNil(contents) ? undefined : parsePending(contents),
+    pending: isNil(contents)
+      ? undefined
+      : historicalPendingSchema.parse(
+          parseArtifact(contents, CRITERIA_PENDING_PATH),
+        ),
   };
 };
 
 /** activeの要件に対する結び付き、不足、比較元からの降格を判定する。 */
 export const evaluateCriteriaCoverage = (
   state: CriteriaState,
-  base: { requirements: Requirements; pending: CriteriaPending | undefined },
+  base: { requirements: Requirements; pending: HistoricalPending | undefined },
 ) => {
   const { requirements, testLinks, caseLinks } = state;
   const issues: LedgerIssue[] = [
@@ -120,6 +142,15 @@ export const evaluateCriteriaCoverage = (
       continue;
     }
     const isCountable = !('caseId' in link) || link.status === 'implemented';
+    if (!isNil(covered.scope)) {
+      issues.push({
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: link.id,
+        message:
+          'scope 付きの要件は対象と実行条件を持つ checks.commonCriteria で結び付けてください',
+      });
+      continue;
+    }
     const requiresIntegration =
       covered.kind === 'invariant' || covered.kind === 'authorization';
     const counts =
@@ -134,6 +165,14 @@ export const evaluateCriteriaCoverage = (
   const formerlyActive = base.requirements.entries.filter(
     (entry) => entry.status === 'active',
   );
+  const scopeDeltas = formerlyActive.flatMap((entry) => {
+    if (entry.kind === 'decision' || !entry.scope) return [];
+    const next = current.get(entry.id);
+    if (next?.status !== 'active') return [];
+    if (entry.scope.some((scope) => !next.scope?.includes(scope)))
+      return [criterionScopeDelta(entry, next.scope ?? [])];
+    return [];
+  });
   const downgraded = formerlyActive.flatMap((entry) => {
     const next = current.get(entry.id);
     if (next?.status === 'active') return [];
@@ -149,13 +188,46 @@ export const evaluateCriteriaCoverage = (
     ];
   });
   const criteria = [...active.values()];
-  const pending = criteria.filter(
-    ({ links }) => !links.some(({ counts }) => counts),
+  const scopedCriteria = criteria.filter((entry) => !isNil(entry.scope));
+  const scopedResult = state.scopedInput
+    ? evaluateScopedCriteria(criteria, state.scopedInput)
+    : {
+        rows: [],
+        issues: scopedCriteria.map(({ id }) => ({
+          code: 'INVALID_SCOPED_CRITERIA',
+          subject: id,
+          message: '共通要件の適用先を判定するinventoryと台帳がありません',
+        })),
+      };
+  issues.push(...scopedResult.issues);
+  const scoped = scopedMissing(scopedResult.rows);
+  const scopedUnmet = new Set(scoped.map(({ id }) => id));
+  for (const criterion of scopedCriteria) {
+    if (
+      !scopedResult.rows.some(
+        (row) => row.id === criterion.id && row.status === 'verified',
+      )
+    )
+      scopedUnmet.add(criterion.id);
+  }
+  const pending = criteria.filter(({ id, scope, links }) =>
+    isNil(scope) ? !links.some(({ counts }) => counts) : scopedUnmet.has(id),
   );
   if (!isNil(base.pending)) {
     const previouslyActive = new Set(formerlyActive.map(({ id }) => id));
     const previouslyPending = new Set(base.pending.ids);
     for (const entry of pending) {
+      if (
+        !isNil(entry.scope) &&
+        base.pending.schemaVersion === 2 &&
+        formerlyActive.some(
+          (previous) =>
+            previous.id === entry.id &&
+            previous.kind !== 'decision' &&
+            !isNil(previous.scope),
+        )
+      )
+        continue;
       if (previouslyActive.has(entry.id) && !previouslyPending.has(entry.id))
         issues.push({
           code: 'NEW_CRITERIA_PENDING',
@@ -163,14 +235,39 @@ export const evaluateCriteriaCoverage = (
           message: `${location(entry)}: 比較元で active だった ${entry.id} を満たすテストがありません`,
         });
     }
+    if (base.pending.schemaVersion === 2) {
+      const previouslyScoped = new Set(
+        formerlyActive
+          .filter((entry) => entry.kind !== 'decision' && !isNil(entry.scope))
+          .map(({ id }) => id),
+      );
+      const oldScoped = base.pending.scoped;
+      const oldKeys = new Set(oldScoped.map(scopedPendingKey));
+      const oldUnclassified = new Set(
+        oldScoped.filter((row) => isNil(row.aspect)).map(scopedTargetKey),
+      );
+      for (const row of scoped) {
+        if (!previouslyScoped.has(row.id) || oldKeys.has(scopedPendingKey(row)))
+          continue;
+        if (oldUnclassified.has(scopedTargetKey(row))) continue;
+        issues.push({
+          code: 'NEW_CRITERIA_PENDING',
+          subject: `${row.id} ${row.target}`,
+          message: '共通要件の適用対象に新しい不足があります',
+        });
+      }
+    }
   }
   return {
     issues,
     criteria,
     pending: {
-      schemaVersion: 1 as const,
+      schemaVersion: 2 as const,
       ids: pending.map(({ id }) => id).sort(),
+      scoped,
     },
+    scoped: scopedResult.rows,
+    scopeDeltas,
     downgraded,
   };
 };
@@ -181,13 +278,16 @@ export const checkCriteriaPending = (
     ReturnType<typeof evaluateCriteriaCoverage>,
     'pending' | 'criteria'
   >,
-  base: CriteriaPending | undefined,
+  base: HistoricalPending | undefined,
   contents: string | undefined,
 ): LedgerIssue[] => {
   const expected = new Set(result.pending.ids);
   let saved: string[];
+  let savedScoped: CriteriaPending['scoped'] = [];
   try {
-    saved = isNil(contents) ? [] : parsePending(contents).ids;
+    const parsed = isNil(contents) ? undefined : parseCriteriaPending(contents);
+    saved = parsed?.ids ?? [];
+    savedScoped = parsed?.scoped ?? [];
   } catch {
     return [
       {
@@ -199,6 +299,26 @@ export const checkCriteriaPending = (
     ];
   }
   const issues: LedgerIssue[] = [];
+  const expectedScoped = new Set(result.pending.scoped.map(scopedPendingKey));
+  const seenScoped = new Set<string>();
+  for (const row of savedScoped) {
+    const key = scopedPendingKey(row);
+    if (seenScoped.has(key) || !expectedScoped.has(key))
+      issues.push({
+        code: 'CRITERIA_PENDING_MISMATCH',
+        subject: `${row.id} ${row.target}`,
+        message: '共通要件の不足が重複しているか、現在の不足にありません',
+      });
+    seenScoped.add(key);
+  }
+  for (const row of result.pending.scoped) {
+    if (!seenScoped.has(scopedPendingKey(row)))
+      issues.push({
+        code: 'CRITERIA_PENDING_MISMATCH',
+        subject: `${row.id} ${row.target}`,
+        message: '共通要件の適用先の不足が保存されていません',
+      });
+  }
   const seen = new Set<string>();
   for (const id of saved) {
     if (seen.has(id) || !expected.has(id))

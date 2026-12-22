@@ -40,7 +40,44 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "reason": "ゲストにも公開されている読み取りAPI",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "reason": "ゲスト公開のAPI",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/avatars/[...key]/route.ts:13"
+      }
+    ]
   },
   {
     "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
@@ -108,7 +145,19 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/feedback/screenshots/[...key]/route.ts:18"
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "reason": "認証済み利用者と投稿からの画像参照を確認する配信API。アプリ利用者IDの登録状態は参照しない",
+        "reference": "src/app/api/feedback/screenshots/[...key]/route.ts:18"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/avatars/[...key]/route.ts",

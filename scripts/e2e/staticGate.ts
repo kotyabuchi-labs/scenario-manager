@@ -58,6 +58,7 @@ import {
 } from './trustedRevision';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
+import type { CriteriaState } from './criteriaCoverage';
 
 export const ARTIFACTS = {
   inventory: 'e2e/ledger/inventory.generated.json',
@@ -144,11 +145,17 @@ export const collectStaticState = async (
   });
   const legacy = await buildLegacy(root, reports);
   surfaceChanges?.assertUnchanged();
+  const criteriaState: CriteriaState = {
+    requirements,
+    testLinks,
+    caseLinks,
+    scopedInput: { inventory, ledger, registrations: bindings.registrations },
+  };
   return {
     ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,
     ledger,
-    criteriaState: { requirements, testLinks, caseLinks },
+    criteriaState,
     baseline,
     legacy,
     registrations: bindings.registrations.length,
@@ -403,9 +410,22 @@ export const checkStaticState = async ({
     (entry) => entry.base === migrationBase,
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
+  const previouslyScopedCriteria = new Set(
+    criteriaBase.requirements.entries
+      .filter(
+        (entry) =>
+          entry.kind !== 'decision' &&
+          entry.status === 'active' &&
+          !isNil(entry.scope),
+      )
+      .map(({ id }) => id),
+  );
   const policyDeltas = [
-    ...(isNil(baseLedger) ? [] : comparePolicy(baseLedger, state.ledger)),
+    ...(isNil(baseLedger)
+      ? []
+      : comparePolicy(baseLedger, state.ledger, previouslyScopedCriteria)),
     ...criteriaCoverage.downgraded.map(({ delta }) => delta),
+    ...criteriaCoverage.scopeDeltas,
   ].sort((left, right) => left.id.localeCompare(right.id));
   const downgradedByDelta = new Map(
     criteriaCoverage.downgraded.map((entry) => [entry.delta.id, entry]),

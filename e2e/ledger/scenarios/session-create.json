@@ -91,7 +91,8 @@
           {
             "target": "rpc:create_session_transaction",
             "aspect": "atomicity",
-            "layer": "integration"
+            "layer": "integration",
+            "commonCriteria": ["common.error.atomic-operation"]
           }
         ],
         "executions": [

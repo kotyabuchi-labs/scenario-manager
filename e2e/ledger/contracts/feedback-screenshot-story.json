@@ -22,6 +22,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx）",
+        "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx:27"
+      }
+    ]
   }
 ]

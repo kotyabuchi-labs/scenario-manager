@@ -44,7 +44,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx:136"
+      }
+    ]
   },
   {
     "target": "surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd",
@@ -91,7 +113,34 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx:126"
+      }
+    ]
   },
   {
     "target": "surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd",
@@ -138,6 +187,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/sessions/[id]/applications/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx:87"
+      }
+    ]
   }
 ]

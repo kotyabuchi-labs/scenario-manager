@@ -165,7 +165,19 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.zero-affected",
+        "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+        "reference": "src/app/(main)/sessions/[id]/actions.ts:329"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "依頼を送るrequest_character_sheets RPC。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/sessions/[id]/adapter.ts:650"
+      }
+    ]
   },
   {
     "target": "rpc:request_character_sheets",
@@ -287,6 +299,23 @@
         "reason": "SECURITY DEFINER の関数で、RLS ではなく関数の中の権限の確認で守る。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
         "reference": "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction"
       }
+    ],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.action-reason",
+        "reason": "RPCは直接画面から呼び出す更新Actionではない",
+        "reference": "src/app/(main)/sessions/[id]/adapter.ts:655"
+      },
+      {
+        "id": "common.error.zero-affected",
+        "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+        "reference": "src/app/(main)/sessions/[id]/adapter.ts:655"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+        "reference": "src/app/(main)/sessions/[id]/adapter.ts:650"
+      }
     ]
   },
   {
@@ -320,6 +349,33 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx:74"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx:74"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx:74"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx:74"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+        "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx:74"
+      }
+    ]
   }
 ]

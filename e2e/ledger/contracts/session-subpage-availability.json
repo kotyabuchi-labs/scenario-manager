@@ -180,6 +180,13 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+        "reference": "src/app/(main)/sessions/[id]/schedule/availability/page.tsx:1"
+      }
+    ]
   }
 ]

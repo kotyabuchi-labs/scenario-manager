@@ -1,219 +1,225 @@
-# 認証画面（Login / Signup 統合）要件定義書
+# 認証・初回ログイン 要件定義書
 
-**作成日**: 2026-01-28
-**TDDフェーズ**: 要件定義
+- 状態: 確定
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
+- 関連する計画: [共通エラーハンドリング](../../docs/plans/common-criteria-coverage.md)
 
----
+## 1. 目的
 
-## 1. 概要
+週末に遊ぶGMや初めて参加するPLが、普段使っているDiscordアカウントでログインし、見ていたシナリオやセッションに戻れるようにする。初めて使う人はプロフィールを登録できる。
 
-### 1.1 目的
+## 2. 利用者と権限
 
-Discord OAuthによる認証と初回ユーザー登録を、シームレスなフローで提供する。
-独立したログイン/サインアップ画面を廃止し、アプリ内の各所からDiscord認証を直接呼び出す形に統合する。
+| 利用者 | できること | できないこと |
+|--------|-----------|-------------|
+| 未ログイン | ランディングの閲覧、Discordでログイン | 認証を必要とする操作 |
+| Discord認証済み・未登録 | 自分のプロフィールの登録 | 他人の設定の変更 |
+| 登録済み | 自分のプロフィールの更新 | 他人の設定の変更 |
 
-### 1.2 対象ユーザー
+プロフィールの登録・更新の権限は [requirements-profile.md](requirements-profile.md) の 2 を参照する。
 
-- 田中さん（週末GM・30代）: サクッとログインしてセッション管理したい
-- 鈴木さん（新人PL・20代）: 初めてのサービスに手軽に登録したい
-- すべてのユーザー: Discord認証のみ
-
-### 1.3 ユーザーストーリー
-
-```
-US-A01: 未ログインユーザーとして、ランディングページからDiscord認証でログインできる
-US-A02: 未ログインユーザーとして、ヘッダーのログインボタンからDiscord認証でログインできる
-US-A03: 未ログインユーザーとして、認証が必要な操作をした際にDiscord認証に導かれる
-US-A04: 初回ログインユーザーとして、認証後にプロフィール設定ができる（ステップ形式）
-US-A05: 初回ログインユーザーとして、Step2（任意項目）をスキップして登録完了できる
-US-A06: 認証済みユーザーとして、ログイン前に見ていたページに自動的に戻れる
-US-A07: 認証済みユーザーとして、ランディングページから直接シナリオ一覧に遷移する
+```criteria
+- id: auth.access.guest-no-onboarding
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者にはプロフィール登録ダイアログが表示されない
 ```
 
----
+## 3. 範囲
 
-## 2. 機能要件
+### 対象
 
-### 2.1 認証フロー全体
+- Discord認証の入口と成功・キャンセル・失敗時の遷移
+- 初回登録を始める条件と完了後に戻る先
+- Discordのアイコンの取得とログイン時の更新
 
+### 範囲外
+
+- プロフィール登録の入力・検証・手順間の移動・登録完了時の表示とヘッダーへの反映（[requirements-profile.md](requirements-profile.md)）
+- 利用者の公開情報と最終ログインの表示（[requirements-users.md](requirements-users.md)）
+- アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
+- Discord Botの通知の配送、再送、通知の種類ごとの受信・届け先設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
+- Discord以外のログイン方法（requirements-v1.md の将来機能）
+
+## 4. 利用者の流れ
+
+1. 未ログインの利用者はランディングやヘッダーからDiscord認証を始める。ログインが必要な操作ではログインの案内から認証を始められる。
+2. Discordで認証すると、見ていたアプリ内のページに戻る。
+   - 新規利用者はプロフィール設定を進め、登録を完了する。
+   - 登録済みの利用者は、そのままページを利用できる。
+
+## 5. 機能要件
+
+### 5.1 ログインの入口
+
+```criteria
+- id: auth.login.landing
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がランディングの「Discordでログイン」を押すと、Discord認証が始まる
+- id: auth.login.landing-signed-in
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がランディングの「ホームへ」を押すと、ホーム（/home）が開く
+- id: auth.login.header
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がヘッダーの「ログイン」を押すと、Discord認証が始まる
+- id: auth.login.header-signed-in
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者のヘッダーにはログインのボタンの代わりに自分のアバターとユーザーメニューが表示される
+- id: auth.login.required-prompt
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がログインを必要とする操作を選ぶと、「ログイン / 新規登録」の案内が表示される
+- id: auth.login.prompt-continue
+  kind: behavior
+  status: active
+  statement: ログインの案内で「Discordで続ける」を押すと、Discord認証が始まる
+- id: auth.login.prompt-dismiss
+  kind: behavior
+  status: active
+  statement: ログインの案内で「あとで」を押すと、ダイアログが閉じて元の画面を利用できる
+- id: auth.login.home-guest
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がホーム（/home）を直接開くと、ランディング（/）へ移る
 ```
-[未ログイン]
-  ├── ランディングページ（/）
-  │     └── CTAボタン → ログイン状態チェック
-  │           ├── ログイン済み → /scenarios へ遷移
-  │           └── 未ログイン → Discord OAuth を直接起動
-  │
-  ├── ヘッダーのログインボタン
-  │     └── クリック → Discord OAuth を直接起動
-  │
-  └── 認証が必要な操作（セッション参加等）
-        └── クリック → Discord OAuth を直接起動
 
-[Discord OAuth 完了]
-  └── /auth/callback
-        ├── 既存ユーザー → リダイレクト元のページに戻る（なければ /home）
-        └── 新規ユーザー → リダイレクト元のページに戻り、プロフィール設定モーダルを自動表示
+### 5.2 認証後に戻る先
+
+```criteria
+- id: auth.return.original-page
+  kind: behavior
+  status: active
+  statement: ログイン前に開いていたアプリ内のページからDiscord認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
+- id: auth.return.default-home
+  kind: behavior
+  status: active
+  statement: ランディングからのログインなど、戻り先が指定されていない状態でDiscord認証に成功すると、ホーム（/home）が開く
+- id: auth.return.reject-external
+  kind: behavior
+  status: active
+  statement: 認証後の戻り先にアプリ外のURLや認証のコールバックURLが指定されていても、認証後はホーム（/home）へ移る
+- id: auth.return.registered
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者がDiscord認証に成功して戻ると、プロフィール登録のダイアログが表示されない
+- id: auth.return.removed-routes
+  kind: behavior
+  status: active
+  statement: ログイン状態に関係なく、廃止した /login と /signup のURLを直接開くと404の画面が表示される
 ```
 
-### 2.2 ランディングページの認証ボタン動作
+### 5.3 初回の登録
 
-| 状態 | ボタン表示 | 動作 |
-|------|-----------|------|
-| 未ログイン | 「はじめる」等のCTA | Discord OAuth を起動 |
-| ログイン済み | 「シナリオを探す」等 | `/scenarios` へ遷移 |
+プロフィール設定の手順そのものは [requirements-profile.md](requirements-profile.md) の 5.4 と 7 が正本。
 
-### 2.3 ヘッダーのログインボタン動作
+```criteria
+- id: auth.signup.open
+  kind: behavior
+  status: active
+  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く
+- id: auth.signup.finish
+  kind: behavior
+  status: active
+  statement: 新規利用者が登録完了の表示で「はじめる」を押すと、ダイアログが閉じ、認証後に戻ったページが登録後の内容に更新される
+```
 
-| 状態 | 表示 | 動作 |
-|------|------|------|
-| 未ログイン | 「ログイン」ボタン | Discord OAuth を起動 |
-| ログイン済み | アバター / ユーザーメニュー | プロフィール等へ遷移 |
+### 5.4 Discordのアイコン
 
-### 2.4 リダイレクト制御
+```criteria
+- id: auth.avatar.first-registration
+  kind: behavior
+  status: active
+  statement: Discordのアイコンを持つ新規利用者が登録を終えると、その人のプロフィール画像にDiscordのアイコンが表示される
+- id: auth.avatar.refresh
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者がDiscord側でアイコンを変更してからログインすると、アプリで表示されるプロフィール画像も新しい画像に変わる
+```
 
-- Discord OAuth 起動前に、現在のURLを `redirectTo` パラメータとして保持する
-- callback後に `redirectTo` があれば元のページに戻る
-- `redirectTo` がなければ `/home` へ遷移
-- 新規ユーザーの場合は先に `/signup` へ遷移し、プロフィール設定完了後に元のページへ
+## 6. 業務ルールと不変条件
 
-### 2.5 プロフィール設定モーダル
+利用者と認証アカウントの一意性は `profile.account.one-per-login` を参照する。
 
-**独立した /signup ページは廃止し、モーダルダイアログで表示する。**
-OAuth callback 後にリダイレクト元ページ上でモーダルが自動的に開く。
 
-#### 入力・ステップ・登録の操作
+## 7. 入力の検証とエラー時の振る舞い
 
-ダイアログの中の入力項目・初期値・ユーザーIDの確認・ステップの移動・スキップ・登録の操作は、[requirements-profile.md の 5.4](./requirements-profile.md) に、入力の規則は [同じ文書の 7](./requirements-profile.md) にある（ここには書かない）。
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
-- 登録完了後 → モーダルを閉じて現在のページに留まる（ページ内容をリフレッシュ）
+プロフィール項目の入力規則・登録のエラーは [requirements-profile.md](requirements-profile.md) の 5.4・7 を参照する。
 
-### 2.6 /login・/signup ページの廃止
+```criteria
+- id: auth.login.cancel
+  kind: behavior
+  status: active
+  statement: 未ログインの人がDiscord認証をキャンセルすると、未ログインのまま認証を始めた画面に戻り、エラーは表示されない
+- id: auth.login.failure
+  kind: behavior
+  status: active
+  statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインに失敗しました。もう一度お試しください。」と表示され、もう一度ログインを始められる
+- id: auth.signup.lookup-failure
+  kind: behavior
+  status: active
+  statement: Discord認証後に登録済みかどうかを調べる処理が失敗すると、プロフィール登録は開かず、取得の失敗と再試行の案内が表示される
+- id: auth.avatar.refresh-failure
+  kind: behavior
+  status: active
+  statement: Discordのアイコンの取得か差し替えが失敗しても、登録済みの利用者はログインでき、プロフィール画像は前のまま表示される
+```
 
-独立した `/login` および `/signup` ページは廃止する。
 
-- `/login` へのアクセス → Discord OAuth を直接起動（互換性のため）
-- `/signup` へのアクセス → `/home` にリダイレクト（互換性のため）
-- ヘッダーやランディングから直接OAuth起動し、プロフィール設定はモーダルで行うため専用画面は不要
+```criteria
+- id: auth.error.session-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン状態の問い合わせに失敗した利用者がホームを開くと、ランディングへ移らずに認証状態を確認できなかった旨と再試行が表示される
+- id: auth.error.global-state-unknown
+  kind: behavior
+  status: active
+  statement: 共通のヘッダーで認証または登録済みの利用者情報の問い合わせに失敗した場合、未ログインや新規登録の状態に切り替わらず、確認できなかった旨と再試行が表示される
+```
 
----
+## 8. 非機能要件
 
-## 3. データ項目
+```criteria
+- id: auth.layout.desktop-login
+  kind: constraint
+  status: active
+  statement: PCでDiscord認証を始めると別ウィンドウで認証でき、認証後には元のウィンドウで操作を続けられる
+- id: auth.layout.mobile-login
+  kind: constraint
+  status: active
+  statement: スマホでDiscord認証を始めると同じタブで認証へ移り、認証後にアプリへ戻れる
+```
 
-### 3.1 ユーザー登録時に保存する項目
+## 9. 決定事項
 
-| カラム | 型 | 必須 | ソース | 説明 |
-|--------|-----|------|--------|------|
-| user_id | ULID | ○ | 自動生成 | 主キー |
-| discord_id | string | ○ | Discord OAuth | Discord ユーザーID |
-| user_name | string | ○ | Step 1 フォーム | ユーザー名（一意） |
-| nickname | string | ○ | Step 1 フォーム | 表示名 |
-| image | string | - | Discord OAuth | アバターURL |
-| bio | string | - | Step 2 フォーム | 自己紹介 |
-| role | enum | ○ | デフォルト: MEMBER | 権限 |
-| created_at | timestamp | ○ | 自動 | 登録日時 |
-| updated_at | timestamp | ○ | 自動 | 更新日時 |
+```decisions
+- id: auth.decision.discord-only
+  status: accepted
+  decision: ログインはDiscord認証に統一し、独立したログイン・登録画面は設けず、登録は戻り先ページ上のダイアログで行う
+  reason: 旧要件では利用者が使い慣れたDiscordで認証し、見ていたページで作業を続けられることを目的としていた
+- id: auth.decision.return-home
+  status: accepted
+  decision: ログイン前の戻り先が指定されていないときはホーム（/home）を開く。ログイン済みでランディングのリンクを押したときもホームを開く
+  reason: 既定の行き先をホームに統一すると決めた（ユーザー確認 2026-12-20）
+  rejected:
+    - シナリオ一覧（/scenarios）: 旧要件の一部に残っていたが、今後の既定の行き先にはしない
+- id: auth.decision.removed-routes
+  status: accepted
+  decision: /login と /signup は廃止したままにし、直接開くと404を表示する
+  reason: 認証の入口が他の画面に揃っているため、専用ルートは不要と決めた（ユーザー確認 2026-12-20）
+  rejected:
+    - 旧URLから認証やホームに転送する: 旧URLの互換性は維持しない
+- id: auth.decision.avatar-resync
+  status: accepted
+  decision: プロフィール画像はDiscordのアイコンに合わせ、ログインのたびに変更を反映する。画像の同期が失敗してもログインを止めない
+  reason: プロフィールの画像はDiscord側で変更するという決定（profile.decision.avatar-discord-only）と整合させるため
+```
 
-### 3.2 好きなシステム
+## 10. 未決定事項
 
-初回の登録の好きなシステムは、今は作らない（[requirements-profile.md](./requirements-profile.md) の profile.signup.favorite-systems・profile.decision.favorite-systems-later）。
-
-### 3.3 好きなシナリオ
-
-`users.favorite_scenarios` に保存する。入力の規則は [requirements-profile.md](./requirements-profile.md) の 7。
-
----
-
-## 4. バリデーションルール
-
-初回の登録の入力の規則（ユーザーID・表示名・自己紹介・好きなシナリオ）とエラーの文言は、[requirements-profile.md の 7](./requirements-profile.md) にある（ここには書かない）。
-
----
-
-## 5. 権限制御
-
-| 操作 | 未ログイン | ログイン済み |
-|------|-----------|-------------|
-| ランディングページ閲覧 | ○ | ○ |
-| Discord認証の起動 | ○ | - |
-| プロフィール設定モーダル表示 | - | ○（初回ログイン時に自動表示） |
-| /signup へのアクセス（互換性） | → /login（OAuth起動） | → /home にリダイレクト |
-
----
-
-## 6. エラーケース
-
-| ケース | 挙動 |
-|--------|------|
-| Discord認証キャンセル | ランディングまたは元のページに戻る。エラーメッセージは表示しない |
-| Discord認証エラー | エラーメッセージ表示「ログインに失敗しました。もう一度お試しください。」 |
-
-初回の登録ダイアログでの失敗（ユーザーIDの重複・登録の失敗）は、[requirements-profile.md の 5.4・7](./requirements-profile.md) にある。
-
----
-
-## 7. テスト観点（/gen-test への引き継ぎ）
-
-初回の登録ダイアログの入力・操作の観点は、[requirements-profile.md](./requirements-profile.md) の 5.4・7 の criteria にある。
-
-### 7.1 正常系
-
-- [ ] Discord OAuth を起動してコールバックを受信できる
-- [ ] 既存ユーザーがログインした場合、元のページにリダイレクトされる
-- [ ] 新規ユーザーがログインした場合、プロフィール設定モーダルが自動表示される
-- [ ] 登録完了後にリダイレクト元のページに遷移する
-
-### 7.2 異常系・境界値
-
-- [ ] Discord認証がキャンセルされた場合、元のページに戻る
-- [ ] Discord認証がエラーの場合、エラーメッセージが表示される
-
-### 7.3 権限制御
-
-- [ ] 未ログインユーザーが /signup にアクセスした場合、OAuth起動にリダイレクト
-- [ ] 登録済みユーザーが /signup にアクセスした場合、/home にリダイレクト
-- [ ] 新規ユーザーのOAuth callback後にプロフィール設定モーダルが自動表示される
-
----
-
-## 8. 実装の優先度
-
-### 8.1 MVP（必須）
-
-- ランディングページからのDiscord認証起動
-- ヘッダーのログインボタンからの認証起動
-- リダイレクト制御（元のページに戻る）
-- 初回の登録ダイアログの中身（入力・初期値・ユーザーIDの確認）は [requirements-profile.md](./requirements-profile.md) の 5.4・7
-
-### 8.2 Nice to Have（後回し可）
-
-- 初回の登録ダイアログの2段目は [requirements-profile.md](./requirements-profile.md) の 5.4（好きなシステムは planned）
-
----
-
-## 9. 未決定事項
-
-初回の登録ダイアログの論点（好きなシナリオ・好きなシステム・ユーザーIDの初期値）は [requirements-profile.md](./requirements-profile.md) で決めた。
-
-| 項目 | 検討内容 |
-|------|----------|
-| /login パスの扱い | 廃止してOAuthリダイレクト or ランディングにリダイレクト |
-
----
-
-## 10. TDD対象一覧
-
-| 対象 | 種別 | ファイルパス | 備考 |
-|------|------|-------------|------|
-| SignupModal | コンポーネント | `src/components/blocks/SignupModal/SignupModal.tsx` | 自動で開くこと（中身のテストは #199） |
-| AuthRedirect | ユーティリティ | `src/lib/auth/redirect.ts` | リダイレクト制御（新規ユーザーフラグ管理） |
-
----
-
-## 11. 既存実装からの変更点
-
-| 項目 | 現状 | 変更後 |
-|------|------|--------|
-| ログイン画面 | `/login` に独立した画面 | 廃止。各所からOAuth直接起動 |
-| 認証ボタン | ログイン画面内のみ | ランディングCTA + ヘッダー + 認証必要操作 |
-| リダイレクト先 | `/auth/callback` → `/home` 固定 | 元のページに戻る |
-| バリデーション | useState + 手動バリデーション | Zod + React Hook Form |
+なし

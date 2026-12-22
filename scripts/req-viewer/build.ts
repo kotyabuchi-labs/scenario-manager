@@ -12,9 +12,12 @@ import { readRequirements } from '../e2e/criteria';
 import {
   CRITERIA_PENDING_PATH,
   evaluateCriteriaCoverage,
+  parseCriteriaPending,
 } from '../e2e/criteriaCoverage';
 import { readCriteriaLinks } from '../e2e/criteriaLinks';
 import { inventorySchema } from '../e2e/inventorySchema';
+import { loadLedgerWithLocations } from '../e2e/ledger';
+import { collectStaticState } from '../e2e/staticGate';
 import {
   alignFeatures,
   buildCoverage,
@@ -37,6 +40,8 @@ import {
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import type { ScopedInput } from '../e2e/scopedCriteria';
 
 const REPO = 'kotyabuchi-labs/scenario-manager';
 const ISSUE_LIMIT = 1000;
@@ -284,8 +289,10 @@ for (const name of readdirSync(join(root, 'e2e/ledger/contracts'))) {
         expectation: r.expectation,
         basis: r.basis,
         projects: [...new Set(r.executions.map((e) => e.project))],
+        commonCriteria: r.commonCriteria ?? [],
       })),
       notApplicable: c.notApplicable,
+      commonCriteriaNotApplicable: c.commonCriteriaNotApplicable ?? [],
     };
   }
 }
@@ -418,9 +425,10 @@ for (const item of baselineSchema.parse(
 }
 
 // ---- criteria の不足（テストに結んでいない active な criteria） ----
-const criteriaPending = z
-  .object({ ids: z.array(z.string()) })
-  .parse(readJson(CRITERIA_PENDING_PATH)).ids;
+const criteriaPending = parseCriteriaPending(
+  JSON.stringify(readJson(CRITERIA_PENDING_PATH)),
+);
+for (const row of criteriaPending.scoped) describeTarget(row.target);
 
 // ---- 関連する Issue（gh で取れなければ Issue なしで作る） ----
 const issueListSchema = z.array(
@@ -495,10 +503,30 @@ for (const i of rawIssues ?? []) {
 
 // ---- テストとの結び付き: 品質ゲートと同じ判定で、数える結び付けのある criteria を出す ----
 const requirements = readRequirements(root);
+const { ledger } = await loadLedgerWithLocations(root);
+let scopedInput: ScopedInput = { inventory, ledger, registrations: [] };
+// 対象別caseがある場合だけ、ゲートと同じrunner列挙で現時点の登録を確認する。
+// 列挙できない環境では、保存済みの不足一覧にないことを証拠として数えない。
+if (
+  ledger.scenarios.some((scenario) =>
+    scenario.cases.some((item) =>
+      item.checks.some((check) => check.commonCriteria?.length),
+    ),
+  )
+) {
+  try {
+    const current = await collectStaticState(root);
+    if (current.criteriaState.scopedInput)
+      scopedInput = current.criteriaState.scopedInput;
+  } catch (error) {
+    console.warn('共通要件の実行登録を確認できませんでした', error);
+  }
+}
 const gate = evaluateCriteriaCoverage(
   {
     requirements,
     testLinks: criteriaLinks,
+    scopedInput,
     caseLinks: scenarios.flatMap((s) =>
       s.cases.flatMap((c) =>
         c.satisfies.map((id) => ({
@@ -514,9 +542,13 @@ const gate = evaluateCriteriaCoverage(
   // 比較元を今と同じにして、降格の検査を起こさない（ビュワーは今の状態だけを見る）
   { requirements, pending: undefined },
 );
-const counted = gate.criteria.filter(({ links }) =>
-  links.some((l) => l.counts),
+const counted = gate.criteria.filter(({ id, scope, links }) =>
+  isNil(scope)
+    ? links.some((l) => l.counts)
+    : !gate.pending.ids.includes(id) &&
+      !gate.issues.some(({ code }) => code === 'INVALID_SCOPED_CRITERIA'),
 );
+for (const row of gate.scoped) describeTarget(row.target);
 // 結び付けはあるが、ゲートが数えないもの（case が planned、invariant・authorization を integration 以外で確かめている）
 const uncounted = gate.criteria
   .filter(({ links }) => links.length > 0 && !links.some((l) => l.counts))
@@ -524,7 +556,7 @@ const uncounted = gate.criteria
 const coverage = {
   ...buildCoverage(docs, {
     counted: new Set(counted.map(({ id }) => id)),
-    pending: new Set(criteriaPending),
+    pending: new Set(criteriaPending.ids),
   }),
   uncounted,
 };
@@ -543,6 +575,8 @@ const data = {
   contracts,
   targets,
   pendingByTarget,
+  scopedCriteriaPending: criteriaPending.scoped,
+  scopedCriteria: gate.scoped,
   testsByCriteria,
   issuesFetched: !isNil(rawIssues),
   issues,

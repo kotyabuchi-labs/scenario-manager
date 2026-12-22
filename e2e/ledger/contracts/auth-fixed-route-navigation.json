@@ -81,7 +81,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/page.tsx）",
+        "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx:16"
+      }
+    ]
   },
   {
     "target": "page:src/app/(main)/sessions/history/page.tsx",
@@ -196,7 +253,14 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.partial-read",
+        "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+        "reference": "src/app/(main)/sessions/history/page.tsx:1"
+      }
+    ]
   },
   {
     "target": "api:src/app/api/sessions/history/overview/route.ts#GET",
@@ -239,7 +303,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/sessions/history/overview/route.ts:11"
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "reason": "リクエスト入力による検索条件や対象指定がない",
+        "reference": "src/app/api/sessions/history/overview/route.ts:11"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/sessions/history/overview/route.ts:11"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/sessions/history/overview/route.ts:11"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/sessions/history/overview/route.ts",

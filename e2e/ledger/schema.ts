@@ -71,6 +71,14 @@ export const requirementSchema = z.strictObject({
   expectation: text,
   basis: z.array(text).min(1),
   executions: z.array(executionSchema).min(1),
+  commonCriteria: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(CRITERIA_ID),
+        variants: z.array(id).min(1),
+      }),
+    )
+    .optional(),
 });
 export const contractSchema = z.strictObject({
   target: text,
@@ -83,11 +91,21 @@ export const contractSchema = z.strictObject({
       reference: text,
     }),
   ),
+  commonCriteriaNotApplicable: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(CRITERIA_ID),
+        reason: text,
+        reference: text,
+      }),
+    )
+    .optional(),
 });
 export const checkSchema = z.strictObject({
   target: text,
   aspect: aspectSchema,
   layer: layerSchema,
+  commonCriteria: z.array(z.string().regex(CRITERIA_ID)).optional(),
 });
 export const caseSchema = z.strictObject({
   caseId: id,

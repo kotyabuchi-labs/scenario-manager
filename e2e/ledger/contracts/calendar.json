@@ -27,6 +27,13 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.auth-distinction",
+        "reason": "呼出元が確認したuserIdを受け取り、認証サービスや利用者の登録確認を担当しない",
+        "reference": "src/app/(main)/sessions/adapter.ts:953"
+      }
+    ]
   }
 ]

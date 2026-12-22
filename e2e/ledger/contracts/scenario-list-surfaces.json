@@ -36,7 +36,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:159"
+      }
+    ]
   },
   {
     "target": "surface:a362740276f290578fe586c2a518b00d68d6e14cdf3e3b167098f315d93fafc2",
@@ -75,7 +132,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索の確定は更新操作ではない",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:100"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索の確定は更新操作ではない",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:100"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索の確定は更新操作ではない",
+        "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx:100"
+      }
+    ]
   },
   {
     "target": "surface:56102f91109de20ef91b2db8aa8e96b2963caa7ed1658dff32e92ff9f9cab167",
@@ -102,6 +176,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx）",
+        "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx:187"
+      }
+    ]
   }
 ]

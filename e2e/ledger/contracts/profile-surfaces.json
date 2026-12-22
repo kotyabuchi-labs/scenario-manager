@@ -60,6 +60,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/users/[id]/page.tsx）",
+        "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx:54"
+      }
+    ]
   }
 ]

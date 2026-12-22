@@ -205,7 +205,7 @@ const index=()=>{
     for(const c of d.decisions)ix.crit[c.id]={...c,doc:d.file,feature:d.feature,isDecision:true}}
   for(const s of D.scenarios){ix.scn[s.scenarioId]=s;for(const c of s.cases){ix.case[c.caseId]=c;ix.scnOfCase[c.caseId]=s;
     for(const ch of c.checks)ix.casesByTarget[ch.target]=[...(ix.casesByTarget[ch.target]??[]),c];
-    for(const id of c.satisfies)ix.casesByCrit[id]=[...(ix.casesByCrit[id]??[]),c]}}
+    for(const id of new Set([...c.satisfies,...c.checks.flatMap(ch=>ch.commonCriteria??[])]))ix.casesByCrit[id]=[...(ix.casesByCrit[id]??[]),c]}}
   for(const [id,ns] of Object.entries(D.issuesByCriterion))for(const n of ns)ix.critsByIssue[n]=[...(ix.critsByIssue[n]??[]),id];
   ix.docsByIssue={};for(const [f,ns] of Object.entries(D.issuesByDoc))for(const n of ns)ix.docsByIssue[n]=[...(ix.docsByIssue[n]??[]),f];
 };
@@ -471,6 +471,12 @@ const summary=()=>{
 };
 const testRow=t=>`<button type="button" class="row" data-test="${esc(t.file)}|${t.line}"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.layer)}・${esc(t.file)}:${t.line}</span></button>`;
 const targetRow=(id,aspect)=>{const t=D.targets[id]??{label:id};return `<button type="button" class="row" data-target="${esc(id)}"><span class="t">${esc(t.label)}${aspect?`（${esc(aspect)}）`:''}</span><span class="s">${esc(t.file??'')}${t.line?`:${t.line}`:''}</span></button>`};
+const scopedState={verified:'登録確認済み',unverified:'未検証',unclassified:'未分類','not-applicable':'非適用'};
+const scopedDetail=p=>{
+  let e=null;try{e=p.execution?JSON.parse(p.execution):null}catch{}
+  const execution=e?[e.profile,e.project,e.runtime,e.variant,...(e.actorBindings??[]).map(a=>`${a.role}=${a.actor}`)].filter(Boolean).join(' / '):'';
+  return `<p class="note">${esc(scopedState[p.status]??p.status)}${p.layer?` / ${esc(p.layer)}`:''}${execution?` / ${esc(execution)}`:''}${p.reason?` / ${esc(p.reason)}`:''}${p.reference?` / ${esc(p.reference)}`:''}</p>${(p.caseIds??[]).map(id=>ix.case[id]).filter(Boolean).map(caseRow).join('')}`;
+};
 const critRow=x=>`<button type="button" class="row" data-crit="${esc(x)}"><span class="t">${esc(ix.crit[x]?.statement??ix.crit[x]?.decision??x)}</span><span class="s">${esc(x)}</span></button>`;
 
 const views={
@@ -483,10 +489,12 @@ const views={
       <dl class="kv"><dt>理由</dt><dd>${esc(c.reason)}</dd></dl>
       ${c.supersededBy?`<h4>置き換え先</h4>${critRow(c.supersededBy)}`:''}${L.replaces.length?`<h4>置き換え元</h4>${L.replaces.map(critRow).join('')}`:''}${L.retires.length?`<h4>やめた約束</h4>${L.retires.map(critRow).join('')}`:''}${issuePart}`}
     const tests=D.testsByCriteria[id]??[],cases=ix.casesByCrit[id]??[],rel=related(id).filter(x=>!cases.includes(x));
+    const scoped=(D.scopedCriteria??[]).filter(p=>p.id===id);
     const by=decisionLinksOf(id).retiredBy;
     return `<h3>${esc(c.statement)}</h3>${stateRow([testBadge(id,false),statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.kind)}</span>${c.section?`<span>${esc(c.section)}</span>`:''}</div>${docLink}
     ${c.status==='retired'?`<h4>置き換えた判断（文にこの ID を書いたもの）</h4>${by.map(critRow).join('')||'<p class="note">見つかりません</p>'}`:''}
     ${issuePart}
+    ${c.scope?`<h4>共通要件の適用先（${scoped.length}件）</h4><p class="note">入口・実行条件ごとの登録状況。登録を確認できていない場合は未検証になります。</p>${scoped.map(p=>targetRow(p.target,p.aspect??'適用判定')+scopedDetail(p)).join('')||'<p class="none">適用先を確認できません</p>'}`:''}
     <h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
     <h4>結び付いた case（satisfies）</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}
     <h4>同じ機能の台帳（推定・${rel.length}件）</h4><p class="note">機能名「${esc(feat(id))}」がシナリオ・case・テストのパスに含まれるものです。この条件を確かめているとは限りません。</p>${rel.map(caseRow).join('')}`},
@@ -504,11 +512,15 @@ const views={
     <h4>確かめる入口（実装）</h4>${c.checks.map(ch=>targetRow(ch.target,ch.aspect)).join('')||'<p class="none">なし</p>'}
     <h4>テスト</h4>${c.tests.map(testRow).join('')||'<p class="none">テストが見つかりません</p>'}`},
   target(id){const t=D.targets[id];if(!t)return '<p>見つかりません</p>';const ct=D.contracts[id],cases=ix.casesByTarget[id]??[],pend=D.pendingByTarget[id]??[];
+    const scoped=(D.scopedCriteria??[]).filter(p=>p.target===id);
     return `<h3>${esc(t.label)}</h3><div class="meta t4"><code>${esc(id)}</code><span>${esc(t.kind)}</span>${ct?`<span>${esc(ct.classification)}</span>`:''}</div>
     ${t.entry?`<dl class="kv"><dt>入口</dt><dd>${esc(t.entry.url??t.entry.id)}</dd></dl>`:''}
     <h4>実装</h4>${t.file?`<div class="links">${ghA(t.file,t.line)}</div>${snip(t.snippet,t.line)}`:'<p class="none">場所が分かりません</p>'}
     ${ct?`<h4>契約</h4>${ct.requirements.map(r=>`<div class="card"><p class="t1">${esc(r.expectation)}</p><div class="meta t4"><span>${esc(r.aspect)}</span>${r.layers.map(l=>`<span>${esc(l)}</span>`).join('')}${r.projects.length?`<span>${esc(r.projects.join('、'))}</span>`:''}</div></div>`).join('')}<div class="links">${ghA(ct.file,null,'契約のファイル')}</div>`:''}
     ${pend.length?`<h4>既知の不足（${pend.length}）</h4>${pend.map(p=>`<p class="note">${esc(p.aspect)}${p.layer?` / ${esc(p.layer)}`:''}${p.caseId?` / ${esc(p.caseId)}`:''}</p>`).join('')}`:''}
+    ${scoped.length?`<h4>共通要件の適用状況（${scoped.length}）</h4>${scoped.map(p=>critRow(p.id)+scopedDetail(p)).join('')}`:''}
+    ${ct?.requirements.some(r=>r.commonCriteria?.length)?`<h4>適用する共通要件</h4>${[...new Set(ct.requirements.flatMap(r=>(r.commonCriteria??[]).map(c=>c.id)))].map(critRow).join('')}`:''}
+    ${ct?.commonCriteriaNotApplicable?.length?`<h4>非適用の共通要件</h4>${ct.commonCriteriaNotApplicable.map(c=>`${critRow(c.id)}<p class="note">${esc(c.reason)}</p>`).join('')}`:''}
     <h4>この入口を確かめる case</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}`},
   test(key){const [file,l]=key.split('|'),line=+l;
     const t=[...Object.values(D.testsByCriteria).flat(),...D.scenarios.flatMap(s=>s.cases.flatMap(c=>c.tests))].find(x=>x.file===file&&x.line===line);

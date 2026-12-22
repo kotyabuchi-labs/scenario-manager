@@ -123,6 +123,12 @@
               }
             ]
           }
+        ],
+        "commonCriteria": [
+          {
+            "id": "common.error.atomic-operation",
+            "variants": ["duplicate-invited"]
+          }
         ]
       }
     ],
@@ -131,6 +137,23 @@
         "aspect": "rls",
         "reason": "このRPCはSECURITY DEFINERであり、利用者のテーブルRLSを直接評価する経路ではない。p_user_idと利用者JWTの一致、および匿名のEXECUTE拒否をauthorization観点で検証する。",
         "reference": "supabase/migrations/0020_rename_slot_to_time_block_and_seat.sql:117-136"
+      }
+    ],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.action-reason",
+        "reason": "RPCは直接画面から呼び出す更新Actionではない",
+        "reference": "src/app/(main)/sessions/new/adapter.ts:170"
+      },
+      {
+        "id": "common.error.zero-affected",
+        "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+        "reference": "src/app/(main)/sessions/new/adapter.ts:170"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+        "reference": "supabase/migrations/0019_fix_null_validation_and_atomic_replace.sql"
       }
     ]
   }

@@ -23,7 +23,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx）",
+        "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx:55"
+      }
+    ]
   },
   {
     "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
@@ -49,7 +106,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+        "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx:32"
+      }
+    ]
   },
   {
     "target": "surface:5c3482e56a465ee9da326912daae0b00739aec79145ba204310539f615673c4c",
@@ -101,7 +180,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/elements/input/input.tsx:106"
+      }
+    ]
   },
   {
     "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
@@ -127,7 +263,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/input/input.tsx:111"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/input/input.tsx:111"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/input/input.tsx:111"
+      }
+    ]
   },
   {
     "target": "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665",
@@ -153,7 +306,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      }
+    ]
   },
   {
     "target": "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94",
@@ -179,7 +349,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:339bb505bdef52989156ad5f2257d3b852ffbc1babbc04240c77470e08a07d9a",
@@ -205,7 +392,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      }
+    ]
   },
   {
     "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
@@ -228,10 +432,38 @@
             "variant": "retry-1920",
             "actorBindings": []
           }
+        ],
+        "commonCriteria": [
+          {
+            "id": "common.error.read-retry",
+            "variants": ["retry-1920"]
+          }
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+        "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx:208"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx:208"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx:208"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx:208"
+      }
+    ]
   },
   {
     "target": "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175",
@@ -257,7 +489,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.input-preserve",
+        "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+        "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx:26"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx:26"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx:26"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx:26"
+      }
+    ]
   },
   {
     "target": "surface:a2ff821fe0608932d03a88c1f1cf5cd960434e43c17f295a136a71f19e26d9ec",
@@ -283,7 +537,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:41"
+      }
+    ]
   },
   {
     "target": "surface:730710c7dde91a4f3b38772c14542115861509b0ce0f72ee9417cc269c8479c5",
@@ -309,7 +620,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "対象の既存契約・ハンドラから、下書き編集、モーダル操作、既存表示の切替等を担当。通信がある確定・保存・検索は別targetで検証",
+        "reference": "src/components/elements/modal/modal.tsx:147"
+      }
+    ]
   },
   {
     "target": "surface:77ba0b47a648c7eb199a97011b67a8677069ea6531f7d9e6ed2d4814bb4ec490",
@@ -335,7 +703,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/radio-group/radio-group.tsx:94"
+      }
+    ]
   },
   {
     "target": "surface:fa1f55e8f1931edb473cc4f376e5bc709e79f0d2b1b4b837f743bbc89d53e35b",
@@ -361,7 +746,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "検索条件の変更は保存更新を伴わない",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:44cea7be85a021d02e7018642f6c66f4288ce100e3383b837f2563907e5bf731",
@@ -387,7 +789,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得中心の操作に保存・更新の副作用はない",
+        "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx:23"
+      }
+    ]
   },
   {
     "target": "surface:06f809c111ceecab12a2de959f969c25a512e8f3db12a81c5e176bfba6ce7523",
@@ -413,6 +832,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "フォーカス・フォーム下書き・ダイアログの開閉/閉じた後の初期化等の局所操作。呼出元の保存・検索・認証処理は別targetで検証（）",
+        "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx:67"
+      }
+    ]
   }
 ]

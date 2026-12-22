@@ -22,7 +22,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      }
+    ]
   },
   {
     "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
@@ -47,7 +104,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "当該ハンドラは局所表示・入力操作のみ。通信・保存・認証照会を伴わない（ソース行参照）",
+        "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx:44"
+      }
+    ]
   },
   {
     "target": "surface:a282f4b580da2948b123cb9091046aebec415b8a26888e829cb72a1d82a5a179",
@@ -72,7 +186,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "hrefによる遷移のみ。遷移先pageまたは外部サービスが取得の境界（src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx）",
+        "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioBasicInfo.tsx:42"
+      }
+    ]
   },
   {
     "target": "surface:7ea2ff3ddc68e7ccea7c8f2916e2e015afe97ee2fe39cc05401c13cb3ef9df8e",
@@ -97,7 +268,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:e24346a0c5fcf3ab200cb5a46f39d9dd3b420cfd4c7305174b2ef3890f4732aa",
@@ -122,7 +350,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
+        "reference": "src/components/elements/switch/switch.tsx:98"
+      }
+    ]
   },
   {
     "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
@@ -147,7 +432,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/profile/page.tsx）",
+        "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx:103"
+      }
+    ]
   },
   {
     "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
@@ -179,7 +521,64 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/scenarios/(browse)/[id]/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx:149"
+      }
+    ]
   },
   {
     "target": "surface:da2b29101f396f6056f4a81097b786d2993486644417b96897cdb3f2f51907aa",
@@ -204,6 +603,63 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.announce",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.input-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.login-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.pending-submit",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.read-retry",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.safe-message",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "reason": "画面遷移だけを実行。遷移先の取得障害は遷移先pageで検証（page:src/app/(main)/recruitments/page.tsx, page:src/app/(main)/sessions/(browse)/page.tsx, page:src/app/(main)/sessions/history/page.tsx）",
+        "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx:35"
+      }
+    ]
   }
 ]

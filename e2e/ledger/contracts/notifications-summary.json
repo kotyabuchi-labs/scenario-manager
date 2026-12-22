@@ -100,7 +100,29 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/notifications/summary/route.ts:19"
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "reason": "リクエスト入力による検索条件や対象指定がない",
+        "reference": "src/app/api/notifications/summary/route.ts:19"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/notifications/summary/route.ts:19"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/notifications/summary/route.ts:19"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/notifications/summary/route.ts",

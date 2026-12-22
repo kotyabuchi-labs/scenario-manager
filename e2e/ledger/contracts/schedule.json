@@ -91,6 +91,13 @@
         "reason": "inline関数はtimeBlocksをexport Actionへ渡す。入力検証は委譲先Actionのvalidation契約で空枠・逆転・30分境界外・重複を検証する。",
         "reference": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction"
       }
+    ],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "確定Actionへ同じ条件を委譲。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/sessions/[id]/schedule/confirm/actions.ts"
+      }
     ]
   },
   {
@@ -419,7 +426,14 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "確定日程置換RPC。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+        "reference": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts:63"
+      }
+    ]
   },
   {
     "target": "rpc:replace_confirmed_schedule_time_blocks",
@@ -576,6 +590,12 @@
               }
             ]
           }
+        ],
+        "commonCriteria": [
+          {
+            "id": "common.error.atomic-operation",
+            "variants": ["creator-atomic-failure", "keeper-atomic-failure"]
+          }
         ]
       }
     ],
@@ -584,6 +604,18 @@
         "aspect": "rls",
         "reason": "このRPCはSECURITY DEFINERであり、利用者のテーブルRLSを直接評価する経路ではない。利用者JWTによるcaller/actor一致とcreator/keeperの関数内認可、および匿名のEXECUTE拒否をauthorization観点で検証する。成功をRLSポリシー検証の証拠へ転用しない。",
         "reference": "supabase/migrations/0022_fix_schedule_rpc_auth_and_type.sql:13-48,88-91"
+      }
+    ],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.action-reason",
+        "reason": "RPCは直接画面から呼び出す更新Actionではない",
+        "reference": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts:94"
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+        "reference": "supabase/migrations/0032_record_schedule_confirmed_at_in_rpc.sql"
       }
     ]
   },
@@ -729,7 +761,14 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.refresh-preserve",
+        "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+        "reference": "src/app/(main)/sessions/(browse)/[id]/page.tsx:1"
+      }
+    ]
   },
   {
     "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",

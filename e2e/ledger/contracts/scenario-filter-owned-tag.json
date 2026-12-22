@@ -174,6 +174,33 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/scenarios/search/route.ts:22"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/scenarios/search/route.ts:22"
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "reason": "ゲストにも公開されている読み取りAPI",
+        "reference": "src/app/api/scenarios/search/route.ts:22"
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "reason": "ゲスト公開のAPI",
+        "reference": "src/app/api/scenarios/search/route.ts:22"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開一覧または本人の投稿・個人用分類を検索する入口。第三者の非公開対象IDや権限を要求する操作がなく、未ログイン・未登録・照会障害の条件は別の共通要件で検証する",
+        "reference": "src/app/api/scenarios/search/route.ts:22"
+      }
+    ]
   }
 ]

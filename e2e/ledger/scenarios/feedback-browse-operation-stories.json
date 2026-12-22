@@ -74,7 +74,8 @@
           {
             "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
             "aspect": "render",
-            "layer": "storybook"
+            "layer": "storybook",
+            "commonCriteria": ["common.error.read-retry"]
           },
           {
             "target": "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175",

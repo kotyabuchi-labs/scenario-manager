@@ -79,7 +79,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/sessions/calendar/route.ts:10"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/sessions/calendar/route.ts:10"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/sessions/calendar/route.ts:10"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/sessions/calendar/route.ts",
@@ -243,7 +260,24 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.api-conflict",
+        "reason": "読み取り専用APIに要求された変更の競合はない",
+        "reference": "src/app/api/sessions/calendar/availability/route.ts:15"
+      },
+      {
+        "id": "common.error.api-not-found",
+        "reason": "検索・集計APIの0件は成功として扱う",
+        "reference": "src/app/api/sessions/calendar/availability/route.ts:15"
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+        "reference": "src/app/api/sessions/calendar/availability/route.ts:15"
+      }
+    ]
   },
   {
     "target": "route:src/app/api/sessions/calendar/availability/route.ts",

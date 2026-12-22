@@ -113,7 +113,7 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
     write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old, other]));
     write(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id, other.id] }),
+      JSON.stringify({ schemaVersion: 2, ids: [old.id, other.id], scoped: [] }),
     );
     const base = commit('activeの要件定義書と不足基準');
 
@@ -127,7 +127,7 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
     write(REQUIREMENTS_FILE_FIXTURE, requirements);
     write(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: remaining }),
+      JSON.stringify({ schemaVersion: 2, ids: remaining, scoped: [] }),
     );
     state.criteriaState.requirements = readRequirements(root);
     const head = commit('要件を下げる');
@@ -234,7 +234,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
     write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old]));
     write(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
+      JSON.stringify({ schemaVersion: 2, ids: [old.id], scoped: [] }),
     );
     const fork = commitAll('activeの要件定義書');
     write('docs/other.md', 'ほかのPR');
@@ -246,7 +246,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
     );
     write(
       ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [] }),
+      JSON.stringify({ schemaVersion: 2, ids: [], scoped: [] }),
     );
     state.criteriaState.requirements = readRequirements(root);
     const downgraded = commitAll('要件を下げる');

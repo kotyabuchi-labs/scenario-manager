@@ -36,7 +36,14 @@
         ]
       }
     ],
-    "notApplicable": []
+    "notApplicable": [],
+    "commonCriteriaNotApplicable": [
+      {
+        "id": "common.error.partial-read",
+        "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+        "reference": "src/app/(main)/scenarios/(browse)/page.tsx:1"
+      }
+    ]
   },
   {
     "target": "function:src/app/(main)/scenarios/_components/ScenarioCard.tsx#ScenarioCard",
