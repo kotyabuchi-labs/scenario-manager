@@ -1,0 +1,128 @@
+name: CI Panda setup diagnostic
+
+on:
+  push:
+    branches: ['perf/ci-panda-diagnostic']
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    name: Install output equivalence (${{ matrix.os }}, ${{ matrix.cache }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cache: normal
+          - os: windows-latest
+            cache: normal
+          - os: ubuntu-latest
+            cache: cold
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require clean checkout
+        shell: bash
+        run: test ! -e styled-system && test ! -e node_modules
+      # Normal case uses the candidate composite action unchanged.
+      - if: matrix.cache == 'normal'
+        uses: ./.github/actions/setup
+      # Cold-store case runs the same pinned tools and install without restoring cache.
+      - if: matrix.cache == 'cold'
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+      - if: matrix.cache == 'cold'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - if: matrix.cache == 'cold'
+        shell: bash
+        run: |
+          export npm_config_store_dir="${RUNNER_TEMP}/panda-cold-store"
+          test ! -e "$npm_config_store_dir"
+          pnpm install --frozen-lockfile
+          echo "npm_config_store_dir=$npm_config_store_dir" >> "$GITHUB_ENV"
+      - name: Compare install output to a separate explicit codegen
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { readdirSync, readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { execSync } from 'node:child_process';
+          import { performance } from 'node:perf_hooks';
+          const hash = v => createHash('sha256').update(v).digest('hex');
+          const manifest = () => {
+            const files = [];
+            const walk = dir => {
+              for (const item of readdirSync(dir,{withFileTypes:true})) {
+                const p = dir+'/'+item.name;
+                if (item.isDirectory()) walk(p);
+                else if (item.isFile()) files.push([p,hash(readFileSync(p))]);
+                else throw new Error('unexpected generated output type');
+              }
+            };
+            walk('styled-system');
+            return files.sort((a,b)=>a[0].localeCompare(b[0],'en'));
+          };
+          const first=manifest();
+          if (first.length!==159) throw new Error('unexpected file count');
+          const digest=hash(JSON.stringify(first));
+          // Match the original 5-shard diagnostic's immutable manifest.
+          if (digest!=='5f9f29f4c673247f5c268c80e73b40d75731cde123c8b024e68704e802c236b8')
+            throw new Error('install output differs from validated baseline');
+          const start=performance.now();
+          execSync('pnpm prepare',{stdio:'inherit'});
+          const redundantMs=performance.now()-start;
+          const second=manifest();
+          if (JSON.stringify(first)!==JSON.stringify(second))
+            throw new Error('install output differs from explicit codegen');
+          console.log('[panda-diagnostic]',JSON.stringify({files:first.length,digest,redundantMs}));
+          JS
+
+  storybook:
+    name: Visual Diff head Storybook build (candidate setup once)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Assert generated imports exist
+        shell: bash
+        run: test -f styled-system/css/index.mjs && test -f styled-system/css/index.d.ts
+      - name: Build head Storybook as Visual Diff does
+        shell: bash
+        run: |
+          pnpm exec storybook build --test --stats-json "${RUNNER_TEMP}/sb-head" -o "${RUNNER_TEMP}/sb-head" --quiet
+          test -s "${RUNNER_TEMP}/sb-head/index.html"
+          test -s "${RUNNER_TEMP}/sb-head/iframe.html"
+
+  open-next:
+    name: OpenNext build only (no deploy, no credentials)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: 'postgresql://fixture:fixture@127.0.0.1:9/fixture'
+      NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:9'
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'fixture-anon-key'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Assert generated imports exist
+        shell: bash
+        run: test -f styled-system/css/index.mjs && test -f styled-system/css/index.d.ts
+      - name: Build OpenNext locally
+        shell: bash
+        run: |
+          pnpm build:cloudflare
+          test -s .open-next/worker.js
+          test -d .open-next/assets
