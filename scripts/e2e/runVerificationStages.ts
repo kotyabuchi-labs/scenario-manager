@@ -283,23 +283,42 @@ export const runVerificationStages = async (input: {
 
       if (hasLegacy && !isNil(appBuild)) {
         announce('app', dockerSignal);
+        const selectedProjects = legacyProjectSchema.options.filter((project) =>
+          selectedDefinitions.some(
+            (definition) =>
+              'project' in definition && definition.project === project,
+          ),
+        );
         const legacy = await runLegacy(root, [], {
           appBuild,
+          ...(selectedProjects.length === legacyProjectSchema.options.length
+            ? {}
+            : { verifiedProjects: selectedProjects }),
           verification: (project) =>
             hooksFor(stageFor(`app-${project}`), dockerSignal),
         });
+        const expectedStatus =
+          selectedProjects.length === legacyProjectSchema.options.length
+            ? 'passed'
+            : 'verified-subset-passed';
+        const hasCompleteLegacyResult =
+          legacy.status === expectedStatus &&
+          !isNil(legacy.results) &&
+          legacy.projects.length === selectedProjects.length &&
+          selectedProjects.every(
+            (project, index) => legacy.projects[index]?.project === project,
+          );
         const legacyStages = legacy.projects.map((project) => {
           const stage = stageFor(`app-${project.project}`);
           readReport(stage);
           stage.cleanup = project.environment.cleanup;
           stage.evidence.result = {
             issues:
-              project.status === 'passed' && legacy.status === 'passed'
+              project.status === 'passed' && hasCompleteLegacyResult
                 ? []
                 : [{ code: 'LEGACY_FAILED' }],
             counts: { total: project.results?.length ?? 0 },
-            resultsChecked:
-              legacy.status === 'passed' && !isNil(legacy.results),
+            resultsChecked: hasCompleteLegacyResult,
           };
           if (project.status !== 'passed') stage.processCleanup.errorCount++;
           runs.push({
@@ -309,9 +328,9 @@ export const runVerificationStages = async (input: {
           });
           return stage;
         });
-        finish('app', legacy.status);
+        finish('app', hasCompleteLegacyResult ? 'passed' : 'failed');
         if (
-          legacy.status !== 'passed' &&
+          !hasCompleteLegacyResult &&
           (!input.continueAfterFailure ||
             !legacyStages.every(hasReleasedStageResources))
         )

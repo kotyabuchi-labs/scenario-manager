@@ -514,6 +514,43 @@ describe('legacy実行の集約と中断', () => {
     });
   });
 
+  it('固定projectの検証成功は全件成功と診断成功から区別し、全登録を先に照合する', async () => {
+    const value = await setup();
+    const verification = vi.fn((project: string) => ({
+      context: { ...verificationFixture().report.context, stageId: project },
+      signal: new AbortController().signal,
+      checkpoint: vi.fn(async () => {}),
+      onExit: vi.fn(),
+    }));
+    const verifiedProjects = ['chromium', 'chromium-auth'] as const;
+    const result = await runLegacy(value.root, [], {
+      verification,
+      verifiedProjects,
+    });
+    expect(result.status).toBe('verified-subset-passed');
+    expect(result.projects.map(({ project }) => project)).toEqual(
+      verifiedProjects,
+    );
+    expect(result.results).not.toBeNull();
+    expect(aggregateLegacyResults).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedProjects }),
+    );
+    expect(verification.mock.calls.flat()).toEqual(verifiedProjects);
+    expect(value.receipt()).toMatchObject({
+      status: 'verified-subset-passed',
+      requestedProjects: verifiedProjects,
+    });
+    await expect(
+      runLegacy(value.root, [], { verifiedProjects }),
+    ).rejects.toThrow('指定が不正');
+    await expect(
+      runLegacy(value.root, ['--project', 'chromium'], {
+        verification,
+        verifiedProjects,
+      }),
+    ).rejects.toThrow('指定が不正');
+  });
+
   it('project失敗時は完了した失敗証跡を保存し次projectを起動しない', async () => {
     const value = await setup();
     value.control.failedProject = 'mobile-chrome';

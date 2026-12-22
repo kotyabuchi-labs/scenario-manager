@@ -304,6 +304,50 @@ describe('旧test公式JSON結果の照合', () => {
     ).toThrow('重複');
   });
 
+  it('CIの指定projectだけを検査し、欠落・重複・他projectを拒否する', () => {
+    const verifiedProjects = ['chromium', 'chromium-auth'];
+    const projects = verifiedProjects.map((project) => {
+      const { value, report } = reportFor(project);
+      return {
+        project,
+        results: parseLegacyProjectResults({ ...value, report }),
+      };
+    });
+    const scoped = { ...input(), projects, verifiedProjects };
+    const results = aggregateLegacyResults(scoped);
+    expect(results).toEqual(projects.flatMap(({ results }) => results));
+    expect(() =>
+      aggregateLegacyResults({ ...scoped, projects: projects.slice(0, 1) }),
+    ).toThrow('全project');
+    expect(() =>
+      aggregateLegacyResults({
+        ...scoped,
+        projects: [...projects, ...projects.slice(0, 1)],
+      }),
+    ).toThrow('重複');
+    expect(() =>
+      aggregateLegacyResults({
+        ...scoped,
+        verifiedProjects: ['chromium', 'mobile-chrome'],
+      }),
+    ).toThrow('未知');
+    expect(() =>
+      aggregateLegacyResults({
+        ...scoped,
+        verifiedProjects: ['chromium', 'chromium'],
+      }),
+    ).toThrow('重複');
+    const [first, second] = projects;
+    if (first === undefined || second === undefined)
+      throw new Error('fixture不足');
+    expect(() =>
+      aggregateLegacyResults({
+        ...scoped,
+        projects: [{ ...first, results: first.results.slice(1) }, second],
+      }),
+    ).toThrow('project結果');
+  });
+
   it.each([
     'errors',
     'stats',

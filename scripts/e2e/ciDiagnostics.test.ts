@@ -63,14 +63,14 @@ it('有効なrunとattempt、固定コードと段階だけを公開する', () 
   expect(JSON.stringify(report)).not.toContain('fixture-secret');
   expect(
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: { phase: 'receipt', verificationId },
       env: { ...env, GITHUB_RUN_ATTEMPT: '1e2' },
       interrupted: true,
     }),
   ).toMatchObject({
     status: 'failed',
-    job: 'required',
+    job: 'storybook',
     phase: 'receipt',
     code: 'CI_INTERRUPTED',
     verificationId,
@@ -143,7 +143,7 @@ it('固定の歴史再生診断をplanの静的検査失敗だけに追加する
     surfaceReplay: { step: 'panda', processFailure: 'aborted' },
   });
   for (const override of [
-    { job: 'required' },
+    { job: 'storybook' },
     { progress: { phase: 'collection' } },
     { surfaceReplay: { ...replay, step: 'private-step' } },
     { surfaceReplay: { ...replay, processFailure: 'private-cause' } },
@@ -252,7 +252,7 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
   }
   expect(
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: receipt,
       env: process.env,
       interrupted: false,
@@ -263,7 +263,7 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
 it('照合で止まった比較を固定名のときだけ公開する', () => {
   const failure = (failedCheck: unknown) =>
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: { phase: 'collection' },
       env: process.env,
       interrupted: false,
