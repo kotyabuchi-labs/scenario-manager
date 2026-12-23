@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { ciFailedCheckSchema } from './ciCheckFailure';
 import { ciShardIdSchema, ciWorkflowSchema } from './ciPartitionSchema';
+import { publicEnvironmentFailureSchema } from './environmentStartFailure';
 import {
   approvalFailureReasonSchema,
   approvalRequestSchema,
@@ -48,6 +49,9 @@ const failedTestSchema = z.strictObject({
   file: failedTestText.regex(/^(?![\\/])(?![A-Za-z]:)/u),
   titlePath: z.array(failedTestText).min(1).max(MAX_FAILED_TEST_TITLES),
 });
+const ciEnvironmentFailureSchema = publicEnvironmentFailureSchema.extend({
+  stageId: verificationContextSchema.shape.stageId,
+});
 const ciProgressSchema = z.strictObject({
   phase: ciPhaseSchema,
   verificationId: verificationContextSchema.shape.verificationId.optional(),
@@ -55,6 +59,7 @@ const ciProgressSchema = z.strictObject({
   // 確認できた場合だけcompleteとする。unknownは回収漏れの断定を含まない。
   cleanup: z.enum(['complete', 'unknown']).optional(),
   failedTests: z.array(failedTestSchema).max(MAX_FAILED_TESTS).optional(),
+  environmentFailures: z.array(ciEnvironmentFailureSchema).optional(),
 });
 
 type CiJob = z.infer<typeof ciJobSchema>;
@@ -102,6 +107,11 @@ const phaseFailure = {
   readonly [string, string]
 >;
 
+const environmentStartFailure = [
+  'CI_ENVIRONMENT_START_FAILED',
+  '専用環境を起動できず、その段のテストは実行していません。environmentFailuresの読み方はdocs/testing/e2e-environment.mdの「起動に失敗したときの原因」にあります。',
+] as const;
+
 /** 許可済みフィールドだけを保持し、前の段階で判明したrunner IDと件数を引き継ぐ。 */
 export const advanceCiProgress = (
   previous: CiProgressUpdate,
@@ -109,13 +119,21 @@ export const advanceCiProgress = (
 ): CiProgressUpdate => {
   const next = ciProgressSchema.safeParse(rawUpdate);
   if (!next.success) return previous;
-  const { phase, verificationId, issueCount, cleanup, failedTests } = next.data;
+  const {
+    phase,
+    verificationId,
+    issueCount,
+    cleanup,
+    failedTests,
+    environmentFailures,
+  } = next.data;
   return {
     phase,
     verificationId: verificationId ?? previous.verificationId,
     issueCount: issueCount ?? previous.issueCount,
     cleanup: cleanup ?? previous.cleanup,
     failedTests: failedTests ?? previous.failedTests,
+    environmentFailures: environmentFailures ?? previous.environmentFailures,
   };
 };
 
@@ -182,7 +200,11 @@ export const createCiFailure = (input: {
   );
   const [code, message] = interrupted
     ? (['CI_INTERRUPTED', 'CI検証は中断されました。'] as const)
-    : phaseFailure[progress.phase];
+    : progress.phase === 'receipt' &&
+        !isNil(progress.environmentFailures) &&
+        progress.environmentFailures.length > 0
+      ? environmentStartFailure
+      : phaseFailure[progress.phase];
   const attempt = env.GITHUB_RUN_ATTEMPT;
   const runId = env.GITHUB_RUN_ID;
   const workflow = ciWorkflowSchema.safeParse({

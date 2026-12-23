@@ -6,6 +6,7 @@ import {
   createCiFailure,
   toPublicFailedTests,
 } from './ciDiagnostics';
+import { rateLimitedStartFailure } from './fixtures/environmentStartFailure';
 import { verificationFixture } from './fixtures/verification';
 
 const verificationId = 'abcdef123456';
@@ -258,6 +259,50 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
       interrupted: false,
     }),
   ).toMatchObject({ phase: 'receipt', failedTests });
+});
+
+it('環境の起動の失敗を専用のコードで示し、許可外の値を受け入れない', () => {
+  const environmentFailures = [
+    {
+      stageId: 'app-mobile-chrome',
+      phase: 'start',
+      start: rateLimitedStartFailure,
+    },
+  ] as const;
+  const [failure] = environmentFailures;
+  const previous = { phase: 'execution' } as const;
+  const receipt = { phase: 'receipt', verificationId, issueCount: 204 };
+  const report = (update: unknown, interrupted = false) =>
+    createCiFailure({
+      job: 'legacy-mobile',
+      progress: advanceCiProgress(previous, update),
+      env: process.env,
+      interrupted,
+    });
+  expect(report({ ...receipt, environmentFailures })).toMatchObject({
+    code: 'CI_ENVIRONMENT_START_FAILED',
+    phase: 'receipt',
+    issueCount: 204,
+    environmentFailures,
+  });
+  expect(report({ ...receipt, environmentFailures }, true)).toMatchObject({
+    code: 'CI_INTERRUPTED',
+  });
+  // 環境が起動していれば、これまでどおり結果の照合の失敗として示す。
+  expect(report({ ...receipt, environmentFailures: [] }).code).toBe(
+    'CI_RECEIPT_INVALID',
+  );
+  for (const invalid of [
+    { ...failure, phase: 'verify' },
+    { ...failure, stageId: '../../private' },
+    { ...failure, message: 'secret-token' },
+    { ...failure, start: { ...failure.start, detail: 'secret-token' } },
+    { ...failure, start: { ...failure.start, log: 'secret-token' } },
+  ]) {
+    const update = { ...receipt, environmentFailures: [invalid] };
+    expect(advanceCiProgress(previous, update)).toBe(previous);
+    expect(JSON.stringify(report(update))).not.toContain('secret-token');
+  }
 });
 
 it('照合で止まった比較を固定名のときだけ公開する', () => {

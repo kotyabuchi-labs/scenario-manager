@@ -109,7 +109,7 @@ export const environmentCleanupSchema = z
         message: '残留resourceまたは問題があるcleanupは完了扱いにできません。',
       });
   });
-const environmentRunPhaseSchema = z.enum([
+export const environmentRunPhaseSchema = z.enum([
   'preflight',
   'start',
   'observe-resources',
