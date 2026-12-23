@@ -47,7 +47,8 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | 8 | 公開する列だけの型 `PublicUserRow` と、利用者ページの列の指定 | 利用者ページの criteria の受け入れテスト |
 | 9 | セッション参加者の埋め込みを必要な4列に限定 | なし |
 | 10 | プロフィール・共通レイアウト・callback・AuthProvider の本人取得をRPCへ移行 | 更新側の統合テスト |
-| 18 | 公開しない4列の SELECT の撤回と、取得・絞り込み・埋め込みの拒否の統合テスト（#193） | `users.image` の外部URLの整理とCHECK。Discord の画像URLにはアカウントIDが入るため、済むまで `users.access.private-account-fields` はテストと結ばない |
+| 17 | 保存する画像を、アプリに写した本人のアイコンのパスか未設定だけにする（登録・ログイン時の取り直し） | なし |
+| 18 | 公開しない4列の SELECT の撤回と、取得・絞り込み・埋め込みの拒否の統合テスト。`users.image` の既存の値の整理と CHECK（#193） | リモートの DB への適用。その前に、未設定になる件数と、`user_id` が ULID でない行が無いことを確かめる |
 | 14 | 登録RPC `register_current_user`（Discord ID は `auth.identities` から決める。identity が無い人は従来どおり null で登録する） | 入力CHECK、session_id の照合、統合テスト |
 | 15 | 設定更新RPC `set_current_user_discord_dm` と、保存・未ログイン・本人以外・不正な値・原子性の統合テスト（5件） | 初回答のRPC、session_id の照合、未回答ならオフの CHECK、並行した回答のテスト。`auth.dm.save-accept`・`save-decline`・`atomic-answer` は登録側と既存利用者のダイアログの統合テストがそろってから結ぶ |
 | 23 | 通知欄の表示と、本人RPCで読んだ設定の受け渡し | 画面の本人・session の受け渡し |

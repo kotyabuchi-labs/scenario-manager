@@ -204,6 +204,17 @@ describe('ログインのたびのアイコンの写し直し', () => {
     expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
   });
 
+  it('Discord のアイコンが無くなっていれば画像なしにし、前の画像を消す', async () => {
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
+
+    await login();
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ image: null }),
+    );
+    expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
+  });
+
   it('アイコンが同じなら何も書き換えない', async () => {
     syncDiscordAvatar.mockResolvedValue({ success: true, data: OLD_IMAGE });
 

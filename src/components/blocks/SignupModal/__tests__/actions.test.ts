@@ -80,20 +80,26 @@ describe('registerUser', () => {
       );
     });
 
-    it('写せなくても登録は止めず、Discord の URL のまま登録する', async () => {
-      syncDiscordAvatar.mockResolvedValue({
-        success: false,
-        error: new Error('fetch failed'),
-      });
+    it(
+      '写せなくても登録は止めず、画像なしで登録する',
+      { meta: { criteria: ['auth.avatar.first-registration-failure'] } },
+      async () => {
+        syncDiscordAvatar.mockResolvedValue({
+          success: false,
+          error: new Error('fetch failed'),
+        });
 
-      const result = await registerUser(basicProfile);
+        const result = await registerUser(basicProfile);
 
-      expect(result.success).toBe(true);
-      expect(rpc).toHaveBeenCalledWith(
-        RPC,
-        expect.objectContaining({ p_image: DISCORD_AVATAR_URL }),
-      );
-    });
+        expect(result).toEqual({ success: true, userId: expect.any(String) });
+        expect(rpc).toHaveBeenCalledExactlyOnceWith(RPC, {
+          p_user_id: result.success ? result.userId : '',
+          p_user_name: 'taro_trpg',
+          p_nickname: '太郎',
+          p_dm_enabled: true,
+        });
+      },
+    );
 
     it('登録に失敗したら、写したアイコンを消す', async () => {
       syncDiscordAvatar.mockResolvedValue({

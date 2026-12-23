@@ -117,13 +117,13 @@ describe('syncDiscordAvatar', () => {
     );
   });
 
-  it('Discord の URL のままの人も R2 に写す（拡張子は中身の形式で決める）', async () => {
+  it('画像の無い人のアイコンも R2 に写す（拡張子は中身の形式で決める）', async () => {
     fetchMock.mockResolvedValue(imageResponse('image/webp'));
 
     const result = await syncDiscordAvatar({
       userId: USER_ID,
       discordAvatarUrl: discordUrl(NEW_HASH),
-      currentImage: discordUrl(OLD_HASH),
+      currentImage: null,
     });
 
     expect(result).toEqual({
@@ -132,16 +132,14 @@ describe('syncDiscordAvatar', () => {
     });
   });
 
-  it('既定のアイコンは写さず、Discord の URL をそのまま返す', async () => {
-    const embedUrl = 'https://cdn.discordapp.com/embed/avatars/3.png';
-
+  it('既定のアイコンは写さず、画像なしを返す', async () => {
     const result = await syncDiscordAvatar({
       userId: USER_ID,
-      discordAvatarUrl: embedUrl,
-      currentImage: null,
+      discordAvatarUrl: 'https://cdn.discordapp.com/embed/avatars/3.png',
+      currentImage: avatarPath(OLD_HASH),
     });
 
-    expect(result).toEqual({ success: true, data: embedUrl });
+    expect(result).toEqual({ success: true, data: null });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -155,23 +153,19 @@ describe('syncDiscordAvatar', () => {
     expect(result).toEqual({ success: true, data: avatarPath(OLD_HASH) });
   });
 
-  it('開発環境では写さず、いまの値（無ければ Discord の URL）を返す', async () => {
+  it.each([
+    avatarPath(OLD_HASH),
+    null,
+  ])('開発環境では写さず、いまの値を変えない（%s）', async (currentImage) => {
     vi.stubEnv('NODE_ENV', 'development');
 
-    await expect(
-      syncDiscordAvatar({
-        userId: USER_ID,
-        discordAvatarUrl: discordUrl(NEW_HASH),
-        currentImage: discordUrl(OLD_HASH),
-      }),
-    ).resolves.toEqual({ success: true, data: discordUrl(OLD_HASH) });
-    await expect(
-      syncDiscordAvatar({
-        userId: USER_ID,
-        discordAvatarUrl: discordUrl(NEW_HASH),
-        currentImage: null,
-      }),
-    ).resolves.toEqual({ success: true, data: discordUrl(NEW_HASH) });
+    const result = await syncDiscordAvatar({
+      userId: USER_ID,
+      discordAvatarUrl: discordUrl(NEW_HASH),
+      currentImage,
+    });
+
+    expect(result).toEqual({ success: true, data: currentImage });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
