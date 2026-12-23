@@ -101,10 +101,11 @@ type SyncDiscordAvatarInput = {
 
 /**
  * `users.image` に入れるべき値を返す。アイコンが変わっていれば R2 に写す。
+ * Discord の URL にはアカウント ID が入り、画像は誰でも読めるため、URL のままでは返さない。
  *
  * - 写してあるアイコンと同じなら、いまの値をそのまま返す（Discord には問い合わせない）
- * - ハッシュの無い URL（既定のアイコン）は、URL が変わらないので Discord の URL をそのまま返す
- * - 開発環境では R2 が手元の仮のものになり、共有の DB に入れると本番で表示できないため写さない
+ * - ハッシュの無い URL（既定のアイコン）は、画像なしにして代わりの表示に任せる
+ * - 開発環境では R2 が手元の仮のものになり、共有の DB に入れると本番で表示できないため写さず、いまの値のままにする
  */
 export const syncDiscordAvatar = async ({
   userId,
@@ -114,11 +115,9 @@ export const syncDiscordAvatar = async ({
   if (isNil(discordAvatarUrl)) return ok(currentImage);
 
   const hash = getDiscordAvatarHash(discordAvatarUrl);
-  if (isNil(hash)) return ok(discordAvatarUrl);
+  if (isNil(hash)) return ok(null);
   if (isSameAvatar(currentImage, userId, hash)) return ok(currentImage);
-  if (process.env.NODE_ENV === 'development') {
-    return ok(currentImage ?? discordAvatarUrl);
-  }
+  if (process.env.NODE_ENV === 'development') return ok(currentImage);
 
   try {
     const key = await copyToBucket(discordAvatarUrl, userId, hash);

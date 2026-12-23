@@ -62,6 +62,37 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "users-private-others-deny",
+        "title": "本人以外は、公開しない列も、画像の値に入る Discord のアカウント ID も読めない",
+        "status": "implemented",
+        "satisfies": ["users.access.private-account-fields"],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_current_user",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

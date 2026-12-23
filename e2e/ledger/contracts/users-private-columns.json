@@ -50,6 +50,30 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "利用者の画像に保存できるのは、本人のIDが入ったアプリ内の画像のパスだけ。Discordの画像のURL・余分な文字の付いたパス・ほかの人のパスは23514で拒否され、画像は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/db/__tests__/usersPrivateColumns.integration.test.ts",
+          "supabase/migrations/20261223130000_restrict_users_image_to_own_path.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []
