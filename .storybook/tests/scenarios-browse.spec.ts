@@ -37,6 +37,20 @@ const pressRadio = (radio: Locator) =>
 const authPrompt = (page: Page) =>
   page.getByRole('dialog', { name: 'ログイン / 新規登録' });
 
+/** 画面の下に留まる知らせに、対象が重なっていない（スクロールが落ち着くまで待つ） */
+const expectNotBehind = async (target: Locator, notice: Locator) => {
+  await expect
+    .poll(async () => {
+      const [targetBox, noticeBox] = await Promise.all([
+        target.boundingBox(),
+        notice.boundingBox(),
+      ]);
+      if (!targetBox || !noticeBox) return null;
+      return targetBox.y + targetBox.height <= noticeBox.y;
+    })
+    .toBe(true);
+};
+
 /** 検索欄の補完の候補を開き、候補の一覧を返す */
 const openCompletion = async (page: Page, input: Locator) => {
   await input.fill('');
@@ -304,7 +318,7 @@ test(
       await expect(page.locator('a[data-scenario-id]')).toHaveCount(3);
     });
 
-    await test.step('条件を変えた取得に失敗すると、残したカードを下まで送らなくても失敗の知らせが見える', async () => {
+    await test.step('条件を変えた取得に失敗すると、残したカードを下まで送らなくても失敗の知らせが見え、Tabで移った先がその裏に隠れない', async () => {
       const alert = page.getByRole('alert').filter({
         hasText: 'シナリオの取得に失敗しました',
       });
@@ -317,6 +331,21 @@ test(
         await expect(cards).toHaveCount(3);
         await expect(cards.last()).not.toBeInViewport({ ratio: 1 });
         await expect(alert).toBeInViewport({ ratio: 1 });
+        // カードの中のボタンも通りながら、最後のカードまで進む
+        await cards.first().focus();
+        const lastCardId = await cards.last().getAttribute('data-scenario-id');
+        const focused = page.locator('*:focus');
+        let focusedCardId: string | null = null;
+        for (
+          let count = 0;
+          count < 20 && focusedCardId !== lastCardId;
+          count += 1
+        ) {
+          await page.keyboard.press('Tab');
+          await expectNotBehind(focused, alert);
+          focusedCardId = await focused.getAttribute('data-scenario-id');
+        }
+        expect(focusedCardId).toBe(lastCardId);
       }
     });
 
@@ -565,13 +594,7 @@ test(
       for (let index = 1; index < 6; index += 1) {
         await page.keyboard.press('Tab');
         await expect(rows.nth(index)).toBeFocused();
-        const [row, notice] = await Promise.all([
-          rows.nth(index).boundingBox(),
-          alert.boundingBox(),
-        ]);
-        expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
-          notice?.y ?? 0,
-        );
+        await expectNotBehind(rows.nth(index), alert);
       }
     });
 

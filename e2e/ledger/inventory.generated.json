@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "230c8d18a7971d15fabac10133825ff7257be180edc360cd5cf97b752138a692",
+    "fingerprint": "f1ad87ad631ea7b5c544563442a40e73fd5a5d06a4e03240ff30e46f99f5c7f1",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -536,7 +536,7 @@
         "hash": "d9fadfdb7f6aba3cc6351600a648a3274e3059ff8fce06b39bd1a794be89e27e"
       },
       {"path": "src/app/(main)/scenarios/_components/ScenarioListPanel/index.ts", "hash": "c7231e33c073e4f2b6bfa9692ba275f2014e1d188b2e6e81e7da50b4193274a7"},
-      {"path": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "hash": "231b1a6513f83d8118cbf1a3dac76e20bd967c3d448c5257e5cc820ef25d4dcd"},
+      {"path": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "hash": "1601f3bf4a8c73a67d67569bceb7e362841f80688d99d29f2adc090d04c29b30"},
       {
         "path": "src/app/(main)/scenarios/_components/ScenarioListPanel/useScenarioListFixture.ts",
         "hash": "d07ec3ba02de1ee6da51ad122082d522d805f654c578c36c8138e810e8e34b5b"
@@ -52145,13 +52145,13 @@
       "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "line": 206, "column": 34}
+      "source": {"file": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "line": 208, "column": 34}
     },
     {
       "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "line": 212, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts", "line": 214, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/_components/ScenarioListPanel/styles.ts",

@@ -187,15 +187,17 @@ export const errorNotice = cva({
         bg: 'bg.card',
         borderRadius: 'xl',
         boxShadow: 'card.default',
-        // Tab で移った先が、留めた知らせの裏に隠れないようにする
-        '*:has(> &) :is(a, button)': { scrollMarginBottom: '40' },
+        // Tab で移った先が、留めた知らせの裏に隠れないようにする。
+        // 移った先の scroll-margin では、枠内に入っている行を送らないブラウザーがある。
+        '*:has(&)': { scrollPaddingBottom: '40' },
         // スマホでは、画面の下に浮かぶナビの上に留める
         mdDown: {
           bottom:
             '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.4))]',
-          '*:has(> &) :is(a, button)': {
-            scrollMarginBottom:
-              '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.40))]',
+          // ページ全体を送るので、html からも参照できるナビの高さを使う
+          '*:has(&)': {
+            scrollPaddingBottom:
+              '[calc(var(--mobile-bottom-nav-height) + token(spacing.40))]',
           },
         },
       },
