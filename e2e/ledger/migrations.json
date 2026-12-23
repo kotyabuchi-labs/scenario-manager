@@ -2,6 +2,42 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
+      "policy": [
+        {
+          "deltaId": "016affc1ba11f909ce2857e68ed8454af23cbdb78c0267194cb5610e507af53c",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「更新する」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48"
+        },
+        {
+          "deltaId": "09c10b24f05e7e09860674cef417bb4ca1ced7959ccdd9da85b5b50815d74d03",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。入力の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862"
+        },
+        {
+          "deltaId": "5f5be5d6efd1114c51f3201048143d7a543cbc73d1cdc4df357582fa5d9ded9b",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。case が指す4つの操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/page-primary-action-stories.json#storybook-profile-form-actions"
+        },
+        {
+          "deltaId": "a317a1b5307ff95533438bc5f3290f74f47c632689a0a7ebf72289854374f40a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「ログアウト」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1"
+        },
+        {
+          "deltaId": "b6cacb4a180b0569da61e7cd76e996bd8fff5a6af1a80da1c5209f21f5f3bf4a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「変更を取り消す」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c"
+        },
+        {
+          "deltaId": "f6ee0bc2376e399001a59af8d94a92e21cdb8db63b331dc49e564956fd44c757",
+          "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
+          "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
       "policy": [
         {
@@ -771,7 +807,7 @@
       "legacy": []
     },
     {
-      "base": "44d9763b082619e1e1a63bacd81e9f1bef4d4ae8",
+      "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
       "policy": [
         {
           "deltaId": "1313b08cf6614930a38881c98d770de098b2620e60118521ac53e6c49b1a69e2",

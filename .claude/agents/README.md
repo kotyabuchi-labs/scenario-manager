@@ -8,10 +8,8 @@
 
 | エージェント | 用途 | 呼び出し方 |
 |-------------|------|-----------|
-| **ui-expert** | 総合的なUI改善（分析→実装→検証） | `/agents` → ui-expert |
+| **ui-expert** | 要件定義書の無い UI の改善・実装（分析→実装→検証） | `/agents` → ui-expert |
 | **ui-reviewer** | 既存UIのレビュー・問題発見 | `/agents` → ui-reviewer |
-| **ui-implementer** | 新規UIの設計・実装 | `/agents` → ui-implementer |
-| **serena-expert** | トークン効率的な開発 | `/agents` → serena-expert |
 
 ### レビュー系（並列レビュー）
 
@@ -44,7 +42,7 @@ TDD の実装はサブエージェントに任せず、メインのセッショ�
 → タスクを入力
 ```
 
-### 方法2: Taskツールで直接呼び出し（Claude内部用）
+### 方法2: Agentツールで直接呼び出し（Claude内部用）
 Claudeが自動的に適切なエージェントを選択して委譲します。
 
 ## 各エージェントの役割
@@ -59,25 +57,12 @@ Claudeが自動的に適切なエージェントを選択して委譲します�
 - アクセシビリティ・ユーザビリティ観点で評価
 - 優先度付きレポートを作成
 
-### ui-implementer（実装専門）
-- 要件に基づいたコンポーネント設計
-- frontend-design skillで高品質なUI実装
-- agent-browserで実装結果を検証
-
 ## 前提条件
 
-### 1. 開発サーバーの起動
+### 開発サーバーの起動
 ```bash
 pnpm dev        # Next.js (localhost:3000)
 pnpm storybook  # Storybook (localhost:6006)
-```
-
-### 2. agent-browser MCPの設定
-`.mcp.json` にagent-browserサーバーが設定されていること。
-
-### 3. frontend-design skillのインストール
-```bash
-/install-plugin frontend-design
 ```
 
 ## ワークフロー例
@@ -86,13 +71,13 @@ pnpm storybook  # Storybook (localhost:6006)
 ```
 1. ui-reviewer で現状をレビュー
 2. レポートの問題点を確認
-3. ui-implementer で修正を実装
+3. ui-expert で修正を実装
 4. ui-reviewer で再レビュー
 ```
 
 ### 新規ページの作成
 
-`.claude/rules/tdd-workflow.md` の流れ（`/build-feature` が入口）で、メインのセッションが実装する。ui-implementer は使わない。完成後の見た目の点検に ui-reviewer を使ってよい。
+`.claude/rules/tdd-workflow.md` の流れ（`/build-feature` が入口）で、メインのセッションが実装する。ui-expert は使わない。完成後の見た目の点検に ui-reviewer を使ってよい。
 
 ## 出力ディレクトリ
 

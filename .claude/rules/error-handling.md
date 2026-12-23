@@ -24,26 +24,36 @@ export const isErr = <T, E>(result: Result<T, E>): result is { success: false; e
 ## 使用例
 
 ```typescript
-import { type Result, ok, err } from '@/types/result'
+import { isNil } from 'ramda'
 
-const fetchUser = async (id: string): Promise<Result<User>> => {
+import { getAppLogger } from '@/lib/logger'
+import { createDbClient } from '@/lib/supabase/server'
+import { type Result, err, ok } from '@/types/result'
+
+const logger = getAppLogger(['app', 'users'])
+
+export const getUserById = async (
+  userId: string,
+): Promise<Result<User | null>> => {
   try {
-    const user = await db.query.users.findFirst({ where: eq(users.id, id) })
-    if (!user) {
-      return err(new Error('User not found'))
-    }
-    return ok(user)
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'))
+    const supabase = await createDbClient()
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle()
+
+    if (!isNil(error)) throw error
+    return ok(isNil(data) ? null : camelCaseKeys(data))
+  } catch (error) {
+    logger.error`ユーザーの取得に失敗しました（userId: ${userId}）: ${error}`
+    return err(new Error('ユーザーの取得に失敗しました'))
   }
 }
 
 // 呼び出し側
-const result = await fetchUser(id)
-if (!result.success) {
-  console.error(result.error)
-  return
-}
+const result = await getUserById(id)
+if (!result.success) return
 const user = result.data
 ```
 

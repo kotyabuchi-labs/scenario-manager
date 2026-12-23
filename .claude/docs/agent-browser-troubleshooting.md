@@ -141,7 +141,7 @@ agent-browser install  # Chromiumをインストール
 
 ---
 
-## サブエージェント（ui-expert, ui-implementer）での利用
+## サブエージェント（ui-expert, ui-reviewer）での利用
 
 サブエージェントは`Skill tool with skill: "agent-browser"`でagent-browserを呼び出します。
 
@@ -154,7 +154,7 @@ agent-browser install  # Chromiumをインストール
 
 **エージェント定義ファイル**:
 - `.claude/agents/ui-expert.md`
-- `.claude/agents/ui-implementer.md`
+- `.claude/agents/ui-reviewer.md`
 
 ---
 

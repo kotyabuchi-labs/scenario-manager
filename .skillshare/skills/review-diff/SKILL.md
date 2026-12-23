@@ -91,11 +91,11 @@ git ls-files --others --exclude-standard -- . ":(exclude)docs/" | wc -l
 2. **直近コミット** — `git log -1 --oneline` で最後のコミット内容を把握（差分の起点を確認）
 3. **プロジェクトルール** — 変更内容に関連する `.claude/rules/` のルールファイルを読む
    - `.tsx`/`.ts` 変更 → `typescript-rules.md`, `react-rules.md`
-   - スタイル/トークン変更 → `styling-rules.md`（border方針）＋ Serena メモリ `ui-design-system.md`（トークン2層構造・追加ルール）
+   - スタイル/トークン変更 → `styling-rules.md`（border方針・トークン2層構造・追加ルール）
    - フォーム関連 → `form-rules.md`（useState禁止・nuqs）
    - エラー処理 → `error-handling.md`
    - a11y/UI → `accessibility.md`（**コントラストは厳守外**）
-   - テスト変更 → `testing-patterns.md`（セレクタ鉄則・共有DBフレーク・a11y実バグ）
+   - テスト変更 → `testing-patterns.md`（セレクタ鉄則・専用DBとfixture・a11y実バグ）
    - UI文言 → `terminology.md`（スケジュール/日程）
 4. **変更ファイルの全体像** — 差分だけでなく、変更されたファイルの前後のコードも読んで文脈を理解する
 

@@ -1,9 +1,10 @@
 import { isNil } from 'ramda';
 
-import { checkScenarioNameDuplicate, getUserByAuthUserId } from './adapter';
+import { checkScenarioNameDuplicate } from './adapter';
 import { importFormSchema } from './import/_components/schema';
 import { scenarioFormSchema } from './new/_components/schema';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -50,7 +51,7 @@ export const checkScenarioCreation = async <
   }
 
   // ユーザーIDとロールを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err(userResult.error);
   }

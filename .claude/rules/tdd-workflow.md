@@ -31,9 +31,9 @@
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
 | ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を消す（`plan-mode.md` の「完了した計画」） | メインの Claude・レビューのエージェント |
-| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
+| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。まとめ直したら `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流す。全件の検査は手元で流さず、PR の CI に任せる。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
-小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
+小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは区切りの Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 
 ## 既存の機能を変える
 
@@ -248,7 +248,7 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 1. 範囲を決める。3ファイル以上か100行以上なら計画を書き（`plan-mode.md`）、決定事項に「振る舞いを変えない」ことと、台帳への影響（触る部品の契約待ちの件数、ID が変わる契約）を書く。
 2. 変える場所の振る舞いを確かめるテストがあるかを見る。無ければ、先に今の振る舞いをそのまま確かめるテストを足し（`test` の型で先にコミットしてよい）、通ることと、実装を壊すと落ちることを確かめてから変える。
 3. 小さく1つずつ変え、そのたびに対象のテストを流す（コマンドは「内側の TDD の決まり」の表）。
-4. 締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
+4. 締めは区切りの Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 5. PR の本文に、振る舞いを変えていない根拠（通したテスト、台帳の保留の増減）を書く。
 
 ### テストのコードを整える
@@ -279,5 +279,5 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 | バグ修正 | `/fix-bug` |
 | 要件定義書の無い実装（開発用スクリプト・機械的な移行） | `/codex-implement` か直接実装 |
 | 振る舞いを変えない整理だけを行う | 上の「リファクタリングだけを行う」（重複の検出は `/find-duplicates`） |
-| コーディング規約チェック | `/review-fix` |
+| コーディング規約チェック | `/review-diff`（指摘の反映は `/apply-review`） |
 | アドホックな問題解決 | `/serena` |

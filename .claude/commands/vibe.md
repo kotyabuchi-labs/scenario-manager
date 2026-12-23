@@ -5,7 +5,7 @@
 ## 使い方
 
 ```
-/vibe start <branch> [base-branch]  - 新しいworktreeを作成（base-branchを指定可能、デフォルト: develop）
+/vibe start <branch> [base-branch]  - 新しいworktreeを作成（base-branchを指定可能、デフォルト: main）
 /vibe clean                         - 現在のworktreeを削除してメインに戻る
 /vibe list                          - worktree一覧を表示
 ```
@@ -22,10 +22,10 @@
 
    - **start <branch> [base-branch]**: 新しいworktreeを作成
 
-     **デフォルト（developから作成）：**
+     **デフォルト（mainから作成）：**
      ```bash
-     # 1. developから新しいブランチを作成
-     git branch <branch> develop
+     # 1. mainから新しいブランチを作成
+     git branch <branch> main
 
      # 2. vibeで既存ブランチを使う
      "$LOCALAPPDATA/vibe.exe" start <branch> --reuse
@@ -78,22 +78,22 @@
 
 ## 例
 
-### 例1：ベースブランチ指定なし（developから作成、デフォルト）
+### 例1：ベースブランチ指定なし（mainから作成、デフォルト）
 
 ユーザー: `/vibe start feature/new-ui`
 
 アシスタント:
-1. `git branch feature/new-ui develop` を実行（ブランチ作成）
+1. `git branch feature/new-ui main` を実行（ブランチ作成）
 2. `"$LOCALAPPDATA/vibe.exe" start feature/new-ui --reuse` を実行
 3. 成功メッセージと次のステップを表示
 4. 既存worktreeの数から推奨ポート（3001など）を計算して表示
 
-### 例2：ベースブランチを明示的に指定（mainから作成）
+### 例2：ベースブランチを明示的に指定
 
-ユーザー: `/vibe start hotfix/urgent-fix main`
+ユーザー: `/vibe start hotfix/urgent-fix release`
 
 アシスタント:
-1. `git branch hotfix/urgent-fix main` を実行（ブランチ作成）
+1. `git branch hotfix/urgent-fix release` を実行（ブランチ作成）
 2. `"$LOCALAPPDATA/vibe.exe" start hotfix/urgent-fix --reuse` を実行
 3. 成功メッセージと次のステップを表示
 4. 既存worktreeの数から推奨ポート（3001など）を計算して表示

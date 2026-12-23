@@ -5,7 +5,7 @@ import {
 import { unstable_rethrow } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { resolveCurrentAppUserId } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -80,7 +80,7 @@ export const getCurrentUserId = async (): Promise<
       return fail('unavailable');
     }
 
-    const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
+    const result = await resolveCurrentAppUserId(supabase);
     if (!result.success) {
       logger.error`利用者情報の取得に失敗しました: ${result.error}`;
       return fail('unavailable');

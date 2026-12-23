@@ -18,9 +18,7 @@ const buildClient = (maybeSingle: () => unknown) => ({
       return { data: { subscription: { unsubscribe: () => {} } } };
     },
   },
-  from: () => ({
-    select: () => ({ eq: () => ({ maybeSingle, single: maybeSingle }) }),
-  }),
+  rpc: () => ({ select: () => ({ maybeSingle }) }),
 });
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => buildClient(serverRow),

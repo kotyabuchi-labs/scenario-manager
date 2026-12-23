@@ -82,12 +82,10 @@ describe('認証コールバックHTML', () => {
           data: { user: { id: 'auth-user', user_metadata: {} } },
         }),
       },
-      from: vi.fn().mockReturnValue({
+      rpc: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            maybeSingle: vi.fn().mockResolvedValue({
-              data: { nickname: 'テスト"</script>\\ユーザー' },
-            }),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { nickname: 'テスト"</script>\\ユーザー' },
           }),
         }),
       }),
@@ -175,16 +173,14 @@ describe('ログインのたびのアイコンの写し直し', () => {
           },
         }),
       },
-      from: vi.fn().mockReturnValue({
+      rpc: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            maybeSingle: vi.fn().mockResolvedValue({
-              data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
-            }),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
           }),
         }),
-        update,
       }),
+      from: vi.fn().mockReturnValue({ update }),
     });
   });
 

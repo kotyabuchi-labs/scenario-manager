@@ -120,10 +120,8 @@ This step prevents false positives caused by stale context or misremembered file
 
 ## Important Principles
 
-- **Be thorough**: Check every UI-related change for accessibility and performance
 - **Be specific**: Always include exact `file:line` references
 - **WCAG matters**: Cite specific WCAG criteria (e.g., "2.1.1 Keyboard", "4.1.2 Name, Role, Value", "1.3.1 Info and Relationships") when relevant。ただし 1.4.3 Contrast はプロジェクト方針で厳守外のため required にしない
 - **No false positives**: Only report genuine issues, not theoretical concerns
-- **Verify before reporting**: Re-read the exact line before including any finding
 - **Context matters**: Read the full component to understand rendering flow and user interaction
 - **Focus on your scope**: Do NOT comment on coding standards, security, or general design patterns

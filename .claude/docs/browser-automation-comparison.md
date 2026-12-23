@@ -207,7 +207,7 @@ link "Forgot password?" [ref=e4]
 
 ---
 
-## サブエージェント（ui-expert, ui-implementer）での使用
+## サブエージェント（ui-expert, ui-reviewer）での使用
 
 ### 推奨パターン
 
@@ -274,7 +274,7 @@ agent-browser close
 ### 推奨アクション
 
 1. ✅ すべてのブラウザ操作でagent-browserを第一選択肢とする
-2. ✅ サブエージェント（ui-expert, ui-implementer）はagent-browserスキルを使用
+2. ✅ サブエージェント（ui-expert, ui-reviewer）はagent-browserスキルを使用
 3. ✅ Playwrightは削除せず、フォールバック用に保持
 
 ---

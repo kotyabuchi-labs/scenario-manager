@@ -116,7 +116,7 @@ export const getSessionDetail = async (
           keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
           creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
           scenarios(*, scenario_systems(*)),
-          session_participants(*, users(*)),
+          session_participants(*, users(user_id, user_name, nickname, image)),
           session_links(*)
         `)
         .eq('game_session_id', sessionId)

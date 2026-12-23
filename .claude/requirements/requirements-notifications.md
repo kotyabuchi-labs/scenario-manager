@@ -68,7 +68,7 @@
 
 ### 範囲外
 
-- アプリの外への通知（Discord ボットなど）。Issue #32 で作る。前日・当日・1週間前のリマインダーと、種類ごとの受け取り設定もそこで決める
+- アプリの外への通知（Discord Botなど）は [Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38) で扱う。Discord DM通知の同意・確認は [requirements-auth.md](requirements-auth.md)、受信設定の切り替えは [requirements-profile.md](requirements-profile.md) の 5.5 が正本。通知の種類・届け先ごとの受け取り設定とリマインダー時刻の追加は同Issueで検討する
 - 動画リンクの登録の通知。動画リンクの登録（Issue #20）といっしょに作る
 - 1件ずつの参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。締め切ったあとの一括拒否だけは、セッションを対象にして知らせる（`notifications.create.bulk-rejected`。決め事は [requirements-sessions-participation.md](requirements-sessions-participation.md) の `sessions.decision.participation-bulk-reject-notice`）
 - 投票した人への通知（`requirements-feedback-vote.md` の範囲。今は作らない）

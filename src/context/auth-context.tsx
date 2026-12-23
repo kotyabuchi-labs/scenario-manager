@@ -77,11 +77,10 @@ export const AuthProvider = ({
       return;
     }
 
-    // usersテーブルからユーザー情報を取得
+    // 本人の行を取得
     const { data: dbUser, error } = await supabase
-      .from('users')
+      .rpc('get_current_user')
       .select('user_id, discord_account_id, nickname, image, role')
-      .eq('auth_user_id', authUser.id)
       .maybeSingle();
 
     // 登録済みか確認できていないので、初回の登録を案内せず、今の表示を保つ。

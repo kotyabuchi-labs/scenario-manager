@@ -47,22 +47,62 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:ef9352aa7dbb9ddd7be7e5fa35cefd0d04f154f1ed3ae12e8e7a160a199c1953",
+            "target": "surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:2d4aa672f9d651a572a84b9069935a9ca00a66bc30db8c625d5063a6afb545c0",
+            "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:f3d83f7924e5ccf65aa71a321e82db5481e4cf22452fa80d715d3d05f3c1515c",
+            "target": "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:91f8171e131d0fc1bbb9c532247e2beafdb9f80ea948a2c0d4696f8e1256f16e",
+            "target": "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "profile-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-profile-form-fields",
+        "title": "プロフィールの入力が左の見え方と文字数に映る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:231ec387c1dc2b818c6f1884307e214ebfdd0d27b0805d6885f5e07b60158753",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3177c90ed866e940d6bd55b037266a4a8b24aed04eb6448c7cc8a1c81081fd42",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f6e9904e2e21844b4bf148bf49d22e9153886fa5afa9090a855cda40a09d4e63",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3aaf81f44346594d6b22d07596893dcd51fa13f3ce8ab6d17f6fb14773768968",
             "aspect": "render",
             "layer": "storybook"
           }

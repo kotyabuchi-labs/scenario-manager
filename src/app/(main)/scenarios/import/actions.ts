@@ -3,13 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import {
-  checkDistributeUrlDuplicate,
-  createScenario,
-  getUserByAuthUserId,
-} from '../adapter';
+import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
 import { checkScenarioCreation } from '../scenarioCreationCheck';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { fetchAndParseScenario } from '@/lib/scenario-fetcher';
 import { createClient } from '@/lib/supabase/server';
@@ -35,7 +32,7 @@ export const parseScenarioUrlAction = async (
   }
 
   // ユーザーIDとロールを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err(userResult.error);
   }

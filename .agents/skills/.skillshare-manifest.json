@@ -2,14 +2,14 @@
   "managed": {
     "agentation": "a686c2e3862f1d60d48b5c6b50c7784fdf1456666203fd83d62f770fe4773d83",
     "apply-plan-review": "f15958e33ac19707d3e740b3c0ce3a496d7a4774b174f842609323e301788395",
-    "apply-review": "a0ceec3f0c08a1f6309386935d2698a98d329c6ec425b14b8d4218fe95e4e6e5",
+    "apply-review": "7547d649b414a992dc9872ef63562c2b5285fcca707f18212d89882cbbb19bc1",
     "audit-test-overlap": "76c6c85f7734e99766210efac84a488b418fb68ccc66cd21d7309bee06d4c1b4",
     "find-duplicates": "be1f8cafbe25133579c7bcf0e8f9139fb8ed2efada30487f23b292267ca1f04b",
     "pr-writing": "dbb90ff74e556f1787d4730b58644fe377107ca7c4de33db02b35719409b2a00",
     "requirements": "cfb62bcea4c429bfb9b010a2cf200d006d2a09a59fba6d1b7f8ffcf1605310a3",
-    "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
-    "review-impl": "037e3efc5767e20106d79f582c76d29f3f2b0a675c401213bf7e2ee486c86ca8",
-    "review-plan": "a88f59ab9ab9c5b4375394e94337cebf5dedd4913527b61c51b29df7296700f5",
+    "review-diff": "65661c4e92ed5eff071cf329993ecc15aeb7d00d2a6dcb998d6424c90d8a7014",
+    "review-impl": "b4e7c7222cb64e2a5babdc5282391604461cc1b5cdd95d32142ae728f1b24ddb",
+    "review-plan": "d55cee3d6a9c1195441064d08c08e6c9c725e62682efdab033518b3ac19972f1",
     "supabase-migrate": "d68439e0fa6f15a4b25d128dab5c32fe15351f2ca77ca777d75ce81871eacb09",
     "supabase-postgres-best-practices": "7a1deaff2ae715718d762cc43733ccbe9dd611b448e1ca6cdca7d2b7cf24c3a2",
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
@@ -17,14 +17,14 @@
   "mtimes": {
     "agentation": 1797952406491345200,
     "apply-plan-review": 1797952406492345700,
-    "apply-review": 1797952406492345700,
+    "apply-review": 1798000518959523300,
     "audit-test-overlap": 1797952406493407800,
     "find-duplicates": 1797952406497854700,
     "pr-writing": 1797952406506361400,
     "requirements": 1797952406509362800,
-    "review-diff": 1797952406511362900,
-    "review-impl": 1797952406512362200,
-    "review-plan": 1797952406512362200,
+    "review-diff": 1798000518964034500,
+    "review-impl": 1798000518965034300,
+    "review-plan": 1798000518966102100,
     "supabase-migrate": 1797952406513441500,
     "supabase-postgres-best-practices": 1797952406535043600,
     "web-design-guidelines": 1797952406536043000
@@ -59,5 +59,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-23T09:06:30.0703135+09:00"
+  "updated_at": "2026-12-23T14:34:34.5978819+09:00"
 }
