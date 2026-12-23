@@ -75,7 +75,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
 
-**統合テストは、今は日程（`schedule`）・参加申請（`session-application`）・通知（`notification`）の fixture でしか書けない。** 実行時の照合が actor のそろった所有 fixture を要求し、その呼び出し口が `withIntegrationFixture`・`withApplicationIntegrationFixture`・`withNotificationIntegrationFixture` の3つだけだから（`fixtures.json` に載っている他の fixture、例えば `feedback-vote` は isolated 用で、統合には使えない）。通知の fixture は actor 7種類（運営の `moderator` を含む）で、セッション・参加者・フィードバックを options で指定して作る（`e2e/fixtures/notification.ts`）。通知の case を足すときは、case の ID ごとの期待値（操作する actor・セッションの作り方・参加者・フィードバック・状態の履歴の有無）を `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` に1行足す（無いと実行時の照合で `FIXTURE_KIND_MISMATCH` になる）。それ以外の機能の invariant・authorization は、受け入れテストを書かずに終え、fixture と照合の基盤を広げる別の計画が要ることをユーザーに伝える（その criteria は不足のまま残る）。
+**統合テストは、今は日程（`schedule`）・参加申請（`session-application`）・通知（`notification`）・シナリオ検索（`scenario-search`）の fixture でしか書けない。** 実行時の照合が actor のそろった所有 fixture を要求し、その呼び出し口が `withIntegrationFixture`・`withApplicationIntegrationFixture`・`withNotificationIntegrationFixture`・`withScenarioSearchIntegrationFixture` の4つだけだから（`fixtures.json` に載っている他の fixture、例えば `feedback-vote` は isolated 用で、統合には使えない）。通知の fixture は actor 7種類（運営の `moderator` を含む）で、セッション・参加者・フィードバックを options で指定して作る（`e2e/fixtures/notification.ts`）。通知の case を足すときは、case の ID ごとの期待値（操作する actor・セッションの作り方・参加者・フィードバック・状態の履歴の有無）を `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` に1行足す（無いと実行時の照合で `FIXTURE_KIND_MISMATCH` になる）。シナリオ検索の fixture は、シナリオ・タグ・お気に入りとプレイ済みを、検索したい組み合わせで書いて渡す（`e2e/fixtures/scenarioSearch.ts`）。case を足すときは、variant ごとの操作する actor を `scripts/e2e/scenarioSearchIntegrationPolicy.ts` の `SCENARIO_SEARCH_CASES` に足す。それ以外の機能の invariant・authorization は、受け入れテストを書かずに終え、fixture と照合の基盤を広げる別の計画が要ることをユーザーに伝える（その criteria は不足のまま残る）。
 
 決めた層・テストファイル・台帳の入口（target）を1行で示して、そのまま書く。次のときだけ書く前にユーザーに聞く: 層の選び方が kind の表で1つに決まらない、新しい fixture が要る、統合の fixture が無い。
 ### Step 3. テストを書く
@@ -87,7 +87,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 | 単体（DB を使わない） | `src/app/(main)/scenarios/new/__tests__/schema.test.ts` | 境界値は「ちょうど」と「1つ超え」の両方。criteria を結ぶテストは修飾なしの `it` / `test` で書く |
 | コンポーネント | 部品の隣の `*.test.tsx` | `composeStories` で Story を再利用し、Testing Library の role とアクセシブル名で探す。部品や Story がまだ無ければ、stories の import が失敗すること自体が Red になる |
 | Storybook | `.storybook/tests/*.spec.ts` | Story ID を開いて操作する。Server Action は `sb.mock` の既定（待ってから成功）か、Story の `beforeEach` で変えた戻り値を使う。Story ID はタイトルと書き出し名から作られるので、Story がまだ無ければ、`react-rules.md` の Story Title の形式で決めたタイトルと名前から ID を作って書く（Story が無いことが Red の理由になり、内側の TDD で Story を作る）。部品が新しい `actions.ts` を使うなら、`__mocks__/actions.ts` と `.storybook/preview.ts` の `sb.mock` の登録も内側の TDD で足す（無いと実際の Server Action を呼んで、期待と違う理由で落ちる） |
-| 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` / `withNotificationIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
+| 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` / `withNotificationIntegrationFixture` / `withScenarioSearchIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
 | isolated E2E | `e2e/isolated/feedback-vote.spec.ts` | `e2e/fixtures/test.ts` から、その fixture の test（例: `feedbackVoteTest`）を `test` として import する。`asActor` で利用者を選び、`e2e/pages/` の page object を使う。作る行は操作の前に `fixtureJournal.reserve`、確かめた後に `record`。`tag: ['@case:…', '@variant:…', '@binding:…']` を付け、再読み込みして永続化まで確かめる |
 
 共通の決まり:
@@ -96,7 +96,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 - セレクタは role とアクセシブル名を第一にする。PandaCSS のクラスは使わない（`testing-patterns.md` の 2 節）。
 - 固定の待ち時間（`waitForTimeout`）を使わず、期待する状態を待つ。
 - 失敗の分岐（Result の `err`、拒否、エラー表示）も、約束にある分は必ず書く。
-- isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の3つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
+- isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の4つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
 
 ### Step 4. 台帳を書く・結び付きを確かめる
 

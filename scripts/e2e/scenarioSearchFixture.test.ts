@@ -1,0 +1,135 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { createCaseActors } from '../../e2e/fixtures/actors';
+import {
+  fixtureManifestSchema,
+  fixtureResourceKey,
+  scenarioSearchTagName,
+} from '../../e2e/fixtures/fixtureSchema';
+import {
+  createScenarioSearchFixture,
+  SEARCH_SYSTEMS,
+} from '../../e2e/fixtures/scenarioSearch';
+import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const fixture = async () => {
+  const context = fixtureContext(0, 'scenario-search');
+  const api = mockFixtureApi(context.events);
+  const actors = await createCaseActors(context.connection, context.journal);
+  const actorResources = context.journal.snapshot().resources.length;
+  return { ...context, api, actors, actorResources };
+};
+
+describe('case所有のシナリオ検索fixture', () => {
+  it('書いた順に新しくなるシナリオと、タグ・利用者の設定行を作り、作る前に所有を記録する', async () => {
+    const { connection, journal, actors, api, events, actorResources } =
+      await fixture();
+    const result = await createScenarioSearchFixture(
+      connection,
+      journal,
+      actors,
+      [
+        { name: '一つ目', tags: ['探索'], likedBy: ['outsider'] },
+        { name: '二つ目', system: 'b', tags: ['探索'], min_player: 3 },
+      ],
+    );
+    const rows = api.rows.get('scenarios') ?? [];
+    expect(rows).toEqual([
+      expect.objectContaining({
+        name: '一つ目',
+        scenario_system_id: SEARCH_SYSTEMS.a.systemId,
+        created_by_id: actors['creator-only'].identity.appUserId,
+      }),
+      expect.objectContaining({
+        name: '二つ目',
+        scenario_system_id: SEARCH_SYSTEMS.b.systemId,
+        min_player: 3,
+      }),
+    ]);
+    const [first, second] = rows;
+    expect(String(first?.created_at) < String(second?.created_at)).toBe(true);
+    expect(String(first?.scenario_id) < String(second?.scenario_id)).toBe(true);
+    expect([...result.nameById]).toEqual([
+      [first?.scenario_id, '一つ目'],
+      [second?.scenario_id, '二つ目'],
+    ]);
+    expect(result.tags).toEqual([
+      {
+        tagId: result.tag('探索').tagId,
+        name: scenarioSearchTagName(journal.ownerTag, '探索'),
+      },
+    ]);
+    expect(api.rows.get('scenario_tags')).toHaveLength(2);
+    expect(api.rows.get('user_scenario_preferences')).toEqual([
+      expect.objectContaining({
+        scenario_id: first?.scenario_id,
+        user_id: actors.outsider.identity.appUserId,
+        is_like: true,
+        is_played: false,
+      }),
+    ]);
+    const owned = journal.snapshot().resources.slice(actorResources);
+    expect(owned).toHaveLength(6);
+    for (const { resource, status } of owned) {
+      expect(status).toBe('created');
+      const key = fixtureResourceKey(resource);
+      const reserve = events.indexOf(`reserve:${key}`);
+      expect(events.slice(reserve, reserve + 3)).toEqual([
+        `reserve:${key}`,
+        `request:/rest/v1/${resource.kind}`,
+        `record:${key}`,
+      ]);
+    }
+  });
+
+  it('同じ名前のシナリオと、対象の無い検索を作る前に拒否する', async () => {
+    const { connection, journal, actors, api } = await fixture();
+    for (const seeds of [[], [{ name: '同じ' }, { name: '同じ' }]])
+      await expect(
+        createScenarioSearchFixture(connection, journal, actors, seeds),
+      ).rejects.toThrow('1件以上を重ならない名前');
+    expect(api.rows.has('scenarios')).toBe(false);
+  });
+
+  it('作成の失敗では所有の予約を残し、DBのエラーの本文を載せない', async () => {
+    const { connection, journal, actors, api } = await fixture();
+    api.controls.intercept = ({ url, method }) =>
+      method === 'POST' && url.pathname === '/rest/v1/scenarios'
+        ? api.json({ code: '23505', message: '秘密の値' }, 409)
+        : undefined;
+    await expect(
+      createScenarioSearchFixture(connection, journal, actors, [
+        { name: '一つ目' },
+      ]),
+    ).rejects.toThrow(/（scenarios status=409 code=23505）。$/);
+    expect(journal.snapshot().resources.at(-1)).toMatchObject({
+      resource: { kind: 'scenarios' },
+      status: 'reserved',
+    });
+  });
+
+  it('タグは、統合テストで所有の印を持つ名前だけを記録できる', async () => {
+    const { journal } = await fixture();
+    const manifest = (project: string, name: string) => ({
+      ...journal.snapshot(),
+      owner: { ...journal.owner, project },
+      resources: [
+        {
+          resource: { kind: 'tags', id: '01T00000000000000000000001', name },
+          status: 'created',
+        },
+      ],
+    });
+    const own = scenarioSearchTagName(journal.ownerTag, '探索');
+    const accepts = (project: string, name: string) =>
+      fixtureManifestSchema.safeParse(manifest(project, name)).success;
+    expect(accepts('integration', own)).toBe(true);
+    expect(accepts('integration', '探索')).toBe(false);
+    expect(
+      accepts('integration', scenarioSearchTagName('0'.repeat(64), '探索')),
+    ).toBe(false);
+    expect(accepts('desktop', own)).toBe(false);
+  });
+});
