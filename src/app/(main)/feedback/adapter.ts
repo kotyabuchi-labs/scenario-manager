@@ -602,6 +602,42 @@ export const updateFeedback = async (
   }
 };
 
+/** 投稿と、付いていれば要素を、1つのトランザクションで保存する。 */
+export const createFeedback = async (
+  args: Database['public']['Functions']['create_feedback']['Args'],
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.rpc('create_feedback', args);
+    return isNil(error) ? ok(undefined) : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error ? e : new Error('フィードバックの保存に失敗しました'),
+    );
+  }
+};
+
+/** 投稿が保存されているかを確かめる。 */
+export const isFeedbackSaved = async (
+  feedbackId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .select('feedback_id')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+    return isNil(error) ? ok(!isNil(data)) : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを確認できませんでした'),
+    );
+  }
+};
+
 /**
  * フィードバック投稿のレート制限チェック（DB方式: 1日10件）
  */

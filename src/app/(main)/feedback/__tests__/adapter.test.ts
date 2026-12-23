@@ -1,12 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
+import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   checkCommentRateLimit,
   checkFeedbackRateLimit,
+  createFeedback,
   deleteFeedback,
   getFeedbackById,
   getFeedbackCounts,
+  isFeedbackSaved,
   isScreenshotKeyReferenced,
   searchFeedbacks,
   toggleFeedbackVote,
@@ -258,6 +261,62 @@ describe('Feedback Adapter の単体テスト', () => {
       expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toBe(false);
       expect(warn).toHaveBeenCalledTimes(1);
       expect(fetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('createFeedback', () => {
+    const args = {
+      p_feedback_id: 'test-feedback-id',
+      p_category: 'BUG',
+      p_title: '題名',
+      p_description: '詳細',
+    } as const;
+
+    it('投稿と要素をまとめて保存する関数へ、渡した値をそのまま送る', async () => {
+      const fetch = mockDbFetch().mockResolvedValueOnce(
+        new Response(null, { status: 204 }),
+      );
+
+      expect(await createFeedback(args)).toEqual(ok(undefined));
+      const [url, request] = fetch.mock.calls[0] ?? [];
+      expect(new URL(String(url)).pathname).toBe(
+        '/rest/v1/rpc/create_feedback',
+      );
+      expect(JSON.parse(String(request?.body))).toEqual(args);
+    });
+
+    it('DBが拒んだときも、応答が途切れたときも、失敗を返す', async () => {
+      mockDbFetch()
+        .mockResolvedValueOnce(
+          Response.json({ message: '制約違反' }, { status: 400 }),
+        )
+        .mockRejectedValueOnce(new Error('接続の切断'));
+
+      expect(await createFeedback(args)).toEqual(err(new Error('制約違反')));
+      expect(await createFeedback(args)).toMatchObject({ success: false });
+    });
+  });
+
+  describe('isFeedbackSaved', () => {
+    it.each([
+      [{ feedback_id: 'test-feedback-id' }, true],
+      [null, false],
+    ])('投稿の有無を返す (%o)', async (row, expected) => {
+      mockDbFetch().mockResolvedValueOnce(
+        Response.json(isNil(row) ? [] : [row]),
+      );
+
+      expect(await isFeedbackSaved('test-feedback-id')).toEqual(ok(expected));
+    });
+
+    it('照会に失敗したら、無いとは答えずに失敗を返す', async () => {
+      mockDbFetch().mockResolvedValueOnce(
+        Response.json({ message: '照会エラー' }, { status: 500 }),
+      );
+
+      expect(await isFeedbackSaved('test-feedback-id')).toEqual(
+        err(new Error('照会エラー')),
+      );
     });
   });
 

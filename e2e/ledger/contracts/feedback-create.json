@@ -1,0 +1,253 @@
+[
+  {
+    "target": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "投稿者が要素・要素の画像・スクリーンショットを付けて送ると、投稿者の投稿1件、運営だけが読める要素の行、バケットの画像2枚が、送った値のまま保存され、一覧の再検証を求める。1枚目の画像の保存・2枚目の画像の保存・DBへの保存のどの段で失敗しても、投稿も画像も残らない。サーバーの版が変わったあとに送っても、送る人の画面に埋め込まれていたコミットIDが保存される。バケットはメモリー上の代わりを使う。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/components/blocks/FeedbackModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ログイン中の投稿者の投稿は本人のものとして保存される。未ログインの投稿はログインを求めて拒否し、投稿も画像も保存しない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/components/blocks/FeedbackModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "要素の文言81文字・セレクタ1001文字・GIF・形式を偽った画像・500KBを1バイト超える画像は、投稿ごと受け付けない。文言80文字（絵文字）・セレクタ1000文字・PNG、JPEG、WebPのちょうど500KBは保存する。40桁の16進数でないコミットIDは、投稿を拒まずに無いものとして保存する。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/components/blocks/FeedbackModal/schema.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:create_feedback",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が呼ぶと、投稿と要素の行が渡した値で1件ずつ保存される。すでに要素の付いた投稿に2つ目の要素を入れると一意制約で拒否され、1つ目が残る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "supabase/migrations/20261223140000_add_feedback_elements.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "要素の文言が81文字でCHECK制約に反すると、先に入れた投稿の行も残らない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "supabase/migrations/20261223140000_add_feedback_elements.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿は呼んだ本人のものとして保存される。未ログインは42501で拒否する。他人の投稿が使っているスクリーンショットのキーを付けた投稿は、一意索引で拒否する。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "supabase/migrations/20261223140000_add_feedback_elements.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "co-operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "要素の行は、表の直接の読み取りでも投稿からの埋め込みでも、運営だけに返る。未ログインは42501、投稿者本人とほかの利用者は0件になる。投稿者以外が他人の投稿に要素を付ける操作は、運営を含めて拒否され、要素の行はできない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "supabase/migrations/20261223140000_add_feedback_elements.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

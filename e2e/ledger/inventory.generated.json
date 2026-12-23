@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "d23a3e81f6d50720f1b47487e110e6f23bc7a168711e264be5e5e5ebcd66d204",
+    "fingerprint": "5bf330202e51b3a5c7bf677f27f14375fe43dbd08ec476c0c46e6d80b5b8a9e7",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -115,7 +115,7 @@
       {"path": "src/app/(main)/feedback/_components/feedbackCategoryStyles.ts", "hash": "97bdf605f5889bf6c9e9b3141828a54bb37807157b5748caa18be008304b06c2"},
       {"path": "src/app/(main)/feedback/_components/feedbackStatusStyles.ts", "hash": "a6db71e88241fc7d7b4985890b0cc14fe120278a8fddb5911d4fceb4883525d8"},
       {"path": "src/app/(main)/feedback/actions.ts", "hash": "a4d0ae9ed0c7029e975663b52ca1f3b5fd070bd139e0f6b35e43422da518fefb"},
-      {"path": "src/app/(main)/feedback/adapter.ts", "hash": "a3a01b5743d0b7e473ce1fcca3c4634abb7c6ae050f82ff59ae881b9c4917bd7"},
+      {"path": "src/app/(main)/feedback/adapter.ts", "hash": "0251a1f11963aa9513474728b1f02b0c685a0095171bb8dbde94d43f85dfcce3"},
       {"path": "src/app/(main)/feedback/feedbackQueries.ts", "hash": "1d00bd89c600974638d318e5886bfe192e4f6eacdc44895c30c5bbf4bf79cb1e"},
       {"path": "src/app/(main)/feedback/feedbackSearchUrl.ts", "hash": "701709a0f902fe23231f16c2f55a50c5e2ec4a79d27e35f3986f06278c583236"},
       {"path": "src/app/(main)/feedback/getFeedbackAuth.ts", "hash": "4dbb5f31b2c6c275739a8ff7c32cb7d79edd64efc2ae3904e0a614192f354aad"},
@@ -1351,7 +1351,7 @@
       {"path": "src/app/_components/landing/index.ts", "hash": "11ca01b9d745b01e27db6c30550f31547e27d9075251c04a225d3d99ff13e31f"},
       {"path": "src/app/_components/landing/styles.ts", "hash": "d6dd82ef99e07c93a36f267f01bee595f3085edf8378db10a2bec704927c6611"},
       {"path": "src/app/api/avatars/[...key]/route.ts", "hash": "50083143860eef769783b1144df1181d02d82bea9cbd72387b27ae2eab0e061e"},
-      {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "2d18c67c19abaaf94b4be1c01c93da974f51b6991cbfe767e547ef86e1c4cc57"},
+      {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "7862fabb80abf1af8238507b1cac4599831b9e6479b00a20f1b7e7f8262243e5"},
       {"path": "src/app/api/feedback/search/route.ts", "hash": "053a8d49dd409bc1ba44b79b14b622bc1fe6e215660b5249d7f159c98d4bf947"},
       {"path": "src/app/api/notifications/summary/route.ts", "hash": "aa95f1022ea840edd4285dd1c37eabef78e5f955a71dbdfac751de21f737bf38"},
       {"path": "src/app/api/scenarios/search/route.ts", "hash": "d2a34685bc1371f52b0093ae9eb7d0d813d872d498435a9fb5042567ecc9a0dd"},
@@ -1399,11 +1399,13 @@
       {"path": "src/components/blocks/EmptyState/EmptyState.tsx", "hash": "c6ff7536daa83e8a5fc39b48294297d96c364aefc38b96fecb20d133f5ff349f"},
       {"path": "src/components/blocks/EmptyState/index.ts", "hash": "8482b97e5091d90af2c204d5f4a76acd19351bb38beb6711a26ee4f6bb296a64"},
       {"path": "src/components/blocks/EmptyState/styles.ts", "hash": "d8e5b73c53e98aa206ad4f92d9af893f49a8079442e3c5d1f339b3947a944f0d"},
-      {"path": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "hash": "b34e4d9d45869ef6b6e7f863612c713339ce23ee57d607306d301db3bce63606"},
-      {"path": "src/components/blocks/FeedbackModal/ScreenshotField.tsx", "hash": "e9a27db7b49c8b384e804771c1059a59092beafd94cac8fd87719437d940a1b9"},
-      {"path": "src/components/blocks/FeedbackModal/actions.ts", "hash": "c2a459fe787c79a33c934c75d486d2bdb488cdc39e2cc4e60d675864e085d4ba"},
+      {"path": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "hash": "bd17ae2c5e3f3b6831a464518cff17240fbbdb7c5d78e23c9055a5beb9228d0f"},
+      {"path": "src/components/blocks/FeedbackModal/ScreenshotField.tsx", "hash": "893a91fa4f325c6e1c6edaec14c33c5bf29f3db88f68ab988cbc1a758e42ec5d"},
+      {"path": "src/components/blocks/FeedbackModal/actions.ts", "hash": "3c498c3817abc6e00b23dd8279fc7f22a8ee4f939869944e09d4ab88971ed743"},
+      {"path": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "hash": "f0e1099225800a327dc80fe26821a88ca421656eca0d13fabd2629726a4032ee"},
       {"path": "src/components/blocks/FeedbackModal/index.ts", "hash": "34d02e0aa034e5e143f8e8c7bf6242522f8d28c785f5862366e94385d74c0c7b"},
-      {"path": "src/components/blocks/FeedbackModal/schema.ts", "hash": "42eb70979655619f1fa0cfaf659ac726730a287ae79f7461a2ed69e21efa2ae0"},
+      {"path": "src/components/blocks/FeedbackModal/saveFeedback.ts", "hash": "a6e4774d568a66dacc931d1ba52821e4143905ab90a0f6bad1b223d7ae495d3b"},
+      {"path": "src/components/blocks/FeedbackModal/schema.ts", "hash": "b6ba117e0347943daac923decc578103c1e7b79e0f519131b07fbdad8ef3dd28"},
       {"path": "src/components/blocks/FeedbackModal/styles.ts", "hash": "facd18bbbee63f15888113209e2a2c28fc0a87a0f53a51016ddc479df74e138c"},
       {"path": "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx", "hash": "3ec070d38fecaf42de377253024c04041b0aac52fe4595fe9b2b82cd481150ec"},
       {"path": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx", "hash": "3bfb27d9b730c806d482924bfc139e7e54637371aa326fc7f8c81fd1463f7017"},
@@ -1687,6 +1689,7 @@
       {"path": "src/lib/availability/timeBlockUtils.ts", "hash": "24ad0316cfc2d44bd39f43142f73b97f8d5baf34d5c4ab9bc64b9dff9f1e409c"},
       {"path": "src/lib/create-style-context.tsx", "hash": "4c5f75d91def2bc4f0e8fb76010cd4a3815f0eb9c5d2f26b23e8f3cce135ef96"},
       {"path": "src/lib/currentUser.ts", "hash": "9072bbc8fd1745fa89b11502fc0e19cfdbcefd0f1b49118aefc96cb56b7d09d4"},
+      {"path": "src/lib/feedbackElement.ts", "hash": "ac4a6336db5250fc5cca9a7a7a4f34ddc9b502506415332379fcf65b6a905b1d"},
       {"path": "src/lib/formatters.ts", "hash": "42136e195743fbcfd62af25b14dc2bceae336c4e2137ce22d45d86ccf3af0db0"},
       {"path": "src/lib/getSessionActionData.ts", "hash": "c4d8df4c4f3fc00c8de9da1a3a3341bc997c4fb5ed24457adb03aefc52eb6542"},
       {"path": "src/lib/groupByJstMonth.ts", "hash": "7c61edea70bf6b4fedd3014d58b9dfab438f93d99ce6a0de35463ca6eba48e23"},
@@ -1709,8 +1712,11 @@
       {"path": "src/lib/sessionSchedule.ts", "hash": "1d01a026eb50686d565819271ecfeb8f9385236c4a3f7c24c1c983e9f62f598d"},
       {"path": "src/lib/storage/discordAvatar.ts", "hash": "5a66e4303e5ceff050156f1bbd95e6180b36920adda2e0e3148655ba1bce8d30"},
       {"path": "src/lib/storage/discordAvatarRules.ts", "hash": "7b180368fa80ef07a65b0bf63af0221597662249b9869ac04b26f36b9d285130"},
-      {"path": "src/lib/storage/feedbackScreenshotRules.ts", "hash": "1f9d803409dc4638c56ffca35e7d09bdebaa46f109ca0bd866871855a5ad9bde"},
-      {"path": "src/lib/storage/feedbackScreenshots.ts", "hash": "20efccdcebecf601a9ec3b29b45ab62829310327328fdcb578bf5254169df071"},
+      {"path": "src/lib/storage/feedbackElementImages.ts", "hash": "491c2ef2aa25cfaa596b5e87377e183137dbb88b08e991e979d5a8124093a74e"},
+      {"path": "src/lib/storage/feedbackImageRules.ts", "hash": "0a78acd198e66d225300c3b2940589b31314cf8bce0c1b84956fd02f4e840a91"},
+      {"path": "src/lib/storage/feedbackImages.ts", "hash": "b2fe417a7b190c4a83f8df0f6a32d67e42c9688279db17f0d1865a93eb1c1e29"},
+      {"path": "src/lib/storage/feedbackScreenshotRules.ts", "hash": "1e12e431872c37c6c461c5b12833827a85f9897e9a103b1ee2e37886d69676ac"},
+      {"path": "src/lib/storage/feedbackScreenshots.ts", "hash": "4ff876871d0b0ae7a49474a73e4402f0f8cbc7852122ba0efccdc71d9bd849e9"},
       {"path": "src/lib/supabase/client.ts", "hash": "f80d22c759158d0e04cf3b6d317404b99be2aa607b96efdee455c2920dec05bf"},
       {"path": "src/lib/supabase/discordAuth.ts", "hash": "7c85d641739bb54bd0b740c9908ae10a5b3dfebcc4d324959e37fe3edc1049f8"},
       {"path": "src/lib/supabase/middleware.ts", "hash": "38519f893542589ff8d25084629dca4bb855ce6c250bea0f6226eff189779447"},
@@ -2145,21 +2151,21 @@
     {
       "id": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "action",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 14},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 14},
       "symbol": "checkRateLimitAction",
       "slots": []
     },
     {
       "id": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "action",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 14},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 27, "column": 14},
       "symbol": "createFeedbackAction",
       "slots": []
     },
     {
       "id": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "kind": "action",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 142, "column": 14},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 96, "column": 14},
       "symbol": "updateFeedbackAction",
       "slots": []
     },
@@ -2193,7 +2199,7 @@
     {
       "id": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1},
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 16, "column": 1},
       "symbol": "GET",
       "url": "/api/feedback/screenshots/[...key]",
       "slots": [],
@@ -2818,14 +2824,14 @@
     {
       "id": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 642, "column": 38},
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 678, "column": 38},
       "symbol": "checkCommentRateLimit",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 608, "column": 39},
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 644, "column": 39},
       "symbol": "checkFeedbackRateLimit",
       "slots": []
     },
@@ -2834,6 +2840,13 @@
       "kind": "function",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 491, "column": 31},
       "symbol": "collectScreenshotKeys",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 606, "column": 31},
+      "symbol": "createFeedback",
       "slots": []
     },
     {
@@ -2869,6 +2882,13 @@
       "kind": "function",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 110, "column": 34},
       "symbol": "getFeedbackCounts",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 621, "column": 32},
+      "symbol": "isFeedbackSaved",
       "slots": []
     },
     {
@@ -9225,7 +9245,7 @@
     {
       "id": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1},
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 16, "column": 1},
       "symbol": "GET",
       "slots": []
     },
@@ -9561,57 +9581,50 @@
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 113, "column": 30},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 95, "column": 30},
       "symbol": "FeedbackModal",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 134, "column": 13},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 116, "column": 13},
       "symbol": "useEffect",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 138, "column": 19},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 120, "column": 19},
       "symbol": "check",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23},
       "symbol": "handleClose",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30},
       "symbol": "handleExitComplete",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleScreenshotChange",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 200, "column": 34},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 182, "column": 34},
       "symbol": "handleScreenshotChange",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 209, "column": 20},
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 191, "column": 20},
       "symbol": "onSubmit",
-      "slots": []
-    },
-    {
-      "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData",
-      "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 85, "column": 28},
-      "symbol": "toFeedbackFormData",
       "slots": []
     },
     {
@@ -9645,28 +9658,49 @@
     {
       "id": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 37},
       "symbol": "checkRateLimitAction",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 27, "column": 37},
       "symbol": "createFeedbackAction",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 142, "column": 37},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 96, "column": 37},
       "symbol": "updateFeedbackAction",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "line": 6, "column": 35},
+      "symbol": "toFeedbackFormData",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 28, "column": 29},
+      "symbol": "saveFeedback",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 39, "column": 22},
+      "symbol": "isFilledUpTo",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 68, "column": 23},
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 109, "column": 23},
       "symbol": "truncatedText",
       "slots": []
     },
@@ -12352,65 +12386,86 @@
       "slots": []
     },
     {
+      "id": "function:src/lib/storage/feedbackElementImages.ts#elementImageKey",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 16, "column": 32},
+      "symbol": "elementImageKey",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 20, "column": 32},
+      "symbol": "putElementImage",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 57, "column": 37},
+      "symbol": "deleteFeedbackImages",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 42, "column": 40},
+      "symbol": "detectFeedbackImageType",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 15, "column": 39},
+      "symbol": "getFeedbackImageBucket",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 25, "column": 25},
+      "symbol": "startsWithBytes",
+      "slots": []
+    },
+    {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#buildScreenshotKey",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 77, "column": 35},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 35, "column": 35},
       "symbol": "buildScreenshotKey",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 118, "column": 33},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 76, "column": 33},
       "symbol": "deleteScreenshot",
-      "slots": []
-    },
-    {
-      "id": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 62, "column": 37},
-      "symbol": "detectScreenshotType",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 136, "column": 30},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 94, "column": 30},
       "symbol": "getScreenshot",
-      "slots": []
-    },
-    {
-      "id": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
-      "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 22, "column": 29},
-      "symbol": "getScreenshotBucket",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 87, "column": 32},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 32},
       "symbol": "isScreenshotKey",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 91, "column": 30},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 49, "column": 30},
       "symbol": "putScreenshot",
-      "slots": []
-    },
-    {
-      "id": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 25},
-      "symbol": "startsWithBytes",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "kind": "function",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 32, "column": 39},
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 24, "column": 39},
       "symbol": "validateScreenshotFile",
       "slots": []
     },
@@ -17763,9 +17818,21 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/FeedbackModal/feedbackFormData.ts",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/FeedbackModal/index.ts",
       "kind": "module",
       "source": {"file": "src/components/blocks/FeedbackModal/index.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 1, "column": 1},
       "slots": []
     },
     {
@@ -19292,6 +19359,7 @@
       "slots": []
     },
     {"id": "module:src/lib/currentUser.ts", "kind": "module", "source": {"file": "src/lib/currentUser.ts", "line": 1, "column": 1}, "slots": []},
+    {"id": "module:src/lib/feedbackElement.ts", "kind": "module", "source": {"file": "src/lib/feedbackElement.ts", "line": 2, "column": 1}, "slots": []},
     {"id": "module:src/lib/formatters.ts", "kind": "module", "source": {"file": "src/lib/formatters.ts", "line": 1, "column": 1}, "slots": []},
     {
       "id": "module:src/lib/getSessionActionData.ts",
@@ -19357,6 +19425,24 @@
       "id": "module:src/lib/storage/discordAvatarRules.ts",
       "kind": "module",
       "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/lib/storage/feedbackElementImages.ts",
+      "kind": "module",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/lib/storage/feedbackImageRules.ts",
+      "kind": "module",
+      "source": {"file": "src/lib/storage/feedbackImageRules.ts", "line": 2, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/lib/storage/feedbackImages.ts",
+      "kind": "module",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 1, "column": 1},
       "slots": []
     },
     {
@@ -20123,6 +20209,13 @@
       "slots": []
     },
     {
+      "id": "rpc:create_feedback",
+      "kind": "rpc",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 611, "column": 29},
+      "symbol": "create_feedback",
+      "slots": []
+    },
+    {
       "id": "rpc:create_session_transaction",
       "kind": "rpc",
       "source": {"file": "src/app/(main)/sessions/new/adapter.ts", "line": 170, "column": 65},
@@ -20540,19 +20633,19 @@
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 14}
     },
     {
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 27, "column": 14}
     },
     {
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 142, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 96, "column": 14}
     },
     {
       "from": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
@@ -20576,7 +20669,7 @@
       "from": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 16, "column": 1}
     },
     {
       "from": "api:src/app/api/feedback/search/route.ts#GET",
@@ -21512,61 +21605,91 @@
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 646, "column": 28}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 682, "column": 28}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 656, "column": 14}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 692, "column": 14}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 667, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 703, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 662, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 698, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "table:feedback_comments",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 649, "column": 36}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 685, "column": 36}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 612, "column": 28}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 648, "column": 28}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 622, "column": 14}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 658, "column": 14}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 633, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 669, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 628, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 664, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "table:feedbacks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 615, "column": 36}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 651, "column": 36}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 610, "column": 28}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 612, "column": 43}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 614, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 612, "column": 27}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "to": "rpc:create_feedback",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 611, "column": 29}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#createFeedbackComment",
@@ -21783,6 +21906,36 @@
       "to": "rpc:count_feedbacks_by_category_and_status",
       "kind": "uses",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 113, "column": 35}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 625, "column": 28}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 631, "column": 46}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 633, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 631, "column": 27}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "to": "table:feedbacks",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 626, "column": 35}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#isScreenshotKeyReferenced",
@@ -34252,25 +34405,25 @@
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/app/(main)/feedback/adapter.ts#isScreenshotKeyReferenced",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 31, "column": 40}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 29, "column": 40}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 35, "column": 24}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 33, "column": 24}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 31, "column": 8}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 29, "column": 8}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 22, "column": 26}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 26}
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
@@ -34852,79 +35005,79 @@
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 134, "column": 13}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 116, "column": 13}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleScreenshotChange",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 200, "column": 34}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 182, "column": 34}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 21}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 21}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 209, "column": 20}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 191, "column": 20}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 147, "column": 10}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 129, "column": 10}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 138, "column": 19}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 120, "column": 19}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 140, "column": 30}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 122, "column": 30}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "to": "function:src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx#FeedbackPostAction/callback:prop:f8adcbbdc2bceb0ec1275dcf5dd27d4777680b50776ae5bf699071bcf0944d7f:0",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "to": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection/callback:prop:e0dac70003a44a6bf1c0b2b9df389b35273e5bb6b9cf906e3203b32ed84b2b61:1",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "to": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleFeedbackOpenChange",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "to": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB/handleFeedbackOpenChange",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/ScreenshotField.tsx#ScreenshotField",
@@ -34984,175 +35137,211 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 223, "column": 10}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 177, "column": 10}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 200, "column": 26}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 154, "column": 26}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 206, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 160, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 215, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 169, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 220, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 174, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "rpc:get_current_user",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 209, "column": 32}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 163, "column": 32}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 78, "column": 35}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 75, "column": 35}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
+      "to": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 124, "column": 34}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 81, "column": 24}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
+      "to": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 95, "column": 28}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 43, "column": 18}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 42, "column": 26}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 32, "column": 26}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 114, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 119, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 54, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 48, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 70, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 61, "column": 12}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 73, "column": 12}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 80, "column": 14}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 97, "column": 16}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "function:src/types/result.ts#ok",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 136, "column": 10}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 77, "column": 14}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "rpc:get_current_user",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 67, "column": 32}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "table:feedbacks",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 102, "column": 29}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 64, "column": 32}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#updateFeedback",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 179, "column": 24}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 133, "column": 24}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 26}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 105, "column": 26}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/lib/validateUlid.ts#isValidUlid",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 146, "column": 8}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 100, "column": 8}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 147, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 101, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 157, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 111, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 163, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 117, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 175, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 129, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 191, "column": 10}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 145, "column": 10}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "rpc:get_current_user",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 169, "column": 32}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 123, "column": 32}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 81, "column": 25}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 86, "column": 23}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 62, "column": 28}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 64, "column": 15}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 89, "column": 11}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 53, "column": 26}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 55, "column": 14}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 65, "column": 16}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 93, "column": 10}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 82, "column": 31}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 87, "column": 43}
     },
     {
       "from": "function:src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx#FilterCategoryRadioGroup",
@@ -38491,136 +38680,202 @@
       "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 43, "column": 10}
     },
     {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/lib/storage/feedbackElementImages.ts#elementImageKey",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 120, "column": 20}
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 34, "column": 17}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 30, "column": 25}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 35, "column": 11}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 25, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 32, "column": 14}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 41, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 38, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 62, "column": 11}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 66, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 60, "column": 33}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 63, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "to": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 45, "column": 7}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "to": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 46, "column": 7}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "to": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 48, "column": 5}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "to": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 49, "column": 5}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 78, "column": 20}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 121, "column": 10}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 79, "column": 10}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 122, "column": 14}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 80, "column": 14}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 127, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 85, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 125, "column": 12}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 65, "column": 7}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 66, "column": 7}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 68, "column": 5}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 69, "column": 5}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 83, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 140, "column": 20}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 98, "column": 20}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 144, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 102, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 141, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 99, "column": 12}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
+      "to": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 56, "column": 9}
+    },
+    {
+      "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 59, "column": 20}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#buildScreenshotKey",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 102, "column": 17}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 98, "column": 9}
-    },
-    {
-      "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
-      "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 101, "column": 20}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 60, "column": 17}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 92, "column": 21}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 50, "column": 21}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 109, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 57, "column": 14}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 99, "column": 14}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 67, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 106, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 64, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 34, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 26, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 37, "column": 12}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 29, "column": 12}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 39, "column": 10}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 31, "column": 10}
     },
     {
       "from": "function:src/lib/supabase/middleware.ts#updateSession",
@@ -44003,19 +44258,25 @@
       "from": "module:src/app/(main)/feedback/adapter.ts",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 642, "column": 38}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 678, "column": 38}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 608, "column": 39}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 644, "column": 39}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
       "to": "function:src/app/(main)/feedback/adapter.ts#collectScreenshotKeys",
       "kind": "contains",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 491, "column": 31}
+    },
+    {
+      "from": "module:src/app/(main)/feedback/adapter.ts",
+      "to": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 606, "column": 31}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
@@ -44046,6 +44307,12 @@
       "to": "function:src/app/(main)/feedback/adapter.ts#getFeedbackCounts",
       "kind": "contains",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 110, "column": 34}
+    },
+    {
+      "from": "module:src/app/(main)/feedback/adapter.ts",
+      "to": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 621, "column": 32}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
@@ -69981,7 +70248,7 @@
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 16, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
@@ -69991,21 +70258,27 @@
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
-      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "to": "module:src/lib/storage/feedbackImageRules.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
+      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "module:src/lib/storage/feedbackScreenshots.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 9, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
@@ -71667,115 +71940,109 @@
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx#FeedbackPostAction/callback:prop:e55e8e6d46c2e2faed83a31a0a7de3f8f162106965553178d45765184793ee47:0",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 233, "column": 7}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 218, "column": 7}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx#FeedbackPostAction/callback:prop:f8adcbbdc2bceb0ec1275dcf5dd27d4777680b50776ae5bf699071bcf0944d7f:0",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 154, "column": 47}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 136, "column": 47}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection/callback:prop:e0dac70003a44a6bf1c0b2b9df389b35273e5bb6b9cf906e3203b32ed84b2b61:1",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 154, "column": 47}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 136, "column": 47}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/BottomNav/BottomNav.tsx#BottomNav/handleFeedbackOpenChange",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 154, "column": 47}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 136, "column": 47}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 113, "column": 30}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 95, "column": 30}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 134, "column": 13}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 116, "column": 13}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 138, "column": 19}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 120, "column": 19}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 261, "column": 9}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 246, "column": 9}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleScreenshotChange",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 200, "column": 34}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 182, "column": 34}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 209, "column": 20}
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 40}
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 85, "column": 28}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 191, "column": 20}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 140, "column": 30}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 122, "column": 30}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 19}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 203, "column": 19}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 220, "column": 19}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 202, "column": 19}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
+      "to": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 204, "column": 15}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "function:src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx#SpeedDialFAB/handleFeedbackOpenChange",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 154, "column": 47}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 136, "column": 47}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
       "to": "module:src/components/blocks/FeedbackModal/ScreenshotField.tsx",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 33, "column": 1}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 34, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
@@ -71785,57 +72052,63 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "module:src/components/blocks/FeedbackModal/feedbackFormData.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 34, "column": 1}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 33, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/blocks/FeedbackModal/styles.ts",
+      "to": "module:src/components/blocks/FeedbackModal/schema.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 35, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
+      "to": "module:src/components/blocks/FeedbackModal/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 37, "column": 1}
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 36, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/field-error/field-error.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 38, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/form-field/index.ts",
+      "to": "module:src/components/elements/field-error/field-error.tsx",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 39, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/input/index.ts",
+      "to": "module:src/components/elements/form-field/index.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 40, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/modal/index.ts",
+      "to": "module:src/components/elements/input/index.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 41, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/components/elements/textarea/index.ts",
+      "to": "module:src/components/elements/modal/index.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 42, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
-      "to": "module:src/db/enum.ts",
+      "to": "module:src/components/elements/textarea/index.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 43, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/FeedbackModal.tsx",
+      "to": "module:src/db/enum.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 44, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/ScreenshotField.tsx",
@@ -71893,7 +72166,7 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/ScreenshotField.tsx",
-      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "to": "module:src/lib/storage/feedbackImageRules.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/ScreenshotField.tsx", "line": 16, "column": 1}
     },
@@ -71901,31 +72174,31 @@
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 37}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 27, "column": 37}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 142, "column": 37}
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "function:src/lib/logger.ts#getAppLogger",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 33, "column": 16}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 96, "column": 37}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "module:src/app/(main)/feedback/adapter.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/actions.ts",
+      "to": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
@@ -71941,33 +72214,27 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/storage/feedbackScreenshots.ts",
+      "to": "module:src/lib/validateUlid.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 19, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/supabase/server.ts",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 23, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/validateUlid.ts",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 24, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 25, "column": 1}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 20, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/feedbackFormData.ts",
+      "to": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "line": 6, "column": 35}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/index.ts",
@@ -71976,22 +72243,94 @@
       "source": {"file": "src/components/blocks/FeedbackModal/index.ts", "line": 1, "column": 1}
     },
     {
-      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "to": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 28, "column": 29}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 80, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 22, "column": 16}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/app/(main)/feedback/adapter.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/lib/storage/feedbackElementImages.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/lib/storage/feedbackImages.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/lib/storage/feedbackScreenshots.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 9, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 48, "column": 24}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 54, "column": 7}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 39, "column": 22}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/schema.ts",
       "to": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 81, "column": 16}
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 121, "column": 12}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 122, "column": 16}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/schema.ts",
       "to": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 68, "column": 23}
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 109, "column": 23}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "function:src/db/enum.ts#extractValues",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 50, "column": 16}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/schema.ts",
@@ -72001,9 +72340,21 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/schema.ts",
-      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "to": "module:src/lib/feedbackElement.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "module:src/lib/storage/feedbackImageRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 10, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/schema.ts",
+      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/styles.ts",
@@ -81312,82 +81663,160 @@
       "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 46, "column": 29}
     },
     {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 10, "column": 16}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "function:src/lib/storage/feedbackElementImages.ts#elementImageKey",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 16, "column": 32}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 20, "column": 32}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "module:src/lib/storage/feedbackImageRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 1, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "module:src/lib/storage/feedbackImages.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 2, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackElementImages.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 12, "column": 16}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 57, "column": 37}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 42, "column": 40}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 15, "column": 39}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 25, "column": 25}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackImages.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 5, "column": 1}
+    },
+    {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 16, "column": 16}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 17, "column": 16}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#buildScreenshotKey",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 77, "column": 35}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 35, "column": 35}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 118, "column": 33}
-    },
-    {
-      "from": "module:src/lib/storage/feedbackScreenshots.ts",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-      "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 62, "column": 37}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 76, "column": 33}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 136, "column": 30}
-    },
-    {
-      "from": "module:src/lib/storage/feedbackScreenshots.ts",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
-      "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 22, "column": 29}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 94, "column": 30}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 87, "column": 32}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 32}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 91, "column": 30}
-    },
-    {
-      "from": "module:src/lib/storage/feedbackScreenshots.ts",
-      "to": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-      "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 25}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 49, "column": 30}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 32, "column": 39}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 24, "column": 39}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "module:src/lib/logger.ts",
       "kind": "imports",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 11, "column": 1}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
-      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "to": "module:src/lib/storage/feedbackImageRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackScreenshots.ts",
+      "to": "module:src/lib/storage/feedbackImages.ts",
       "kind": "imports",
       "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 4, "column": 1}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
+      "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/feedbackScreenshots.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 12, "column": 1}
+      "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 15, "column": 1}
     },
     {
       "from": "module:src/lib/supabase/client.ts",
@@ -84046,7 +84475,7 @@
       "from": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 16, "column": 1}
     },
     {
       "from": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
@@ -85336,7 +85765,7 @@
         "id": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "intrinsic:form",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 11, "startLine": 337, "endLine": 455},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 11, "startLine": 322, "endLine": 440},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right"],
         "kind": "interaction",
         "event": "submit"
@@ -87188,7 +87617,7 @@
         "id": "surface-site:15ad4be9ec7b8af558facb47f06fdd4c00fad45d04bb2ec24098350d93b9595a",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "value:feedbackLink",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 447, "column": 18, "startLine": 447, "endLine": 447},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 432, "column": 18, "startLine": 432, "endLine": 432},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "logical:right", "intrinsic:div"],
         "kind": "mount"
       },
@@ -87401,7 +87830,7 @@
         "id": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/modal/modal.tsx#Modal",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -91828,7 +92257,7 @@
         "id": "surface-site:3f595fef788968f62f1bf19a5e7af640884c15801a5e9919d91094dd8b862f8c",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "package:next/link#default",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 253, "column": 7, "startLine": 252, "endLine": 265},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 238, "column": 7, "startLine": 237, "endLine": 250},
         "locator": ["render", "value:feedbackLink"],
         "kind": "interaction",
         "event": "navigate"
@@ -93778,7 +94207,7 @@
         "id": "surface-site:4ec92d982f2d7d2a637c0281967fd71b423e2040e5f3bc80bba12ae1e97726d0",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "value:footer",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 297, "column": 15, "startLine": 297, "endLine": 297},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 282, "column": 15, "startLine": 282, "endLine": 282},
         "locator": ["render", "slot:footer"],
         "kind": "mount"
       },
@@ -94087,7 +94516,7 @@
         "id": "surface-site:51754c20b0e3843cbef7f21671d40705199ee7b23a8fcdf314f986dd545647d0",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/form-field/form-field.tsx#FormField",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 379, "column": 11, "startLine": 379, "endLine": 396},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 364, "column": 11, "startLine": 364, "endLine": 381},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "attr:label=タイトル"],
         "kind": "mount"
       },
@@ -98473,7 +98902,7 @@
         "id": "surface-site:7d41649fb2c6bdc48838d74b4af170eae3b18267b9ab80a25fe0f020e6e036de",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "export:src/components/elements/textarea/textarea.tsx#Textarea",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 405, "column": 13, "startLine": 405, "endLine": 415},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 390, "column": 13, "startLine": 390, "endLine": 400},
         "locator": [
           "render",
           "function:src/components/elements/modal/modal.tsx#Modal",
@@ -99194,7 +99623,7 @@
         "id": "surface-site:84239dd233f8edccc6d5df7ac2da3b75eb87be5a230d0c6eb01942ce55bfc9ae",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/blocks/FeedbackModal/ScreenshotField.tsx#ScreenshotField",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 419, "column": 13, "startLine": 419, "endLine": 430},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 404, "column": 13, "startLine": 404, "endLine": 415},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "logical:right"],
         "kind": "mount"
       },
@@ -99866,7 +100295,7 @@
         "id": "surface-site:89d9ede154d0c0864d819c6e94e4bd08599a0470ac74f1eb0fce44c2633e8355",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/form-field/form-field.tsx#FormField",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 398, "column": 11, "startLine": 398, "endLine": 416},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 383, "column": 11, "startLine": 383, "endLine": 401},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "attr:label=詳細"],
         "kind": "mount"
       },
@@ -103567,7 +103996,7 @@
         "id": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "package:@ark-ui/react/radio-group#RadioGroup.Root",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 348, "column": 15, "startLine": 344, "endLine": 375},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 333, "column": 15, "startLine": 329, "endLine": 360},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "intrinsic:div", "name=category"],
         "kind": "interaction",
         "event": "change"
@@ -104908,7 +105337,7 @@
         "id": "surface-site:ba69d3867129257bb1ff5d4c499a440acf12d85c76e362d965013a00ab4fc0fc",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "export:src/components/elements/input/input.tsx#Input",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 386, "column": 13, "startLine": 386, "endLine": 395},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 371, "column": 13, "startLine": 371, "endLine": 380},
         "locator": [
           "render",
           "function:src/components/elements/modal/modal.tsx#Modal",
@@ -107302,7 +107731,7 @@
         "id": "surface-site:ce5aa93ff451531d7ec3594ee95dcd39bd85755a4d05fc723dd1bc23f02afef3",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/modal/ModalDismissButton.tsx#ModalDismissButton",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 269, "column": 7, "startLine": 269, "endLine": 271},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 254, "column": 7, "startLine": 254, "endLine": 256},
         "locator": ["render", "value:footer", "when:false"],
         "kind": "mount"
       },
@@ -108298,7 +108727,7 @@
         "id": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "package:next/link#default",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 256, "column": 7, "startLine": 252, "endLine": 265},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 241, "column": 7, "startLine": 237, "endLine": 250},
         "locator": ["render", "value:feedbackLink"],
         "kind": "interaction",
         "event": "before-navigate"
@@ -109960,7 +110389,7 @@
         "id": "surface-site:e7fc01c7d0fd9e11d2bec73082ca203be674cb1e4392dea2aefd56e0af682033",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "value:feedbackLink",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 332, "column": 14, "startLine": 332, "endLine": 332},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 317, "column": 14, "startLine": 317, "endLine": 317},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "intrinsic:output", "when:false", "when:true"],
         "kind": "mount"
       },
@@ -111606,7 +112035,7 @@
         "id": "surface-site:f79fbc486a3a99858cc4335273c93706cd6d422e69e4b7b2c54dc628d224fe96",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/field-error/field-error.tsx#FieldError",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 376, "column": 13, "startLine": 376, "endLine": 376},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 361, "column": 13, "startLine": 361, "endLine": 361},
         "locator": ["render", "function:src/components/elements/modal/modal.tsx#Modal", "logical:right", "intrinsic:form", "intrinsic:div"],
         "kind": "mount"
       },
@@ -123598,7 +124027,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -123628,7 +124057,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 379, "column": 11, "startLine": 379, "endLine": 396},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 364, "column": 11, "startLine": 364, "endLine": 381},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:51754c20b0e3843cbef7f21671d40705199ee7b23a8fcdf314f986dd545647d0"}
               },
@@ -123640,7 +124069,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 386, "column": 13, "startLine": 386, "endLine": 395},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 371, "column": 13, "startLine": 371, "endLine": 380},
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:ba69d3867129257bb1ff5d4c499a440acf12d85c76e362d965013a00ab4fc0fc"}
               },
@@ -127777,7 +128206,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -127807,7 +128236,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 292, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 277, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:851b1f4d49747d9922caed3af1e16d7bd0c35ea7a49d70507b86884b462952df"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onOpenChange"}
               },
@@ -131166,7 +131595,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -131196,7 +131625,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 398, "column": 11, "startLine": 398, "endLine": 416},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 383, "column": 11, "startLine": 383, "endLine": 401},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:89d9ede154d0c0864d819c6e94e4bd08599a0470ac74f1eb0fce44c2633e8355"}
               },
@@ -131208,7 +131637,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 405, "column": 13, "startLine": 405, "endLine": 415},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 390, "column": 13, "startLine": 390, "endLine": 400},
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:7d41649fb2c6bdc48838d74b4af170eae3b18267b9ab80a25fe0f020e6e036de"}
               },
@@ -132100,7 +132529,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -132130,13 +132559,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 348, "column": 15, "startLine": 344, "endLine": 375},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 333, "column": 15, "startLine": 329, "endLine": 360},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 348, "column": 30},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 333, "column": 30},
                 "from": {"kind": "site", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"},
                 "to": {"kind": "handler", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"}
               }
@@ -136719,7 +137148,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -136749,49 +137178,49 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 11, "startLine": 337, "endLine": 455},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 11, "startLine": 322, "endLine": 440},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 34},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 34},
                 "from": {"kind": "site", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 217, "column": 5},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 199, "column": 5},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit"},
                 "to": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 220, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 202, "column": 19},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 40},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 204, "column": 15},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
-                "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData"}
+                "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 203, "column": 19},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 233, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 218, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onSuccess"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 233, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 218, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onSuccess"}
               }
@@ -136815,7 +137244,7 @@
             }
           }
         ],
-        "bindingDigest": "3975448f498fc3cdefdbb784d2d9be510399871e5b731d81b9d4b51ae43da92c"
+        "bindingDigest": "ae8f350d6e754114a152aa236bcaeadb1885ba1a5a37cba7c950f5d63fcee363"
       },
       {
         "id": "surface:3a57451e38e26ed51dfbc088f9df0801b8ecb2123c98b696b5806e8078dee44b",
@@ -137584,7 +138013,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -137614,43 +138043,43 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 11, "startLine": 337, "endLine": 455},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 11, "startLine": 322, "endLine": 440},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 339, "column": 34},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 324, "column": 34},
                 "from": {"kind": "site", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 217, "column": 5},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 199, "column": 5},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit"},
                 "to": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 220, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 202, "column": 19},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 40},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 204, "column": 15},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
-                "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData"}
+                "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 221, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 203, "column": 19},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "node", "nodeId": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 233, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 218, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:01bec4950416d528e7aeb287df87c17c82cfd81e3438cc1bde385000c4fb7fd7"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onSuccess"}
               }
@@ -137664,7 +138093,7 @@
             }
           }
         ],
-        "bindingDigest": "0be0bda8570f5359e03b15833255e84f3fa3e85f156b652697fea7fc47fe251d"
+        "bindingDigest": "ae7752a7f03a1cd3602c4f61d58fb34c464310450b7d9e030fc14cd6a0c1df11"
       },
       {
         "id": "surface:3cfe3b4db139bcf2b728f974fdadaf9311896bbef13cb8a3aefd7d1bc10499e1",
@@ -139016,7 +139445,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -139046,13 +139475,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 348, "column": 15, "startLine": 344, "endLine": 375},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 333, "column": 15, "startLine": 329, "endLine": 360},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 348, "column": 30},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 333, "column": 30},
                 "from": {"kind": "site", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"},
                 "to": {"kind": "handler", "siteId": "surface-site:ac0efc4bd65d5df8a44b7f81e20911d243e09ae7fc6898e9da3675ab4862cf9e"}
               }
@@ -140713,7 +141142,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -140743,13 +141172,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 297, "column": 15, "startLine": 297, "endLine": 297},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 282, "column": 15, "startLine": 282, "endLine": 282},
                 "from": {"kind": "site", "siteId": "surface-site:a919200a170a0ad10614a812a621c341d8ae9e904e0b37227a2df8347e601129"},
                 "to": {"kind": "site", "siteId": "surface-site:4ec92d982f2d7d2a637c0281967fd71b423e2040e5f3bc80bba12ae1e97726d0"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 269, "column": 7, "startLine": 269, "endLine": 271},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 254, "column": 7, "startLine": 254, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:4ec92d982f2d7d2a637c0281967fd71b423e2040e5f3bc80bba12ae1e97726d0"},
                 "to": {"kind": "site", "siteId": "surface-site:ce5aa93ff451531d7ec3594ee95dcd39bd85755a4d05fc723dd1bc23f02afef3"}
               },
@@ -140767,19 +141196,19 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 269, "column": 48},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 254, "column": 48},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/ModalDismissButton.tsx#ModalDismissButton", "name": "onClick"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23},
                 "from": {"kind": "prop", "ownerId": "function:src/components/elements/modal/ModalDismissButton.tsx#ModalDismissButton", "name": "onClick"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"}
               },
@@ -140791,7 +141220,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"},
                 "to": {"kind": "handler", "siteId": "surface-site:20a1ac71ef14738c58aefd9f5862b88f9716aeaa1b554451e4cdfc464af6b29b"}
               }
@@ -150268,7 +150697,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -150298,31 +150727,31 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 447, "column": 18, "startLine": 447, "endLine": 447},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 432, "column": 18, "startLine": 432, "endLine": 432},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:15ad4be9ec7b8af558facb47f06fdd4c00fad45d04bb2ec24098350d93b9595a"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 256, "column": 7, "startLine": 252, "endLine": 265},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 241, "column": 7, "startLine": 237, "endLine": 250},
                 "from": {"kind": "site", "siteId": "surface-site:15ad4be9ec7b8af558facb47f06fdd4c00fad45d04bb2ec24098350d93b9595a"},
                 "to": {"kind": "site", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 256, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 241, "column": 19},
                 "from": {"kind": "site", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"},
                 "to": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 261, "column": 9},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 246, "column": 9},
                 "from": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"}
               },
@@ -150334,7 +150763,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"},
                 "to": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               }
@@ -174573,7 +175002,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -174603,7 +175032,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 419, "column": 13, "startLine": 419, "endLine": 430},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 404, "column": 13, "startLine": 404, "endLine": 415},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:84239dd233f8edccc6d5df7ac2da3b75eb87be5a230d0c6eb01942ce55bfc9ae"}
               },
@@ -174637,7 +175066,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 427, "column": 15},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 412, "column": 15},
                 "from": {"kind": "handler", "siteId": "surface-site:17f0a13b6a17deb747ec86c9ce8c983e063cd9758865d8e1be171c026b5c8387"},
                 "to": {
                   "kind": "prop",
@@ -174653,7 +175082,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 421, "column": 15},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 406, "column": 15},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleScreenshotChange"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/ScreenshotField.tsx#ScreenshotField", "name": "onChange"}
               },
@@ -178171,7 +178600,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -178201,19 +178630,19 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 447, "column": 18, "startLine": 447, "endLine": 447},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 432, "column": 18, "startLine": 432, "endLine": 432},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:15ad4be9ec7b8af558facb47f06fdd4c00fad45d04bb2ec24098350d93b9595a"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 253, "column": 7, "startLine": 252, "endLine": 265},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 238, "column": 7, "startLine": 237, "endLine": 250},
                 "from": {"kind": "site", "siteId": "surface-site:15ad4be9ec7b8af558facb47f06fdd4c00fad45d04bb2ec24098350d93b9595a"},
                 "to": {"kind": "site", "siteId": "surface-site:3f595fef788968f62f1bf19a5e7af640884c15801a5e9919d91094dd8b862f8c"}
               },
               {
                 "kind": "navigate-to",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 253, "column": 12},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 238, "column": 12},
                 "from": {"kind": "site", "siteId": "surface-site:3f595fef788968f62f1bf19a5e7af640884c15801a5e9919d91094dd8b862f8c"},
                 "to": {"kind": "node", "nodeId": "page:src/app/(main)/feedback/page.tsx"}
               }
@@ -182675,7 +183104,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -182705,7 +183134,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 398, "column": 11, "startLine": 398, "endLine": 416},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 383, "column": 11, "startLine": 383, "endLine": 401},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:89d9ede154d0c0864d819c6e94e4bd08599a0470ac74f1eb0fce44c2633e8355"}
               },
@@ -182717,7 +183146,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 405, "column": 13, "startLine": 405, "endLine": 415},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 390, "column": 13, "startLine": 390, "endLine": 400},
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:7d41649fb2c6bdc48838d74b4af170eae3b18267b9ab80a25fe0f020e6e036de"}
               },
@@ -183593,7 +184022,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -183623,13 +184052,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 297, "column": 15, "startLine": 297, "endLine": 297},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 282, "column": 15, "startLine": 282, "endLine": 282},
                 "from": {"kind": "site", "siteId": "surface-site:a919200a170a0ad10614a812a621c341d8ae9e904e0b37227a2df8347e601129"},
                 "to": {"kind": "site", "siteId": "surface-site:4ec92d982f2d7d2a637c0281967fd71b423e2040e5f3bc80bba12ae1e97726d0"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 269, "column": 7, "startLine": 269, "endLine": 271},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 254, "column": 7, "startLine": 254, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:4ec92d982f2d7d2a637c0281967fd71b423e2040e5f3bc80bba12ae1e97726d0"},
                 "to": {"kind": "site", "siteId": "surface-site:ce5aa93ff451531d7ec3594ee95dcd39bd85755a4d05fc723dd1bc23f02afef3"}
               },
@@ -183647,19 +184076,19 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 269, "column": 48},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 254, "column": 48},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/ModalDismissButton.tsx#ModalDismissButton", "name": "onClick"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23},
                 "from": {"kind": "prop", "ownerId": "function:src/components/elements/modal/ModalDismissButton.tsx#ModalDismissButton", "name": "onClick"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"}
               },
@@ -183671,7 +184100,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"},
                 "to": {"kind": "handler", "siteId": "surface-site:20a1ac71ef14738c58aefd9f5862b88f9716aeaa1b554451e4cdfc464af6b29b"}
               }
@@ -184411,7 +184840,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -184441,31 +184870,31 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 332, "column": 14, "startLine": 332, "endLine": 332},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 317, "column": 14, "startLine": 317, "endLine": 317},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:e7fc01c7d0fd9e11d2bec73082ca203be674cb1e4392dea2aefd56e0af682033"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 256, "column": 7, "startLine": 252, "endLine": 265},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 241, "column": 7, "startLine": 237, "endLine": 250},
                 "from": {"kind": "site", "siteId": "surface-site:e7fc01c7d0fd9e11d2bec73082ca203be674cb1e4392dea2aefd56e0af682033"},
                 "to": {"kind": "site", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 256, "column": 19},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 241, "column": 19},
                 "from": {"kind": "site", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"},
                 "to": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 261, "column": 9},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 246, "column": 9},
                 "from": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"}
               },
@@ -184477,7 +184906,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 29},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 29},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal", "name": "onOpenChange"},
                 "to": {"kind": "handler", "siteId": "surface-site:d9d198e20b757d54c173b61a8266ece9299610ae725eb53757276159c3388a12"}
               }
@@ -185507,7 +185936,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -185537,7 +185966,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 379, "column": 11, "startLine": 379, "endLine": 396},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 364, "column": 11, "startLine": 364, "endLine": 381},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:51754c20b0e3843cbef7f21671d40705199ee7b23a8fcdf314f986dd545647d0"}
               },
@@ -185549,7 +185978,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 386, "column": 13, "startLine": 386, "endLine": 395},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 371, "column": 13, "startLine": 371, "endLine": 380},
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:ba69d3867129257bb1ff5d4c499a440acf12d85c76e362d965013a00ab4fc0fc"}
               },
@@ -192381,7 +192810,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -192411,19 +192840,19 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 332, "column": 14, "startLine": 332, "endLine": 332},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 317, "column": 14, "startLine": 317, "endLine": 317},
                 "from": {"kind": "site", "siteId": "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"},
                 "to": {"kind": "site", "siteId": "surface-site:e7fc01c7d0fd9e11d2bec73082ca203be674cb1e4392dea2aefd56e0af682033"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 253, "column": 7, "startLine": 252, "endLine": 265},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 238, "column": 7, "startLine": 237, "endLine": 250},
                 "from": {"kind": "site", "siteId": "surface-site:e7fc01c7d0fd9e11d2bec73082ca203be674cb1e4392dea2aefd56e0af682033"},
                 "to": {"kind": "site", "siteId": "surface-site:3f595fef788968f62f1bf19a5e7af640884c15801a5e9919d91094dd8b862f8c"}
               },
               {
                 "kind": "navigate-to",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 253, "column": 12},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 238, "column": 12},
                 "from": {"kind": "site", "siteId": "surface-site:3f595fef788968f62f1bf19a5e7af640884c15801a5e9919d91094dd8b862f8c"},
                 "to": {"kind": "node", "nodeId": "page:src/app/(main)/feedback/page.tsx"}
               }
@@ -208165,7 +208594,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -208189,13 +208618,13 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 294, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 279, "column": 7},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onExitComplete"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30},
                 "from": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onExitComplete"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete"}
               }
@@ -210200,7 +210629,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:f415582affa21e816aa7b53f1220cb2f9a8cd58dd01ca9e9c2fe122874a9c890"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -210224,13 +210653,13 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 294, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 279, "column": 7},
                 "from": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onExitComplete"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30},
                 "from": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onExitComplete"},
                 "to": {"kind": "node", "nodeId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete"}
               }
@@ -218708,7 +219137,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 290, "column": 5, "startLine": 290, "endLine": 457},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 275, "column": 5, "startLine": 275, "endLine": 442},
                 "from": {"kind": "site", "siteId": "surface-site:40d31891acc9b62ac69d528424f805bf35477a8c6bebe83e356e44ecacd107c5"},
                 "to": {"kind": "site", "siteId": "surface-site:17800a74d4c30ebe4d2260dd8c1cbcb34af1d6430ad8e8e38196768cdbec46e5"}
               },
@@ -218738,7 +219167,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 292, "column": 7},
+                "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 277, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:851b1f4d49747d9922caed3af1e16d7bd0c35ea7a49d70507b86884b462952df"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/modal/modal.tsx#Modal", "name": "onOpenChange"}
               },
@@ -244089,7 +244518,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 350, "column": 19},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 335, "column": 19},
         "anchor": {
           "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
           "syntaxHash": "d0abcd84398bc2d79ba1007bcaf486748457baab386bc142f30e63612819592c",
@@ -244113,7 +244542,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 350, "column": 19},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 335, "column": 19},
         "anchor": {
           "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
           "syntaxHash": "d0abcd84398bc2d79ba1007bcaf486748457baab386bc142f30e63612819592c",
@@ -250414,7 +250843,7 @@
       {
         "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
         "message": "描画値を静的に解決できません。",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 357, "column": 16},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 342, "column": 16},
         "anchor": {
           "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
           "syntaxHash": "df51653efd30b31501c7f2f67e128a1fd0a8debd96c19a1bb1d11bcd984b61f5",
@@ -250437,7 +250866,7 @@
       {
         "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
         "message": "描画値を静的に解決できません。",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 357, "column": 16},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 342, "column": 16},
         "anchor": {
           "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
           "syntaxHash": "df51653efd30b31501c7f2f67e128a1fd0a8debd96c19a1bb1d11bcd984b61f5",
@@ -267690,17 +268119,22 @@
       },
       {
         "id": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
-        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 642, "column": 38},
+        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 678, "column": 38},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
-        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 608, "column": 39},
+        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 644, "column": 39},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/feedback/adapter.ts#collectScreenshotKeys",
         "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 491, "column": 31},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/feedback/adapter.ts#createFeedback",
+        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 606, "column": 31},
         "kind": "symbol"
       },
       {
@@ -267726,6 +268160,11 @@
       {
         "id": "function:src/app/(main)/feedback/adapter.ts#getFeedbackCounts",
         "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 110, "column": 34},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/feedback/adapter.ts#isFeedbackSaved",
+        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 621, "column": 32},
         "kind": "symbol"
       },
       {
@@ -273458,42 +273897,37 @@
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 113, "column": 30},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 95, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 134, "column": 13},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 116, "column": 13},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/callback:useEffect:1/check",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 138, "column": 19},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 120, "column": 19},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleClose",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 237, "column": 23},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 222, "column": 23},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleExitComplete",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 239, "column": 30},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 224, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/handleScreenshotChange",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 200, "column": 34},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 182, "column": 34},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal/onSubmit",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 209, "column": 20},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#toFeedbackFormData",
-        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 85, "column": 28},
+        "source": {"file": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "line": 191, "column": 20},
         "kind": "symbol"
       },
       {
@@ -273518,22 +273952,37 @@
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
-        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37},
+        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 151, "column": 37},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37},
+        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 27, "column": 37},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
-        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 142, "column": 37},
+        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 96, "column": 37},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/FeedbackModal/feedbackFormData.ts#toFeedbackFormData",
+        "source": {"file": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "line": 6, "column": 35},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/FeedbackModal/saveFeedback.ts#saveFeedback",
+        "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 28, "column": 29},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/FeedbackModal/schema.ts#isFilledUpTo",
+        "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 39, "column": 22},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/schema.ts#truncatedText",
-        "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 68, "column": 23},
+        "source": {"file": "src/components/blocks/FeedbackModal/schema.ts", "line": 109, "column": 23},
         "kind": "symbol"
       },
       {
@@ -275931,48 +276380,63 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/lib/storage/feedbackElementImages.ts#elementImageKey",
+        "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 16, "column": 32},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/storage/feedbackElementImages.ts#putElementImage",
+        "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 20, "column": 32},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/storage/feedbackImages.ts#deleteFeedbackImages",
+        "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 57, "column": 37},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/storage/feedbackImages.ts#detectFeedbackImageType",
+        "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 42, "column": 40},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/storage/feedbackImages.ts#getFeedbackImageBucket",
+        "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 15, "column": 39},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/storage/feedbackImages.ts#startsWithBytes",
+        "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 25, "column": 25},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#buildScreenshotKey",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 77, "column": 35},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 35, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 118, "column": 33},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/lib/storage/feedbackScreenshots.ts#detectScreenshotType",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 62, "column": 37},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 76, "column": 33},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 136, "column": 30},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshotBucket",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 22, "column": 29},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 94, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 87, "column": 32},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#putScreenshot",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 91, "column": 30},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/lib/storage/feedbackScreenshots.ts#startsWithBytes",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 45, "column": 25},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 49, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/feedbackScreenshots.ts#validateScreenshotFile",
-        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 32, "column": 39},
+        "source": {"file": "src/lib/storage/feedbackScreenshots.ts", "line": 24, "column": 39},
         "kind": "symbol"
       },
       {"id": "function:src/lib/supabase/client.ts#createClient", "source": {"file": "src/lib/supabase/client.ts", "line": 5, "column": 29}, "kind": "symbol"},
@@ -280049,8 +280513,18 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/components/blocks/FeedbackModal/feedbackFormData.ts",
+        "source": {"file": "src/components/blocks/FeedbackModal/feedbackFormData.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/components/blocks/FeedbackModal/index.ts",
         "source": {"file": "src/components/blocks/FeedbackModal/index.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/FeedbackModal/saveFeedback.ts",
+        "source": {"file": "src/components/blocks/FeedbackModal/saveFeedback.ts", "line": 1, "column": 1},
         "kind": "symbol"
       },
       {
@@ -281625,6 +282099,7 @@
       },
       {"id": "module:src/lib/create-style-context.tsx", "source": {"file": "src/lib/create-style-context.tsx", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/currentUser.ts", "source": {"file": "src/lib/currentUser.ts", "line": 1, "column": 1}, "kind": "symbol"},
+      {"id": "module:src/lib/feedbackElement.ts", "source": {"file": "src/lib/feedbackElement.ts", "line": 2, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/formatters.ts", "source": {"file": "src/lib/formatters.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/getSessionActionData.ts", "source": {"file": "src/lib/getSessionActionData.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/groupByJstMonth.ts", "source": {"file": "src/lib/groupByJstMonth.ts", "line": 1, "column": 1}, "kind": "symbol"},
@@ -281666,6 +282141,17 @@
         "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 1, "column": 1},
         "kind": "symbol"
       },
+      {
+        "id": "module:src/lib/storage/feedbackElementImages.ts",
+        "source": {"file": "src/lib/storage/feedbackElementImages.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/lib/storage/feedbackImageRules.ts",
+        "source": {"file": "src/lib/storage/feedbackImageRules.ts", "line": 2, "column": 1},
+        "kind": "symbol"
+      },
+      {"id": "module:src/lib/storage/feedbackImages.ts", "source": {"file": "src/lib/storage/feedbackImages.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {
         "id": "module:src/lib/storage/feedbackScreenshotRules.ts",
         "source": {"file": "src/lib/storage/feedbackScreenshotRules.ts", "line": 1, "column": 1},
@@ -281743,6 +282229,7 @@
         "kind": "symbol"
       },
       {"id": "rpc:count_scenario_players", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35}, "kind": "symbol"},
+      {"id": "rpc:create_feedback", "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 611, "column": 29}, "kind": "symbol"},
       {"id": "rpc:create_session_transaction", "source": {"file": "src/app/(main)/sessions/new/adapter.ts", "line": 170, "column": 65}, "kind": "symbol"},
       {"id": "rpc:get_current_user", "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 33, "column": 32}, "kind": "symbol"},
       {"id": "rpc:register_current_user", "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29}, "kind": "symbol"},

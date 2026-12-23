@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/feedbackElements.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、要素の情報の読み書きの権限と、投稿と要素を作るRPCの保存・原子性・拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
@@ -146,6 +150,10 @@
     {
       "path": "src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否を検証する。"
     },
     {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",

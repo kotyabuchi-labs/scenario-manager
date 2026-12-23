@@ -30,6 +30,7 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { toFeedbackFormData } from './feedbackFormData';
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
@@ -80,25 +81,6 @@ type EditTarget = Pick<
   'category' | 'title' | 'description'
 > & {
   feedbackId: string;
-};
-
-const toFeedbackFormData = ({
-  category,
-  title,
-  description,
-  screenshot,
-}: FeedbackFormValues) => {
-  const formData = new FormData();
-  formData.set('category', category);
-  formData.set('title', title);
-  formData.set('description', description);
-  formData.set('pageUrl', window.location.href);
-  formData.set(
-    'browserInfo',
-    `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
-  );
-  if (!isNil(screenshot)) formData.set('screenshot', screenshot);
-  return formData;
 };
 
 type FeedbackModalProps = {
@@ -218,7 +200,10 @@ export const FeedbackModal = ({
       try {
         const result = isEditMode
           ? await updateFeedbackAction(editTarget.feedbackId, data)
-          : await createFeedbackAction(toFeedbackFormData(data));
+          : await createFeedbackAction(
+              toFeedbackFormData(data),
+              data.element ?? null,
+            );
 
         if (!result.success) {
           setServerError(result.error?.message ?? failureMessage);

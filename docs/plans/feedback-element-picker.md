@@ -154,7 +154,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 2-1. メモリー上の R2
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/__tests__/helpers/integrationBucket.ts`（新規）、`vitest.integration.verified.setup.ts`
@@ -164,7 +164,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 2-2. 要素つきの投稿の fixture
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `e2e/fixtures/notification.ts`、`src/__tests__/helpers/integrationFixture.ts`、`scripts/e2e/notificationIntegrationPolicy.ts`
@@ -172,8 +172,8 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check`、`pnpm typecheck`、`pnpm test:e2e-tools`、既存の統合テスト
-- [ ] 区切りでまとめる（区切り: Batch 4）。コミット
+- [x] `pnpm check`、`pnpm typecheck`、`pnpm test:e2e-tools`、既存の統合テスト
+- [x] 区切りでまとめる（区切り: Batch 4）。コミット
 
 ## Batch 3: 保存
 
@@ -181,23 +181,23 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 3-1. 保存先の共通化
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `src/lib/storage/feedbackScreenshots.ts`、`src/lib/storage/feedbackElementImages.ts`・`feedbackElementRules.ts`（新規）
-- 変更内容: 形式の判定（先頭のバイト）とバケットの取得を共用し、要素のキー・put・get を足す。スクリーンショットのキーの形式検査は変えない（`feedback-elements/…` を `screenshot_url` に入れて、他人の画像を読む・消す操作を防いでいる）
+- 対象ファイル: `src/lib/storage/feedbackScreenshots.ts`、`src/lib/storage/feedbackImages.ts`（共用）・`feedbackElementImages.ts`・`feedbackImageRules.ts`、`src/lib/feedbackElement.ts`（新規）
+- 変更内容: 形式の判定（先頭のバイト）とバケットの取得を共用し、要素のキー・put を足す。スクリーンショットのキーの形式検査は変えない（`feedback-elements/…` を `screenshot_url` に入れて、他人の画像を読む・消す操作を防いでいる）
 
 ### Step 3-2. 要素の入力の検査
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.validation.server-limits`、`feedback.element.validation.image-limits`
-- 対象ファイル: `src/components/blocks/FeedbackModal/{schema,actions}.ts`、`__tests__/actions.test.ts`、統合テスト `src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts`（新規）
-- 変更内容: 要素が不正なら投稿ごと拒否する（`pageUrl` のように切り詰めない）。文字数はコードポイントで数え、Postgres の `char_length` に合わせる
+- 対象ファイル: `src/components/blocks/FeedbackModal/{schema,actions}.ts`・`feedbackFormData.ts`・`saveFeedback.ts`（新規）、`__tests__/actions.test.ts`、統合テスト `src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts`（新規）
+- 変更内容: 要素が不正なら投稿ごと拒否する（`pageUrl` のように切り詰めない）。文字数はコードポイントで数え、Postgres の `char_length` に合わせる。要素は FormData に入れず、Action の2つ目の引数で渡す（JSON に詰めると、台帳の抽出器が送信の経路を追えなくなる）
 
 ### Step 3-3. 投稿と要素と画像をまとめて保存する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.rule.saved-with-post`、`feedback.element.rule.one-per-post`
 - 対象ファイル: Step 3-2 と同じ
@@ -208,7 +208,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 3-4. 要素の読み書きの権限
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.access.moderator-only-read`、`feedback.element.access.own-post-only`
 - 対象ファイル: `src/app/(main)/feedback/__tests__/feedbackElements.integration.test.ts`（新規）
@@ -216,7 +216,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 3-5. コミット ID の保存
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.rule.app-version-of-sender`、`feedback.rule.app-version-format`
 - 対象ファイル: Step 3-2 と同じ
@@ -224,8 +224,8 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 3
 
-- [ ] 5つの Step の受け入れテスト、軽い検査
-- [ ] 区切りでまとめる（区切り: Batch 4）。`/review-diff` → 修正 → コミット
+- [x] 5つの Step の受け入れテスト、軽い検査
+- [x] 区切りでまとめる（区切り: Batch 4）。`/review-diff` → 修正 → コミット
 
 ## Batch 4: 削除と画像の取得
 
@@ -262,7 +262,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 - 満たす criteria: `feedback.element.access.image-moderator-only`
 - 対象ファイル: `src/app/api/feedback/elements/[feedbackId]/image/route.ts`（新規）と単体テスト・統合テスト、`e2e/ledger/contracts/storage-routes.json`、`e2e/storage-routes.spec.ts`
-- 変更内容: ULID の検査 → ログイン → 運営 → 要素の行（RLS を通す）→ R2。`Content-Type` は PNG・JPEG・WebP のどれかに限り、`X-Content-Type-Options: nosniff` を付ける。運営には送ったものと同じバイト列が返ることも確かめる
+- 変更内容: ULID の検査 → ログイン → 運営 → 要素の行（RLS を通す）→ R2（`feedbackElementImages.ts` に get を足す）。`Content-Type` は PNG・JPEG・WebP のどれかに限り、`X-Content-Type-Options: nosniff` を付ける。運営には送ったものと同じバイト列が返ることも確かめる
 
 ### Review Checkpoint: Batch 4（区切り1）
 
@@ -505,7 +505,7 @@ PR の CI が通ったあと、次の順で進める。どれも確認を取っ�
 |---|---|
 | `supabase/migrations/<番号>_add_feedback_elements.sql` | テーブル・列・索引・RPC |
 | `src/__tests__/helpers/integrationBucket.ts` | メモリー上の R2 |
-| `src/lib/storage/feedbackElementImages.ts`・`feedbackElementRules.ts` | 要素の画像の保存と規則 |
+| `src/lib/storage/feedbackElementImages.ts`・`feedbackImages.ts`・`feedbackImageRules.ts`、`src/lib/feedbackElement.ts` | 要素の画像の保存と規則 |
 | `src/app/api/feedback/elements/[feedbackId]/image/route.ts` | 運営だけに画像を返す |
 | `src/components/blocks/FeedbackModal/elementPicker/` | 選択の画面・読み取り・画像化 |
 | `src/components/blocks/FeedbackModal/{ElementField,AttachmentRemoveButton}.tsx` | 添付欄と×ボタン |

@@ -1,5 +1,6 @@
 import { beforeEach, vi } from 'vitest';
 
+import { resetIntegrationBucket } from './src/__tests__/helpers/integrationBucket';
 import { readIntegrationConnection } from './src/__tests__/helpers/integrationFixture';
 
 const connection = readIntegrationConnection();
@@ -7,7 +8,7 @@ process.env.NEXT_PUBLIC_SUPABASE_URL = connection.manifest.apiUrl;
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = connection.anonKey;
 Reflect.deleteProperty(process.env, 'SUPABASE_SERVICE_ROLE_KEY');
 
-// production server/auth/adapter/RPCは実物を使用し、Nextのrequest境界だけを置換する。
+// production server/auth/adapter/RPCは実物を使用し、Nextのrequest境界と、手元に無いR2だけを置換する。
 vi.mock('next/headers', async () => {
   const { integrationCookies } = await import(
     './src/__tests__/helpers/integrationRequest'
@@ -15,5 +16,18 @@ vi.mock('next/headers', async () => {
   return { cookies: async () => integrationCookies() };
 });
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@opennextjs/cloudflare', async () => {
+  const { integrationBucket } = await import(
+    './src/__tests__/helpers/integrationBucket'
+  );
+  return {
+    getCloudflareContext: () => ({
+      env: { FEEDBACK_SCREENSHOTS: integrationBucket },
+    }),
+  };
+});
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  resetIntegrationBucket();
+});

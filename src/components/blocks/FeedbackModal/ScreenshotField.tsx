@@ -13,7 +13,7 @@ import {
   type FileUploadFileAcceptDetails,
 } from '@/components/elements/file-upload';
 import { resizeImageKeepAspect } from '@/lib/image';
-import { FEEDBACK_SCREENSHOT_TYPES } from '@/lib/storage/feedbackScreenshotRules';
+import { FEEDBACK_IMAGE_TYPES } from '@/lib/storage/feedbackImageRules';
 
 import type { FieldErrorProps } from '@/components/elements/field-error/field-error';
 
@@ -145,7 +145,7 @@ export const ScreenshotField = ({
             isPreparing ? '画像を準備中…' : 'スクリーンショットを添付'
           }
           triggerIcon={<Camera size={18} aria-hidden />}
-          accept={FEEDBACK_SCREENSHOT_TYPES.join(',')}
+          accept={FEEDBACK_IMAGE_TYPES.join(',')}
           minFileSize={1}
           disabled={disabled}
           onFileAccept={handleSelect}

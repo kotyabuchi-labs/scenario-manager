@@ -66,6 +66,13 @@ const USER_ROW_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
+/** フィードバックの作成と要素の case のセッション。投稿は Action・RPC か fixture が作る。 */
+const FEEDBACK_SESSION = {
+  session: 'created',
+  participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators' | 'feedback'>;
+
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
   Record<string, NotificationCaseDefinition>
@@ -237,6 +244,81 @@ export const NOTIFICATION_CASES: Readonly<
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
+  },
+  // フィードバックの作成と、要素の読み書きの権限。
+  'feedback-create-all-or-nothing': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-text-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-image-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-app-version': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-app-version-format': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-elements-read': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-elements-write-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-elements-one-per-post': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-rpc-shared-screenshot': {
+    operators: {
+      outsider: [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
   },
   // フィードバックの削除。fixture は投稿者の投稿を作る（受付中でない投稿は variant で状態を変えて作る）。
   'feedback-delete': {
