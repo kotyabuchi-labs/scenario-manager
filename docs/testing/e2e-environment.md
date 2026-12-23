@@ -56,7 +56,7 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 
 Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
 
-- クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さない。スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `public.ecr.aws/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
+- スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `ghcr.io/supabase/<名前>` の名前を付け直す（取得元は `environmentProbe.ts` の `IMAGE_REGISTRY` から読む）。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
 - ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
 - Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
 - 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:legacy:local --project chromium` が成功した。
@@ -72,6 +72,10 @@ Windowsのコンソール中断run `ec388f20b189`では、プロセスツリー�
 レビューでchildの終了待ちとnative CLI実体の解決を修正後、run `248addee4e6b`でも協調中断を再検証した。cleanup complete、Docker資源0に加え、OSの該当CLIプロセス0・占有lock0を別途確認した。最終の基盤テストは36 files / 679件成功、lint・型検査成功。レビューは全6観点OK（未解消0）で、記録は`docs/reviews/diff-review-2026-11-04-7.md`。
 
 run directoryには`manifest.json`、`owner.json`、`runtime.json`、`replay.json`を保存する。CLIの標準出力/標準エラーは資格情報を含み得るため、`start.private.log`へ保存し、チャットや公開artifactへそのまま出さない。`test-results/`全体はGit対象外。POSIXでは秘密logの作成modeを0600に指定し、WindowsではdirectoryのACLにも依存する。
+
+### イメージの取得元
+
+専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
 
 ### 起動に失敗したときの原因
 

@@ -3,9 +3,9 @@
 # （test:integration:local・test:e2e:legacy:local・quality:changed の専用 Supabase 段）を
 # 回せるように準備する。PC では使わない。
 #
-# クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さないため、
-# Google の Docker Hub ミラー（mirror.gcr.io）から取り、Supabase CLI が既定で探す
-# public.ecr.aws/supabase/<名前> の名前を付け直す。CLI は手元にあるイメージを pull しない。
+# クラウドで取れると確かめてある Google の Docker Hub ミラー（mirror.gcr.io）から取り、
+# 専用 Supabase の起動で CLI が探す名前（<取得元>/supabase/<名前>）を付け直す。
+# CLI は手元にあるイメージを pull しない。
 set -euo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -13,6 +13,9 @@ BIN_DIR="${HOME}/.local/bin"
 
 # CLI の版はゲートが固定している値（environmentSchema.ts）を正とする。
 CLI_VERSION="$(grep -oP "cliVersion: z\.literal\('\K[0-9.]+" "${ROOT}/scripts/e2e/environmentSchema.ts")"
+
+# イメージの取得元は、専用 Supabase の起動が固定している値（environmentProbe.ts）を正とする。
+IMAGE_REGISTRY="$(grep -oP "^const IMAGE_REGISTRY = '\K[^']+" "${ROOT}/scripts/e2e/environmentProbe.ts")"
 
 # 専用 Supabase が起動する5つのサービス（ほかは environmentProbe.ts で除外している）。
 # 値は CLI の Dockerfile の段の名前（FROM ... AS <名前>）。
@@ -54,7 +57,7 @@ pull_images() {
   awk '$1 == "FROM" && $3 == "AS" { print $2, $4 }' <<<"${dockerfile}" |
     while read -r image stage; do
       [[ "${stage}" =~ ${NEEDED_STAGES} ]] || continue
-      local target="public.ecr.aws/supabase/${image##*/}"
+      local target="${IMAGE_REGISTRY}/supabase/${image##*/}"
       if docker image inspect "${target}" >/dev/null 2>&1; then
         echo "取得済み: ${target}"
         continue

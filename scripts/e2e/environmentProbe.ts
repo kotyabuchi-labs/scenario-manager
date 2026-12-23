@@ -41,6 +41,8 @@ import type {
 import type { StartFailure } from './environmentStartFailure';
 
 const PORTS = ISOLATED_SUPABASE_PORTS;
+// CLIの既定のpublic.ecr.awsは、CIの共用IPで匿名取得の上限に当たる。公式が同じイメージを配るghcr.ioを使う。
+const IMAGE_REGISTRY = 'ghcr.io';
 const EXCLUDED_SERVICES = [
   'realtime',
   'imgproxy',
@@ -402,7 +404,12 @@ const probeWithSignal = async (
           await runLocalCommand(
             'supabase',
             ['start', '--workdir', workdir, '--exclude', EXCLUDED_SERVICES],
-            { cwd: workdir, env, signal, log },
+            {
+              cwd: workdir,
+              env: { ...env, SUPABASE_INTERNAL_IMAGE_REGISTRY: IMAGE_REGISTRY },
+              signal,
+              log,
+            },
           );
         } catch (error) {
           // 中断で止めたCLIの出力からは、起動の失敗の原因を読み取らない。

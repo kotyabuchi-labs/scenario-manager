@@ -191,6 +191,19 @@ describe('probeEnvironmentの診断と中断境界', () => {
     expect(release).toHaveBeenCalledTimes(1);
   });
 
+  it('イメージの取得元は、親の環境変数によらずghcr.ioに固定する', async () => {
+    vi.stubEnv('SUPABASE_INTERNAL_IMAGE_REGISTRY', 'public.ecr.aws');
+    try {
+      await probeEnvironment(root);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(startCalls()).toHaveLength(1);
+    expect(startCalls()[0]?.[2].env).toMatchObject({
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: 'ghcr.io',
+    });
+  });
+
   it.each([
     { isAborted: false, title: '起動の失敗は原因を分類して記録する' },
     { isAborted: true, title: '中断で止めた起動は原因を分類しない' },
