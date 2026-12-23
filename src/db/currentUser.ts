@@ -1,10 +1,10 @@
 import { isNil } from 'ramda';
 
+import { selectCurrentUser, type UserRow } from './helpers';
+
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
-
-import type { UserRow } from './helpers';
 
 /**
  * ログイン中の本人の行を、公開しない列も含めて取得する。未登録なら null。
@@ -13,9 +13,7 @@ import type { UserRow } from './helpers';
 export const getCurrentUser = async (): Promise<Result<UserRow | null>> => {
   try {
     const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .rpc('get_current_user')
-      .maybeSingle();
+    const { data, error } = await selectCurrentUser(supabase).maybeSingle();
 
     if (!isNil(error)) return err(new Error(error.message));
     return ok(isNil(data) ? null : camelCaseKeys(data));
