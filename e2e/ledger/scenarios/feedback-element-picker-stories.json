@@ -1,0 +1,179 @@
+[
+  {
+    "scenarioId": "feedback-element-picker-stories",
+    "title": "フィードバックに添える画面の要素を選ぶ",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-element-start-cancel",
+        "title": "「画面の要素を選ぶ」で元の画面と案内が出て、キャンセルか Esc で書きかけのままダイアログに戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.pick.start",
+          "feedback.element.pick.cancel",
+          "feedback.element.a11y.start-announced"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:e5c3fcee72aa4eeeec4193c738d96fa59fe3bbad41740674d9635d7e37ce18ea",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-hover",
+        "title": "マウスを重ねた要素に枠と文言か種類が出て、スクロールしても枠が要素に付いていく",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": ["feedback.element.pick.hover-outline"],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/elementPicker/ElementHighlight.tsx#ElementHighlight",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-click",
+        "title": "要素をクリックすると選ばれ、画面の移動もボタンの操作も起きずに書きかけのダイアログへ戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.pick.click",
+          "feedback.element.pick.no-page-action",
+          "feedback.element.pick.nearest-control",
+          "feedback.element.pick.disabled-control"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-keyboard",
+        "title": "キーボードだけで、Tab で移った要素に枠が付き、Enter でその要素が選ばれる",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.a11y.keyboard",
+          "feedback.element.a11y.focus-return"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/elementPicker/ElementPicker.tsx#ElementPicker",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-touch",
+        "title": "タップした要素に枠が付き、別の要素をタップすると枠が移り、「この要素を選ぶ」で決まる",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.pick.touch-confirm",
+          "feedback.element.pick.touch-change"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:4740835cf9d2f5bbbdc12c1156defad5efa8a261ed89825fec2f6e3957a3d612",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-guide-move",
+        "title": "「案内を上へ移す」を押すと案内が上に移り、隠れていた下のナビの項目を選べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": ["feedback.element.pick.touch-guide-move"],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0f9de2ccc43521307daf039438cbf934607dd921b2a45f4bf7e46b2e33403a11",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

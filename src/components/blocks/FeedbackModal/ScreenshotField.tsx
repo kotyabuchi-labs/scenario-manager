@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { AttachmentRemoveButton } from './AttachmentRemoveButton';
 import * as styles from './styles';
+import { useObjectUrl } from './useObjectUrl';
 
-import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import {
   FileUpload,
@@ -45,7 +46,7 @@ export const ScreenshotField = ({
   error,
   disabled,
 }: ScreenshotFieldProps) => {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewUrl = useObjectUrl(value);
   const [isPreparing, setIsPreparing] = useState(false);
   const preparation = useRef<AbortController | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -53,16 +54,6 @@ export const ScreenshotField = ({
   // ボタンが差し替わった後にフォーカスを移す先
   const pendingFocus = useRef<FocusTarget | null>(null);
   const hasPreview = !isNil(value) && !isNil(previewUrl);
-
-  useEffect(() => {
-    if (isNil(value)) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(value);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [value]);
 
   useEffect(() => {
     const target = pendingFocus.current;
@@ -114,28 +105,28 @@ export const ScreenshotField = ({
   };
 
   return (
-    <div className={styles.screenshot}>
+    <div className={styles.screenshot({ isAttached: hasPreview })}>
       {hasPreview ? (
-        <div className={styles.screenshotPreview}>
-          {/* biome-ignore lint/performance/noImgElement: 選んだファイルの Object URL を表示するため */}
-          <img
-            className={styles.screenshotThumbnail}
-            src={previewUrl}
-            alt="添付するスクリーンショット"
-          />
+        <section
+          aria-label="添付したスクリーンショット"
+          className={styles.screenshotPreview}
+        >
+          <div className={styles.attachmentFrame}>
+            {/* biome-ignore lint/performance/noImgElement: 選んだファイルの Object URL を表示するため */}
+            <img
+              className={styles.screenshotThumbnail}
+              src={previewUrl}
+              alt="添付するスクリーンショット"
+            />
+            <AttachmentRemoveButton
+              ref={removeButtonRef}
+              label="スクリーンショットを外す"
+              disabled={disabled}
+              onClick={handleRemove}
+            />
+          </div>
           <span className={styles.screenshotFilename}>{value.name}</span>
-          <Button
-            ref={removeButtonRef}
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label="スクリーンショットを外す"
-            disabled={disabled}
-            onClick={handleRemove}
-          >
-            外す
-          </Button>
-        </div>
+        </section>
       ) : (
         // 縮小中も押せるままにする（無効にするとフォーカスが外れる。選び直せば前の処理は捨てる）
         <FileUpload

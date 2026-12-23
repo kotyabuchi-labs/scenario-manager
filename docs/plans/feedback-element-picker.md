@@ -31,7 +31,7 @@
 | 選んでいる間の操作の止め方 | `window` の capture で pointer・mouse・click・auxclick・contextmenu・dragstart・submit・Enter・Space・Esc を止める。押せない部品と iframe は、選んでいる間だけ `pointer-events: none` にし、座標と矩形で探す | 画面のスクロールをそのまま使える。押せない部品がイベントを出さないブラウザーでも選べる | 透明な全画面の層: 内側のスクロール領域のホイール・指の操作を奪う |
 | 選択画面の置き場所 | body の**先頭**に Portal の入れ物を差し込み、始まったら案内にフォーカスを移す | 末尾に置くと、案内の次の Tab がブラウザーの外に出る | body の末尾 |
 | 画像化 | `captureElementImage(element): Promise<File \| null>` に隔離し、動的 import する。クローンの入力値の消去、500KB以下への縮小、失敗時の null はこの関数の責務 | 初期の読み込みを増やさない。テストで差し替えられる | — |
-| 画像化ライブラリ | `modern-screenshot` 4.7.0（MIT、依存なし、圧縮後約14KB）。`onCloneNode` で入力値を消し、`timeout` を短くする | 手元の Chromium で試し、`oklch()`・`color-mix()`・疑似要素・SVG を描けた。別ドメインの画像が読めなくても、そこだけ空けて描き切る。300枚のカードを含む大きい要素でも約0.9秒 | `html-to-image` 2.3.3: 別ドメインの画像が読めないと既定では全体が失敗し、2系は直近2日で10回以上リリースされている。`html2canvas`: CSS の色を自前で解釈する作りで、`oklch()` に合わないと判断した（試していない） |
+| 画像化ライブラリ | `modern-screenshot` 4.7.0（MIT、依存なし、圧縮後約14KB）。`onCloneEachNode` で要素ごとに入力値を消し（`onCloneNode` は一番外側の1回しか呼ばれず、中の入力欄に残る）、`timeout` を短くする | 手元の Chromium で試し、`oklch()`・`color-mix()`・疑似要素・SVG を描けた。別ドメインの画像が読めなくても、そこだけ空けて描き切る。300枚のカードを含む大きい要素でも約0.9秒 | `html-to-image` 2.3.3: 別ドメインの画像が読めないと既定では全体が失敗し、2系は直近2日で10回以上リリースされている。`html2canvas`: CSS の色を自前で解釈する作りで、`oklch()` に合わないと判断した（試していない） |
 | ×ボタン | 共通部品 `AttachmentRemoveButton`（見た目26px、押せる範囲44px、`#e3e8e5` 相当のトークン）。フォーカスリングは `_focusVisible`（キーボードで操作しているとき）だけ出す | スクリーンショットと要素で同じ見た目にする。要素を選んだあとの戻り先になるので、キーボードの人に位置が見える必要がある | 個別に作る、リングを常に出さない |
 
 ## 前提条件
@@ -273,7 +273,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 5-1. ×ボタンの共通部品
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.screenshot.remove`
 - 対象ファイル: `src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx` と Story（新規）、`ScreenshotField.tsx`・`ScreenshotField.stories.tsx`、`styles.ts`、`FeedbackModal.test.tsx`
@@ -281,7 +281,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 5-2. 入口
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.entry`、`feedback.element.pick.not-in-edit`
 - 対象ファイル: `ElementField.tsx` と Story（新規）、`FeedbackModal.tsx`、`FeedbackModal.test.tsx`
@@ -289,38 +289,38 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
+- [x] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
 
 ## Batch 6: 要素の選択（PC）
 
 ### Step 6-1. 始める・やめる
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.start`、`feedback.element.pick.cancel`、`feedback.element.a11y.start-announced`
-- 対象ファイル: `elementPicker/{ElementPicker.tsx,useElementPicker.ts,styles.ts}`（新規）、`FeedbackModal.tsx`、`src/styles/tokens/zIndex.ts`、`.storybook/tests/feedback-element-picker.spec.ts`（新規）
+- 対象ファイル: `elementPicker/{ElementPicker.tsx,PickerGuide.tsx,ElementHighlight.tsx,findElementAt.ts,styles.ts}`（新規）、`FeedbackModal.tsx`、`src/styles/tokens/zIndex.ts`、`.storybook/tests/feedback-element-picker.spec.ts`（新規）
 - 変更内容:
   - `isPicking` の間は `Modal` を閉じ、`onExitComplete` での `reset` をしない
   - `role="status"` の枠を先に出し、文言をあとから入れて読み上げさせる
   - 重なりの順は `dropdown`（1350）より上のトークンを足す
   - 閉じる動きの間（約200ms）は、ダイアログ自身を選ぶ対象から外す
-  - 内側の `Modal` を閉じても、親の `onOpenChange` は呼ばれない（親は開いたまま）ことをテストで確かめる
+  - Ark の Drawer は、親が `open` を false にして閉じたときも、閉じる動きの終わりに `onOpenChange` を呼ぶ。選んでいる間は親に伝えず、書きかけを残す（本物の入口から始める受け入れテストで確かめる）
   - 選んでいる間にブラウザーの「戻る」などで部品が外れたら、`window` の監視と `pointer-events` の変更を必ず元に戻す
 
 ### Step 6-2. 枠と札
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.hover-outline`、`feedback.element.pick.nearest-control`
 - 対象ファイル: Step 6-1 と同じ
 - 変更内容:
-  - スクロールと画面の大きさの変化に枠を追従させる。枠の位置は CSS 変数で渡す（`biome-ignore` に理由を書く）
+  - 枠がある間は1フレームごとに位置を測り、スクロール・画面の大きさの変化・画像の読み込みによるずれに枠を追従させる。要素が消えたら枠も消す。枠の位置は CSS 変数で渡す（`biome-ignore` に理由を書く）
   - 内側の TDD で `elementPicker/describeElement.ts`（新規）を作る。最寄りの操作部品への昇格、種類の判定、文言（aria-label → 画面の文字 → placeholder の順）
   - 文言からは、`input`・`textarea`・`select`・編集できる領域のほか、**Ark の Select の値の表示（`data-part="value-text"`）も除く**
 
 ### Step 6-3. クリックで選ぶ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.click`、`feedback.element.pick.no-page-action`、`feedback.element.pick.disabled-control`
 - 対象ファイル: Step 6-1 と同じ
@@ -330,13 +330,13 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 6
 
-- [ ] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
+- [x] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
 
 ## Batch 7: スマホとキーボード
 
 ### Step 7-1. タップで確かめて選ぶ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.touch-confirm`、`feedback.element.pick.touch-change`
 - 対象ファイル: `elementPicker/*`、`.storybook/tests/feedback-element-picker.spec.ts`
@@ -344,7 +344,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 7-2. 案内を移す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.pick.touch-guide-move`
 - 対象ファイル: Step 7-1 と同じ
@@ -352,15 +352,15 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 7-3. キーボードとフォーカス
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.a11y.keyboard`、`feedback.element.a11y.focus-return`
 - 対象ファイル: Step 7-1 と同じ、`FeedbackModal.tsx`
-- 変更内容: 内側の TDD で `src/components/elements/modal/modal.tsx` に `getFinalFocus` を足し、`rootProps` の `finalFocusEl` に渡す（選んだあとに閉じると、開く前の要素が選択画面のボタンになり、フォーカスが失われるため。既定の動きは変えない）。フォーカスの移動で枠を動かす。ただし案内のボタンの上の Enter は、そのボタンの操作にする。戻り先は `initialFocus` に関数で渡す
+- 変更内容: 内側の TDD で `src/components/elements/modal/modal.tsx` に `finalFocus` を足し、`rootProps` の `finalFocusEl` に渡す（選んだあとに閉じると、開く前の要素が選択画面のボタンになり、フォーカスが失われるため。既定の動きは変えない）。フォーカスの移動で枠を動かす。ただし案内のボタンの上の Enter は、そのボタンの操作にする。戻り先は `initialFocus` に関数で渡す
 
 ### Review Checkpoint: Batch 7
 
-- [ ] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
+- [x] 受け入れテスト、軽い検査（区切り: Batch 8）。`/review-diff` → コミット
 
 ## Batch 8: 見た目の画像と送信
 

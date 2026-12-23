@@ -210,6 +210,84 @@ describe('FeedbackModal', () => {
     expect(resizeImageKeepAspect).toHaveBeenCalledTimes(2);
   });
 
+  it(
+    '画像の「スクリーンショットを外す」を押してから送ると、画像の無い投稿になる',
+    { meta: { criteria: ['feedback.screenshot.remove'] } },
+    async () => {
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      await user.upload(getScreenshotInput(), makeScreenshot());
+      const attached = within(
+        await dialog.findByRole('region', {
+          name: '添付したスクリーンショット',
+        }),
+      );
+      await user.click(
+        attached.getByRole('button', { name: 'スクリーンショットを外す' }),
+      );
+      await user.type(
+        dialog.getByRole('textbox', { name: /^タイトル/ }),
+        '検索条件を保存したい',
+      );
+      await user.type(
+        dialog.getByRole('textbox', { name: /^詳細/ }),
+        'よく使う条件を残したいです。',
+      );
+      await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+      await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledOnce());
+      const formData = vi.mocked(createFeedbackAction).mock.calls[0]?.[0];
+      expect(formData?.get('title')).toBe('検索条件を保存したい');
+      expect(formData?.has('screenshot')).toBe(false);
+    },
+  );
+
+  it(
+    'どの種類を選んでも「画面の要素を選ぶ」が表示される',
+    { meta: { criteria: ['feedback.element.pick.entry'] } },
+    async () => {
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      const categories = within(
+        dialog.getByRole('radiogroup', { name: '種類' }),
+      );
+
+      for (const label of ['不具合', '画面・操作性', '機能要望', 'その他']) {
+        await user.click(categories.getByText(label, { exact: true }));
+        expect(categories.getByRole('radio', { name: label })).toBeChecked();
+        expect(
+          dialog.getByRole('button', { name: '画面の要素を選ぶ' }),
+        ).toBeVisible();
+      }
+    },
+  );
+
+  it(
+    '編集のダイアログには「画面の要素を選ぶ」が表示されない',
+    { meta: { criteria: ['feedback.element.pick.not-in-edit'] } },
+    async () => {
+      render(
+        <FeedbackModal
+          open
+          onOpenChange={vi.fn()}
+          editTarget={{
+            feedbackId: 'test-feedback',
+            category: FeedbackCategories.BUG.value,
+            title: '表示が崩れる',
+            description: '一覧の表示が崩れます。',
+          }}
+        />,
+      );
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      expect(dialog.getByRole('textbox', { name: /^タイトル/ })).toBeVisible();
+      expect(
+        dialog.queryByRole('button', { name: '画面の要素を選ぶ' }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it('種類を切り替えても添付した画像は残る', async () => {
     const user = userEvent.setup();
     const dialog = await renderDialog();

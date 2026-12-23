@@ -1796,20 +1796,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:d84d78179e70e2942ff455af6ca7cb5424a0948e0dbd8b6dafa46092280bc10c",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:d9e92955349024f728800f51e733f6654c9cd588a3dce4842548875c3cf5cc86",
         "aspect": "contract",
         "layer": null,
