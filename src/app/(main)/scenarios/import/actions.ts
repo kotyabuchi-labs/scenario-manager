@@ -7,10 +7,10 @@ import {
   checkDistributeUrlDuplicate,
   checkScenarioNameDuplicate,
   createScenario,
-  getUserByAuthUserId,
 } from '../adapter';
 import { importFormSchema } from './_components/schema';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { fetchAndParseScenario } from '@/lib/scenario-fetcher';
 import { createClient } from '@/lib/supabase/server';
@@ -36,7 +36,7 @@ export const parseScenarioUrlAction = async (
   }
 
   // ユーザーIDとロールを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err(userResult.error);
   }
@@ -109,7 +109,7 @@ export const createImportedScenarioAction = async (
   }
 
   // ユーザーIDとロールを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err(userResult.error);
   }

@@ -13,7 +13,7 @@ import {
   SessionPhases,
   SessionVisibilities,
 } from '@/db/enum';
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { resolveCurrentAppUserId } from '@/db/helpers';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
@@ -67,7 +67,7 @@ export const getCurrentUserId = async (): Promise<string | null> => {
       return null;
     }
 
-    const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
+    const result = await resolveCurrentAppUserId(supabase);
     return result.success ? result.data : null;
   } catch {
     return null;

@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { NotificationTypes } from '@/db/enum';
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { resolveCurrentAppUserId } from '@/db/helpers';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
@@ -28,7 +28,7 @@ export const getCurrentUserId = async (): Promise<string | null> => {
     data: { user },
   } = await supabase.auth.getUser();
   if (isNil(user)) return null;
-  const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
+  const result = await resolveCurrentAppUserId(supabase);
   return result.success ? result.data : null;
 };
 

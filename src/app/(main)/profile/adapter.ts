@@ -7,38 +7,12 @@ import { err, ok, type Result } from '@/types/result';
 import type { UserRow } from '@/db/helpers';
 
 /**
- * Supabase Auth UID でユーザーを取得する
- */
-export const getUserByAuthUserId = async (
-  authUserId: string,
-): Promise<Result<UserRow | null>> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('auth_user_id', authUserId)
-      .maybeSingle();
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    return ok(data ? camelCaseKeys(data) : null);
-  } catch (e) {
-    return err(
-      e instanceof Error ? e : new Error('ユーザーの取得に失敗しました'),
-    );
-  }
-};
-
-/**
  * ユーザープロフィールを更新する
  */
 export const updateUserProfile = async (
   userId: string,
   input: { userName: string; nickname: string; bio: string | undefined },
-): Promise<Result<UserRow>> => {
+): Promise<Result<Pick<UserRow, 'userName' | 'nickname' | 'bio'>>> => {
   try {
     const supabase = await createDbClient();
 
@@ -63,7 +37,7 @@ export const updateUserProfile = async (
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId)
-      .select()
+      .select('user_name, nickname, bio')
       .single();
 
     if (error) {

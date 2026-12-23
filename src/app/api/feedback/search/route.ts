@@ -79,9 +79,8 @@ export async function GET(request: NextRequest) {
 
   // ログイン中のユーザーIDを取得（投票済みフラグ・自分の投稿フィルタ用）
   const { data: user } = await supabase
-    .from('users')
+    .rpc('get_current_user')
     .select('user_id')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
   const userId = user?.user_id;
 

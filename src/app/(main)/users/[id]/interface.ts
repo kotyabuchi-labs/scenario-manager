@@ -1,15 +1,15 @@
 import type { ParticipantTypes } from '@/db/enum';
 import type {
   GameSessionRow,
+  PublicUserRow,
   ScenarioRow,
   ScenarioSystemRow,
   UserReviewRow,
-  UserRow,
 } from '@/db/helpers';
 import type { ReviewRole } from '@/lib/reviewRole';
 
 // ユーザー型
-type User = UserRow;
+type User = PublicUserRow;
 
 type PlayRole =
   (typeof ParticipantTypes)[keyof typeof ParticipantTypes]['shortLabel'];

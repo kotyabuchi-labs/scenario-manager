@@ -1,10 +1,10 @@
 import type {
   GameSessionRow,
+  PublicUserRow,
   ScenarioRow,
   ScenarioSystemRow,
   TagRow,
   UserReviewRow,
-  UserRow,
   VideoLinkRow,
 } from '@/db/helpers';
 import type { ReviewRole } from '@/lib/reviewRole';
@@ -14,7 +14,7 @@ import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 type Scenario = ScenarioRow;
 type ScenarioSystem = ScenarioSystemRow;
 type Tag = TagRow;
-type User = UserRow;
+type User = PublicUserRow;
 type GameSession = GameSessionRow;
 type UserReview = UserReviewRow;
 type VideoLink = VideoLinkRow;

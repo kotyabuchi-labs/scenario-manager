@@ -8,14 +8,12 @@ import {
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
-  getUserByAuthUserId,
   getUserScenarioPreference,
   setFavorite,
   togglePlayed,
   updateReview,
 } from '../adapter';
 
-import { randomUUID } from 'node:crypto';
 import {
   addParticipant,
   cleanupPreferences,
@@ -49,7 +47,6 @@ import {
 
 describe('Scenario Detail Adapter', () => {
   let mainUserId: string;
-  let mainUserAuthUserId: string;
   let otherUserId: string;
   let systemId: string;
   let scenarioId: string;
@@ -65,7 +62,6 @@ describe('Scenario Detail Adapter', () => {
   beforeAll(async () => {
     const mainUser = await createTestUser();
     mainUserId = mainUser.user_id;
-    mainUserAuthUserId = mainUser.auth_user_id;
 
     const otherUser = await createTestUser();
     otherUserId = otherUser.user_id;
@@ -510,34 +506,6 @@ describe('Scenario Detail Adapter', () => {
         expect(result.data).toHaveProperty('hadScenario');
         expect(typeof result.data.isLike).toBe('boolean');
         expect(typeof result.data.isPlayed).toBe('boolean');
-      }
-    });
-  });
-
-  describe('getUserByAuthUserId', () => {
-    // T-GD-001: 存在しない認証UIDでnullを返す
-    it('存在しない認証UIDでnullを返す', async () => {
-      const nonExistentAuthUserId = randomUUID();
-
-      const result = await getUserByAuthUserId(nonExistentAuthUserId);
-
-      if (result.success) {
-        expect(result.data).toBeNull();
-      } else {
-        // DB接続エラーの場合はテストをスキップ扱い
-        console.warn('DB接続エラー: テストをスキップ', result.error.message);
-        expect(true).toBe(true);
-      }
-    });
-
-    // T-GD-002: 存在する認証UIDでユーザーIDを取得できる
-    it('存在する認証UIDでユーザーIDを取得できる', async () => {
-      const result = await getUserByAuthUserId(mainUserAuthUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data !== null) {
-        expect(result.data).toHaveProperty('userId');
-        expect(result.data.userId.length).toBe(26); // ULIDは26文字
       }
     });
   });

@@ -12,11 +12,7 @@ export const FeedbackBrowseRoute = async () => {
   if (isNil(user)) return <FeedbackBrowseLoginRequired />;
 
   const [{ data: dbUser }, counts] = await Promise.all([
-    supabase
-      .from('users')
-      .select('user_id')
-      .eq('auth_user_id', user.id)
-      .maybeSingle(),
+    supabase.rpc('get_current_user').select('user_id').maybeSingle(),
     getFeedbackCounts(),
   ]);
 

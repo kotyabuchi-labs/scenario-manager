@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import { getUserByAuthUserId, setFavorite, togglePlayed } from './adapter';
+import { setFavorite, togglePlayed } from './adapter';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { createClient } from '@/lib/supabase/server';
 
 const getCurrentUserId = async (): Promise<string> => {
@@ -14,7 +15,7 @@ const getCurrentUserId = async (): Promise<string> => {
   } = await supabase.auth.getUser();
   if (isNil(authUser)) throw new Error('ログインが必要です');
 
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success || isNil(userResult.data)) {
     throw new Error('ユーザー情報を取得できませんでした');
   }

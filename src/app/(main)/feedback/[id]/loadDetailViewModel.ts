@@ -24,9 +24,8 @@ export const getFeedbackDetailViewModel = async (
   if (isNil(authUser)) return null;
 
   const { data: user } = await supabase
-    .from('users')
+    .rpc('get_current_user')
     .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   const [result, filters] = await Promise.all([

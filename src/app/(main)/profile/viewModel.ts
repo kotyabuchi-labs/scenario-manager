@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { getUserByAuthUserId } from './adapter';
-
+import { getCurrentUser } from '@/db/currentUser';
 import { Roles } from '@/db/enum';
 import { formatDateJst } from '@/lib/formatters';
 import { createClient } from '@/lib/supabase/server';
@@ -16,7 +15,7 @@ export const getProfileViewModel = async () => {
 
   if (isNil(authUser)) return null;
 
-  const result = await getUserByAuthUserId(authUser.id);
+  const result = await getCurrentUser();
   if (!result.success || isNil(result.data)) redirect('/');
 
   const user = result.data;

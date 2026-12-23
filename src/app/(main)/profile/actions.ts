@@ -9,12 +9,9 @@ import {
   type ProfileFormValues,
   profileFormSchema,
 } from './_components/schema';
-import {
-  getUserByAuthUserId,
-  saveDiscordDmPreference,
-  updateUserProfile,
-} from './adapter';
+import { saveDiscordDmPreference, updateUserProfile } from './adapter';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -37,7 +34,7 @@ export const updateProfile = async (
     return err({ message: '認証されていません' });
   }
 
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err({ message: userResult.error.message });
   }

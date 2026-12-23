@@ -65,9 +65,8 @@ export const createFeedbackAction = async (
 
   // ユーザーIDとロールを取得
   const { data: user } = await supabase
-    .from('users')
+    .rpc('get_current_user')
     .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   if (isNil(user)) {
@@ -168,9 +167,8 @@ export const updateFeedbackAction = async (
 
   // ユーザーIDを取得
   const { data: user } = await supabase
-    .from('users')
+    .rpc('get_current_user')
     .select('user_id')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   if (isNil(user)) {
@@ -209,9 +207,8 @@ export const checkRateLimitAction = async (): Promise<
   }
 
   const { data: user } = await supabase
-    .from('users')
+    .rpc('get_current_user')
     .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   if (isNil(user)) {

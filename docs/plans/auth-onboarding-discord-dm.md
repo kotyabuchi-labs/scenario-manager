@@ -42,9 +42,15 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 | Batch | 済んだこと | 残り |
 |---|---|---|
+| 5 | 本人の行を返すRPC `get_current_user` と統合テスト | 取得失敗と未登録を画面で分けること（Batch 11） |
+| 6・7 | 本人IDの解決を `get_current_user` へ移行 | なし |
+| 8 | 公開する列だけの型 `PublicUserRow` と、利用者ページの列の指定 | 利用者ページの criteria の受け入れテスト |
+| 9 | セッション参加者の埋め込みを必要な4列に限定 | なし |
+| 10 | プロフィール・共通レイアウト・callback・AuthProvider の本人取得をRPCへ移行 | 更新側の統合テスト |
+| 18 | 公開しない4列の SELECT の撤回と、取得・絞り込み・埋め込みの拒否の統合テスト（#193） | `users.image` の外部URLの整理とCHECK。Discord の画像URLにはアカウントIDが入るため、済むまで `users.access.private-account-fields` はテストと結ばない |
 | 14 | 登録RPC `register_current_user`（Discord ID は `auth.identities` から決める。identity が無い人は従来どおり null で登録する） | 入力CHECK、session_id の照合、統合テスト |
 | 15 | 設定更新RPC `set_current_user_discord_dm` と、保存・未ログイン・本人以外・不正な値・原子性の統合テスト（5件） | 初回答のRPC、session_id の照合、未回答ならオフの CHECK、並行した回答のテスト。`auth.dm.save-accept`・`save-decline`・`atomic-answer` は登録側と既存利用者のダイアログの統合テストがそろってから結ぶ |
-| 23 | 通知欄の表示と本人の設定の受け渡し（本人行は今の取得のまま） | 本人RPCからの読み取り、画面の本人・session の受け渡し |
+| 23 | 通知欄の表示と、本人RPCで読んだ設定の受け渡し | 画面の本人・session の受け渡し |
 | 24 | 即保存・保存中・失敗・プロフィールの下書きの保持、再表示後も設定が残ることの isolated テスト | 古い設定画面から別のアカウントで送ったときの拒否と、その統合テスト |
 | 25 | 3手順の進捗・フッター・Story | なし |
 | 26 | 3手順への切替、明示の回答の保存、直接INSERTの権限の撤回、behavior の受け入れテスト | session_id の照合、統合テスト（`auth.signup.atomic-registration`、`profile.access.signup-requires-login`、`profile.access.signup-own-account`、`profile.account.one-per-login`） |
@@ -52,8 +58,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - 統合テストは、未登録の利用者を作れる fixture（Batch 1〜2）ができてから書く。それまでは、専用のローカルDBで登録・拒否・重複・直接INSERTの拒否を手動で確かめた結果だけがある。
 - 注意書きの「設定の「通知」で切り替えられます」は、先行して作ったスイッチと一緒に公開すれば事実と合う。
-- `users` は今、誰でも全列を読める（#193）。列の公開範囲を絞る Batch より前に公開すると、DM通知の回答と回答日時も外から読める。先に公開するかの判断に含める。
-- マイグレーションを適用すると、切替前のアプリからの新規登録は失敗する。適用とアプリのデプロイは続けて行う。
+- マイグレーションを適用すると、切替前のアプリは利用者の情報を読めず、ログイン中の画面と新規登録が動かなくなる。適用とアプリのデプロイは続けて行う。
 
 ## 前提条件
 

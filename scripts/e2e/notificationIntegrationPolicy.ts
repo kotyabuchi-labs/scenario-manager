@@ -51,8 +51,8 @@ const REMIND_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
-/** Discord DM通知の設定の case のセッション。 */
-const DM_SETTING_SESSION = {
+/** 利用者の行だけを見る case（DM通知の設定、公開しない列）のセッション。 */
+const USER_ROW_SESSION = {
   session: 'created',
   participants: ['creator-only', 'keeper-only', 'confirmed-player'],
   feedback: null,
@@ -456,26 +456,35 @@ export const NOTIFICATION_CASES: Readonly<
     },
     ...REMIND_SESSION,
   },
+  // 利用者の公開しない列。セッションの参加者からの埋め込みも確かめる
+  'users-private-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'users-private-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
   'profile-dm-save': {
     operators: { 'creator-only': 'creator-only' },
-    ...DM_SETTING_SESSION,
+    ...USER_ROW_SESSION,
   },
   'profile-dm-guest-deny': {
     operators: { anonymous: 'anonymous' },
-    ...DM_SETTING_SESSION,
+    ...USER_ROW_SESSION,
   },
   'profile-dm-own-only': {
     operators: { outsider: 'outsider' },
-    ...DM_SETTING_SESSION,
+    ...USER_ROW_SESSION,
   },
   'profile-dm-invalid': {
     operators: { 'creator-only': 'creator-only' },
-    ...DM_SETTING_SESSION,
+    ...USER_ROW_SESSION,
   },
   'profile-dm-atomic': {
     operators: { 'creator-only': 'creator-only' },
-    ...DM_SETTING_SESSION,
+    ...USER_ROW_SESSION,
   },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {
