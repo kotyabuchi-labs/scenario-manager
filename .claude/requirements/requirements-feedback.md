@@ -119,7 +119,7 @@
 
 - 投票（[requirements-feedback-vote.md](requirements-feedback-vote.md)）
 - 通知の作成と表示（[requirements-notifications.md](requirements-notifications.md)。状態の変更・運営のコメント・統合の通知はそちらの criteria が正本）
-- 画面の要素を選んで添付する機能（GitHub Issue #33。決まったら要件を足す）
+- 画面の要素を選んで添付する機能（[requirements-feedback-element.md](requirements-feedback-element.md)）
 - コメントの編集と削除（今は誰もできない。必要になったら要件を足す）
 - ロードマップの公開・GitHub Issue との連携・似た投稿の自動提案（旧要件の Phase 3。決まっていない）
 
@@ -128,10 +128,10 @@
 ログイン済みの利用者:
 
 1. どの画面でも、クイック操作（PC は右下のボタン、スマホは下のナビ）の「フィードバック」を押す。一覧と詳細では、ヘッダーの「フィードバックを送る」も使える
-2. ダイアログで種類を選び、題名と詳細を書く。必要ならスクリーンショットを添付する
+2. ダイアログで種類を選び、題名と詳細を書く。必要ならスクリーンショットを添付し、画面の要素を選んで添える
    - 似た声がないか、ダイアログの「みんなのフィードバックを見る」から一覧で確かめられる
    - その日の上限（10件）に達していれば、フォームの代わりに上限の案内が出る
-3. 送るとお礼が表示される。送ったときのページの URL とブラウザの情報も一緒に記録される
+3. 送るとお礼が表示される。送ったときのページの URL とブラウザの情報、開いていたアプリのコミット ID も一緒に記録される
 4. 一覧で同じ要望を探し、投票やコメントで声を足す
 5. 自分の投稿の詳細で、対応の状況と運営のコメントを確かめる
    - 新規・検討中のうちは内容を直せる（検討中で直すと新規に戻る）。新規のうちは削除できる
@@ -192,7 +192,7 @@
 - id: feedback.screenshot.remove
   kind: behavior
   status: active
-  statement: 画像を選んだあとに「外す」を押してから送ると、画像の無い投稿になる
+  statement: 画像を選んだあとに画像の右上の「スクリーンショットを外す」（×）を押してから送ると、画像の無い投稿になる
 - id: feedback.screenshot.not-in-edit
   kind: behavior
   status: active
@@ -403,8 +403,16 @@
   statement: 運営が状態・優先度・運営メモを保存したあとにページを再読み込みしても、保存した値が表示される
 - id: feedback.admin.context
   kind: behavior
-  status: planned
+  status: active
   statement: 運営が詳細を開くと、「管理者設定」に、送ったときのページの URL とブラウザの情報が表示される
+- id: feedback.admin.app-version
+  kind: behavior
+  status: active
+  statement: 運営が詳細を開くと、「管理者設定」に、送った人が開いていたアプリのコミット ID の先頭7文字が、GitHub のそのコミットを開くリンクとして表示される
+- id: feedback.admin.app-version-unknown
+  kind: behavior
+  status: active
+  statement: コミット ID が記録されていない投稿では、「管理者設定」のコミット ID に「不明」と表示される
 - id: feedback.admin.merge
   kind: behavior
   status: planned
@@ -434,6 +442,18 @@
   kind: invariant
   status: active
   statement: 投稿を削除すると、その投稿に添付されていた画像は誰からも取得できなくなる
+- id: feedback.rule.screenshot-file-deleted
+  kind: invariant
+  status: active
+  statement: 投稿の削除が完了したとき、その投稿に添付されていた画像は、保存先からも削除されている（見えなくするだけにしない）
+- id: feedback.rule.app-version-of-sender
+  kind: invariant
+  status: active
+  statement: 投稿に記録されるコミット ID は、送った人が開いていた画面のもとになったコミットのもの。画面を開いたあとに新しい版がデプロイされても、開いていた画面のコミット ID が記録される
+- id: feedback.rule.app-version-format
+  kind: invariant
+  status: active
+  statement: コミット ID として記録されるのは40桁の16進数だけ。それ以外の値を付けて送った投稿は、コミット ID の無い投稿として保存される
 - id: feedback.rule.status-history
   kind: invariant
   status: active
@@ -528,6 +548,10 @@
   kind: behavior
   status: active
   statement: 削除に失敗したとき、確認のダイアログに「削除に失敗しました。時間をおいて再度お試しください」と表示され、投稿は残る
+- id: feedback.error.delete-image-failed
+  kind: behavior
+  status: active
+  statement: 添付の画像を保存先から消せなかったとき、投稿の削除は失敗として扱われ、投稿は残って、もう一度削除できる
 - id: feedback.error.comment-failed
   kind: behavior
   status: active
@@ -684,6 +708,19 @@
   rejected:
     - 今のまま未ログインでも読める: 公開の anon キーで、画面でログインを求めている中身を読めてしまう
     - ログイン済みなら URL とブラウザの情報も読める: 利用者の環境の情報を、ほかの利用者に渡す理由が無い
+- id: feedback.decision.delete-images-first
+  status: accepted
+  decision: 投稿の削除では、先に添付の画像を保存先から消し、消せたときだけ投稿を消す
+  reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる
+  rejected:
+    - 投稿を先に消し、画像の削除の失敗は記録だけする: 利用者が消したつもりの画像が保存先に残る
+- id: feedback.decision.app-version-of-sender
+  status: accepted
+  decision: すべての投稿に、送った人が開いていた画面のコミット ID を記録する。値はビルドのときに画面に埋め込み、投稿と一緒に送る
+  reason: 報告された画面を、そのときのコードと突き合わせて調べられるようにするため。古い画面を開いたままの人がいるので、保存した時点の最新のデプロイとは一致しないことがある
+  rejected:
+    - 保存した時点でデプロイされている最新のコミットを記録する: デプロイの前から画面を開いていた人の投稿で、見ていない版を指してしまう
+    - 要素を選んだ投稿だけに記録する: 不具合の報告など、要素を選ばない投稿でも調べるのに要る
 - id: feedback.decision.priority-moderator-only
   status: accepted
   decision: 優先度は運営だけに表示する。投稿者を含むほかの利用者には、対応の進み具合を状態で伝える
