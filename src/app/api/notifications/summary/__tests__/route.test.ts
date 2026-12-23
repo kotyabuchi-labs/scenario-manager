@@ -38,11 +38,10 @@ describe('GET /api/notifications/summary', () => {
     expect(listNotifications).toHaveBeenCalledExactlyOnceWith('viewer', 5);
   });
 
-  it.each([
-    ['未ログイン', 'unauthenticated', 401],
-    ['初回の登録を終えていない人', 'unregistered', 403],
-    ['利用者を確認できないとき', 'unavailable', 503],
-  ])('%sは理由の文言と %s・%i を返し、通知を読まない', async (_, reason, status) => {
+  const expectRefused = async (
+    reason: CurrentUser.CurrentUserFailure['reason'],
+    status: number,
+  ) => {
     getCurrentUserId.mockResolvedValue(err({ reason, message: '理由の文言' }));
 
     const response = await GET();
@@ -51,19 +50,43 @@ describe('GET /api/notifications/summary', () => {
     expect(await response.json()).toEqual({ error: '理由の文言' });
     expect(countUnread).not.toHaveBeenCalled();
     expect(listNotifications).not.toHaveBeenCalled();
-  });
+  };
 
-  it.each([
-    ['件数', () => countUnread.mockResolvedValue(err(new Error('db')))],
-    ['一覧', () => listNotifications.mockResolvedValue(err(new Error('db')))],
-  ])('%sの取得に失敗したら 503 を返す', async (_, fail) => {
-    fail();
+  it(
+    '未ログインの人には理由の文言と 401 を返し、通知を読まない',
+    { meta: { commonEvidence: ['notifications-summary-signed-out'] } },
+    () => expectRefused('unauthenticated', 401),
+  );
 
-    const response = await GET();
+  it(
+    '初回の登録を終えていない人には理由の文言と 403 を返し、通知を読まない',
+    { meta: { commonEvidence: ['notifications-summary-unregistered'] } },
+    () => expectRefused('unregistered', 403),
+  );
 
-    expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({
-      error: '通知を取得できませんでした',
-    });
-  });
+  it(
+    '利用者を確認できないときは理由の文言と 503 を返し、通知を読まない',
+    { meta: { commonEvidence: ['notifications-summary-unavailable'] } },
+    () => expectRefused('unavailable', 503),
+  );
+
+  it(
+    '件数か一覧の取得に失敗したら 503 を返す',
+    { meta: { commonEvidence: ['notifications-summary-load-failure'] } },
+    async () => {
+      for (const [name, load] of [
+        ['件数', countUnread],
+        ['一覧', listNotifications],
+      ] as const) {
+        load.mockResolvedValueOnce(err(new Error('db')));
+
+        const response = await GET();
+
+        expect(response.status, name).toBe(503);
+        expect(await response.json(), name).toEqual({
+          error: '通知を取得できませんでした',
+        });
+      }
+    },
+  );
 });

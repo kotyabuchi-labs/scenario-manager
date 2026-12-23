@@ -1,0 +1,1925 @@
+[
+  {
+    "target": "layout:src/app/(main)/sessions/(browse)/layout.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/sessions/(browse)/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:08832664b567b457f022204b3d6ac6a07e8fdb5165c8cc62d155dbf5262d1e31",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarDayEntries.tsx"
+    }
+  },
+  {
+    "target": "surface:19009afa6206b65896d37439f21852ec37929a136643957cbde89643e6b08b58",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:23956b8417a52863f876d4771b866be46b737b914679505d86779590ed32ac81",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxのセッション一覧Story（取得失敗からの再試行）で日程調整・募集中の取得の失敗の「再試行」を押すと失敗の表示が消え、カードが出る。",
+            "evidence": [
+              {
+                "case": "storybook-sessions-browse-retry",
+                "variants": ["retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:24d8fa2dcd6b8c4baf4f75e398ccebebd5fa07c5e71d9dd1029f828083e720b6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/select/select.tsx"
+    }
+  },
+  {
+    "target": "surface:35b8ceeb10e459fbbb904685d9ac2b2d5ff7e7b28f8fc495cb084dba5d537e2a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:3939f8c2fa7da937afbd797fc79a1fcecf3861f9878d7318f48365111bcac349",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:3d0afd369e6662ad4ae4b74b422473f0491e2440f4efbaacee3504752e182512",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/MiniCalendar/MiniCalendar.tsx"
+    }
+  },
+  {
+    "target": "surface:4ac814d039dfdc600d0c412c32169d8581f98fe68d91d91d8d00f2cd69601a04",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/select/select.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/select/select.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/select/select.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:4acfb4f8968ce31e56accbede8f9385e11ae037905dc04d31ea251717413716c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:4af12d64bdab1efccf24a8b2995427a630cc09146292467962863d78e9131397",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:53743d2ae58e04069d610c7848f1c76999f3dd98a71a2c38eceebd38f6446fe6",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxのセッション一覧Story（取得失敗からの再試行）で参加予定の取得の失敗の「再試行」を押すと失敗の表示が消え、カードが出る。",
+            "evidence": [
+              {
+                "case": "storybook-sessions-browse-retry",
+                "variants": ["retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:53b09b2b140becfc9664e9c7b916d021340bd52ec713906a463a438bb5d675c7",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:549cc58eb56a56041b140c0067de00227c987cc210d880b5c42b305d709c0b41",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:56c05566c3541b12125f2c87bb2df09de5fdaa82e4037b56393abbae44dc682d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:5ae51a54c75d1a0cd8ad7fa4d915eb46222199d8d58fb2ec6444e39e1249800e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+    }
+  },
+  {
+    "target": "surface:5dc2f882d29157bacd1539d3f403890776230939ac9b8240e580d1eafee26d71",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/MiniCalendar/MiniCalendar.tsx"
+    }
+  },
+  {
+    "target": "surface:612728827f42e33f0d36851a4a221ca5bd3a0239ac2eb51f389bb54e73bed421",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
+    }
+  },
+  {
+    "target": "surface:61832b32aab1d4f3602dcce9a7847749f9f3492c2263a813100c152670f72821",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:694b3fe819c4c767db9eb7b4a98e22dd565478bfeb2031d37f54d45f83cb8834",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:71c7d9b396470492450e7f29073cd666745bcee01b2cbe56044dce8766ff087a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactList.tsx"
+    }
+  },
+  {
+    "target": "surface:720868b3090b13de4f59a2fbeecd75b2239608f3189de4b4d9961b50499bfbe8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:790f626526ef58abdce8f7a36162b9525e883f009edbcd365f628ed80edc39b7",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:828cdb8614837a66984541a03c3df5976c095252367e70d17680821b001b974d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:85068ed82a0526f7b6a9bf59962af3e6dba8fdaf8aeaea0e69ed40557fbbedf9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SessionCard/SessionCard.tsx"
+    }
+  },
+  {
+    "target": "surface:8b167f8da67ada415755d5c55447eb4456c4355fa1818661b50d7ce42b9497bf",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SessionCard/SessionCard.tsx"
+    }
+  },
+  {
+    "target": "surface:9337bb083f976181109375d1e84c6f160b293266ffa26fa11711cdf4a23aa2b1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:98111543b98a6acb9f9edddb64c13f597a24560851ccd3f61661f6f7e5cc8f2b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/MiniCalendar/MiniCalendar.tsx"
+    }
+  },
+  {
+    "target": "surface:99d82b43de9389a853955836cb59aca363b49a82abc276fd9d9f0cd5de74830b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxのセッション一覧Story（カレンダーの取得失敗からの再試行）で「出したスケジュールを取得できませんでした」の「再試行」を押すと失敗の表示が消え、日の欄に出したスケジュールが出る。",
+            "evidence": [
+              {
+                "case": "storybook-sessions-browse-calendar-retry",
+                "variants": ["calendar-retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:9bab13b2356986b8935cfa25be9e5c43d7f6071d64177bb255a5ecc5e9a8ea5d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:9e881d710622edffdc13754246e2b919ef9e4569313e7e88352b2b8f79d1f3c7",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarDayEntries.tsx"
+    }
+  },
+  {
+    "target": "surface:a16d48e936f3fbe334d8108321e3adde36b3ddd2839c0acb74e6774d8c9ab6e7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx"
+    }
+  },
+  {
+    "target": "surface:a28c62fd6fbdf4a3fcd365244d8146a7a4ccacc8f17e1df542a458558c0d5db6",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxのセッション一覧Story（カレンダーの取得失敗からの再試行）で月の表の「カレンダーを取得できませんでした」の「再試行」を押すと失敗の表示が消え、日の欄と月の一覧にセッションのリンクが出る。",
+            "evidence": [
+              {
+                "case": "storybook-sessions-browse-calendar-retry",
+                "variants": ["calendar-retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:a4f78036aef316f2c8aa6393f29ca922cf9edad08ec142c182e354077be4d44b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:a51dbf9eb76d735b616670c4ddd31f0487e5cdeda11b195d2bcc113c971df6df",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionsSidePanel/SessionsSidePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:a96890e256e87fa641b60a24363159a18df021504f4ff55ba90214b6c6ce0604",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:abbb7b6816a960d0dd02ea0a1452aec1a8106532895f37b27926bd58691e4084",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:ad567e326d049870e761a14d221d22c1d987deef2aacbf2d6280c89e54fe7f7a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:af3b62689abd1a5b783fa945dc95d5b267256ddf4d59876c4de47313789386a9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:cd439d2a6a08b65bbc39d32202e16ebfb3c6336a706abb4144ab83f8399569e4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarMonthSessions.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarMonthSessions.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarMonthSessions.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxのセッション一覧Story（カレンダーの取得失敗からの再試行）で「この月のセッション」の参加予定の「再試行」を押すと、取り直している間は月の表の失敗の表示が消え、2回目の失敗で戻る。",
+            "evidence": [
+              {
+                "case": "storybook-sessions-browse-calendar-retry",
+                "variants": ["calendar-retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarMonthSessions.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:ce83f43fa2d2b8e63222f4cb67f41acfaf4b77d41e4ad2dc209718b55d5bc330",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d43139f12fd134e332a26fae6a48596229c6f0c1861bc2c78a7080e448fc6698",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d70af13230a3b09a80bb8476c4be5b3eb8f1bfa68f894968677a62ecdc73d106",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/toggle-group/toggle-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/toggle-group/toggle-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/toggle-group/toggle-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d7307e709f7921b0c5edf2e89521a6c1c268cb794581c664ed9f795aa6206485",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/icon-button/icon-button.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:e5945b9ca7729ccde0d8b653710c5ff2641e8cadcebd023da2e120baa0ed4970",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:ee1da7b7180453b924734c8e3ba36338867fec3ace0f8789bc553f109a42235a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:ee1f4ab9ba462141994b85c654ce79079a99623bc6faf0fbdea565775fcd2842",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+    }
+  },
+  {
+    "target": "surface:eee6f908db9f4f9e25c512102676c88dc651c2e330295177052feada065b938c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:f0cf2e75cf9bb2e63df407b5250d895b1ec06cb29a6d39fbce7ff667e46305d3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:f2ae4a74e5a7f0c9949438977ace529a8c0793354d2776b3bc1bc8f8d0fd6632",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:f367844003ed179a54951ebec1c0311bf73215f4156950ade59cb361b48877b1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:f589412337ef1189823e57fdd881e3e9c2b6def4c348c96ebef0e629509a283e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:f6b7b5d8486805c939b42908ea99028f454435d318307e8d1c70dd41fa8375f8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:fa9b1cd8a92eb09986c88458eeeefc99e32cb689c241d2b5d04807c15793098b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx"
+    }
+  },
+  {
+    "target": "surface:fd71b1d9eb1c03510808d4ad9dbf363d9879bdb722a5e060b7cedaaadf072275",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  }
+]

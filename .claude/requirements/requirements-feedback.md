@@ -458,6 +458,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 表は概要で、約束の正本は下の criteria。
 
 | 入力項目 | 条件 | 違反したときの扱い |
@@ -548,6 +550,30 @@
   kind: behavior
   status: planned
   statement: 直前の自分の投稿と題名・詳細が同じ投稿を送って受け付けられなかったとき、入力を保ったまま、同じ内容を既に送っていることが表示される
+```
+
+
+```criteria
+- id: feedback.error.detail-load
+  kind: behavior
+  status: active
+  statement: フィードバックの詳細の本体を読み込めなかった場合、存在しない場合の画面の代わりに「フィードバックを取得できませんでした」と再試行の導線が表示される
+- id: feedback.error.comments-load
+  kind: behavior
+  status: active
+  statement: コメントの取得に失敗すると、コメントの節に取得の失敗と再試行が表示され、コメントが0件であるときの表示は出ない
+- id: feedback.error.vote-state-load
+  kind: behavior
+  status: active
+  statement: 自分の投票状態を取得できない場合、投票ボタンは未投票として表示されず、状態の取得に失敗したことが表示される
+- id: feedback.error.merged-load
+  kind: behavior
+  status: active
+  statement: 統合元の投稿の取得に失敗すると、統合元を表示する区画に取得できなかった旨と再試行が表示される
+- id: feedback.error.screenshot-reference
+  kind: constraint
+  status: active
+  statement: ログイン済みの利用者から添付画像を求められ、投稿からの参照を一時的な障害で確認できない場合、画像を返さず503を返す
 ```
 
 ## 8. 非機能要件

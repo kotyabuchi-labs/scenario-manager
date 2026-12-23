@@ -28,6 +28,10 @@ const HEADINGS = [
 const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 /** criteria の {機能}.{話題}.{項目} または {機能}.{話題}.{小話題}.{項目} の形式。 */
+/** データの状態と操作の拒否は、DB を通す統合テストでしか確かめたことにしない。 */
+export const requiresIntegration = ({ kind }: { kind: string }) =>
+  kind === 'invariant' || kind === 'authorization';
+
 export const CRITERIA_ID = new RegExp(`^${SEGMENT}(?:\\.${SEGMENT}){2,3}$`);
 
 const DECISION_ID = new RegExp(`^${SEGMENT}\\.decision\\.${SEGMENT}$`);
@@ -37,11 +41,25 @@ const VAGUE_WORDS =
 
 const documentState = z.enum(['検討中', '確定']);
 const nonBlank = z.string().refine((value) => value.trim().length > 0);
+// 多くの入口に当てはまる共通要件の、当てはまる入口の種類。
+const criterionScopeSchema = z.enum([
+  'screen',
+  'screen-operation',
+  'server-read',
+  'server-write',
+  'http-api',
+  'background',
+]);
 const criteriaSchema = z.strictObject({
   id: z.string().regex(CRITERIA_ID),
   kind: z.enum(['behavior', 'invariant', 'authorization', 'constraint']),
   status: z.enum(['active', 'planned', 'retired']),
   statement: nonBlank,
+  scope: z
+    .array(criterionScopeSchema)
+    .min(1)
+    .refine((scopes) => new Set(scopes).size === scopes.length)
+    .optional(),
 });
 const decisionSchema = z.strictObject({
   id: z.string().regex(DECISION_ID),
@@ -194,6 +212,10 @@ const checkCriterion = (
   if (invalidFields.has('status'))
     at(
       `status が ${criteriaSchema.shape.status.options.join(' | ')} のどれでもない: ${describeValue(value.status)}`,
+    );
+  if (invalidFields.has('scope'))
+    at(
+      `scope は ${criterionScopeSchema.options.join(' | ')} を重複なく並べた配列にする`,
     );
   if (invalidFields.has('statement')) at('statement が無い');
   else if (typeof value.statement === 'string') {
@@ -511,8 +533,11 @@ export const readRequirementsFrom = (source: RequirementsSource) => {
 export const readRequirements = (root: string) =>
   readRequirementsFrom(workingTreeRequirementsSource(root));
 
+type CriterionScope = z.infer<typeof criterionScopeSchema>;
+
 export type {
   Criterion,
+  CriterionScope,
   RequirementEntry,
   RequirementProblem,
   RequirementsSource,

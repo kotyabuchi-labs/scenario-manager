@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { inputFingerprintSchema } from './fingerprint';
 import { createVerificationRunResult as runResult } from './fixtures/changedVerificationRun';
+import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage } from './fixtures/criteria';
 import {
   calendarFile,
@@ -158,6 +159,7 @@ const prepare = (path: string, forceFull = false) => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: false,
       baselineDigest: 'e'.repeat(64),
       registrations: 55,

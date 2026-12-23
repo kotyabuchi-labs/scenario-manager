@@ -240,7 +240,17 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 
 重複は、今は登録の操作の中でサーバーが確かめて止める（7 の `scenarios.new.validation.duplicate-*`）。DB で守る約束（上の2件）は、既にある重複のデータを整理してから満たす（`scenarios.decision.new-duplicate-check`）。
 
+
+```criteria
+- id: scenarios.new.rule.unused-upload
+  kind: invariant
+  status: active
+  statement: 新規登録のために新たな表紙画像をアップロードした後に登録の失敗が確定し、どのシナリオにも画像が参照されていない場合、その画像は登録の後片付けで削除される
+```
+
 ## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
 表は概要で、約束の正本は下の criteria。
 
