@@ -99,7 +99,10 @@ const register = async (
   return { result, created };
 };
 
-const IMAGE = new File(['image'], 'cover.png', { type: 'image/png' });
+const PNG_SIGNATURE = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+const IMAGE = new File([PNG_SIGNATURE], 'cover.png', { type: 'image/png' });
 
 /** 利用者の cookie で、画像のアップロードの Route Handler を呼ぶ。 */
 const upload = (
@@ -277,9 +280,14 @@ describe.sequential('シナリオの登録', () => {
           put.mockClear();
           for (const file of [
             new File(['<svg/>'], 'cover.svg', { type: 'image/svg+xml' }),
-            new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'cover.png', {
-              type: 'image/png',
-            }),
+            new File(['plain text'], 'cover.png', { type: 'image/png' }),
+            new File(
+              [PNG_SIGNATURE, new Uint8Array(5 * 1024 * 1024)],
+              'cover.png',
+              {
+                type: 'image/png',
+              },
+            ),
           ])
             expect((await upload(fixture, 'creator-only', file)).status).toBe(
               400,
