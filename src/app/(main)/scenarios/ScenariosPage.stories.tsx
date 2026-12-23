@@ -18,17 +18,20 @@ const ScenariosPagePreview = ({
   items = scenarios,
   isLoading = false,
   categoryCounts,
-  hasFetchError = false,
+  fetchError,
 }: {
   items?: ScenarioListItem[];
   isLoading?: boolean;
   categoryCounts?: ScenarioCategoryCounts;
-  /** 取得に失敗した状態で開き、「再試行」で一覧を出す */
-  hasFetchError?: boolean;
+  /**
+   * 取得に失敗した状態で開き、「再試行」で一覧を出す。
+   * initial は最初の取得、changed は条件や並び順を変えた取得（直前のカードを残す）
+   */
+  fetchError?: 'initial' | 'changed';
 }) => {
   // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
   const listProps = useScenarioListFixture(items, true);
-  const [isFailed, setIsFailed] = useState(hasFetchError);
+  const [isFailed, setIsFailed] = useState(Boolean(fetchError));
   return (
     <ScenarioShell
       list={
@@ -40,8 +43,9 @@ const ScenariosPagePreview = ({
           {...(isFailed
             ? {
                 // 実画面は初回の取得に失敗すると一覧・件数・続きが無い
-                scenarios: [],
-                totalCount: 0,
+                ...(fetchError === 'initial'
+                  ? { scenarios: [], totalCount: 0 }
+                  : {}),
                 hasMore: false,
                 onRetry: () => setIsFailed(false),
               }
@@ -88,7 +92,17 @@ export const Loading: Story = { name: '読み込み中', args: { isLoading: true
 /** 取得に失敗した状態（「再試行」で一覧が出る） */
 export const FetchFailed: Story = {
   name: '取得に失敗',
-  args: { hasFetchError: true },
+  args: { fetchError: 'initial' },
+};
+/** 条件や並び順を変えた取得に失敗した状態（直前のカードを残し、見えている範囲の下端で知らせる） */
+export const RefetchFailed: Story = {
+  name: '条件を変えた取得に失敗',
+  args: { fetchError: 'changed' },
+};
+export const MobileRefetchFailed: Story = {
+  ...RefetchFailed,
+  name: '条件を変えた取得に失敗（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 /** 未ログイン: 個人の分類は件数が無く、選ぶとログインを案内する */
 export const LoggedOut: Story = {

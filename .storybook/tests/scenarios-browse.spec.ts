@@ -304,6 +304,22 @@ test(
       await expect(page.locator('a[data-scenario-id]')).toHaveCount(3);
     });
 
+    await test.step('条件を変えた取得に失敗すると、残したカードを下まで送らなくても失敗の知らせが見える', async () => {
+      const alert = page.getByRole('alert').filter({
+        hasText: 'シナリオの取得に失敗しました',
+      });
+      for (const [story, viewport] of [
+        ['refetch-failed', { width: 1360, height: 480 }],
+        ['mobile-refetch-failed', mobile],
+      ] as const) {
+        await openStory(page, `pages-scenarios-一覧--${story}`, viewport);
+        const cards = page.locator('a[data-scenario-id]');
+        await expect(cards).toHaveCount(3);
+        await expect(cards.last()).not.toBeInViewport({ ratio: 1 });
+        await expect(alert).toBeInViewport({ ratio: 1 });
+      }
+    });
+
     await test.step('未ログインで個人の分類を選ぶと、選ばれずにログインを案内する', async () => {
       await openStory(page, 'pages-scenarios-一覧--logged-out');
       const filters = page.getByRole('region', {
@@ -532,6 +548,31 @@ test(
       await alert.getByRole('button', { name: '再試行' }).click();
       await expect(alert).toHaveCount(0);
       await expect(rows).toHaveCount(6);
+    });
+
+    await test.step('条件を変えた取得に失敗した縮めた一覧は、行を残し、Tabで移った行が失敗の知らせの裏に隠れない', async () => {
+      await openStory(
+        page,
+        'pages-scenarios-詳細--compact-list-refetch-failed',
+        { width: 1360, height: 720 },
+      );
+      const alert = list.getByRole('alert').filter({
+        hasText: 'シナリオの取得に失敗しました',
+      });
+      await expect(rows).toHaveCount(6);
+      await expect(alert).toBeInViewport({ ratio: 1 });
+      await rows.first().focus();
+      for (let index = 1; index < 6; index += 1) {
+        await page.keyboard.press('Tab');
+        await expect(rows.nth(index)).toBeFocused();
+        const [row, notice] = await Promise.all([
+          rows.nth(index).boundingBox(),
+          alert.boundingBox(),
+        ]);
+        expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
+          notice?.y ?? 0,
+        );
+      }
     });
 
     await test.step('未ログインで個人の分類を指定した空の縮めた一覧の「ログイン」で、ログインを案内する', async () => {
