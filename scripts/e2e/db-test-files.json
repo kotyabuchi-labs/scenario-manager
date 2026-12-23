@@ -80,6 +80,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
     {
+      "path": "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、DM通知の確認への回答のActionとRPCが未回答の本人の最初の回答だけを保存し、同時・後からの回答、別のアカウント、未ログイン・未登録、障害のときに何も変えないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更Actionの保存と状態の履歴、運営以外と知らない状態の拒否を検証する。"
     },
@@ -153,6 +157,10 @@
     }
   ],
   "mockedFiles": [
+    {
+      "path": "src/app/(main)/_components/DiscordDmPrompt/__tests__/actions.test.ts",
+      "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、DM通知の確認への回答Actionの失敗の理由と記録を検証する。"
+    },
     {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.test.ts",
       "reason": "Supabase SDKのfetchをvi.fnに固定し、投票のトグルが投票済みなら削除だけ・未投票なら追加だけを送ることを検証する。"

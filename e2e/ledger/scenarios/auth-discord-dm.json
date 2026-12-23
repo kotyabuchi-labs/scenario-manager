@@ -1,0 +1,320 @@
+[
+  {
+    "scenarioId": "auth-discord-dm",
+    "title": "登録済みの利用者へのDiscord DM通知の確認",
+    "cases": [
+      {
+        "caseId": "dm-answer-save",
+        "title": "未回答の本人が答えると、本人の受信設定と回答日時だけが保存される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator", "co-operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "accept-and-decline",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-concurrent",
+        "title": "複数のタブから答えると、最初に成功した回答だけが記録される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "atomicity",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "several-tabs",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.concurrent-answer"]
+      },
+      {
+        "caseId": "dm-answer-account-switch",
+        "title": "別のアカウントでログインし直しても、前の利用者の回答が引き継がれない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator", "co-operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "switched-account",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "co-operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.account-isolation"]
+      },
+      {
+        "caseId": "dm-answer-guest-deny",
+        "title": "未ログインの呼び出しでは答えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-unregistered-deny",
+        "title": "登録の無いログインでは答えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unregistered",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-own-only",
+        "title": "他人の回答は保存できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-invalid",
+        "title": "受け取る・受け取らない以外の値では保存できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "not-boolean",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-atomic",
+        "title": "保存がDBで失敗すると受信設定も回答日時も変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:answer_current_user_discord_dm",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "null-answer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "dm-answer-unavailable",
+        "title": "認証か利用者情報の障害のときは保存しない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "auth-outage",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "lookup-outage",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

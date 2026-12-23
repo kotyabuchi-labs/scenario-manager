@@ -1100,6 +1100,10 @@ export type Database = {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
       };
+      answer_current_user_discord_dm: {
+        Args: { p_enabled: boolean };
+        Returns: boolean;
+      };
       count_feedbacks_by_category_and_status: {
         Args: never;
         Returns: {

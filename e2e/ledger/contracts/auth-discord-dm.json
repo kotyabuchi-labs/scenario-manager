@@ -1,0 +1,292 @@
+[
+  {
+    "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "未回答の本人が受け取るで答えると受信設定がオンに、受け取らないで答えるとオフになり、どちらも回答日時が入る。更新日時を除くほかの列と、ほかの利用者の行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "accept-and-decline",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログイン・登録の無いログイン・確認を表示したときと違う利用者のログインで答えるとviewer-changedで、認証の問い合わせか利用者情報の取得が障害のときはfailedで拒否し、どの利用者の行も変えない。前の利用者が答えたあとも、後からログインした人は未回答のままで、自分の回答を保存できる。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "switched-account",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "co-operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unregistered",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "auth-outage",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "lookup-outage",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "真偽値でない値（文字列の true）で答えるとfailedで拒否し、本人の受信設定も回答日時も変えない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "not-boolean",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "受け取ると受け取らないを混ぜて10件同時に送ると、1件だけが成功し、残りはalready-answeredになる。保存されるのは成功した方の回答で、その後にどちらを送ってもalready-answeredになり、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "several-tabs",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:answer_current_user_discord_dm",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "Actionから本人の利用者JWTで呼ばれると、未回答の本人の行に受信設定と回答日時を保存し、ほかの利用者の行は変えない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "supabase/migrations/20261223140000_answer_current_user_discord_dm.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "accept-and-decline",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "co-operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501、登録の無いログインで直接呼ぶとP0002で拒否し、どの利用者の行も変えない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "supabase/migrations/20261223140000_answer_current_user_discord_dm.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unregistered",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "他人のIDを渡す呼び出しは関数が見つからずPGRST202になり、どの行も変わらない。正しく呼ぶとtrueを返し、変わるのは本人の行だけ。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "supabase/migrations/20261223140000_answer_current_user_discord_dm.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "回答済みの本人がどちらの値で直接呼んでもfalseを返し、行は変わらない。未回答の本人がNULLで呼ぶと23502で失敗し、受信設定も回答日時も元のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
+          "supabase/migrations/20261223140000_answer_current_user_discord_dm.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "several-tabs",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "null-answer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

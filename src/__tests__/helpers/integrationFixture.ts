@@ -40,17 +40,10 @@ export const readIntegrationConnection = () => {
   return readEnvironmentCredentials(process.cwd(), file);
 };
 
-/**
- * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
- * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
- */
-export const setSessionNotificationsCreatedAt = async (
-  sessionId: string,
-  type: Database['public']['Enums']['notification_type'],
-  createdAt: Date,
-) => {
+/** 利用者の権限を通さずに、専用の DB を読み書きするクライアント。 */
+export const createIntegrationAdmin = () => {
   const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
+  return createClient<Database>(
     connection.manifest.apiUrl,
     connection.serviceRoleKey,
     {
@@ -61,7 +54,33 @@ export const setSessionNotificationsCreatedAt = async (
       },
     },
   );
-  const { data, error } = await admin
+};
+
+/** fixture の利用者全員の行を、他人の行が変わっていないことまで見るため RLS を通さずに読む。 */
+export const readFixtureUsers = async (actors: NotificationActors) => {
+  const ids = Object.values(actors).flatMap(({ identity }) =>
+    identity.kind === 'anonymous' ? [] : [identity.appUserId],
+  );
+  const { data, error } = await createIntegrationAdmin()
+    .from('users')
+    .select('*')
+    .in('user_id', ids)
+    .order('user_id');
+  if (!isNil(error) || data?.length !== ids.length)
+    throw new Error('fixtureの利用者の行を読み取れませんでした');
+  return data;
+};
+
+/**
+ * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
+ * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
+ */
+export const setSessionNotificationsCreatedAt = async (
+  sessionId: string,
+  type: Database['public']['Enums']['notification_type'],
+  createdAt: Date,
+) => {
+  const { data, error } = await createIntegrationAdmin()
     .from('notifications')
     .update({ created_at: createdAt.toISOString() })
     .eq('session_id', sessionId)
