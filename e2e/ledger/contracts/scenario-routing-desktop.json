@@ -258,7 +258,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "広い画面でシナリオ詳細の URL を直接開き、再読み込みしても、一覧で同じシナリオが選ばれたまま詳細ページが題名と目次を表示し、題名にフォーカスを移さない。",
+        "expectation": "広い画面でシナリオ詳細の URL を直接開き、再読み込みしても、一覧で同じシナリオが選ばれたまま詳細ページが題名と目次を表示し、題名にフォーカスを移さない。一覧から選んだときは題名にフォーカスを移す。狭い画面では詳細だけを表示する。存在しない ID では、詳細の代わりに見つからないことを示す。",
         "basis": [
           "e2e/scenarios/routing.desktop.spec.ts",
           "src/app/(main)/scenarios/(browse)/[id]/page.tsx"
@@ -273,6 +273,79 @@
               {
                 "role": "visitor",
                 "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "詳細ページの表示データの関連セッションは、このシナリオのキャンセルされていないものだけになる。未ログイン・作成しただけの利用者・参加をやめた利用者には公開のセッションだけが、GMと、確定または申請中の参加者には公開と自分のセッションが返る。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-detail.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/viewModel.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

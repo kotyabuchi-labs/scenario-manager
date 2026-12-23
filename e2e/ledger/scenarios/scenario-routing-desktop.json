@@ -194,7 +194,7 @@
       },
       {
         "caseId": "scenario-routing-direct-detail",
-        "title": "広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示する",
+        "title": "広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示し、存在しないIDでは見つからないことを示す",
         "status": "implemented",
         "layer": "browser",
         "fixture": "legacy-guest-seed",
@@ -226,7 +226,11 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.browse.two-pane.direct-open"]
+        "satisfies": [
+          "scenarios.browse.two-pane.direct-open",
+          "scenarios.detail.display.focus-title-in-app",
+          "scenarios.detail.display.not-found"
+        ]
       },
       {
         "caseId": "scenario-routing-switch-detail-cache",

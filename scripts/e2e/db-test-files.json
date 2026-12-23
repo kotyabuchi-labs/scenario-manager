@@ -93,7 +93,11 @@
     },
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
-      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。"
+      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。検索用fixtureで、ほかの利用者の行への直接の書き込みの拒否・重複の拒否・削除の連鎖も検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオ詳細の関連セッションの範囲とプレイ済みの人数、未ログインで記録を読めないことを検証する。"
     },
     {
       "path": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts",

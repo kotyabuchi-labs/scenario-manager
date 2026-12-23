@@ -320,6 +320,10 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       const href = await list.scenarioCards.first().getAttribute('href');
       expect(href).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
 
+      // 一覧から選んだときだけ、フォーカスを見出しに移す
+      await list.clickScenarioCard();
+      await expect(detail.title).toBeFocused();
+
       await page.goto(href ?? '');
       await expect(list.listPane).toBeVisible();
       await expect(detail.pane).toBeVisible();
@@ -346,6 +350,13 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await page.reload();
       await expect(detail.title).toBeVisible();
       await expect(list.listPane).not.toBeVisible();
+
+      // 存在しない ID では、詳細の代わりに見つからないことを示す
+      await page.goto('/scenarios/01KD0000000000000000000009');
+      await expect(
+        page.getByText('This page could not be found.', { exact: true }),
+      ).toBeVisible();
+      await expect(detail.title).toHaveCount(0);
     },
   );
 

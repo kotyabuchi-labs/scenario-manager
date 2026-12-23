@@ -24,6 +24,7 @@ const actor = (kind: Kind) => {
   };
 };
 const SCENARIO = '01M00000000000000000000001';
+const SESSION = '01K00000000000000000000001';
 const TAG = '01T00000000000000000000001';
 
 const actorResources = (): FixtureResource[] =>
@@ -49,6 +50,16 @@ const resources = (): FixtureResource[] => [
     kind: 'user_scenario_preferences',
     scenarioId: SCENARIO,
     userId: actor('outsider').appUserId,
+  },
+  {
+    kind: 'game_sessions',
+    id: SESSION,
+    createdBy: actor('creator-only').appUserId,
+  },
+  {
+    kind: 'session_participants',
+    sessionId: SESSION,
+    userId: actor('keeper-only').appUserId,
   },
 ];
 
@@ -83,7 +94,7 @@ const codes = (
 };
 
 describe('シナリオ検索fixtureのjournalの照合', () => {
-  it('複数のシナリオ・タグ・利用者の設定行を持つ記録を通す', () => {
+  it('複数のシナリオ・タグ・利用者の設定行・セッションを持つ記録を通す', () => {
     expect(codes()).toEqual([]);
   });
 
@@ -120,13 +131,13 @@ describe('シナリオ検索fixtureのjournalの照合', () => {
       [...resources(), scenario('01M00000000000000000000003', 'outsider')],
     ],
     [
-      'セッションを持つ',
+      '作成者以外のセッションを持つ',
       [
         ...resources(),
         {
           kind: 'game_sessions',
-          id: '01K00000000000000000000001',
-          createdBy: actor('creator-only').appUserId,
+          id: '01K00000000000000000000002',
+          createdBy: actor('outsider').appUserId,
         },
       ],
     ],

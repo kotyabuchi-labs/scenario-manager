@@ -17,6 +17,7 @@ import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { UserEvent } from '@testing-library/user-event';
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { ReactNode } from 'react';
 import type {
   ScenarioListItem,
   SearchResult,
@@ -56,6 +57,8 @@ type SetupScenarioBrowseOptions = {
   select?: SelectScenarios;
   /** 詳細を開いて、左に縮めた一覧を出した状態にする */
   isDetailOpen?: boolean;
+  /** 一覧と同じ取得結果の保管場所を使って、横に出す画面 */
+  beside?: ReactNode;
 };
 
 /**
@@ -66,6 +69,7 @@ export const setupScenarioBrowse = ({
   searchParams = '',
   select = () => fixtureScenarios,
   isDetailOpen = false,
+  beside,
 }: SetupScenarioBrowseOptions = {}) => {
   const user = userEvent.setup();
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
@@ -85,6 +89,7 @@ export const setupScenarioBrowse = ({
         >
           <ScenariosContent systems={systems} tags={tags} />
         </TwoPaneStateContext.Provider>
+        {beside}
       </AuthPromptProvider>
     </JotaiProvider>,
     { wrapper: Wrapper },

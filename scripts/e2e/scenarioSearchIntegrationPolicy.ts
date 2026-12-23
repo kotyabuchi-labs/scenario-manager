@@ -28,6 +28,26 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'creator-only': 'creator-only',
     outsider: 'outsider',
   },
+  'scenario-detail-sessions': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'scenario-detail-played-count': {
+    anonymous: 'anonymous',
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-preference-guest-read': { anonymous: 'anonymous' },
+  'scenario-preference-others': { outsider: 'outsider' },
+  'scenario-preference-single': { 'confirmed-player': 'confirmed-player' },
+  'scenario-preference-scenario-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-preference-user-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */
