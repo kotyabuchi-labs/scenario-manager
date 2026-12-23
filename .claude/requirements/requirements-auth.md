@@ -247,6 +247,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 プロフィール項目の入力規則・登録のエラーは [requirements-profile.md](requirements-profile.md) の 5.4・7 を参照する。
 
 ```criteria
@@ -278,6 +280,14 @@
   kind: behavior
   status: active
   statement: Discordのアイコンの取得か差し替えが失敗しても、登録済みの利用者はログインでき、プロフィール画像は前のまま表示される
+- id: auth.error.session-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン状態の問い合わせに失敗した利用者がホームを開くと、ランディングへ移らずに認証状態を確認できなかった旨と再試行が表示される
+- id: auth.error.global-state-unknown
+  kind: behavior
+  status: active
+  statement: 共通のヘッダーで認証または登録済みの利用者情報の問い合わせに失敗した場合、未ログインや新規登録の状態に切り替わらず、確認できなかった旨と再試行が表示される
 ```
 
 ## 8. 非機能要件

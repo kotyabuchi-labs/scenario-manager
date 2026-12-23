@@ -102,6 +102,10 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。書いたら、その場で `pnpm typecheck` を流す。
 
+`scope` 付きの共通要件は、`meta.criteria` や `satisfies` では結ばない。確かめる入口を1つ決め、`e2e/ledger/common-criteria/{機能}.json` のその入口に条件と証拠（case の variant か、テストの `meta.commonEvidence` の ID）を書く（[共通要件を入口ごとに確かめる](../../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
+
+新しい入口を足したときも、同じファイルにその入口の判定を書く。
+
 結ぶ前に、statement を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を表にする。欠けた句があるテストは結ばず、足りない句のテストを足す（例: 「日本時間の同じ日付で1回」は、UTC の実装なら必ず落ちる時刻の組が要る）。
 
 storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。

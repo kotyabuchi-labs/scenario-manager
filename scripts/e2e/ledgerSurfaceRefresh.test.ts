@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pendingKey, serializeBaseline } from './baseline';
 import { captureInputs } from './fingerprint';
+import { emptyCommonSources } from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
   criterionFixture,
@@ -150,6 +151,7 @@ const makeState = (): StaticState => {
     registrations: 0,
     surfacePending: buildSurfacePending(inventory, []),
     criteriaState: emptyCriteriaState(),
+    commonState: emptyCommonSources(),
   };
 };
 
@@ -387,6 +389,35 @@ describe('通常更新の保存境界', () => {
         ARTIFACTS.criteriaPending,
       ),
     ).toEqual({ schemaVersion: 1, ids: [added.id] });
+  });
+
+  it('共通要件の不足を、入口ごとに保存する', async () => {
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const target = 'api:src/app/api/home/route.ts#GET';
+    const criterion = criterionFixture({ scope: ['http-api'] });
+    state.criteriaState.requirements.entries.push(criterion);
+    state.inventory.nodes.push({
+      id: target,
+      kind: 'api',
+      source: { file: 'src/app/api/home/route.ts', line: 1, column: 1 },
+      slots: [],
+    });
+
+    await refreshLedger(ROOT, 'update');
+
+    expect(
+      parseArtifact(
+        SAVED.get(ARTIFACTS.commonPending),
+        ARTIFACTS.commonPending,
+      ),
+    ).toEqual({ schemaVersion: 1, targets: { [target]: [criterion.id] } });
+    expect(
+      parseArtifact(
+        SAVED.get(ARTIFACTS.criteriaPending),
+        ARTIFACTS.criteriaPending,
+      ),
+    ).toEqual({ schemaVersion: 1, ids: [] });
   });
 
   it('固定HEADで解消済みのcriteriaの不足を書き戻さない', async () => {

@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { parseCommonTargets } from './commonCriteria';
 import { gitObjectFormat, gitRead, readGitBlobs } from './gitObjects';
 import { readGitIndex } from './gitRecords';
 import { parseLedger } from './ledger';
@@ -27,6 +28,7 @@ const EXCLUDED_FILES = new Set([
   'migrations.json',
   'pending-baseline.json',
   'criteria-pending.json',
+  'common-criteria-pending.json',
 ]);
 const SCOPE = {
   schemaVersion: 1,
@@ -86,7 +88,7 @@ export const checkStagedLedger = (root: string) => {
         !/^(?:profiles|fixtures|execution-groups|exceptions)\.json$/u.test(
           name,
         ) &&
-        !/^(?:contracts|scenarios)\/[^/]+\.json$/u.test(name) &&
+        !/^(?:contracts|scenarios|common-criteria)\/[^/]+\.json$/u.test(name) &&
         !SURFACE_FILES.has(name)
       )
         return failed('LEDGER_PATH_UNSUPPORTED');
@@ -109,7 +111,9 @@ export const checkStagedLedger = (root: string) => {
       if (isNil(bytes)) throw new Error('indexに台帳ファイルがありません');
       return JSON.parse(utf8.decode(bytes));
     };
-    const collection = (folder: 'contracts' | 'scenarios') =>
+    const collection = (
+      folder: 'contracts' | 'scenarios' | 'common-criteria',
+    ) =>
       [...entries.keys()]
         .filter((name) => name.startsWith(`${folder}/`))
         .flatMap((name) => {
@@ -131,6 +135,8 @@ export const checkStagedLedger = (root: string) => {
       executionGroups: read('execution-groups.json'),
       exceptions: read('exceptions.json'),
     });
+
+    parseCommonTargets(collection('common-criteria'));
 
     failure = 'INDEX_CHANGED';
     if (!isDeepStrictEqual(index, readGitIndex(root, format)))

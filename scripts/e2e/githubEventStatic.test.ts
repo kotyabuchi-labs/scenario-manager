@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, buildPendingItems, pendingKey } from './baseline';
 import { assertCiStaticReport } from './ciStaticReport';
+import { serializeCommonPending } from './commonCriteria';
 import { readRequirements } from './criteria';
+import {
+  emptyCommonCoverage,
+  emptyCommonSources,
+} from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
   criterionFixture,
@@ -39,6 +44,8 @@ import {
 } from './surfacePendingDiagnostic';
 import * as trustedRevision from './trustedRevision';
 
+import type { CommonTarget } from '../../e2e/ledger/schema';
+
 const roots: ReturnType<typeof createGithubEventGit>[] = [];
 // イベントとcoreの比較境界。UI移行は専用の実境界testで照合する。
 vi.mock('./surfaceGate', async (original) => ({
@@ -72,6 +79,7 @@ const createState = (): StaticState => ({
   registrations: 0,
   surfacePending: surfaceLedgerFixture().pending,
   criteriaState: emptyCriteriaState(),
+  commonState: emptyCommonSources(),
 });
 
 const createFixture = () => {
@@ -100,6 +108,87 @@ const createFixture = () => {
 };
 
 describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () => {
+  it('共通要件を非適用に変えるときも移行の理由を求め、記録があれば通す', async () => {
+    const { root, state, save, write, commit } = createFixture();
+    const target = 'api:src/app/api/home/route.ts#GET';
+    const criterion = criterionFixture({ scope: ['http-api'] });
+    const directory = 'e2e/ledger/common-criteria/home.json';
+    const setTargets = (targets: CommonTarget[], keys: string[]) => {
+      state.commonState.targets = targets;
+      write(directory, JSON.stringify(targets));
+      write(
+        ARTIFACTS.commonPending,
+        serializeCommonPending({
+          schemaVersion: 1,
+          targets: keys.length ? { [target]: keys } : {},
+        }),
+      );
+    };
+    state.inventory.nodes.push({
+      id: target,
+      kind: 'api',
+      source: { file: 'src/app/api/home/route.ts', line: 1, column: 1 },
+      slots: [],
+    });
+    save(state);
+    write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([criterion]));
+    write(
+      ARTIFACTS.criteriaPending,
+      JSON.stringify({ schemaVersion: 1, ids: [] }),
+    );
+    state.criteriaState.requirements = readRequirements(root);
+    setTargets(
+      [{ target, criteria: [{ id: criterion.id, conditions: [] }] }],
+      [criterion.id],
+    );
+    const base = commit('共通要件を適用した台帳');
+    const check = (head: string) =>
+      checkStaticState({ root, state, revisions: { base, head } });
+    expect((await check(base)).issues).toEqual([]);
+
+    setTargets(
+      [
+        {
+          target,
+          criteria: [
+            {
+              id: criterion.id,
+              notApplicable: { reason: '通信しない', reference: directory },
+            },
+          ],
+        },
+      ],
+      [],
+    );
+    const result = await check(commit('非適用に変える'));
+    expect(result.issues).toEqual([
+      {
+        code: 'MISSING_POLICY_MIGRATION',
+        subject: `${target} ${criterion.id}`,
+        message: expect.stringContaining(ARTIFACTS.migrations),
+      },
+    ]);
+
+    write(
+      ARTIFACTS.migrations,
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            base,
+            policy: result.commonCoverage.narrowed.map(({ id }) => ({
+              deltaId: id,
+              reason: '通信をやめた',
+              reference: directory,
+            })),
+            legacy: [],
+          },
+        ],
+      }),
+    );
+    expect((await check(commit('理由を書く'))).issues).toEqual([]);
+  });
+
   it.each([
     'planned',
     'retired',
@@ -467,6 +556,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: true,
       historicalComparison: 'unavailable',
     });
@@ -531,6 +621,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: true,
       historicalComparison: 'baseline-not-introduced',
     });

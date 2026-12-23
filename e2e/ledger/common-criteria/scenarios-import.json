@@ -1,0 +1,385 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "シナリオとタグ紐付けの挿入。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/scenarios/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "シナリオとタグ紐付けの挿入を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/scenarios/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/scenarios/import/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/scenarios/import/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/scenarios/import/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:07011a36e2c299c9d71cb5287d134b06b84abc7d106d052f09f0f0f65b21f45a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:103f2853f2883702a3216b5cdb0cd649363a0ffc9b3c3e731c272ecb84d230e1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/ImportReviewForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:1ae1fd8afa943592a7b4815e3b601f518688f82a3929f4caee63f9190eded190",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioFormFields/ScenarioThumbnailField.tsx"
+    }
+  },
+  {
+    "target": "surface:344eff21909705528e1b717618cae9289818ae02116bf9499749e795fbe096ac",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:52df58066825d3e878aa0d4410c671d0fe6b34ca46d37d09499fcbedea6d364a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/import/_components/ImportSubmitBar.tsx"
+    }
+  },
+  {
+    "target": "surface:884f90f875943c045d125e25f66cb72415c04142bce7fbe78d0636606b7d1a83",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/import/_components/ImportSidebar.tsx"
+    }
+  },
+  {
+    "target": "surface:d0968b51491b33226ada34729ba1b27636399fb592670928a8c9be3cf110fb03",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:eb863a6aedd466243f51d7e167648379c49b0e28f110b37789745c5541b77769",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:f0118c09cfe3b28b57c2fb61cf9077c62837b49f1082bfc29bfe4a6b84e73b43",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/Chip/Chip.tsx"
+    }
+  },
+  {
+    "target": "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/scenarios/import/_components/UrlInputStep.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/UrlInputStep.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/UrlInputStep.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/import/_components/UrlInputStep.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:f5d25a486b9745ae08f2cb97f5b898df2b94434bd5c3cd1ddfb8758cc6a554c5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/import/_components/UrlInputStep.tsx"
+    }
+  },
+  {
+    "target": "surface:f70162b53837b51484f3a72a5af542372c8fbf7630b4fb8ef99b11d2df9027c5",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:f878da4f48205232e7b1f3aa25a86e96e014696bf1a470a4e69940388926be35",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/select/select.tsx"
+    }
+  }
+]

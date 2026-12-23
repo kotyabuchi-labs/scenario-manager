@@ -61,13 +61,14 @@
 ### criteria を変える
 
 - 意味を変えない書き直し（言葉を正確にする、曖昧な語を直す）は、同じ ID のまま statement を直す。
+- 共通要件（`scope` を持つ criteria）は、入口ごとの判定と証拠を `e2e/ledger/common-criteria/` に書く（[台帳の作業手順](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。1つの入口で通ったことを、ほかの入口の成功扱いにしない。
 - 約束の中身を変えるときは、古い criteria を `status: retired` にし、新しい ID の criteria を足す。やめた理由と新しい約束にした理由は decisions に書く。ID は使い回さない（テンプレートの規則）。
 - active な criteria を retired・planned に下げる・消すと、台帳の移行記録が要る（[台帳の作業手順](../../docs/testing/e2e-ledger-howto.md) の「active の criteria を下げる・消す」）。
 
 ### 既存のテストを変える
 
 - 新しい criteria の受け入れテストは、新しい機能と同じく `/gen-test` で書く。古い criteria を確かめていたテストがあるなら、それを新しい約束に書き換えて受け入れテストにし、今の実装で期待どおりに落ちる（Red）ことを確かめてから実装を変える。
-- retired にした criteria にだけ結んでいたテストは消す。ほかの criteria や契約にも結んでいるなら、結び付け（`satisfies`・`meta.criteria`・spec の tag）だけを外す。
+- retired にした criteria にだけ結んでいたテストは消す。ほかの criteria や契約にも結んでいるなら、結び付け（`satisfies`・`meta.criteria`・`common-criteria/` の証拠・spec の tag）だけを外す。
 - 機能を削除する・変えるときに、元の機能が無いことを確かめるテスト（「〇〇の案内は出ない」「消したページは 404」など）や、そう書いた criteria・ドキュメントを足さない。元の実装が無ければ意味をなさず、何の約束も守らないため。今もある規則による「出さない」（権限・状態での出し分け）は約束なので、これまでどおり確かめる。
 - 変える部品に契約待ちの binding があれば、行を触った時点で契約とテストが要る（「台帳が動くリファクタリング」の2）。計画の時点で件数を数える。
 - 画面の見た目が変わるなら、②で画面モックを直してから実装する（`/mock-design`）。
@@ -138,7 +139,8 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |
 | `scripts/e2e/scheduleCheckExpectations.ts`・`scheduleCheckEvidence.ts` の case ごとの条件と、`scripts/e2e/fixtures/scheduleCheck.ts` | 参加申請・投票の fixture で isolated の case を足すとき。1本だけ流した成功ではこの照合を通らず、品質ゲートの `SELECTION_VERIFICATION_FAILED` で初めて分かる |
 | `git grep <古いID>` で見つかる台帳の外の直書き（`scripts/e2e/scheduleCheckExpectations.ts` など） | 部品の置き場所を変えて surface の ID が変わるとき |
-| `pnpm typecheck` を流す | unit・component のテストに `meta.criteria` を書いたとき |
+| `pnpm typecheck` を流す | unit・component のテストに `meta.criteria`・`meta.commonEvidence` を書いたとき |
+| `e2e/ledger/common-criteria/<機能>.json` | 新しい入口（ページ・Action・API・RPC・画面の操作）を足す、または `surface:` の ID が変わるとき |
 
 ## criteria の1件のループ
 
@@ -258,7 +260,7 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 - 同じ準備（データの組み立て、ログイン、画面の操作）が2つ目のテストに現れたら、ヘルパー・page object（`e2e/pages/`）・fixture にまとめる。
 - 何を確かめているか（assertion と期待値）は、ヘルパーに隠さずテストの本文に残す。期待値を実装のコードから import して作らない（実装が壊れても一緒に変わり、テストが落ちなくなる）。
 - まとめたあと、そのテストが今も落ちうることを、実装を壊して確かめる（「内側の TDD の決まり」の6）。
-- 台帳に結んだテスト（spec の tag、統合テストの `meta.ledger`、`meta.criteria`）を動かす・名前を変える・まとめるときは、`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流して、case と criteria への結び付けが切れていないことを確かめる。Story のタイトルや書き出し名を変えると Story ID が変わるので、ID を参照するテストも直す（`react-rules.md`）。
+- 台帳に結んだテスト（spec の tag、統合テストの `meta.ledger`、`meta.criteria`、`meta.commonEvidence`）を動かす・名前を変える・まとめるときは、`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流して、case と criteria への結び付けが切れていないことを確かめる。Story のタイトルや書き出し名を変えると Story ID が変わるので、ID を参照するテストも直す（`react-rules.md`）。
 
 ## 要件定義書の配置
 

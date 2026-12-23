@@ -134,6 +134,11 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
 .rej li span:first-child{text-decoration:line-through;text-decoration-color:var(--muted)}
 @media(max-width:600px){.n-row{grid-template-columns:1fr}.n-row .side{flex-direction:row;align-items:center;flex-wrap:wrap}}
 #insp h3{font-size:22px;line-height:1.15;margin:4px 0 8px}
+#insp summary{min-height:36px;padding:6px 0;cursor:pointer;font-weight:600}
+.judged{list-style:none;margin:0;padding:0}
+.judged>li{border-bottom:1px solid var(--line);padding-bottom:6px}
+.judged .row{border-bottom:0}
+.judged>li>:not(:first-child){margin-inline-start:14px;width:auto}
 #insp h4{font-size:14px;margin:20px 0 6px;color:var(--muted);font-weight:600}
 .back{min-height:36px;border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font-weight:600}
 .close{display:none}
@@ -224,6 +229,15 @@ const index=()=>{
   for(const s of D.scenarios){ix.scn[s.scenarioId]=s;for(const c of s.cases){ix.case[c.caseId]=c;ix.scnOfCase[c.caseId]=s;
     for(const ch of c.checks)ix.casesByTarget[ch.target]=[...(ix.casesByTarget[ch.target]??[]),c];
     for(const id of c.satisfies)ix.casesByCrit[id]=[...(ix.casesByCrit[id]??[]),c]}}
+  // 共通要件: 入口ごとの判定を、要件からも入口からも引けるようにする
+  ix.common={};ix.commonByCrit={};
+  const addCommon=(target,row)=>{row={...row,target};ix.common[target]=[...(ix.common[target]??[]),row];ix.commonByCrit[row.id]=[...(ix.commonByCrit[row.id]??[]),row]};
+  ix.exempt=Object.fromEntries(D.commonTargets.filter(t=>t.exempt).map(t=>[t.target,t.exempt]));
+  for(const t of D.commonTargets){const miss=new Set(D.commonPending[t.target]??[]);
+    for(const c of t.criteria??[]){const conditions=(c.conditions??[]).map(x=>({...x,verified:!miss.has(`${c.id}#${x.id}`)}));
+      addCommon(t.target,{...c,conditions,state:c.notApplicable?'not-applicable':conditions.length&&conditions.every(x=>x.verified)?'verified':'pending'})}}
+  for(const [target,keys] of Object.entries(D.commonPending)){const known=new Set((ix.common[target]??[]).map(r=>r.id));
+    for(const id of keys)if(!id.includes('#')&&!known.has(id))addCommon(target,{id,conditions:[],state:'undecided'})}
   for(const [id,ns] of Object.entries(D.issuesByCriterion))for(const n of ns)ix.critsByIssue[n]=[...(ix.critsByIssue[n]??[]),id];
   ix.docsByIssue={};for(const [f,ns] of Object.entries(D.issuesByDoc))for(const n of ns)ix.docsByIssue[n]=[...(ix.docsByIssue[n]??[]),f];
 };
@@ -247,7 +261,9 @@ const ICON={
   linked:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
   pending:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/></svg>',
   gap:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 12h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 11.6v.9" stroke="currentColor" stroke-width="1.8"/></svg>'};
-const linkCount=id=>{const t=(D.testsByCriteria[id]??[]).length,c=(ix.casesByCrit[id]??[]).length;return t||c?`テスト ${t}・case ${c}`:'結び付きなし'};
+const linkCount=id=>{
+  if(ix.crit[id]?.scope){const n=state=>(ix.commonByCrit[id]??[]).filter(r=>r.state===state).length;return `入口 確認済み ${n('verified')}・不足 ${n('pending')+n('undecided')}`}
+  const t=(D.testsByCriteria[id]??[]).length,c=(ix.casesByCrit[id]??[]).length;return t||c?`テスト ${t}・case ${c}`:'結び付きなし'};
 // テストの状態。detail のときは結び付きの数も添え、押すと右の欄を開くボタンにする
 const testBadge=(id,detail)=>{const s=stateOf(id);
   if(s==='none')return detail&&linkCount(id)!=='結び付きなし'?`<button type="button" class="lk" data-crit="${esc(id)}">${linkCount(id)}</button>`:'';
@@ -491,6 +507,16 @@ const testRow=t=>`<button type="button" class="row" data-test="${esc(t.file)}|${
 const targetRow=(id,aspect)=>{const t=D.targets[id]??{label:id};return `<button type="button" class="row" data-target="${esc(id)}"><span class="t">${esc(t.label)}${aspect?`（${esc(aspect)}）`:''}</span><span class="s">${esc(t.file??'')}${t.line?`:${t.line}`:''}</span></button>`};
 const critRow=x=>`<button type="button" class="row" data-crit="${esc(x)}"><span class="t">${esc(ix.crit[x]?.statement??ix.crit[x]?.decision??x)}</span><span class="s">${esc(x)}</span></button>`;
 
+// 共通要件の判定1件。証拠の case と test は、押すとその詳細へ移る
+const commonState={verified:'確認済み',pending:'不足',undecided:'未判定','not-applicable':'非適用'};
+const evidenceRow=e=>e.unit?(D.testsByEvidence[e.unit]??[]).map(testRow).join(''):ix.case[e.case]?`<p class="note">実行条件: ${esc(e.variants.join('、'))}</p>${caseRow(ix.case[e.case])}`:'';
+const commonDetail=r=>r.notApplicable?`<p class="note">${esc(r.notApplicable.reason)}（${esc(r.notApplicable.reference)}）</p>`
+  :r.conditions.map(x=>`<p class="note">${x.verified?'確認済み':'不足'}：${esc(x.expectation)}</p>${x.evidence.map(evidenceRow).join('')}`).join('');
+// 条件の無い入口が並ぶことが多いので、説明は1件ごとに出さず、先頭に1回だけ出す
+const commonNote={pending:'条件が書かれていない入口は、当てはまるが、確かめる条件をまだ決めていないものです。',undecided:'当てはまるかを、まだ判定していない入口です。'};
+const commonGroups=(rows,head)=>Object.entries(commonState).map(([state,label])=>{const hit=rows.filter(r=>r.state===state);
+  return hit.length?`<details><summary>${label}（${hit.length}）</summary>${commonNote[state]&&hit.some(r=>!r.conditions.length)?`<p class="note">${commonNote[state]}</p>`:''}<ul class="judged">${hit.map(r=>`<li>${head(r)}${commonDetail(r)}</li>`).join('')}</ul></details>`:''}).join('');
+
 const views={
   crit(id){const c=ix.crit[id];if(!c)return '<p>見つかりません</p>';
     const issues=D.issuesByCriterion[id]??[];
@@ -505,8 +531,8 @@ const views={
     return `<h3>${esc(c.statement)}</h3>${stateRow([testBadge(id,false),statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.kind)}</span>${c.section?`<span>${esc(c.section)}</span>`:''}</div>${docLink}
     ${c.status==='retired'?`<h4>置き換えた判断（文にこの ID を書いたもの）</h4>${by.map(critRow).join('')||'<p class="note">見つかりません</p>'}`:''}
     ${issuePart}
-    <h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
-    <h4>結び付いた case（satisfies）</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}
+    ${c.scope?`<h4>入口ごとの判定</h4>${commonGroups(ix.commonByCrit[id]??[],r=>targetRow(r.target))||'<p class="none">なし</p>'}`:`<h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
+    <h4>結び付いた case（satisfies）</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}`}
     <h4>同じ機能の台帳（推定・${rel.length}件）</h4><p class="note">機能名「${esc(feat(id))}」がシナリオ・case・テストのパスに含まれるものです。この条件を確かめているとは限りません。</p>${rel.map(caseRow).join('')}`},
   issue(n){const i=D.issues[n];if(!i)return '<p>見つかりません</p>';
     const crits=ix.critsByIssue[n]??[],docs=ix.docsByIssue[n]??[];
@@ -527,9 +553,10 @@ const views={
     <h4>実装</h4>${t.file?`<div class="links">${ghA(t.file,t.line)}</div>${snip(t.snippet,t.line)}`:'<p class="none">場所が分かりません</p>'}
     ${ct?`<h4>契約</h4>${ct.requirements.map(r=>`<div class="card"><p class="t1">${esc(r.expectation)}</p><div class="meta t4"><span>${esc(r.aspect)}</span>${r.layers.map(l=>`<span>${esc(l)}</span>`).join('')}${r.projects.length?`<span>${esc(r.projects.join('、'))}</span>`:''}</div></div>`).join('')}<div class="links">${ghA(ct.file,null,'契約のファイル')}</div>`:''}
     ${pend.length?`<h4>既知の不足（${pend.length}）</h4>${pend.map(p=>`<p class="note">${esc(p.aspect)}${p.layer?` / ${esc(p.layer)}`:''}${p.caseId?` / ${esc(p.caseId)}`:''}</p>`).join('')}`:''}
+    ${ix.exempt[id]?`<h4>共通要件</h4><p class="note">免除：${esc(ix.exempt[id].reason)}（${esc(ix.exempt[id].reference)}）</p>`:ix.common[id]?`<h4>共通要件</h4>${commonGroups(ix.common[id],r=>critRow(r.id))}`:''}
     <h4>この入口を確かめる case</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}`},
   test(key){const [file,l]=key.split('|'),line=+l;
-    const t=[...Object.values(D.testsByCriteria).flat(),...D.scenarios.flatMap(s=>s.cases.flatMap(c=>c.tests))].find(x=>x.file===file&&x.line===line);
+    const t=[...Object.values(D.testsByCriteria).flat(),...Object.values(D.testsByEvidence).flat(),...D.scenarios.flatMap(s=>s.cases.flatMap(c=>c.tests))].find(x=>x.file===file&&x.line===line);
     const cases=D.scenarios.flatMap(s=>s.cases).filter(c=>c.tests.some(x=>x.file===file&&x.line===line));
     const crits=Object.entries(D.testsByCriteria).filter(([,a])=>a.some(x=>x.file===file&&x.line===line)).map(([k])=>k);
     return `<h3>${esc(t?.title??file)}</h3><div class="meta t4"><span>${esc(t?.layer)}</span><code>${esc(file)}:${line}</code></div>
@@ -545,7 +572,14 @@ const renderInsp=()=>{
 // 開いたら欄に移り、閉じたら開く前の場所に戻す（狭い画面では欄が本文を覆うため）
 let opener=null;
 const focusInsp=()=>$('#insp').focus({preventScroll:true});
-const open=(type,id)=>{if(!$('#insp').contains(document.activeElement))opener=document.activeElement;S.stack.push({type,id});renderInsp();$('#insp').classList.add('open');focusInsp()};
+// 件数の多い折りたたみから詳細へ移っても、戻ったときに同じ場所から続けられるようにする
+const saveView=()=>{const top=S.stack.at(-1),el=$('#insp');if(top)top.view={scroll:el.scrollTop,
+  opened:[...el.querySelectorAll('details')].map(d=>d.open),focus:[...el.querySelectorAll('button,a')].indexOf(document.activeElement)}};
+const restoreView=()=>{const view=S.stack.at(-1)?.view,el=$('#insp');if(!view)return focusInsp();
+  el.querySelectorAll('details').forEach((d,i)=>{d.open=view.opened[i]});
+  const last=el.querySelectorAll('button,a')[view.focus];if(last)last.focus({preventScroll:true});else focusInsp();
+  el.scrollTop=view.scroll};
+const open=(type,id)=>{if(!$('#insp').contains(document.activeElement))opener=document.activeElement;saveView();S.stack.push({type,id});renderInsp();$('#insp').classList.add('open');focusInsp()};
 const closeInsp=()=>{$('#insp').classList.remove('open');if(opener?.isConnected)opener.focus();opener=null};
 
 // ---- 画面の切り替え（#doc-xxx / #feat-xxx / #list / #scn-xxx） ----
@@ -596,7 +630,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.jump!==undefined)jumpCrit(b.dataset.jump);
   // 右の欄と本文の ID は文書の中の場所へ移る。カードとカードの中の印は、右の欄に詳しく出す
   else if(b.dataset.crit!==undefined){if(b.closest('#insp')||b.classList.contains('idref'))jumpCrit(b.dataset.crit);else open('crit',b.dataset.crit)}
-  else if(b.dataset.back!==undefined){S.stack.pop();renderInsp();focusInsp()}
+  else if(b.dataset.back!==undefined){S.stack.pop();renderInsp();restoreView()}
   else if(b.dataset.close!==undefined)closeInsp();
 });
 document.addEventListener('input',e=>{if(e.target.id==='lq'){S.listF.q=e.target.value;clearTimeout(lqTimer);lqTimer=setTimeout(renderListRows,120)}});
