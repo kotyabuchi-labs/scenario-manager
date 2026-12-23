@@ -1,38 +1,36 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../../adapter';
 import { isSessionManager } from '../../../participantAdapter';
 import {
   canConfirmScheduleInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import {
-  getScheduleRecommendations,
-  replaceConfirmedScheduleTimeBlocks,
-} from './adapter';
+import { replaceConfirmedScheduleTimeBlocks } from './adapter';
 import { confirmScheduleTimeBlocksSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
-import type {
-  ConfirmedScheduleTimeBlockRow,
-  RecommendationGroup,
-} from '../availability/interface';
+import type { ConfirmedScheduleTimeBlockRow } from '../availability/interface';
 import type { ConfirmScheduleTimeBlocksValues } from './schema';
+
+const logger = getAppLogger(['app', 'sessions']);
 
 export const confirmScheduleTimeBlocksAction = async (
   sessionId: string,
   data: ConfirmScheduleTimeBlocksValues,
-): Promise<Result<ConfirmedScheduleTimeBlockRow[], Pick<Error, 'message'>>> => {
+): Promise<Result<ConfirmedScheduleTimeBlockRow[], ActionFailure>> => {
+  const failureMessage =
+    '日程を保存できませんでした。時間を置いて再試行してください';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err({ message: 'ログインが必要です' });
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
@@ -41,12 +39,12 @@ export const confirmScheduleTimeBlocksAction = async (
 
     const phasesResult = await getSchedulingPhases(sessionId);
     if (!phasesResult.success) {
-      return err({
-        message:
-          phasesResult.error.message === 'セッションが見つかりません'
-            ? 'セッションが見つかりません'
-            : '日程の状態を確認できませんでした。時間を置いて再試行してください',
-      });
+      return err(
+        toActionFailure(
+          phasesResult.error,
+          '日程の状態を確認できませんでした。時間を置いて再試行してください',
+        ),
+      );
     }
     if (!canConfirmScheduleInCurrentPhase(phasesResult.data.sessionPhase)) {
       return err({ message: '準備中フェーズでのみ日程を確定できます' });
@@ -65,46 +63,15 @@ export const confirmScheduleTimeBlocksAction = async (
       parsed.data.timeBlocks,
     );
     if (!result.success) {
-      return err({
-        message: '日程を保存できませんでした。時間を置いて再試行してください',
-      });
+      return err({ message: failureMessage });
     }
 
     revalidateSession(sessionId);
     revalidatePath(`/sessions/${sessionId}/schedule/confirm`);
 
     return ok(result.data);
-  } catch {
-    return err({
-      message: '日程を保存できませんでした。時間を置いて再試行してください',
-    });
-  }
-};
-
-export const getScheduleRecommendationsAction = async (
-  sessionId: string,
-): Promise<Result<RecommendationGroup[]>> => {
-  try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
-    }
-
-    const phasesResult = await getSchedulingPhases(sessionId);
-    if (!phasesResult.success) {
-      return err(phasesResult.error);
-    }
-    if (!canConfirmScheduleInCurrentPhase(phasesResult.data.sessionPhase)) {
-      return err(new Error('準備中フェーズでのみ日程を確定できます'));
-    }
-
-    return getScheduleRecommendations(sessionId);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };

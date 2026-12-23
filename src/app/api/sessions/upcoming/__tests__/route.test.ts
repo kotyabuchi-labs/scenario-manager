@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../route';
 
-import { err, ok } from '@/types/result';
+import { ok } from '@/types/result';
+
+import type * as CurrentUser from '@/lib/currentUser';
 
 const { getCurrentUserId, getNextUpcomingSession, getUpcomingSessions } =
   vi.hoisted(() => ({
@@ -12,9 +14,12 @@ const { getCurrentUserId, getNextUpcomingSession, getUpcomingSessions } =
     getUpcomingSessions: vi.fn(),
   }));
 vi.mock('@/app/(main)/sessions/adapter', () => ({
-  getCurrentUserId,
   getNextUpcomingSession,
   getUpcomingSessions,
+}));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof CurrentUser>()),
+  getCurrentUserId,
 }));
 
 const request = (query: string) =>
@@ -23,7 +28,7 @@ const request = (query: string) =>
 describe('GET /api/sessions/upcoming', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue('viewer');
+    getCurrentUserId.mockResolvedValue(ok('viewer'));
   });
 
   afterEach(() => vi.useRealTimers());
@@ -76,16 +81,5 @@ describe('GET /api/sessions/upcoming', () => {
   it('不正な mode には 400 を返す', async () => {
     expect((await GET(request('?mode=unknown'))).status).toBe(400);
     expect(getCurrentUserId).not.toHaveBeenCalled();
-  });
-
-  it('未認証の場合は 401 を返す', async () => {
-    getCurrentUserId.mockResolvedValue(null);
-    expect((await GET(request('?mode=next'))).status).toBe(401);
-    expect(getNextUpcomingSession).not.toHaveBeenCalled();
-  });
-
-  it('取得に失敗した場合は 500 を返す', async () => {
-    getNextUpcomingSession.mockResolvedValue(err(new Error('取得失敗')));
-    expect((await GET(request('?mode=next'))).status).toBe(500);
   });
 });

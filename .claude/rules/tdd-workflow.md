@@ -136,6 +136,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `scripts/e2e/integrationExpectations.test.ts`（必要条件の数）・`scripts/e2e/testClassification.test.ts`（検証済みの DB テストの数）・`scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイルや case を足すとき |
 | `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` | 通知の fixture で統合テストの case を足すとき |
 | `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |
+| `scripts/e2e/scheduleCheckExpectations.ts`・`scheduleCheckEvidence.ts` の case ごとの条件と、`scripts/e2e/fixtures/scheduleCheck.ts` | 参加申請・投票の fixture で isolated の case を足すとき。1本だけ流した成功ではこの照合を通らず、品質ゲートの `SELECTION_VERIFICATION_FAILED` で初めて分かる |
 | `git grep <古いID>` で見つかる台帳の外の直書き（`scripts/e2e/scheduleCheckExpectations.ts` など） | 部品の置き場所を変えて surface の ID が変わるとき |
 | `pnpm typecheck` を流す | unit・component のテストに `meta.criteria` を書いたとき |
 

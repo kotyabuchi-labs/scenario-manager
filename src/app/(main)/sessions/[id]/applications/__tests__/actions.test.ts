@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 
+import { ok } from '@/types/result';
+
 const dependencies = vi.hoisted(() => ({
   getCurrentUserId: vi.fn(),
   isSessionManager: vi.fn(),
@@ -13,7 +15,7 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),
 }));
-vi.mock('../../../adapter', () => ({
+vi.mock('@/lib/currentUser', () => ({
   getCurrentUserId: dependencies.getCurrentUserId,
 }));
 vi.mock('../../../participantAdapter', () => ({
@@ -29,7 +31,7 @@ describe('approveApplicationActionのIDの検証', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     dependencies.getCurrentUserId.mockResolvedValue(
-      '01J00000000000000000000009',
+      ok('01J00000000000000000000009'),
     );
     dependencies.isSessionManager.mockResolvedValue(true);
     dependencies.approveApplication.mockResolvedValue({
@@ -65,7 +67,7 @@ describe('rejectApplicationActionのIDの検証', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     dependencies.getCurrentUserId.mockResolvedValue(
-      '01J00000000000000000000009',
+      ok('01J00000000000000000000009'),
     );
     dependencies.isSessionManager.mockResolvedValue(true);
     dependencies.rejectApplication.mockResolvedValue({

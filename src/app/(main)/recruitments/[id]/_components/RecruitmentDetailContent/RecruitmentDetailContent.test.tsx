@@ -10,6 +10,7 @@ import * as stories from './RecruitmentDetailContent.stories';
 
 import { err, ok, type Result } from '@/types/result';
 
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { RecruitmentDetailContentProps } from './RecruitmentDetailContent';
 
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -190,7 +191,7 @@ describe('募集詳細の本文', () => {
   });
 
   it('申請中は流れの現在地を先に更新し、送信できなければ元に戻す', async () => {
-    const request = Promise.withResolvers<Result<void>>();
+    const request = Promise.withResolvers<Result<void, ActionFailure>>();
     const user = userEvent.setup();
     const onApply = fn<RecruitmentDetailContentProps['onApply']>(
       () => request.promise,
@@ -206,7 +207,7 @@ describe('募集詳細の本文', () => {
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
 
     await act(async () => {
-      request.resolve(err(new Error('申請を送信できませんでした')));
+      request.resolve(err({ message: '申請を送信できませんでした' }));
       await request.promise;
     });
     expect(
@@ -216,7 +217,7 @@ describe('募集詳細の本文', () => {
   });
 
   it('申請の成功後も表示を維持し、取り消すとバッジと流れが申請前に戻る', async () => {
-    const request = Promise.withResolvers<Result<void>>();
+    const request = Promise.withResolvers<Result<void, ActionFailure>>();
     const user = userEvent.setup();
     const onApply = fn<RecruitmentDetailContentProps['onApply']>(
       () => request.promise,

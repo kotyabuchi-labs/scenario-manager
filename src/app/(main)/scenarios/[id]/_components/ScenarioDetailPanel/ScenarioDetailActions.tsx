@@ -11,16 +11,18 @@ import Link from 'next/link';
 
 import { useScenarioFavorite } from '../../../_components/useScenarioFavorite';
 import { invalidateScenarioLists } from '../../../listQuery';
+import { PLAYED_ERROR_MESSAGE } from '../../messages';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
-import { Alert } from '@/components/elements/alert/alert';
 import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { usePreferenceToggle } from '@/hooks/usePreferenceToggle';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type { MouseEvent } from 'react';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { Result } from '@/types/result';
 
 type ScenarioDetailActionsProps = {
   scenarioId: string;
@@ -28,8 +30,8 @@ type ScenarioDetailActionsProps = {
   isFavorite: boolean;
   isPlayed: boolean;
   distributeUrl?: string | null;
-  onSetFavorite: (isFavorite: boolean) => Promise<void>;
-  onTogglePlayed: () => Promise<void>;
+  onSetFavorite: (isFavorite: boolean) => Promise<Result<void, SaveFailure>>;
+  onTogglePlayed: () => Promise<Result<void, SaveFailure>>;
 };
 
 const ACTION_ICON_SIZE = 18;
@@ -54,10 +56,9 @@ export const ScenarioDetailActions = ({
   });
   const played = usePreferenceToggle({
     value: isPlayed,
-    onToggle: async () => {
-      await onTogglePlayed();
-      void invalidateScenarioLists(queryClient);
-    },
+    onToggle: () => onTogglePlayed(),
+    onSaved: () => void invalidateScenarioLists(queryClient),
+    errorMessage: PLAYED_ERROR_MESSAGE,
     isLoggedIn,
     loginMessage: 'プレイ済みにするにはログインが必要です。',
   });
@@ -135,12 +136,8 @@ export const ScenarioDetailActions = ({
           </IconButton>
         )}
       </div>
-      {played.hasError && (
-        <Alert
-          status="danger"
-          description="プレイ済みの更新に失敗しました。もう一度お試しください。"
-        />
-      )}
     </div>
   );
 };
+
+export type { ScenarioDetailActionsProps };

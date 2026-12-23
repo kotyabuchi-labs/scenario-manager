@@ -82,16 +82,15 @@ export type SessionAvailabilityTimeBlockInsert = CamelCaseKeys<
 
 type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 
-/** ログイン中の本人の、アプリ内部の user_id（ULID）を解決する。 */
+/** ログイン中の本人の、アプリ内部の user_id（ULID）を解決する。未登録なら null。 */
 export const resolveCurrentAppUserId = async (
   supabase: DbClientLike,
-): Promise<Result<string>> => {
+): Promise<Result<string | null>> => {
   const { data, error } = await supabase
     .rpc('get_current_user')
     .select('user_id')
     .maybeSingle();
 
   if (!isNil(error)) return err(new Error(error.message));
-  if (isNil(data)) return err(new Error('User not found'));
-  return ok(data.user_id);
+  return ok(data?.user_id ?? null);
 };

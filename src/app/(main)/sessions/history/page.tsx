@@ -1,13 +1,13 @@
 import { preload } from 'react-dom';
-import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../adapter';
 import {
   buildHistoryApiQueryString,
   buildHistoryListUrl,
   buildHistoryOverviewUrl,
 } from '../listQueries';
 import { searchParamsCache } from '../searchParams';
+
+import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { SearchParams } from 'nuqs/server';
 import type { RoleFilterValue, StatusFilterValue } from '../interface';
@@ -19,8 +19,9 @@ export default async function SessionHistoryPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const userId = await getCurrentUserId();
-  if (isNil(userId)) return null;
+  // 先読みは一覧を早く出すためだけのもの。確認できないことの表示は一覧に任せる
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return null;
 
   const parsed = await searchParamsCache.parse(searchParams);
   const roles = parsed.roles.filter(

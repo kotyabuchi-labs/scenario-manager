@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { Result } from '@/types/result';
 import type { CancelApplicationValues } from '../schema';
 
@@ -15,7 +16,7 @@ export type CancelApplicationDialogProps = {
   onCancel: (
     sessionId: string,
     values: CancelApplicationValues,
-  ) => Promise<Result<void>>;
+  ) => Promise<Result<void, ActionFailure>>;
 };
 
 export const CancelApplicationDialog = ({
@@ -34,7 +35,7 @@ export const CancelApplicationDialog = ({
     startTransition(async () => {
       const result = await onCancel(sessionId, {});
       if (!result.success) {
-        setError(result.error?.message ?? '申請の取り消しに失敗しました');
+        setError(result.error.message);
         return;
       }
 

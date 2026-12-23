@@ -190,7 +190,9 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
             () => GET(),
           );
           expect(response.status).toBe(401);
-          expect(await response.json()).toEqual({ error: 'Unauthorized' });
+          expect(await response.json()).toEqual({
+            error: 'ログインが必要です',
+          });
 
           const direct = await fixture.actors.anonymous.client
             .from('notifications')
@@ -359,7 +361,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
 
           expect(result).toEqual({
             success: false,
-            error: new Error('無効な通知IDです'),
+            error: { message: '無効な通知IDです' },
           });
           expect(await readStates(fixture, 'creator-only')).toEqual([
             {
@@ -449,7 +451,10 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
 
           expect(result).toEqual({
             success: false,
-            error: new Error('ログインが必要です'),
+            error: {
+              reason: 'unauthenticated',
+              message: 'ログインが必要です',
+            },
           });
           expect(await readStates(fixture, 'creator-only')).toEqual([
             {
@@ -491,7 +496,7 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
 
           expect(result).toEqual({
             success: false,
-            error: new Error('無効な通知の種類です'),
+            error: { message: '無効な通知の種類です' },
           });
           expect(await readStates(fixture, 'creator-only')).toEqual([
             {

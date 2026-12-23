@@ -91,7 +91,7 @@ export const ParticipationRequestDialog = ({
         reset();
         onOpenChange({ open: false });
       } else {
-        setServerError(result.error?.message ?? '参加申請に失敗しました');
+        setServerError(result.error.message);
       }
     });
   };

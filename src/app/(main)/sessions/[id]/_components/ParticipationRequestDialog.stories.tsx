@@ -78,7 +78,7 @@ export const SubmitFailed: Story = {
   name: '送信失敗',
   beforeEach: () => {
     mocked(applyToSessionAction).mockResolvedValueOnce(
-      err(new Error(errorMessage)),
+      err({ message: errorMessage }),
     );
   },
   play: async ({ canvasElement, userEvent }) => {

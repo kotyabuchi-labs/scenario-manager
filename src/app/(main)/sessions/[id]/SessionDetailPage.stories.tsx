@@ -144,7 +144,7 @@ export const CloseRecruitingFailed: Story = {
   name: '募集の締め切りに失敗',
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
-      err(new Error('募集の締め切りに失敗しました')),
+      err({ message: '募集の締め切りに失敗しました' }),
     );
   },
 };
@@ -154,7 +154,7 @@ export const CancelApplicationFailed: Story = {
   name: '申請の取り消しに失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err(new Error('申請の取り消しに失敗しました')),
+      err({ message: '申請の取り消しに失敗しました' }),
     );
   },
 };
@@ -218,7 +218,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      reset={fn()}
+      retry={fn()}
     />
   ),
 };

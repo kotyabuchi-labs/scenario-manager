@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../../adapter';
 import { isSessionManager } from '../../../participantAdapter';
 import {
   canSubmitAvailabilityInCurrentPhase,
@@ -14,6 +13,7 @@ import { getAvailabilityWorkspaceData } from './adapter';
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ParticipantStatuses } from '@/db/enum';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { createDbClient } from '@/lib/supabase/server';
 
 import type { AvailabilityTimeBlockInput } from './interface';
@@ -61,7 +61,7 @@ export default async function AvailabilityPage({
     notFound();
   }
 
-  const currentUserId = await getCurrentUserId();
+  const currentUserId = await getPageViewerId();
   if (isNil(currentUserId)) {
     return (
       <LoginRequired

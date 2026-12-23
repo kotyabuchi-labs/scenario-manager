@@ -9,7 +9,10 @@ import { ReviewSection } from '../ReviewSection';
 import { SessionSection } from '../SessionSection';
 import { VideoSection } from '../VideoSection';
 import { ScenarioBasicInfo } from './ScenarioBasicInfo';
-import { ScenarioDetailActions } from './ScenarioDetailActions';
+import {
+  ScenarioDetailActions,
+  type ScenarioDetailActionsProps,
+} from './ScenarioDetailActions';
 import { ScenarioDetailAside } from './ScenarioDetailAside';
 import { ScenarioDetailHero } from './ScenarioDetailHero';
 import { ScenarioStats } from './ScenarioStats';
@@ -23,11 +26,10 @@ import { Tag } from '@/components/elements/Tag';
 import type { getScenarioDetailSections } from '../../sections';
 import type { ScenarioDetailViewModel } from '../../viewModel';
 
-type ScenarioDetailPanelProps = ScenarioDetailViewModel & {
-  sections: ReturnType<typeof getScenarioDetailSections>;
-  onSetFavorite: (isFavorite: boolean) => Promise<void>;
-  onTogglePlayed: () => Promise<void>;
-};
+type ScenarioDetailPanelProps = ScenarioDetailViewModel &
+  Pick<ScenarioDetailActionsProps, 'onSetFavorite' | 'onTogglePlayed'> & {
+    sections: ReturnType<typeof getScenarioDetailSections>;
+  };
 
 /** シナリオ詳細の本文と、パネルの幅に応じた目次を表示する。 */
 export const ScenarioDetailPanel = ({
