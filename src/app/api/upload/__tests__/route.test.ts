@@ -1,3 +1,4 @@
+import { hasRemoteMatch } from 'next/dist/shared/lib/match-remote-pattern';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,6 +68,24 @@ describe('POST /api/upload', () => {
     expect(put).toHaveBeenCalledWith(body.key, expect.any(ArrayBuffer), {
       httpMetadata: { contentType: 'image/png' },
     });
+  });
+
+  it.each([
+    ['既定の保存先', undefined],
+    ['R2_PUBLIC_URL で変えた保存先', PUBLIC_URL],
+  ])('%s の URL を、画面の画像の部品が受け付ける', async (_label, publicUrl) => {
+    vi.resetModules();
+    vi.stubEnv('R2_PUBLIC_URL', publicUrl);
+    getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+    const { default: nextConfig } = await import('../../../../../next.config');
+
+    const { url } = (await (await POST(buildRequest())).json()) as {
+      url: string;
+    };
+
+    expect(
+      hasRemoteMatch([], nextConfig.images?.remotePatterns ?? [], new URL(url)),
+    ).toBe(true);
   });
 
   it('ファイルの代わりに文字列が送られたら、400を返して保存しない', async () => {

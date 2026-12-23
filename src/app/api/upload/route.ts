@@ -4,6 +4,10 @@ import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
 import { detectImageType, type ImageType } from '@/lib/storage/imageType';
+import {
+  getScenarioImageBaseUrl,
+  SCENARIO_IMAGE_PREFIX,
+} from '@/lib/storage/scenarioImages';
 import { createClient } from '@/lib/supabase/server';
 
 type CloudflareEnv = {
@@ -99,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     // ユニークなキーを生成
     const timestamp = Date.now();
-    const key = `scenarios/${timestamp}-${crypto.randomUUID()}.${IMAGE_EXTENSIONS[imageType]}`;
+    const key = `${SCENARIO_IMAGE_PREFIX}${timestamp}-${crypto.randomUUID()}.${IMAGE_EXTENSIONS[imageType]}`;
 
     // R2にアップロード
     await bucket.put(key, arrayBuffer, {
@@ -109,10 +113,7 @@ export async function POST(request: NextRequest) {
     });
 
     // 公開URLを構築
-    const r2PublicUrl =
-      process.env.R2_PUBLIC_URL ??
-      'https://pub-f95dd6b93a8642b39889342b87ba0852.r2.dev';
-    const publicUrl = `${r2PublicUrl}/${key}`;
+    const publicUrl = `${getScenarioImageBaseUrl()}/${key}`;
 
     return NextResponse.json({
       url: publicUrl,

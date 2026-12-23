@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "f9a0b2aa0082d5445a5b28b440eca37d782a074e90e06ef96cdf13594f772bd2",
+    "fingerprint": "575654cf04ec4663dfa45f491a36459dfd7f1163d5d942af955ccddeb019a028",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1374,7 +1374,7 @@
       {"path": "src/app/api/sessions/search/route.ts", "hash": "aa55c888b187bdc43c2a90ebd5f3a12072e35667fb0daf004ed951266a423711"},
       {"path": "src/app/api/sessions/search/schema.ts", "hash": "41cfb129ac175275869e2cdb0f3eae5841db6f8ef7423641acfc37ca6dd963fa"},
       {"path": "src/app/api/sessions/upcoming/route.ts", "hash": "b9865b913c85b7d8e2045bfce421dd83335a83c7f64e5d50591db89108b0c345"},
-      {"path": "src/app/api/upload/route.ts", "hash": "b5690b69eed33f96e923e17167022fc676e61312d6628a9ddd4b24f2bc7dcb24"},
+      {"path": "src/app/api/upload/route.ts", "hash": "e7749ed8e8045368230d973e26641aa8219fcac8db8630e2691b9fd48906b5e3"},
       {"path": "src/app/globals.css", "hash": "f2482c694402edca086e9c7fb1403f2457a4edbd32a2623688fe3545a86c289d"},
       {"path": "src/app/layout.tsx", "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"},
       {"path": "src/app/manifest.ts", "hash": "2cbfd15003303d884f7281075018a8a2123d57959a7f2734ec39b4506278a03e"},
@@ -1725,6 +1725,7 @@
       {"path": "src/lib/storage/feedbackScreenshotRules.ts", "hash": "1f9d803409dc4638c56ffca35e7d09bdebaa46f109ca0bd866871855a5ad9bde"},
       {"path": "src/lib/storage/feedbackScreenshots.ts", "hash": "44977de07bef8ddf9379b5f1c1cab9c7bd4c1944e71c67d8a9fb61bd455eaf4a"},
       {"path": "src/lib/storage/imageType.ts", "hash": "6b65cb33fc1d9e15674b26572b61318326c50e6c0e52c1a3d2b2d4ebc729e478"},
+      {"path": "src/lib/storage/scenarioImages.ts", "hash": "7026b02843eb3cc5fabd898f12fe1c203d0461079e76d798f22e6d825c8e0258"},
       {"path": "src/lib/supabase/client.ts", "hash": "f80d22c759158d0e04cf3b6d317404b99be2aa607b96efdee455c2920dec05bf"},
       {"path": "src/lib/supabase/discordAuth.ts", "hash": "7c85d641739bb54bd0b740c9908ae10a5b3dfebcc4d324959e37fe3edc1049f8"},
       {"path": "src/lib/supabase/middleware.ts", "hash": "38519f893542589ff8d25084629dca4bb855ce6c250bea0f6226eff189779447"},
@@ -2307,7 +2308,7 @@
     {
       "id": "api:src/app/api/upload/route.ts#POST",
       "kind": "api",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 32, "column": 1},
+      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1},
       "symbol": "POST",
       "url": "/api/upload",
       "slots": [],
@@ -9428,7 +9429,7 @@
     {
       "id": "function:src/app/api/upload/route.ts#POST",
       "kind": "function",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 32, "column": 1},
+      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1},
       "symbol": "POST",
       "slots": []
     },
@@ -12545,6 +12546,13 @@
       "kind": "function",
       "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 25},
       "symbol": "startsWithBytes",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
+      "kind": "function",
+      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 5, "column": 40},
+      "symbol": "getScenarioImageBaseUrl",
       "slots": []
     },
     {
@@ -19547,6 +19555,12 @@
       "slots": []
     },
     {"id": "module:src/lib/storage/imageType.ts", "kind": "module", "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 1}, "slots": []},
+    {
+      "id": "module:src/lib/storage/scenarioImages.ts",
+      "kind": "module",
+      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 2, "column": 1},
+      "slots": []
+    },
     {"id": "module:src/lib/supabase/client.ts", "kind": "module", "source": {"file": "src/lib/supabase/client.ts", "line": 1, "column": 1}, "slots": []},
     {
       "id": "module:src/lib/supabase/discordAuth.ts",
@@ -20806,7 +20820,7 @@
       "from": "api:src/app/api/upload/route.ts#POST",
       "to": "function:src/app/api/upload/route.ts#POST",
       "kind": "exports",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 32, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
     },
     {
       "from": "error:src/app/(main)/notifications/error.tsx",
@@ -34812,25 +34826,31 @@
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 122, "column": 5}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 123, "column": 5}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 81, "column": 7}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 85, "column": 7}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/storage/imageType.ts#detectImageType",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 68, "column": 23}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 72, "column": 23}
+    },
+    {
+      "from": "function:src/app/api/upload/route.ts#POST",
+      "to": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
+      "kind": "calls",
+      "source": {"file": "src/app/api/upload/route.ts", "line": 116, "column": 26}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 35, "column": 28}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 39, "column": 28}
     },
     {
       "from": "function:src/app/page.tsx#Home",
@@ -70877,7 +70897,7 @@
       "from": "module:src/app/api/upload/route.ts",
       "to": "function:src/app/api/upload/route.ts#POST",
       "kind": "contains",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 32, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
     },
     {
       "from": "module:src/app/api/upload/route.ts",
@@ -70893,9 +70913,15 @@
     },
     {
       "from": "module:src/app/api/upload/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/storage/scenarioImages.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/upload/route.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/upload/route.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/upload/route.ts", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/layout.tsx",
@@ -82112,6 +82138,12 @@
       "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 25}
     },
     {
+      "from": "module:src/lib/storage/scenarioImages.ts",
+      "to": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
+      "kind": "contains",
+      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 5, "column": 40}
+    },
+    {
       "from": "module:src/lib/supabase/client.ts",
       "to": "function:src/lib/supabase/client.ts#createClient",
       "kind": "contains",
@@ -84888,7 +84920,7 @@
       "from": "route:src/app/api/upload/route.ts",
       "to": "api:src/app/api/upload/route.ts#POST",
       "kind": "exports",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 32, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
     },
     {
       "from": "route:src/app/api/upload/route.ts",
