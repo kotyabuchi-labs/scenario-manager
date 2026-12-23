@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
-import { detectImageType, type ImageType } from '@/lib/storage/imageType';
+import { detectImageType, IMAGE_EXTENSIONS } from '@/lib/storage/imageType';
 import {
   getScenarioImageBaseUrl,
   SCENARIO_IMAGE_PREFIX,
@@ -13,14 +13,6 @@ import { createClient } from '@/lib/supabase/server';
 type CloudflareEnv = {
   SCENARIO_IMAGES?: R2Bucket;
 };
-
-/** 保存するファイル名の拡張子。元のファイル名は使わない */
-const IMAGE_EXTENSIONS = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-} as const satisfies Record<ImageType, string>;
 
 /**
  * 画像をCloudflare R2にアップロードするAPI
@@ -101,7 +93,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ユニークなキーを生成
+    // ユニークなキーを生成（元のファイル名は使わない）
     const timestamp = Date.now();
     const key = `${SCENARIO_IMAGE_PREFIX}${timestamp}-${crypto.randomUUID()}.${IMAGE_EXTENSIONS[imageType]}`;
 

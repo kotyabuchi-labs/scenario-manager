@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "575654cf04ec4663dfa45f491a36459dfd7f1163d5d942af955ccddeb019a028",
+    "fingerprint": "74d8da68d1ec56453d4dfbc39623b21f4833476b31685bce3a50a8772d2ea4a2",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1374,7 +1374,7 @@
       {"path": "src/app/api/sessions/search/route.ts", "hash": "aa55c888b187bdc43c2a90ebd5f3a12072e35667fb0daf004ed951266a423711"},
       {"path": "src/app/api/sessions/search/schema.ts", "hash": "41cfb129ac175275869e2cdb0f3eae5841db6f8ef7423641acfc37ca6dd963fa"},
       {"path": "src/app/api/sessions/upcoming/route.ts", "hash": "b9865b913c85b7d8e2045bfce421dd83335a83c7f64e5d50591db89108b0c345"},
-      {"path": "src/app/api/upload/route.ts", "hash": "e7749ed8e8045368230d973e26641aa8219fcac8db8630e2691b9fd48906b5e3"},
+      {"path": "src/app/api/upload/route.ts", "hash": "32ded23d4e2c9712455262685b5d7606172282dc867df2d762c1a107003296ec"},
       {"path": "src/app/globals.css", "hash": "f2482c694402edca086e9c7fb1403f2457a4edbd32a2623688fe3545a86c289d"},
       {"path": "src/app/layout.tsx", "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"},
       {"path": "src/app/manifest.ts", "hash": "2cbfd15003303d884f7281075018a8a2123d57959a7f2734ec39b4506278a03e"},
@@ -1720,12 +1720,12 @@
       {"path": "src/lib/scenario-fetcher/url-validator.ts", "hash": "9e2820879c70a0820ce5bd87525f056f7a01a74a1ba583763ade13f9f064988c"},
       {"path": "src/lib/searchQueryLength.ts", "hash": "21822cc5802f7632152ab552494dccb02c7c9d539c8be3c8e3fb4c517e095107"},
       {"path": "src/lib/sessionSchedule.ts", "hash": "1d01a026eb50686d565819271ecfeb8f9385236c4a3f7c24c1c983e9f62f598d"},
-      {"path": "src/lib/storage/discordAvatar.ts", "hash": "e090426819347708aabaa3e07f3de43de7cff37c4aa6cf18dc70ad82b34a4891"},
-      {"path": "src/lib/storage/discordAvatarRules.ts", "hash": "7b180368fa80ef07a65b0bf63af0221597662249b9869ac04b26f36b9d285130"},
+      {"path": "src/lib/storage/discordAvatar.ts", "hash": "0b751163fe9b38f0a469f6c27223fb7e234c860a03d73d2952442227ef61945f"},
+      {"path": "src/lib/storage/discordAvatarRules.ts", "hash": "106caa3aa5d7f3e1e2f63ccb927b7e9034204ee3f5a9a98d486b374546a2dac4"},
       {"path": "src/lib/storage/feedbackScreenshotRules.ts", "hash": "1f9d803409dc4638c56ffca35e7d09bdebaa46f109ca0bd866871855a5ad9bde"},
       {"path": "src/lib/storage/feedbackScreenshots.ts", "hash": "44977de07bef8ddf9379b5f1c1cab9c7bd4c1944e71c67d8a9fb61bd455eaf4a"},
-      {"path": "src/lib/storage/imageType.ts", "hash": "6b65cb33fc1d9e15674b26572b61318326c50e6c0e52c1a3d2b2d4ebc729e478"},
-      {"path": "src/lib/storage/scenarioImages.ts", "hash": "7026b02843eb3cc5fabd898f12fe1c203d0461079e76d798f22e6d825c8e0258"},
+      {"path": "src/lib/storage/imageType.ts", "hash": "dab25779f4f6c012bab2cdfabaa2908026c16433148f3827a757b8eb0d9a2da1"},
+      {"path": "src/lib/storage/scenarioImages.ts", "hash": "3f76ccdb545628e4601fdbfe86e339ef4542b423582fd8031418321b824ef489"},
       {"path": "src/lib/supabase/client.ts", "hash": "f80d22c759158d0e04cf3b6d317404b99be2aa607b96efdee455c2920dec05bf"},
       {"path": "src/lib/supabase/discordAuth.ts", "hash": "7c85d641739bb54bd0b740c9908ae10a5b3dfebcc4d324959e37fe3edc1049f8"},
       {"path": "src/lib/supabase/middleware.ts", "hash": "38519f893542589ff8d25084629dca4bb855ce6c250bea0f6226eff189779447"},
@@ -2308,7 +2308,7 @@
     {
       "id": "api:src/app/api/upload/route.ts#POST",
       "kind": "api",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1},
+      "source": {"file": "src/app/api/upload/route.ts", "line": 28, "column": 1},
       "symbol": "POST",
       "url": "/api/upload",
       "slots": [],
@@ -9429,7 +9429,7 @@
     {
       "id": "function:src/app/api/upload/route.ts#POST",
       "kind": "function",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1},
+      "source": {"file": "src/app/api/upload/route.ts", "line": 28, "column": 1},
       "symbol": "POST",
       "slots": []
     },
@@ -12439,49 +12439,49 @@
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#getDiscordAvatarHash",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 32, "column": 37},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 27, "column": 37},
       "symbol": "getDiscordAvatarHash",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarContentType",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 28, "column": 36},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 23, "column": 36},
       "symbol": "isAvatarContentType",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarKey",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 36, "column": 28},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 31, "column": 28},
       "symbol": "isAvatarKey",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarPath",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 50, "column": 29},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 45, "column": 29},
       "symbol": "isAvatarPath",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#isOwnAvatarKey",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 54, "column": 31},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 49, "column": 31},
       "symbol": "isOwnAvatarKey",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#toAvatarKey",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 40, "column": 28},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 35, "column": 28},
       "symbol": "toAvatarKey",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/discordAvatarRules.ts#toAvatarPath",
       "kind": "function",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 46, "column": 29},
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 41, "column": 29},
       "symbol": "toAvatarPath",
       "slots": []
     },
@@ -12537,21 +12537,21 @@
     {
       "id": "function:src/lib/storage/imageType.ts#detectImageType",
       "kind": "function",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 21, "column": 32},
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 29, "column": 32},
       "symbol": "detectImageType",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "function",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 25},
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 10, "column": 25},
       "symbol": "startsWithBytes",
       "slots": []
     },
     {
       "id": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
       "kind": "function",
-      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 5, "column": 40},
+      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 8, "column": 40},
       "symbol": "getScenarioImageBaseUrl",
       "slots": []
     },
@@ -20820,7 +20820,7 @@
       "from": "api:src/app/api/upload/route.ts#POST",
       "to": "function:src/app/api/upload/route.ts#POST",
       "kind": "exports",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 28, "column": 1}
     },
     {
       "from": "error:src/app/(main)/notifications/error.tsx",
@@ -34826,31 +34826,31 @@
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 123, "column": 5}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 115, "column": 5}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 85, "column": 7}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 77, "column": 7}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/storage/imageType.ts#detectImageType",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 72, "column": 23}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 64, "column": 23}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 116, "column": 26}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 108, "column": 26}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 39, "column": 28}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 31, "column": 28}
     },
     {
       "from": "function:src/app/page.tsx#Home",
@@ -38810,13 +38810,13 @@
       "from": "function:src/lib/storage/discordAvatarRules.ts#isAvatarPath",
       "to": "function:src/lib/storage/discordAvatarRules.ts#toAvatarKey",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 51, "column": 10}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 46, "column": 10}
     },
     {
       "from": "function:src/lib/storage/discordAvatarRules.ts#toAvatarKey",
       "to": "function:src/lib/storage/discordAvatarRules.ts#isAvatarKey",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 43, "column": 10}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 38, "column": 10}
     },
     {
       "from": "function:src/lib/storage/feedbackScreenshots.ts#deleteScreenshot",
@@ -38930,25 +38930,25 @@
       "from": "function:src/lib/storage/imageType.ts#detectImageType",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 22, "column": 7}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 30, "column": 7}
     },
     {
       "from": "function:src/lib/storage/imageType.ts#detectImageType",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 23, "column": 7}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 31, "column": 7}
     },
     {
       "from": "function:src/lib/storage/imageType.ts#detectImageType",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 27, "column": 5}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 35, "column": 5}
     },
     {
       "from": "function:src/lib/storage/imageType.ts#detectImageType",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 28, "column": 5}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 36, "column": 5}
     },
     {
       "from": "function:src/lib/supabase/middleware.ts#updateSession",
@@ -70897,7 +70897,7 @@
       "from": "module:src/app/api/upload/route.ts",
       "to": "function:src/app/api/upload/route.ts#POST",
       "kind": "contains",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 28, "column": 1}
     },
     {
       "from": "module:src/app/api/upload/route.ts",
@@ -82001,6 +82001,12 @@
     },
     {
       "from": "module:src/lib/storage/discordAvatar.ts",
+      "to": "module:src/lib/storage/imageType.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/discordAvatar.ts", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/lib/storage/discordAvatar.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
       "source": {"file": "src/lib/storage/discordAvatar.ts", "line": 16, "column": 1}
@@ -82009,43 +82015,49 @@
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#getDiscordAvatarHash",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 32, "column": 37}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 27, "column": 37}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#isAvatarContentType",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 28, "column": 36}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 23, "column": 36}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#isAvatarKey",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 36, "column": 28}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 31, "column": 28}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#isAvatarPath",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 50, "column": 29}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 45, "column": 29}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#isOwnAvatarKey",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 54, "column": 31}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 49, "column": 31}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#toAvatarKey",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 40, "column": 28}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 35, "column": 28}
     },
     {
       "from": "module:src/lib/storage/discordAvatarRules.ts",
       "to": "function:src/lib/storage/discordAvatarRules.ts#toAvatarPath",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 46, "column": 29}
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 41, "column": 29}
+    },
+    {
+      "from": "module:src/lib/storage/discordAvatarRules.ts",
+      "to": "module:src/lib/storage/imageType.ts",
+      "kind": "imports",
+      "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/lib/storage/feedbackScreenshots.ts",
@@ -82123,25 +82135,25 @@
       "from": "module:src/lib/storage/imageType.ts",
       "to": "function:src/lib/storage/imageType.ts#detectImageType",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 21, "column": 32}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 29, "column": 32}
     },
     {
       "from": "module:src/lib/storage/imageType.ts",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "calls",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 24, "column": 42}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 32, "column": 42}
     },
     {
       "from": "module:src/lib/storage/imageType.ts",
       "to": "function:src/lib/storage/imageType.ts#startsWithBytes",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 25}
+      "source": {"file": "src/lib/storage/imageType.ts", "line": 10, "column": 25}
     },
     {
       "from": "module:src/lib/storage/scenarioImages.ts",
       "to": "function:src/lib/storage/scenarioImages.ts#getScenarioImageBaseUrl",
       "kind": "contains",
-      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 5, "column": 40}
+      "source": {"file": "src/lib/storage/scenarioImages.ts", "line": 8, "column": 40}
     },
     {
       "from": "module:src/lib/supabase/client.ts",
@@ -84920,7 +84932,7 @@
       "from": "route:src/app/api/upload/route.ts",
       "to": "api:src/app/api/upload/route.ts#POST",
       "kind": "exports",
-      "source": {"file": "src/app/api/upload/route.ts", "line": 36, "column": 1}
+      "source": {"file": "src/app/api/upload/route.ts", "line": 28, "column": 1}
     },
     {
       "from": "route:src/app/api/upload/route.ts",
@@ -277652,37 +277664,37 @@
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#getDiscordAvatarHash",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 32, "column": 37},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 27, "column": 37},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarContentType",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 28, "column": 36},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 23, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarKey",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 36, "column": 28},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 31, "column": 28},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#isAvatarPath",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 50, "column": 29},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 45, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#isOwnAvatarKey",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 54, "column": 31},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 49, "column": 31},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#toAvatarKey",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 40, "column": 28},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 35, "column": 28},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/discordAvatarRules.ts#toAvatarPath",
-        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 46, "column": 29},
+        "source": {"file": "src/lib/storage/discordAvatarRules.ts", "line": 41, "column": 29},
         "kind": "symbol"
       },
       {
@@ -277722,12 +277734,12 @@
       },
       {
         "id": "function:src/lib/storage/imageType.ts#detectImageType",
-        "source": {"file": "src/lib/storage/imageType.ts", "line": 21, "column": 32},
+        "source": {"file": "src/lib/storage/imageType.ts", "line": 29, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/lib/storage/imageType.ts#startsWithBytes",
-        "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 25},
+        "source": {"file": "src/lib/storage/imageType.ts", "line": 10, "column": 25},
         "kind": "symbol"
       },
       {"id": "function:src/lib/supabase/client.ts#createClient", "source": {"file": "src/lib/supabase/client.ts", "line": 5, "column": 29}, "kind": "symbol"},

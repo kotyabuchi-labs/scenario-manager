@@ -1,3 +1,11 @@
+/** 保存できる画像の形式と、保存するファイル名の拡張子 */
+export const IMAGE_EXTENSIONS = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+} as const;
+
 /** 先頭バイトがこの並びと一致するか（offset から比べる） */
 const startsWithBytes = (
   bytes: Uint8Array,
@@ -31,5 +39,5 @@ export const detectImageType = (bytes: Uint8Array): ImageType | null => {
   return null;
 };
 
-type ImageType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
+type ImageType = keyof typeof IMAGE_EXTENSIONS;
 export type { ImageType };
