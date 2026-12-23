@@ -1,0 +1,18 @@
+[
+  "scenarios.video.a11y.link-name",
+  "scenarios.video.a11y.spoiler-button-name",
+  "scenarios.video.access.follows-session",
+  "scenarios.video.access.read-follows-session",
+  "scenarios.video.cascade.scenario-deleted",
+  "scenarios.video.cascade.session-deleted",
+  "scenarios.video.list.empty",
+  "scenarios.video.list.load-failed",
+  "scenarios.video.list.open",
+  "scenarios.video.list.order",
+  "scenarios.video.list.row",
+  "scenarios.video.spoiler.covered",
+  "scenarios.video.spoiler.not-persisted",
+  "scenarios.video.spoiler.reveal-one",
+  "scenarios.video.spoiler.switch",
+  "scenarios.video.unique-url"
+]

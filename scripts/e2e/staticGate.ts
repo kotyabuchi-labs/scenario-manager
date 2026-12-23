@@ -15,7 +15,6 @@ import {
 } from './commonCriteria';
 import { readRequirements } from './criteria';
 import {
-  CRITERIA_PENDING_PATH,
   checkCriteriaPending,
   evaluateCriteriaCoverage,
   readCriteriaComparison,
@@ -72,7 +71,6 @@ export const ARTIFACTS = {
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
-  criteriaPending: CRITERIA_PENDING_PATH,
   commonPending: COMMON_PENDING_PATH,
 } as const;
 export { migrationsSchema };
@@ -256,11 +254,7 @@ export const checkStaticState = async ({
     evaluateCriteriaCoverage(state.criteriaState, criteriaBase);
   issues.push(
     ...criteriaIssues,
-    ...checkCriteriaPending(
-      criteriaCoverage,
-      criteriaBase.pending,
-      readArtifact(root, ARTIFACTS.criteriaPending),
-    ),
+    ...checkCriteriaPending(root, criteriaCoverage),
   );
   const { issues: commonIssues, ...commonCoverage } = compareCommonCriteria(
     root,

@@ -1,0 +1,11 @@
+[
+  "sessions.access.followers-only-anon-denied",
+  "sessions.access.followers-only-members",
+  "sessions.access.followers-only-not-found",
+  "sessions.access.followers-only-others-denied",
+  "sessions.access.followers-only-withdrawn-denied",
+  "sessions.access.links-follow-session",
+  "sessions.access.participants-follow-session",
+  "sessions.access.public-anyone",
+  "sessions.access.search-public-only"
+]

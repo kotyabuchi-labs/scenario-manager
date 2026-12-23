@@ -552,7 +552,7 @@ const renderListView=()=>{
   const F=S.listF,all=allCriteria();
   const totals=D.features.filter(f=>D.coverage.byFeature[f.id].active);
   const opts=(vals,lab)=>[['all','すべて'],...vals.map(v=>[v,lab?.[v]??v])];
-  $('#main').innerHTML=`<header class="dochead"><h2>criteria の一覧</h2><div class="metas"><span>全文書の criteria ${all.length} 件</span><span>テストの状態は品質ゲートと同じ読み方（criteria-pending.json と、テストの meta.criteria・台帳の case の satisfies）</span></div></header>
+  $('#main').innerHTML=`<header class="dochead"><h2>criteria の一覧</h2><div class="metas"><span>全文書の criteria ${all.length} 件</span><span>テストの状態は品質ゲートと同じ読み方（criteria-pending/ と、テストの meta.criteria・台帳の case の satisfies）</span></div></header>
   <div class="scn">
    <h3>機能・文書ごとの件数（active）</h3>
    <div class="tw"><table class="tbl"><thead><tr><th>機能・文書</th><th>active</th><th>結び付け済み</th><th>不足</th><th>食い違い</th></tr></thead><tbody>
@@ -656,7 +656,7 @@ const splitBar=parts=>{
   return `<div class="split"><div class="track" aria-hidden="true">${parts.filter(([,n])=>n).map(([l,n,c])=>`<i class="${c}" style="flex-grow:${n}" title="${esc(l)} ${n} 件（${pctText(n,t)}）"></i>`).join('')}</div>
   <ul>${parts.map(([l,n,c])=>`<li class="${c}"><span>${esc(l)}</span><b>${n} 件</b><span>${pctText(n,t)}</span></li>`).join('')}</ul></div>`};
 const coverageBars=c=>`<h4>テストとの結び付き（active な criteria ${c.active} 件）</h4>${splitBar([['結び付け済み',c.linked,'c-linked'],['不足',c.pending,'c-pending'],...(c.gap?[['食い違い',c.gap,'c-gap']]:[])])}
-  ${c.gap?`<p class="note"><span class="badge t2 b-gap">${ICON.gap}食い違い</span> は active なのに、テストにも不足（criteria-pending.json）にも無い criteria です。品質ゲートで止まるはずなので、台帳を更新してください。</p>`:''}`;
+  ${c.gap?`<p class="note"><span class="badge t2 b-gap">${ICON.gap}食い違い</span> は active なのに、テストにも不足（criteria-pending/）にも無い criteria です。品質ゲートで止まるはずなので、台帳を更新してください。</p>`:''}`;
 const summary=()=>{
   if(S.view==='ledger'){
     const all=D.scenarios.flatMap(s=>s.cases),withT=all.filter(c=>c.tests.length).length;
