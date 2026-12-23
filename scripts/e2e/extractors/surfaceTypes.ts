@@ -42,7 +42,7 @@ type BoundValue =
     }
   | { kind: 'absent' }
   | { kind: 'unknown'; node: ts.Node; optional?: boolean; valueType?: ts.Type }
-  | { kind: 'runtime-local'; name: 'reset' };
+  | { kind: 'runtime-local'; name: 'retry' };
 type Candidate = {
   entry: SurfaceEntry;
   site: SurfaceSite;

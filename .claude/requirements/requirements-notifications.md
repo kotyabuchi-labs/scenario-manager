@@ -1,7 +1,7 @@
 # 通知 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」ボードと、全画面のヘッダーの簡易通知）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」「ヘッダーの通知を確認できないとき」ボードと、全画面のヘッダーの簡易通知）
 - 関連する計画: notifications（3324cf67）
 
 ## 1. 目的
@@ -483,11 +483,11 @@ GM（募集したセッションの作成者）:
 - id: notifications.error.list-load
   kind: behavior
   status: active
-  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知を取得できませんでした」と再試行の導線が表示される
+  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
 - id: notifications.error.viewer-check
   kind: behavior
   status: active
-  statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知を取得できませんでした」と再試行の導線が表示される
+  statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
 - id: notifications.error.bell-initial-load
   kind: behavior
   status: active
@@ -496,6 +496,14 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: ベルの通知を取り直す処理に失敗すると、最後に取得できた未読件数と通知の表示は残り、最新の状態を確認できなかった旨が表示される
+- id: notifications.error.bell-mark
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗している間は、パネルを開かなくても、PCとスマホのベルに確認できていないことを示す印が表示される
+- id: notifications.error.bell-retry
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗しているとき、PCのパネルの「再試行」を押して取得に成功すると、未読の件数と通知が表示され、確認できなかった旨の表示が消える
 - id: notifications.read.error-reason
   kind: behavior
   status: active
@@ -657,6 +665,10 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる
   reason: 2026-12-14 に利用者が決めた。「すべて既読にする」のように行に結びつかない操作の失敗も同じ場所に出せる
+- id: notifications.decision.bell-failure-mark
+  status: accepted
+  decision: ベル用の通知を確認できていないことは、件数のバッジとは別の印（ベルの右下の「!」）で表し、アクセシブル名にも入れる。最初の取得の失敗では件数と「すべて既読にする」を出さず、取り直しの失敗では前の件数と通知を残す
+  reason: 2026-12-23 に利用者が画面モックで決めた。スマホのベルはパネルを開かないので、ベルだけで分かるようにする
 - id: notifications.decision.remind-no-targets
   status: accepted
   decision: キャラシが未登録のプレイヤーがいないとき、登録を促すボタンは押せない状態で出し、未登録のプレイヤーがいないことを添える。直接呼ばれてもサーバーは受け付けず、1日1回の回数も使わない

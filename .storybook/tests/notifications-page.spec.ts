@@ -160,12 +160,12 @@ for (const { variant, viewport } of devices) {
         await expect(
           alert.getByText('通知の取得に失敗しました', { exact: true }),
         ).toBeVisible();
-        const counter = page.locator('[data-reset-count]');
-        await expect(counter).toHaveAttribute('data-reset-count', '0');
+        const counter = page.locator('[data-retry-count]');
+        await expect(counter).toHaveAttribute('data-retry-count', '0');
         await alert
           .getByRole('button', { name: '再試行', exact: true })
           .click();
-        await expect(counter).toHaveAttribute('data-reset-count', '1');
+        await expect(counter).toHaveAttribute('data-retry-count', '1');
       });
     },
   );

@@ -23,12 +23,12 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 |------|------|------|
 | 戻り値 | `getCurrentUserId` は `Result<string, CurrentUserFailure>` を返す。`CurrentUserFailure` は `{ reason, message }` の素のオブジェクト | 型が変わるので、直し忘れた呼び出し元を型検査が見つける。素のオブジェクトなら Action の戻り値として本番でも届く |
 | 理由 | `unauthenticated`（未ログイン・失効）、`unregistered`（利用者の行が無い）、`unavailable`（認証・DB の障害）の3つ | 認証の障害と DB の障害は、利用者の取れる行動も HTTP の応答（503）も同じ。どちらかはログに残す |
-| 認証エラーの分け方 | `isAuthSessionMissingError` と、`isAuthApiError` で status が 401・403 のものを `unauthenticated` にする。残りは、通信の失敗（`AuthRetryableFetchError`）も投げられた例外も含めて `unavailable` | 分からない失敗を未ログインと案内しないため |
+| 認証エラーの分け方 | `isAuthSessionMissingError` と、`isAuthApiError` のうちログインが無い・切れていることを表すコード（`bad_jwt`・`refresh_token_not_found`・`session_expired` など）を `unauthenticated` にする。残りは、通信の失敗（`AuthRetryableFetchError`）も投げられた例外も含めて `unavailable` | 分からない失敗を未ログインと案内しないため。期限切れの更新の拒否は 400 で返りうるので、status では分けられない |
 | 利用者の行 | `resolveCurrentAppUserIdByAuthUid` は、行が無いときに `ok(null)`、DB の失敗のときに `err` を返す | 使うのは `currentUser.ts` だけなので、ここで区別を作れる |
 | 文言の置き場所 | 理由から文言を引く表を `src/lib/currentUser.ts` に1つ置き（`satisfies Record<CurrentUserFailureReason, string>`）、`CurrentUserFailure` の `message` に入れる。呼び出し側は `err(user.error)` を返すだけにする | 「ログインが必要です」は main に36か所ある。理由を増やして文言を書き忘れると型検査で落ちる |
 | 文言を集める範囲 | 全画面で意味が同じ「理由」の文言だけ。画面固有の文言は使う場所の近く、入力チェックの文言は `schema.ts` のままにする | エラー系の文言158種類のうち111種類は1回しか使わない。すべて集めると、消した画面の文言が残りやすく、要件定義書との二重管理にもなる |
 | HTTP の応答 | 未ログイン 401、未登録 403、障害 503 | 共通要件の表（`requirements-common.md` の 7）と同じ |
-| 画面 | 未ログインだけをログインの案内にする。障害は各ルートの既存の `error.tsx`（`RouteError` と再試行）に任せる | 取得失敗の表示と再試行は既にあり、部品を足さずに済む |
+| 画面 | 未ログインだけをログインの案内にする。障害は各ルートの既存の `error.tsx`（`RouteError` と再試行）に任せる | 取得失敗の表示と再試行は既にあり、部品を足さずに済む。ただし再試行は境界の状態を戻すだけの `reset` を呼んでいて、サーバーから取り直さなかったので、4画面とも `retry` に替える（Batch 1 のレビューで見つけた。台帳の抽出器も `retry` を読む） |
 | 公開の画面 | 募集の詳細・公開プロフィール・セッション詳細は、障害なら同じエラー画面にする。募集の一覧は未ログインの人と同じ表示を続け、障害はログに残す | 本人の状態で表示が変わる画面を確かめられないまま描くと、参加済みの人に申請ボタンを出すなど、誤った操作を案内する。募集の一覧は誰が見ても内容が同じで、利用者の ID はキャッシュの区別にしか使っていない |
 | 握りつぶす関数 | `sessions/adapter.ts` の `getCurrentUserId` は、最後の呼び出し元を直した Batch で消す | 旧名の別名や包む関数を残さない（`engineering-principles.md` の1） |
 | Action の失敗 | 触る Action は、利用者の確認以外の失敗も含めて素のオブジェクトで返す | 同じ関数の中で、届く文言と届かない文言が混ざらないようにする |
@@ -82,18 +82,18 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Step 1-2. `getCurrentUserId` が理由を返す
 
-- [ ] 完了
+- [x] 完了
 
 内側の TDD で、次を1本ずつ書く: セッション無し、401 の API エラー、通信の失敗、想定外の例外、行が無い、DB の失敗、成功。障害はログに残し、認証情報は書かない。理由から文言を引く表と、HTTP の応答に変える関数もここに置く。
 
 `sessions/adapter.ts` の同名の関数は、Batch 3 まで今の動き（失敗は `null`）を保つ。
 
-- 満たす criteria: `auth.viewer.unregistered-denied`（受け入れテストは Step 1-4 の既読の Action で書く）
+- 満たす criteria: `auth.viewer.unregistered-denied`（初回の登録を終えていない利用者を作る fixture が無く、統合の受け入れテストは書けない。理由の分け方は単体テストで確かめ、統合は不足として残す。最終確認で Issue の案と PR の本文に書く）
 - 対象ファイル: `src/lib/currentUser.ts`、`src/lib/__tests__/currentUser.test.ts`（新規）、`src/db/helpers.ts`、`src/app/(main)/sessions/adapter.ts`
 
 ### Step 1-3. 登録のダイアログを障害で開かない
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.viewer.signup-closed-on-failure`
 - 対象ファイル: `src/app/(main)/layout.tsx`、`src/context/auth-context.tsx`、関連するテスト
@@ -101,19 +101,19 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Step 1-4. 通知の画面・Action・要約 API・ベル
 
-- [ ] 完了
+- [x] 完了
 
 ベルは、取得に失敗しても `data?.unreadCount ?? 0` で未読0件と表示している。初回の失敗と、取り直しの失敗を分けて表示する。
 
-- 満たす criteria: `notifications.error.list-load`、`notifications.error.viewer-check`、`notifications.error.bell-initial-load`、`notifications.error.bell-refresh`、`notifications.read.error-reason`、`auth.viewer.api-unregistered`、`auth.viewer.api-unavailable`
+- 満たす criteria: `notifications.error.list-load`、`notifications.error.viewer-check`、`notifications.error.bell-initial-load`、`notifications.error.bell-refresh`、`notifications.error.bell-mark`、`notifications.error.bell-retry`、`notifications.read.error-reason`。`auth.viewer.api-unregistered` と `auth.viewer.api-unavailable` は、対象の API がそろう Batch 2 で受け入れテストと結ぶ
 - 対象ファイル: `src/app/(main)/notifications/{viewModel,actions}.ts`、`src/app/(main)/notifications/page.tsx`、`src/app/api/notifications/summary/route.ts`、`src/components/blocks/NotificationBell/*`、関連するテストと Story
 - 変更内容: 要約 API は 401・403・503 を分け、既存の読み出し失敗の 500 も 503 にする。ベルの見た目が増えるので、先に画面モックで表示を決める。
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 1 開始時の HEAD>` 通過（区切りでまとめる。区切り: Batch 3）
-- [ ] `/review-diff` 実行、指摘修正、コミット
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <Batch 1 開始時の HEAD>` 通過（区切りでまとめる。区切り: Batch 3）
+- [x] `/review-diff` 実行、指摘修正、コミット
 
 ## Batch 2: セッション・募集・公開プロフィールの読み取り
 

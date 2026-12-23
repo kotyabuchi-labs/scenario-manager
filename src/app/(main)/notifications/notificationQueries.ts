@@ -7,10 +7,12 @@ export const notificationKeys = {
   summary: ['notifications', 'summary'] as const,
 };
 
+export const NOTIFICATION_SUMMARY_PATH = '/api/notifications/summary';
+
 const fetchNotificationSummary = async (
   signal: AbortSignal,
 ): Promise<NotificationSummary> => {
-  const response = await fetch('/api/notifications/summary', {
+  const response = await fetch(NOTIFICATION_SUMMARY_PATH, {
     signal,
     cache: 'no-store',
   });

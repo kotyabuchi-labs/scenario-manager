@@ -78,11 +78,18 @@ export const AuthProvider = ({
     }
 
     // usersテーブルからユーザー情報を取得
-    const { data: dbUser } = await supabase
+    const { data: dbUser, error } = await supabase
       .from('users')
       .select('user_id, discord_account_id, nickname, image, role')
       .eq('auth_user_id', authUser.id)
-      .single();
+      .maybeSingle();
+
+    // 登録済みか確認できていないので、初回の登録を案内せず、今の表示を保つ。
+    // ログの出力先はサーバー側だけなので（instrumentation.ts）、ここでは記録しない
+    if (!isNil(error)) {
+      setIsLoading(false);
+      return;
+    }
 
     if (dbUser) {
       // 既存ユーザー

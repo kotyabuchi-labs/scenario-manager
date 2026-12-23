@@ -68,12 +68,12 @@ type DbClientLike = Pick<SupabaseClient<Database>, 'from'>;
 
 /**
  * Supabase Auth UID からアプリ内部 user_id（ULID）を解決する。
- * auth_user_id のみを参照する（後方互換 fallback は持たない）。
+ * auth_user_id のみを参照する（後方互換 fallback は持たない）。利用者の行が無ければ null。
  */
 export const resolveCurrentAppUserIdByAuthUid = async (
   supabase: DbClientLike,
   authUserId: string,
-): Promise<Result<string>> => {
+): Promise<Result<string | null>> => {
   if (!authUserId) {
     return err(new Error('authUserId is required'));
   }
@@ -88,9 +88,5 @@ export const resolveCurrentAppUserIdByAuthUid = async (
     return err(new Error(byAuthUserId.error.message));
   }
 
-  if (byAuthUserId.data?.user_id) {
-    return ok(byAuthUserId.data.user_id);
-  }
-
-  return err(new Error('User not found'));
+  return ok(byAuthUserId.data?.user_id ?? null);
 };

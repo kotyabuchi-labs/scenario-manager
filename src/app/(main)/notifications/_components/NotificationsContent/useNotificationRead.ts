@@ -7,6 +7,7 @@ import {
 
 import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { Result } from '@/types/result';
 import type { NotificationItem } from '../../interface';
@@ -24,7 +25,7 @@ const withRead = (
 
 /**
  * 通知を既読にする操作。押した時点で既読として出し（楽観的更新）、
- * 失敗したら未読に戻して画面の上部で知らせる（read.rollback-on-failure / read.error-message）。
+ * 失敗したら未読に戻して画面の上部で知らせる（read.rollback-on-failure / read.error-message / read.error-reason）。
  * 成功した分はこの画面を開いている間、既読のまま出す。
  */
 export const useNotificationRead = (notifications: NotificationItem[]) => {
@@ -36,13 +37,19 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
   );
   const { addMessage } = useSystemMessageActions();
 
-  const markRead = (ids: string[], save: () => Promise<Result<void>>) => {
+  const markRead = (
+    ids: string[],
+    save: () => Promise<Result<void, SaveFailure>>,
+  ) => {
     if (ids.length === 0) return;
     startTransition(async () => {
       markOptimistic(new Set(ids));
       const result = await save();
       if (!result.success) {
-        addMessage('danger', READ_ERROR_MESSAGE);
+        addMessage(
+          'danger',
+          saveFailureMessage(READ_ERROR_MESSAGE, result.error),
+        );
         return;
       }
       setReadIds((current) => new Set([...current, ...ids]));
