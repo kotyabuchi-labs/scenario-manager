@@ -40,6 +40,16 @@
     ]
   },
   {
+    "id": "scenario-search",
+    "actors": [
+      "anonymous",
+      "creator-only",
+      "keeper-only",
+      "confirmed-player",
+      "outsider"
+    ]
+  },
+  {
     "id": "notification-inbox",
     "actors": ["applicant", "keeper-only"]
   },

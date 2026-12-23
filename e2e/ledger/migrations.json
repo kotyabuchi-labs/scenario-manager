@@ -1073,6 +1073,17 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "a197a10094400fc7d59907670512f1d00ea68ed8",
+      "policy": [
+        {
+          "deltaId": "5635f6cf14197640a36e06fb547171b4bb3955f03f422c227e4f0bdfe6417103",
+          "reason": "検索 API の返す結果の契約に、隔離DBの統合テストで確かめる条件・除外・並び順・分類の期待を書き足した。所有タグの絞り込みと「もっと見る」の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-search-api.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

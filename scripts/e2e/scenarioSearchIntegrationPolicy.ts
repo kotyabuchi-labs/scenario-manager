@@ -1,0 +1,42 @@
+import { isNil } from 'ramda';
+
+import type { FixtureActor } from '../../e2e/fixtures/fixtureSchema';
+
+/** ログインする actor の組。全 case で同じ。 */
+export const SCENARIO_SEARCH_USER_KINDS = [
+  'creator-only',
+  'keeper-only',
+  'confirmed-player',
+  'outsider',
+] as const satisfies readonly FixtureActor['kind'][];
+
+// 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。variant ごとに検索する actor を書く。
+export const SCENARIO_SEARCH_CASES: Readonly<
+  Record<string, Readonly<Record<string, FixtureActor['kind']>>>
+> = {
+  'scenario-search-names': { anonymous: 'anonymous' },
+  'scenario-search-selections': { anonymous: 'anonymous' },
+  'scenario-search-exclusions': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-ranges': { anonymous: 'anonymous' },
+  'scenario-search-order': { anonymous: 'anonymous' },
+  'scenario-search-categories': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-category-counts': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-category-guest': { anonymous: 'anonymous' },
+  'scenario-search-category-own': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-public': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    outsider: 'outsider',
+  },
+};
+
+/** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */
+export const scenarioSearchBindings = (claim: {
+  caseId: string;
+  variant: string;
+}) => {
+  const actor = Object.entries(SCENARIO_SEARCH_CASES).find(
+    ([caseId]) => caseId === claim.caseId,
+  )?.[1]?.[claim.variant];
+  return isNil(actor) ? undefined : [{ role: 'operator', actor }];
+};

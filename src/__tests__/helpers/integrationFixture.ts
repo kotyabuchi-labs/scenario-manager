@@ -12,6 +12,7 @@ import { assertActorIdentity } from '../../../e2e/fixtures/authState';
 import { cleanupFixture } from '../../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
 import { createNotificationFixture } from '../../../e2e/fixtures/notification';
+import { createScenarioSearchFixture } from '../../../e2e/fixtures/scenarioSearch';
 import { createSessionApplicationFixture } from '../../../e2e/fixtures/sessionApplication';
 import { createSessionFixture } from '../../../e2e/fixtures/sessions';
 import { readEnvironmentCredentials } from '../../../scripts/e2e/environmentCredentials';
@@ -339,6 +340,27 @@ export const readOtherUsersNotifications = async (
   return notifications.flat();
 };
 
+const createScenarioSearchRuntimeFixture = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+  seed: Parameters<typeof createScenarioSearchFixture>[3],
+  evidence: IntegrationAttemptMeta,
+) => {
+  const actors = await createCaseActors(connection, journal);
+  evidence.actors = Object.values(actors).map((actor) => actor.identity);
+  const search = await createScenarioSearchFixture(
+    connection,
+    journal,
+    actors,
+    seed,
+  );
+  return { actors, search, journal };
+};
+
+type ScenarioSearchIntegrationFixture = Awaited<
+  ReturnType<typeof createScenarioSearchRuntimeFixture>
+>;
+
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
 /**
  * 台帳の execution の actorBindings と同じ組。役割（role）を、どの利用者（actor）が受け持つか。
@@ -513,8 +535,24 @@ export const withNotificationIntegrationFixture = (
       createNotificationRuntimeFixture(connection, journal, options, evidence),
   );
 
+/** シナリオ検索integrationを既存の所有・認証・証跡境界で実行する。 */
+export const withScenarioSearchIntegrationFixture = (
+  context: TestContext,
+  bindings: IntegrationBindings<keyof CaseActors>,
+  seed: Parameters<typeof createScenarioSearchFixture>[3],
+  operation: IntegrationOperation<ScenarioSearchIntegrationFixture>,
+) =>
+  withOwnedIntegrationFixture(
+    context,
+    bindings,
+    operation,
+    (connection, journal, evidence) =>
+      createScenarioSearchRuntimeFixture(connection, journal, seed, evidence),
+  );
+
 export type {
   IntegrationFixture,
   NotificationIntegrationFixture,
   NotificationUser,
+  ScenarioSearchIntegrationFixture,
 };

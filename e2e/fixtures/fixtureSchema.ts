@@ -8,6 +8,9 @@ const uuid = z.uuid();
 /** 旧シナリオ絞り込みの実タグ名。検索語と所有照合で同じ値を使う。 */
 export const legacyFilterTagName = (ownerTag: string) =>
   `legacy-filter-${ownerTag}`;
+/** シナリオ検索の統合テストのタグ名。前の部分で所有を照合し、後ろの名前でcase内のタグを見分ける。 */
+export const scenarioSearchTagName = (ownerTag: string, name: string) =>
+  `search-${ownerTag}-${name}`;
 export const fixtureOwnerSchema = z.strictObject({
   lease: environmentLeaseSchema,
   project: z.string().min(1).max(100),
@@ -195,8 +198,12 @@ export const fixtureManifestSchema = z
           has('game_sessions', resource.sessionId) &&
           has('users', resource.userId)) ||
         (resource.kind === 'tags' &&
-          manifest.owner.caseId === 'legacy-suite' &&
-          resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+          ((manifest.owner.caseId === 'legacy-suite' &&
+            resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+            (manifest.owner.project === 'integration' &&
+              resource.name.startsWith(
+                scenarioSearchTagName(manifest.ownerTag, ''),
+              )))) ||
         (resource.kind === 'scenario_tags' &&
           has('scenarios', resource.scenarioId) &&
           has('tags', resource.tagId)) ||

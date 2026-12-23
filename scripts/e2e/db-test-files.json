@@ -96,6 +96,10 @@
       "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオ検索のRoute HandlerとRPCの絞り込み・並び順・分類の件数と、ほかの利用者の記録が混ざらないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },
