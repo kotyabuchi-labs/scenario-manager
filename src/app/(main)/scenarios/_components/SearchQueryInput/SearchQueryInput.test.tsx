@@ -7,6 +7,8 @@ import { DEFAULT_FILTER } from '../../searchParams';
 import { useSearchQueryText } from '../useSearchQueryText';
 import { SearchQueryInput } from './SearchQueryInput';
 
+import { describeElement } from '@/components/blocks/FeedbackModal/elementPicker/describeElement';
+
 const tags = [
   { tagId: 'horror', name: 'ホラー' },
   { tagId: 'mystery', name: '推理' },
@@ -292,5 +294,12 @@ describe('SearchQueryInput', () => {
     input.scrollLeft = 42;
     fireEvent.scroll(input);
     expect(mirror?.scrollLeft).toBe(42);
+  });
+
+  it('フィードバックに添える要素の文言に、写しに出した検索語を入れない', () => {
+    const { container } = setup('深海 tags:ホラー');
+    expect(describeElement(container).label).toBe(
+      'Enter で検索 検索構文の例 次の操作',
+    );
   });
 });

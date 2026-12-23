@@ -173,6 +173,63 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-selected",
+        "title": "選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.selected.summary",
+          "feedback.element.selected.preview",
+          "feedback.element.selected.preview-fit",
+          "feedback.element.validation.label-truncated"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-privacy",
+        "title": "入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": ["feedback.element.privacy.no-input-values"],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

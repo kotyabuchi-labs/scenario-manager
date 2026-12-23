@@ -146,6 +146,9 @@ export const elementPreview = css({
   objectFit: 'contain',
 });
 
+/** 画像があるときは中身が空になるので、枠の並びから外す */
+export const elementStatus = css({ _empty: { position: 'absolute' } });
+
 export const elementPlaceholder = css({
   display: 'flex',
   alignItems: 'center',

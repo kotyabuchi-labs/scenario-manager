@@ -17,9 +17,13 @@ export type DescribedElement = {
 
 const CONTROL_SELECTOR = 'a[href], button, [role="button"], [role="link"]';
 
-/** 利用者が書いた文字・選んだ値が入る部品。Ark の Select は、選んだ値を value-text に文字で出す */
+/**
+ * 利用者が書いた文字・選んだ値が入る部品。Ark の Select は、選んだ値を value-text に文字で出す。
+ * 入力中の内容を映す写しやプレビューは、見分けられるように data-user-value を付ける。
+ * 画像にするときは親から離れた要素ごとに当てるので、親子の関係を使わない。
+ */
 export const USER_VALUE_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-part="value-text"], [data-scope="tags-input"] [data-part="item"]';
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-part="value-text"], [data-user-value]';
 
 const UNREADABLE_SELECTOR = `${USER_VALUE_SELECTOR}, script, style, [hidden]`;
 
@@ -98,12 +102,15 @@ const readVisibleText = (element: Element): string => {
   return text;
 };
 
-const readAttribute = (element: Element, name: string) =>
+export const readAttribute = (element: Element, name: string) =>
   collapseSpaces(element.attributes.getNamedItem(name)?.value ?? '');
 
+/** 編集できる領域などの中か。中の要素は、そのものが利用者の書いた内容になる */
+export const isInsideUserValue = (element: Element) =>
+  !isNil(element.parentElement?.closest(USER_VALUE_SELECTOR));
+
 const findLabel = (element: Element): string | null => {
-  // 編集できる領域などの中では、要素そのものが利用者の書いた内容になる
-  if (!isNil(element.parentElement?.closest(USER_VALUE_SELECTOR))) return null;
+  if (isInsideUserValue(element)) return null;
 
   const label =
     readAttribute(element, 'aria-label') ||

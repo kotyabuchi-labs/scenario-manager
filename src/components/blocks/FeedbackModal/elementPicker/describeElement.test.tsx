@@ -97,8 +97,8 @@ describe('describeElement の文言', () => {
       '<button><span data-part="value-text">秘密</span></button>',
     ],
     [
-      'Ark のタグ入力',
-      '<div data-scope="tags-input"><span data-part="item">秘密</span></div>',
+      'タグ入力',
+      '<div role="listbox"><span role="option" data-user-value>秘密</span></div>',
     ],
   ])('%s に入れた値を、まわりの文言に含めない', (_name, field) => {
     setBody(`<form id="t"><label>名前</label>${field}</form>`);
@@ -115,8 +115,8 @@ describe('describeElement の文言', () => {
       '<div contenteditable="true"><img id="t" alt="秘密"></div>',
     ],
     [
-      'Ark のタグ入力の削除ボタン',
-      '<div data-scope="tags-input"><span data-part="item"><button id="t" aria-label="秘密を削除"></button></span></div>',
+      'タグ入力の削除ボタン',
+      '<span role="option" data-user-value><button id="t" aria-label="秘密を削除"></button></span>',
     ],
   ])('%s を選んでも、書いた文字を含めない', (_name, html) => {
     setBody(html);
@@ -129,6 +129,21 @@ describe('describeElement の文言', () => {
     expect(describeElement(get('#t')).label).toHaveLength(80);
     expect(readStyle.mock.calls.length).toBeLessThan(15);
     readStyle.mockRestore();
+  });
+});
+
+describe('利用者が書いた内容を映した場所', () => {
+  const html =
+    '<section>見え方<div data-user-value><b>秘密の計画</b></div></section>';
+
+  it('含む要素の文言には、映した内容を入れない', () => {
+    setBody(html);
+    expect(describeElement(get('section')).label).toBe('見え方');
+  });
+
+  it('その中の要素は、文言を空にする', () => {
+    setBody(html);
+    expect(describeElement(get('b')).label).toBeNull();
   });
 });
 

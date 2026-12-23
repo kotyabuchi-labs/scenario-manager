@@ -141,6 +141,10 @@
   kind: behavior
   status: active
   statement: 要素を選んで送るダイアログに戻ると、選んだ時点のその要素の見た目が、スクリーンショットのような画像で、文言と種類とあわせて表示される
+- id: feedback.element.selected.preparing
+  kind: behavior
+  status: active
+  statement: 選んだ要素の見た目の画像を作っている間は「見た目を準備しています」と表示されて投稿を送れず、画像ができると送れるようになる
 - id: feedback.element.selected.preview-fit
   kind: behavior
   status: active
@@ -242,7 +246,7 @@
 - id: feedback.element.privacy.no-input-values
   kind: constraint
   status: active
-  statement: 入力欄か、入力欄を含む要素を選んで送っても、利用者が入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない
+  statement: 入力欄か、入力欄を含む要素を選んで送っても、利用者が入力欄に書いた文字と選択欄で選んだ値は、入力中の内容をその場で映す写しやプレビューの分も、要素の文言にも画像にも含まれない
 - id: feedback.element.a11y.keyboard
   kind: constraint
   status: active
@@ -302,6 +306,12 @@
   status: accepted
   decision: 選べるのは、送るダイアログを隠したときに見えている要素だけにする
   reason: メニューやほかのダイアログは、送るダイアログを開くときに閉じる作りのため。それらの中の話は、スクリーンショットか文章で伝えられる
+- id: feedback.decision.element-user-values
+  status: accepted
+  decision: 書きかけの内容を映す場所（検索欄の写し、作成やプロフィールの画面の「見え方」）は、入力欄と同じ扱いにして文言と画像から除く。確定した検索の条件や、保存した内容の表示は除かない
+  reason: 書きかけの内容はまだ誰にも見せていないため。確定した検索の条件はページの URL に入って届いており、保存した内容の扱いは feedback.decision.element-moderator-only に従う
+  rejected:
+    - 画面のすべての入力欄の値を集め、同じ文字を文言から探して除く: 短い値がほかの文言と偶然一致し、画像からは除けない
 ```
 
 ## 10. 未決定事項

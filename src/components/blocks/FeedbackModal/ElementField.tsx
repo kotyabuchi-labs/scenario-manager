@@ -17,6 +17,8 @@ type ElementFieldProps = {
   value: FeedbackElement | null | undefined;
   /** 見た目の画像を作っている間 */
   isPreparing: boolean;
+  /** 準備中・表示できなかったことを知らせる場所の id */
+  statusId: string;
   onStart: () => void;
   onRemove: () => void;
   startButtonRef: Ref<HTMLButtonElement>;
@@ -28,6 +30,7 @@ type ElementFieldProps = {
 export const ElementField = ({
   value,
   isPreparing,
+  statusId,
   onStart,
   onRemove,
   startButtonRef,
@@ -57,17 +60,21 @@ export const ElementField = ({
   return (
     <section aria-label="選んだ要素" className={styles.selectedElement}>
       <div className={styles.elementFrame}>
-        {isPreparing ? (
-          <output className={styles.elementPlaceholder}>
-            <Spinner size="sm" />
-            見た目を準備しています
-          </output>
-        ) : isNil(value.image) ? (
-          <p className={styles.elementPlaceholder}>
-            <ImageBroken size={18} aria-hidden />
-            見た目を表示できませんでした
-          </p>
-        ) : isNil(previewUrl) ? null : (
+        {/* 中身だけを差し替えて読み上げられるよう、枠は常に置く */}
+        <output id={statusId} className={styles.elementStatus}>
+          {isPreparing ? (
+            <span className={styles.elementPlaceholder}>
+              <Spinner size="sm" />
+              見た目を準備しています
+            </span>
+          ) : isNil(value.image) ? (
+            <span className={styles.elementPlaceholder}>
+              <ImageBroken size={18} aria-hidden />
+              見た目を表示できませんでした
+            </span>
+          ) : null}
+        </output>
+        {isNil(previewUrl) ? null : (
           // biome-ignore lint/performance/noImgElement: 作った画像の Object URL を表示するため
           <img
             className={styles.elementPreview}
@@ -78,7 +85,7 @@ export const ElementField = ({
         <AttachmentRemoveButton
           ref={removeButtonRef}
           label="選んだ要素を外す"
-          describedBy={summaryId}
+          describedBy={`${summaryId} ${statusId}`}
           disabled={disabled}
           onClick={onRemove}
         />

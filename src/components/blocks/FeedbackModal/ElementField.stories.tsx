@@ -23,6 +23,7 @@ const meta = {
   args: {
     value: null,
     isPreparing: false,
+    statusId: 'element-status',
     onStart: fn(),
     onRemove: fn(),
     startButtonRef: null,

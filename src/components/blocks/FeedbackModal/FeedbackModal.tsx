@@ -108,6 +108,7 @@ export const FeedbackModal = ({
 }: FeedbackModalProps) => {
   const isEditMode = !isNil(editTarget);
   const formId = useId();
+  const elementStatusId = useId();
   const titleId = `${formId}-title`;
   const descriptionId = `${formId}-description`;
   const publicationNoticeId = `${formId}-publication`;
@@ -197,6 +198,7 @@ export const FeedbackModal = ({
   const attachment = useElementAttachment((next) => setValue('element', next));
   // 種類を切り替えても画面が揺れないよう、添付欄はどの種類でも出す
   const canAttach = !isEditMode && !showStatus;
+  const isPreparingImage = isPreparingScreenshot || attachment.isPreparing;
   const placeholders = CATEGORY_FIELDS[category];
 
   const handleScreenshotChange = (file: File | null) => {
@@ -210,7 +212,7 @@ export const FeedbackModal = ({
 
   const onSubmit = (data: FeedbackFormValues) => {
     // 送信中に Enter でもう一度送られても、二重に投稿しない
-    if (isPending || isPreparingScreenshot) return;
+    if (isPending || isPreparingImage) return;
     setServerError(null);
     const failureMessage = isEditMode
       ? '更新に失敗しました'
@@ -250,6 +252,7 @@ export const FeedbackModal = ({
     // 要素を選ぶ間は隠しているだけなので、書きかけの内容を残す
     if (attachment.isPicking) return;
     setReturnButtonRef(null);
+    attachment.handleRemove();
     reset();
     setServerError(null);
     setIsSubmitted(false);
@@ -315,7 +318,8 @@ export const FeedbackModal = ({
         type="submit"
         status="primary"
         size="md"
-        disabled={isPreparingScreenshot}
+        disabled={isPreparingImage}
+        aria-describedby={attachment.isPreparing ? elementStatusId : undefined}
         loading={isPending}
         loadingText={isEditMode ? '更新中...' : '送信中...'}
         prefix={
@@ -489,7 +493,8 @@ export const FeedbackModal = ({
               />
               <ElementField
                 value={element}
-                isPreparing={false}
+                isPreparing={attachment.isPreparing}
+                statusId={elementStatusId}
                 onStart={handleStartPicking}
                 onRemove={handleRemoveElement}
                 startButtonRef={startPickingButtonRef}
@@ -521,7 +526,7 @@ export const FeedbackModal = ({
                   現在のページURLやブラウザの情報が自動で送信されます
                   {isNil(element) ? null : (
                     <span className={styles.noticeLine}>
-                      {isNil(element.image)
+                      {isNil(element.image) && !attachment.isPreparing
                         ? '選んだ要素の情報は、運営だけに届きます'
                         : '選んだ要素の画像と情報は、運営だけに届きます'}
                     </span>

@@ -11,6 +11,7 @@ import { Select } from '@/components/elements/select/select';
 /** 要素を選ぶ操作を確かめるための画面。いろいろな種類の要素を並べる。 */
 export const SamplePage = () => {
   const [applyCount, setApplyCount] = useState(0);
+  const [keyword, setKeyword] = useState('');
 
   return (
     <main className={styles.page}>
@@ -43,8 +44,14 @@ export const SamplePage = () => {
       </article>
       <form aria-label="絞り込み" className={styles.card}>
         <FormField id="sample-keyword" label="キーワード">
-          <Input id="sample-keyword" placeholder="題名で探す" />
+          <Input
+            id="sample-keyword"
+            placeholder="題名で探す"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+          />
         </FormField>
+        <p data-user-value>{keyword || '書いた文字の見え方'}</p>
         <Select
           aria-label="システム"
           placeholder="システムを選ぶ"
@@ -54,6 +61,11 @@ export const SamplePage = () => {
           ]}
         />
       </form>
+      <HandsClapping
+        size={48}
+        className={styles.icon}
+        data-testid="lone-icon"
+      />
       <div className={styles.emptyArea} data-testid="empty-area" />
       <section aria-label="募集の一覧" className={styles.scrollArea}>
         {Array.from({ length: 20 }, (_, index) => `募集 ${index + 1}`).map(

@@ -366,30 +366,31 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 8-1. 選んだ要素の表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.selected.summary`、`feedback.element.validation.label-truncated`
 - 対象ファイル: `ElementField.tsx`、`FeedbackModal.tsx`、テスト
 
 ### Step 8-2. 画像化
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.privacy.no-input-values`
-- 対象ファイル: `elementPicker/captureElementImage.ts` とテスト（新規）、`src/lib/image.ts`、`package.json`、`pnpm-lock.yaml`
+- 対象ファイル: `elementPicker/{captureElementImage,drawElement,readUsedFontCss}.ts` とテスト（新規）、`src/lib/image.ts`、`package.json`、`pnpm-lock.yaml`
 - 変更内容: `modern-screenshot` を入れる。入力欄・選択欄・`value-text` はクローンで空にする。文言と画像の両方を確かめる
+  - レビューで足したもの: 書きかけの内容を映す場所（検索欄の写し、作成・プロフィールの「見え方」、タグ入力）に `data-user-value` を付けて除く。フォントは要素の文字に使うファイルだけを埋め込む（日本語のフォントは124個に分かれ、既定ではすべて取りに行く）。スクロールの位置・単独のアイコンの色と大きさ・段落の余白を画面に合わせ、何も描けていない画像は失敗にする
 
 ### Step 8-3. 見た目の表示
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: `feedback.element.selected.preview`、`feedback.element.selected.preview-fit`、`feedback.element.error.preview-failed`
+- 満たす criteria: `feedback.element.selected.preparing`、`feedback.element.selected.preview`、`feedback.element.selected.preview-fit`、`feedback.element.error.preview-failed`
 - 対象ファイル: `ElementField.tsx`、Story、`.storybook/tests/feedback-element-picker.spec.ts`
 - 変更内容: 画像を作っている間は送信を止める。外す・選び直すと、古い結果を捨てる
 
 ### Step 8-4. 送信と外す操作
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.selected.remove`、`feedback.element.selected.reset-on-close`、`feedback.element.error.keeps-selection`
 - 対象ファイル: `FeedbackModal.tsx`、`__mocks__/actions.ts`、テスト
@@ -397,8 +398,8 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 8（区切り2）
 
-- [ ] `pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow`
-- [ ] `/review-diff` → 修正 → コミット
+- [ ] 品質ゲート: 手元は負荷で不安定なので、下書きの PR の CI で確かめる（2026-12-23 ユーザー）
+- [x] `/review-diff` → 修正 → コミット
 
 ## Batch 9: 管理者設定
 
@@ -463,7 +464,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Review Checkpoint: Batch 11（区切り3）
 
-- [ ] `pnpm quality:changed --base <Batch 9 の開始時の HEAD> --no-shadow`
+- [ ] 品質ゲート: PR の CI で確かめる
 - [ ] `/review-diff`（必須）→ 修正 → コミット
 
 ---

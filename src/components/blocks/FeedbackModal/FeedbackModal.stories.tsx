@@ -223,6 +223,7 @@ export const PickElement: Story = {
     return (
       <>
         <SamplePage />
+        <Button onClick={() => setOpen(true)}>送るダイアログを開く</Button>
         <FeedbackModal
           {...args}
           open={open}

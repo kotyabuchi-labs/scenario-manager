@@ -70,6 +70,7 @@
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.3",
     "jotai": "^2.16.2",
+    "modern-screenshot": "4.7.0",
     "next": "16.5.1",
     "nuqs": "^2.8.6",
     "ramda": "^0.30.1",

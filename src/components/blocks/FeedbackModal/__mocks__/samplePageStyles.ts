@@ -34,6 +34,9 @@ export const actions = css({
 
 export const emptyArea = css({ h: '10', borderRadius: 'xl', bg: 'bg.subtle' });
 
-export const scrollArea = css({ h: '30', overflowY: 'auto' });
+/** 地の部分を押して、欄そのものを選べるように余白を取る */
+export const scrollArea = css({ h: '30', px: '4', overflowY: 'auto' });
+
+export const icon = css({ color: 'primary.default' });
 
 export const row = css({ py: '2' });
