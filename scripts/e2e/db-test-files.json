@@ -180,6 +180,10 @@
     {
       "path": "src/app/api/sessions/__tests__/failures.test.ts",
       "reason": "Supabaseクライアントとセッションのadapterをモックし、SDKのエラークラスだけを使って、取得の失敗に応じたHTTPの応答を検証する。"
+    },
+    {
+      "path": "src/db/__tests__/selectCurrentUser.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、本人の行の問い合わせがGETで送られることを検証する。"
     }
   ]
 }

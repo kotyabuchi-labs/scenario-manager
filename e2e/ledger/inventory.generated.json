@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "bd94ac96bc502c7f8bc8b28318b0a21f74f46dac149b9fe109f6cd3e2de116a6",
+    "fingerprint": "c6fcd00de51cf27035f2c156b8ccf7d32b6c7e65784f35b53601a6c10be43389",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -10,7 +10,7 @@
       },
       {"path": "node_modules/@tsconfig/strictest/package.json", "hash": "30c11cee325b3788d634c05738d52e4d7dffe42ca12fae0401b229ec8a75179e"},
       {"path": "package.json", "hash": "668bb640de723915c85583fdb0fefd103433a7b85c7e11e249080c9d2fa445c1"},
-      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "76c53fd17fd85c5cb6e631c318292a6c5377703178e984a58660833ba129384d"},
+      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "433f47d33bbd41581244376dead30a97ba4c6017c30b45846ea617e4629755d2"},
       {"path": "src/app/(auth)/logout/actions.ts", "hash": "0240ba68d016f88f86a2dd0aca508a5bfbca94142cbd31225cf24acb50e7a7ee"},
       {"path": "src/app/(auth)/logout/page.tsx", "hash": "f641298d25d9c943ba12b327bb7292aa5b7d2423e74c6ebf4ef36902d80f1cd7"},
       {"path": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx", "hash": "fa311fe70c15bf072353c6da0b9c56bd180269e18c3fa0f067a11d4c61d379a6"},
@@ -36,7 +36,7 @@
       {"path": "src/app/(main)/about/_components/content.ts", "hash": "4d4c3b922604e92985ad6ed81ba86e35e04ce7ff27bc53e12986eefd3b137cf3"},
       {"path": "src/app/(main)/about/_components/styles.ts", "hash": "28e7827b43529ddbc9b76f02e61a17785287453094b93f76b3787c930ccd901a"},
       {"path": "src/app/(main)/about/page.tsx", "hash": "97d452fcfdff879e4759843b0aa876830fe79a43df6922ca96e8cfe8efadeb56"},
-      {"path": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "hash": "366e2a1727d565fc8403fa56a5cd92e9cc15878aa98a23b9ae76bca52062ea36"},
+      {"path": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "hash": "fb4664b548aab4fe43d98afc765eee0658039839671fa2b4a120ca67dd086a1a"},
       {"path": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx", "hash": "f97030058df51b6074e32e3deec3da760979590f6332ffa8f9ee3bb17af1bb68"},
       {"path": "src/app/(main)/feedback/[id]/_components/AdminSection.tsx", "hash": "f89c7045f8fb466db00f1542ede339c089536d197b9931bffa8cb923b84ac3cd"},
       {"path": "src/app/(main)/feedback/[id]/_components/CommentSection.tsx", "hash": "d359ab0c840f432384eba8bbdb4b2a4e2fb0692277680a94aa2c22f0762bb5ce"},
@@ -56,7 +56,7 @@
       {"path": "src/app/(main)/feedback/[id]/_components/StatusProgress/styles.ts", "hash": "a68f1c07437eb6ee867cfea1d6fb55ca19179a53402a4c9da27f60c925669200"},
       {"path": "src/app/(main)/feedback/[id]/_components/commentStyles.ts", "hash": "b48c5018b04c48cd894d3dd15ac4f8c96dc280f475a15aca4ee9c4a9ded44d86"},
       {"path": "src/app/(main)/feedback/[id]/_components/styles.ts", "hash": "dc9dda8f43bf8f26391d2843ae6a49d7f63a4af0b39ef38e8c8e6bf3a9d8c240"},
-      {"path": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "hash": "0b0b866204c78828e7509bf34812838b19d31edef87ef6859dc1c677b328769a"},
+      {"path": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "hash": "37d2762e2a6727c3a722ffb12d29fd520ae166633aaf0591f05683560f929227"},
       {"path": "src/app/(main)/feedback/[id]/loading.tsx", "hash": "016d2454ccca7d735a4b188c08909a7554a47b3926f0bc7a68ec104a4c46ab2c"},
       {"path": "src/app/(main)/feedback/[id]/page.tsx", "hash": "4a17f43c3c6366f42c5014ea2ae9c9482364c7a6243997ddc8c4a229957ea318"},
       {"path": "src/app/(main)/feedback/[id]/schema.ts", "hash": "479d5512d112328cfcc6e409eada09bad376a8542eee8e470a8a48fd8d671b74"},
@@ -114,7 +114,7 @@
       {"path": "src/app/(main)/feedback/_components/VoteButton/styles.ts", "hash": "ebb9f006d28f9c51048fa2bdf74c16e79090b5f62679391f9792f5a25e8250ed"},
       {"path": "src/app/(main)/feedback/_components/feedbackCategoryStyles.ts", "hash": "97bdf605f5889bf6c9e9b3141828a54bb37807157b5748caa18be008304b06c2"},
       {"path": "src/app/(main)/feedback/_components/feedbackStatusStyles.ts", "hash": "a6db71e88241fc7d7b4985890b0cc14fe120278a8fddb5911d4fceb4883525d8"},
-      {"path": "src/app/(main)/feedback/actions.ts", "hash": "a4d0ae9ed0c7029e975663b52ca1f3b5fd070bd139e0f6b35e43422da518fefb"},
+      {"path": "src/app/(main)/feedback/actions.ts", "hash": "62c79c0381ca782d4e4fcd068a5aa9e1a96837cd0a90f27bf255826370eac062"},
       {"path": "src/app/(main)/feedback/adapter.ts", "hash": "a3a01b5743d0b7e473ce1fcca3c4634abb7c6ae050f82ff59ae881b9c4917bd7"},
       {"path": "src/app/(main)/feedback/feedbackQueries.ts", "hash": "1d00bd89c600974638d318e5886bfe192e4f6eacdc44895c30c5bbf4bf79cb1e"},
       {"path": "src/app/(main)/feedback/feedbackSearchUrl.ts", "hash": "701709a0f902fe23231f16c2f55a50c5e2ec4a79d27e35f3986f06278c583236"},
@@ -141,7 +141,7 @@
       {"path": "src/app/(main)/home/_components/TodoSection/styles.ts", "hash": "6f47a0d224bf6467b8543b40fc89a28f27feca60b85814db948b9fe0f368a331"},
       {"path": "src/app/(main)/home/_components/UpcomingSessions.tsx", "hash": "7e9b14f383c3ff128548dcabaf8cc533833f62ac31bb82d07649222de073fde8"},
       {"path": "src/app/(main)/home/_components/_mocks.ts", "hash": "7f8d514635f3fea892d5d7292354c204e354a2d882fb63f81bfdeff43933633b"},
-      {"path": "src/app/(main)/home/adapter.ts", "hash": "cb3f310a7ac39974366d5f0efa0d7ddcefdd73d7cd02389e68c5832f9f5154bb"},
+      {"path": "src/app/(main)/home/adapter.ts", "hash": "14ae65e0894212e2947563da7570020c2acf0c36806be2214cae3f270f8cb66e"},
       {"path": "src/app/(main)/home/date.ts", "hash": "985073899f28f011c47bb5b95f72639a92248cd5e98f29e5652647ff5cc32d04"},
       {"path": "src/app/(main)/home/interface.ts", "hash": "cdb904029f0fe94deb617ae4fb5aa8ac501caa753c291d4b31f288896ed21bf2"},
       {"path": "src/app/(main)/home/loading.tsx", "hash": "bf3821da922ef33a8a2d5f186bb299cb43d9cb8352648bab3cdd4cbd2d77c650"},
@@ -149,7 +149,7 @@
       {"path": "src/app/(main)/home/page.tsx", "hash": "4468fdd1ca46cd4c23f0ad9eb3decc803287ed6f09c408615836b41fcf645094"},
       {"path": "src/app/(main)/home/styles.ts", "hash": "6438388bbbf166615c45c229b2d7b96e65e944613079965748d0bec1876d6007"},
       {"path": "src/app/(main)/home/viewModel.ts", "hash": "0399e8dbd2c546a993fe541967070192a82cff96084a72e42c2df5d95c177b49"},
-      {"path": "src/app/(main)/layout.tsx", "hash": "f7b3c17dbd3884d1e102b63d4caaae70e56958ab337d4690d5d3bdcbcde19cc2"},
+      {"path": "src/app/(main)/layout.tsx", "hash": "d63e35b62dc292d90b09ddaad2cf8d994783d3ce41c43de31ccb65c24b928bb1"},
       {
         "path": "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx",
         "hash": "dbd5b427c1d694e84460d555a865ec681c8e96cadbf3f0d4af74581ea23a72d2"
@@ -1361,7 +1361,7 @@
       {"path": "src/app/_components/landing/styles.ts", "hash": "d6dd82ef99e07c93a36f267f01bee595f3085edf8378db10a2bec704927c6611"},
       {"path": "src/app/api/avatars/[...key]/route.ts", "hash": "50083143860eef769783b1144df1181d02d82bea9cbd72387b27ae2eab0e061e"},
       {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "2d18c67c19abaaf94b4be1c01c93da974f51b6991cbfe767e547ef86e1c4cc57"},
-      {"path": "src/app/api/feedback/search/route.ts", "hash": "053a8d49dd409bc1ba44b79b14b622bc1fe6e215660b5249d7f159c98d4bf947"},
+      {"path": "src/app/api/feedback/search/route.ts", "hash": "5c71f73a9baefd5aa98af264196bd80f006f1f3e96389a3f318b648f8f6a9c96"},
       {"path": "src/app/api/notifications/summary/route.ts", "hash": "aa95f1022ea840edd4285dd1c37eabef78e5f955a71dbdfac751de21f737bf38"},
       {"path": "src/app/api/scenarios/search/route.ts", "hash": "d2a34685bc1371f52b0093ae9eb7d0d813d872d498435a9fb5042567ecc9a0dd"},
       {"path": "src/app/api/sessions/calendar/availability/route.ts", "hash": "4b7774f2ce25346f9fb5573a234b3c30cad1e9268a35d104e4a3b1702c53a7d0"},
@@ -1410,7 +1410,7 @@
       {"path": "src/components/blocks/EmptyState/styles.ts", "hash": "d8e5b73c53e98aa206ad4f92d9af893f49a8079442e3c5d1f339b3947a944f0d"},
       {"path": "src/components/blocks/FeedbackModal/FeedbackModal.tsx", "hash": "b34e4d9d45869ef6b6e7f863612c713339ce23ee57d607306d301db3bce63606"},
       {"path": "src/components/blocks/FeedbackModal/ScreenshotField.tsx", "hash": "e9a27db7b49c8b384e804771c1059a59092beafd94cac8fd87719437d940a1b9"},
-      {"path": "src/components/blocks/FeedbackModal/actions.ts", "hash": "c2a459fe787c79a33c934c75d486d2bdb488cdc39e2cc4e60d675864e085d4ba"},
+      {"path": "src/components/blocks/FeedbackModal/actions.ts", "hash": "7934a794ec28b42c5715958fa40be9a9ebccb107540dde5d98dbc360f8fd3892"},
       {"path": "src/components/blocks/FeedbackModal/index.ts", "hash": "34d02e0aa034e5e143f8e8c7bf6242522f8d28c785f5862366e94385d74c0c7b"},
       {"path": "src/components/blocks/FeedbackModal/schema.ts", "hash": "42eb70979655619f1fa0cfaf659ac726730a287ae79f7461a2ed69e21efa2ae0"},
       {"path": "src/components/blocks/FeedbackModal/styles.ts", "hash": "facd18bbbee63f15888113209e2a2c28fc0a87a0f53a51016ddc479df74e138c"},
@@ -1678,11 +1678,11 @@
       {"path": "src/components/elements/tooltip/tooltip.tsx", "hash": "818b63d265894a44b203a9ad8ca6895278cdb352c644850d08f7a18adde8944e"},
       {"path": "src/components/providers/JotaiProvider.tsx", "hash": "b1e2a3708708185ea7a736ed9fd350d373a97c7d24081d0a3c8bb392afc7069e"},
       {"path": "src/components/providers/QueryProvider.tsx", "hash": "176dd3aa6f02455c17c03dd77e8af50ab9ae553dbde28370b61ef4059b41548f"},
-      {"path": "src/context/auth-context.tsx", "hash": "7bfa1a4ef3dceac5ec390e8ec4a558b5655b1e57f64c40bd82bf4ce691457850"},
+      {"path": "src/context/auth-context.tsx", "hash": "851241c7b0e4d94bd5aca05cc2bcdf0378eb042892b30cc1d95fea43dd8f987f"},
       {"path": "src/context/index.ts", "hash": "6bcbcd5585fee43c8a9e9ae094f03085ecbfca06623b26e01859b4c76a857c4c"},
-      {"path": "src/db/currentUser.ts", "hash": "afe751c6dc3e4a1816909bf9fe233650f74a0aaa832cf9579c8287e7d56523ba"},
+      {"path": "src/db/currentUser.ts", "hash": "f92e0380f82264c5fb201cffad786d58ec7a9086433e15f4f29694aac2bb62ea"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
-      {"path": "src/db/helpers.ts", "hash": "202a87c1cf0d8dd32b97c7b7ec982ec166ab5f5ef9f7383010e2b52ceadbdc83"},
+      {"path": "src/db/helpers.ts", "hash": "c5bd9f048a9d70bf170199493ebc69325be56d683179cb205509d3821bd9ff3d"},
       {"path": "src/db/types.ts", "hash": "3f1e99ae04e3e6d2d53bd352bbf9701280cf77b0f3829e4ea25726ae7cde106d"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
@@ -2158,14 +2158,14 @@
     {
       "id": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "action",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 14},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 196, "column": 14},
       "symbol": "checkRateLimitAction",
       "slots": []
     },
     {
       "id": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "action",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 14},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 39, "column": 14},
       "symbol": "createFeedbackAction",
       "slots": []
     },
@@ -2186,7 +2186,7 @@
     {
       "id": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 14},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14},
       "symbol": "GET",
       "url": "/auth/callback",
       "slots": [],
@@ -2216,7 +2216,7 @@
     {
       "id": "api:src/app/api/feedback/search/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 23, "column": 1},
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1},
       "symbol": "GET",
       "url": "/api/feedback/search",
       "slots": [],
@@ -2348,7 +2348,7 @@
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 20},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20},
       "symbol": "GET",
       "slots": []
     },
@@ -2362,7 +2362,7 @@
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 15, "column": 23},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 16, "column": 23},
       "symbol": "refreshAvatar",
       "slots": []
     },
@@ -2481,7 +2481,7 @@
     {
       "id": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 10, "column": 36},
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 11, "column": 36},
       "symbol": "FeedbackBrowseRoute",
       "slots": []
     },
@@ -2607,7 +2607,7 @@
     {
       "id": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 17, "column": 43},
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 18, "column": 43},
       "symbol": "getFeedbackDetailViewModel",
       "slots": []
     },
@@ -2803,7 +2803,7 @@
     {
       "id": "function:src/app/(main)/feedback/actions.ts#getAuthUser",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 25, "column": 21},
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 26, "column": 21},
       "symbol": "getAuthUser",
       "slots": []
     },
@@ -3165,10 +3165,10 @@
       "slots": []
     },
     {
-      "id": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "id": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 33, "column": 3},
-      "symbol": "callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 34, "column": 3},
+      "symbol": "callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "slots": []
     },
     {
@@ -3258,7 +3258,7 @@
     {
       "id": "function:src/app/(main)/layout.tsx#MainLayout",
       "kind": "function",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 16, "column": 1},
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 17, "column": 1},
       "symbol": "MainLayout",
       "slots": []
     },
@@ -9343,7 +9343,7 @@
     {
       "id": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 23, "column": 1},
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1},
       "symbol": "GET",
       "slots": []
     },
@@ -9756,14 +9756,14 @@
     {
       "id": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 196, "column": 37},
       "symbol": "checkRateLimitAction",
       "slots": []
     },
     {
       "id": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "function",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37},
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 39, "column": 37},
       "symbol": "createFeedbackAction",
       "slots": []
     },
@@ -11471,14 +11471,14 @@
     {
       "id": "function:src/context/auth-context.tsx#AuthProvider",
       "kind": "function",
-      "source": {"file": "src/context/auth-context.tsx", "line": 53, "column": 29},
+      "source": {"file": "src/context/auth-context.tsx", "line": 54, "column": 29},
       "symbol": "AuthProvider",
       "slots": []
     },
     {
       "id": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
       "kind": "function",
-      "source": {"file": "src/context/auth-context.tsx", "line": 67, "column": 41},
+      "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 41},
       "symbol": "fetchUserFromAuth",
       "slots": []
     },
@@ -11520,8 +11520,15 @@
     {
       "id": "function:src/db/helpers.ts#resolveCurrentAppUserId",
       "kind": "function",
-      "source": {"file": "src/db/helpers.ts", "line": 86, "column": 40},
+      "source": {"file": "src/db/helpers.ts", "line": 94, "column": 40},
       "symbol": "resolveCurrentAppUserId",
+      "slots": []
+    },
+    {
+      "id": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "function",
+      "source": {"file": "src/db/helpers.ts", "line": 90, "column": 34},
+      "symbol": "selectCurrentUser",
       "slots": []
     },
     {
@@ -20296,13 +20303,7 @@
       "symbol": "create_session_transaction",
       "slots": []
     },
-    {
-      "id": "rpc:get_current_user",
-      "kind": "rpc",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 54, "column": 46},
-      "symbol": "get_current_user",
-      "slots": []
-    },
+    {"id": "rpc:get_current_user", "kind": "rpc", "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}, "symbol": "get_current_user", "slots": []},
     {
       "id": "rpc:register_current_user",
       "kind": "rpc",
@@ -20468,7 +20469,7 @@
     {
       "id": "table:users",
       "kind": "table",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 27, "column": 27},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 28, "column": 27},
       "symbol": "users",
       "slots": []
     },
@@ -20707,13 +20708,13 @@
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 196, "column": 14}
     },
     {
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "exports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 14}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 39, "column": 14}
     },
     {
       "from": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
@@ -20731,7 +20732,7 @@
       "from": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
     },
     {
       "from": "api:src/app/api/avatars/[...key]/route.ts#GET",
@@ -20749,7 +20750,7 @@
       "from": "api:src/app/api/feedback/search/route.ts#GET",
       "to": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 23, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
     },
     {
       "from": "api:src/app/api/notifications/summary/route.ts#GET",
@@ -20855,39 +20856,39 @@
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
-      "to": "function:src/lib/supabase/server.ts#createClient",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 45, "column": 28}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 55, "column": 46}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 54, "column": 46}
+      "to": "function:src/lib/supabase/server.ts#createClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 46, "column": 28}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#deleteAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 34, "column": 36}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 35, "column": 36}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#deleteAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 37, "column": 33}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 38, "column": 33}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#syncDiscordAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 20, "column": 24}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 21, "column": 24}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "table:users",
       "kind": "uses",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 27, "column": 27}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 28, "column": 27}
     },
     {
       "from": "function:src/app/(auth)/logout/actions.ts#logout",
@@ -20977,25 +20978,25 @@
       "from": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
       "to": "function:src/app/(main)/feedback/adapter.ts#getFeedbackCounts",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 16, "column": 5}
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 17, "column": 5}
     },
     {
       "from": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
       "to": "function:src/app/(main)/feedback/getFeedbackAuth.ts#callback:cache:7a36fc2a9d41d8ee859c6bf723d24a6a8d8daf488d3f4787aa3a0873a7f24840:0",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 11, "column": 36}
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 12, "column": 36}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 16, "column": 5}
     },
     {
       "from": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 20, "column": 5}
-    },
-    {
-      "from": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 15, "column": 5}
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 21, "column": 5}
     },
     {
       "from": "function:src/app/(main)/feedback/[id]/_components/ActionSection.tsx#ActionSection",
@@ -21169,19 +21170,19 @@
       "from": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
       "to": "function:src/app/(main)/feedback/getFeedbackAuth.ts#callback:cache:7a36fc2a9d41d8ee859c6bf723d24a6a8d8daf488d3f4787aa3a0873a7f24840:0",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 23, "column": 46}
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 24, "column": 46}
+    },
+    {
+      "from": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 27, "column": 32}
     },
     {
       "from": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
       "to": "function:src/lib/validateUlid.ts#isValidUlid",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 21, "column": 8}
-    },
-    {
-      "from": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 26, "column": 32}
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 22, "column": 8}
     },
     {
       "from": "function:src/app/(main)/feedback/[id]/page.tsx#FeedbackDetailPage",
@@ -21539,15 +21540,15 @@
     },
     {
       "from": "function:src/app/(main)/feedback/actions.ts#getAuthUser",
-      "to": "function:src/lib/supabase/server.ts#createClient",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 26, "column": 26}
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 34, "column": 32}
     },
     {
       "from": "function:src/app/(main)/feedback/actions.ts#getAuthUser",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 33, "column": 32}
+      "to": "function:src/lib/supabase/server.ts#createClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 27, "column": 26}
     },
     {
       "from": "function:src/app/(main)/feedback/actions.ts#toggleVoteAction",
@@ -22294,34 +22295,34 @@
       "source": {"file": "src/app/(main)/home/_components/HomeGuest.tsx", "line": 10, "column": 26}
     },
     {
-      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
-      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 37, "column": 30}
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 39, "column": 37}
     },
     {
-      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 38, "column": 30}
+    },
+    {
+      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 44, "column": 16}
     },
     {
-      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 53, "column": 14}
     },
     {
-      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 47, "column": 14}
-    },
-    {
-      "from": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 38, "column": 37}
     },
     {
       "from": "function:src/app/(main)/home/adapter.ts#getHomeTodos",
@@ -22607,7 +22608,7 @@
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
-      "to": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "to": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 58, "column": 24}
     },
@@ -22697,6 +22698,12 @@
     },
     {
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 27, "column": 43}
+    },
+    {
+      "from": "function:src/app/(main)/layout.tsx#MainLayout",
       "to": "function:src/lib/supabase/discordAuth.ts#getDiscordAccountIdFromAuthUser",
       "kind": "calls",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 44, "column": 20}
@@ -22705,13 +22712,7 @@
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 17, "column": 26}
-    },
-    {
-      "from": "function:src/app/(main)/layout.tsx#MainLayout",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 26, "column": 43}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 18, "column": 26}
     },
     {
       "from": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
@@ -34573,15 +34574,15 @@
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
-      "to": "function:src/lib/supabase/server.ts#createClient",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 25, "column": 26}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 82, "column": 32}
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 81, "column": 32}
+      "to": "function:src/lib/supabase/server.ts#createClient",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 26, "column": 26}
     },
     {
       "from": "function:src/app/api/notifications/summary/route.ts#GET",
@@ -35277,43 +35278,49 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 223, "column": 10}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 221, "column": 10}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 208, "column": 32}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 200, "column": 26}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 199, "column": 26}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 206, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 205, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 215, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 213, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 220, "column": 12}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 209, "column": 32}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 218, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "kind": "calls",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 78, "column": 35}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 68, "column": 32}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
@@ -35331,7 +35338,7 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 42, "column": 26}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 43, "column": 26}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
@@ -35349,13 +35356,13 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 48, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 49, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 61, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 62, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
@@ -35383,12 +35390,6 @@
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 67, "column": 32}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "to": "table:feedbacks",
       "kind": "uses",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 102, "column": 29}
@@ -35397,7 +35398,13 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/app/(main)/feedback/adapter.ts#updateFeedback",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 179, "column": 24}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 178, "column": 24}
+    },
+    {
+      "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 169, "column": 32}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
@@ -35433,19 +35440,13 @@
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 175, "column": 12}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 174, "column": 12}
     },
     {
       "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 191, "column": 10}
-    },
-    {
-      "from": "function:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 169, "column": 32}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 190, "column": 10}
     },
     {
       "from": "function:src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx#FilterCategoryRadioGroup",
@@ -37419,7 +37420,7 @@
       "from": "function:src/context/auth-context.tsx#AuthProvider",
       "to": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
       "kind": "contains",
-      "source": {"file": "src/context/auth-context.tsx", "line": 67, "column": 41}
+      "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 41}
     },
     {
       "from": "function:src/context/auth-context.tsx#AuthProvider",
@@ -37435,9 +37436,15 @@
     },
     {
       "from": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/context/auth-context.tsx", "line": 82, "column": 43}
+    },
+    {
+      "from": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
       "to": "function:src/lib/supabase/client.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 22}
+      "source": {"file": "src/context/auth-context.tsx", "line": 69, "column": 22}
     },
     {
       "from": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
@@ -37446,10 +37453,10 @@
       "source": {"file": "src/context/auth-context.tsx", "line": 107, "column": 20}
     },
     {
-      "from": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/context/auth-context.tsx", "line": 81, "column": 43}
+      "from": "function:src/db/currentUser.ts#getCurrentUser",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/db/currentUser.ts", "line": 16, "column": 35}
     },
     {
       "from": "function:src/db/currentUser.ts#getCurrentUser",
@@ -37461,49 +37468,49 @@
       "from": "function:src/db/currentUser.ts#getCurrentUser",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/db/currentUser.ts", "line": 21, "column": 36}
+      "source": {"file": "src/db/currentUser.ts", "line": 19, "column": 36}
     },
     {
       "from": "function:src/db/currentUser.ts#getCurrentUser",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/db/currentUser.ts", "line": 20, "column": 31}
+      "source": {"file": "src/db/currentUser.ts", "line": 18, "column": 31}
     },
     {
       "from": "function:src/db/currentUser.ts#getCurrentUser",
       "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/db/currentUser.ts", "line": 23, "column": 12}
-    },
-    {
-      "from": "function:src/db/currentUser.ts#getCurrentUser",
-      "to": "function:src/types/result.ts#ok",
       "kind": "calls",
       "source": {"file": "src/db/currentUser.ts", "line": 21, "column": 12}
     },
     {
       "from": "function:src/db/currentUser.ts#getCurrentUser",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/db/currentUser.ts", "line": 16, "column": 35}
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/db/currentUser.ts", "line": 19, "column": 12}
+    },
+    {
+      "from": "function:src/db/helpers.ts#resolveCurrentAppUserId",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/db/helpers.ts", "line": 97, "column": 33}
     },
     {
       "from": "function:src/db/helpers.ts#resolveCurrentAppUserId",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/db/helpers.ts", "line": 94, "column": 29}
+      "source": {"file": "src/db/helpers.ts", "line": 101, "column": 29}
     },
     {
       "from": "function:src/db/helpers.ts#resolveCurrentAppUserId",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/db/helpers.ts", "line": 95, "column": 10}
+      "source": {"file": "src/db/helpers.ts", "line": 102, "column": 10}
     },
     {
-      "from": "function:src/db/helpers.ts#resolveCurrentAppUserId",
+      "from": "function:src/db/helpers.ts#selectCurrentUser",
       "to": "rpc:get_current_user",
       "kind": "uses",
-      "source": {"file": "src/db/helpers.ts", "line": 89, "column": 33}
+      "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}
     },
     {
       "from": "function:src/hooks/useDiscordAuth.ts#useDiscordAuth",
@@ -41548,7 +41555,7 @@
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 20}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
@@ -41560,31 +41567,37 @@
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 15, "column": 23}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 16, "column": 23}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 9, "column": 16}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 10, "column": 16}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/storage/discordAvatar.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/storage/discordAvatar.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/app/(auth)/auth/callback/route.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/logout/actions.ts",
@@ -42166,7 +42179,7 @@
       "from": "module:src/app/(main)/feedback/FeedbackBrowseRoute.tsx",
       "to": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 10, "column": 36}
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 11, "column": 36}
     },
     {
       "from": "module:src/app/(main)/feedback/FeedbackBrowseRoute.tsx",
@@ -42194,9 +42207,15 @@
     },
     {
       "from": "module:src/app/(main)/feedback/FeedbackBrowseRoute.tsx",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/feedback/FeedbackBrowseRoute.tsx",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/[id]/_components/ActionSection.tsx",
@@ -43132,7 +43151,7 @@
       "from": "module:src/app/(main)/feedback/[id]/loadDetailViewModel.ts",
       "to": "function:src/app/(main)/feedback/[id]/loadDetailViewModel.ts#getFeedbackDetailViewModel",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 17, "column": 43}
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 18, "column": 43}
     },
     {
       "from": "module:src/app/(main)/feedback/[id]/loadDetailViewModel.ts",
@@ -43160,9 +43179,15 @@
     },
     {
       "from": "module:src/app/(main)/feedback/[id]/loadDetailViewModel.ts",
-      "to": "module:src/lib/validateUlid.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 12, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/feedback/[id]/loadDetailViewModel.ts",
+      "to": "module:src/lib/validateUlid.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "line": 13, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/[id]/loading.tsx",
@@ -44224,7 +44249,7 @@
       "from": "module:src/app/(main)/feedback/actions.ts",
       "to": "function:src/app/(main)/feedback/actions.ts#getAuthUser",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 25, "column": 21}
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 26, "column": 21}
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
@@ -44242,7 +44267,7 @@
       "from": "module:src/app/(main)/feedback/actions.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 22, "column": 16}
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 23, "column": 16}
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
@@ -44264,27 +44289,33 @@
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 17, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
-      "to": "module:src/lib/validateUlid.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 19, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/actions.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/validateUlid.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 20, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/feedback/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 21, "column": 1}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
@@ -45158,9 +45189,9 @@
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
+      "to": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 33, "column": 3}
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 34, "column": 3}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
@@ -45200,6 +45231,12 @@
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 39, "column": 37}
+    },
+    {
+      "from": "module:src/app/(main)/home/adapter.ts",
       "to": "function:src/lib/sessionSchedule.ts#compareSessionSchedules",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 133, "column": 29}
@@ -45220,7 +45257,7 @@
       "from": "module:src/app/(main)/home/adapter.ts",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 37, "column": 30}
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 38, "column": 30}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
@@ -45248,33 +45285,33 @@
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "module:src/lib/getSessionActionData.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "module:src/lib/sessionSchedule.ts",
+      "to": "module:src/lib/getSessionActionData.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 17, "column": 1}
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/home/adapter.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/adapter.ts",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 38, "column": 37}
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/home/adapter.ts", "line": 19, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/date.ts",
@@ -45760,13 +45797,13 @@
       "from": "module:src/app/(main)/layout.tsx",
       "to": "function:src/app/(main)/layout.tsx#MainLayout",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 16, "column": 1}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 17, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 14, "column": 16}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 15, "column": 16}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
@@ -45788,21 +45825,27 @@
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/supabase/discordAuth.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/supabase/discordAuth.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 9, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/layout.tsx",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx",
@@ -70490,19 +70533,19 @@
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 23, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/db/enum.ts#extractValues",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 13, "column": 43}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 14, "column": 43}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/db/enum.ts#extractValues",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 14, "column": 45}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 15, "column": 45}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
@@ -70518,9 +70561,15 @@
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/feedback/search/route.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/feedback/search/route.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/api/notifications/summary/route.ts",
@@ -72386,13 +72435,13 @@
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 196, "column": 37}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 39, "column": 37}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
@@ -72404,7 +72453,7 @@
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 33, "column": 16}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 34, "column": 16}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
@@ -72426,33 +72475,39 @@
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/storage/feedbackScreenshots.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 19, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/storage/feedbackScreenshots.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 23, "column": 1}
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 20, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/lib/validateUlid.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 24, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/actions.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/validateUlid.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 25, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/FeedbackModal/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 26, "column": 1}
     },
     {
       "from": "module:src/components/blocks/FeedbackModal/index.ts",
@@ -80594,7 +80649,7 @@
       "from": "module:src/context/auth-context.tsx",
       "to": "function:src/context/auth-context.tsx#AuthProvider",
       "kind": "contains",
-      "source": {"file": "src/context/auth-context.tsx", "line": 53, "column": 29}
+      "source": {"file": "src/context/auth-context.tsx", "line": 54, "column": 29}
     },
     {
       "from": "module:src/context/auth-context.tsx",
@@ -80606,7 +80661,7 @@
       "from": "module:src/context/auth-context.tsx",
       "to": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
       "kind": "contains",
-      "source": {"file": "src/context/auth-context.tsx", "line": 67, "column": 41}
+      "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 41}
     },
     {
       "from": "module:src/context/auth-context.tsx",
@@ -80628,6 +80683,12 @@
     },
     {
       "from": "module:src/context/auth-context.tsx",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "calls",
+      "source": {"file": "src/context/auth-context.tsx", "line": 82, "column": 43}
+    },
+    {
+      "from": "module:src/context/auth-context.tsx",
       "to": "function:src/lib/supabase/client.ts#createClient",
       "kind": "calls",
       "source": {"file": "src/context/auth-context.tsx", "line": 126, "column": 22}
@@ -80636,7 +80697,7 @@
       "from": "module:src/context/auth-context.tsx",
       "to": "function:src/lib/supabase/client.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 22}
+      "source": {"file": "src/context/auth-context.tsx", "line": 69, "column": 22}
     },
     {
       "from": "module:src/context/auth-context.tsx",
@@ -80646,21 +80707,21 @@
     },
     {
       "from": "module:src/context/auth-context.tsx",
-      "to": "module:src/lib/supabase/client.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/context/auth-context.tsx", "line": 13, "column": 1}
     },
     {
       "from": "module:src/context/auth-context.tsx",
-      "to": "module:src/lib/supabase/discordAuth.ts",
+      "to": "module:src/lib/supabase/client.ts",
       "kind": "imports",
       "source": {"file": "src/context/auth-context.tsx", "line": 14, "column": 1}
     },
     {
       "from": "module:src/context/auth-context.tsx",
-      "to": "rpc:get_current_user",
-      "kind": "uses",
-      "source": {"file": "src/context/auth-context.tsx", "line": 81, "column": 43}
+      "to": "module:src/lib/supabase/discordAuth.ts",
+      "kind": "imports",
+      "source": {"file": "src/context/auth-context.tsx", "line": 15, "column": 1}
     },
     {
       "from": "module:src/context/index.ts",
@@ -80676,21 +80737,27 @@
     },
     {
       "from": "module:src/db/currentUser.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/db/helpers.ts",
       "kind": "imports",
       "source": {"file": "src/db/currentUser.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/db/currentUser.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/db/currentUser.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/db/currentUser.ts",
       "to": "module:src/lib/supabase/transform.ts",
       "kind": "imports",
-      "source": {"file": "src/db/currentUser.ts", "line": 4, "column": 1}
+      "source": {"file": "src/db/currentUser.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/db/currentUser.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/db/currentUser.ts", "line": 5, "column": 1}
+      "source": {"file": "src/db/currentUser.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/db/enum.ts",
@@ -80702,7 +80769,13 @@
       "from": "module:src/db/helpers.ts",
       "to": "function:src/db/helpers.ts#resolveCurrentAppUserId",
       "kind": "contains",
-      "source": {"file": "src/db/helpers.ts", "line": 86, "column": 40}
+      "source": {"file": "src/db/helpers.ts", "line": 94, "column": 40}
+    },
+    {
+      "from": "module:src/db/helpers.ts",
+      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "kind": "contains",
+      "source": {"file": "src/db/helpers.ts", "line": 90, "column": 34}
     },
     {
       "from": "module:src/db/helpers.ts",
@@ -84645,7 +84718,7 @@
       "from": "route:src/app/(auth)/auth/callback/route.ts",
       "to": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
     },
     {
       "from": "route:src/app/(auth)/auth/callback/route.ts",
@@ -84681,7 +84754,7 @@
       "from": "route:src/app/api/feedback/search/route.ts",
       "to": "api:src/app/api/feedback/search/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 23, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
     },
     {
       "from": "route:src/app/api/feedback/search/route.ts",
@@ -97212,7 +97285,7 @@
         "id": "surface-site:6a5740ab3ab60a85d4580f4cf3ed9c732d1f78baf0b5572f624c15008d6a4846",
         "ownerId": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
         "tag": "function:src/app/(main)/feedback/_components/FeedbackBrowseLoginRequired.tsx#FeedbackBrowseLoginRequired",
-        "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 12, "column": 27, "startLine": 12, "endLine": 12},
+        "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 13, "column": 27, "startLine": 13, "endLine": 13},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -102833,7 +102906,7 @@
         "id": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc",
         "ownerId": "function:src/app/(main)/feedback/FeedbackBrowseRoute.tsx#FeedbackBrowseRoute",
         "tag": "function:src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx#FeedbackBrowse",
-        "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+        "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -115084,7 +115157,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -115920,7 +115993,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -128406,7 +128479,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -129562,7 +129635,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -131323,7 +131396,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -131692,7 +131765,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -132799,7 +132872,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -134673,7 +134746,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -137316,7 +137389,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -142233,7 +142306,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 12, "column": 27, "startLine": 12, "endLine": 12},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 13, "column": 27, "startLine": 13, "endLine": 13},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:6a5740ab3ab60a85d4580f4cf3ed9c732d1f78baf0b5572f624c15008d6a4846"}
               },
@@ -142364,7 +142437,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -148394,7 +148467,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -152252,7 +152325,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -154999,7 +155072,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -158955,7 +159028,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -163750,7 +163823,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -166564,7 +166637,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -169754,7 +169827,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -177384,7 +177457,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -178008,7 +178081,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -180356,7 +180429,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -187831,7 +187904,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -199122,7 +199195,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -200570,7 +200643,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -202283,7 +202356,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -210288,7 +210361,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 12, "column": 27, "startLine": 12, "endLine": 12},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 13, "column": 27, "startLine": 13, "endLine": 13},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:6a5740ab3ab60a85d4580f4cf3ed9c732d1f78baf0b5572f624c15008d6a4846"}
               },
@@ -214919,7 +214992,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -225162,7 +225235,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 25, "column": 5, "startLine": 25, "endLine": 28},
+                "source": {"file": "src/app/(main)/feedback/FeedbackBrowseRoute.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 29},
                 "from": {"kind": "site", "siteId": "surface-site:75ce32b385e155cfca7394d96969b4ca4b39e74b1ecc74c9777ee9e9cb87f569"},
                 "to": {"kind": "site", "siteId": "surface-site:9eb1c356eb1d588b526173b7bea891cab94a351ba5212d6fe934fe2a4a793cfc"}
               },
@@ -269228,7 +269301,7 @@
       },
       {
         "id": "function:src/app/(main)/feedback/actions.ts#getAuthUser",
-        "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 25, "column": 21},
+        "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 26, "column": 21},
         "kind": "symbol"
       },
       {
@@ -269507,8 +269580,8 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/app/(main)/home/adapter.ts#callback:cache:362dd7c1ee0c10471bc1ef31eb7e1c9831ec25899a138bbd08ea489b752e285c:0",
-        "source": {"file": "src/app/(main)/home/adapter.ts", "line": 33, "column": 3},
+        "id": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
+        "source": {"file": "src/app/(main)/home/adapter.ts", "line": 34, "column": 3},
         "kind": "symbol"
       },
       {
@@ -275131,12 +275204,12 @@
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
-        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 197, "column": 37},
+        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 196, "column": 37},
         "kind": "symbol"
       },
       {
         "id": "function:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
-        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 38, "column": 37},
+        "source": {"file": "src/components/blocks/FeedbackModal/actions.ts", "line": 39, "column": 37},
         "kind": "symbol"
       },
       {
@@ -276981,12 +277054,12 @@
       },
       {
         "id": "function:src/context/auth-context.tsx#AuthProvider",
-        "source": {"file": "src/context/auth-context.tsx", "line": 53, "column": 29},
+        "source": {"file": "src/context/auth-context.tsx", "line": 54, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/context/auth-context.tsx#AuthProvider/callback:useCallback:fetchUserFromAuth",
-        "source": {"file": "src/context/auth-context.tsx", "line": 67, "column": 41},
+        "source": {"file": "src/context/auth-context.tsx", "line": 68, "column": 41},
         "kind": "symbol"
       },
       {
@@ -277002,7 +277075,8 @@
       {"id": "function:src/context/auth-context.tsx#useAuth", "source": {"file": "src/context/auth-context.tsx", "line": 167, "column": 24}, "kind": "symbol"},
       {"id": "function:src/db/currentUser.ts#getCurrentUser", "source": {"file": "src/db/currentUser.ts", "line": 13, "column": 31}, "kind": "symbol"},
       {"id": "function:src/db/enum.ts#extractValues", "source": {"file": "src/db/enum.ts", "line": 3, "column": 1}, "kind": "symbol"},
-      {"id": "function:src/db/helpers.ts#resolveCurrentAppUserId", "source": {"file": "src/db/helpers.ts", "line": 86, "column": 40}, "kind": "symbol"},
+      {"id": "function:src/db/helpers.ts#resolveCurrentAppUserId", "source": {"file": "src/db/helpers.ts", "line": 94, "column": 40}, "kind": "symbol"},
+      {"id": "function:src/db/helpers.ts#selectCurrentUser", "source": {"file": "src/db/helpers.ts", "line": 90, "column": 34}, "kind": "symbol"},
       {
         "id": "function:src/hooks/use-toggle-state.tsx#useToggleState",
         "source": {"file": "src/hooks/use-toggle-state.tsx", "line": 5, "column": 1},
@@ -283422,7 +283496,7 @@
       },
       {"id": "rpc:count_scenario_players", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35}, "kind": "symbol"},
       {"id": "rpc:create_session_transaction", "source": {"file": "src/app/(main)/sessions/new/adapter.ts", "line": 170, "column": 65}, "kind": "symbol"},
-      {"id": "rpc:get_current_user", "source": {"file": "src/app/(main)/feedback/actions.ts", "line": 33, "column": 32}, "kind": "symbol"},
+      {"id": "rpc:get_current_user", "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}, "kind": "symbol"},
       {"id": "rpc:register_current_user", "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29}, "kind": "symbol"},
       {
         "id": "rpc:replace_confirmed_schedule_time_blocks",
