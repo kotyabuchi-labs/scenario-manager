@@ -52,3 +52,14 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
     expect(aggregate).toContain(`path: test-results/ci/${id}`);
   }
 });
+
+it('Supabaseを使うshardは、起動の前にイメージを取っておく', () => {
+  const blocks = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const users = blocks.filter((block) => /[&*]verify-supabase$/mu.test(block));
+  expect(users).toHaveLength(4);
+  for (const block of users) {
+    const pulled = block.search(/[&*]pull-supabase-images$/mu);
+    expect(pulled).toBeGreaterThan(block.search(/[&*]verify-supabase$/mu));
+    expect(pulled).toBeLessThan(block.indexOf('pnpm e2e:ci shard'));
+  }
+});
