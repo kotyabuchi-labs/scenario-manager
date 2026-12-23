@@ -49,7 +49,7 @@ export const Failed: Story = {
   name: '失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err(new Error('申請の取り消しに失敗しました')),
+      err({ message: '申請の取り消しに失敗しました' }),
     );
   },
   play: async ({ canvasElement, userEvent }) => {

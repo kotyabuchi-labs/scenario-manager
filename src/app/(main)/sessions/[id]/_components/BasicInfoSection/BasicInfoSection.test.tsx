@@ -104,7 +104,7 @@ describe('基本情報の公開範囲', () => {
 
   it('保存に失敗すると公開範囲が戻り、エラーが表示される', async () => {
     vi.mocked(updateBasicInfoAction).mockResolvedValue(
-      err(new Error('基本情報の更新に失敗しました')),
+      err({ message: '基本情報の更新に失敗しました' }),
     );
     const user = userEvent.setup();
     render(<BasicInfoSection session={mockSession} showEditButton />);

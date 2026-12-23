@@ -120,7 +120,7 @@ export const ToolsSection = ({
 
       if (result.success) markSessionListsDirty();
       if (!result.success) {
-        setServerError(result.error?.message ?? '保存に失敗しました');
+        setServerError(result.error.message);
       } else {
         setDialogOpen(false);
       }
@@ -152,7 +152,7 @@ export const ToolsSection = ({
       const result = await deleteLinkAction(linkId, sessionId);
 
       if (!result.success) {
-        setDeleteError(result.error?.message ?? '削除に失敗しました');
+        setDeleteError(result.error.message);
         return;
       }
 

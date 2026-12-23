@@ -56,9 +56,7 @@ export const CancelSessionDialog = ({
       const result = await cancelSessionAction(sessionId, data);
 
       if (!result.success) {
-        setServerError(
-          result.error?.message ?? 'セッションの取り消しに失敗しました',
-        );
+        setServerError(result.error.message);
         return;
       }
 

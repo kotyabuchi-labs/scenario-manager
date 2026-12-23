@@ -312,6 +312,36 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "session-application-signed-out",
+        "title": "ログインが切れてから申請を送ると、理由がダイアログに出て、申請は作られない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "authorization",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "signed-out",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "session-application-approve",
         "title": "作成者が申請を承認し、申請者の再取得で参加者になったことを確認する",
         "status": "implemented",

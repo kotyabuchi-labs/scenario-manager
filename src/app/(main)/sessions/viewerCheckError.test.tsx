@@ -8,6 +8,9 @@ import {
   preparationSession,
 } from './[id]/__mocks__/detailMocks';
 import { SessionDetailRoute } from './[id]/_components/SessionDetailRoute';
+import ApplicationsPage from './[id]/applications/page';
+import AvailabilityPage from './[id]/schedule/availability/page';
+import ScheduleConfirmPage from './[id]/schedule/confirm/page';
 import SessionsErrorPage from './error';
 import SessionHistoryDetailPage from './history/[id]/page';
 import { SessionHistoryRoute } from './history/SessionHistoryRoute';
@@ -17,6 +20,7 @@ import { RecruitmentDetailRoute } from '@/app/(main)/recruitments/[id]/_componen
 import { SessionVisibilities } from '@/db/enum';
 import { ok } from '@/types/result';
 
+import type * as AuthPrompt from '@/components/blocks/AuthPrompt';
 import type * as SessionDetailAdapter from './[id]/adapter';
 import type * as SessionsAdapter from './adapter';
 
@@ -44,6 +48,10 @@ vi.mock('./[id]/actions', () => ({
 // 利用者を確認できないまま描いたときの表示。中身は確かめたいことに関わらない
 vi.mock('./_components/LoginPrompt', () => ({
   LoginPrompt: ({ message }: { message: string }) => <p>{message}</p>,
+}));
+vi.mock('@/components/blocks/AuthPrompt', async (importOriginal) => ({
+  ...(await importOriginal<typeof AuthPrompt>()),
+  LoginRequired: ({ message }: { message: string }) => <p>{message}</p>,
 }));
 vi.mock('./[id]/_components/SessionDetailContent', () => ({
   SessionDetailContent: () => <p>詳細の中身</p>,
@@ -127,6 +135,35 @@ describe('利用者を確認できないときのセッションの画面', () =
           expectLoadError(`${name}（${label}）`);
           cleanup();
         }
+      }
+    },
+  );
+
+  it(
+    '参加申請の管理は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
+    { meta: { criteria: ['sessions.participation.error.viewer-check'] } },
+    async () => {
+      await renderRoute(
+        () => ApplicationsPage({ params: Promise.resolve({ id }) }),
+        SessionsErrorPage,
+      );
+
+      expectLoadError();
+    },
+  );
+
+  it(
+    'スケジュールの提出と日程の確定は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
+    { meta: { criteria: ['sessions.schedule.error.viewer-check'] } },
+    async () => {
+      for (const Page of [AvailabilityPage, ScheduleConfirmPage]) {
+        await renderRoute(
+          () => Page({ params: Promise.resolve({ id }) }),
+          SessionsErrorPage,
+        );
+
+        expectLoadError(Page.name);
+        cleanup();
       }
     },
   );

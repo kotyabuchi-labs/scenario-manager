@@ -7,4 +7,7 @@ import type { CurrentUserFailure } from '@/lib/currentUser';
  * `vi.mock('@/lib/currentUser', () => import('@/__tests__/helpers/unavailableViewer'))` の形で使う。
  */
 export const getCurrentUserId = async () =>
-  err<CurrentUserFailure>({ reason: 'unavailable', message: '理由の文言' });
+  err<CurrentUserFailure>({
+    reason: 'unavailable',
+    message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+  });

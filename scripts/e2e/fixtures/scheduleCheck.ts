@@ -31,6 +31,11 @@ const kinds = [
   { caseId: 'session-application-round-trip', variant: 'applicant', projects },
   { caseId: 'feedback-vote-round-trip', variant: 'voter', projects },
   ...inboxKinds,
+  {
+    caseId: 'session-application-signed-out',
+    variant: 'signed-out',
+    projects: ['chromium'],
+  },
 ];
 /** fixture の test（と、全部通ったときの成功・journal）の件数。 */
 export const SCHEDULE_EVIDENCE_TEST_COUNT = kinds.reduce(
@@ -43,11 +48,12 @@ export const scheduleEvidenceFixture = () => {
   const isApplication = (variant: string) => variant === 'applicant';
   const isVote = (variant: string) => variant === 'voter';
   const isInbox = (variant: string) => variant === 'recipient';
-  // 投票と通知の受け手の case は、見ている側（observer）の利用者を持たない
+  const isSignedOut = (variant: string) => variant === 'signed-out';
+  // 投票・通知の受け手・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
-    !isVote(variant) && !isInbox(variant);
+    !isVote(variant) && !isInbox(variant) && !isSignedOut(variant);
   const testFile = (variant: string) =>
-    isApplication(variant)
+    isApplication(variant) || isSignedOut(variant)
       ? 'session-application.spec.ts'
       : isVote(variant)
         ? 'feedback-vote.spec.ts'
@@ -55,7 +61,11 @@ export const scheduleEvidenceFixture = () => {
           ? 'notifications.spec.ts'
           : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
-    isVote(variant) ? 'outsider' : isInbox(variant) ? 'applicant' : variant;
+    isVote(variant)
+      ? 'outsider'
+      : isInbox(variant) || isSignedOut(variant)
+        ? 'applicant'
+        : variant;
   const executions = variants.flatMap((variant) =>
     projects.map((project) => ({
       profile: 'isolated',
@@ -193,6 +203,33 @@ export const scheduleEvidenceFixture = () => {
           testBindings: ['main'],
         })),
       },
+      {
+        scenarioId: 'session-application-failure',
+        title: '参加申請の失敗',
+        cases: [
+          {
+            caseId: 'session-application-signed-out',
+            title: 'ログインが切れた申請',
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'session-application',
+            roles: ['operator'],
+            checks: [
+              {
+                target:
+                  'action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction',
+                aspect: 'authorization',
+                layer: 'browser',
+              },
+            ],
+            executions: executions.filter(
+              ({ variant, project }) =>
+                isSignedOut(variant) && project === 'chromium',
+            ),
+            testBindings: ['main'],
+          },
+        ],
+      },
     ],
   });
   const discovery = discoverySchema.parse({
@@ -213,9 +250,11 @@ export const scheduleEvidenceFixture = () => {
         // 同じファイルの通知の受け手の case は、表の順に行をずらす
         line: isInbox(kind.variant)
           ? 20 + 10 * inboxKinds.indexOf(kind)
-          : kind.variant === 'creator-only'
-            ? 10
-            : 20,
+          : isSignedOut(kind.variant)
+            ? 30
+            : kind.variant === 'creator-only'
+              ? 10
+              : 20,
         column: 3,
         titlePath: isInbox(kind.variant)
           ? [kind.caseId]
@@ -349,14 +388,17 @@ export const scheduleEvidenceFixture = () => {
                 },
                 status: 'removed',
               },
-              ...[0, 1, 2].map((position) => ({
-                resource: {
-                  kind: 'session_participants',
-                  sessionId,
-                  userId: at(actors, position).appUserId,
-                },
-                status: 'removed',
-              })),
+              // ログインが切れた申請では、申請者（actors[1]）の行ができない
+              ...(isSignedOut(entry.variant) ? [0, 2] : [0, 1, 2]).map(
+                (position) => ({
+                  resource: {
+                    kind: 'session_participants',
+                    sessionId,
+                    userId: at(actors, position).appUserId,
+                  },
+                  status: 'removed',
+                }),
+              ),
             ]
           : []),
       ],
@@ -379,9 +421,10 @@ export const scheduleEvidenceFixture = () => {
           attachments: [
             attachment('fixture-actors', {
               owner,
-              actors: !hasObserver(entry.variant)
-                ? actors
-                : [...actors, { kind: 'anonymous' }],
+              actors:
+                isVote(entry.variant) || isInbox(entry.variant)
+                  ? actors
+                  : [...actors, { kind: 'anonymous' }],
             }),
             attachment('fixture-cleanup', { owner, result: journal.cleanup }),
             attachment(
@@ -436,7 +479,7 @@ export const scheduleEvidenceFixture = () => {
       {
         title: 'session-application.spec.ts',
         file: 'session-application.spec.ts',
-        specs: specs.slice(2, 3),
+        specs: [at(specs, 2), at(specs, specs.length - 1)],
         suites: [],
       },
       {
@@ -448,7 +491,7 @@ export const scheduleEvidenceFixture = () => {
       {
         title: 'notifications.spec.ts',
         file: 'notifications.spec.ts',
-        specs: specs.slice(4),
+        specs: specs.slice(4, -1),
         suites: [],
       },
     ],

@@ -14,7 +14,6 @@ import {
   SessionVisibilities,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
-import { getCurrentUserId as getCurrentViewerId } from '@/lib/currentUser';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
@@ -52,14 +51,6 @@ import type {
 import type { UpcomingListGroup } from './upcomingGroups';
 
 const logger = getAppLogger(['app', 'sessions']);
-
-/**
- * 現在のユーザーIDを取得。セッションの画面は、途中で失敗しても未ログインとして表示を続ける。
- */
-export const getCurrentUserId = async (): Promise<string | null> => {
-  const viewer = await getCurrentViewerId();
-  return viewer.success ? viewer.data : null;
-};
 
 /**
  * 公開セッションを検索

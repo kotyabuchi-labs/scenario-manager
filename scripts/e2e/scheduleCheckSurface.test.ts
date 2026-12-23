@@ -170,6 +170,22 @@ export default function FeedbackPage() { return <VoteButton /> }`,
       notApplicable: [],
     })),
   );
+  // ログインが切れた申請は、往復の case と同じ申請の Action の契約に権限の観点を足す
+  const signedOut = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'session-application-signed-out');
+  const applyContract = value.ledger.contracts.find(
+    ({ target }) => target === signedOut?.checks[0]?.target,
+  );
+  if (!signedOut || !applyContract)
+    throw new Error('参加申請の失敗のfixtureがありません');
+  applyContract.requirements.push({
+    aspect: 'authorization',
+    layers: ['browser'],
+    expectation: '操作結果を照合する',
+    basis: ['docs/fixture.md'],
+    executions: signedOut.executions,
+  });
   const ledger = value.ledger;
   for (const [name, contents] of Object.entries({
     'profiles.json': ledger.profiles,

@@ -14,6 +14,8 @@ import {
   type ScenarioDetailPanelProps,
 } from './ScenarioDetailPanel';
 
+import { ok } from '@/types/result';
+
 const now = '2026-12-01T00:00:00.000Z';
 const storyDate = new Date(now);
 const scenario = {
@@ -58,8 +60,12 @@ export const detailStoryArgs = {
   isLoggedIn: true,
   isFavorite: false,
   isPlayed: false,
-  onSetFavorite: async () => {},
-  onTogglePlayed: async () => {},
+  onSetFavorite: async (): ReturnType<
+    ScenarioDetailPanelProps['onSetFavorite']
+  > => ok(undefined),
+  onTogglePlayed: async (): ReturnType<
+    ScenarioDetailPanelProps['onTogglePlayed']
+  > => ok(undefined),
 } satisfies ScenarioDetailPanelProps;
 
 export const detailStoryVariants = {
@@ -104,12 +110,14 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
       isPlayed={isPlayed}
       playedCount={playedCount}
       onSetFavorite={async (nextValue) => {
-        await args.onSetFavorite(nextValue);
-        setFavoriteOverride(nextValue);
+        const result = await args.onSetFavorite(nextValue);
+        if (result.success) setFavoriteOverride(nextValue);
+        return result;
       }}
       onTogglePlayed={async () => {
-        await args.onTogglePlayed();
-        setPlayedOverride(!isPlayed);
+        const result = await args.onTogglePlayed();
+        if (result.success) setPlayedOverride(!isPlayed);
+        return result;
       }}
     />
   );

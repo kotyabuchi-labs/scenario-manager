@@ -75,6 +75,7 @@
       },
       {
         "caseId": "scenario-preference-deny",
+        "satisfies": ["scenarios.detail.access.preference-requires-login"],
         "title": "未ログインのお気に入りと遊んだを拒否し、行を作らない",
         "status": "implemented",
         "layer": "integration",

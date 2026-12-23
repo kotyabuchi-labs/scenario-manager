@@ -7483,6 +7483,23 @@
     {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
+        "ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b99f1a900f144964bf63c14ef7f791599a4168cc6c66750b4c12ab7170cf7f45",
+      "serialGroup": null,
+      "caseId": "session-application-signed-out",
+      "variant": "signed-out",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
         "参加申請と取り消しが申請者と主催者の再読み込みに反映される"
       ],
       "project": "chromium",
@@ -7491,7 +7508,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "ed10d5dbfbabc5a2e43e30047355dbf59fd5d63eb7ec792a0dfca9e1403c50ea",
+      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -7661,7 +7678,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "ed10d5dbfbabc5a2e43e30047355dbf59fd5d63eb7ec792a0dfca9e1403c50ea",
+      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",

@@ -774,6 +774,11 @@
       "base": "44d9763b082619e1e1a63bacd81e9f1bef4d4ae8",
       "policy": [
         {
+          "deltaId": "1313b08cf6614930a38881c98d770de098b2620e60118521ac53e6c49b1a69e2",
+          "reason": "参加申請の失敗の理由が本番ビルドの画面まで届くことを確かめるため、ログインが切れた状態で申請したときの表示を契約に足した。Action 境界の観測は変えていない。",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        },
+        {
           "deltaId": "2931aeda5a09b705ba977e02ee98526bae3606dfaea50564942133c7864f763a",
           "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
           "reference": "e2e/ledger/contracts/notification-bell.json"

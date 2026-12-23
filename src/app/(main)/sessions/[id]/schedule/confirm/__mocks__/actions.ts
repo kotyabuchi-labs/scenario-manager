@@ -25,10 +25,3 @@ export const confirmScheduleTimeBlocksAction = fn<
     })),
   );
 });
-
-export const getScheduleRecommendationsAction = fn<
-  typeof Actions.getScheduleRecommendationsAction
->(async () => {
-  await waitForMockAction();
-  return ok([]);
-});

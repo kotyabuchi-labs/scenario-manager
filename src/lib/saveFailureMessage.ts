@@ -1,7 +1,8 @@
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { CurrentUserFailure } from '@/lib/currentUser';
 
 /** 保存の失敗。利用者を確認できなかったときだけ reason を持つ。 */
-export type SaveFailure = CurrentUserFailure | { message: string };
+export type SaveFailure = CurrentUserFailure | ActionFailure;
 
 /**
  * 保存できなかったことを知らせる文。利用者を確認できなかったときは、その理由を続ける。

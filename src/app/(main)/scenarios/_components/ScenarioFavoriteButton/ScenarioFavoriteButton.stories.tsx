@@ -2,13 +2,14 @@ import { expect, mocked } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { setFavoriteForCurrentUserAction } from '../../[id]/actions';
-import { FAVORITE_ERROR_MESSAGE } from '../useScenarioFavorite';
+import { FAVORITE_ERROR_MESSAGE } from '../../[id]/messages';
 import { ScenarioFavoriteButton } from './ScenarioFavoriteButton';
 import * as styles from './styles';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { AuthProvider } from '@/context';
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -49,8 +50,8 @@ export const Favorited: Story = {
 export const SaveFailed: Story = {
   name: '保存に失敗',
   beforeEach: () => {
-    mocked(setFavoriteForCurrentUserAction).mockRejectedValueOnce(
-      new Error('保存に失敗'),
+    mocked(setFavoriteForCurrentUserAction).mockResolvedValueOnce(
+      err({ message: FAVORITE_ERROR_MESSAGE }),
     );
   },
   play: async ({ args, canvas, userEvent }) => {

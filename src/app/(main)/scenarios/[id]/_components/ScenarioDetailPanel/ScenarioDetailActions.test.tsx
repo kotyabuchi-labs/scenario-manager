@@ -13,6 +13,9 @@ import {
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { ok, type Result } from '@/types/result';
+
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 
 const listKey = scenarioListKeys.list('viewer', DEFAULT_FILTER, 'newest');
 const render = (ui: Parameters<typeof renderComponent>[0]) => {
@@ -39,8 +42,8 @@ const defaultProps = {
   isLoggedIn: true,
   isFavorite: false,
   isPlayed: false,
-  onSetFavorite: async () => {},
-  onTogglePlayed: async () => {},
+  onSetFavorite: async () => ok(undefined),
+  onTogglePlayed: async () => ok(undefined),
 };
 
 const preferences = [
@@ -56,7 +59,7 @@ const preferences = [
     valueProp: 'isPlayed',
     toggleProp: 'onTogglePlayed',
     loginMessage: 'プレイ済みにするにはログインが必要です。',
-    errorMessage: 'プレイ済みの更新に失敗しました。もう一度お試しください。',
+    errorMessage: 'プレイ済みを保存できませんでした',
   },
 ] as const;
 
@@ -66,7 +69,7 @@ describe('ScenarioDetailActions', () => {
     valueProp,
     toggleProp,
   }) => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const onToggle = vi.fn(() => request.promise);
     const props = { ...defaultProps, [toggleProp]: onToggle };
     const updatedProps = { ...props, [valueProp]: true };
@@ -88,7 +91,7 @@ describe('ScenarioDetailActions', () => {
 
     await act(async () => {
       rerender(<ScenarioDetailActions {...updatedProps} />);
-      request.resolve();
+      request.resolve(ok(undefined));
     });
     expect(screen.getByRole('button', { name, pressed: true })).toHaveAttribute(
       'aria-disabled',
@@ -105,7 +108,7 @@ describe('ScenarioDetailActions', () => {
     toggleProp,
     errorMessage,
   }) => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const user = userEvent.setup();
     const props = {
       ...defaultProps,
@@ -136,7 +139,7 @@ describe('ScenarioDetailActions', () => {
     loginMessage,
   }) => {
     const openAuthPrompt = vi.fn();
-    const onToggle = vi.fn(async () => {});
+    const onToggle = vi.fn(async () => ok(undefined));
     const props = { ...defaultProps, [toggleProp]: onToggle };
     const user = userEvent.setup();
     render(

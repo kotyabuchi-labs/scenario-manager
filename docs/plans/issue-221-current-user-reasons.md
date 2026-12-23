@@ -137,14 +137,14 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 ### Review Checkpoint: Batch 2
 
 - [x] この Batch の criteria の受け入れテストがすべて通る
-- [ ] Batch 1 と同じ軽い検査が通る（区切りでまとめる。区切り: Batch 3）
-- [ ] `/review-diff` 実行、指摘修正、コミット
+- [x] Batch 1 と同じ軽い検査が通る（区切りでまとめる。区切り: Batch 3）
+- [x] `/review-diff` 実行、指摘修正、コミット
 
 ## Batch 3: 更新の Action と後片付け
 
 ### Step 3-1. セッションの Action 17個と、その画面
 
-- [ ] 完了
+- [x] 完了
 
 最初に1つの Action で、本番ビルドを使う isolated の受け入れテストを書く。「画面に理由の文言が出る」ことを確かめ、今の実装で落ちる（汎用の文言になる）のを見てから広げる。落ちなければ「本番では届かない」という前提が誤りなので、Action の戻り値の決定を見直す。
 
@@ -153,7 +153,7 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Step 3-2. シナリオのお気に入り・プレイ済み
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `scenarios.detail.error.preference-reason`、`scenarios.detail.access.preference-requires-login`
 - 対象ファイル: `scenarios/[id]/actions.ts`、`scenarios/_components/ScenarioFavoriteButton/*`、シナリオ詳細の呼び出し側、`__mocks__/actions.ts`、関連するテスト
@@ -168,10 +168,10 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Review Checkpoint: Batch 3
 
-- [ ] この計画の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 1 開始時の HEAD> --no-shadow` 通過
-- [ ] `/review-diff` 実行（必須）、指摘修正、コミット
+- [x] この計画の criteria の受け入れテストがすべて通る（テストを書けず不足のまま残すものは #221 に書く）
+- [x] `pnpm check` 通過
+- [x] `pnpm quality:changed --base <Batch 1 開始時の HEAD> --no-shadow` 通過
+- [x] `/review-diff` 実行（必須）、指摘修正、コミット
 
 Batch 3 は対象が15ファイルを超えそうなら、Step 3-1 の終わりでコミットを分ける。
 
