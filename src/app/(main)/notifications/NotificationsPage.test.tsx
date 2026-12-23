@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ErrorPage from './error';
 import NotificationsPage from './page';
 
+import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { err, ok } from '@/types/result';
 
 const { getCurrentUserId, listNotifications } = vi.hoisted(() => ({
@@ -13,15 +14,7 @@ const { getCurrentUserId, listNotifications } = vi.hoisted(() => ({
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
 vi.mock('./adapter', () => ({ listNotifications }));
 
-/** ページが投げたら、Next.js と同じく同じ階層の error.tsx を出す。 */
-const renderPage = async () => {
-  try {
-    render(await NotificationsPage());
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    render(<ErrorPage error={error} retry={() => {}} />);
-  }
-};
+const renderPage = () => renderRoute(NotificationsPage, ErrorPage);
 
 const expectLoadError = () => {
   expect(screen.getByText('通知の取得に失敗しました')).toBeInTheDocument();

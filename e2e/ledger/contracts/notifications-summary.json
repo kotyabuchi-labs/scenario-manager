@@ -30,7 +30,7 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "未ログインのGETは401とUnauthorizedを返す。投稿者あての通知があるとき、ほかの利用者のGETは未読の件数0と空の一覧を返し、他人あての通知を含めない。",
+        "expectation": "未ログインのGETは401と「ログインが必要です」を返す。投稿者あての通知があるとき、ほかの利用者のGETは未読の件数0と空の一覧を返し、他人あての通知を含めない。",
         "basis": [
           "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
           "src/app/api/notifications/summary/route.ts",

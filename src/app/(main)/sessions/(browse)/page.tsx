@@ -1,9 +1,9 @@
 import { preload } from 'react-dom';
-import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../adapter';
 import { buildUpcomingListUrl } from '../listQueries';
 import { searchParamsCache } from '../searchParams';
+
+import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { SearchParams } from 'nuqs/server';
 import type { UpcomingListGroup } from '../upcomingGroups';
@@ -15,8 +15,9 @@ export default async function SessionsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const userId = await getCurrentUserId();
-  if (isNil(userId)) return null;
+  // 先読みは一覧を早く出すためだけのもの。確認できないことの表示は一覧に任せる
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return null;
 
   const { upcomingSort, group } = await searchParamsCache.parse(searchParams);
   const groups: UpcomingListGroup[] = ['scheduled', 'unscheduled'];

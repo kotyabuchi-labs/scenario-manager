@@ -8,17 +8,15 @@ import {
   mockKeeper,
 } from '../../../[id]/__mocks__/detailMocks';
 import { getSessionDetail, SessionNotFoundError } from '../../../[id]/adapter';
-import { getCurrentUserId } from '../../../adapter';
 import { loadEndedSessionView } from '../viewModel';
 
 import { getScenarioReviewStats } from '@/app/(main)/scenarios/[id]/adapter';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail } from '../../../interface';
 
-vi.mock('../../../adapter', () => ({
-  getCurrentUserId: vi.fn(),
-}));
+vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('../../../[id]/adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../[id]/adapter')>()),
   getSessionDetail: vi.fn(),
@@ -33,7 +31,7 @@ const reviewStats = { reviewCount: 4, avgRating: 4.25 };
 describe('過去のセッションの詳細', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getCurrentUserId).mockResolvedValue(mockCreator.userId);
+    vi.mocked(getPageViewerId).mockResolvedValue(mockCreator.userId);
     vi.mocked(getSessionDetail).mockResolvedValue(ok(completedSession));
     vi.mocked(getScenarioReviewStats).mockResolvedValue(ok(reviewStats));
   });
@@ -173,7 +171,7 @@ describe('過去のセッションの詳細', () => {
   });
 
   it('無関係な閲覧者にはフォロワー限定のセッションを見つからないとして返す', async () => {
-    vi.mocked(getCurrentUserId).mockResolvedValue('stranger');
+    vi.mocked(getPageViewerId).mockResolvedValue('stranger');
     vi.mocked(getSessionDetail).mockResolvedValue(
       ok({ ...completedSession, visibility: 'FOLLOWERS_ONLY' }),
     );
@@ -185,7 +183,7 @@ describe('過去のセッションの詳細', () => {
   });
 
   it('未ログインでも公開の詳細を閲覧できる', async () => {
-    vi.mocked(getCurrentUserId).mockResolvedValue(null);
+    vi.mocked(getPageViewerId).mockResolvedValue(null);
 
     await expect(loadEndedSessionView(id)).resolves.toMatchObject(
       ok({

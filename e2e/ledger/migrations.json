@@ -789,6 +789,11 @@
           "reference": "e2e/ledger/contracts/route-error-screens.json"
         },
         {
+          "deltaId": "76905269c373d95e03adf118b7df822e6ad3014b19f18067ef3d2b4838646278",
+          "reason": "未ログインの応答の本文を、理由に応じた「ログインが必要です」に替えた。401 で拒否し通知を返さないことの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-summary.json"
+        },
+        {
           "deltaId": "b50e6fe4650d38c6116d4b280166b4a42acf4d5d9580ff9ac10b92e088513f33",
           "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
           "reference": "e2e/ledger/contracts/notifications-page.json"

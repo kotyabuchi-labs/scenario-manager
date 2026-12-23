@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "5d9c7227412e456811eb4db0be13916f7c176ad5f565c90447c50b41a127ef14",
+    "fingerprint": "e70a508caff0f830416ce50d8759b605dbe25f09aff719fe589af9859f9af8da",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -242,7 +242,7 @@
       {"path": "src/app/(main)/profile/page.tsx", "hash": "a173e49397a0cf0952fbd286499f6452bd3049110f5d676c2f4f5e51fa946a99"},
       {"path": "src/app/(main)/profile/styles.ts", "hash": "3a28ce14485cb3dd48e008b011ee1fe4ca0a5529c57294e62628aa7e58e9f995"},
       {"path": "src/app/(main)/profile/viewModel.ts", "hash": "75d2e2feaf8d2c996d95a17780a867d57355b58773469c471fea33a042fe1874"},
-      {"path": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "hash": "8b62c853f6846ebed13931e123046a5dd5765e3f1a4ba55a8c5990fdf6a5dfe8"},
+      {"path": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "hash": "5b3274458c7760be687ecb2bdac64094ed76adee27662d4a8d6b6a919420f98e"},
       {
         "path": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
         "hash": "1a2752496d32aad3bbbf91c089572b12df2624ccc8f5cf9aa0f8fb8b2561dad8"
@@ -599,11 +599,11 @@
       {"path": "src/app/(main)/scenarios/searchParams.ts", "hash": "8f0729ccd3a887c1817e6ae89d3038f86f003e2f36e5f13a3133ad8bc88c9653"},
       {"path": "src/app/(main)/scenarios/searchQuery.ts", "hash": "81ea33c3913e2248bbb74abb9e4448b04d591dd29e8ae23601bf5c1d68215020"},
       {"path": "src/app/(main)/scenarios/uploadScenarioImage.ts", "hash": "f647d3ee60b90f1bdb65ddc94d2b22303d13e506296f3fbab85816380bf26c61"},
-      {"path": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "hash": "96bffe97cae93007471a3ff412f2e72ed0c18194660c7a0680039aad5315b0e2"},
+      {"path": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "hash": "9ce67eb6e12562c96998b68873b4f311f2dbef3a3ca1c67992dfef757f627755"},
       {"path": "src/app/(main)/sessions/(browse)/[id]/loading.tsx", "hash": "26657e551296c7437be5ff93e266aed9e757673d9c138ebe93acba526113d837"},
       {"path": "src/app/(main)/sessions/(browse)/[id]/page.tsx", "hash": "ab24e2019c8bc74b73d595aea028930603fcf32e0b19f65a857b8396a884605f"},
       {"path": "src/app/(main)/sessions/(browse)/layout.tsx", "hash": "bd17c85cbba9041cecccb3f707fd3ac1e97c6417fc17a4b45fa4bc2eb2981f93"},
-      {"path": "src/app/(main)/sessions/(browse)/page.tsx", "hash": "5249a6ffdf3e68e24652b5d3f6bdf4ea1a034426995496c481dea341f53c2665"},
+      {"path": "src/app/(main)/sessions/(browse)/page.tsx", "hash": "f7fdb695e5af9501c92a1e6360ef0781d5c03ee65ad0bd0f29d6bcc6165f2ef1"},
       {
         "path": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx",
         "hash": "abe1e5538ceaf5b5d132633e42c9b565fc31b369a1047cd0051406477bbcc9f3"
@@ -985,7 +985,7 @@
       {"path": "src/app/(main)/sessions/[id]/scheduleFlowGuards.ts", "hash": "97553665a5f1c5d7e0b6f0101d86be3411b43dea1613f1f8c2ad76b17452233b"},
       {"path": "src/app/(main)/sessions/[id]/schema.ts", "hash": "11d9178e9624c3e6537cdaefcdac5c9f491f2ba6049a43347330f3799838b31e"},
       {"path": "src/app/(main)/sessions/[id]/styles.ts", "hash": "d1b711baef4b544208f73e59dee2808bdd9c5514abd8ff122b7094d484335d8e"},
-      {"path": "src/app/(main)/sessions/[id]/viewModel.ts", "hash": "c90d7d3a047b64da6f8ce4421c916812c7e72d23f7a325c93f8f1400c88df881"},
+      {"path": "src/app/(main)/sessions/[id]/viewModel.ts", "hash": "79e103288d2ab27d563ed75e3e12a3e790f71e95f4ab538687da139cb1bfa4cf"},
       {
         "path": "src/app/(main)/sessions/_components/CalendarView/CalendarAgenda.tsx",
         "hash": "4b799c693569d990e48931011ecd616bc3e282d1ee1a64789e796cd770db4936"
@@ -1104,7 +1104,7 @@
       {"path": "src/app/(main)/sessions/calendarMonth.ts", "hash": "95bc1eb41490d64c0d00b749b4f3d9bba7a041948cd30c99b06855119acb6102"},
       {"path": "src/app/(main)/sessions/calendarRange.ts", "hash": "f910dd62dbb27657d006bd5d968562b427a2275817e7d2f79c3eace5d9b6867a"},
       {"path": "src/app/(main)/sessions/error.tsx", "hash": "7023b1d565d16b50d1f3e70ca72c94f390eb13c9bfcd82259e9474d353ca83da"},
-      {"path": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "hash": "129713992363952d702fa6de15c84e31511d48b14e22b7ac72d5cc0eeadfe1e0"},
+      {"path": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "hash": "ef3a98368453fc35f94313578f7b632912ff02e06fd9046bec7e41670c7071e9"},
       {
         "path": "src/app/(main)/sessions/history/[id]/_components/CompanionsSection.tsx",
         "hash": "745e42c75050bc2568f5a2df36be72866a7c9b0ce8d8bd30ce30f9a64c0b5fe9"
@@ -1129,7 +1129,7 @@
       {"path": "src/app/(main)/sessions/history/[id]/interface.ts", "hash": "236037e4ad5cd27eed93bd373d4a074499ec99e8672de98a19111e1ab4b10f91"},
       {"path": "src/app/(main)/sessions/history/[id]/loading.tsx", "hash": "c4f4661786176c3cbbcfbba769dae5d2e2143f1b62f5ba503e767b479a86868b"},
       {"path": "src/app/(main)/sessions/history/[id]/page.tsx", "hash": "391489baf02d4765e945dd38fa1d300b7e537d8857ad678e1165bc02211dcd5f"},
-      {"path": "src/app/(main)/sessions/history/[id]/viewModel.ts", "hash": "dd4a358c6ade53a898b5162001e98281ce5e30da94e3b81ad5d8cde18e62c5cb"},
+      {"path": "src/app/(main)/sessions/history/[id]/viewModel.ts", "hash": "7706d9f716d30d33912316cad41576440b6330747a20ace9afc5df8dbcfd1cb1"},
       {
         "path": "src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx",
         "hash": "9c294f38eabb8a9ee630894cf638d59ec3747e1df23e4b2395215d716d5e5559"
@@ -1226,7 +1226,7 @@
       },
       {"path": "src/app/(main)/sessions/history/_components/useHistoryFilters.ts", "hash": "b904ab2b423df0dbf95f523e296af7b3bb4135f23a77ae633ba73063a40c8091"},
       {"path": "src/app/(main)/sessions/history/layout.tsx", "hash": "ba984cd99076bc16dc4e7303194abb2c4f25d16126c4270d60c0403832f27421"},
-      {"path": "src/app/(main)/sessions/history/page.tsx", "hash": "5177aa863742dc6f64818dcb731327f4b50ed20804932b26e8971ac4b1890090"},
+      {"path": "src/app/(main)/sessions/history/page.tsx", "hash": "bc002c3b738d8ed8d068249273aa3599e3aeac119885a78b6d0c7d0fc6b7b7bb"},
       {"path": "src/app/(main)/sessions/historyOverview.ts", "hash": "592a0a2158dff68b42f964421ace755c5afc517d9fe9ef9bf08505f5adfe17bf"},
       {"path": "src/app/(main)/sessions/interface.ts", "hash": "c8e8d65c2ae70c68ec13c9a9fe28a19caf3b8f1bd1f96db94046d72addd5934b"},
       {"path": "src/app/(main)/sessions/listQueries.ts", "hash": "66221b9216b222c5a0b2d50149c0b78291b1e04f4dba8d718bf0001c6adf5ae7"},
@@ -1330,7 +1330,7 @@
       {"path": "src/app/(main)/users/[id]/playStats.ts", "hash": "e1f7129e32b09dfa210b90c7034e0eac9aa3036e0c5043c333a06fc7eb08acf6"},
       {"path": "src/app/(main)/users/[id]/sections.ts", "hash": "a68beb9110fc88df3b3674eb45cc2bc3a83464ce0eaebb2556ec178a6d28780e"},
       {"path": "src/app/(main)/users/[id]/styles.ts", "hash": "38e90f00a5108fcce431083c0da2fd62365df370dd4596b3494318e9875bc565"},
-      {"path": "src/app/(main)/users/[id]/viewModel.ts", "hash": "d5f74ea545fab72bb24e444de7e6444df53079f4898491f3efa0e43c8adc914f"},
+      {"path": "src/app/(main)/users/[id]/viewModel.ts", "hash": "418e50d68450591da61eeed6311ce3a87b0d5d1b343c5da2b0ce7c467bf4f839"},
       {"path": "src/app/_components/DevTools.tsx", "hash": "deee9015911773bffec274c1e8a1793979610fb311974220694c905ec5e966c1"},
       {"path": "src/app/_components/InteractionModalityTracker.tsx", "hash": "763bc665c570ab09aba5c59c0867fc684e67129dfb916aad0e51a46e010258ac"},
       {"path": "src/app/_components/landing/AuthAction.tsx", "hash": "a9a4ba396511589592fda2b6e5a9c70c2a751db11d37740805b0a0563a2fa54c"},
@@ -1352,15 +1352,16 @@
       {"path": "src/app/api/feedback/search/route.ts", "hash": "79e78f777a34ae424c2fe71fb23ada498b67c500e8966e7bdd0421e8aaa295a0"},
       {"path": "src/app/api/notifications/summary/route.ts", "hash": "aa95f1022ea840edd4285dd1c37eabef78e5f955a71dbdfac751de21f737bf38"},
       {"path": "src/app/api/scenarios/search/route.ts", "hash": "3cbf5e8c584e59b2779643fbf7896b19e34f571672955fbd899e59a9eb9f911a"},
-      {"path": "src/app/api/sessions/calendar/availability/route.ts", "hash": "b251dd9c76598e5e0eaa0b2502798c7fbd68ba81c6dc967609b257dfdf16a9a6"},
-      {"path": "src/app/api/sessions/calendar/route.ts", "hash": "d79c9e0d5fec6dacc984ed0084c0a6a837db4af78b36fb3d822c23427a4c1d5b"},
+      {"path": "src/app/api/sessions/calendar/availability/route.ts", "hash": "4b7774f2ce25346f9fb5573a234b3c30cad1e9268a35d104e4a3b1702c53a7d0"},
+      {"path": "src/app/api/sessions/calendar/route.ts", "hash": "fd9d6abad65cf9359a6ff4b29ce9cb44ebea802e444f1a340f0b093c0313faec"},
       {"path": "src/app/api/sessions/calendar/schema.ts", "hash": "239c4ce6a659a0e86b4b7ad465ff95dd494b9c7c508d9aba031ccb18dffa6b01"},
-      {"path": "src/app/api/sessions/history/overview/route.ts", "hash": "64de9d15b66a01e8f5bc7420055f9cc062820762fe984a091a2529d84ca97b3d"},
-      {"path": "src/app/api/sessions/history/route.ts", "hash": "50e91a6e44be53c32bc52a16b35077f7af27e5f7edca4d063a5ddc70ceda8ef6"},
+      {"path": "src/app/api/sessions/history/overview/route.ts", "hash": "e8b284d97f71241cb86aa11f227706cb70fba3f95fd1383c94941fcc60a4163b"},
+      {"path": "src/app/api/sessions/history/route.ts", "hash": "4dba1014960c2b6053a094e96efdc54c19eadd1833ccef41d204dd5e18f19bcc"},
+      {"path": "src/app/api/sessions/loadFailureResponse.ts", "hash": "46b862fb251c5fb55e7da74ce77b1d468f2c35e7ff4908fc917c122d3d680681"},
       {"path": "src/app/api/sessions/schema.ts", "hash": "77f925133d6dd2375d71eacaf5995c3514866b8042d18bd376db2cdab811844a"},
       {"path": "src/app/api/sessions/search/route.ts", "hash": "aa55c888b187bdc43c2a90ebd5f3a12072e35667fb0daf004ed951266a423711"},
       {"path": "src/app/api/sessions/search/schema.ts", "hash": "23bcf41cf08271cb1d2e0e3b726866b36523b4bb1d13bcfe4ee3e6088577bb32"},
-      {"path": "src/app/api/sessions/upcoming/route.ts", "hash": "3755a477a4f94fd4489a59bf14ff69cce241db2533a3af7f548dc09e133be959"},
+      {"path": "src/app/api/sessions/upcoming/route.ts", "hash": "b9865b913c85b7d8e2045bfce421dd83335a83c7f64e5d50591db89108b0c345"},
       {"path": "src/app/api/upload/route.ts", "hash": "6d14f8c3da9ae80935766df955bdce2d350204d71ba9334d6eb303657dac17c1"},
       {"path": "src/app/globals.css", "hash": "f2482c694402edca086e9c7fb1403f2457a4edbd32a2623688fe3545a86c289d"},
       {"path": "src/app/layout.tsx", "hash": "9c1cc561ae2d189528c7e9146ca2846ea7c89d52cdda0853b737f88b7cd511c2"},
@@ -2225,7 +2226,7 @@
     {
       "id": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 15, "column": 1},
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 13, "column": 1},
       "symbol": "GET",
       "url": "/api/sessions/calendar/availability",
       "slots": [],
@@ -2235,7 +2236,7 @@
     {
       "id": "api:src/app/api/sessions/calendar/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 10, "column": 1},
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 12, "column": 1},
       "symbol": "GET",
       "url": "/api/sessions/calendar",
       "slots": [],
@@ -2245,7 +2246,7 @@
     {
       "id": "api:src/app/api/sessions/history/overview/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 11, "column": 1},
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 13, "column": 1},
       "symbol": "GET",
       "url": "/api/sessions/history/overview",
       "slots": [],
@@ -2255,7 +2256,7 @@
     {
       "id": "api:src/app/api/sessions/history/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 12, "column": 1},
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 14, "column": 1},
       "symbol": "GET",
       "url": "/api/sessions/history",
       "slots": [],
@@ -2275,7 +2276,7 @@
     {
       "id": "api:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 15, "column": 1},
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 18, "column": 1},
       "symbol": "GET",
       "url": "/api/sessions/upcoming",
       "slots": [],
@@ -3629,7 +3630,7 @@
     {
       "id": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
       "kind": "function",
-      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 8, "column": 40},
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 9, "column": 40},
       "symbol": "RecruitmentsBrowseRoute",
       "slots": []
     },
@@ -7383,28 +7384,28 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/viewModel.ts#canViewParticipant",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 15, "column": 28},
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 16, "column": 28},
       "symbol": "canViewParticipant",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 129, "column": 38},
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 130, "column": 38},
       "symbol": "loadSessionDetailView",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 103, "column": 37},
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 104, "column": 37},
       "symbol": "resolveSessionViewer",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/[id]/viewModel.ts#toSessionDetailView",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 25, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 26, "column": 36},
       "symbol": "toSessionDetailView",
       "slots": []
     },
@@ -7950,7 +7951,7 @@
     {
       "id": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 7, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 8, "column": 36},
       "symbol": "SessionHistoryRoute",
       "slots": []
     },
@@ -9238,29 +9239,36 @@
     {
       "id": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 15, "column": 1},
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 13, "column": 1},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/api/sessions/calendar/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 10, "column": 1},
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 12, "column": 1},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/api/sessions/history/overview/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 11, "column": 1},
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 13, "column": 1},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/api/sessions/history/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 12, "column": 1},
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 14, "column": 1},
       "symbol": "GET",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
+      "kind": "function",
+      "source": {"file": "src/app/api/sessions/loadFailureResponse.ts", "line": 8, "column": 36},
+      "symbol": "loadFailureResponse",
       "slots": []
     },
     {
@@ -9287,7 +9295,7 @@
     {
       "id": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 15, "column": 1},
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 18, "column": 1},
       "symbol": "GET",
       "slots": []
     },
@@ -17444,6 +17452,12 @@
       "slots": []
     },
     {
+      "id": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "kind": "module",
+      "source": {"file": "src/app/api/sessions/loadFailureResponse.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
       "id": "module:src/app/api/sessions/schema.ts",
       "kind": "module",
       "source": {"file": "src/app/api/sessions/schema.ts", "line": 1, "column": 1},
@@ -20456,25 +20470,25 @@
       "from": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
       "to": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "api:src/app/api/sessions/calendar/route.ts#GET",
       "to": "function:src/app/api/sessions/calendar/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 12, "column": 1}
     },
     {
       "from": "api:src/app/api/sessions/history/overview/route.ts#GET",
       "to": "function:src/app/api/sessions/history/overview/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 11, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "api:src/app/api/sessions/history/route.ts#GET",
       "to": "function:src/app/api/sessions/history/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 12, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 14, "column": 1}
     },
     {
       "from": "api:src/app/api/sessions/search/route.ts#GET",
@@ -20486,7 +20500,7 @@
       "from": "api:src/app/api/sessions/upcoming/route.ts#GET",
       "to": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 18, "column": 1}
     },
     {
       "from": "api:src/app/api/upload/route.ts#POST",
@@ -23024,19 +23038,19 @@
       "from": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
       "to": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 10, "column": 5}
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 11, "column": 5}
     },
     {
       "from": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 11, "column": 5}
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 12, "column": 5}
     },
     {
       "from": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 14, "column": 20}
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 15, "column": 20}
     },
     {
       "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
@@ -26478,7 +26492,7 @@
     },
     {
       "from": "function:src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx#SessionsBrowseRoute",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
       "kind": "calls",
       "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 10, "column": 24}
     },
@@ -26496,15 +26510,15 @@
     },
     {
       "from": "function:src/app/(main)/sessions/(browse)/page.tsx#SessionsPage",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/app/(main)/sessions/listQueries.ts#buildUpcomingListUrl",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 18, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 26, "column": 13}
     },
     {
       "from": "function:src/app/(main)/sessions/(browse)/page.tsx#SessionsPage",
-      "to": "function:src/app/(main)/sessions/listQueries.ts#buildUpcomingListUrl",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 25, "column": 13}
+      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 19, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx#BasicInfoEditForm",
@@ -30538,91 +30552,91 @@
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#buildSessionTimeline",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 147, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 148, "column": 15}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionDetail",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 132, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 133, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#hasUserAvailabilitySubmission",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 142, "column": 13}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 143, "column": 13}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 138, "column": 18}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 139, "column": 18}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#toSessionDetailView",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 146, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 147, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 133, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 134, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 130, "column": 31}
-    },
-    {
-      "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 135, "column": 31}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 131, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 136, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 136, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 144, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 137, "column": 32}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 145, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 143, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 144, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 145, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 146, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#SessionNotFoundError/constructor",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 125, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 126, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 125, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 126, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 126, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 127, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/_components/CalendarView/CalendarDayEntries.tsx#CalendarDayEntries",
@@ -31862,9 +31876,9 @@
     },
     {
       "from": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 8, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 9, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/history/[id]/_components/EndedSessionDetailContent.tsx#EndedSessionDetailContent",
@@ -31952,15 +31966,15 @@
     },
     {
       "from": "function:src/app/(main)/sessions/history/[id]/viewModel.ts#loadEndedSessionView",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 28, "column": 31}
-    },
-    {
-      "from": "function:src/app/(main)/sessions/history/[id]/viewModel.ts#loadEndedSessionView",
       "to": "function:src/lib/availability/timeBlockUtils.ts#calcTotalTimeBlockMinutes",
       "kind": "calls",
       "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 95, "column": 9}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/history/[id]/viewModel.ts#loadEndedSessionView",
+      "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 28, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/history/[id]/viewModel.ts#loadEndedSessionView",
@@ -32216,27 +32230,27 @@
     },
     {
       "from": "function:src/app/(main)/sessions/history/page.tsx#SessionHistoryPage",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 22, "column": 24}
-    },
-    {
-      "from": "function:src/app/(main)/sessions/history/page.tsx#SessionHistoryPage",
       "to": "function:src/app/(main)/sessions/listQueries.ts#buildHistoryApiQueryString",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 34, "column": 17}
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 35, "column": 17}
     },
     {
       "from": "function:src/app/(main)/sessions/history/page.tsx#SessionHistoryPage",
       "to": "function:src/app/(main)/sessions/listQueries.ts#buildHistoryListUrl",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 40, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 41, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/history/page.tsx#SessionHistoryPage",
       "to": "function:src/app/(main)/sessions/listQueries.ts#buildHistoryOverviewUrl",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 44, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 45, "column": 11}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/history/page.tsx#SessionHistoryPage",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 23, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/historyOverview.ts#aggregateHistoryOverview",
@@ -33746,12 +33760,6 @@
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 40, "column": 5}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "kind": "calls",
       "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 38, "column": 5}
@@ -33797,6 +33805,12 @@
       "to": "function:src/lib/formatters.ts#formatYearMonthJst",
       "kind": "calls",
       "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 54, "column": 18}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
+      "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 40, "column": 5}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
@@ -33952,61 +33966,109 @@
       "from": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 27, "column": 24}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 24, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 24, "column": 24}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 30, "column": 12}
+    },
+    {
+      "from": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 23, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 22, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/calendar/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 22, "column": 24}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 23, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/calendar/route.ts#GET",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 19, "column": 24}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 29, "column": 12}
     },
     {
-      "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
+      "from": "function:src/app/api/sessions/calendar/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 12, "column": 24}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 22, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/sessions/calendar/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 21, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 16, "column": 24}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 17, "column": 24}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 19, "column": 12}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 15, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 14, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/history/overview/route.ts#GET",
       "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 16, "column": 51}
-    },
-    {
-      "from": "function:src/app/api/sessions/history/route.ts#GET",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
-      "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 21, "column": 24}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 17, "column": 56}
     },
     {
       "from": "function:src/app/api/sessions/history/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 25, "column": 24}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 26, "column": 24}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/route.ts#GET",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 36, "column": 12}
     },
     {
       "from": "function:src/app/api/sessions/history/route.ts#GET",
       "to": "function:src/app/api/sessions/schema.ts#list",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 13, "column": 18}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 15, "column": 18}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 24, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/sessions/history/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 23, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/search/route.ts#GET",
@@ -34022,27 +34084,39 @@
     },
     {
       "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getCurrentUserId",
-      "kind": "calls",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 24, "column": 24}
-    },
-    {
-      "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 30, "column": 15}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 32, "column": 15}
     },
     {
       "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "to": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 31, "column": 15}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 33, "column": 15}
+    },
+    {
+      "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 35, "column": 12}
+    },
+    {
+      "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 28, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 27, "column": 24}
     },
     {
       "from": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
       "kind": "calls",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 30, "column": 46}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 32, "column": 51}
     },
     {
       "from": "function:src/app/api/upload/route.ts#POST",
@@ -46361,7 +46435,7 @@
       "from": "module:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx",
       "to": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 8, "column": 40}
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 9, "column": 40}
     },
     {
       "from": "module:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx",
@@ -46389,9 +46463,15 @@
     },
     {
       "from": "module:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx",
@@ -54159,9 +54239,9 @@
     },
     {
       "from": "module:src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
+      "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx",
@@ -54225,19 +54305,19 @@
     },
     {
       "from": "module:src/app/(main)/sessions/(browse)/page.tsx",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
+      "to": "module:src/app/(main)/sessions/listQueries.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/(browse)/page.tsx",
+      "to": "module:src/app/(main)/sessions/searchParams.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/(browse)/page.tsx",
-      "to": "module:src/app/(main)/sessions/listQueries.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 5, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/sessions/(browse)/page.tsx",
-      "to": "module:src/app/(main)/sessions/searchParams.ts",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/(browse)/page.tsx", "line": 6, "column": 1}
     },
@@ -61611,37 +61691,37 @@
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#canViewParticipant",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 150, "column": 9}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 151, "column": 9}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#canViewParticipant",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 64, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 65, "column": 7}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#canViewParticipant",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 15, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 16, "column": 28}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#loadSessionDetailView",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 129, "column": 38}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 130, "column": 38}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#resolveSessionViewer",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 103, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 104, "column": 37}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
       "to": "function:src/app/(main)/sessions/[id]/viewModel.ts#toSessionDetailView",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 25, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 26, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
@@ -61669,9 +61749,15 @@
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 10, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/[id]/viewModel.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/[id]/viewModel.ts", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/_components/CalendarView/CalendarAgenda.tsx",
@@ -63933,7 +64019,7 @@
       "from": "module:src/app/(main)/sessions/history/SessionHistoryRoute.tsx",
       "to": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 7, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 8, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/history/SessionHistoryRoute.tsx",
@@ -63943,15 +64029,15 @@
     },
     {
       "from": "module:src/app/(main)/sessions/history/SessionHistoryRoute.tsx",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
+      "to": "module:src/app/(main)/sessions/history/_components/HistoryBrowse/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/history/SessionHistoryRoute.tsx",
-      "to": "module:src/app/(main)/sessions/history/_components/HistoryBrowse/index.ts",
+      "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/history/[id]/_components/CompanionsSection.tsx",
@@ -64429,19 +64515,19 @@
     },
     {
       "from": "module:src/app/(main)/sessions/history/[id]/viewModel.ts",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/sessions/history/[id]/viewModel.ts",
       "to": "module:src/db/enum.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 8, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/history/[id]/viewModel.ts",
       "to": "module:src/lib/availability/timeBlockUtils.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 12, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/history/[id]/viewModel.ts",
+      "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/history/[id]/viewModel.ts", "line": 13, "column": 1}
     },
@@ -65485,19 +65571,19 @@
     },
     {
       "from": "module:src/app/(main)/sessions/history/page.tsx",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 4, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/sessions/history/page.tsx",
       "to": "module:src/app/(main)/sessions/listQueries.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/history/page.tsx",
       "to": "module:src/app/(main)/sessions/searchParams.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/history/page.tsx",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/history/page.tsx", "line": 10, "column": 1}
     },
@@ -68203,12 +68289,6 @@
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
-      "to": "module:src/app/(main)/sessions/adapter.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 11, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/app/(main)/users/[id]/adapter.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 3, "column": 1}
@@ -68222,6 +68302,12 @@
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/lib/formatters.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 11, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/viewModel.ts",
+      "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 12, "column": 1}
     },
@@ -69369,13 +69455,7 @@
       "from": "module:src/app/api/sessions/calendar/availability/route.ts",
       "to": "function:src/app/api/sessions/calendar/availability/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 15, "column": 1}
-    },
-    {
-      "from": "module:src/app/api/sessions/calendar/availability/route.ts",
-      "to": "function:src/lib/logger.ts#getAppLogger",
-      "kind": "calls",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 12, "column": 16}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/calendar/availability/route.ts",
@@ -69391,63 +69471,123 @@
     },
     {
       "from": "module:src/app/api/sessions/calendar/availability/route.ts",
-      "to": "module:src/lib/logger.ts",
+      "to": "module:src/app/api/sessions/loadFailureResponse.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/calendar/availability/route.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/calendar/route.ts",
       "to": "function:src/app/api/sessions/calendar/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/calendar/route.ts",
       "to": "module:src/app/(main)/sessions/adapter.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 5, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/calendar/route.ts",
       "to": "module:src/app/api/sessions/calendar/schema.ts",
       "kind": "imports",
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/calendar/route.ts",
+      "to": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "kind": "imports",
       "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/calendar/route.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/overview/route.ts",
       "to": "function:src/app/api/sessions/history/overview/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 11, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/overview/route.ts",
       "to": "module:src/app/(main)/sessions/adapter.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 4, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/history/overview/route.ts",
+      "to": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/history/overview/route.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/overview/route.ts",
       "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 8, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/route.ts",
       "to": "function:src/app/api/sessions/history/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 12, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/route.ts",
       "to": "module:src/app/(main)/sessions/adapter.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 5, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/history/route.ts",
+      "to": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/history/route.ts",
       "to": "module:src/app/api/sessions/schema.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 3, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/history/route.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "to": "function:src/app/api/sessions/loadFailureResponse.ts#loadFailureResponse",
+      "kind": "contains",
+      "source": {"file": "src/app/api/sessions/loadFailureResponse.ts", "line": 8, "column": 36}
+    },
+    {
+      "from": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/app/api/sessions/loadFailureResponse.ts", "line": 5, "column": 16}
+    },
+    {
+      "from": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/loadFailureResponse.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/schema.ts",
@@ -69501,7 +69641,7 @@
       "from": "module:src/app/api/sessions/upcoming/route.ts",
       "to": "function:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/upcoming/route.ts",
@@ -69511,15 +69651,27 @@
     },
     {
       "from": "module:src/app/api/sessions/upcoming/route.ts",
+      "to": "module:src/app/api/sessions/loadFailureResponse.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/upcoming/route.ts",
       "to": "module:src/app/api/sessions/schema.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/api/sessions/upcoming/route.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 10, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/sessions/upcoming/route.ts",
       "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 11, "column": 1}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/app/api/upload/route.ts",
@@ -83074,7 +83226,7 @@
       "from": "route:src/app/api/sessions/calendar/availability/route.ts",
       "to": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/availability/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "route:src/app/api/sessions/calendar/availability/route.ts",
@@ -83086,7 +83238,7 @@
       "from": "route:src/app/api/sessions/calendar/route.ts",
       "to": "api:src/app/api/sessions/calendar/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/api/sessions/calendar/route.ts", "line": 12, "column": 1}
     },
     {
       "from": "route:src/app/api/sessions/calendar/route.ts",
@@ -83098,7 +83250,7 @@
       "from": "route:src/app/api/sessions/history/overview/route.ts",
       "to": "api:src/app/api/sessions/history/overview/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 11, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/overview/route.ts", "line": 13, "column": 1}
     },
     {
       "from": "route:src/app/api/sessions/history/overview/route.ts",
@@ -83110,7 +83262,7 @@
       "from": "route:src/app/api/sessions/history/route.ts",
       "to": "api:src/app/api/sessions/history/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 12, "column": 1}
+      "source": {"file": "src/app/api/sessions/history/route.ts", "line": 14, "column": 1}
     },
     {
       "from": "route:src/app/api/sessions/history/route.ts",
@@ -83134,7 +83286,7 @@
       "from": "route:src/app/api/sessions/upcoming/route.ts",
       "to": "api:src/app/api/sessions/upcoming/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/api/sessions/upcoming/route.ts", "line": 18, "column": 1}
     },
     {
       "from": "route:src/app/api/sessions/upcoming/route.ts",
@@ -104585,7 +104737,7 @@
         "id": "surface-site:c0a5ff788fc4bfabaa16c81d1b9d117d2f00309916c34cb832a58b91f5023753",
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
         "tag": "function:src/app/(main)/sessions/_components/SessionPagePanel.tsx#SessionPagePanel",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 18, "column": 7, "startLine": 18, "endLine": 20},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 19, "column": 7, "startLine": 19, "endLine": 21},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -108337,7 +108489,7 @@
         "id": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1",
         "ownerId": "function:src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx#RecruitmentsBrowseRoute",
         "tag": "function:src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx#RecruitmentBrowse",
-        "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+        "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -108552,7 +108704,7 @@
         "id": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8",
         "ownerId": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
         "tag": "function:src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx#HistoryBrowse",
-        "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+        "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -110042,7 +110194,7 @@
         "id": "surface-site:f2c986b745aeb6bde96019ba0fa151617182a4d9112464e086f2712eb21574c8",
         "ownerId": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
         "tag": "function:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx#LoginPrompt",
-        "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 11, "column": 12, "startLine": 11, "endLine": 11},
+        "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 12, "column": 12, "startLine": 12, "endLine": 12},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -114141,7 +114293,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -116200,7 +116352,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -123728,7 +123880,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -126528,7 +126680,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -128704,7 +128856,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -129734,7 +129886,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -130835,7 +130987,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -132392,7 +132544,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -137581,7 +137733,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -140645,7 +140797,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -145540,7 +145692,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -147632,7 +147784,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -148247,7 +148399,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -148458,7 +148610,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -148773,7 +148925,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -148982,7 +149134,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -149304,7 +149456,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -152159,7 +152311,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -154508,7 +154660,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -154940,7 +155092,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -155604,7 +155756,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -156133,7 +156285,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -163950,7 +164102,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -164235,7 +164387,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -168626,7 +168778,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -170209,7 +170361,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -171180,7 +171332,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -172071,7 +172223,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -174300,7 +174452,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -174554,7 +174706,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -177265,7 +177417,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -178345,7 +178497,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -179103,7 +179255,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -180385,7 +180537,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -181134,7 +181286,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -182320,7 +182472,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -185453,7 +185605,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -188257,7 +188409,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -188618,7 +188770,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -189879,7 +190031,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -191963,7 +192115,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -194900,7 +195052,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -195581,7 +195733,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -196452,7 +196604,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 11, "column": 12, "startLine": 11, "endLine": 11},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 12, "column": 12, "startLine": 12, "endLine": 12},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:f2c986b745aeb6bde96019ba0fa151617182a4d9112464e086f2712eb21574c8"}
               },
@@ -197541,7 +197693,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -197924,7 +198076,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -199334,7 +199486,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -201773,7 +201925,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -203069,7 +203221,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -203246,7 +203398,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -204447,7 +204599,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -206150,7 +206302,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -206878,7 +207030,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -207765,7 +207917,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -210044,7 +210196,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -214939,7 +215091,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -215140,7 +215292,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -215715,7 +215867,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -216678,7 +216830,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -218648,7 +218800,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -220368,7 +220520,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -221773,7 +221925,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -226575,7 +226727,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -226899,7 +227051,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -228201,7 +228353,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 14, "column": 10, "startLine": 14, "endLine": 14},
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
                 "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
                 "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
               },
@@ -228746,7 +228898,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -229652,7 +229804,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 24, "column": 10, "startLine": 24, "endLine": 24},
+                "source": {"file": "src/app/(main)/recruitments/RecruitmentsBrowseRoute.tsx", "line": 27, "column": 10, "startLine": 27, "endLine": 27},
                 "from": {"kind": "site", "siteId": "surface-site:f4dca18386c169b4acfda5101d0e1ad71dd5d06abdbef654aa66ccdb35c23ec1"},
                 "to": {"kind": "site", "siteId": "surface-site:e171b1fe85bfde4ca683f5b540cc01d45226d637aa3de03ad5b96cf089d2d0b1"}
               },
@@ -278521,6 +278673,7 @@
       {"id": "function:src/lib/image.ts#resizeWithCanvas", "source": {"file": "src/lib/image.ts", "line": 43, "column": 26}, "kind": "symbol"},
       {"id": "function:src/lib/logger.ts#getAppLogger", "source": {"file": "src/lib/logger.ts", "line": 49, "column": 29}, "kind": "symbol"},
       {"id": "function:src/lib/logger.ts#setupLogger", "source": {"file": "src/lib/logger.ts", "line": 14, "column": 28}, "kind": "symbol"},
+      {"id": "function:src/lib/pageViewerId.ts#getPageViewerId", "source": {"file": "src/lib/pageViewerId.ts", "line": 7, "column": 32}, "kind": "symbol"},
       {"id": "function:src/lib/queryClient.ts#getQueryClient", "source": {"file": "src/lib/queryClient.ts", "line": 48, "column": 31}, "kind": "symbol"},
       {"id": "function:src/lib/queryClient.ts#makeQueryClient", "source": {"file": "src/lib/queryClient.ts", "line": 21, "column": 32}, "kind": "symbol"},
       {
@@ -284426,6 +284579,7 @@
       {"id": "module:src/lib/groupByJstMonth.ts", "source": {"file": "src/lib/groupByJstMonth.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/image.ts", "source": {"file": "src/lib/image.ts", "line": 5, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/logger.ts", "source": {"file": "src/lib/logger.ts", "line": 1, "column": 1}, "kind": "symbol"},
+      {"id": "module:src/lib/pageViewerId.ts", "source": {"file": "src/lib/pageViewerId.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/queryClient.ts", "source": {"file": "src/lib/queryClient.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/rateLimit.ts", "source": {"file": "src/lib/rateLimit.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/recruitmentCard.ts", "source": {"file": "src/lib/recruitmentCard.ts", "line": 1, "column": 1}, "kind": "symbol"},

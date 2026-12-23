@@ -105,7 +105,7 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ベルは、取得に失敗しても `data?.unreadCount ?? 0` で未読0件と表示している。初回の失敗と、取り直しの失敗を分けて表示する。
 
-- 満たす criteria: `notifications.error.list-load`、`notifications.error.viewer-check`、`notifications.error.bell-initial-load`、`notifications.error.bell-refresh`、`notifications.error.bell-mark`、`notifications.error.bell-retry`、`notifications.read.error-reason`。`auth.viewer.api-unregistered` と `auth.viewer.api-unavailable` は、対象の API がそろう Batch 2 で受け入れテストと結ぶ
+- 満たす criteria: `notifications.error.list-load`、`notifications.error.viewer-check`、`notifications.error.bell-initial-load`、`notifications.error.bell-refresh`、`notifications.error.bell-mark`、`notifications.error.bell-retry`、`notifications.read.error-reason`。`auth.viewer.api-*` の扱いは Step 2-1
 - 対象ファイル: `src/app/(main)/notifications/{viewModel,actions}.ts`、`src/app/(main)/notifications/page.tsx`、`src/app/api/notifications/summary/route.ts`、`src/components/blocks/NotificationBell/*`、関連するテストと Story
 - 変更内容: 要約 API は 401・403・503 を分け、既存の読み出し失敗の 500 も 503 にする。ベルの見た目が増えるので、先に画面モックで表示を決める。
 
@@ -119,15 +119,16 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Step 2-1. API 5本
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: `sessions.list.error.api-message-hidden`（#163 の一部）、`auth.viewer.api-unregistered`、`auth.viewer.api-unavailable`。既存の「ログインしていない呼び出しは拒否」が通ったままであること
+- 満たす criteria: `sessions.list.error.api-message-hidden`（#163 の一部）。既存の「ログインしていない呼び出しは拒否」が通ったままであること
 - 対象ファイル: `src/app/api/sessions/{calendar,calendar/availability,history,history/overview,upcoming}/route.ts` と各テスト
-- 変更内容: 401・403・503 を分ける。今は `result.error.message`（DB の生の文言）を本文に返しているので、固定の文言に替えてログに残す。
+- 変更内容: 401・403・503 を分ける。今は `result.error.message`（DB の生の文言）を 500 で返しているので、通知の要約 API と同じ 503 と固定の文言に替え、原因はログに残す。
+- `auth.viewer.api-unregistered` と `auth.viewer.api-unavailable` は、テストを書くが結ばず、不足として残す。約束はログインを必要とするデータの取得すべてにかかるが、範囲外のフィードバックの検索と画像の API がまだ障害でも 401 を返すため。その Issue で結ぶ。
 
 ### Step 2-2. 画面
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.list.error.viewer-check`、`sessions.access.viewer-check-error`、`sessions.access.history-viewer-check-error`、`users.page.viewer-check-error`、`recruitments.list.viewer-check-keeps`
 - 対象ファイル: `sessions/(browse)/{page,SessionsBrowseRoute}.tsx`、`sessions/history/{page,SessionHistoryRoute}.tsx`、`sessions/history/[id]/viewModel.ts`、`sessions/[id]/viewModel.ts`、`recruitments/RecruitmentsBrowseRoute.tsx`、`users/[id]/viewModel.ts`、関連するテスト
@@ -135,7 +136,7 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 
 ### Review Checkpoint: Batch 2
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
+- [x] この Batch の criteria の受け入れテストがすべて通る
 - [ ] Batch 1 と同じ軽い検査が通る（区切りでまとめる。区切り: Batch 3）
 - [ ] `/review-diff` 実行、指摘修正、コミット
 
@@ -163,7 +164,7 @@ React の本番ビルドは、Server Action の戻り値に入れた `Error` を
 - [ ] 完了
 
 - `sessions/adapter.ts` の `getCurrentUserId` を消す。
-- 「範囲」の表で別にしたものを、ファイルと利用者に見える影響を添えて #221 に書く。機能ごとの Issue の案も作る（起票はユーザーの承認のあと）。Server Action が `Error` を返していて、画面が `error.message` を出す所（フィードバックのコメント、シナリオの登録など）も含める。
+- 「範囲」の表で別にしたものを、ファイルと利用者に見える影響を添えて #221 に書く。レビューで見つけた、募集の検索 API が DB の文言を返すこと（#163）と、エラー画面の再試行の間に取り直し中だと分からないことも載せる。機能ごとの Issue の案も作る（起票はユーザーの承認のあと）。Server Action が `Error` を返していて、画面が `error.message` を出す所（フィードバックのコメント、シナリオの登録など）も含める。
 
 ### Review Checkpoint: Batch 3
 
@@ -183,6 +184,10 @@ Batch 3 は対象が15ファイルを超えそうなら、Step 3-1 の終わり�
 | ファイル | 用途 |
 |---------|------|
 | `src/lib/__tests__/currentUser.test.ts` | 理由の分け方のテスト |
+| `src/lib/pageViewerId.ts` | 画面を開いた利用者の ID。障害なら投げて `error.tsx` に任せる |
+| `src/lib/saveFailureMessage.ts` | 保存の失敗の文に理由を続ける |
+| `src/app/api/sessions/loadFailureResponse.ts` | セッションの取得の失敗の応答とログ |
+| `src/__tests__/helpers/{renderRoute.tsx,unavailableViewer.ts}` | 画面の取得の失敗を確かめるテストの準備 |
 | `.claude/requirements/requirements-auth-viewer.md` | 機能をまたぐ約束 |
 | `.claude/requirements/requirements-recruitments.md` | 募集の一覧の約束 |
 
