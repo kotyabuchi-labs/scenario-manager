@@ -51,6 +51,14 @@ const REMIND_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
+/** Discord DM通知の設定の case のセッション。 */
+const DM_SETTING_SESSION = {
+  session: 'created',
+  participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+  feedback: null,
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
+
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
   Record<string, NotificationCaseDefinition>
@@ -447,6 +455,27 @@ export const NOTIFICATION_CASES: Readonly<
       ],
     },
     ...REMIND_SESSION,
+  },
+  // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
+  'profile-dm-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...DM_SETTING_SESSION,
+  },
+  'profile-dm-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...DM_SETTING_SESSION,
+  },
+  'profile-dm-own-only': {
+    operators: { outsider: 'outsider' },
+    ...DM_SETTING_SESSION,
+  },
+  'profile-dm-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...DM_SETTING_SESSION,
+  },
+  'profile-dm-atomic': {
+    operators: { 'creator-only': 'creator-only' },
+    ...DM_SETTING_SESSION,
   },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {

@@ -1253,6 +1253,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      set_current_user_discord_dm: {
+        Args: { p_enabled: boolean };
+        Returns: undefined;
+      };
     };
     Enums: {
       feedback_category: 'BUG' | 'FEATURE' | 'UI_UX' | 'OTHER';

@@ -1,24 +1,26 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
 import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
 import { ProfileFormFooter } from './ProfileFormFooter';
+import { ProfileNotificationSection } from './ProfileNotificationSection';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 
 import type { ComponentProps } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
+import type { UserRow } from '@/db/helpers';
 import type { ProfileAccount } from '../viewModel';
 import type { ProfileFormFooterProps } from './ProfileFormFooter';
 import type { ProfileFormValues } from './schema';
 
 type ProfileEditFormProps = {
-  form: UseFormReturn<ProfileFormValues>;
+  discordDmEnabled: UserRow['discordDmEnabled'];
   account: ProfileAccount;
 };
 
@@ -49,14 +51,16 @@ const getStatus = (
 };
 
 /** 編集フォームの送信・取り消しを扱い、結果を下部に表示する。 */
-export const ProfileEditForm = ({ form, account }: ProfileEditFormProps) => {
+export const ProfileEditForm = ({
+  discordDmEnabled,
+  account,
+}: ProfileEditFormProps) => {
   const {
-    control,
-    register,
     handleSubmit,
     reset,
     formState: { errors, isDirty, isSubmitting },
-  } = form;
+  } = useFormContext<ProfileFormValues>();
+  const formId = useId();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const isBusy = isPending || isSubmitting;
@@ -99,17 +103,12 @@ export const ProfileEditForm = ({ form, account }: ProfileEditFormProps) => {
   };
 
   return (
-    <form
-      aria-label="プロフィールを編集"
-      className={styles.form}
-      noValidate
-      onSubmit={handleSave}
-      onChange={() => setFeedback(null)}
-    >
+    <div className={styles.editor}>
       <BrowsePanel
         layout="list"
         overlay={
           <ProfileFormFooter
+            formId={formId}
             status={getStatus(hasErrors, isDirty, isPending, feedback)}
             isSaveBlocked={isSaveBlocked}
             isResetBlocked={isResetBlocked}
@@ -118,15 +117,20 @@ export const ProfileEditForm = ({ form, account }: ProfileEditFormProps) => {
         }
       >
         <div className={styles.form_sections}>
-          <ProfileBasicSection
-            control={control}
-            register={register}
-            errors={errors}
-            isPending={isBusy}
-          />
+          {/* すぐ保存する通知とログアウトは、フォームの送信に巻き込まないよう外に置く */}
+          <form
+            id={formId}
+            aria-label="プロフィールを編集"
+            noValidate
+            onSubmit={handleSave}
+            onChange={() => setFeedback(null)}
+          >
+            <ProfileBasicSection isPending={isBusy} />
+          </form>
+          <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
           <ProfileAccountSection {...account} isSaving={isBusy} />
         </div>
       </BrowsePanel>
-    </form>
+    </div>
   );
 };
