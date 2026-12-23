@@ -96,7 +96,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.form.toc"]
       },
       {
         "caseId": "storybook-scenario-new-submit",

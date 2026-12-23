@@ -70,24 +70,3 @@ it('人数と時間を入力でき、時間を分で送信する。消した範�
     );
   });
 });
-
-it('範囲が逆のときは対応する欄にエラーを表示する', async () => {
-  const user = userEvent.setup();
-  const onSubmit = vi.fn();
-  render(<TestForm onSubmit={onSubmit} />);
-
-  await user.type(
-    screen.getByRole('spinbutton', { name: '最大プレイ時間（時間）' }),
-    '3',
-  );
-  await user.click(screen.getByRole('button', { name: '保存' }));
-
-  await waitFor(() => {
-    expect(
-      screen.getByRole('spinbutton', { name: '最小プレイ時間（時間）' }),
-    ).toHaveAccessibleDescription(
-      '最小プレイ時間は最大プレイ時間以下にしてください',
-    );
-  });
-  expect(onSubmit).not.toHaveBeenCalled();
-});

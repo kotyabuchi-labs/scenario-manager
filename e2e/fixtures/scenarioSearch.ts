@@ -44,11 +44,16 @@ type RelatedSessionSeed = Pick<
     }[];
   };
 
-/** 検索の対象にするシナリオ1件。書かない人数・時間・作者は未登録のままにする。 */
+/** 検索の対象にするシナリオ1件。書かない人数・時間・作者・配布URLは未登録のままにする。 */
 type ScenarioSeed = Partial<
   Pick<
     Tables['scenarios']['Insert'],
-    'author' | 'min_player' | 'max_player' | 'min_playtime' | 'max_playtime'
+    | 'author'
+    | 'min_player'
+    | 'max_player'
+    | 'min_playtime'
+    | 'max_playtime'
+    | 'distribute_url'
   >
 > & {
   name: string;

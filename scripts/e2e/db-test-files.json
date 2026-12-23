@@ -104,6 +104,10 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオ検索のRoute HandlerとRPCの絞り込み・並び順・分類の件数と、ほかの利用者の記録が混ざらないことを検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録Actionの保存と重複の拒否、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },

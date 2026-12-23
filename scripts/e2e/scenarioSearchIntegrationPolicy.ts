@@ -48,6 +48,12 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-preference-user-deleted': {
     'confirmed-player': 'confirmed-player',
   },
+  'scenario-create-saves': { 'creator-only': 'creator-only' },
+  'scenario-create-guest': { anonymous: 'anonymous' },
+  'scenario-image-upload': { 'creator-only': 'creator-only' },
+  'scenario-create-duplicate': { 'creator-only': 'creator-only' },
+  'scenario-create-direct-write': { outsider: 'outsider' },
+  'scenario-create-creator-deleted': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

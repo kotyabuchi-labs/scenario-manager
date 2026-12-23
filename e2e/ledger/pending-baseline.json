@@ -88,20 +88,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
         "aspect": "contract",
         "layer": null,
@@ -383,20 +369,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "api:src/app/api/upload/route.ts#POST",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
