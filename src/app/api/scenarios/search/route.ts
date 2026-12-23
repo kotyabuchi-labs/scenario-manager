@@ -3,7 +3,6 @@ import { isNil } from 'ramda';
 
 import {
   getScenarioCategoryCounts,
-  getUserByAuthUserId,
   searchScenarios,
   UNKNOWN_CATEGORY_COUNTS,
   withScenarioFavorites,
@@ -12,6 +11,7 @@ import {
   loadSearchParams,
   toSearchParams,
 } from '@/app/(main)/scenarios/searchParams';
+import { getCurrentUser } from '@/db/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 
   let userId: string | null = null;
   if (!isNil(authUser)) {
-    const userResult = await getUserByAuthUserId(authUser.id);
+    const userResult = await getCurrentUser();
     if (userResult.success && !isNil(userResult.data)) {
       userId = userResult.data.userId;
     }

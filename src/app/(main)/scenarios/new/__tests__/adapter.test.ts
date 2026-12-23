@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createScenario, getUserByAuthUserId } from '../../adapter';
+import { createScenario } from '../../adapter';
 
-import { randomUUID } from 'node:crypto';
 import {
   cleanupScenarios,
   cleanupSystems,
@@ -24,7 +23,6 @@ import {
  */
 describe('createScenario adapter', () => {
   let userId: string;
-  let userAuthUserId: string;
   let systemId: string;
   let tag1Id: string;
   let tag2Id: string;
@@ -33,7 +31,6 @@ describe('createScenario adapter', () => {
   beforeAll(async () => {
     const user = await createTestUser();
     userId = user.user_id;
-    userAuthUserId = user.auth_user_id;
 
     const system = await createTestSystem();
     systemId = system.system_id;
@@ -50,33 +47,6 @@ describe('createScenario adapter', () => {
     await cleanupUsers([userId]);
     await cleanupSystems([systemId]);
     await cleanupTags([tag1Id, tag2Id]);
-  });
-
-  describe('getUserByAuthUserId', () => {
-    // T-CS-001: 存在しない認証UIDでnullを返す
-    it('存在しない認証UIDでnullを返す', async () => {
-      const nonExistentAuthUserId = randomUUID();
-
-      const result = await getUserByAuthUserId(nonExistentAuthUserId);
-
-      if (result.success) {
-        expect(result.data).toBeNull();
-      } else {
-        // DB接続エラーの場合はテストをスキップ扱い
-        console.warn('DB接続エラー: テストをスキップ', result.error.message);
-        expect(true).toBe(true);
-      }
-    });
-
-    // T-CS-002: 存在する認証UIDでユーザーを取得できる
-    it('存在する認証UIDでユーザーを取得できる', async () => {
-      const result = await getUserByAuthUserId(userAuthUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data !== null) {
-        expect(result.data.userId).toBeDefined();
-      }
-    });
   });
 
   describe('createScenario', () => {

@@ -52,9 +52,8 @@ export const GET = async (request: Request) => {
 
       if (authUser) {
         const { data: existingUser } = await supabase
-          .from('users')
+          .rpc('get_current_user')
           .select('user_id, nickname, image')
-          .eq('auth_user_id', authUser.id)
           .maybeSingle();
 
         const discordMeta = {

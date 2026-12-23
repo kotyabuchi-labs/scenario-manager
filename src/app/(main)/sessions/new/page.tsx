@@ -1,10 +1,10 @@
 import { isNil } from 'ramda';
 
-import { getUserByAuthUserId } from '../../profile/adapter';
 import { getAllSystems } from '../../scenarios/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { getCurrentUser } from '@/db/currentUser';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata = {
@@ -29,7 +29,7 @@ export default async function NewSessionPage() {
   }
 
   const [userResult, systemsResult] = await Promise.all([
-    getUserByAuthUserId(authUser.id),
+    getCurrentUser(),
     getAllSystems(),
   ]);
   const user = userResult.success ? userResult.data : null;

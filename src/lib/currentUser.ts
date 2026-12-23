@@ -1,4 +1,4 @@
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { resolveCurrentAppUserId } from '@/db/helpers';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -12,6 +12,6 @@ export const getCurrentUserId = async (): Promise<string | null> => {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
+  const result = await resolveCurrentAppUserId(supabase);
   return result.success ? result.data : null;
 };

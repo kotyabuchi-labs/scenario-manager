@@ -11,6 +11,9 @@ export class ProfilePage extends BasePage {
   readonly bioTextarea: Locator;
   readonly publicProfileLink: Locator;
   readonly submitButton: Locator;
+  readonly discordDmSwitch: Locator;
+  readonly discordDmLabel: Locator;
+  readonly discordDmStatus: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -22,6 +25,15 @@ export class ProfilePage extends BasePage {
       name: '公開プロフィールを開く',
     });
     this.submitButton = page.getByRole('button', { name: '更新する' });
+
+    const notification = page.getByRole('region', { name: '通知' });
+    this.discordDmSwitch = notification.getByRole('switch', {
+      name: 'Discord DM通知',
+    });
+    this.discordDmLabel = notification.getByText('Discord DM通知', {
+      exact: true,
+    });
+    this.discordDmStatus = notification.getByRole('status');
   }
 
   async goto() {

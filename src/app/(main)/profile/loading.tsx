@@ -69,6 +69,11 @@ export default function ProfileLoading() {
             </section>
             <section className={panelStyles.form_section}>
               <Skeleton width={120} height={20} withA11y={false} />
+              <Skeleton variant="rectangle" height={68} withA11y={false} />
+              <Skeleton width="70%" withA11y={false} />
+            </section>
+            <section className={panelStyles.form_section}>
+              <Skeleton width={120} height={20} withA11y={false} />
               <div>
                 {['login', 'role', 'registeredDate'].map((item) => (
                   <div className={panelStyles.account_row} key={item}>

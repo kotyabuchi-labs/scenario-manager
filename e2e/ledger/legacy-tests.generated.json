@@ -7413,6 +7413,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/profile-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
+      "serialGroup": null,
+      "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7579,6 +7596,23 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
+      "serialGroup": null,
+      "caseId": "profile-dm-persists",
       "variant": "recipient",
       "binding": "main"
     },
@@ -8333,6 +8367,23 @@
     {
       "file": ".storybook/tests/page-primary-actions.spec.ts",
       "titlePath": [
+        "プロフィールの入力が左の見え方と文字数に映る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールの入力が左の見え方と文字数に映る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4ccbc0452374b4346dbe0a35fd51124b7e9e702792159d5cc7d920a8e884be45",
+      "serialGroup": null,
+      "caseId": "storybook-profile-form-fields",
+      "variant": "profile-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/page-primary-actions.spec.ts",
+      "titlePath": [
         "プロフィールを編集して取り消し、更新し、ログアウトする"
       ],
       "project": "",
@@ -8341,7 +8392,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールを編集して取り消し、更新し、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "a749a28eb4b6ea7870700999c9a92ded605a258c30ca25064205518b0ca352f9",
+      "fingerprint": "a416f738e9181ca40e8dab3a74c9fbd17250c93abbe61f9e1523155ab4771c1a",
       "serialGroup": null,
       "caseId": "storybook-profile-form-actions",
       "variant": "profile-1920",

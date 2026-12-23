@@ -10,8 +10,9 @@ const inspect = (source: string) =>
       'src/app/page.tsx': source,
       'src/app/actions.ts':
         "'use server'; export async function save() {} export async function invalid() {}",
-      'node_modules/react-hook-form/index.d.ts':
-        'export declare function useForm(): { handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => Promise<void> };',
+      'node_modules/react-hook-form/index.d.ts': `export declare function useForm(): { handleSubmit(valid: () => void, invalid?: () => void): (event?: unknown) => Promise<void> };
+        export declare function useFormContext(): ReturnType<typeof useForm>;
+        export declare function useFormState(): ReturnType<typeof useForm>;`,
     }),
   ).surfaceAnalysis;
 
@@ -24,7 +25,7 @@ const form = ({
   initializer?: string;
   element?: string;
 } = {}) => `
-  import { useForm } from 'react-hook-form';
+  import { useForm, useFormState } from 'react-hook-form';
   import { save, invalid } from './actions';
   declare const pending: boolean;
   declare function capture(value: unknown): void;
@@ -87,6 +88,7 @@ describe('intrinsic formの末尾にあるRHF送信', () => {
       body: 'handleSubmit = (_valid) => async () => {}; void handleSubmit(() => save())();',
     },
     { initializer: '({ handleSubmit: (valid: () => void) => valid })' },
+    { initializer: 'useFormState()' },
   ])('確定できない送信には検証枝をつけない %j', (options) => {
     const result = inspect(form(options));
     expect(result.bindings[0]?.branches).toHaveLength(1);
@@ -103,6 +105,25 @@ describe('intrinsic formの末尾にあるRHF送信', () => {
     'void handleSubmit(save)();',
   ])('送信関数を実際に呼ぶ場合は検証枝を追う %s', (body) => {
     const result = inspect(form({ body }));
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings[0]?.branches).toMatchObject([
+      { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },
+      { role: 'invalid', resolution: { kind: 'local' } },
+    ]);
+  });
+
+  it.each([
+    ['分割代入', 'const { handleSubmit } = useFormContext();', 'handleSubmit'],
+    ['戻り値のメソッド', 'const form = useFormContext();', 'form.handleSubmit'],
+  ])('FormProvider から受け取った送信関数も検証枝を追う（%s）', (_, hook, handleSubmit) => {
+    const result = inspect(`
+      import { useFormContext } from 'react-hook-form';
+      import { save } from './actions';
+      export default function Page() {
+        ${hook}
+        return <form onSubmit={(event) => { void ${handleSubmit}(save)(event); }}/>;
+      }
+    `);
     expect(result.diagnostics).toEqual([]);
     expect(result.bindings[0]?.branches).toMatchObject([
       { role: 'valid', resolution: { kind: 'resolved', targetIds: [save] } },

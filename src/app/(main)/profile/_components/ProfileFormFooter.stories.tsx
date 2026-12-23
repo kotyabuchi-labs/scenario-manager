@@ -8,6 +8,7 @@ const meta = {
   title: 'Pages/Profile/設定/Components/ProfileFormFooter',
   component: ProfileFormFooter,
   args: {
+    formId: 'profile-form',
     status: { tone: 'neutral', message: '変更はありません' },
     isSaveBlocked: true,
     isResetBlocked: true,

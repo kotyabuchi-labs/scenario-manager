@@ -27,6 +27,11 @@ const STEP2_ARGS = {
   defaultNickname: '太郎',
 } as const;
 
+const STEP3_ARGS = {
+  ...STEP2_ARGS,
+  initialStep: 3,
+} as const;
+
 /**
  * Step 1: 基本情報入力（デフォルト）
  */
@@ -121,11 +126,25 @@ export const Step2Filled: Story = {
 };
 
 /**
+ * Step 3: Discord DM 通知の同意
+ */
+export const Step3Default: Story = {
+  name: '手順3',
+  args: STEP3_ARGS,
+};
+
+export const Step3Mobile: Story = {
+  name: '手順3（スマホ）',
+  args: STEP3_ARGS,
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+/**
  * 送信中状態
  */
 export const Submitting: Story = {
   name: '送信中',
-  args: STEP2_ARGS,
+  args: STEP3_ARGS,
   beforeEach: () => {
     const submission =
       Promise.withResolvers<Awaited<ReturnType<typeof registerUser>>>();
@@ -135,7 +154,7 @@ export const Submitting: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await userEvent.click(canvas.getByRole('button', { name: '受け取る' }));
     await expect(
       await canvas.findByRole('button', { name: /登録中/ }),
     ).toHaveAttribute('aria-disabled', 'true');
@@ -144,7 +163,7 @@ export const Submitting: Story = {
 
 export const SubmitError: Story = {
   name: '登録失敗',
-  args: STEP2_ARGS,
+  args: STEP3_ARGS,
   beforeEach: () => {
     mocked(registerUser).mockResolvedValueOnce({
       success: false,
@@ -153,7 +172,7 @@ export const SubmitError: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await userEvent.click(canvas.getByRole('button', { name: '受け取る' }));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
       'ユーザー登録に失敗しました',
     );
@@ -167,7 +186,7 @@ export const Completion: Story = {
   name: '登録完了',
   args: {
     isOpen: true,
-    initialStep: 3,
+    initialStep: 4,
     defaultUserName: 'taro_trpg',
     defaultNickname: '太郎',
     avatarUrl: '/storybook/avatar-ren.jpg',

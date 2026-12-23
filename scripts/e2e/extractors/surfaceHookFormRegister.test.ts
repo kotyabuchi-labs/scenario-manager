@@ -5,20 +5,23 @@ import { buildInventory } from '../inventory';
 
 const rhf = `type ChangeHandler = (event: { target: unknown }) => Promise<void | boolean>;
 export type UseFormRegisterReturn = { onChange: ChangeHandler; onBlur: ChangeHandler; ref: (instance: unknown) => void; name: string; min?: string | number; max?: string | number; maxLength?: number; minLength?: number; pattern?: string; required?: boolean; disabled?: boolean };
-export type UseFormReturn = { register: (name: string) => UseFormRegisterReturn; handleSubmit: unknown };
+export type UseFormReturn = { register: (name: string, options?: { required?: boolean; onChange?: (event: unknown) => void; onBlur?: () => void }) => UseFormRegisterReturn; handleSubmit: unknown };
 export declare function useForm(): UseFormReturn;
 export declare function useFormContext(): UseFormReturn;
 export type ControllerRenderProps = { onChange: (...event: unknown[]) => void; onBlur: () => void; value: string; disabled?: boolean; name: string; ref: (instance: unknown) => void };
-export declare function useController(props: { name: string }): { field: ControllerRenderProps; fieldState: unknown };
-export declare function Controller(props: { name: string; render: (props: { field: ControllerRenderProps }) => unknown }): unknown;`;
+export declare function useController(props: { name: string; rules?: { onChange?: () => void } }): { field: ControllerRenderProps; fieldState: unknown };
+export declare function Controller(props: { name: string; rules?: { onChange?: () => void }; render: (props: { field: ControllerRenderProps }) => unknown }): unknown;`;
 
-const events = (source: string) => {
-  const result = buildInventory(
+const analyze = (source: string) =>
+  buildInventory(
     createSourceFixture({
       'src/app/page.tsx': source,
       'node_modules/react-hook-form/index.d.ts': rhf,
     }),
   ).surfaceAnalysis;
+
+const events = (source: string) => {
+  const result = analyze(source);
   return result.bindings
     .map((binding) => {
       const site = result.sites.find(({ id }) => id === binding.siteId);
@@ -243,5 +246,84 @@ describe('React Hook Form の Controller の field を spread した入力欄', 
         return <input {...field} />;
       }`),
     ).toContain('click');
+  });
+});
+
+describe('React Hook Form が渡す変更の処理の到達先', () => {
+  const inspect = (body: string) => {
+    const result = analyze(`
+      import { Controller, useController, useForm, useFormContext } from 'react-hook-form';
+      const save = async () => { await fetch('/save'); };
+      const Field = ({ label, ...rest }) => <label>{label}<input {...rest} /></label>;
+      export default function Page() {
+        ${body}
+      }`);
+    return result.bindings.map(({ branches }) =>
+      branches.map(({ resolution }) => resolution.kind),
+    );
+  };
+
+  it.each([
+    [
+      'useForm の register',
+      `const { register } = useForm();
+        return <input {...register('title')} />;`,
+    ],
+    [
+      'useFormContext の register',
+      `const { register } = useFormContext();
+        return <input {...register('title')} />;`,
+    ],
+    [
+      '部品を経由した register',
+      `const { register } = useForm();
+        return <Field label="題名" {...register('title')} />;`,
+    ],
+    [
+      'register の結果から ref を除いた残り',
+      `const { register } = useForm();
+        const { ref, ...field } = register('title');
+        return <input {...field} ref={ref} />;`,
+    ],
+  ])('%sは、フォームの状態を変えるだけの処理として読む', (_, body) => {
+    expect(inspect(body)).toEqual([['local']]);
+  });
+
+  it.each([
+    ['直接の spread', `return <input {...register('title', OPTIONS)} />;`],
+    [
+      '結果から ref を除いた残り',
+      `const { ref, ...field } = register('title', OPTIONS);
+        return <input {...field} ref={ref} />;`,
+    ],
+  ])('register に独自の指定を渡したときは、未解決のまま残す（%s）', (_, body) => {
+    expect(
+      inspect(`
+        const { register } = useForm();
+        ${body.replace('OPTIONS', '{ onChange: () => save() }')}`),
+    ).toEqual([['unresolved']]);
+  });
+
+  it.each([
+    [
+      'useController',
+      `const { field } = useController({ name: 'typed', rules: { onChange: () => save() } });
+        return <input {...field} />;`,
+    ],
+    [
+      'Controller',
+      `return <Controller name="typed" rules={{ onChange: () => save() }} render={({ field }) => <input {...field} />} />;`,
+    ],
+  ])('%s の rules に独自の処理を渡したときは、未解決のまま残す', (_, body) => {
+    expect(inspect(body)).toEqual([['unresolved']]);
+  });
+
+  it('register の引数を spread で渡したときは、未解決のまま残す', () => {
+    expect(
+      inspect(`
+        const { register } = useForm();
+        const args = ['title', { onChange: () => save() }];
+        return <input {...register(...args)} />;`),
+    ).toEqual([['unresolved']]);
   });
 });

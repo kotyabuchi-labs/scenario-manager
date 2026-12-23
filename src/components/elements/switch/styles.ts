@@ -28,6 +28,7 @@ export const switchControl = css({
   _checked: {
     bg: 'primary.default',
   },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 /**
