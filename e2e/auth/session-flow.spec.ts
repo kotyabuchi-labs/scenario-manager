@@ -5,6 +5,7 @@ import { MOBILE_DEVICE } from '../devices';
 import { cleanupE2ESession, generateE2ESessionName } from '../helpers/cleanup';
 import { SessionDetailPage } from '../pages/session-detail-page';
 import { SessionNewPage } from '../pages/session-new-page';
+import { SessionsPage } from '../pages/sessions-page';
 
 /**
  * セッションフローのE2Eテスト（認証必須）
@@ -332,7 +333,7 @@ test.describe('セッションフロー', () => {
           '@binding:main',
         ],
       },
-      async ({ page }) => {
+      async ({ page, isMobile }) => {
         test.skip(
           !createdSessionId,
           'セッション作成テストが先に成功する必要があります',
@@ -341,12 +342,9 @@ test.describe('セッションフロー', () => {
         await detailPage.goto(createdSessionId ?? '');
         // PC では詳細の左に縮めた一覧が出て、詳細より後に読み込みが終わることがある。
         // 読み込み中の骨組みはスクロール領域からはみ出すのにフォーカスできる要素が無く、
-        // scrollable-region-focusable に当たるので、一覧の読み込みが終わってから検査する。
-        await expect(
-          page
-            .getByRole('main')
-            .getByRole('status', { name: 'セッションを読み込み中' }),
-        ).toHaveCount(0);
+        // scrollable-region-focusable に当たるので、一覧が出てから検査する。
+        // 骨組みが無いことを待つと、骨組みが出る前に通過してしまう。
+        if (!isMobile) await new SessionsPage(page).waitForCompactList();
 
         const results = await new AxeBuilder({ page })
           .include('main')

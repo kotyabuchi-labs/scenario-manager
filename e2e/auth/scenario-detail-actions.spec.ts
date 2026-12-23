@@ -136,9 +136,7 @@ test.describe('シナリオ詳細 認証済みアクション', () => {
     },
     async ({ page }) => {
       // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
-      await expect(
-        page.getByRole('status', { name: /読み込み中/ }),
-      ).toHaveCount(0);
+      await expect(new ScenarioDetailPage(page).title).toBeVisible();
       const results = await new AxeBuilder({ page })
         .include('header')
         .include('main')
