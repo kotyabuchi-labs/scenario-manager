@@ -21,17 +21,7 @@ const baseParticipant: ParticipantWithUser = {
     userId: '01HUSER0000000000000000001',
     userName: 'sample_user',
     nickname: 'サンプル',
-    authUserId: '00000000-0000-4000-8000-000000000011',
-    discordAccountId: '123456789',
-    discordDmEnabled: false,
-    discordDmAnsweredAt: null,
     image: null,
-    bio: null,
-    favoriteScenarios: null,
-    role: 'MEMBER',
-    lastloginAt: null,
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
   },
 };
 

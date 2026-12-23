@@ -1,0 +1,158 @@
+@@META {"title":"ヘッダーの通知を確認できないとき（淡い緑）","nav":"none"}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 24px">
+    <h1 style="margin: 0; padding: 8px 8px 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">ヘッダーの通知を確認できないとき</h1>
+    <!-- 状態を並べる（実際は1つずつ出る）。右下の印は「通知を確認できていない」ことだけを表し、件数のバッジと重ねて出せる -->
+    <div style="display: flex; align-items: flex-start; gap: 40px; padding: 0 8px">
+      <section style="flex: 0 0 400px; display: flex; flex-direction: column; gap: 16px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">確認できているとき（いまの形）</span><div style="display: flex; justify-content: flex-end; gap: 16px"><button type="button" aria-label="通知（未読 3件）" style="border: 0; padding: 0; position: relative; width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></button><span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span></div><div role="dialog" aria-label="最近の通知" style="width: 400px; box-sizing: border-box; padding: 8px; border-radius: 24px; background: #f8faf9; box-shadow: 0 18px 40px rgba(74, 89, 78, 0.14); display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 8px 6px 12px"><p style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 600; color: #151e18">通知 <span style="font-size: 13px; font-weight: 500; color: #5f6962">未読 3件</span></p><button type="button" class="nbtn" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">すべて既読にする</button></div><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+              <li>
+                <a href="Applications.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">10:24</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「ダークモードに対応してほしい」が対応中になりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">9:02</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="ScheduleSubmit.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「スマホで募集を絞り込みたい」に運営がコメントしました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 18:15</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="SessionsDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #d9eadf; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">日程</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「廃線ラストトレイン卓」の日程が決まりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">11月30日</span>
+                  </span>
+                </a>
+              </li>
+          </ul><a href="Notifications.dc.html" class="nrow u-host" style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: #303d34">
+            <span class="u">すべての通知を見る</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          </a></div></section>
+      <section style="flex: 0 0 400px; display: flex; flex-direction: column; gap: 16px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">最初の取得に失敗したとき</span><div style="display: flex; justify-content: flex-end; gap: 16px"><button type="button" aria-label="通知（確認できませんでした）" style="border: 0; padding: 0; position: relative; width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; bottom: -4px; right: -5px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid #e3e8e5; background: #812a37; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v8.5M12 19v.01"></path></svg></span></button><span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span></div><div role="dialog" aria-label="最近の通知" style="width: 400px; box-sizing: border-box; padding: 8px; border-radius: 24px; background: #f8faf9; box-shadow: 0 18px 40px rgba(74, 89, 78, 0.14); display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 8px 6px 12px"><p style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 600; color: #151e18">通知</p></div><div role="alert" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 16px 40px; text-align: center; font-size: 14px; color: #3f4942"><p style="margin: 0">通知を確認できませんでした</p><button type="button" class="nbtn" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">再試行</button></div><a href="Notifications.dc.html" class="nrow u-host" style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: #303d34">
+            <span class="u">すべての通知を見る</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          </a></div></section>
+      <section style="flex: 0 0 400px; display: flex; flex-direction: column; gap: 16px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">取り直しに失敗したとき（前の件数と通知は残す）</span><div style="display: flex; justify-content: flex-end; gap: 16px"><button type="button" aria-label="通知（未読 3件、最新の通知を確認できませんでした）" style="border: 0; padding: 0; position: relative; width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span aria-hidden="true" style="position: absolute; bottom: -4px; right: -5px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid #e3e8e5; background: #812a37; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v8.5M12 19v.01"></path></svg></span></button><span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span></div><div role="dialog" aria-label="最近の通知" style="width: 400px; box-sizing: border-box; padding: 8px; border-radius: 24px; background: #f8faf9; box-shadow: 0 18px 40px rgba(74, 89, 78, 0.14); display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 8px 6px 12px"><p style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 600; color: #151e18">通知 <span style="font-size: 13px; font-weight: 500; color: #5f6962">未読 3件</span></p><button type="button" class="nbtn" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">すべて既読にする</button></div><div role="status" style="display: flex; align-items: center; gap: 8px; margin: 0 4px 4px; padding: 6px 6px 6px 12px; border-radius: 16px; background: #edf1ee; font-size: 13px; color: #303d34"><span style="flex: 0 0 auto; color: #812a37; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></span><span style="flex: 1 1 0; min-width: 0; line-height: 1.5">最新の通知を確認できませんでした</span><button type="button" class="nbtn" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34; background: #fafbfa">再試行</button></div><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+              <li>
+                <a href="Applications.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">10:24</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「ダークモードに対応してほしい」が対応中になりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">9:02</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="ScheduleSubmit.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を調整し直します。スケジュールを出してください</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「スマホで募集を絞り込みたい」に運営がコメントしました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 18:15</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="SessionsDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #d9eadf; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">日程</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「廃線ラストトレイン卓」の日程が決まりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">11月30日</span>
+                  </span>
+                </a>
+              </li>
+          </ul><a href="Notifications.dc.html" class="nrow u-host" style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: #303d34">
+            <span class="u">すべての通知を見る</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          </a></div></section>
+      <section style="flex: 0 0 390px; display: flex; flex-direction: column; gap: 32px">
+        <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">スマホ ・ 最初の取得に失敗したとき</span><div style="width: 390px; box-sizing: border-box; padding: 16px; border-radius: 24px; background: #e3e8e5; box-shadow: 0 0 0 6px #f8faf9; display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex-grow: 1; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p><a href="Notifications.dc.html" aria-label="通知（確認できませんでした）" style="border: 0; padding: 0; position: relative; width: 40px; height: 40px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; bottom: -4px; right: -5px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #e3e8e5; background: #812a37; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v8.5M12 19v.01"></path></svg></span></a><span aria-label="マイページ" role="img" style="width: 40px; height: 40px; border-radius: 50%; background: #dad7ea; color: #303d34; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">あ</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">スマホ ・ 取り直しに失敗したとき</span><div style="width: 390px; box-sizing: border-box; padding: 16px; border-radius: 24px; background: #e3e8e5; box-shadow: 0 0 0 6px #f8faf9; display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex-grow: 1; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p><a href="Notifications.dc.html" aria-label="通知（未読 3件、最新の通知を確認できませんでした）" style="border: 0; padding: 0; position: relative; width: 40px; height: 40px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span aria-hidden="true" style="position: absolute; bottom: -4px; right: -5px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #e3e8e5; background: #812a37; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v8.5M12 19v.01"></path></svg></span></a><span aria-label="マイページ" role="img" style="width: 40px; height: 40px; border-radius: 50%; background: #dad7ea; color: #303d34; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">あ</span></div></div>
+      </section>
+    </div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#26593b' };
+  }
+}

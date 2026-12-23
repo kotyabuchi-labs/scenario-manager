@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { updateBasicInfoAction } from '../actions';
+import { updateBasicInfoAction, updateSessionPhaseAction } from '../actions';
+
+import { ok } from '@/types/result';
 
 import type { SessionBasicInfoValues } from '../schema';
 
@@ -10,7 +12,7 @@ const { from, getCurrentUserId, revalidateSession } = vi.hoisted(() => ({
   revalidateSession: vi.fn(),
 }));
 
-vi.mock('../../adapter', () => ({ getCurrentUserId }));
+vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
 vi.mock('@/lib/supabase/server', () => ({
   createDbClient: async () => ({ from }),
 }));
@@ -34,7 +36,7 @@ describe('updateBasicInfoAction', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue('host-1');
+    getCurrentUserId.mockResolvedValue(ok('host-1'));
     const maybeSingle = vi
       .fn()
       .mockResolvedValueOnce({
@@ -85,15 +87,89 @@ describe('updateBasicInfoAction', () => {
   });
 
   it('管理権限のない利用者は公開範囲を更新できない', async () => {
-    getCurrentUserId.mockResolvedValue('participant-1');
+    getCurrentUserId.mockResolvedValue(ok('participant-1'));
 
     const result = await updateBasicInfoAction(sessionId, updatedAt, info);
 
     expect(result).toEqual({
       success: false,
-      error: new Error('この操作を行う権限がありません'),
+      error: { message: 'この操作を行う権限がありません' },
     });
     expect(update).not.toHaveBeenCalled();
     expect(revalidateSession).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: 'ほかの画面で先に更新されていたら、読み込み直しを促す',
+      saved: { data: [], error: null },
+      message:
+        'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+    },
+    {
+      name: 'DB の文言は画面に渡さず、決まった文に替える',
+      saved: { data: null, error: { message: 'secret detail' } },
+      message: '基本情報の更新に失敗しました',
+    },
+  ])('$name', async ({ saved, message }) => {
+    updateEq.mockReturnValue({
+      eq: updateEq,
+      select: vi.fn().mockResolvedValue(saved),
+    });
+
+    await expect(
+      updateBasicInfoAction(sessionId, updatedAt, info),
+    ).resolves.toEqual({ success: false, error: { message } });
+    expect(revalidateSession).not.toHaveBeenCalled();
+  });
+
+  it('シナリオの変更でフェーズを読めなかったら、セッションが無いとは伝えない', async () => {
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { keeper_id: 'gm-1', created_by_id: 'host-1' },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: { scenario_id: null }, error: null })
+      .mockResolvedValueOnce({
+        data: null,
+        error: { message: 'secret detail' },
+      });
+    from.mockReturnValue({
+      select: () => ({ eq: () => ({ maybeSingle }) }),
+      update,
+    });
+
+    await expect(
+      updateBasicInfoAction(sessionId, updatedAt, {
+        ...info,
+        scenarioId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      }),
+    ).resolves.toEqual({
+      success: false,
+      error: { message: '基本情報の更新に失敗しました' },
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateSessionPhaseAction', () => {
+  it('今のフェーズから移れないときは、フェーズの内部の名前を出さずに断る', async () => {
+    vi.resetAllMocks();
+    getCurrentUserId.mockResolvedValue(ok('host-1'));
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: { created_by_id: 'host-1', session_phase: 'RECRUITING' },
+      error: null,
+    });
+    from.mockReturnValue({
+      select: () => ({ eq: () => ({ maybeSingle }) }),
+    });
+
+    await expect(
+      updateSessionPhaseAction('session-1', 'COMPLETED', 'updated-at'),
+    ).resolves.toEqual({
+      success: false,
+      error: { message: '今の状態ではこの操作はできません' },
+    });
   });
 });

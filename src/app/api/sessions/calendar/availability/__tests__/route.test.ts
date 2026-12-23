@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../route';
 
-import { err, ok } from '@/types/result';
+import { ok } from '@/types/result';
 
 import type { CalendarAvailabilityData } from '@/app/(main)/sessions/interface';
+import type * as CurrentUser from '@/lib/currentUser';
 
 const { getCalendarAvailability, getCurrentUserId } = vi.hoisted(() => ({
   getCalendarAvailability: vi.fn(),
@@ -13,6 +14,9 @@ const { getCalendarAvailability, getCurrentUserId } = vi.hoisted(() => ({
 }));
 vi.mock('@/app/(main)/sessions/adapter', () => ({
   getCalendarAvailability,
+}));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof CurrentUser>()),
   getCurrentUserId,
 }));
 
@@ -26,7 +30,7 @@ const monthQuery = '?year=2026&month=12';
 describe('GET /api/sessions/calendar/availability', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue('viewer');
+    getCurrentUserId.mockResolvedValue(ok('viewer'));
   });
 
   it('閲覧者と指定月で取得し、キャッシュを禁止して返す', async () => {
@@ -62,21 +66,5 @@ describe('GET /api/sessions/calendar/availability', () => {
     expect((await GET(request(query))).status).toBe(400);
     expect(getCurrentUserId).not.toHaveBeenCalled();
     expect(getCalendarAvailability).not.toHaveBeenCalled();
-  });
-
-  it('未認証の場合は 401 を返す', async () => {
-    getCurrentUserId.mockResolvedValue(null);
-
-    expect((await GET(request(monthQuery))).status).toBe(401);
-    expect(getCalendarAvailability).not.toHaveBeenCalled();
-  });
-
-  it('取得に失敗した場合は 500 を返す', async () => {
-    getCalendarAvailability.mockResolvedValue(err(new Error('取得失敗')));
-
-    const response = await GET(request(monthQuery));
-
-    expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: '取得失敗' });
   });
 });

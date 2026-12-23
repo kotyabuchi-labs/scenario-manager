@@ -2,6 +2,42 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
+      "policy": [
+        {
+          "deltaId": "016affc1ba11f909ce2857e68ed8454af23cbdb78c0267194cb5610e507af53c",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「更新する」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48"
+        },
+        {
+          "deltaId": "09c10b24f05e7e09860674cef417bb4ca1ced7959ccdd9da85b5b50815d74d03",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。入力の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862"
+        },
+        {
+          "deltaId": "5f5be5d6efd1114c51f3201048143d7a543cbc73d1cdc4df357582fa5d9ded9b",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。case が指す4つの操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/page-primary-action-stories.json#storybook-profile-form-actions"
+        },
+        {
+          "deltaId": "a317a1b5307ff95533438bc5f3290f74f47c632689a0a7ebf72289854374f40a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「ログアウト」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1"
+        },
+        {
+          "deltaId": "b6cacb4a180b0569da61e7cd76e996bd8fff5a6af1a80da1c5209f21f5f3bf4a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「変更を取り消す」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c"
+        },
+        {
+          "deltaId": "f6ee0bc2376e399001a59af8d94a92e21cdb8db63b331dc49e564956fd44c757",
+          "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
+          "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
       "policy": [
         {
@@ -766,6 +802,67 @@
           "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
           "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
           "reference": "e2e/ledger/contracts/notifications-remind.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
+      "policy": [
+        {
+          "deltaId": "1313b08cf6614930a38881c98d770de098b2620e60118521ac53e6c49b1a69e2",
+          "reason": "参加申請の失敗の理由が本番ビルドの画面まで届くことを確かめるため、ログインが切れた状態で申請したときの表示を契約に足した。Action 境界の観測は変えていない。",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        },
+        {
+          "deltaId": "2931aeda5a09b705ba977e02ee98526bae3606dfaea50564942133c7864f763a",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "49b0c58bdceeb6f41c4c33c179e65af767a700aa8caf2dbced210644e193bd1a",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "50b8f28ff4165f4d045838141a6a98643a17a4ae072829daf57628dabdb50b07",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "76905269c373d95e03adf118b7df822e6ad3014b19f18067ef3d2b4838646278",
+          "reason": "未ログインの応答の本文を、理由に応じた「ログインが必要です」に替えた。401 で拒否し通知を返さないことの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-summary.json"
+        },
+        {
+          "deltaId": "b50e6fe4650d38c6116d4b280166b4a42acf4d5d9580ff9ac10b92e088513f33",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-page.json"
+        },
+        {
+          "deltaId": "bd1a38ec86fbb5d3be790d5b77350e7d9e8970f67e1cfab32a65bd30d8ff780f",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "bf726dd85d88642c7cf6413bd977b6cc73105507a4c2a8392ffad44ec325fcae",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "dba788eb6ee142d04e110be50681b34ca6f1ed2fa0f1cb2accb41c719b8b056c",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "ec5c5fc553bdab8a8877126833c0d428fa2fe4856ecb89dab54b7335b088f584",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "ececde5268cf2d50367dcda4243ec39fb31eb9e409378bf28458f9675a568fb0",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
         }
       ],
       "legacy": []

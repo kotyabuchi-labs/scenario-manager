@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { profileGrid, profileShell } from '../styles';
@@ -16,6 +16,7 @@ type ProfileSettingsProps = {
   userId: UserRow['userId'];
   avatar: UserRow['image'];
   initialValues: ProfileFormValues;
+  discordDmEnabled: UserRow['discordDmEnabled'];
   account: ProfileAccount;
 };
 
@@ -24,6 +25,7 @@ export const ProfileSettings = ({
   userId,
   avatar,
   initialValues,
+  discordDmEnabled,
   account,
 }: ProfileSettingsProps) => {
   const form = useForm<ProfileFormValues>({
@@ -40,7 +42,12 @@ export const ProfileSettings = ({
           avatar={avatar}
           control={form.control}
         />
-        <ProfileEditForm form={form} account={account} />
+        <FormProvider {...form}>
+          <ProfileEditForm
+            discordDmEnabled={discordDmEnabled}
+            account={account}
+          />
+        </FormProvider>
       </div>
     </div>
   );

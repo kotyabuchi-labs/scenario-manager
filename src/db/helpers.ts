@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { err, ok, type Result } from '@/types/result';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -11,6 +13,20 @@ type Tables = Database['public']['Tables'];
 
 // 各テーブルのRow型（キャメルケース変換済み）
 export type UserRow = CamelCaseKeys<Tables['users']['Row']>;
+/** 誰でも読める利用者の列。DB の列の許可と同じ一覧にする。残りの列は本人だけが getCurrentUser で読める。 */
+export type PublicUserRow = Pick<
+  UserRow,
+  | 'userId'
+  | 'userName'
+  | 'nickname'
+  | 'bio'
+  | 'image'
+  | 'role'
+  | 'favoriteScenarios'
+  | 'lastloginAt'
+  | 'createdAt'
+  | 'updatedAt'
+>;
 export type ScenarioRow = CamelCaseKeys<Tables['scenarios']['Row']>;
 export type ScenarioSystemRow = CamelCaseKeys<
   Tables['scenario_systems']['Row']
@@ -64,33 +80,17 @@ export type SessionAvailabilityTimeBlockInsert = CamelCaseKeys<
   Tables['session_availability_time_blocks']['Insert']
 >;
 
-type DbClientLike = Pick<SupabaseClient<Database>, 'from'>;
+type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 
-/**
- * Supabase Auth UID からアプリ内部 user_id（ULID）を解決する。
- * auth_user_id のみを参照する（後方互換 fallback は持たない）。
- */
-export const resolveCurrentAppUserIdByAuthUid = async (
+/** ログイン中の本人の、アプリ内部の user_id（ULID）を解決する。未登録なら null。 */
+export const resolveCurrentAppUserId = async (
   supabase: DbClientLike,
-  authUserId: string,
-): Promise<Result<string>> => {
-  if (!authUserId) {
-    return err(new Error('authUserId is required'));
-  }
-
-  const byAuthUserId = await supabase
-    .from('users')
+): Promise<Result<string | null>> => {
+  const { data, error } = await supabase
+    .rpc('get_current_user')
     .select('user_id')
-    .eq('auth_user_id', authUserId)
     .maybeSingle();
 
-  if (byAuthUserId.error) {
-    return err(new Error(byAuthUserId.error.message));
-  }
-
-  if (byAuthUserId.data?.user_id) {
-    return ok(byAuthUserId.data.user_id);
-  }
-
-  return err(new Error('User not found'));
+  if (!isNil(error)) return err(new Error(error.message));
+  return ok(data?.user_id ?? null);
 };

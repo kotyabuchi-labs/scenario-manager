@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { SchedulePhases, SessionPhases } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
@@ -30,7 +31,7 @@ export const getSchedulingPhases = async (
       return err(new Error(sessionError.message));
     }
     if (isNil(session)) {
-      return err(new Error('セッションが見つかりません'));
+      return err(userFacingError('セッションが見つかりません'));
     }
 
     return ok({

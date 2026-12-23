@@ -109,7 +109,7 @@ export const createCallFrames = (
   return { forCall, mountFrame, readParameter };
 };
 
-/** Nextがエラー境界の分割代入に渡すresetだけを供給する。 */
+/** Nextがエラー境界の分割代入に渡すretryだけを供給する。resetはサーバーから取り直さないので、再試行に使わせない。 */
 export const rootSuppliedProps = (
   entry: SurfaceEntry,
   node: FunctionNode,
@@ -127,11 +127,11 @@ export const rootSuppliedProps = (
       const property = item.propertyName ?? item.name;
       return (
         (ts.isIdentifier(property) || ts.isStringLiteralLike(property)) &&
-        property.text === 'reset'
+        property.text === 'retry'
       );
     })
   )
-    attributes.set('reset', { kind: 'runtime-local', name: 'reset' });
+    attributes.set('retry', { kind: 'runtime-local', name: 'retry' });
   return { attributes, children: [], unknownSource: node };
 };
 

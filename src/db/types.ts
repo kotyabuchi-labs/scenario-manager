@@ -1145,8 +1145,45 @@ export type Database = {
       };
       current_app_user_id: { Args: never; Returns: string };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
+      get_current_user: {
+        Args: never;
+        Returns: {
+          auth_user_id: string;
+          bio: string | null;
+          created_at: string;
+          discord_account_id: string | null;
+          discord_dm_answered_at: string | null;
+          discord_dm_enabled: boolean;
+          favorite_scenarios: string | null;
+          image: string | null;
+          lastlogin_at: string | null;
+          nickname: string;
+          role: Database['public']['Enums']['role'];
+          updated_at: string;
+          user_id: string;
+          user_name: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'users';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      register_current_user: {
+        Args: {
+          p_bio?: string;
+          p_dm_enabled: boolean;
+          p_favorite_scenarios?: string;
+          p_image?: string;
+          p_nickname: string;
+          p_user_id: string;
+          p_user_name: string;
+        };
+        Returns: undefined;
+      };
       replace_availability_time_blocks: {
         Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
         Returns: {
@@ -1240,6 +1277,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      set_current_user_discord_dm: {
+        Args: { p_enabled: boolean };
+        Returns: undefined;
       };
     };
     Enums: {

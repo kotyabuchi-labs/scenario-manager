@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
-        "title": "募集、セッション、公開プロフィールのエラーを表示し、各再試行からresetを呼ぶ",
+        "title": "募集、セッション、公開プロフィールのエラーを表示し、各再試行からretryを呼ぶ",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",

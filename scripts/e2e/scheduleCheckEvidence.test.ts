@@ -466,6 +466,89 @@ describe('日程の必要登録集合', () => {
   });
 });
 
+describe('ログインが切れた参加申請のisolated実行証跡', () => {
+  const SIGNED_OUT = 'session-application-signed-out';
+  const setup = () => {
+    const value = fixture();
+    const item = value.ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === SIGNED_OUT);
+    const test = value.discovery.tests.find(({ tags }) =>
+      tags.includes(`@case:${SIGNED_OUT}`),
+    );
+    const evidence = value.data.find(
+      ({ entry }) => entry.caseId === SIGNED_OUT,
+    );
+    if (item === undefined || test === undefined || evidence === undefined)
+      throw new Error('fixture不足');
+    return { ...value, item, test, evidence };
+  };
+
+  it('chromium の登録だけで照合を通す', () => {
+    const { ledger, discovery } = setup();
+    const projects = createScheduleExpectations(ledger, discovery)
+      .filter(({ caseId }) => caseId === SIGNED_OUT)
+      .map(({ test }) => test.project);
+    expect(projects).toEqual(['chromium']);
+  });
+
+  it('mobile-chrome の登録があると拒否する', () => {
+    const { ledger, discovery, item, test } = setup();
+    item.executions.push({
+      ...at(item.executions, 0),
+      project: 'mobile-chrome',
+    });
+    discovery.tests.push({
+      ...structuredClone(test),
+      testId: 'signed-out-on-mobile',
+      project: 'mobile-chrome',
+    });
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('台帳とテストを同時に消しても拒否する', () => {
+    const { ledger, discovery, test } = setup();
+    ledger.scenarios = ledger.scenarios.filter(({ cases }) =>
+      cases.every(({ caseId }) => caseId !== SIGNED_OUT),
+    );
+    discovery.tests = discovery.tests.filter((entry) => entry !== test);
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('権限の確認を別の観点に替えると拒否する', () => {
+    const { ledger, discovery, item } = setup();
+    at(item.checks, 0).aspect = 'persist';
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('申請者の参加行ができていたら拒否する', () => {
+    const { input, evidence } = setup();
+    const { journal, actors } = evidence;
+    const session = journal.resources.find(
+      ({ resource }) => resource.kind === 'game_sessions',
+    )?.resource;
+    if (session?.kind !== 'game_sessions')
+      throw new Error('申請fixtureのセッションがありません。');
+    journal.resources.push({
+      resource: {
+        kind: 'session_participants',
+        sessionId: session.id,
+        userId: at(actors, 1).appUserId,
+      },
+      status: 'removed',
+    });
+    expect(codes(input)).toEqual([
+      'APPLICATION_PARTICIPANT_RESOURCES_MISMATCH',
+    ]);
+  });
+});
+
 describe('フィードバック投票のisolated実行証跡', () => {
   it('日程・申請・通知の受け手に加えて独立したフィードバック2件を受け付ける', () => {
     const { input } = fixture();

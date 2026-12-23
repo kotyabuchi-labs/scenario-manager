@@ -153,9 +153,9 @@ export const ApproveFailed: Story = {
   name: '承認失敗',
   beforeEach: () => {
     mocked(approveApplicationAction).mockResolvedValue(
-      err(
-        new Error('承認できませんでした。時間をおいてもう一度お試しください'),
-      ),
+      err({
+        message: '承認できませんでした。時間をおいてもう一度お試しください',
+      }),
     );
   },
   play: async ({ canvasElement }) => {

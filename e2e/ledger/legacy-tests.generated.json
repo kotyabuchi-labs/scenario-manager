@@ -7413,6 +7413,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/profile-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
+      "serialGroup": null,
+      "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7483,6 +7500,23 @@
     {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
+        "ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b99f1a900f144964bf63c14ef7f791599a4168cc6c66750b4c12ab7170cf7f45",
+      "serialGroup": null,
+      "caseId": "session-application-signed-out",
+      "variant": "signed-out",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
         "参加申請と取り消しが申請者と主催者の再読み込みに反映される"
       ],
       "project": "chromium",
@@ -7491,7 +7525,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "ed10d5dbfbabc5a2e43e30047355dbf59fd5d63eb7ec792a0dfca9e1403c50ea",
+      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -7583,6 +7617,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/profile-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
+      "serialGroup": null,
+      "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7661,7 +7712,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "ed10d5dbfbabc5a2e43e30047355dbf59fd5d63eb7ec792a0dfca9e1403c50ea",
+      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -8188,7 +8239,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"スマホの幅ではベルから通知の画面へ移る（390px）\"],0]",
       "profile": "storybook",
-      "fingerprint": "963732e44dd3ba2ba8103d9293ad9eb8c5027c41c2de4bebc5dda80a177d9c61",
+      "fingerprint": "c1711be49982137e46985d4fe35ec8cdb4f741321e065b4e269135c4bc6d6d2a",
       "serialGroup": null,
       "caseId": "storybook-notification-bell-mobile",
       "variant": "mobile",
@@ -8205,7 +8256,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notification-bell.spec.ts\",[\"ヘッダーの通知のパネルを1920pxで確かめる\"],0]",
       "profile": "storybook",
-      "fingerprint": "4eaf4c875045ceb0b0be088b16fdf930391591ad7716b836fa39b384d3009e79",
+      "fingerprint": "fbb546cab36d383a7d5040970b7ec4c2dc172305fc1bc88642b7051e16e178c6",
       "serialGroup": null,
       "caseId": "storybook-notification-bell-panel",
       "variant": "desktop",
@@ -8256,7 +8307,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "f56f0dedd34e55c5a9e57fd03682fdee248034ef61a2918843de72e0e5f65d5a",
+      "fingerprint": "8ae48a8395089a8a8f9667715ca36bcee4733986b398b7fdd8197205537d4bcd",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -8273,7 +8324,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "f56f0dedd34e55c5a9e57fd03682fdee248034ef61a2918843de72e0e5f65d5a",
+      "fingerprint": "8ae48a8395089a8a8f9667715ca36bcee4733986b398b7fdd8197205537d4bcd",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
@@ -8333,6 +8384,23 @@
     {
       "file": ".storybook/tests/page-primary-actions.spec.ts",
       "titlePath": [
+        "プロフィールの入力が左の見え方と文字数に映る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールの入力が左の見え方と文字数に映る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4ccbc0452374b4346dbe0a35fd51124b7e9e702792159d5cc7d920a8e884be45",
+      "serialGroup": null,
+      "caseId": "storybook-profile-form-fields",
+      "variant": "profile-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/page-primary-actions.spec.ts",
+      "titlePath": [
         "プロフィールを編集して取り消し、更新し、ログアウトする"
       ],
       "project": "",
@@ -8341,7 +8409,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールを編集して取り消し、更新し、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "a749a28eb4b6ea7870700999c9a92ded605a258c30ca25064205518b0ca352f9",
+      "fingerprint": "a416f738e9181ca40e8dab3a74c9fbd17250c93abbe61f9e1523155ab4771c1a",
       "serialGroup": null,
       "caseId": "storybook-profile-form-actions",
       "variant": "profile-1920",
@@ -9412,7 +9480,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b7ff6935cefc74911dfb1ceef929e32040cbe69b8e86f870f5d39c25663d9cdd",
+      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9429,7 +9497,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b7ff6935cefc74911dfb1ceef929e32040cbe69b8e86f870f5d39c25663d9cdd",
+      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",

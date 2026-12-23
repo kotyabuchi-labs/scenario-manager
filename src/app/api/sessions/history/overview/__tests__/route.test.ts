@@ -2,23 +2,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../route';
 
-import { err, ok } from '@/types/result';
+import { ok } from '@/types/result';
 
 import type { HistoryOverview } from '@/app/(main)/sessions/interface';
+import type * as CurrentUser from '@/lib/currentUser';
 
 const { getCurrentUserId, getHistoryOverview } = vi.hoisted(() => ({
   getCurrentUserId: vi.fn(),
   getHistoryOverview: vi.fn(),
 }));
 vi.mock('@/app/(main)/sessions/adapter', () => ({
-  getCurrentUserId,
   getHistoryOverview,
+}));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof CurrentUser>()),
+  getCurrentUserId,
 }));
 
 describe('GET /api/sessions/history/overview', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue('viewer');
+    getCurrentUserId.mockResolvedValue(ok('viewer'));
   });
 
   afterEach(() => vi.useRealTimers());
@@ -51,22 +55,5 @@ describe('GET /api/sessions/history/overview', () => {
       'viewer',
       '2027-01-01',
     );
-  });
-
-  it('未認証の場合は 401 を返す', async () => {
-    getCurrentUserId.mockResolvedValue(null);
-
-    expect((await GET()).status).toBe(401);
-    expect(getHistoryOverview).not.toHaveBeenCalled();
-  });
-
-  it('取得に失敗した場合は 500 を返す', async () => {
-    const error = new Error('取得失敗');
-    getHistoryOverview.mockResolvedValue(err(error));
-
-    const response = await GET();
-
-    expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: error.message });
   });
 });

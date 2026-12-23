@@ -10,6 +10,8 @@ import { SignupBasicForm } from './SignupBasicForm';
 import { SignupCompletion } from './SignupCompletion';
 import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
+import { SignupNotification } from './SignupNotification';
+import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
 import { signupFormSchema, signupStep2Schema } from './schema';
 
@@ -31,7 +33,7 @@ type SignupModalProps = {
   avatarUrl?: string;
   isCheckingUserName?: boolean;
   userNameAvailable?: boolean;
-  initialStep?: 1 | 2 | 3;
+  initialStep?: 1 | 2 | 3 | 4;
   defaultBio?: string;
   defaultFavoriteScenarios?: string;
 };
@@ -70,8 +72,10 @@ export const SignupModal = ({
 }: SignupModalProps) => {
   const [step, setStep] = useState(initialStep);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<boolean | null>(null);
   const [isSubmitting, startTransition] = useTransition();
   const previousStep = useRef(step);
+  const notificationHeadingRef = useRef<HTMLHeadingElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const formId = useId();
 
@@ -97,22 +101,33 @@ export const SignupModal = ({
 
     if (step === 1) focusStep1('userName');
     if (step === 2) focusStep2('bio');
-    if (step === 3) startRef.current?.focus();
+    if (step === 3) notificationHeadingRef.current?.focus();
+    if (step === 4) startRef.current?.focus();
   }, [focusStep1, focusStep2, isOpen, step]);
 
   const handleStep1Submit = step1Form.handleSubmit(() => {
     setStep(2);
   });
 
-  const submitProfile = (details?: SignupStep2Values) => {
+  const handleStep2Submit = step2Form.handleSubmit(() => {
+    setStep(3);
+  });
+  const handleSkip = () => {
+    step2Form.reset({ bio: '', favoriteScenarios: '' });
+    setStep(3);
+  };
+
+  const handleAnswer = (discordDmEnabled: boolean) => {
     if (isSubmitting) return;
     setServerError(null);
+    setAnswer(discordDmEnabled);
 
     startTransition(async () => {
       try {
         const result = await registerUser({
           ...step1Form.getValues(),
-          ...details,
+          ...step2Form.getValues(),
+          discordDmEnabled,
         });
         if (!result.success) {
           if (result.field === 'userName') {
@@ -123,17 +138,50 @@ export const SignupModal = ({
           }
           return;
         }
-        setStep(3);
+        setStep(4);
       } catch {
         setServerError('ユーザー登録に失敗しました');
       }
     });
   };
 
-  const handleStep2Submit = step2Form.handleSubmit(submitProfile);
-  const handleBack = () => {
+  const handleNotificationBack = () => {
     setServerError(null);
-    setStep(1);
+    setStep(2);
+  };
+
+  const getInitialFocus = () => {
+    if (step === 3) return () => notificationHeadingRef.current;
+    if (step === 4) return () => startRef.current;
+    return 'field';
+  };
+
+  const renderContent = () => {
+    switch (step) {
+      case 1:
+        return (
+          <SignupBasicForm
+            form={step1Form}
+            formId={formId}
+            onSubmit={handleStep1Submit}
+            avatarUrl={avatarUrl}
+            isCheckingUserName={isCheckingUserName}
+            userNameAvailable={userNameAvailable}
+          />
+        );
+      case 2:
+        return (
+          <SignupDetailsForm
+            form={step2Form}
+            formId={formId}
+            onSubmit={handleStep2Submit}
+          />
+        );
+      case 3:
+        return <SignupNotification headingRef={notificationHeadingRef} />;
+      case 4:
+        return <SignupCompletion />;
+    }
   };
 
   const renderFooter = () => {
@@ -144,12 +192,19 @@ export const SignupModal = ({
         return (
           <SignupDetailsFooter
             formId={formId}
-            isSubmitting={isSubmitting}
-            onBack={handleBack}
-            onSkip={() => submitProfile()}
+            onBack={() => setStep(1)}
+            onSkip={handleSkip}
           />
         );
       case 3:
+        return (
+          <SignupNotificationFooter
+            submittingAnswer={isSubmitting ? answer : null}
+            onBack={handleNotificationBack}
+            onAnswer={handleAnswer}
+          />
+        );
+      case 4:
         return renderCompletionFooter(startRef, onComplete);
     }
   };
@@ -165,33 +220,12 @@ export const SignupModal = ({
       showCloseButton={false}
       closeOnInteractOutside={false}
       closeOnEscape={false}
-      initialFocus={step === 3 ? () => startRef.current : 'field'}
+      initialFocus={getInitialFocus()}
       alert={serverError}
       footer={renderFooter()}
     >
-      {step === 3 ? (
-        <SignupCompletion />
-      ) : (
-        <>
-          <SignupSteps step={step} />
-          {step === 1 ? (
-            <SignupBasicForm
-              form={step1Form}
-              formId={formId}
-              onSubmit={handleStep1Submit}
-              avatarUrl={avatarUrl}
-              isCheckingUserName={isCheckingUserName}
-              userNameAvailable={userNameAvailable}
-            />
-          ) : (
-            <SignupDetailsForm
-              form={step2Form}
-              formId={formId}
-              onSubmit={handleStep2Submit}
-            />
-          )}
-        </>
-      )}
+      {step !== 4 && <SignupSteps step={step} />}
+      {renderContent()}
     </Modal>
   );
 };

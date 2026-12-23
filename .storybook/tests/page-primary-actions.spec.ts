@@ -75,7 +75,7 @@ test(
     await test.step('入力すると未保存になり、取り消すと元に戻る', async () => {
       await nickname.fill('あかねTRPG');
       await expect(page.getByText('未保存の変更があります')).toBeVisible();
-      await form
+      await page
         .getByRole('button', { name: '変更を取り消す', exact: true })
         .click();
       await expect(nickname).toHaveValue(original);
@@ -84,7 +84,7 @@ test(
     await test.step('入力して更新すると、未保存の表示が消える', async () => {
       await nickname.fill('あかねTRPG');
       await expect(page.getByText('未保存の変更があります')).toBeVisible();
-      await form.getByRole('button', { name: '更新する', exact: true }).click();
+      await page.getByRole('button', { name: '更新する', exact: true }).click();
       await expect(
         page
           .getByRole('status')
@@ -101,6 +101,49 @@ test(
       // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       await logout.click();
       await expect(logout).toHaveAttribute('aria-disabled', 'true');
+    });
+  },
+);
+
+test(
+  'プロフィールの入力が左の見え方と文字数に映る',
+  {
+    tag: [
+      '@case:storybook-profile-form-fields',
+      '@variant:profile-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-profile-設定--default');
+    const form = page.getByRole('form', { name: 'プロフィールを編集' });
+    const preview = page.getByRole('region', { name: 'プロフィール設定' });
+
+    await test.step('表示名', async () => {
+      await form.getByRole('textbox', { name: /表示名/ }).fill('あかねTRPG');
+      await expect(
+        preview.getByText('あかねTRPG', { exact: true }),
+      ).toBeVisible();
+    });
+
+    await test.step('ユーザーIDは先頭の「@」を押しても入力欄に移る', async () => {
+      const userName = form.getByRole('textbox', { name: /ユーザーID/ });
+      await form.getByText('@', { exact: true }).click();
+      await expect(userName).toBeFocused();
+      await userName.fill('akane_new');
+      await expect(
+        preview.getByText('@akane_new', { exact: true }),
+      ).toBeVisible();
+    });
+
+    await test.step('自己紹介', async () => {
+      await form
+        .getByRole('textbox', { name: '自己紹介', exact: true })
+        .fill('週末に遊んでいます');
+      await expect(
+        preview.getByText('週末に遊んでいます', { exact: true }),
+      ).toBeVisible();
+      await expect(form.getByText('9 / 500', { exact: true })).toBeVisible();
     });
   },
 );

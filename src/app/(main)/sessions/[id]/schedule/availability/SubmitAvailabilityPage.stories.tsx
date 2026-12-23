@@ -213,7 +213,7 @@ export const SaveFailure: Story = {
   args: {
     onSaveTimeBlocks: fn<SaveTimeBlocks>(
       async (_timeBlocks: AvailabilityTimeBlockInput[]) =>
-        err(new Error('時間帯を確認してください。')),
+        err({ message: '時間帯を確認してください。' }),
     ),
   },
   play: async ({ canvasElement }) => {

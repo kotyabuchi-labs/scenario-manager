@@ -1,4 +1,4 @@
-import { getAllSystems, getCurrentUserId } from '../adapter';
+import { getAllSystems } from '../adapter';
 import {
   buildSessionTimeline,
   getSessionDetail,
@@ -7,6 +7,7 @@ import {
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
 import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -127,7 +128,7 @@ export const resolveSessionViewer = (
 };
 
 export const loadSessionDetailView = async (id: string) => {
-  const currentUserId = await getCurrentUserId();
+  const currentUserId = await getPageViewerId();
   const [detail, systems] = await Promise.all([
     getSessionDetail(id, currentUserId !== null),
     getAllSystems(),

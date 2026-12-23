@@ -1,3 +1,7 @@
+import {
+  failNotificationSummary,
+  RefetchNotificationSummary,
+} from '@storybook-mocks/notificationSummary';
 import { mocked } from 'storybook/test';
 
 import { NotificationBell } from './NotificationBell';
@@ -101,7 +105,27 @@ export const MarkAllReadFailed: Story = {
   name: 'すべて既読にできない',
   beforeEach: () => {
     mocked(markAllNotificationsReadAction).mockResolvedValue(
-      err(new Error('通知を既読にできませんでした')),
+      err({ message: '通知を既読にできませんでした' }),
     );
   },
+};
+
+/** 最初の取得に失敗した。件数を出さず、確認できていない印を付ける。 */
+export const InitialLoadFailed: Story = {
+  name: '最初の取得に失敗',
+  parameters: { queryData: [] },
+  beforeEach: failNotificationSummary,
+};
+
+/** 取り直しに失敗した。前の件数と通知を残し、確認できていない印を付ける。 */
+export const RefreshFailed: Story = {
+  name: '取り直しに失敗',
+  beforeEach: failNotificationSummary,
+  decorators: [
+    (Story) => (
+      <RefetchNotificationSummary>
+        <Story />
+      </RefetchNotificationSummary>
+    ),
+  ],
 };

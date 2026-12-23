@@ -9,3 +9,10 @@ export const updateProfile = fn<typeof Actions.updateProfile>(async () => {
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const updateDiscordDmPreference = fn<
+  typeof Actions.updateDiscordDmPreference
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

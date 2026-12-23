@@ -9,6 +9,7 @@ export const profileSettingsArgs = {
     userName: 'akane_trpg',
     bio: '週末にTRPGを遊んでいます。\n探索や会話を楽しむ卓が好きです。',
   },
+  discordDmEnabled: false,
   account: {
     discordName: 'akane_trpg',
     roleLabel: 'メンバー',

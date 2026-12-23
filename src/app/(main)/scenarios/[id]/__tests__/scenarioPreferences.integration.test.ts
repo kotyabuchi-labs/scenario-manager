@@ -23,6 +23,11 @@ const FAVORITE =
 const PLAYED =
   'action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction';
 
+const LOGIN_REQUIRED = {
+  success: false,
+  error: { reason: 'unauthenticated', message: 'ログインが必要です' },
+};
+
 type Preference = Pick<
   Database['public']['Tables']['user_scenario_preferences']['Row'],
   | 'user_id'
@@ -186,12 +191,12 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             withIntegrationRequest(actors.anonymous, journal.ownerTag, () =>
               setFavoriteForCurrentUserAction(scenarioId, true),
             ),
-          ).rejects.toThrow('ログインが必要です');
+          ).resolves.toEqual(LOGIN_REQUIRED);
           await expect(
             withIntegrationRequest(actors.anonymous, journal.ownerTag, () =>
               togglePlayedForCurrentUserAction(scenarioId),
             ),
-          ).rejects.toThrow('ログインが必要です');
+          ).resolves.toEqual(LOGIN_REQUIRED);
           expect(await readPreferences(scenarioId)).toEqual([]);
           expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, FAVORITE, 'authorization');
@@ -223,12 +228,12 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             withIntegrationRequest(operator, journal.ownerTag, () =>
               setFavoriteForCurrentUserAction(unknownScenarioId, true),
             ),
-          ).rejects.toThrow();
+          ).resolves.toMatchObject({ success: false });
           await expect(
             withIntegrationRequest(operator, journal.ownerTag, () =>
               togglePlayedForCurrentUserAction(unknownScenarioId),
             ),
-          ).rejects.toThrow();
+          ).resolves.toMatchObject({ success: false });
           expect(await readPreferences(unknownScenarioId)).toEqual([]);
           expect(await readPreferences(session.scenarioId)).toEqual([]);
           expect(revalidatePath).not.toHaveBeenCalled();

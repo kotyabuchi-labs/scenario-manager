@@ -15,6 +15,7 @@ import {
   NOTIFICATION_INBOX_FIXTURE,
   NOTIFICATION_INBOX_ROLES,
 } from './notificationIsolatedPolicy';
+import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -280,7 +281,12 @@ const checkFixture = (
     const participants = journal.resources.flatMap(({ resource }) =>
       resource.kind === 'session_participants' ? [resource] : [],
     );
-    const participantRoles = ['creator-only', 'confirmed-player', 'applicant'];
+    // ログインが切れた申請では、申請者の参加行ができていないことを確かめる
+    const participantRoles = [
+      'creator-only',
+      'confirmed-player',
+      ...(expected.caseId === APPLICATION_SIGNED_OUT_CASE ? [] : ['applicant']),
+    ];
     if (
       session?.kind !== 'game_sessions' ||
       participants.length !== participantRoles.length ||

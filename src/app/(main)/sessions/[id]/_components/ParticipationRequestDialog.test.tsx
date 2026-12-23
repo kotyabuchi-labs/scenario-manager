@@ -91,7 +91,7 @@ describe('ParticipationRequestDialog', () => {
   it('選んだ参加枠で申請し、失敗をダイアログ内で知らせる', async () => {
     const user = userEvent.setup();
     vi.mocked(applyToSessionAction).mockResolvedValueOnce(
-      err(new Error('参加申請に失敗しました')),
+      err({ message: '参加申請に失敗しました' }),
     );
     const dialog = await renderDialog();
     await user.click(dialog.getByRole('radio', { name: '観戦者として参加' }));

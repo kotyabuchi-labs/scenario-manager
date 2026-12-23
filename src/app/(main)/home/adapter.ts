@@ -30,17 +30,14 @@ import type {
  * React cache() でリクエスト内メモ化し、layout.tsx との重複呼び出しを排除
  */
 export const getDashboardUser = cache(
-  async (
-    authId: string,
-  ): Promise<
+  async (): Promise<
     Result<{ nickname: string; image: string | null; userId: string }>
   > => {
     try {
       const supabase = await createDbClient();
       const { data, error } = await supabase
-        .from('users')
+        .rpc('get_current_user')
         .select('user_id, nickname, image')
-        .eq('auth_user_id', authId)
         .single();
 
       if (error) {

@@ -1,26 +1,17 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
-import { getUserByAuthUserId, setFavorite, togglePlayed } from './adapter';
+import { setFavorite, togglePlayed } from './adapter';
+import { FAVORITE_ERROR_MESSAGE, PLAYED_ERROR_MESSAGE } from './messages';
 
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
+import { err, ok, type Result } from '@/types/result';
 
-const getCurrentUserId = async (): Promise<string> => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  if (isNil(authUser)) throw new Error('ログインが必要です');
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 
-  const userResult = await getUserByAuthUserId(authUser.id);
-  if (!userResult.success || isNil(userResult.data)) {
-    throw new Error('ユーザー情報を取得できませんでした');
-  }
-
-  return userResult.data.userId;
-};
+const logger = getAppLogger(['app', 'scenarios']);
 
 /**
  * 操作時点の認証情報で、指定されたお気に入り状態を保存する。
@@ -28,13 +19,18 @@ const getCurrentUserId = async (): Promise<string> => {
 export const setFavoriteForCurrentUserAction = async (
   scenarioId: string,
   isFavorite: boolean,
-): Promise<void> => {
-  const userId = await getCurrentUserId();
-  const result = await setFavorite(scenarioId, userId, isFavorite);
-  if (!result.success) throw result.error;
+): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  const result = await setFavorite(scenarioId, viewer.data, isFavorite);
+  if (!result.success) {
+    logger.error`お気に入りを保存できませんでした: ${result.error}`;
+    return err({ message: FAVORITE_ERROR_MESSAGE });
+  }
 
   revalidatePath(`/scenarios/${scenarioId}`);
   revalidatePath('/home');
+  return ok(undefined);
 };
 
 /**
@@ -42,10 +38,15 @@ export const setFavoriteForCurrentUserAction = async (
  */
 export const togglePlayedForCurrentUserAction = async (
   scenarioId: string,
-): Promise<void> => {
-  const userId = await getCurrentUserId();
-  const result = await togglePlayed(scenarioId, userId);
-  if (!result.success) throw result.error;
+): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  const result = await togglePlayed(scenarioId, viewer.data);
+  if (!result.success) {
+    logger.error`プレイ済みを保存できませんでした: ${result.error}`;
+    return err({ message: PLAYED_ERROR_MESSAGE });
+  }
 
   revalidatePath(`/scenarios/${scenarioId}`);
+  return ok(undefined);
 };

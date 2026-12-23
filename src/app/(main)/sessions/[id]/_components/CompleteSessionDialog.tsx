@@ -96,9 +96,7 @@ export const CompleteSessionDialog = ({
       );
 
       if (!result.success) {
-        setServerError(
-          result.error?.message ?? 'セッションの完了処理に失敗しました',
-        );
+        setServerError(result.error.message);
         return;
       }
 

@@ -1,15 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { isNil } from 'ramda';
 
+import { loadFailureResponse } from '../../loadFailureResponse';
 import { calendarQuerySchema } from '../schema';
 
+import { getCalendarAvailability } from '@/app/(main)/sessions/adapter';
 import {
-  getCalendarAvailability,
+  currentUserFailureResponse,
   getCurrentUserId,
-} from '@/app/(main)/sessions/adapter';
-import { getAppLogger } from '@/lib/logger';
-
-const logger = getAppLogger(['app', 'sessions']);
+} from '@/lib/currentUser';
 
 /** 閲覧者がカレンダーの範囲に出したスケジュールを返す。 */
 export async function GET(request: NextRequest) {
@@ -21,18 +19,15 @@ export async function GET(request: NextRequest) {
       { error: '表示月が正しくありません' },
       { status: 400 },
     );
-  const userId = await getCurrentUserId();
-  if (isNil(userId))
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
   const result = await getCalendarAvailability(
-    userId,
+    viewer.data,
     parsed.data.year,
     parsed.data.month,
   );
-  if (!result.success) {
-    logger.error`カレンダー用のスケジュールを返せませんでした: ${result.error}`;
-    return NextResponse.json({ error: result.error.message }, { status: 500 });
-  }
+  if (!result.success)
+    return loadFailureResponse('カレンダーのスケジュール', result.error);
   return NextResponse.json(result.data, {
     headers: { 'Cache-Control': 'private, no-store' },
   });
