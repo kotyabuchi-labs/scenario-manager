@@ -5,10 +5,18 @@ import { GET } from '../route';
 import { hasElementImage } from '@/app/(main)/feedback/adapter';
 import { err, ok } from '@/types/result';
 
-const { getUser, get } = vi.hoisted(() => ({ getUser: vi.fn(), get: vi.fn() }));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+import type * as CurrentUser from '@/lib/currentUser';
+
+const { getCurrentUserId, get, logError } = vi.hoisted(() => ({
+  getCurrentUserId: vi.fn(),
+  get: vi.fn(),
+  logError: vi.fn(),
 }));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof CurrentUser>()),
+  getCurrentUserId,
+}));
+vi.mock('@/lib/logger', () => ({ getAppLogger: () => ({ error: logError }) }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({ hasElementImage: vi.fn() }));
 vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { FEEDBACK_SCREENSHOTS: { get } } }),
@@ -29,7 +37,7 @@ const stored = (contentType?: string) => ({
 describe('GET /api/feedback/elements/[feedbackId]/image', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    getCurrentUserId.mockResolvedValue(ok('viewer'));
     vi.mocked(hasElementImage).mockResolvedValue(ok(true));
   });
 
@@ -59,38 +67,102 @@ describe('GET /api/feedback/elements/[feedbackId]/image', () => {
     );
   });
 
-  it('未ログインには401を返し、投稿も保存先も見ない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+  const expectRefused = async (
+    reason: CurrentUser.CurrentUserFailure['reason'],
+    status: number,
+  ) => {
+    getCurrentUserId.mockResolvedValue(err({ reason, message: '理由の文言' }));
 
-    expect((await request()).status).toBe(401);
+    const response = await request();
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: '理由の文言' });
     expect(hasElementImage).not.toHaveBeenCalled();
     expect(get).not.toHaveBeenCalled();
-  });
+  };
 
-  it('形の正しくないIDには、投稿も保存先も見ずに404を返す', async () => {
-    expect((await request('../other')).status).toBe(404);
-    expect(hasElementImage).not.toHaveBeenCalled();
-    expect(get).not.toHaveBeenCalled();
-  });
+  it(
+    '未ログインの人には401を返し、投稿も保存先も見ない',
+    { meta: { commonEvidence: ['feedback-element-image-signed-out'] } },
+    () => expectRefused('unauthenticated', 401),
+  );
 
-  it('読める画像が無ければ404を返し、保存先を見ない', async () => {
-    vi.mocked(hasElementImage).mockResolvedValue(ok(false));
+  it(
+    '初回の登録を終えていない人には403を返し、投稿も保存先も見ない',
+    { meta: { commonEvidence: ['feedback-element-image-unregistered'] } },
+    () => expectRefused('unregistered', 403),
+  );
 
-    expect((await request()).status).toBe(404);
-    expect(get).not.toHaveBeenCalled();
-  });
+  it(
+    '利用者を確認できないときは503を返し、投稿も保存先も見ない',
+    { meta: { commonEvidence: ['feedback-element-image-unavailable'] } },
+    () => expectRefused('unavailable', 503),
+  );
 
-  it('保存先に画像が無ければ404を返す', async () => {
-    get.mockResolvedValue(null);
+  it(
+    '形の正しくないIDには、投稿も保存先も見ずに400を返す',
+    { meta: { commonEvidence: ['feedback-element-image-invalid-id'] } },
+    async () => {
+      expect((await request('../other')).status).toBe(400);
+      expect(hasElementImage).not.toHaveBeenCalled();
+      expect(get).not.toHaveBeenCalled();
+    },
+  );
 
-    expect((await request()).status).toBe(404);
-  });
+  it(
+    '読める画像が無ければ404を返し、保存先を見ない',
+    { meta: { commonEvidence: ['feedback-element-image-none'] } },
+    async () => {
+      vi.mocked(hasElementImage).mockResolvedValue(ok(false));
 
-  it('投稿か保存先を確かめられなければ500を返す', async () => {
-    vi.mocked(hasElementImage).mockResolvedValueOnce(err(new Error('DB')));
-    expect((await request()).status).toBe(500);
+      expect((await request()).status).toBe(404);
+      expect(get).not.toHaveBeenCalled();
+    },
+  );
 
-    get.mockRejectedValue(new Error('R2'));
-    expect((await request()).status).toBe(500);
-  });
+  it(
+    '保存先に画像が無ければ404を返す',
+    { meta: { commonEvidence: ['feedback-element-image-missing-object'] } },
+    async () => {
+      get.mockResolvedValue(null);
+
+      expect((await request()).status).toBe(404);
+    },
+  );
+
+  const expectLoadFailure = async () => {
+    const response = await request();
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: '画像を取得できませんでした。時間をおいて再度お試しください',
+    });
+  };
+
+  it(
+    '投稿を確かめられなければ503と決まった文言を返し、保存先を見ない',
+    { meta: { commonEvidence: ['feedback-element-image-db-failure'] } },
+    async () => {
+      vi.mocked(hasElementImage).mockResolvedValue(err(new Error('DB')));
+
+      await expectLoadFailure();
+      expect(get).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '保存先が応答しなければ503と決まった文言を返し、投稿のIDと原因をログに残す',
+    { meta: { commonEvidence: ['feedback-element-image-storage-failure'] } },
+    async () => {
+      const cause = new Error('R2');
+      get.mockRejectedValue(cause);
+
+      await expectLoadFailure();
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        FEEDBACK_ID,
+        cause,
+      );
+    },
+  );
 });

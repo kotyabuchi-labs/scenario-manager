@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "73c2a1d34a251cb6d7993c238e37045c577870d7a9fa62c886ce977d4ad4de33",
+    "fingerprint": "208a38fa2f1eb7487ad26d032fa78fa653bc91911d741aea28f54e2b514f811e",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1360,7 +1360,7 @@
       {"path": "src/app/_components/landing/index.ts", "hash": "11ca01b9d745b01e27db6c30550f31547e27d9075251c04a225d3d99ff13e31f"},
       {"path": "src/app/_components/landing/styles.ts", "hash": "d6dd82ef99e07c93a36f267f01bee595f3085edf8378db10a2bec704927c6611"},
       {"path": "src/app/api/avatars/[...key]/route.ts", "hash": "50083143860eef769783b1144df1181d02d82bea9cbd72387b27ae2eab0e061e"},
-      {"path": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "hash": "ddde9cf697d7b94d22b996efc3c7ebdd65b76708b30ecae1d7fd520d183ac5bc"},
+      {"path": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "hash": "18b0150775768ae06a444bb844c011731b933aad0eaed06d809637463b875fae"},
       {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "7862fabb80abf1af8238507b1cac4599831b9e6479b00a20f1b7e7f8262243e5"},
       {"path": "src/app/api/feedback/search/route.ts", "hash": "053a8d49dd409bc1ba44b79b14b622bc1fe6e215660b5249d7f159c98d4bf947"},
       {"path": "src/app/api/notifications/summary/route.ts", "hash": "aa95f1022ea840edd4285dd1c37eabef78e5f955a71dbdfac751de21f737bf38"},
@@ -2245,7 +2245,7 @@
     {
       "id": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 13, "column": 1},
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 22, "column": 1},
       "symbol": "GET",
       "url": "/api/feedback/elements/[feedbackId]/image",
       "slots": [],
@@ -9399,8 +9399,15 @@
     {
       "id": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 13, "column": 1},
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 22, "column": 1},
       "symbol": "GET",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#loadFailureResponse",
+      "kind": "function",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 15, "column": 29},
+      "symbol": "loadFailureResponse",
       "slots": []
     },
     {
@@ -21418,7 +21425,7 @@
       "from": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "to": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 22, "column": 1}
     },
     {
       "from": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
@@ -35292,25 +35299,43 @@
       "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "to": "function:src/app/(main)/feedback/adapter.ts#hasElementImage",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 28, "column": 26}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 32, "column": 26}
+    },
+    {
+      "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+      "to": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#loadFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 33, "column": 33}
+    },
+    {
+      "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+      "to": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#loadFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 37, "column": 30}
+    },
+    {
+      "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 27, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 26, "column": 24}
     },
     {
       "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "to": "function:src/lib/storage/feedbackElementImages.ts#getElementImage",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 32, "column": 23}
-    },
-    {
-      "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
-      "to": "function:src/lib/supabase/server.ts#createClient",
-      "kind": "calls",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 17, "column": 26}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 36, "column": 23}
     },
     {
       "from": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "to": "function:src/lib/validateUlid.ts#isValidUlid",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 26, "column": 8}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 30, "column": 8}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
@@ -71807,11 +71832,23 @@
       "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 22, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
+      "to": "function:src/app/api/feedback/elements/[feedbackId]/image/route.ts#loadFailureResponse",
+      "kind": "contains",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 15, "column": 29}
     },
     {
       "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "module:src/app/(main)/feedback/adapter.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 4, "column": 1}
     },
@@ -71819,25 +71856,19 @@
       "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "module:src/lib/storage/feedbackElementImages.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 5, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "module:src/lib/storage/feedbackImageRules.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 7, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "module:src/lib/validateUlid.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 8, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
@@ -87174,7 +87205,7 @@
       "from": "route:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
       "to": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/api/feedback/elements/[feedbackId]/image/route.ts", "line": 22, "column": 1}
     },
     {
       "from": "route:src/app/api/feedback/elements/[feedbackId]/image/route.ts",

@@ -11,6 +11,7 @@ import {
   updateFeedback,
 } from '@/app/(main)/feedback/adapter';
 import { FeedbackCategories, Roles } from '@/db/enum';
+import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
 import { putScreenshot } from '@/lib/storage/feedbackScreenshots';
@@ -336,19 +337,28 @@ describe('createFeedbackAction', () => {
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
   });
 
-  it('保存がエラーを返した場合は保存した画像を削除する', async () => {
-    vi.mocked(createFeedback).mockResolvedValueOnce(
-      err(new Error('create failed')),
-    );
+  it(
+    '保存がエラーを返した場合は、決まった文言だけを返して原因をログに残し、保存した画像を削除する',
+    { meta: { commonEvidence: ['feedback-create-rpc-failure'] } },
+    async () => {
+      const logError = vi.spyOn(getAppLogger(['app', 'feedback']), 'error');
+      const cause = new Error('create failed');
+      vi.mocked(createFeedback).mockResolvedValueOnce(err(cause));
 
-    await expect(
-      createFeedbackAction(createFormData(screenshot), null),
-    ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
-    expect(deleteFeedbackImages).toHaveBeenCalledWith([screenshotKey]);
-    expect(createFeedback).toHaveBeenCalledBefore(
-      vi.mocked(deleteFeedbackImages),
-    );
-  });
+      await expect(
+        createFeedbackAction(createFormData(screenshot), null),
+      ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        vi.mocked(createFeedback).mock.calls[0]?.[0].p_feedback_id,
+        cause,
+      );
+      expect(deleteFeedbackImages).toHaveBeenCalledWith([screenshotKey]);
+      expect(createFeedback).toHaveBeenCalledBefore(
+        vi.mocked(deleteFeedbackImages),
+      );
+    },
+  );
 
   it('応答が途切れても投稿が保存されていれば、画像を残して成功を返す', async () => {
     vi.mocked(createFeedback).mockResolvedValueOnce(

@@ -1,36 +1,40 @@
-import { NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
 import { hasElementImage } from '@/app/(main)/feedback/adapter';
+import {
+  currentUserFailureResponse,
+  getCurrentUserId,
+} from '@/lib/currentUser';
 import { getElementImage } from '@/lib/storage/feedbackElementImages';
 import { FEEDBACK_IMAGE_TYPES } from '@/lib/storage/feedbackImageRules';
-import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 
 export const dynamic = 'force-dynamic';
+
+/** 投稿か保存先を確かめられなかったときの応答。原因は、取得する側がログに残す。 */
+const loadFailureResponse = () =>
+  Response.json(
+    { error: '画像を取得できませんでした。時間をおいて再度お試しください' },
+    { status: 503 },
+  );
 
 /** 運営に、フィードバックに付いた要素の画像を返す。運営以外には、画像があることも知らせない。 */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ feedbackId: string }> },
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (isNil(user)) {
-    return NextResponse.json({ error: 'ログインが必要です' }, { status: 401 });
-  }
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
 
   const { feedbackId } = await params;
-  if (!isValidUlid(feedbackId)) return new Response(null, { status: 404 });
+  if (!isValidUlid(feedbackId)) return new Response(null, { status: 400 });
 
   const hasImage = await hasElementImage(feedbackId);
-  if (!hasImage.success) return new Response(null, { status: 500 });
+  if (!hasImage.success) return loadFailureResponse();
   if (!hasImage.data) return new Response(null, { status: 404 });
 
   const image = await getElementImage(feedbackId);
-  if (!image.success) return new Response(null, { status: 500 });
+  if (!image.success) return loadFailureResponse();
   if (isNil(image.data)) return new Response(null, { status: 404 });
 
   const { body, httpMetadata } = image.data;

@@ -172,7 +172,7 @@ describe.sequential('要素の読み書きの利用者JWT境界', () => {
   );
 
   test(
-    '要素を保存できなければ投稿も残さず、保存できれば呼んだ本人の投稿になる',
+    '要素を保存できなければ投稿も残さず、保存できれば呼んだ本人の投稿になり、送り直しても増えない',
     {
       meta: {
         ledger: {
@@ -196,14 +196,18 @@ describe.sequential('要素の読み書きの利用者JWT境界', () => {
           expect(await readOwnPosts(operator)).toEqual([]);
 
           const feedbackId = ulid();
-          const saved = await operator.client.rpc('create_feedback', {
+          const args = {
             ...post(feedbackId),
             p_page_url: 'https://example.com/scenarios',
             p_browser_info: 'テスト用のブラウザー | 390x844',
             p_app_version: '0123456789abcdef0123456789abcdef01234567',
             p_element: FIXTURE_ELEMENT,
-          });
+          };
+          const saved = await operator.client.rpc('create_feedback', args);
           expect(saved.error).toBeNull();
+          // 応答が途切れて同じ投稿をもう一度送っても、投稿も要素も増えない
+          const resent = await operator.client.rpc('create_feedback', args);
+          expect(resent.error?.code).toBe(UNIQUE_VIOLATION);
           expect(await readOwnPosts(operator)).toEqual([
             expect.objectContaining({
               feedback_id: feedbackId,
