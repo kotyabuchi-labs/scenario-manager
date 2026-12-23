@@ -2607,7 +2607,7 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-detail-actions.desktop.spec.ts\",[\"シナリオ詳細 認証済みアクション（PC）\",\"プレイ済みを切り替えるとログインユーザーの押下状態が保存される\"],0]",
-      "fingerprint": "52e928b252b536230850b2943959d176ea10ea26608b495e1964d8cdbf4bb682",
+      "fingerprint": "39a6743f10600cee10dd68dfab2436f3e750971efb6fa9d354c4ff34b16946b2",
       "disposition": "registered",
       "registration": {
         "caseId": "redesign-auth-scenario-played-toggle",

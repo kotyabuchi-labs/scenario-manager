@@ -26,6 +26,23 @@ export const SEARCH_SYSTEMS = {
 /** 1件目の登録日時。書いた順に1分ずつ新しくする。 */
 const FIRST_CREATED_AT = Date.UTC(2026, 0, 1);
 const MINUTE = 60_000;
+const SESSION_CAPACITY = 4;
+
+/** シナリオの関連セッション1件。作成者は常に creator-only。 */
+type RelatedSessionSeed = Pick<
+  Tables['game_sessions']['Insert'],
+  'session_name'
+> &
+  Partial<
+    Pick<Tables['game_sessions']['Insert'], 'visibility' | 'session_phase'>
+  > & {
+    /** 参加者の行。GM も書く。 */
+    participants: readonly {
+      user: UserKind;
+      type: Tables['session_participants']['Row']['participant_type'];
+      status: Tables['session_participants']['Row']['participant_status'];
+    }[];
+  };
 
 /** 検索の対象にするシナリオ1件。書かない人数・時間・作者は未登録のままにする。 */
 type ScenarioSeed = Partial<
@@ -42,9 +59,10 @@ type ScenarioSeed = Partial<
   likedBy?: readonly UserKind[];
   /** プレイ済みにした利用者。 */
   playedBy?: readonly UserKind[];
+  sessions?: readonly RelatedSessionSeed[];
 };
 
-/** 検索の対象になるシナリオを、書いた順に登録された状態で作る。タグと利用者の設定行も所有する。 */
+/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者も所有する。 */
 export const createScenarioSearchFixture = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
@@ -86,6 +104,43 @@ export const createScenarioSearchFixture = async (
     await journal.record(resource);
   };
 
+  const createdBy = actors['creator-only'].identity.appUserId;
+
+  /** シナリオの関連セッションと、その参加者を作る。 */
+  const createSession = async (
+    scenarioId: string,
+    { participants, ...session }: RelatedSessionSeed,
+  ) => {
+    const sessionId = ulid();
+    const keeper = participants.find(({ type }) => type === 'KEEPER');
+    await own({ kind: 'game_sessions', id: sessionId, createdBy }, () =>
+      admin.from('game_sessions').insert({
+        visibility: 'PUBLIC',
+        session_phase: 'RECRUITING',
+        ...session,
+        game_session_id: sessionId,
+        scenario_id: scenarioId,
+        created_by_id: createdBy,
+        keeper_id: isNil(keeper)
+          ? null
+          : actors[keeper.user].identity.appUserId,
+        max_participant_count: SESSION_CAPACITY,
+        remaining_seat_count: SESSION_CAPACITY,
+      }),
+    );
+    for (const { user, type, status } of participants) {
+      const userId = actors[user].identity.appUserId;
+      await own({ kind: 'session_participants', sessionId, userId }, () =>
+        admin.from('session_participants').insert({
+          session_id: sessionId,
+          user_id: userId,
+          participant_type: type,
+          participant_status: status,
+        }),
+      );
+    }
+  };
+
   const tags = new Map<string, { tagId: string; name: string }>();
   for (const key of new Set(seeds.flatMap((seed) => seed.tags ?? []))) {
     const tag = {
@@ -103,7 +158,6 @@ export const createScenarioSearchFixture = async (
     return value;
   };
 
-  const createdBy = actors['creator-only'].identity.appUserId;
   const nameById = new Map<string, string>();
   for (const [index, seed] of seeds.entries()) {
     const {
@@ -111,6 +165,7 @@ export const createScenarioSearchFixture = async (
       tags: tagKeys = [],
       likedBy = [],
       playedBy = [],
+      sessions = [],
       ...columns
     } = seed;
     const createdAt = FIRST_CREATED_AT + index * MINUTE;
@@ -149,8 +204,9 @@ export const createScenarioSearchFixture = async (
         }),
       );
     }
+    for (const session of sessions) await createSession(scenarioId, session);
   }
   return { nameById, tag, tags: [...tags.values()] };
 };
 
-export type { ScenarioSeed };
+export type { RelatedSessionSeed, ScenarioSeed };

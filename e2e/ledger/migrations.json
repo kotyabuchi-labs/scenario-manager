@@ -1084,6 +1084,42 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
+      "policy": [
+        {
+          "deltaId": "1d8238d223fc124250e4e22f192b6a39e58aa7964e1331114dbe1e467f02b36f",
+          "reason": "存在しないシナリオを拒否する契約に、表へ直接書いても外部キーで拒否される期待を書き足した。Action の拒否の期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "67e041b4305aed671aeaafe7b37dc6e98b8157bd3a8d9ffc106ebfe24beb81c0",
+          "reason": "存在しないシナリオを拒否する契約に、表へ直接書いても外部キーで拒否される期待を書き足した。Action の拒否の期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "b2eef413095b9452c865581899b057d78e0fef15271aa5cb64d56fb714dd1ca2",
+          "reason": "詳細ページを直接開く契約に、一覧から選んだときの題名へのフォーカス、狭い画面の単独表示、存在しない ID の表示の期待を書き足した。直接開いたときの期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-routing-desktop.json"
+        },
+        {
+          "deltaId": "c219934df2a9beaac7651676ed153246ac6dba0f0d5b3b6026ad616b7cb0b841",
+          "reason": "お気に入り・プレイ済みの保存の契約に、同じ利用者が2件目の記録を作れないことと、シナリオか利用者を削除すると記録も消えることの期待を書き足した。今までの保存・解除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "e20ddfe43b133d69bf7f5b142237b05be1e5f0678fa275edf64c450e95d2e9b7",
+          "reason": "お気に入り・プレイ済みの保存の契約に、同じ利用者が2件目の記録を作れないことと、シナリオか利用者を削除すると記録も消えることの期待を書き足した。今までの保存・解除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "e52537440d8899da9215594e76398512d004cf9cf184fac8e84e8358b4af5ece",
+          "reason": "認証済みの詳細の契約に、お気に入りとプレイ済みを付ける・外す両方向の保存、人数の増減、作成リンクの移動先の期待を書き足した。ほかの期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/redesign-auth-scenario-actions.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

@@ -21,6 +21,8 @@ const RESOURCE_KINDS = new Set<FixtureResource['kind']>([
   'tags',
   'scenario_tags',
   'user_scenario_preferences',
+  'game_sessions',
+  'session_participants',
 ]);
 
 /** シナリオ検索fixtureのactorとjournalの資源を、caseの表と照合する。 */
@@ -51,7 +53,7 @@ export const checkScenarioSearchJournal = (
     count('scenarios') === 0 ||
     resources.some(
       (resource) =>
-        resource.kind === 'scenarios' &&
+        (resource.kind === 'scenarios' || resource.kind === 'game_sessions') &&
         (creator?.kind !== 'creator-only' ||
           resource.createdBy !== creator.appUserId),
     )

@@ -84,6 +84,72 @@ describe('case所有のシナリオ検索fixture', () => {
     }
   });
 
+  it('関連セッションを、作成者のものとして参加者の行と一緒に作る', async () => {
+    const { connection, journal, actors, api, actorResources } =
+      await fixture();
+    await createScenarioSearchFixture(connection, journal, actors, [
+      {
+        name: '一つ目',
+        sessions: [
+          {
+            session_name: '限定',
+            visibility: 'FOLLOWERS_ONLY',
+            participants: [
+              { user: 'keeper-only', type: 'KEEPER', status: 'CONFIRMED' },
+              { user: 'outsider', type: 'PLAYER', status: 'WITHDRAWN' },
+            ],
+          },
+          { session_name: 'GMなし', participants: [] },
+        ],
+      },
+    ]);
+    const scenarioId = api.rows.get('scenarios')?.[0]?.scenario_id;
+    const creatorId = actors['creator-only'].identity.appUserId;
+    const keeperId = actors['keeper-only'].identity.appUserId;
+    const sessions = api.rows.get('game_sessions') ?? [];
+    expect(sessions).toEqual([
+      expect.objectContaining({
+        scenario_id: scenarioId,
+        session_name: '限定',
+        visibility: 'FOLLOWERS_ONLY',
+        created_by_id: creatorId,
+        keeper_id: keeperId,
+      }),
+      expect.objectContaining({
+        session_name: 'GMなし',
+        visibility: 'PUBLIC',
+        session_phase: 'RECRUITING',
+        keeper_id: null,
+      }),
+    ]);
+    expect(api.rows.get('session_participants')).toEqual([
+      {
+        session_id: sessions[0]?.game_session_id,
+        user_id: keeperId,
+        participant_type: 'KEEPER',
+        participant_status: 'CONFIRMED',
+      },
+      {
+        session_id: sessions[0]?.game_session_id,
+        user_id: actors.outsider.identity.appUserId,
+        participant_type: 'PLAYER',
+        participant_status: 'WITHDRAWN',
+      },
+    ]);
+    expect(
+      journal
+        .snapshot()
+        .resources.slice(actorResources)
+        .map(({ resource, status }) => [resource.kind, status]),
+    ).toEqual([
+      ['scenarios', 'created'],
+      ['game_sessions', 'created'],
+      ['session_participants', 'created'],
+      ['session_participants', 'created'],
+      ['game_sessions', 'created'],
+    ]);
+  });
+
   it('同じ名前のシナリオと、対象の無い検索を作る前に拒否する', async () => {
     const { connection, journal, actors, api } = await fixture();
     for (const seeds of [[], [{ name: '同じ' }, { name: '同じ' }]])

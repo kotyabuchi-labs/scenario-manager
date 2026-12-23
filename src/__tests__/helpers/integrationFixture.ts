@@ -41,17 +41,10 @@ export const readIntegrationConnection = () => {
   return readEnvironmentCredentials(process.cwd(), file);
 };
 
-/**
- * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
- * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
- */
-export const setSessionNotificationsCreatedAt = async (
-  sessionId: string,
-  type: Database['public']['Enums']['notification_type'],
-  createdAt: Date,
-) => {
+/** 利用者の権限を通さずに専用 DB を読み書きする、管理用の接続。 */
+export const createIntegrationAdminClient = () => {
   const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
+  return createClient<Database>(
     connection.manifest.apiUrl,
     connection.serviceRoleKey,
     {
@@ -62,7 +55,18 @@ export const setSessionNotificationsCreatedAt = async (
       },
     },
   );
-  const { data, error } = await admin
+};
+
+/**
+ * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
+ * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
+ */
+export const setSessionNotificationsCreatedAt = async (
+  sessionId: string,
+  type: Database['public']['Enums']['notification_type'],
+  createdAt: Date,
+) => {
+  const { data, error } = await createIntegrationAdminClient()
     .from('notifications')
     .update({ created_at: createdAt.toISOString() })
     .eq('session_id', sessionId)

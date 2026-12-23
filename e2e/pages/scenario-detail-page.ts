@@ -19,7 +19,9 @@ export class ScenarioDetailPage extends BasePage {
   readonly videoHeading: Locator;
   readonly reviewHeading: Locator;
   readonly createSessionLink: Locator;
+  readonly favoriteToggle: Locator;
   readonly playedToggle: Locator;
+  readonly playedCount: Locator;
   readonly toc: Locator;
   /** 詳細ペインのスクロール領域（2ペイン時。ScrollArea のスクロール要素） */
   readonly scrollArea: Locator;
@@ -40,16 +42,8 @@ export class ScenarioDetailPage extends BasePage {
       .getByRole('button', { name: 'シナリオ一覧に戻る' })
       .or(this.pane.getByRole('link', { name: 'シナリオ一覧に戻る' }));
     this.article = this.pane.getByRole('article');
-    this.playerCount = this.article
-      .getByRole('term')
-      .filter({ hasText: /^プレイ人数$/ })
-      .locator('..')
-      .getByRole('definition');
-    this.playTime = this.article
-      .getByRole('term')
-      .filter({ hasText: /^想定時間$/ })
-      .locator('..')
-      .getByRole('definition');
+    this.playerCount = this.statValue('プレイ人数');
+    this.playTime = this.statValue('想定時間');
     this.overviewHeading = this.article.getByRole('heading', {
       name: '概要',
       exact: true,
@@ -75,6 +69,11 @@ export class ScenarioDetailPage extends BasePage {
       name: 'このシナリオで募集する',
       exact: true,
     });
+    this.favoriteToggle = this.article.getByRole('button', {
+      name: 'お気に入り',
+      exact: true,
+    });
+    this.playedCount = this.statValue('プレイ済み');
     this.playedToggle = this.article.getByRole('button', {
       name: 'プレイ済み',
       exact: true,
@@ -87,6 +86,15 @@ export class ScenarioDetailPage extends BasePage {
       name: '目次',
       exact: true,
     });
+  }
+
+  /** 見出しの下に並ぶ数値のうち、label の値 */
+  private statValue(label: string) {
+    return this.article
+      .getByRole('term')
+      .filter({ hasText: new RegExp(`^${label}$`) })
+      .locator('..')
+      .getByRole('definition');
   }
 
   async goto(scenarioId: string, query = '') {

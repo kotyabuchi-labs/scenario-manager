@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
@@ -13,14 +12,13 @@ import { parseSearchQuery } from '../searchQuery';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
-  readIntegrationConnection,
+  createIntegrationAdminClient,
   withScenarioSearchIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { GET } from '@/app/api/scenarios/search/route';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { Database } from '@/db/types';
 import type { SearchResult, SortOption } from '../interface';
 import type { FilterParams } from '../searchParams';
 
@@ -89,13 +87,7 @@ const expectFound = (
 
 /** RLS を通さず、登録されたシナリオの件数を数える。 */
 const countRegisteredScenarios = async () => {
-  const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
-    connection.manifest.apiUrl,
-    connection.serviceRoleKey,
-    { auth: { autoRefreshToken: false, persistSession: false } },
-  );
-  const { count, error } = await admin
+  const { count, error } = await createIntegrationAdminClient()
     .from('scenarios')
     .select('*', { count: 'exact', head: true });
   if (!isNil(error) || isNil(count))
