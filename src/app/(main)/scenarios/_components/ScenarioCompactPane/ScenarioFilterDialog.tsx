@@ -28,7 +28,7 @@ type ScenarioFilterDialogProps = {
  * ScenarioFilterDialog - 左ペインの上に重ねて開く絞り込みパネル
  *
  * 枠は共通の FilterDialog。Dialog.Root と Trigger は親（ScenarioCompactPane）が持つ。
- * Escape・閉じるボタン・外側の操作で閉じ、閉じるとトリガーへフォーカスを戻す（Ark 既定）。
+ * Escape と閉じるボタンで閉じ（外側を押しても閉じない）、閉じるとトリガーへフォーカスを戻す（Ark 既定）。
  */
 export const ScenarioFilterDialog = ({
   systems,

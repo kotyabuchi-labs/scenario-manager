@@ -43,6 +43,8 @@ beforeEach(() => {
 const systems = [
   createScenarioSystem({ systemId: 'coc', name: 'クトゥルフ神話TRPG' }),
   createScenarioSystem({ systemId: 'emo', name: 'エモクロアTRPG' }),
+  // 選ぶだけで URL の長さの上限を超える
+  createScenarioSystem({ systemId: 'x'.repeat(8000), name: '長い条件' }),
 ];
 
 const allRecruitments = [
@@ -199,7 +201,7 @@ describe('募集詳細の左の一覧の絞り込み', () => {
 
   it(
     '「この条件で表示」を押さずに閉じると、開き直したときに元の条件へ戻っている',
-    { meta: { criteria: ['recruitments.compact.filter.discard'] } },
+    { meta: { criteria: ['recruitments.compact.filter.close-discards'] } },
     async () => {
       const { user, onUrlUpdate, fetcher, openFilter, rowTitles } =
         await setup('?q=霧');
@@ -207,7 +209,6 @@ describe('募集詳細の左の一覧の絞り込み', () => {
         () => user.keyboard('{Escape}'),
         (filter: Filter) =>
           user.click(filter.getByRole('button', { name: '絞り込みを閉じる' })),
-        () => user.click(screen.getByRole('heading', { name: '募集' })),
       ];
       let filter = await openFilter();
       await user.type(dateOf(filter, /開催日の開始/), '2026/12/20');
@@ -309,17 +310,16 @@ describe('募集詳細の左の一覧の絞り込み', () => {
       const { user, onUrlUpdate, fetcher, openFilter, rowTitles } =
         await setup();
       const filter = await openFilter();
-      const keyword = 'あ'.repeat(900);
-      fireEvent.change(keywordOf(filter), { target: { value: keyword } });
-      await user.click(systemOf(filter, 'エモクロアTRPG'));
+      await user.type(keywordOf(filter), '港町');
+      await user.click(systemOf(filter, '長い条件'));
       await user.click(applyOf(filter));
 
       expect(await filter.findByRole('alert')).toHaveTextContent(
         '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
       );
       expect(screen.getByRole('dialog', { name: '絞り込み' })).toBeVisible();
-      expect(keywordOf(filter)).toHaveValue(keyword);
-      expect(systemOf(filter, 'エモクロアTRPG')).toHaveAttribute(
+      expect(keywordOf(filter)).toHaveValue('港町');
+      expect(systemOf(filter, '長い条件')).toHaveAttribute(
         'aria-pressed',
         'true',
       );
@@ -331,6 +331,72 @@ describe('募集詳細の左の一覧の絞り込み', () => {
       await user.keyboard('{Escape}');
       await expectFilterClosed();
       expect(screen.queryByText(/検索条件が多すぎます/)).toBeNull();
+    },
+  );
+
+  it(
+    '201文字以上のキーワードで適用すると、欄にエラーを出して閉じず、変えた条件を残す',
+    {
+      meta: { criteria: ['recruitments.compact.validation.keyword-too-long'] },
+    },
+    async () => {
+      const { user, onUrlUpdate, fetcher, openFilter, rowTitles, lastUrl } =
+        await setup();
+      const filter = await openFilter();
+      const keyword = keywordOf(filter);
+      fireEvent.change(keyword, { target: { value: 'あ'.repeat(201) } });
+      await user.click(systemOf(filter, 'エモクロアTRPG'));
+      const applyWays = [
+        () => user.click(applyOf(filter)),
+        () => user.type(keyword, '{Enter}'),
+      ];
+      for (const apply of applyWays) {
+        await apply();
+        await waitFor(() =>
+          expect(keyword).toHaveAccessibleDescription(
+            'キーワードは200文字以内で入力してください',
+          ),
+        );
+        expect(keyword).toBeInvalid();
+        expect(keyword).toHaveValue('あ'.repeat(201));
+        expect(systemOf(filter, 'エモクロアTRPG')).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        );
+        expect(screen.getByRole('dialog', { name: '絞り込み' })).toBeVisible();
+        expect(rowTitles()).toEqual(['星降る夜の約束', '霧の港町']);
+        expect(onUrlUpdate).not.toHaveBeenCalled();
+        expect(fetcher).not.toHaveBeenCalled();
+      }
+
+      // 200文字に直すとエラーが消え、反映できる
+      fireEvent.change(keyword, { target: { value: 'あ'.repeat(200) } });
+      await waitFor(() => expect(keyword).toBeValid());
+      await user.click(applyOf(filter));
+      await expectFilterClosed();
+      await waitFor(() => expect(lastUrl()?.get('q')).toBe('あ'.repeat(200)));
+    },
+  );
+
+  it(
+    'ダイアログの外を押しても閉じず、変えた条件を残す',
+    { meta: { criteria: ['recruitments.compact.filter.outside-keeps'] } },
+    async () => {
+      const { user, openFilter } = await setup();
+      const filter = await openFilter();
+      await user.click(systemOf(filter, 'エモクロアTRPG'));
+
+      // 閉じる処理は押した少しあとに走るので、右の詳細に入力し終えてから確かめる
+      render(<textarea aria-label="右の詳細の入力欄" />);
+      const outside = screen.getByRole('textbox', { name: '右の詳細の入力欄' });
+      await user.type(outside, '参加したいです');
+      expect(outside).toHaveValue('参加したいです');
+
+      expect(screen.getByRole('dialog', { name: '絞り込み' })).toBeVisible();
+      expect(systemOf(filter, 'エモクロアTRPG')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     },
   );
 

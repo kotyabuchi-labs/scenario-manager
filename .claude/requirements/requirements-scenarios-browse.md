@@ -401,6 +401,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: 縮めた一覧の「絞り込み」で開いたダイアログでは、選んだ条件は「この条件で表示」を押すまで結果に反映されず、押さずに閉じると選ぶ前の条件に戻る
+- id: scenarios.browse.two-pane.filter-outside-keeps
+  kind: behavior
+  status: active
+  statement: 縮めた一覧の絞り込みのダイアログを開いたまま、右の詳細などダイアログの外を押しても、ダイアログは閉じず、変えた条件が残る
 ```
 
 ### 5.7 カードのお気に入りボタン

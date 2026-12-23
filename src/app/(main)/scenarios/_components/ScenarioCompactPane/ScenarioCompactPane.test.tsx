@@ -267,6 +267,32 @@ describe('ScenarioCompactPane', () => {
     ).not.toBeChecked();
   });
 
+  it(
+    'パネルの外を押しても閉じず、選んだ条件を残す',
+    {
+      meta: { criteria: ['scenarios.browse.two-pane.filter-outside-keeps'] },
+    },
+    async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: '絞り込み' }));
+      const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+      const system = within(dialog).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（指定なし）',
+      });
+      await user.click(system);
+      expect(system).toBeChecked();
+
+      // 閉じる処理は押した少しあとに走るので、右の詳細に入力し終えてから確かめる
+      render(<textarea aria-label="右の詳細の入力欄" />);
+      const outside = screen.getByRole('textbox', { name: '右の詳細の入力欄' });
+      await user.type(outside, '参加したいです');
+      expect(outside).toHaveValue('参加したいです');
+
+      expect(dialog).toBeVisible();
+      expect(system).toBeChecked();
+    },
+  );
+
   it('上限を超える条件を適用しても選択を保持してパネルを閉じない', async () => {
     const { user, onUrlUpdate } = setup(
       `?q=${'a'.repeat(MAX_SEARCH_QUERY_LENGTH - 'q='.length)}`,

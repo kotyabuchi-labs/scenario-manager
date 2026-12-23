@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -147,6 +153,25 @@ describe('RecruitmentFilters', () => {
         q: '月蝕の灯台守',
       }),
     );
+  });
+
+  it('書きかけのキーワードが長すぎても、ほかの条件は反映できる', async () => {
+    const { user, onChange } = setup();
+    const keyword = screen.getByRole('searchbox', { name: 'キーワード' });
+    fireEvent.change(keyword, { target: { value: 'あ'.repeat(201) } });
+
+    await user.click(
+      screen.getByRole('button', { name: 'クトゥルフ神話TRPG' }),
+    );
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        ...defaultValues,
+        systems: ['coc'],
+      }),
+    );
+    expect(keyword).toHaveValue('あ'.repeat(201));
+    expect(keyword).toBeValid();
   });
 
   it('条件の反映が拒否されたときに選択とキーワードを元へ戻す', async () => {

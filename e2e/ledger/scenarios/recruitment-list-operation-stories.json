@@ -97,12 +97,27 @@
             "layer": "storybook"
           },
           {
+            "target": "surface:200ea00a64b159df7f3986349e059edf9e584d4d13cef302165d22d4fa39903f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "surface:620c49609b805e66a84283e041af44e6ddb41a276050b573e91a9f8f53ce2ed2",
             "aspect": "render",
             "layer": "storybook"
           },
           {
+            "target": "surface:880bf7a635f83a3763477bef649cfd84f3792c076efd721cbac68e289e35abf7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:81f85c63f300a84142f72b5b47bec8b2a009e38eec510230f0c7b7101442fa6b",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -128,6 +143,11 @@
           },
           {
             "target": "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -302,7 +322,7 @@
         "layer": "storybook",
         "fixture": "recruitment-list-operation-stories",
         "roles": [],
-        "satisfies": ["recruitments.compact.a11y.filter-focus-return"],
+        "satisfies": ["recruitments.compact.a11y.filter-close-focus"],
         "checks": [
           {
             "target": "surface:360b4d6f77cd463a227ce096f43227112942c7c98d6a65f3227b4d0e26896234",

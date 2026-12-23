@@ -17,6 +17,7 @@ const meta = {
       { systemId: 'coc', name: 'クトゥルフ神話TRPG' },
       { systemId: 'emoklore', name: 'エモクロアTRPG' },
     ],
+    keywordError: undefined,
     dateError: undefined,
     datePickerKey: 0,
     portalled: true,
@@ -50,6 +51,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+
+export const KeywordTooLong: Story = {
+  name: 'キーワードが長すぎる',
+  args: { keywordError: 'キーワードは200文字以内で入力してください' },
+};
 
 export const InvalidDateRange: Story = {
   name: '範囲エラー',

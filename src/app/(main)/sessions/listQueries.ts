@@ -141,6 +141,17 @@ const keepPreviousViewerData = <T>(
     ? keepPreviousData(previous)
     : undefined;
 
+/** 一覧の API が失敗を返したときのエラー。条件の誤りと障害を見分けるために HTTP ステータスを持つ。 */
+export class SessionListRequestError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`セッション一覧を取得できませんでした (${status})`);
+    this.name = 'SessionListRequestError';
+    this.status = status;
+  }
+}
+
 const fetchSessionData = async <T>(
   url: string,
   signal: AbortSignal,
@@ -148,9 +159,7 @@ const fetchSessionData = async <T>(
 ): Promise<T> => {
   const response = await fetcher(url, { signal, cache: 'no-store' });
   if (!response.ok) {
-    throw new Error(
-      `セッション一覧を取得できませんでした (${response.status})`,
-    );
+    throw new SessionListRequestError(response.status);
   }
   return response.json();
 };

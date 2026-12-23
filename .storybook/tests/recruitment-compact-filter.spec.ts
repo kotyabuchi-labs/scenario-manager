@@ -43,12 +43,20 @@ test(
     expect(dialogBox).toEqual(listBox);
     expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(detailBox.x);
 
-    // 開いたまま1回押すだけで入力欄に入れる（背後が操作できなくならない）
+    // 左の列の置き換えなので、右の詳細を読んだり入力したりしても閉じない
+    const chip = dialog.getByRole('button', {
+      name: 'シノビガミ',
+      exact: true,
+    });
+    await chip.click();
+    await page.mouse.click(detailBox.x + 4, detailBox.y + 4);
     const message = detail.getByRole('textbox');
     await message.click();
     await expect(message).toBeFocused();
     await page.keyboard.type('参加したいです');
     await expect(message).toHaveValue('参加したいです');
+    await expect(dialog).toBeVisible();
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
   },
 );
 
@@ -107,7 +115,7 @@ test(
     ],
   },
   async ({ page }) => {
-    const { rows, trigger, dialog, detail } = await openDetail(page);
+    const { rows, trigger, dialog } = await openDetail(page);
     const chip = dialog.getByRole('button', {
       name: 'シノビガミ',
       exact: true,
@@ -118,11 +126,6 @@ test(
         dialog
           .getByRole('button', { name: '絞り込みを閉じる', exact: true })
           .click(),
-      外側の余白: async () => {
-        const box = await detail.boundingBox();
-        if (!box) throw new Error('詳細が表示されていません');
-        await page.mouse.click(box.x + 4, box.y + 4);
-      },
     };
 
     for (const [name, close] of Object.entries(closeWays)) {
