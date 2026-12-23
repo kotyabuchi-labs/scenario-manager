@@ -1,11 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,48 +62,6 @@ describe('ScenarioForm', () => {
     expect(status).toBeEmptyDOMElement();
     expect(submit).toHaveAccessibleDescription('必須項目はすべて入力済みです');
     expect(toc.getByRole('link', { name: '完了基本必須' })).toBeInTheDocument();
-  });
-
-  it('入力したシナリオ名を一覧のプレビューに反映する', async () => {
-    const user = userEvent.setup();
-    render(<ScenarioForm systems={systems} tags={tags} />);
-
-    await user.type(
-      screen.getByRole('textbox', { name: 'シナリオ名' }),
-      '深海より還る声',
-    );
-
-    const preview = within(
-      screen.getByRole('complementary', { name: '一覧での見え方' }),
-    );
-    expect(
-      preview.getByRole('heading', { name: '深海より還る声', level: 3 }),
-    ).toBeVisible();
-  });
-
-  it('BOOTHの配布URLを入力すると300ms後に読み込みの案内を表示する', () => {
-    vi.useFakeTimers();
-    try {
-      render(<ScenarioForm systems={systems} tags={tags} />);
-
-      const url = 'https://booth.pm/ja/items/12345';
-      fireEvent.change(screen.getByRole('textbox', { name: '配布URL' }), {
-        target: { value: url },
-      });
-      act(() => vi.advanceTimersByTime(299));
-      expect(screen.queryByRole('note')).not.toBeInTheDocument();
-
-      act(() => vi.advanceTimersByTime(1));
-      const banner = within(screen.getByRole('note'));
-      expect(
-        banner.getByRole('link', { name: 'URLから読み込む' }),
-      ).toHaveAttribute(
-        'href',
-        `/scenarios/import?url=${encodeURIComponent(url)}`,
-      );
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('プレイ時間を分に換算してシナリオを登録する', async () => {

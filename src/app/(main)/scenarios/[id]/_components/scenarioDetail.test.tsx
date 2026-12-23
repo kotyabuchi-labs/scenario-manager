@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   act,
-  cleanup,
   render,
   type Screen,
   screen,
@@ -26,6 +25,7 @@ import {
 import { ScenarioDetailSkeleton } from './ScenarioDetailSkeleton';
 import { ScenarioDetailView } from './ScenarioDetailView';
 
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   createQueryTestWrapper,
@@ -234,22 +234,7 @@ const tearDown = () => {
 beforeEach(setUp);
 afterEach(tearDown);
 
-/** 条件ごとに画面を作り直して確かめる。criteria を結ぶ test は it.each で書けないため。 */
-const forEachCase = async <T,>(
-  cases: readonly T[],
-  run: (value: T) => Promise<void>,
-) => {
-  for (const value of cases) {
-    cleanup();
-    tearDown();
-    setUp();
-    try {
-      await run(value);
-    } catch (cause) {
-      throw new Error(`条件 ${JSON.stringify(value)} で失敗`, { cause });
-    }
-  }
-};
+const forEachCase = createForEachCase({ setUp, tearDown });
 
 describe('詳細の表示', () => {
   it(
