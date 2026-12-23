@@ -101,7 +101,7 @@ DM通知に未回答の登録済みの利用者が Discord でログインして
 
 ### Step 2-1. 説明と回答ボタンを共有の部品にする
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/components/blocks/DiscordDmConsent/`（`DiscordDmExplanation.tsx`・`DiscordDmAnswerButtons.tsx`・`styles.ts`・Story・`index.ts`）、`src/components/blocks/SignupModal/`（`SignupNotification.tsx` を削除、`SignupNotificationFooter.tsx`・`SignupModal.tsx`・`styles.ts`）
