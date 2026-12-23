@@ -1068,7 +1068,6 @@
     "users.access.edit-link-own-only",
     "users.access.guest-can-view",
     "users.access.history-readable-only",
-    "users.access.private-account-fields",
     "users.access.stats-readable-only",
     "users.error.metadata-load",
     "users.history.empty",

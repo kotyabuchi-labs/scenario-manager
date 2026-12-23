@@ -14,6 +14,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-23: 20261223090000_register_current_user.sql の register_current_user（関数1件）を追加し、users_insert（ポリシー1件）を削除。
 // 2026-12-23: 20261223110000_set_current_user_discord_dm.sql の set_current_user_discord_dm（関数1件）を追加。
 // 2026-12-23: 20261223120000_restrict_users_private_columns.sql の get_current_user（関数1件）を追加し、users の表単位の SELECT を anon / authenticated から外した。
+// 2026-12-23: 20261223130000_restrict_users_image_to_own_path.sql の users.image の CHECK（制約1件）を追加。
 // ローカル実行結果から自動bootstrap/更新は行わず、migrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
@@ -319,6 +320,7 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"user_scenario_preferences","type":"p","definition":"PRIMARY KEY (scenario_id, user_id)","validated":true},
 {"table":"user_scenario_preferences","type":"f","name":"user_scenario_preferences_session_id_game_sessions_game_session","definition":"FOREIGN KEY (session_id) REFERENCES game_sessions(game_session_id)","validated":true},
 {"table":"user_scenario_preferences","type":"f","name":"user_scenario_preferences_user_id_users_user_id_fk","definition":"FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE","validated":true},
+{"table":"users","type":"c","definition":"CHECK (((image ~ '^/api/avatars/[0-9A-HJKMNP-TV-Z]{26}/(a_)?[0-9a-f]{32}\\.(png|jpg|webp|gif)$'::text) AND (split_part(image, '/'::text, 4) = (user_id)::text)))","validated":true},
 {"table":"users","type":"u","definition":"UNIQUE (auth_user_id)","validated":true},
 {"table":"users","type":"u","definition":"UNIQUE (discord_account_id)","validated":true},
 {"table":"users","type":"p","definition":"PRIMARY KEY (user_id)","validated":true},
