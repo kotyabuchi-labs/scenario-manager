@@ -249,10 +249,24 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
         .evaluate((grid) => Number.parseFloat(getComputedStyle(grid).width));
       const twoPaneBreakpoint = Math.ceil(1360 - gridWidth + 1072);
       await page.setViewportSize({ width: twoPaneBreakpoint, height: 900 });
-      await expect(list.listPane).toBeVisible();
+      await expect(list.compactBackLink).toBeVisible();
+      await expect(detail.title).toBeVisible();
+      const listBox = await list.listPane.boundingBox();
+      const detailBox = await detail.pane.boundingBox();
+      if (!listBox || !detailBox) throw new Error('2ペインの位置を取れません');
+      expect(listBox.x + listBox.width).toBeLessThan(detailBox.x);
+
       await page.setViewportSize({ width: twoPaneBreakpoint - 1, height: 900 });
       await expect(list.listPane).not.toBeVisible();
       await expect(detail.title).toBeVisible();
+
+      // 開いたまま狭めたときだけでなく、狭い幅で一覧から開いたときも詳細だけになる
+      await page.goBack();
+      await expect(list.scenarioCards.first()).toBeVisible();
+      await expect(detail.pane).toHaveCount(0);
+      await list.clickScenarioCard();
+      await expect(detail.title).toBeVisible();
+      await expect(list.listPane).not.toBeVisible();
     },
   );
 
@@ -323,6 +337,15 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await expect(detail.tocTrigger).toBeVisible();
       await expect(detail.title).toBeVisible();
       await expect(detail.title).not.toBeFocused();
+
+      // 狭い画面では、直接開いても再読み込みしても詳細だけを表示する
+      await page.setViewportSize({ width: 900, height: 900 });
+      await page.goto(href ?? '');
+      await expect(detail.title).toBeVisible();
+      await expect(list.listPane).not.toBeVisible();
+      await page.reload();
+      await expect(detail.title).toBeVisible();
+      await expect(list.listPane).not.toBeVisible();
     },
   );
 
@@ -349,6 +372,8 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
         'page',
       );
 
+      const rowIds = await list.getScenarioIds();
+      expect(rowIds.length).toBeGreaterThan(1);
       const nextRow = list.scenarioCards.nth(1);
       const nextHref = await nextRow.getAttribute('href');
       expect(nextHref).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
@@ -359,6 +384,9 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await expect(page).toHaveURL(new URL(nextHref ?? '', page.url()).href);
       await expect(nextRow).toHaveAttribute('aria-current', 'page');
       await expect(detail.title).toHaveText(nextTitle);
+      await expect(detail.pane).toBeVisible();
+      await expect(list.listPane).toBeVisible();
+      expect(await list.getScenarioIds()).toEqual(rowIds);
       expect(getSearchRequestCount()).toBe(searchRequestsBefore);
     },
   );
@@ -536,6 +564,23 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
         (element) => element.scrollTop,
       );
       expect(scrollTop).toBeGreaterThan(0);
+      const expectRestored = async () => {
+        await expect(page).toHaveURL(listUrl);
+        await expect(detail.pane).toHaveCount(0);
+        await expect(list.searchInput).toHaveValue(/^状態保持テスト\s*$/);
+        await expect(list.sortTrigger).toContainText('古い順');
+        await expect(list.scenarioCards).toHaveCount(40);
+        await expect
+          .poll(async () =>
+            list.cardScrollArea.evaluate(
+              (element, expectedScrollTop) =>
+                Math.abs(element.scrollTop - expectedScrollTop),
+              scrollTop,
+            ),
+          )
+          .toBeLessThan(5);
+        await expect(sourceCard).toBeFocused();
+      };
 
       await sourceCard.click();
       await expect(detail.title).toBeFocused();
@@ -544,18 +589,13 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await expect(sourceCard).toHaveAttribute('aria-current', 'page');
       await expect(sourceCard).toBeInViewport();
       await list.compactBackLink.click();
-      await expect(page).toHaveURL(listUrl);
-      await expect(list.scenarioCards).toHaveCount(40);
-      await expect
-        .poll(async () =>
-          list.cardScrollArea.evaluate(
-            (element, expectedScrollTop) =>
-              Math.abs(element.scrollTop - expectedScrollTop),
-            scrollTop,
-          ),
-        )
-        .toBeLessThan(5);
-      await expect(sourceCard).toBeFocused();
+      await expectRestored();
+
+      // ブラウザの「戻る」で閉じても同じ状態に戻る
+      await sourceCard.click();
+      await expect(detail.title).toBeFocused();
+      await page.goBack();
+      await expectRestored();
     },
   );
 });
