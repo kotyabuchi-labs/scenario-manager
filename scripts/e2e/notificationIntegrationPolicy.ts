@@ -22,8 +22,15 @@ type NotificationCaseDefinition = {
   session: 'created' | 'rpc';
   /** セッションの参加者になる actor の組。 */
   participants: readonly FixtureActor['kind'][];
-  /** fixture が作るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。 */
-  feedback: { vote: boolean; officialComment: boolean } | null;
+  /**
+   * case が終わったときに残るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。
+   * element は、画面から選んだ要素が付いた投稿か。
+   */
+  feedback: {
+    vote: boolean;
+    officialComment: boolean;
+    element?: boolean;
+  } | null;
   /** 運営が状態を変え、状態の履歴ができてよいか。 */
   statusHistory: boolean;
 };

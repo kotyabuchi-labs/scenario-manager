@@ -10,10 +10,12 @@ import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
 const row = z.record(z.string(), z.unknown());
 
 type ChildTable =
+  | 'feedbacks'
   | 'game_schedule_time_blocks'
   | 'session_availability_time_blocks'
   | 'feedback_comments'
   | 'feedback_votes'
+  | 'feedback_elements'
   | 'feedback_status_history'
   | 'notifications';
 type ChildSource = { table: ChildTable; column: string };
@@ -22,6 +24,8 @@ type ChildSource = { table: ChildTable; column: string };
 const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
   {
     users: [
+      // 投稿の ID は Server Action が決めるので、事前に予約できない。
+      { table: 'feedbacks', column: 'user_id' },
       { table: 'notifications', column: 'recipient_id' },
       { table: 'notifications', column: 'actor_id' },
       { table: 'feedback_status_history', column: 'changed_by' },
@@ -34,6 +38,7 @@ const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
     feedbacks: [
       { table: 'feedback_comments', column: 'feedback_id' },
       { table: 'feedback_votes', column: 'feedback_id' },
+      { table: 'feedback_elements', column: 'feedback_id' },
       { table: 'feedback_status_history', column: 'feedback_id' },
       { table: 'notifications', column: 'feedback_id' },
     ],
@@ -41,6 +46,8 @@ const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
 
 const toResource = (table: ChildTable, data: Record<string, unknown>) => {
   switch (table) {
+    case 'feedbacks':
+      return { kind: table, id: data.feedback_id, userId: data.user_id };
     case 'game_schedule_time_blocks':
       return {
         kind: table,
@@ -68,6 +75,8 @@ const toResource = (table: ChildTable, data: Record<string, unknown>) => {
         feedbackId: data.feedback_id,
         userId: data.user_id,
       };
+    case 'feedback_elements':
+      return { kind: table, feedbackId: data.feedback_id };
     case 'feedback_status_history':
       return {
         kind: table,
@@ -85,7 +94,7 @@ const toResource = (table: ChildTable, data: Record<string, unknown>) => {
   }
 };
 
-/** UI・RPC・トリガーの生成行は所有親の直下だけで観測する。所有userの確認とjournal保存は呼出元で行う。 */
+/** UI・RPC・トリガーの生成行を、所有親の直下で観測する。所有userの確認とjournal保存は呼出元で行う。 */
 export const collectFixtureChildren = async (
   client: SupabaseClient<Database>,
   parent: FixtureResource,

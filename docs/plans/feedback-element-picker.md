@@ -105,7 +105,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 1-1. マイグレーション
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<着手日>_add_feedback_elements.sql`（番号は `20261223140000` 以降）
@@ -118,7 +118,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 1-2. 型と catalog
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`、`scripts/e2e/environmentCatalog.test.ts`
@@ -134,20 +134,21 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 1-3. fixture の後始末
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `e2e/fixtures/{fixtureCleanupRelations,fixtureChildren,fixtureSchema,fixtureCleanup}.ts`、`scripts/e2e/fixtureCleanupRelations.test.ts`、後始末のテスト1本
+- 対象ファイル: `e2e/fixtures/{fixtureCleanupRelations,fixtureChildren,fixtureSchema,fixtureCleanup}.ts`、`scripts/e2e/fixtureCleanupRelations.test.ts`、`scripts/e2e/fixtureFeedbackElementCleanup.test.ts`（新規）、`scripts/e2e/evidence/notificationJournal.ts` とそのテスト、`scripts/e2e/notificationIntegrationPolicy.ts`
 - 変更内容:
   - `feedbacks` → `feedback_elements` の参照を足す
   - リソースの種類に `feedback_elements` を足し、`feedbacks` より先に消す
   - `users` の子に `feedbacks`（`user_id`）を足す。Action が ID を作る投稿は事前に予約できないため
+  - 統合テストの証跡の照合が、定義にある要素の行だけを通すようにする
   - 子の探索は今1段だけなので、見つけた投稿の子もたどるようにする
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check`、`pnpm typecheck`、`pnpm test:e2e-tools`、`pnpm e2e:environment:check`
-- [ ] 区切りでまとめる（区切り: Batch 4）。`/review-diff` → 修正 → コミット
+- [x] `pnpm check`、`pnpm typecheck`、`pnpm test:e2e-tools`、`pnpm e2e:environment:check`
+- [x] 区切りでまとめる（区切り: Batch 4）。`/review-diff` → 修正 → コミット
 
 ## Batch 2: 統合テストの土台
 
@@ -211,7 +212,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 - 満たす criteria: `feedback.element.access.moderator-only-read`、`feedback.element.access.own-post-only`
 - 対象ファイル: `src/app/(main)/feedback/__tests__/feedbackElements.integration.test.ts`（新規）
-- 変更内容: anon・投稿者・ほかの利用者・運営で、DB を直接呼んで確かめる
+- 変更内容: anon・投稿者・ほかの利用者・運営で、DB を直接呼んで確かめる。ほかの人の `screenshot_url` を自分の投稿に入れると、一意索引が拒否することも確かめる（索引は catalog の検査の対象外で、Step 4-1 がこの一意性を前提にするため）
 
 ### Step 3-5. コミット ID の保存
 

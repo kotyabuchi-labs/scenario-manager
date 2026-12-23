@@ -82,7 +82,7 @@ describe('親削除による記録外の行変更を防ぐ', () => {
     expect(
       expected.filter((reference) => reference.parent !== 'feedbacks'),
     ).toHaveLength(30);
-    expect(expected).toHaveLength(34);
+    expect(expected).toHaveLength(35);
   });
 
   it('未記録participantを残し、session削除とscenarioのSET NULLを止める', async () => {
@@ -106,8 +106,12 @@ describe('親削除による記録外の行変更を防ぐ', () => {
     expect(value.deleted).not.toContain('auth-user');
   });
 
+  // 利用者の投稿と、投稿に付いた要素は、親を所有していれば必ず所有になり、未記録でも回収する
+  // （fixtureFeedbackElementCleanup.test.ts）。親を守る対象にならないので外す。
   it.each(
-    FIXTURE_PARENT_REFERENCES,
+    FIXTURE_PARENT_REFERENCES.filter(
+      ({ table }) => table !== 'feedbacks' && table !== 'feedback_elements',
+    ),
   )('$table / $column の未記録行がある親 $parent を削除しない', async (reference) => {
     const value = reference.parent === 'tags' ? setupWithTag() : setup();
     const ids = {

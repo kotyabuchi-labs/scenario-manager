@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "47d9ec7060c0105e1299ebb9992d5ecc2fffb63db395710dde6962c9ec02cdc7",
+    "fingerprint": "d23a3e81f6d50720f1b47487e110e6f23bc7a168711e264be5e5e5ebcd66d204",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1670,7 +1670,7 @@
       {"path": "src/db/currentUser.ts", "hash": "afe751c6dc3e4a1816909bf9fe233650f74a0aaa832cf9579c8287e7d56523ba"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
       {"path": "src/db/helpers.ts", "hash": "202a87c1cf0d8dd32b97c7b7ec982ec166ab5f5ef9f7383010e2b52ceadbdc83"},
-      {"path": "src/db/types.ts", "hash": "3f1e99ae04e3e6d2d53bd352bbf9701280cf77b0f3829e4ea25726ae7cde106d"},
+      {"path": "src/db/types.ts", "hash": "b62defe0247d27429fc3b56b9b36cda4c32892cf273844f5f5cbce28f835fed6"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
       {"path": "src/hooks/useDebouncedValue.ts", "hash": "0016d7cd8fe1b3e58e609d1d196390e43bab06f076ad9b4fd1ce93cc6102aad4"},
