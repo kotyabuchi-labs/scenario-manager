@@ -174,6 +174,7 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       { code: 'STAGE_MISSING', subject: 'app-desktop' },
     ],
     plan,
+    [],
   );
   expect(failedTests).toEqual([
     {
@@ -191,6 +192,56 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       titlePath: extra.test.titlePath,
     },
   ]);
+});
+
+it('失敗テストの終わり方と落ちた行を実行結果から添え、外の場所を持つ結果は使わない', () => {
+  const { plan, stage, report } = verificationFixture();
+  const [first] = plan.requirements;
+  if (isNil(first)) throw new Error('fixture不足');
+  const issues = [{ code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key }];
+  const failWith = (failedAt: { file: string; line: number }) => [
+    {
+      ...stage,
+      report: {
+        ...report,
+        tests: report.tests.map((test) =>
+          test.testId === first.test.testId
+            ? {
+                ...test,
+                outcome: 'unexpected',
+                results: test.results.map((attempt) => ({
+                  ...attempt,
+                  status: 'timedOut',
+                  errorCount: 1,
+                  failedAt,
+                })),
+              }
+            : test,
+        ),
+      },
+    },
+  ];
+  expect(
+    toPublicFailedTests(
+      issues,
+      plan,
+      failWith({ file: 'e2e/pages/sample-page.ts', line: 12 }),
+    ),
+  ).toMatchObject([
+    {
+      status: 'timedOut',
+      failedAt: { file: 'e2e/pages/sample-page.ts', line: 12 },
+    },
+  ]);
+  for (const file of ['/home/runner/a.ts', '../a.ts', 'C:/a.ts']) {
+    const [failedTest] = toPublicFailedTests(
+      issues,
+      plan,
+      failWith({ file, line: 12 }),
+    );
+    expect(failedTest).toMatchObject({ file: first.test.file });
+    expect(failedTest?.failedAt).toBeUndefined();
+  }
 });
 
 it('公開する失敗テストは20件までに切り詰め、絶対パスは出さない', () => {
@@ -211,6 +262,7 @@ it('公開する失敗テストは20件までに切り詰め、絶対パスは�
       subject: key,
     })),
     { requirements, allowedExtraTests: [] },
+    [],
   );
   expect(failedTests).toHaveLength(20);
   expect(JSON.stringify(failedTests)).not.toContain('/home/runner');

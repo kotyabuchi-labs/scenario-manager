@@ -14,7 +14,7 @@ import {
 import {
   evaluateCriteriaCoverage,
   readCriteriaComparison,
-  serializeCriteriaPending,
+  writeCriteriaPending,
 } from './criteriaCoverage';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
@@ -208,12 +208,7 @@ export const refreshLedger = async (
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
-  if (!isNil(criteria))
-    writeArtifact(
-      root,
-      ARTIFACTS.criteriaPending,
-      serializeCriteriaPending(criteria.pending),
-    );
+  if (!isNil(criteria)) writeCriteriaPending(root, criteria.pending);
   if (!isNil(common))
     writeArtifact(
       root,
