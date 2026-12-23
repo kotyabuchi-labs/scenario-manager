@@ -49,13 +49,13 @@ export const registerUser = async (
     const userId = ulid();
     const avatarUrl: unknown = authUser.user_metadata?.avatar_url;
     const discordAvatarUrl = typeof avatarUrl === 'string' ? avatarUrl : null;
-    // アイコンを写せなくても登録は止めず、Discord の URL のまま入れる（次のログインで写し直す）
+    // アイコンを写せなくても登録は止めず、画像なしで登録する（次のログインで写し直す）
     const avatar = await syncDiscordAvatar({
       userId,
       discordAvatarUrl,
       currentImage: null,
     });
-    const image = avatar.success ? avatar.data : discordAvatarUrl;
+    const image = avatar.success ? avatar.data : null;
 
     const { error } = await supabase.rpc('register_current_user', {
       p_user_id: userId,

@@ -26,6 +26,8 @@ const PRIVATE_COLUMNS = [
 const PUBLIC_COLUMNS =
   'user_id, user_name, nickname, bio, image, role, favorite_scenarios, lastlogin_at, created_at, updated_at';
 
+const AVATAR_FILE = '8c85bf4ea0a17e2ece14a747121ea01d.png';
+
 type Fixture = NotificationIntegrationFixture;
 
 /** 正解と比べるため、RLS と列の権限を通さずに利用者の行を読む。 */
@@ -163,6 +165,56 @@ describe.sequential('利用者の公開しない列の利用者JWT境界', () =>
             data: { ...profile, nickname: '変更後の名前' },
           });
           completeIntegrationCheck(evidence, RPC, 'response');
+        },
+      );
+    },
+  );
+
+  test(
+    '本人以外は、公開しない列も、画像の値に入る Discord のアカウント ID も読めない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'users-private-others-deny',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'outsider' }],
+        async (fixture, evidence) => {
+          await expectPrivateColumnsDenied(fixture, 'anonymous');
+          await expectPrivateColumnsDenied(fixture, 'outsider');
+
+          const { outsider, 'creator-only': other } = fixture.actors;
+          const userId = outsider.identity.appUserId;
+          const saveImage = (image: string) =>
+            outsider.client
+              .from('users')
+              .update({ image })
+              .eq('user_id', userId)
+              .select('image')
+              .single();
+          const ownPath = `/api/avatars/${userId}/${AVATAR_FILE}`;
+          const animatedPath = `/api/avatars/${userId}/a_8c85bf4ea0a17e2ece14a747121ea01d.gif`;
+          for (const image of [animatedPath, ownPath]) {
+            expect((await saveImage(image)).data).toEqual({ image });
+          }
+
+          // 画像は誰でも読めるので、アカウント ID の入る値は保存の時点で拒む
+          for (const image of [
+            `https://cdn.discordapp.com/avatars/1/${AVATAR_FILE}`,
+            `${ownPath}?from=https://cdn.discordapp.com/avatars/1/${AVATAR_FILE}`,
+            `/api/avatars/1/${AVATAR_FILE}`,
+            `/api/avatars/${other.identity.appUserId}/${AVATAR_FILE}`,
+          ]) {
+            expect((await saveImage(image)).error?.code, image).toBe('23514');
+          }
+          expect((await readUser(userId)).image).toBe(ownPath);
+          completeIntegrationCheck(evidence, RPC, 'validation');
         },
       );
     },
