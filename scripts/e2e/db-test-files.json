@@ -180,6 +180,10 @@
     {
       "path": "src/app/api/sessions/__tests__/failures.test.ts",
       "reason": "Supabaseクライアントとセッションのadapterをモックし、SDKのエラークラスだけを使って、取得の失敗に応じたHTTPの応答を検証する。"
+    },
+    {
+      "path": "src/app/api/feedback/screenshots/__tests__/route.test.ts",
+      "reason": "Supabaseクライアントとフィードバックのadapter・R2をモックし、SDKのエラークラスだけを使って、画像の配信APIの応答を検証する。"
     }
   ]
 }
