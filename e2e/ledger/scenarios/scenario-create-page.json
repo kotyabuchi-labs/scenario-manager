@@ -1,0 +1,183 @@
+[
+  {
+    "scenarioId": "scenario-create-page",
+    "title": "シナリオの登録画面からの登録",
+    "cases": [
+      {
+        "caseId": "scenario-create-persists",
+        "title": "登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/new/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.new.submit.persisted",
+          "scenarios.new.submit.appears-in-list"
+        ]
+      },
+      {
+        "caseId": "scenario-create-thumbnail",
+        "title": "表紙の画像を選んで登録すると、詳細にその画像が表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/new/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.submit.thumbnail"]
+      },
+      {
+        "caseId": "scenario-create-thumbnail-removed",
+        "title": "選んだ画像を外して登録すると、画像の無いシナリオになる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/new/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.submit.thumbnail-removed"]
+      },
+      {
+        "caseId": "scenario-create-cancel",
+        "title": "「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/new/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.form.cancel"]
+      }
+    ]
+  }
+]

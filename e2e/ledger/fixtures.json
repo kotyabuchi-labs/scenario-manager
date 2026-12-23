@@ -136,5 +136,9 @@
   {
     "id": "scenario-new-form-stories",
     "actors": []
+  },
+  {
+    "id": "scenario-create",
+    "actors": ["creator-only"]
   }
 ]
