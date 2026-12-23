@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "74d8da68d1ec56453d4dfbc39623b21f4833476b31685bce3a50a8772d2ea4a2",
+    "fingerprint": "6d190b23083ee1f668599c351f12560e648ce1fa25056e6e18e3100153bd95f9",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -442,7 +442,7 @@
       {"path": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailView.tsx", "hash": "e7da4e6eaa381efe9f3e2498afc2940e0228037cf66144b06b87dbe91b42354f"},
       {"path": "src/app/(main)/scenarios/[id]/_components/SessionRow.tsx", "hash": "f5361863d256d52045edaa0cfc01c86c6a983f77585b14dc852eb17c2d1d5415"},
       {"path": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx", "hash": "a774e8ac23a52385791b43b8fd1fcf4626947e5886746b375347429480c62595"},
-      {"path": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "hash": "196a47a9862f98bd032202d7f83541c5e2ba56ff9979add944adaca62c712cbd"},
+      {"path": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "hash": "5d407982c92155b6cf3394c4103ff594a6917bad3e47c77961b4a99ee5dd6e6b"},
       {"path": "src/app/(main)/scenarios/[id]/_components/index.ts", "hash": "d5ef77b0d187438a140a448bc2de014f56c35299a6760e47161f45f6163a1821"},
       {"path": "src/app/(main)/scenarios/[id]/_components/styles.ts", "hash": "44c91142e4afd271513e09227207a6744e9dfa36e3630b304ceb228977a34308"},
       {"path": "src/app/(main)/scenarios/[id]/actions.ts", "hash": "6cf092eb1c2f714cd7b647d9ce29d0a5a11ba3a9f3966c4b08b48658da04ba9c"},
@@ -4254,56 +4254,56 @@
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 86, "column": 18},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 84, "column": 18},
       "symbol": "VideoRow",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 178, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 176, "column": 29},
       "symbol": "VideoSection",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 194, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 192, "column": 29},
       "symbol": "handleRevealVideo",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 198, "column": 31},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 196, "column": 31},
       "symbol": "handleToggleSpoiler",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#extractYouTubeId",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 31, "column": 26},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 34, "column": 26},
       "symbol": "extractYouTubeId",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getPlatform",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 46, "column": 21},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 44, "column": 21},
       "symbol": "getPlatform",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 55, "column": 25},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 53, "column": 25},
       "symbol": "getThumbnailUrl",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getVideoTitle",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 76, "column": 23},
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 74, "column": 23},
       "symbol": "getVideoTitle",
       "slots": []
     },
@@ -24150,43 +24150,43 @@
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 97, "column": 24}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 95, "column": 24}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getVideoTitle",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 98, "column": 17}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 96, "column": 17}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 194, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 192, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 198, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 196, "column": 31}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#extractYouTubeId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 59, "column": 21}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 57, "column": 21}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getPlatform",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 56, "column": 20}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 54, "column": 20}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getVideoTitle",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getPlatform",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 77, "column": 20}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 75, "column": 20}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
@@ -50403,55 +50403,55 @@
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 86, "column": 18}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 84, "column": 18}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 178, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 176, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 256, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 254, "column": 31}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 194, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 192, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 198, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 196, "column": 31}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#extractYouTubeId",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 31, "column": 26}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 34, "column": 26}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getPlatform",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 46, "column": 21}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 44, "column": 21}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 55, "column": 25}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 53, "column": 25}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
       "to": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getVideoTitle",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 76, "column": 23}
+      "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 74, "column": 23}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx",
@@ -95937,7 +95937,7 @@
         "id": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
         "tag": "intrinsic:button",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 111, "column": 15, "startLine": 107, "endLine": 115},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 109, "column": 15, "startLine": 105, "endLine": 113},
         "locator": ["render", "styled:src/components/elements/card/card.tsx#Card", "intrinsic:li", "intrinsic:div", "when:true"],
         "kind": "interaction",
         "event": "click"
@@ -98057,7 +98057,7 @@
         "id": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
         "tag": "array:map:@item[*]",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 250, "column": 12, "startLine": 250, "endLine": 258},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 248, "column": 12, "startLine": 248, "endLine": 256},
         "locator": ["render", "intrinsic:div", "when:false", "intrinsic:ul", "key=.videoLinkId"],
         "kind": "mount"
       },
@@ -98971,7 +98971,7 @@
         "id": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
         "tag": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 251, "column": 13, "startLine": 251, "endLine": 257},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 249, "column": 13, "startLine": 249, "endLine": 255},
         "locator": ["render", "array:[\"@item[*]\",\"render\",\"intrinsic:div\",\"when:false\",\"intrinsic:ul\",\"key=.videoLinkId\"]"],
         "kind": "mount"
       },
@@ -105729,7 +105729,7 @@
         "id": "surface-site:b9621d27aef78a08e03590cd4dc6de99e09e129a82ec87236457bcce038f9e9e",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
         "tag": "function:src/components/elements/switch/switch.tsx#Switch",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 216, "column": 13, "startLine": 216, "endLine": 221},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 214, "column": 13, "startLine": 214, "endLine": 219},
         "locator": ["render", "intrinsic:div", "intrinsic:div", "intrinsic:div", "logical:right"],
         "kind": "mount"
       },
@@ -108397,7 +108397,7 @@
         "id": "surface-site:cfa9b9f4c193a3e8195f71d8f2a00f04a9fe69e22d9095a25e7e1d6b94f73a2a",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
         "tag": "intrinsic:a",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 151, "column": 13, "startLine": 150, "endLine": 158},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 149, "column": 13, "startLine": 148, "endLine": 156},
         "locator": ["render", "styled:src/components/elements/card/card.tsx#Card", "intrinsic:li", "intrinsic:div"],
         "kind": "interaction",
         "event": "navigate"
@@ -108421,7 +108421,7 @@
         "id": "surface-site:cfb902d6ee99de7ebd36df0ef03a40e8f6e2be447d8594eab6d1627c50725f71",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
         "tag": "package:next/link#default",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 164, "column": 17, "startLine": 163, "endLine": 168},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 162, "column": 17, "startLine": 161, "endLine": 166},
         "locator": ["render", "styled:src/components/elements/card/card.tsx#Card", "intrinsic:li", "intrinsic:div", "intrinsic:div", "intrinsic:span"],
         "kind": "interaction",
         "event": "navigate"
@@ -110431,7 +110431,7 @@
         "id": "surface-site:e4607a0659376c09ef7ac03f296a37a7e41e54b2264c5c86ac7252ba6fa0bbfb",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
         "tag": "intrinsic:a",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 118, "column": 15, "startLine": 117, "endLine": 146},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 116, "column": 15, "startLine": 115, "endLine": 144},
         "locator": ["render", "styled:src/components/elements/card/card.tsx#Card", "intrinsic:li", "intrinsic:div", "when:false"],
         "kind": "interaction",
         "event": "navigate"
@@ -114703,25 +114703,25 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 250, "column": 12, "startLine": 250, "endLine": 258},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 248, "column": 12, "startLine": 248, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:55c631bf073830235bc59403c951dff9cfab111682134406ee60adf897704dc1"},
                 "to": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 251, "column": 13, "startLine": 251, "endLine": 257},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 249, "column": 13, "startLine": 249, "endLine": 255},
                 "from": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"},
                 "to": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 164, "column": 17, "startLine": 163, "endLine": 168},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 162, "column": 17, "startLine": 161, "endLine": 166},
                 "from": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"},
                 "to": {"kind": "site", "siteId": "surface-site:cfb902d6ee99de7ebd36df0ef03a40e8f6e2be447d8594eab6d1627c50725f71"}
               },
               {
                 "kind": "navigate-to",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 164, "column": 23},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 162, "column": 23},
                 "from": {"kind": "site", "siteId": "surface-site:cfb902d6ee99de7ebd36df0ef03a40e8f6e2be447d8594eab6d1627c50725f71"},
                 "to": {"kind": "node", "nodeId": "page:src/app/(main)/users/[id]/page.tsx"}
               }
@@ -149005,19 +149005,19 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 250, "column": 12, "startLine": 250, "endLine": 258},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 248, "column": 12, "startLine": 248, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:55c631bf073830235bc59403c951dff9cfab111682134406ee60adf897704dc1"},
                 "to": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 251, "column": 13, "startLine": 251, "endLine": 257},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 249, "column": 13, "startLine": 249, "endLine": 255},
                 "from": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"},
                 "to": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 118, "column": 15, "startLine": 117, "endLine": 146},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 116, "column": 15, "startLine": 115, "endLine": 144},
                 "from": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"},
                 "to": {"kind": "site", "siteId": "surface-site:e4607a0659376c09ef7ac03f296a37a7e41e54b2264c5c86ac7252ba6fa0bbfb"}
               }
@@ -196246,43 +196246,43 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 250, "column": 12, "startLine": 250, "endLine": 258},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 248, "column": 12, "startLine": 248, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:55c631bf073830235bc59403c951dff9cfab111682134406ee60adf897704dc1"},
                 "to": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 251, "column": 13, "startLine": 251, "endLine": 257},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 249, "column": 13, "startLine": 249, "endLine": 255},
                 "from": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"},
                 "to": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 111, "column": 15, "startLine": 107, "endLine": 115},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 109, "column": 15, "startLine": 105, "endLine": 113},
                 "from": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"},
                 "to": {"kind": "site", "siteId": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc"}
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 111, "column": 24},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 109, "column": 24},
                 "from": {"kind": "site", "siteId": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc"},
                 "to": {"kind": "prop", "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow", "name": "onReveal"}
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 256, "column": 15},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 254, "column": 15},
                 "from": {"kind": "handler", "siteId": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc"},
                 "to": {"kind": "prop", "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow", "name": "onReveal"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 256, "column": 25},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 254, "column": 25},
                 "from": {"kind": "prop", "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow", "name": "onReveal"},
                 "to": {"kind": "handler", "siteId": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 256, "column": 31},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 254, "column": 31},
                 "from": {"kind": "handler", "siteId": "surface-site:5b2c2bf451a97243f38d780b4757ee31a26e2b62353fe9289d09306309a22cbc"},
                 "to": {"kind": "node", "nodeId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo"}
               }
@@ -214864,7 +214864,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 216, "column": 13, "startLine": 216, "endLine": 221},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 214, "column": 13, "startLine": 214, "endLine": 219},
                 "from": {"kind": "site", "siteId": "surface-site:55c631bf073830235bc59403c951dff9cfab111682134406ee60adf897704dc1"},
                 "to": {"kind": "site", "siteId": "surface-site:b9621d27aef78a08e03590cd4dc6de99e09e129a82ec87236457bcce038f9e9e"}
               },
@@ -214882,13 +214882,13 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 218, "column": 15},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 216, "column": 15},
                 "from": {"kind": "node", "nodeId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/switch/switch.tsx#Switch", "name": "onCheckedChange"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 198, "column": 31},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 196, "column": 31},
                 "from": {"kind": "prop", "ownerId": "function:src/components/elements/switch/switch.tsx#Switch", "name": "onCheckedChange"},
                 "to": {"kind": "node", "nodeId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler"}
               }
@@ -224041,19 +224041,19 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 250, "column": 12, "startLine": 250, "endLine": 258},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 248, "column": 12, "startLine": 248, "endLine": 256},
                 "from": {"kind": "site", "siteId": "surface-site:55c631bf073830235bc59403c951dff9cfab111682134406ee60adf897704dc1"},
                 "to": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 251, "column": 13, "startLine": 251, "endLine": 257},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 249, "column": 13, "startLine": 249, "endLine": 255},
                 "from": {"kind": "site", "siteId": "surface-site:70f8d1c6fb3f7b426b3d4a6bf9030e7f6b27696d186c87a191835e1405830546"},
                 "to": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 151, "column": 13, "startLine": 150, "endLine": 158},
+                "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 149, "column": 13, "startLine": 148, "endLine": 156},
                 "from": {"kind": "site", "siteId": "surface-site:7910844f266799d424874737bf9754d9671f46b2add2869c9fff2b80f645814b"},
                 "to": {"kind": "site", "siteId": "surface-site:cfa9b9f4c193a3e8195f71d8f2a00f04a9fe69e22d9095a25e7e1d6b94f73a2a"}
               }
@@ -231976,7 +231976,7 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 118, "column": 21},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 116, "column": 21},
         "anchor": {
           "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
           "syntaxHash": "a50f36979f94253366352178db6226afbb2633eaed61b267a7097d26e785f06e",
@@ -231997,7 +231997,7 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 151, "column": 19},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 149, "column": 19},
         "anchor": {
           "ownerId": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
           "syntaxHash": "a50f36979f94253366352178db6226afbb2633eaed61b267a7097d26e785f06e",
@@ -270586,42 +270586,42 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoRow",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 86, "column": 18},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 84, "column": 18},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 178, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 176, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleRevealVideo",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 194, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 192, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#VideoSection/handleToggleSpoiler",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 198, "column": 31},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 196, "column": 31},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#extractYouTubeId",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 31, "column": 26},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 34, "column": 26},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getPlatform",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 46, "column": 21},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 44, "column": 21},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getThumbnailUrl",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 55, "column": 25},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 53, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/_components/VideoSection.tsx#getVideoTitle",
-        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 76, "column": 23},
+        "source": {"file": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx", "line": 74, "column": 23},
         "kind": "symbol"
       },
       {

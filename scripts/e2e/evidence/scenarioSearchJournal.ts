@@ -23,6 +23,8 @@ const RESOURCE_KINDS = new Set<FixtureResource['kind']>([
   'user_scenario_preferences',
   'game_sessions',
   'session_participants',
+  'user_reviews',
+  'video_links',
 ]);
 
 /** シナリオ検索fixtureのactorとjournalの資源を、caseの表と照合する。 */

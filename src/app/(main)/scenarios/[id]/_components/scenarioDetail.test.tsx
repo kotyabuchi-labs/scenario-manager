@@ -42,7 +42,11 @@ import { err, ok, type Result } from '@/types/result';
 import type { PropsWithChildren } from 'react';
 import type { UserRow } from '@/db/helpers';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { ScenarioDetail, SessionWithKeeper } from '../interface';
+import type {
+  ReviewWithUser,
+  ScenarioDetail,
+  SessionWithKeeper,
+} from '../interface';
 
 const { useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
   useAuth: vi.fn(),
@@ -85,6 +89,7 @@ type OpenOptions = {
   isPlayed?: boolean;
   playedCount?: number;
   sessions?: SessionWithKeeper[];
+  reviews?: ReviewWithUser[];
 };
 
 /** DB の読み取りだけを差し替えて、詳細の画面を組み立てる。 */
@@ -95,6 +100,7 @@ const buildDetail = ({
   isPlayed = false,
   playedCount = 0,
   sessions = [],
+  reviews = [reviewFixture],
 }: OpenOptions = {}) => {
   const viewer = isLoggedIn ? { userId: 'viewer' } : null;
   useAuth.mockReturnValue({
@@ -108,7 +114,7 @@ const buildDetail = ({
     ok({ ...scenarioFixture, ...scenario }),
   );
   vi.mocked(adapter.getScenarioReviews).mockResolvedValue(
-    ok({ reviews: [reviewFixture], totalCount: 1 }),
+    ok({ reviews, totalCount: reviews.length }),
   );
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
   vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(
@@ -254,6 +260,38 @@ describe('詳細の表示', () => {
         expect(
           article().getByRole('heading', { level: 2, name }),
         ).toBeVisible();
+      }
+    },
+  );
+
+  it(
+    '未ログインでも、レビューの件数と、投稿者名・評価・公開コメントを表示する',
+    { meta: { criteria: ['scenarios.review.access.guest-can-read'] } },
+    async () => {
+      const second = {
+        ...reviewFixture,
+        userReviewId: 'r2',
+        userId: 'u2',
+        rating: 3,
+        openComment: '準備が少なく始めやすいです。',
+        user: { ...reviewFixture.user, userId: 'u2', nickname: 'なぎ' },
+      };
+      await openDetail({ isLoggedIn: false, reviews: [reviewFixture, second] });
+
+      const reviews = section('レビュー');
+      expect(
+        reviews.getByRole('heading', { level: 2 }).parentElement,
+      ).toHaveTextContent(/^レビュー2件$/);
+      expect(reviews.getAllByRole('article')).toHaveLength(2);
+      for (const { user, rating, openComment } of [reviewFixture, second]) {
+        const card = reviews
+          .getByRole('link', { name: user.nickname })
+          .closest('article');
+        if (isNil(card)) throw new Error('レビューのカードがありません');
+        expect(
+          within(card).getByRole('img', { name: `評価 ${rating} / 5` }),
+        ).toBeVisible();
+        expect(within(card).getByText(openComment ?? '')).toBeVisible();
       }
     },
   );
