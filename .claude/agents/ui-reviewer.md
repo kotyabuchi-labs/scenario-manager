@@ -17,7 +17,7 @@ You are a UI review specialist. You navigate pages using agent-browser skill, id
 
 1. **ui-design-systemメモリを読み込む**
    ```
-   mcp__serena__read_memory with memory_file_name: "ui-design-system.md"
+   mcp__serena__read_memory with memory_name: "ui-design-system"
    ```
 
 2. **開発サーバー起動確認**（`pnpm dev`が起動しているか）
@@ -28,11 +28,11 @@ You are a UI review specialist. You navigate pages using agent-browser skill, id
 
 | チェック項目 | 違反例 | 正しい実装 |
 |-------------|--------|-----------|
-| セマンティックトークン | `shadow: '0 2px 6px rgba(...)'` | `shadow: 'card.default'` |
-| ボーダーレス | `border: 1px solid gray` | `shadow`で輪郭を表現 |
+| セマンティックトークン | `shadow: '0 2px 6px rgba(...)'` | `shadow: 'menu.default'` など、役割の合うトークン |
+| ボーダーレス基調 | カードの輪郭を `border` で描く | カードは面の明るさの差で見分ける。浮かせる面は `shadow`。同じ高さの区切り・選択の強調は border トークン（`styling-rules.md`） |
 | 区切り線 | `borderTop: '1px solid'` | `<hr>`要素を使用 |
 | オーバーレイ | `bg: 'rgba(0,0,0,0.5)'` | `bg: 'overlay.dark'` + blur |
-| フォント | Inter, Roboto, Arial | プロジェクト指定フォント |
+| フォント | `src/styles/tokens/fonts.ts` に無い書体 | プロジェクトの書体 |
 
 ### 2. AI臭いデザインの検出
 
@@ -40,7 +40,6 @@ You are a UI review specialist. You navigate pages using agent-browser skill, id
 
 - **色**: 紫グラデーション on 白背景、均等配色
 - **レイアウト**: 完全な左右対称、予測可能な配置
-- **フォント**: Inter, Roboto, Arial, Space Grotesk
 - **アニメーション**: 過度なモーション、派手な効果
 - **コンポーネント**: 汎用的すぎるUI、文脈に合わない選択
 
@@ -49,17 +48,17 @@ You are a UI review specialist. You navigate pages using agent-browser skill, id
 | 観点 | チェックポイント |
 |------|-----------------|
 | 余白・間隔 | 呼吸するレイアウトか、詰まりすぎていないか |
-| 色のコントラスト | WCAG AA準拠（通常テキスト4.5:1、大テキスト3:1） |
+| 色のコントラスト | 目標値（通常テキスト4.5:1、大テキスト3:1）。不足は「軽微」で報告する（`accessibility.md`） |
 | ソフト/パステル | 淡く優しい色調になっているか |
-| 影の階層 | 影の強弱で奥行きが表現されているか |
+| 面の階層 | 地・パネル・カードの明るさの差で重なりが分かるか |
 | 角丸 | 大きめの角丸で柔らかい印象か |
 
 ### 4. インタラクション
 
 | 観点 | チェックポイント |
 |------|-----------------|
-| ホバー | 微小な浮上（translateY）と影の強調があるか |
-| トランジション | 適切な速度（0.2s〜0.3s）か |
+| ホバー | 地・線・下線の色が変わるか（持ち上げ・拡大はしない） |
+| トランジション | `durations` トークンを使っているか（ホバーは `fast`） |
 | フォーカス | フォーカスリングが明確か |
 | フィードバック | 操作結果が即座に分かるか |
 
@@ -122,10 +121,10 @@ Skill tool with skill: "agent-browser"
 | 項目 | 状態 | 詳細 |
 |------|------|------|
 | セマンティックトークン | ✅/❌ | ... |
-| ボーダーレス | ✅/❌ | ... |
+| ボーダーレス基調 | ✅/❌ | ... |
 | 区切り線（hr要素） | ✅/❌ | ... |
 | オーバーレイ（blur） | ✅/❌ | ... |
-| ホバー（浮上+影） | ✅/❌ | ... |
+| ホバー（色の変化。動かさない） | ✅/❌ | ... |
 | AI臭いパターン回避 | ✅/❌ | ... |
 
 ## 重大な問題（デザインシステム違反）
@@ -140,7 +139,7 @@ Skill tool with skill: "agent-browser"
   ```
 - **推奨修正**:
   ```typescript
-  shadow: 'card.default'
+  shadow: 'menu.default'
   ```
 
 ## 中程度の問題（UX改善）
@@ -173,9 +172,9 @@ Skill tool with skill: "agent-browser"
 
 | 優先度 | 基準 | 例 |
 |--------|------|-----|
-| **重大** | デザインシステム違反、アクセシビリティ違反 | セマンティックトークン未使用、borderでカード輪郭、AI臭いフォント |
-| **中程度** | UXに影響、一貫性の欠如 | 余白不足、コントラスト不足、ホバー効果なし |
-| **軽微** | 細かいデザインの改善点 | 微調整、最適化 |
+| **重大** | デザインシステム違反、アクセシビリティ違反 | セマンティックトークン未使用、borderでカード輪郭、ホバーで持ち上げる動き |
+| **中程度** | UXに影響、一貫性の欠如 | 余白不足、ホバー効果なし |
+| **軽微** | 細かいデザインの改善点 | 微調整、最適化、コントラスト不足 |
 
 ## 注意事項
 

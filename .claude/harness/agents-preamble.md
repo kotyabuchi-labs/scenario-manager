@@ -44,7 +44,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - **UI**: Ark UI + 自作コンポーネント
 - **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンあり）
 - **Testing**: Vitest + Storybook + Playwright
-- **Hosting**: Cloudflare Pages (via OpenNext)
+- **Hosting**: Cloudflare Workers (via OpenNext)
 
 ## Directory Structure
 
@@ -98,7 +98,7 @@ src/
 
 ## Deployment
 
-- **本番環境**: Cloudflare Pages
+- **本番環境**: Cloudflare Workers
 - **ビルド**: `pnpm build:cloudflare`
 - **デプロイ**: `pnpm deploy`
 - **本番URL**: https://scenario-manager.kotyabuchi.workers.dev

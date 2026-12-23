@@ -91,7 +91,7 @@ Skill tool with skill: "agent-browser"
 ### Phase 4: コード修正
 
 1. **関連ファイルの特定**
-   - Serenaの `find_symbol` / `search_for_pattern` で該当コードを探す
+   - Serenaの `find_symbol` か Grep で該当コードを探す
    - エラーメッセージからファイル・行番号を特定
 
 2. **根本原因の特定**
@@ -260,7 +260,7 @@ URL: http://localhost:3000/scenarios/new
 
 ### 例3: テストのみ（修正なし）
 ```
-URL: http://localhost:3000/users/me
+URL: http://localhost:3000/profile
 テスト内容:
 1. プロフィール編集ボタンをクリック
 2. 名前を変更
@@ -277,5 +277,5 @@ URL: http://localhost:3000/users/me
 - 修正は最小限に留め、既存の動作を壊さない
 - 修正後は必ず再テストで確認する
 - セキュリティに関わる修正は特に慎重に行う
-- 不明点がある場合はユーザーに確認する
+- 不明点がある場合は、結果として親エージェントに返す
 - **親エージェントから指示されていないテストは実行しない**

@@ -74,7 +74,7 @@ const RULES = [
   },
   {
     file: 'testing-patterns.md',
-    when: 'テスト（特に E2E）を書く・直すとき。ポート運用・セレクタの鉄則・共有 DB のフレーク対策',
+    when: 'テスト（特に E2E）を書く・直すとき。ポート運用・セレクタの鉄則・専用 DB と fixture',
   },
   {
     file: 'terminology.md',

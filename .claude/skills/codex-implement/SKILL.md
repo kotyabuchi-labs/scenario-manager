@@ -2,7 +2,7 @@
 name: codex-implement
 description: >
   Codex CLI に実装させるハーネスを起動する。メインの Claude(Opus) がコーディングプロンプトを作り、
-  Sonnet ドライバー経由で Codex に実装させ、自動ゲート(check/vitest/build)→/review-diff→差し戻し
+  Sonnet ドライバー経由で Codex に実装させ、自動ゲート(pnpm quality:changed)→/review-diff→差し戻し
   (最大3ラウンド)を回し、通過したらメインに戻してコミットする。
   「Codexで実装して」「Codexに作らせて」「codex-implement」で起動。
 allowed-tools:
