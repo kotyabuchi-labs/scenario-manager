@@ -1603,7 +1603,7 @@ export const createTrustedCalls = (
         ts.isObjectBindingPattern(pattern) &&
         staticName(binding.binding.propertyName ?? binding.binding.name) ===
           'handleSubmit' &&
-        callsPackageExport(binding.initialized, 'react-hook-form', 'useForm')
+        callsFormHook(binding.initialized)
       )
         return 'rhf';
     }
@@ -1617,7 +1617,7 @@ export const createTrustedCalls = (
       if (isNil(receiver)) return undefined;
       if (
         value.name.text === 'handleSubmit' &&
-        callsPackageExport(receiver, 'react-hook-form', 'useForm') &&
+        callsFormHook(receiver) &&
         !hasPropertyWrite(value.expression, value.name.text)
       )
         return 'rhf';

@@ -31,6 +31,20 @@ const OPTIONAL_KEYS = [
 const FIELD_REQUIRED_KEYS = ['onChange', 'onBlur', 'value', 'name', 'ref'];
 const FIELD_OPTIONAL_KEYS = ['disabled'];
 
+type RegisterResult = {
+  call: ts.CallExpression;
+  excluded: ReadonlySet<string>;
+};
+
+/**
+ * onChange などの独自の処理を足せる第2引数を渡していないか。
+ * 同じ名前を独自の処理つきで登録する別の呼び出しは見ない（未解決は、その呼び出しの入力欄に残る）。
+ */
+const hasOnlyName = ({ arguments: args }: ts.CallExpression) => {
+  const [name] = args;
+  return args.length === 1 && !isNil(name) && !ts.isSpreadElement(name);
+};
+
 /** 代入・delete・増減の対象になっている式か。 */
 const isWriteTarget = (node: ts.Expression) => {
   const parent = node.parent;
@@ -57,16 +71,24 @@ export const createHookFormRegisterReader = (
     index,
   );
 
+  const readRegisterCall = (input: ts.Expression) => {
+    const call = unwrapExpression(input);
+    return ts.isCallExpression(call) && isRhfRegisterCall(call)
+      ? call
+      : undefined;
+  };
+
   // 結果は宣言の symbol だけで決まる（frame に依存しない）ので、抽出ごとに覚える。
-  const exclusions = new Map<ts.Symbol, ReadonlySet<string> | undefined>();
-  /** const { a, ...rest } = register(...) の rest を、JSX の spread でしか使っていないときの除くキー。 */
-  const restExclusions = (input: ts.Identifier) => {
+  const restResults = new Map<ts.Symbol, RegisterResult | undefined>();
+  /** const { a, ...rest } = register(...) の rest を、JSX の spread でしか使っていないときの元の呼び出しと除くキー。 */
+  const readRest = (input: ts.Identifier) => {
     const symbol = index.valueSymbol(input);
     if (isNil(symbol)) return undefined;
-    if (!exclusions.has(symbol)) exclusions.set(symbol, readExclusions(symbol));
-    return exclusions.get(symbol);
+    if (!restResults.has(symbol))
+      restResults.set(symbol, readRestResult(symbol));
+    return restResults.get(symbol);
   };
-  const readExclusions = (symbol: ts.Symbol) => {
+  const readRestResult = (symbol: ts.Symbol): RegisterResult | undefined => {
     const declaration = symbol.valueDeclaration;
     if (
       isNil(declaration) ||
@@ -81,10 +103,11 @@ export const createHookFormRegisterReader = (
       !ts.isVariableDeclaration(variable) ||
       isNil(variable.initializer) ||
       !ts.isVariableDeclarationList(variable.parent) ||
-      (variable.parent.flags & ts.NodeFlags.Const) === 0 ||
-      !isRhfRegisterCall(variable.initializer)
+      (variable.parent.flags & ts.NodeFlags.Const) === 0
     )
       return undefined;
+    const call = readRegisterCall(variable.initializer);
+    if (isNil(call)) return undefined;
     const excluded = new Set<string>();
     for (const element of declaration.parent.elements) {
       if (element === declaration) continue;
@@ -101,7 +124,9 @@ export const createHookFormRegisterReader = (
         index.valueSymbol(node) === symbol &&
         !spreadUse(node)) ||
       (ts.forEachChild(node, escapes) ?? false);
-    return escapes(declaration.getSourceFile()) ? undefined : excluded;
+    return escapes(declaration.getSourceFile())
+      ? undefined
+      : { call, excluded };
   };
 
   // field の参照が JSX の spread とプロパティの読み取りだけか（キーを足す書き方を除く）。
@@ -135,10 +160,18 @@ export const createHookFormRegisterReader = (
     required: readonly string[],
     optional: readonly string[],
     excluded: ReadonlySet<string>,
+    hasStateOnChange: boolean,
   ) => {
     const attributes = new Map<string, BoundValue>();
     for (const key of required)
-      if (!excluded.has(key)) attributes.set(key, { kind: 'unknown', node });
+      if (!excluded.has(key))
+        attributes.set(
+          key,
+          // register の onChange 自体は入力値の保存と検証だけをする。検証（resolver）や値の購読の先は追わない。
+          hasStateOnChange && key === 'onChange'
+            ? { kind: 'runtime-local', name: key }
+            : { kind: 'unknown', node },
+        );
     for (const key of optional)
       if (!excluded.has(key))
         attributes.set(key, { kind: 'unknown', node, optional: true });
@@ -157,13 +190,22 @@ export const createHookFormRegisterReader = (
         FIELD_REQUIRED_KEYS,
         FIELD_OPTIONAL_KEYS,
         new Set(),
+        // Controller の rules.onChange は field.onChange から呼ばれるので、到達先は決めない。
+        false,
       );
-    const excluded = isRhfRegisterCall(expression)
-      ? new Set<string>()
+    const call = readRegisterCall(expression);
+    const result = !isNil(call)
+      ? { call, excluded: new Set<string>() }
       : ts.isIdentifier(expression)
-        ? restExclusions(expression)
+        ? readRest(expression)
         : undefined;
-    if (isNil(excluded)) return undefined;
-    return attributesOf(input.parent, REQUIRED_KEYS, OPTIONAL_KEYS, excluded);
+    if (isNil(result)) return undefined;
+    return attributesOf(
+      input.parent,
+      REQUIRED_KEYS,
+      OPTIONAL_KEYS,
+      result.excluded,
+      hasOnlyName(result.call),
+    );
   };
 };
