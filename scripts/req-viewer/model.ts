@@ -29,7 +29,7 @@ type IssueSource = { number: number; body: string };
 
 /**
  * テストとの結び付きの状態。品質ゲート（criteriaCoverage.ts の evaluateCriteriaCoverage）が数える結び付けと、
- * 不足の一覧（criteria-pending.json）を突き合わせて決める。
+ * 不足の一覧（criteria-pending/）を突き合わせて決める。
  * - linked: ゲートが数える結び付けがある
  * - pending: 数える結び付けが無く、不足の一覧に載っている
  * - gap: 不足の一覧と食い違う（数えないのに載っていない、数えるのに載っている）。ゲートで止まる
@@ -73,7 +73,7 @@ export const alignFeatures = <T extends Pick<DocEntry, 'feature' | 'format'>>(
 type LinkSources = {
   /** ゲートが数える結び付けのある active な criteria */
   counted: ReadonlySet<string>;
-  /** criteria-pending.json の ID と、common-criteria-pending.json に入口が残る共通要件の ID */
+  /** criteria-pending/ の ID と、common-criteria-pending.json に入口が残る共通要件の ID */
   pending: ReadonlySet<string>;
 };
 

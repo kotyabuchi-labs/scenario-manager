@@ -12,8 +12,8 @@ import { baselineSchema } from '../e2e/baseline';
 import { COMMON_PENDING_PATH, readCommonTargets } from '../e2e/commonCriteria';
 import { readRequirements } from '../e2e/criteria';
 import {
-  CRITERIA_PENDING_PATH,
   evaluateCriteriaCoverage,
+  readCriteriaPending,
 } from '../e2e/criteriaCoverage';
 import { readCriteriaLinks } from '../e2e/criteriaLinks';
 import { inventorySchema } from '../e2e/inventorySchema';
@@ -560,9 +560,7 @@ for (const item of baselineSchema.parse(
 }
 
 // ---- criteria の不足（テストに結んでいない active な criteria） ----
-const criteriaPending = z
-  .object({ ids: z.array(z.string()) })
-  .parse(readJson(CRITERIA_PENDING_PATH)).ids;
+const criteriaPending = Object.values(readCriteriaPending(root) ?? {}).flat();
 
 // ---- 共通要件: 入口ごとの判定と、確かめていない要件・条件 ----
 // 実行登録との照合は静的ゲートが行い、確かめていないものは保存済みの不足に残る

@@ -124,7 +124,7 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較元の SHA>
 ```
 
-結んだ ID が `e2e/ledger/criteria-pending.json` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
+結んだ ID が `e2e/ledger/criteria-pending/` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
 
 ### Step 5. 失敗することを確かめる
 

@@ -244,7 +244,7 @@ describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
     const { root, git, write } = createRepository();
     const paths = [
       `${LEDGER}/pending-baseline.json`,
-      `${LEDGER}/criteria-pending.json`,
+      `${LEDGER}/criteria-pending/fixture.json`,
       `${LEDGER}/common-criteria-pending.json`,
       `${LEDGER}/inventory.generated.json`,
     ];
