@@ -1,6 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { detectFeedbackImageType } from '../feedbackImages';
+import {
+  deleteFeedbackImages,
+  detectFeedbackImageType,
+} from '../feedbackImages';
+
+const { deleteObjects } = vi.hoisted(() => ({ deleteObjects: vi.fn() }));
+vi.mock('@opennextjs/cloudflare', () => ({
+  getCloudflareContext: () => ({
+    env: { FEEDBACK_SCREENSHOTS: { delete: deleteObjects } },
+  }),
+}));
 
 /** 各形式の先頭バイト（中身はこれだけで足りる） */
 const PNG_BYTES = new Uint8Array([
@@ -32,5 +42,20 @@ describe('先頭バイトによる形式の判定', () => {
     ['空', new Uint8Array()],
   ])('%sは判定しない', (_label, bytes) => {
     expect(detectFeedbackImageType(bytes)).toBeNull();
+  });
+});
+
+describe('deleteFeedbackImages', () => {
+  it('渡したキーを、1回の操作でまとめて消す', async () => {
+    expect(await deleteFeedbackImages(['a', 'b'])).toMatchObject({
+      success: true,
+    });
+    expect(deleteObjects).toHaveBeenCalledExactlyOnceWith(['a', 'b']);
+  });
+
+  it('保存先が応答しなければ失敗を返す', async () => {
+    deleteObjects.mockRejectedValueOnce(new Error('R2 unavailable'));
+
+    expect(await deleteFeedbackImages(['a'])).toMatchObject({ success: false });
   });
 });

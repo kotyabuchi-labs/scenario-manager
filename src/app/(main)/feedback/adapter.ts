@@ -3,7 +3,9 @@ import { ulid } from 'ulid';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
-import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
+import { elementImageKey } from '@/lib/storage/feedbackElementImages';
+import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
+import { isScreenshotKey } from '@/lib/storage/feedbackScreenshots';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -447,9 +449,10 @@ export const updateFeedbackStatus = async (
 
 const logger = getAppLogger(['app', 'feedback']);
 
-const lookupScreenshotReference = async (
+/** キーを参照しているフィードバックがあるかを確認する。 */
+export const isScreenshotKeyReferenced = async (
   key: string,
-): Promise<Result<boolean>> => {
+): Promise<boolean> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
@@ -457,40 +460,54 @@ const lookupScreenshotReference = async (
       .select('feedback_id')
       .eq('screenshot_url', key)
       .limit(1);
-
-    if (!isNil(error)) return err(new Error(error.message));
-    return ok((data?.length ?? 0) > 0);
+    if (!isNil(error)) throw error;
+    return !isNil(data) && data.length > 0;
   } catch (error) {
-    return err(
-      error instanceof Error
-        ? error
-        : new Error('スクリーンショットの参照を確認できませんでした'),
-    );
-  }
-};
-
-/**
- * キーを参照しているフィードバックがあるかを確認する。
- * #33 で添付列が増えたら、この関数が使う検索条件に加える。
- */
-export const isScreenshotKeyReferenced = async (
-  key: string,
-): Promise<boolean> => {
-  const reference = await lookupScreenshotReference(key);
-  if (!reference.success) {
-    logger.warn`スクリーンショットの参照を確認できませんでした: ${reference.error}`;
+    logger.warn`スクリーンショットの参照を確認できませんでした: ${error}`;
     return false;
   }
-  return reference.data;
 };
 
 /**
- * フィードバック行から添付キーを集める。
- * #33 で添付列が増えたら、この関数で集める対象に加える。
+ * 投稿に、保存済みの要素の画像があるか。
+ * 要素の行は RLS で運営だけが読めるので、運営以外には無いと答える。画像を見せる相手も、このポリシーで決まる。
  */
-const collectScreenshotKeys = (
-  row: Pick<FeedbackTableRow, 'screenshot_url'>,
-): string[] => (isNil(row.screenshot_url) ? [] : [row.screenshot_url]);
+export const hasElementImage = async (
+  feedbackId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedback_elements')
+      .select('has_image')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+    if (!isNil(error)) throw error;
+    return ok(data?.has_image ?? false);
+  } catch (error) {
+    logger.error`要素の画像の有無を確認できませんでした（feedbackId: ${feedbackId}）: ${error}`;
+    return err(new Error('要素の画像を確認できませんでした'));
+  }
+};
+
+/**
+ * 投稿に付いた画像のキーを集める。
+ * 要素の行は投稿者には読めないので、画像の有無を見ずに、投稿の ID から決まるキーを必ず入れる。
+ */
+const collectImageKeys = (
+  feedbackId: string,
+  screenshotKey: string | null,
+): string[] => {
+  const keys = [elementImageKey(feedbackId)];
+  if (isNil(screenshotKey)) return keys;
+  // screenshot_url は投稿者が DB に直接書ける。ほかの投稿の要素の画像などを指していたら消さない。
+  // ほかの投稿のスクリーンショットは一意索引で指せないので、参照が残っていないかは確かめない
+  if (!isScreenshotKey(screenshotKey)) {
+    logger.warn`スクリーンショットのキーの形が正しくないため、画像を消しません（feedbackId: ${feedbackId}）`;
+    return keys;
+  }
+  return [...keys, screenshotKey];
+};
 
 /**
  * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）
@@ -516,34 +533,24 @@ export const deleteFeedback = async (
     if (feedback.status !== 'NEW')
       return err(new Error('受付中のフィードバックのみ削除できます'));
 
-    // ON DELETE CASCADE により関連データ（投票・コメント）は自動削除される
+    // 画像を先に消す。投稿を先に消すと、画像を消せなかったときに、残った画像をたどれなくなる
+    const images = await deleteFeedbackImages(
+      collectImageKeys(feedbackId, feedback.screenshot_url),
+    );
+    if (!images.success) return images;
+
+    // ここからは状態が変わっていても消す（画像はもう無い）。投票・コメント・要素などは一緒に消える
     const { data: deletedFeedback, error } = await supabase
       .from('feedbacks')
       .delete()
       .eq('feedback_id', feedbackId)
       .eq('user_id', userId)
-      .eq('status', 'NEW')
-      .select('screenshot_url')
+      .select('feedback_id')
       .maybeSingle();
 
     if (!isNil(error)) return err(new Error(error.message));
     if (isNil(deletedFeedback)) {
       return err(new Error('フィードバックの削除に失敗しました'));
-    }
-
-    for (const key of collectScreenshotKeys(deletedFeedback)) {
-      // 他のフィードバックが参照している画像は削除しない。
-      const reference = await lookupScreenshotReference(key);
-      if (!reference.success) {
-        logger.warn`削除後のスクリーンショットの参照を確認できませんでした: ${reference.error}`;
-        continue;
-      }
-      if (reference.data) continue;
-
-      const deleted = await deleteScreenshot(key);
-      if (!deleted.success) {
-        logger.warn`スクリーンショットを削除できませんでした: ${deleted.error}`;
-      }
     }
     return ok(undefined);
   } catch (e) {

@@ -41,3 +41,15 @@ export const putElementImage = async (
     return err(new Error('要素の画像を保存できませんでした'));
   }
 };
+
+/** 要素の見た目の画像を R2 から取得する。無ければ null を返す。 */
+export const getElementImage = async (
+  feedbackId: string,
+): Promise<Result<R2ObjectBody | null>> => {
+  try {
+    return ok(await getFeedbackImageBucket().get(elementImageKey(feedbackId)));
+  } catch (error) {
+    logger.error`要素の画像を取得できませんでした（feedbackId: ${feedbackId}）: ${error}`;
+    return err(new Error('要素の画像を取得できませんでした'));
+  }
+};

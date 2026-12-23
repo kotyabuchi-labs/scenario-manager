@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { putElementImage } from '../feedbackElementImages';
 
-import { imageFile } from '@/__tests__/helpers/feedbackPosts';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 
 const { put } = vi.hoisted(() => ({ put: vi.fn() }));
 vi.mock('@opennextjs/cloudflare', () => ({

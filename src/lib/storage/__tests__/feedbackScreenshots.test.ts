@@ -2,19 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildScreenshotKey,
-  deleteScreenshot,
   getScreenshot,
   isScreenshotKey,
   putScreenshot,
   validateScreenshotFile,
 } from '../feedbackScreenshots';
 
-import { imageFile } from '@/__tests__/helpers/feedbackPosts';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 
-const { getCloudflareContext, put, deleteObject, get } = vi.hoisted(() => ({
+const { getCloudflareContext, put, get } = vi.hoisted(() => ({
   getCloudflareContext: vi.fn(),
   put: vi.fn(),
-  deleteObject: vi.fn(),
   get: vi.fn(),
 }));
 
@@ -77,13 +75,12 @@ describe('スクリーンショットのR2操作', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getCloudflareContext.mockReturnValue({
-      env: { FEEDBACK_SCREENSHOTS: { put, delete: deleteObject, get } },
+      env: { FEEDBACK_SCREENSHOTS: { put, get } },
     });
   });
 
   it.each([
     ['保存', () => putScreenshot(file)],
-    ['削除', () => deleteScreenshot(KEY)],
     ['取得', () => getScreenshot(KEY)],
   ])('バケットが無ければ%sはエラーを返す', async (_operation, run) => {
     getCloudflareContext.mockReturnValue({ env: {} });
@@ -129,20 +126,5 @@ describe('スクリーンショットのR2操作', () => {
       await file.arrayBuffer(),
       { httpMetadata: { contentType: 'image/webp' } },
     );
-  });
-
-  it('指定したスクリーンショットをR2から削除する', async () => {
-    expect(await deleteScreenshot(KEY)).toEqual({
-      success: true,
-      data: undefined,
-    });
-    expect(deleteObject).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
-
-  it('スクリーンショット領域外のキーではR2を削除しない', async () => {
-    expect((await deleteScreenshot('scenarios/capture.png')).success).toBe(
-      false,
-    );
-    expect(deleteObject).not.toHaveBeenCalled();
   });
 });

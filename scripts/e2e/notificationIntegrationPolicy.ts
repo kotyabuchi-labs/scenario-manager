@@ -347,6 +347,31 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
   },
+  // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
+  'feedback-delete-images': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-delete-image-failed': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-element-image': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-element-image-moderator': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
   // フィードバックの通知。投票した人（outsider）がいる投稿で、投稿者にだけ通知ができることを確かめる。
   'notifications-create-feedback-status-changed': {
     operators: { 'notify-on-status': 'moderator' },

@@ -72,24 +72,6 @@ export const putScreenshot = async (file: File): Promise<Result<string>> => {
   }
 };
 
-/** R2からスクリーンショットを削除する。 */
-export const deleteScreenshot = async (key: string): Promise<Result<void>> => {
-  try {
-    const bucket = getFeedbackImageBucket();
-    if (!isScreenshotKey(key)) {
-      return err(new Error('スクリーンショットのキーが不正です'));
-    }
-    await bucket.delete(key);
-    return ok(undefined);
-  } catch (error) {
-    return err(
-      error instanceof Error
-        ? error
-        : new Error('スクリーンショットを削除できませんでした'),
-    );
-  }
-};
-
 /** R2からスクリーンショットの本文とメタデータを取得する。 */
 export const getScreenshot = async (
   key: string,

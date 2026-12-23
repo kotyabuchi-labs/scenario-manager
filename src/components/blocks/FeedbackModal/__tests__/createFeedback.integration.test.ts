@@ -6,10 +6,10 @@ import { createFeedbackAction } from '../actions';
 import { toFeedbackFormData } from '../feedbackFormData';
 
 import {
-  imageFile,
   readElementsAsModerator,
   readOwnPosts,
 } from '@/__tests__/helpers/feedbackPosts';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 import {
   failNextBucketOperation,
   storedObjects,

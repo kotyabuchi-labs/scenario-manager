@@ -231,7 +231,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 4-1. 画像を先に消す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.rule.image-gone-on-delete`、`feedback.rule.screenshot-file-deleted`
 - 対象ファイル: `src/app/(main)/feedback/adapter.ts`、`__tests__/{adapter.test,deleteFeedback.integration.test}.ts`、`src/lib/storage/feedbackScreenshots.ts`
@@ -242,7 +242,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 4-2. 画像を消せないとき
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.error.delete-image-failed`
 - 対象ファイル: Step 4-1 と同じ
@@ -250,7 +250,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 4-3. 要素の行の連鎖削除
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.rule.cascade-on-delete`
 - 対象ファイル: `deleteFeedback.integration.test.ts`
@@ -258,16 +258,16 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 4-4. 要素の画像の route
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.access.image-moderator-only`
-- 対象ファイル: `src/app/api/feedback/elements/[feedbackId]/image/route.ts`（新規）と単体テスト・統合テスト、`e2e/ledger/contracts/storage-routes.json`、`e2e/storage-routes.spec.ts`
+- 対象ファイル: `src/app/api/feedback/elements/[feedbackId]/image/route.ts`（新規）と単体テスト・統合テスト、`e2e/ledger/{contracts,scenarios}/feedback-element-image.json`（新規。応答も拒否も統合テストで確かめられるので、`e2e/storage-routes.spec.ts` には足さない）
 - 変更内容: ULID の検査 → ログイン → 運営 → 要素の行（RLS を通す）→ R2（`feedbackElementImages.ts` に get を足す）。`Content-Type` は PNG・JPEG・WebP のどれかに限り、`X-Content-Type-Options: nosniff` を付ける。運営には送ったものと同じバイト列が返ることも確かめる
 
 ### Review Checkpoint: Batch 4（区切り1）
 
 - [ ] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow`
-- [ ] `/review-diff` → 修正 → コミット
+- [x] `/review-diff` → 修正 → コミット
 
 ## Batch 5: 添付欄
 
