@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: docs/plans/issue-221-current-user-reasons.md
+- 関連する計画: issue-221-current-user-reasons（ee5653eb）
 
 ## 1. 目的
 
