@@ -21,9 +21,10 @@ const stubBrowserImage = (width: number, height: number) => {
   URL.createObjectURL = vi.fn(() => 'blob:cover');
   URL.revokeObjectURL = vi.fn();
   const drawImage = vi.fn();
+  // 戻り値の型は TypeScript の版で違うので、型は合わせない。
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     drawImage,
-  } as unknown as CanvasRenderingContext2D & GPUCanvasContext);
+  } as never);
   const toBlob = vi
     .spyOn(HTMLCanvasElement.prototype, 'toBlob')
     .mockImplementation((callback, type = '') =>
