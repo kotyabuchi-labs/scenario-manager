@@ -10,6 +10,8 @@ export class ScenarioDetailPage extends BasePage {
   readonly closeControl: Locator;
   readonly backControl: Locator;
   readonly article: Locator;
+  /** 見出しの上の画像。画像の無いシナリオには無い */
+  readonly coverImage: Locator;
   readonly playerCount: Locator;
   readonly playTime: Locator;
   readonly overviewHeading: Locator;
@@ -42,8 +44,10 @@ export class ScenarioDetailPage extends BasePage {
       .getByRole('button', { name: 'シナリオ一覧に戻る' })
       .or(this.pane.getByRole('link', { name: 'シナリオ一覧に戻る' }));
     this.article = this.pane.getByRole('article');
-    this.playerCount = this.statValue('プレイ人数');
-    this.playTime = this.statValue('想定時間');
+    // 飾りの画像（alt が空）なので role では取れない。
+    this.coverImage = this.article.locator('header img');
+    this.playerCount = this.value('プレイ人数');
+    this.playTime = this.value('想定時間');
     this.overviewHeading = this.article.getByRole('heading', {
       name: '概要',
       exact: true,
@@ -73,7 +77,7 @@ export class ScenarioDetailPage extends BasePage {
       name: 'お気に入り',
       exact: true,
     });
-    this.playedCount = this.statValue('プレイ済み');
+    this.playedCount = this.value('プレイ済み');
     this.playedToggle = this.article.getByRole('button', {
       name: 'プレイ済み',
       exact: true,
@@ -88,8 +92,8 @@ export class ScenarioDetailPage extends BasePage {
     });
   }
 
-  /** 見出しの下に並ぶ数値のうち、label の値 */
-  private statValue(label: string) {
+  /** 見出しの下に並ぶ数値と基本情報のうち、label の値 */
+  value(label: string) {
     return this.article
       .getByRole('term')
       .filter({ hasText: new RegExp(`^${label}$`) })

@@ -7430,6 +7430,74 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cc49b31305eb53c2545f28294b708f2d0d5c3a6292bd24394622003d8b76e7f2",
+      "serialGroup": null,
+      "caseId": "scenario-create-cancel",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "serialGroup": null,
+      "caseId": "scenario-create-persists",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "表紙の画像を選んで登録すると、詳細にその画像が表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"表紙の画像を選んで登録すると、詳細にその画像が表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8525f370dfe665ff9c29a4ac0bc3a575c0f8d5b4fb6ec789629b7f5481c501f1",
+      "serialGroup": null,
+      "caseId": "scenario-create-thumbnail",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "選んだ画像を外して登録すると、画像の無いシナリオになる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"選んだ画像を外して登録すると、画像の無いシナリオになる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "19ee547453945ba14ae94b3e78f6e38ad9a30482f9f64d2ac52f3f2dc1f8c534",
+      "serialGroup": null,
+      "caseId": "scenario-create-thumbnail-removed",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -7631,6 +7699,74 @@
       "serialGroup": null,
       "caseId": "profile-dm-persists",
       "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cc49b31305eb53c2545f28294b708f2d0d5c3a6292bd24394622003d8b76e7f2",
+      "serialGroup": null,
+      "caseId": "scenario-create-cancel",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "serialGroup": null,
+      "caseId": "scenario-create-persists",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "表紙の画像を選んで登録すると、詳細にその画像が表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"表紙の画像を選んで登録すると、詳細にその画像が表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8525f370dfe665ff9c29a4ac0bc3a575c0f8d5b4fb6ec789629b7f5481c501f1",
+      "serialGroup": null,
+      "caseId": "scenario-create-thumbnail",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "選んだ画像を外して登録すると、画像の無いシナリオになる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"選んだ画像を外して登録すると、画像の無いシナリオになる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "19ee547453945ba14ae94b3e78f6e38ad9a30482f9f64d2ac52f3f2dc1f8c534",
+      "serialGroup": null,
+      "caseId": "scenario-create-thumbnail-removed",
+      "variant": "creator",
       "binding": "main"
     },
     {

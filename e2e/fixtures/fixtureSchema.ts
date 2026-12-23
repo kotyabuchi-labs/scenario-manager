@@ -11,6 +11,10 @@ export const legacyFilterTagName = (ownerTag: string) =>
 /** シナリオ検索の統合テストのタグ名。前の部分で所有を照合し、後ろの名前でcase内のタグを見分ける。 */
 export const scenarioSearchTagName = (ownerTag: string, name: string) =>
   `search-${ownerTag}-${name}`;
+/** 登録画面のisolatedのcaseで選ぶタグの名前。画面の幅に収まるよう、所有の印は先頭だけを使う。 */
+export const scenarioCreateTagName = (ownerTag: string) =>
+  `create-${ownerTag.slice(0, 12)}`;
+const ISOLATED_PROJECTS = ['chromium', 'mobile-chrome'];
 export const fixtureOwnerSchema = z.strictObject({
   lease: environmentLeaseSchema,
   project: z.string().min(1).max(100),
@@ -200,6 +204,8 @@ export const fixtureManifestSchema = z
         (resource.kind === 'tags' &&
           ((manifest.owner.caseId === 'legacy-suite' &&
             resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+            (ISOLATED_PROJECTS.includes(manifest.owner.project) &&
+              resource.name === scenarioCreateTagName(manifest.ownerTag)) ||
             (manifest.owner.project === 'integration' &&
               resource.name.startsWith(
                 scenarioSearchTagName(manifest.ownerTag, ''),
