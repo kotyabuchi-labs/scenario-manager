@@ -176,7 +176,7 @@ export const errorNotice = cva({
         position: 'sticky',
         bottom: '4',
         // 最後まで送ったとき、留めた分だけ最後の行に重なるのを防ぐ
-        mt: '4',
+        mt: '6',
         zIndex: 'floatingControl',
         // カードを隠す面積を抑えるため、文とボタンを横に並べる
         flexDirection: 'row',
@@ -188,14 +188,14 @@ export const errorNotice = cva({
         borderRadius: 'xl',
         boxShadow: 'card.default',
         // Tab で移った先が、留めた知らせの裏に隠れないようにする
-        '*:has(> &) :is(a, button)': { scrollMarginBottom: '32' },
+        '*:has(> &) :is(a, button)': { scrollMarginBottom: '40' },
         // スマホでは、画面の下に浮かぶナビの上に留める
         mdDown: {
           bottom:
             '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.4))]',
           '*:has(> &) :is(a, button)': {
             scrollMarginBottom:
-              '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.32))]',
+              '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.40))]',
           },
         },
       },
