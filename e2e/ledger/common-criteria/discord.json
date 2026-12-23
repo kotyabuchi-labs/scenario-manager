@@ -1,0 +1,162 @@
+[
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listManageableGuilds",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#default/fetch",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      }
+    ]
+  }
+]

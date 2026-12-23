@@ -88,63 +88,128 @@ describe('セッションの取得の失敗', () => {
     maybeSingle.mockResolvedValue({ data: { user_id: 'user-1' }, error: null });
   });
 
-  describe.each(ROUTES)('%s', (_, get) => {
-    const expectRefused = async (status: number, message: string) => {
+  const expectRefused = async (status: number, error: string) => {
+    for (const [name, get] of ROUTES) {
       const response = await get();
 
-      expect(response.status).toBe(status);
-      expect(await response.json()).toEqual({ error: message });
-      expect(load).not.toHaveBeenCalled();
-    };
+      expect(response.status, name).toBe(status);
+      expect(await response.json(), name).toEqual({ error });
+      expect(load, name).not.toHaveBeenCalled();
+    }
+  };
 
-    it('ログインしていなければ 401 を返し、セッションを読まない', async () => {
+  it(
+    'ログインしていなければ 401 を返し、セッションを読まない',
+    {
+      meta: {
+        commonEvidence: [
+          'sessions-upcoming-signed-out',
+          'sessions-calendar-signed-out',
+          'sessions-calendar-availability-signed-out',
+          'sessions-history-signed-out',
+          'sessions-history-overview-signed-out',
+        ],
+      },
+    },
+    async () => {
       getUser.mockResolvedValue({
         data: { user: null },
         error: new AuthSessionMissingError(),
       });
 
       await expectRefused(401, 'ログインが必要です');
-    });
+    },
+  );
 
-    it('初回の登録を終えていなければ 403 を返し、セッションを読まない', async () => {
+  it(
+    '初回の登録を終えていなければ 403 を返し、セッションを読まない',
+    {
+      meta: {
+        commonEvidence: [
+          'sessions-upcoming-unregistered',
+          'sessions-calendar-unregistered',
+          'sessions-calendar-availability-unregistered',
+          'sessions-history-unregistered',
+          'sessions-history-overview-unregistered',
+        ],
+      },
+    },
+    async () => {
       maybeSingle.mockResolvedValue({ data: null, error: null });
 
       await expectRefused(
         403,
         'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
       );
-    });
+    },
+  );
 
-    it.each([
-      [
-        '認証の問い合わせ',
-        () =>
-          getUser.mockResolvedValue({
-            data: { user: null },
-            error: new AuthRetryableFetchError(AUTH_ERROR, 503),
-          }),
-      ],
-      [
-        '利用者情報の取得',
-        () =>
-          maybeSingle.mockResolvedValue({
-            data: null,
-            error: { message: DB_ERROR, code: '42P01' },
-          }),
-      ],
-    ])('%sに失敗したら 503 を返し、原因の文面を応答に含めない', async (_, fail) => {
-      fail();
+  it(
+    '認証の問い合わせに失敗したら 503 を返し、原因の文面を応答に含めない',
+    {
+      meta: {
+        commonEvidence: [
+          'sessions-upcoming-auth-unavailable',
+          'sessions-calendar-auth-unavailable',
+          'sessions-calendar-availability-auth-unavailable',
+          'sessions-history-auth-unavailable',
+          'sessions-history-overview-auth-unavailable',
+        ],
+      },
+    },
+    async () => {
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: new AuthRetryableFetchError(AUTH_ERROR, 503),
+      });
 
       await expectRefused(
         503,
         '利用者を確認できませんでした。時間をおいて再度お試しください',
       );
-    });
-  });
+    },
+  );
+
+  it(
+    '利用者情報の取得に失敗したら 503 を返し、原因の文面を応答に含めない',
+    {
+      meta: {
+        commonEvidence: [
+          'sessions-upcoming-profile-unavailable',
+          'sessions-calendar-profile-unavailable',
+          'sessions-calendar-availability-profile-unavailable',
+          'sessions-history-profile-unavailable',
+          'sessions-history-overview-profile-unavailable',
+        ],
+      },
+    },
+    async () => {
+      maybeSingle.mockResolvedValue({
+        data: null,
+        error: { message: DB_ERROR, code: '42P01' },
+      });
+
+      await expectRefused(
+        503,
+        '利用者を確認できませんでした。時間をおいて再度お試しください',
+      );
+    },
+  );
 
   it(
     'データベースの失敗で返せないとき、決まった文言だけを返し、原因はログに残す',
-    { meta: { criteria: ['sessions.list.error.api-message-hidden'] } },
+    {
+      meta: {
+        criteria: ['sessions.list.error.api-message-hidden'],
+        commonEvidence: [
+          'sessions-upcoming-load-failure',
+          'sessions-calendar-load-failure',
+          'sessions-calendar-availability-load-failure',
+          'sessions-history-load-failure',
+          'sessions-history-overview-load-failure',
+        ],
+      },
+    },
     async () => {
       const cause = new Error(DB_ERROR);
       load.mockResolvedValue(err(cause));

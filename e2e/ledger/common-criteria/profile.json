@@ -1,0 +1,473 @@
+[
+  {
+    "target": "action:src/app/(main)/profile/actions.ts#updateDiscordDmPreference",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "プロフィールの単一UPDATE。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+          "reference": "src/app/(main)/profile/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "プロフィールの単一UPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/profile/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "プロフィールの単一UPDATE。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+          "reference": "src/app/(main)/profile/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "プロフィールの単一UPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/profile/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "プロフィールの単一UPDATEを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/profile/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/profile/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+          "reference": "src/app/(main)/profile/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/profile/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:set_current_user_discord_dm",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261223110000_set_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "SQL の書き込みは1文だけで、途中まで保存された状態にならない",
+          "reference": "supabase/migrations/20261223110000_set_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261223110000_set_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:126cc1b1c594bb702ba9244e65063717d7f0a97ac8173d5615540a277848513f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:231ec387c1dc2b818c6f1884307e214ebfdd0d27b0805d6885f5e07b60158753",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:3177c90ed866e940d6bd55b037266a4a8b24aed04eb6448c7cc8a1c81081fd42",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:344248c2aa2ed985cc4d0ddd0e489d21408b79cbd8ca387ce82c55a05a417e18",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:3aaf81f44346594d6b22d07596893dcd51fa13f3ce8ab6d17f6fb14773768968",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/_components/ProfileEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:68b0e4640f77eec1d8735e45ca09cf3fc53f6ffa57a7d0fbe8c9b798240b332b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/app/(main)/profile/_components/ProfileAccountSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/profile/_components/ProfileAccountSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileAccountSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileAccountSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileAccountSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/profile/_components/ProfileEditForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileEditForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileEditForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/profile/_components/ProfileEditForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/_components/ProfileFormFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:f6e9904e2e21844b4bf148bf49d22e9153886fa5afa9090a855cda40a09d4e63",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:f7528e1f741760b9e1a2a7cff72fbba6b55d8dd3b564aa19fa7cca19b2a135a7",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx"
+    }
+  }
+]

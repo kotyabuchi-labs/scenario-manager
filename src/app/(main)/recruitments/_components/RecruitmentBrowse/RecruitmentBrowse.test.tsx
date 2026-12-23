@@ -56,6 +56,11 @@ const result = (sessionName: string): PublicSearchResult => ({
   totalCount: 1,
 });
 
+// 選ぶだけで URL の長さの上限を超える
+const systems = [
+  createScenarioSystem({ systemId: 'x'.repeat(8000), name: '長い条件' }),
+];
+
 const setup = (firstPage = result('最初の募集')) => {
   const queryClient = createTestQueryClient();
   vi.mocked(getQueryClient).mockReturnValue(queryClient);
@@ -74,7 +79,7 @@ const setup = (firstPage = result('最初の募集')) => {
     { pages: [firstPage], pageParams: [0] },
   );
   const { container } = render(
-    <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
+    <RecruitmentBrowse systems={systems} fetcher={fetcher} />,
     { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
   );
 
@@ -89,8 +94,35 @@ const setup = (firstPage = result('最初の募集')) => {
   return { fetcher, onUrlUpdate, queryClient, search, user, view };
 };
 
+const INVALID_SEARCH_GUIDE =
+  'この検索条件では一覧を表示できません。キーワード（200文字以内）や開催日などの条件を見直してください。';
+
+const renderInvalidSearch = ({ isDetailOpen }: { isDetailOpen: boolean }) => {
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(
+      Response.json({ error: '検索条件が正しくありません' }, { status: 400 }),
+    );
+  render(
+    <TwoPaneStateContext.Provider
+      value={{ isDetailOpen, isListVisible: true, openedInApp: false }}
+    >
+      <RecruitmentBrowse systems={[]} fetcher={fetcher} />
+    </TwoPaneStateContext.Provider>,
+    {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: `?q=${'あ'.repeat(201)}`,
+      }),
+    },
+  );
+  return userEvent.setup();
+};
+
 // Ark UI の絞り込みパネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
-describe('募集一覧', { timeout: 15_000 }, () => {
+vi.setConfig({ testTimeout: 15_000 });
+
+describe('募集一覧', () => {
   it('初期結果がない場合に URL の条件で最初のページを1回だけ取得する', async () => {
     const queryClient = createTestQueryClient();
     const fetcher = vi
@@ -281,27 +313,21 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     );
   });
 
-  it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {
+  it('URL が長すぎる条件では取得せず、URLと結果を保つ', async () => {
     const { fetcher, onUrlUpdate, search, user, view } = setup();
-    const keyword = 'あ'.repeat(900);
-    const input = screen.getByRole('searchbox', { name: 'キーワード' });
-    const submitLongKeyword = async () => {
-      fireEvent.change(input, { target: { value: keyword } });
-      await user.keyboard('{Enter}');
-    };
-    await user.click(input);
-    await submitLongKeyword();
+    const system = screen.getByRole('button', { name: '長い条件' });
+    await user.click(system);
 
     const firstAlert = await view.findByRole('alert');
     expect(firstAlert).toHaveTextContent(SEARCH_QUERY_TOO_LONG_MESSAGE);
-    expect(input).toHaveValue('');
+    expect(system).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText('最初の募集')).toBeVisible();
     expect(screen.getByRole('link', { name: /最初の募集/ })).toHaveAttribute(
       'href',
       `/recruitments/${createPublicSession().gameSessionId}`,
     );
 
-    await submitLongKeyword();
+    await user.click(system);
     await waitFor(() => expect(firstAlert).not.toBeInTheDocument());
     expect(view.getByRole('alert')).toHaveTextContent(
       SEARCH_QUERY_TOO_LONG_MESSAGE,
@@ -316,6 +342,34 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     expect(view.queryByRole('alert')).not.toBeInTheDocument();
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
   });
+
+  it(
+    '201文字以上のキーワードで Enter を押すと、欄にエラーを出し、URLと結果を保つ',
+    { meta: { criteria: ['recruitments.list.validation.keyword-too-long'] } },
+    async () => {
+      const { fetcher, onUrlUpdate, search, user } = setup();
+      const input = screen.getByRole('searchbox', { name: 'キーワード' });
+      fireEvent.change(input, { target: { value: 'あ'.repeat(201) } });
+      await user.type(input, '{Enter}');
+
+      await waitFor(() =>
+        expect(input).toHaveAccessibleDescription(
+          'キーワードは200文字以内で入力してください',
+        ),
+      );
+      expect(input).toBeInvalid();
+      expect(input).toHaveValue('あ'.repeat(201));
+      expect(screen.getByText('最初の募集')).toBeVisible();
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+
+      // 短くするとエラーが消え、検索できる
+      fetcher.mockResolvedValueOnce(Response.json(result('港町の募集')));
+      await search('港町');
+      expect(await screen.findByText('港町の募集')).toBeVisible();
+      expect(input).toBeValid();
+    },
+  );
 
   it('検索の確定で先に取得を1回だけ始め、shallow で URL に書く', async () => {
     const { fetcher, onUrlUpdate, queryClient, search } = setup();
@@ -512,31 +566,102 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     expect(loadMore).not.toBeInTheDocument();
   });
 
-  it('初回取得が失敗したときは再試行でき、取得に成功すると一覧を表示する', async () => {
-    const queryClient = createTestQueryClient();
-    const user = userEvent.setup();
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
+  it(
+    '取得に失敗すると、検索条件を保ったまま再試行でき、成功すると一覧を表示する',
+    { meta: { criteria: ['recruitments.error.search-retry'] } },
+    async () => {
+      const queryClient = createTestQueryClient();
+      const user = userEvent.setup();
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(null, { status: 503 }))
+        .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
 
-    const { container } = render(
-      <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
-      { wrapper: createQueryTestWrapper({ queryClient }) },
-    );
-    // Ark の Combobox が body 直下に足す読み上げ用の role="alert" を除く
-    const alert = await within(container).findByRole('alert');
-    expect(alert).toHaveTextContent('一覧を取得できませんでした');
-    expect(
-      screen.queryByText('条件に合う募集はありません'),
-    ).not.toBeInTheDocument();
-    await user.click(within(alert).getByRole('button', { name: '再試行' }));
-    expect(
-      await screen.findByRole('link', { name: '再試行後の募集' }),
-    ).toBeVisible();
-    expect(alert).not.toBeInTheDocument();
-    expect(fetcher).toHaveBeenCalledTimes(2);
-  });
+      const { container } = render(
+        <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
+        {
+          wrapper: createQueryTestWrapper({
+            queryClient,
+            searchParams: '?q=港町',
+          }),
+        },
+      );
+      // Ark の Combobox が body 直下に足す読み上げ用の role="alert" を除く
+      const alert = await within(container).findByRole('alert');
+      expect(alert).toHaveTextContent('一覧を取得できませんでした');
+      expect(
+        screen.queryByText('条件に合う募集はありません'),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
+      expect(screen.getByRole('searchbox', { name: 'キーワード' })).toHaveValue(
+        '港町',
+      );
+
+      await user.click(within(alert).getByRole('button', { name: '再試行' }));
+      expect(
+        await screen.findByRole('link', { name: '再試行後の募集' }),
+      ).toBeVisible();
+      expect(alert).not.toBeInTheDocument();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(fetcher.mock.calls[1]?.[0]).toBe(fetcher.mock.calls[0]?.[0]);
+    },
+  );
+
+  it(
+    '受け付けられない条件の URL で一覧を開くと、再試行ではなく条件の見直しを促す',
+    { meta: { criteria: ['recruitments.error.search-invalid'] } },
+    async () => {
+      renderInvalidSearch({ isDetailOpen: false });
+
+      expect(await screen.findByText(INVALID_SEARCH_GUIDE)).toHaveRole('alert');
+      expect(
+        screen.queryByRole('button', { name: '再試行' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('条件に合う募集はありません'),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.getByRole('searchbox', { name: 'キーワード' }),
+        ).toHaveAccessibleDescription(
+          'キーワードは200文字以内で入力してください',
+        ),
+      );
+    },
+  );
+
+  it(
+    '受け付けられない条件の URL で詳細を開くと、左の一覧と絞り込みでも条件の見直しを促す',
+    { meta: { criteria: ['recruitments.error.search-invalid'] } },
+    async () => {
+      const user = renderInvalidSearch({ isDetailOpen: true });
+
+      expect(await screen.findByText(INVALID_SEARCH_GUIDE)).toHaveRole('alert');
+      expect(
+        screen.queryByRole('button', { name: '再試行' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('条件に合う募集はありません'),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
+      const filter = within(
+        await screen.findByRole('dialog', { name: '絞り込み' }),
+      );
+      await waitFor(() =>
+        expect(
+          filter.getByRole('searchbox', { name: 'キーワード' }),
+        ).toHaveAccessibleDescription(
+          'キーワードは200文字以内で入力してください',
+        ),
+      );
+      expect(
+        filter.getByRole('button', { name: 'この条件で表示' }),
+      ).toBeVisible();
+    },
+  );
 
   it('絞り込みボタンからシートを開き、件数ボタンで一覧に戻る', async () => {
     const { user } = setup();

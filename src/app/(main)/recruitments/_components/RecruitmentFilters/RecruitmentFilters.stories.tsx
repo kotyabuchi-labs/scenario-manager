@@ -4,20 +4,11 @@ import {
   RecruitmentFilters,
   type RecruitmentFiltersProps,
 } from './RecruitmentFilters';
+import { DEFAULT_SEARCH_FORM_VALUES } from './schema';
 
-import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
 import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { SearchFormValues } from './schema';
-
-const defaultValues: SearchFormValues = {
-  systems: [],
-  phases: [...PUBLIC_SEARCH_PHASES],
-  dateFrom: '',
-  dateTo: '',
-  q: '',
-};
 
 const previewColumn = css({ w: 'sidePanelWidth', maxW: 'full' });
 
@@ -33,7 +24,7 @@ const meta = {
       { systemId: 'shinobigami', name: 'シノビガミ' },
       { systemId: 'double-cross', name: 'ダブルクロス' },
     ],
-    values: defaultValues,
+    values: DEFAULT_SEARCH_FORM_VALUES,
     onChange: () => true,
     onClear: () => {},
   },
@@ -50,7 +41,7 @@ const meta = {
           }}
           onClear={() => {
             args.onClear();
-            updateArgs({ values: defaultValues });
+            updateArgs({ values: DEFAULT_SEARCH_FORM_VALUES });
           }}
         />
       </div>
@@ -81,7 +72,7 @@ export const InvalidDateRange: Story = {
   name: '範囲エラー',
   args: {
     values: {
-      ...defaultValues,
+      ...DEFAULT_SEARCH_FORM_VALUES,
       dateFrom: '2026-12-20',
       dateTo: '2026-12-01',
     },

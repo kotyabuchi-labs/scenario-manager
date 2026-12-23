@@ -1,0 +1,1265 @@
+[
+  {
+    "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/calendar/availability/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/calendar/availability/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/calendar/availability/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "sessions-calendar-availability-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "sessions-calendar-availability-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "sessions-calendar-availability-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "sessions-calendar-availability-profile-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "データの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "sessions-calendar-availability-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "sessions-calendar-availability-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/sessions/calendar/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/calendar/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/calendar/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/calendar/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "sessions-calendar-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "sessions-calendar-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "sessions-calendar-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "sessions-calendar-profile-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "データの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "sessions-calendar-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "sessions-calendar-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/sessions/history/overview/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/history/overview/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/history/overview/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "notApplicable": {
+          "reason": "リクエスト入力による検索条件や対象指定がない",
+          "reference": "src/app/api/sessions/history/overview/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/history/overview/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "sessions-history-overview-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "sessions-history-overview-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "sessions-history-overview-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "sessions-history-overview-profile-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "データの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "sessions-history-overview-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "sessions-history-overview-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/sessions/history/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "sessions-history-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "sessions-history-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "sessions-history-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "sessions-history-profile-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "データの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "sessions-history-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "sessions-history-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/history/route.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/sessions/search/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "notApplicable": {
+          "reason": "ゲストにも公開されている読み取りAPI",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "ゲスト公開のAPI",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "公開募集の検索のみ。本人認証・登録情報照会を伴わない",
+          "reference": "src/app/api/sessions/search/route.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "sessions-upcoming-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "sessions-upcoming-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "sessions-upcoming-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "sessions-upcoming-profile-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "データの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "sessions-upcoming-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "sessions-upcoming-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/sessions/upcoming/route.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "呼出元が確認したuserIdを受け取り、認証サービスや利用者の登録確認を担当しない",
+          "reference": "src/app/(main)/sessions/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:create_session_transaction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "src/app/(main)/sessions/new/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "constraint-violation",
+            "expectation": "同じ利用者を2回招待すると、セッションのINSERTのあとで参加者の主キー違反になる。RPCの失敗後に、セッションも作成者の参加行も残らない。",
+            "evidence": [
+              {
+                "case": "session-create-rpc-atomic",
+                "variants": ["duplicate-invited"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+          "reference": "supabase/migrations/0019_fix_null_validation_and_atomic_replace.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/app/(main)/sessions/new/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:replace_availability_time_blocks",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+          "reference": "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "置換更新RPCは独立した読み取り結果を公開しない。前提情報取得失敗はprecondition-read、書込み途中の失敗はwrite-result/atomic-operationで検証する",
+          "reference": "supabase/migrations/0033_authorize_replace_availability_time_blocks.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:replace_confirmed_schedule_time_blocks",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "constraint-violation",
+            "expectation": "creator-only/keeper-onlyを独立に、正常枠とDB制約違反の不正枠を混在させてRPC全置換を試みる。RPC失敗後も旧確定枠・schedule_date・schedule_phaseがすべて元のままで、途中の削除やセッション更新が残らない。",
+            "evidence": [
+              {
+                "case": "schedule-rpc-atomic",
+                "variants": ["creator-atomic-failure", "keeper-atomic-failure"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+          "reference": "supabase/migrations/0032_record_schedule_confirmed_at_in_rpc.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:request_character_sheets",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "src/app/(main)/sessions/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一DBトランザクションで実行するRPC。通常処理のDELETEや自動ロールバックはatomic-operationで確認し、失敗時に別途保存済みデータを削除する補償処理はない",
+          "reference": "src/app/(main)/sessions/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/app/(main)/sessions/[id]/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      }
+    ]
+  }
+]

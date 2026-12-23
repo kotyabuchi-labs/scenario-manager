@@ -247,6 +247,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 プロフィール項目の入力規則・登録のエラーは [requirements-profile.md](requirements-profile.md) の 5.4・7 を参照する。
 
 ```criteria
@@ -278,6 +280,18 @@
   kind: behavior
   status: active
   statement: Discordのアイコンの取得か差し替えが失敗しても、登録済みの利用者はログインでき、プロフィール画像は前のまま表示される
+- id: auth.avatar.first-registration-failure
+  kind: behavior
+  status: active
+  statement: 新規登録のときにDiscordのアイコンの取得に失敗しても登録は完了し、プロフィール画像は未設定で保存される
+- id: auth.error.session-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン状態の問い合わせに失敗した利用者がホームを開くと、ランディングへ移らずに認証状態を確認できなかった旨と再試行が表示される
+- id: auth.error.global-state-unknown
+  kind: behavior
+  status: active
+  statement: 共通のヘッダーで認証または登録済みの利用者情報の問い合わせに失敗した場合、未ログインや新規登録の状態に切り替わらず、確認できなかった旨と再試行が表示される
 ```
 
 ## 8. 非機能要件
@@ -358,6 +372,12 @@
   status: accepted
   decision: プロフィール画像はDiscordのアイコンに合わせ、ログインのたびに変更を反映する。画像の同期が失敗してもログインを止めない
   reason: プロフィールの画像はDiscord側で変更するという決定（profile.decision.avatar-discord-only）と整合させるため
+- id: auth.decision.avatar-internal-only
+  status: accepted
+  decision: 保存するプロフィール画像は、アプリに写したDiscordのアイコンだけにする。写せなかったとき・Discordで画像を設定していないとき・開発環境では未設定にして代わりの表示を出し、次のログインで取り直す。すでに保存されているそれ以外の値は、制約を加えるときに未設定へ直す
+  reason: DiscordのアイコンのURLにはDiscordのアカウントIDが入る。画像は誰でも読めるので、URLのまま保存すると users.access.private-account-fields を守れない。写したパスに残るアイコンのハッシュからは、アカウントIDを逆算できない
+  rejected:
+    - 写せなかったときだけDiscordのURLを保存する: その間、アカウントIDを誰でも読める
 ```
 
 ## 10. 未決定事項

@@ -8,6 +8,10 @@ import {
   serializeBaseline,
 } from './baseline';
 import {
+  compareCommonCriteria,
+  serializeCommonPending,
+} from './commonCriteria';
+import {
   evaluateCriteriaCoverage,
   readCriteriaComparison,
   serializeCriteriaPending,
@@ -126,16 +130,28 @@ export const refreshLedger = async (
       : coreIssues;
   if (issues.length)
     throw new Error(`不足を増やす更新はできません: ${JSON.stringify(issues)}`);
-  const criteria =
+  const criteriaBase =
     mode === 'update'
-      ? evaluateCriteriaCoverage(
-          state.criteriaState,
-          readCriteriaComparison(root, revisions.head),
-        )
+      ? readCriteriaComparison(root, revisions.head)
       : undefined;
+  const criteria = isNil(criteriaBase)
+    ? undefined
+    : evaluateCriteriaCoverage(state.criteriaState, criteriaBase);
   if (criteria?.issues.length)
     throw new Error(
       `criteria の不足基準を更新できません: ${JSON.stringify(criteria.issues)}`,
+    );
+  const common = isNil(criteriaBase)
+    ? undefined
+    : compareCommonCriteria(
+        root,
+        revisions.head,
+        state,
+        criteriaBase.requirements.entries,
+      );
+  if (common?.issues.length)
+    throw new Error(
+      `共通要件の不足基準を更新できません: ${JSON.stringify(common.issues)}`,
     );
   const history = readSurfaceStateAtRevision(root, revisions.head);
   const working = readWorkingSurfaceState(root);
@@ -197,6 +213,12 @@ export const refreshLedger = async (
       root,
       ARTIFACTS.criteriaPending,
       serializeCriteriaPending(criteria.pending),
+    );
+  if (!isNil(common))
+    writeArtifact(
+      root,
+      ARTIFACTS.commonPending,
+      serializeCommonPending(common.pending),
     );
   writeArtifact(root, SURFACE_ARTIFACTS.pending, pending);
   if (shouldCreateCoreMigrations)

@@ -5,6 +5,7 @@ import {
   CRITERIA_ID,
   REQUIREMENTS_DIR,
   readRequirementsFrom,
+  requiresIntegration,
 } from './criteria';
 import { parseArtifact } from './ledgerArtifacts';
 import { criterionDowngradeDelta } from './policy';
@@ -26,7 +27,10 @@ const pendingSchema = z.strictObject({
 
 type CriteriaPending = z.infer<typeof pendingSchema>;
 type Requirements = ReturnType<typeof readRequirements>;
-type CriteriaLinks = ReturnType<typeof readCriteriaLinks>;
+type CriteriaLinks = Pick<
+  ReturnType<typeof readCriteriaLinks>,
+  'links' | 'problems'
+>;
 type CaseLink = Pick<LedgerCase, 'caseId' | 'layer' | 'status'> & {
   id: string;
   file: string;
@@ -119,11 +123,18 @@ export const evaluateCriteriaCoverage = (
       });
       continue;
     }
+    if (!isNil(covered.scope)) {
+      issues.push({
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: link.id,
+        message: `${link.id} は共通要件です。satisfies・meta.criteria ではなく e2e/ledger/common-criteria に、入口ごとの証拠を書いてください`,
+      });
+      continue;
+    }
     const isCountable = !('caseId' in link) || link.status === 'implemented';
-    const requiresIntegration =
-      covered.kind === 'invariant' || covered.kind === 'authorization';
     const counts =
-      isCountable && (!requiresIntegration || link.layer === 'integration');
+      isCountable &&
+      (!requiresIntegration(covered) || link.layer === 'integration');
     covered.links.push({ ...link, counts });
     const layer = covered.layers[link.layer] ?? { links: 0, qualifying: 0 };
     covered.layers[link.layer] = layer;
@@ -149,8 +160,9 @@ export const evaluateCriteriaCoverage = (
     ];
   });
   const criteria = [...active.values()];
+  // 共通要件の不足は、入口ごとに commonCriteria.ts が数える。
   const pending = criteria.filter(
-    ({ links }) => !links.some(({ counts }) => counts),
+    ({ scope, links }) => isNil(scope) && !links.some(({ counts }) => counts),
   );
   if (!isNil(base.pending)) {
     const previouslyActive = new Set(formerlyActive.map(({ id }) => id));

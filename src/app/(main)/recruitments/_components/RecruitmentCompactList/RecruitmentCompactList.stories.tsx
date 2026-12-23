@@ -36,7 +36,6 @@ const filters = {
   systems,
   values: { q: '', phases: DEFAULT_PUBLIC_PHASES, systems: [] },
   onChange: () => true,
-  onClear: () => {},
 };
 
 const meta = {
@@ -86,6 +85,11 @@ export const Empty: Story = {
   args: { sessions: [], totalCount: 0 },
 };
 
+export const InvalidSearch: Story = {
+  name: '受け付けられない条件',
+  args: { sessions: [], totalCount: undefined, isInvalidSearch: true },
+};
+
 export const Loading: Story = {
   name: '読み込み中',
   args: {
@@ -93,5 +97,12 @@ export const Loading: Story = {
     totalCount: 0,
     isLoading: true,
     isInitialLoading: true,
+  },
+};
+
+export const FilterOpen: Story = {
+  name: '絞り込みを開いた状態',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '絞り込み' }));
   },
 };

@@ -11,6 +11,9 @@
 - 詳細: [requirements-sessions-detail.md](requirements-sessions-detail.md)
 - 参加申請・承認・辞退: [requirements-sessions-participation.md](requirements-sessions-participation.md)
 - 一覧: [requirements-sessions-list.md](requirements-sessions-list.md)
+- 作成時の失敗: [requirements-sessions-new.md](requirements-sessions-new.md)
+- 履歴の取得失敗: [requirements-sessions-history.md](requirements-sessions-history.md)
+- 募集の取得失敗: [requirements-recruitments.md](requirements-recruitments.md)
 
 ## 2. 利用者と権限
 
@@ -90,6 +93,10 @@
 閲覧の権限は ## 2 の criteria が正本。DB の行の状態についての約束は、この文書には無い。
 
 ## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
+限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
 
 入力は無い。見られないセッションの表示は `sessions.access.followers-only-not-found`。
 

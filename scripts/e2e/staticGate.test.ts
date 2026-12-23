@@ -10,7 +10,9 @@ import {
 } from 'vitest';
 
 import { baselineDigest, pendingKey, serializeBaseline } from './baseline';
+import { serializeCommonPending } from './commonCriteria';
 import { serializeCriteriaPending } from './criteriaCoverage';
+import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
   CRITERIA_ID_FIXTURE,
@@ -268,6 +270,11 @@ const save = (root: string, state: StaticState) => {
     root,
     ARTIFACTS.criteriaPending,
     serializeCriteriaPending(emptyCriteriaCoverage().pending),
+  );
+  writeArtifact(
+    root,
+    ARTIFACTS.commonPending,
+    serializeCommonPending(emptyCommonCoverage().pending),
   );
 };
 
@@ -535,6 +542,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       baselineDigest: baselineDigest(state.baseline),
       registrations: state.registrations,
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
     });
     expect(
       Object.values(ARTIFACTS).map((file) => readArtifact(root, file)),

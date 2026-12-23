@@ -868,7 +868,214 @@
       "legacy": []
     },
     {
-      "base": "a9f74304540ffecd2ca19a8aefce828c5fc0a6c1",
+      "base": "aeedcb80f755b6ab6f51d96bc838eccfee7010b8",
+      "policy": [
+        {
+          "deltaId": "0750bc4bf47fae4eb15cdce4051c358e3d5b76b9d61b38ece9480d199863250f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "1d25fd060687b22fbd2076948d1ac841fc94736f8cbc38ccef40fa5fd58db0f2",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "23d22c28d5987133740b4899a97fcb15f1a30427add0bf2295ca9c04fa9aabab",
+          "reason": "絞り込みの開閉の確認先を、シートとボタンからダイアログの開閉に替えた。画面での確認の手順は減らしていない",
+          "reference": "e2e/ledger/scenarios/compact-list-stories.json"
+        },
+        {
+          "deltaId": "38c12e07ace2c0da6f7919494b2867ca5e71be32c387f58d0008d135d1d7cdb8",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "394fed7fcd2d3a57f787f688568b7b527b2e49747f4a3735de50b980d7a46025",
+          "reason": "入力欄の部品を分けて操作の ID が変わったので、確認先を新しい ID に替えた。画面での確認は変えていない",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "395b3c7e02f5fff2a5b0dc5dc5dadc974d02f7a6a2e0fef68268fcd9c6156d4f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "3fa14faa158a9392a1bc4bd5a1487cbe4cf96309f4488b69cd5fe877b0ceb235",
+          "reason": "確認先の操作の ID を新しいものに替え、期待する結果を、まとめて反映する動きに合わせた",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "3fbccbdfee6e266165bb1e3b045553193afa7a25a26137094da8848eb8f53128",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "40e2ec1a57bbb4f47d5290f9a20af5d44c5a2c600344e4819630c0234d9c3d5d",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "44ba78abdf1f90889e298e4a91589dab3051ada1168e8c477351a8617bd17e7b",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "54e43006685933de1a5e6851a686935c8562c55169ac443a5505a68b1e627cec",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "56c24ca685c67b6655c3b3860cbb727a1464aa8e42d119e295b4c0ab36a99221",
+          "reason": "入力欄の部品を分けて操作の ID が変わったので、確認先を新しい ID に替えた。画面での確認は変えていない",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "578b1a2bb67c395b49d5f465169e1870c864b69f96052d7f688e3ebbd0b59e9f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "57f31eee9acf4e81133642f9763c893c93319094189873afde1895cf60bee5a0",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "594b53f0e5a0f6692bc839480f96263fae6007f1f4b52d0f2835f6f0b77d1627",
+          "reason": "ダイアログの部品を共有にして操作の ID が変わったので、確認先を新しい ID に替えた。もとの確認は残している",
+          "reference": "e2e/ledger/scenarios/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "62d9ce8753edee8a98b92e1ef5e041aae253f8eb762cc8818824c321f0c8ae51",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "79c7fb8fb38259470aa713386e6ad1b4ac9049e3553c3572f30d903f3cd672a7",
+          "reason": "絞り込みの開閉がシートとボタンの2つの操作から、ダイアログの開閉の1つの操作に変わった。開く・閉じる・フォーカスが戻る確認は、ダイアログの開閉の契約に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "80620804613cd0ac768306641bcbbeff3d1ad2d037bd01714d968f34e12661f8",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "848bd0c813a8c3ac8d82a3c99b3557157e3ca4d703b2ca56c7d7f168c702cd2a",
+          "reason": "絞り込みの開閉がシートとボタンの2つの操作から、ダイアログの開閉の1つの操作に変わった。開く・閉じる・フォーカスが戻る確認は、ダイアログの開閉の契約に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "8c7d99d2eab6492b56b1cb7a789e47a9e59b9596022b3c0bec181d3a52fae285",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "8d605e41295620c04f691e64e4132bb93890ec208e3c5785c2d8bcf5fc3203d9",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "906d49fbbfefaea5ecfde6ac4b5a9667e7c920f1b3e6911a8c3935935296eeba",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "9262136f07f443316455da7b63720e294a2ee64f218a9e824b58be4db8375817",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "9558799042a19ca9986655988b58d3dc3d05feff938d9e73cd36d15724d513da",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "9feec5b105664e02a613c1c3e4ee6662342e94e6cd599a678232510f978146cb",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "ace23f58965ecd252ec65aabe20f20925ef15652f4bf4cfc26b13837e4bd96b7",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "c12a1e948eac09e91a76d6a7dabf09cf253848374b742815ea1f736c7074798a",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "cff2800197679fd2ca73ef08e6d45d66ae00be287214474ef95826910dc62569",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "d3a0debfbff9593e9c43e978946b8f311febf443ccb8ab767d50168de0e2ed0f",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "d45b5d1ecfaf0956de1fd8b75dd3cb21c584f54bfabeb4fbeb0062eed2fa3547",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "d6ec9254f6a97bd9fa672defb98c7b6edaf02258f8d33a3e87fac69da245acc4",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "e1dca38fb5b75bac8b109c0b5cc3c5316170e599a364db472c59b01c50bd19aa",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "eae13bdae7a0ead20457c24708f0d32f3ee345037429a655d884b432eaa0cd46",
+          "reason": "ダイアログの部品を共有にして操作の ID が変わったので、確認先を新しい ID に替えた。もとの確認は残している",
+          "reference": "e2e/ledger/scenarios/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "ec20f252ed6dcd73fda9b37c495233e490ee1e880afc0147bae7baf2e99e7a85",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "f2bf6c3dd2fc662d7d6b17998e4d7c9826205e65e9e5f301d88e8f8bae688924",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
+      "policy": [
+        {
+          "deltaId": "332a4ca61d45dafcbc036f2939e9a3c4631bf9f56887467f1dd1d26714d65343",
+          "reason": "外側を押しても閉じない決定に変えたため、外側で閉じたときのフォーカスの約束をやめ、Esc・閉じるボタン・「この条件で表示」で閉じたときの約束（filter-close-focus）に置き換えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "34f52eb4ab2eae479357f9844d3488fa9b523a77ee8a7625ccf541c216c8c566",
+          "reason": "外側を押すと閉じて変更を捨てる約束をやめ、Esc か閉じるボタンで捨てる約束（close-discards）と、外側を押しても残る約束（outside-keeps）に分けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "45ae37f04cffc7162ef57bfa6bd5dd26dbda37c8753acc644fa47c752f300fb3",
+          "reason": "絞り込みのダイアログの契約の期待を、外側の余白で閉じる確認から、右の詳細を押す・入力しても閉じずに条件が残る確認に替えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "5136469cec95bb09fc6526606866301fbb7596140ba4470506e291708c927531",
+          "reason": "検索の失敗を、再試行できる一時的な障害（search-retry）と、条件の見直しが要る誤り（search-invalid）に分け、それぞれにテストを結び付けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.keyword-limit"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "a10c9fc0fe8a3bd4280d3d187fbc901fc003a1f9",
       "policy": [
         {
           "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",

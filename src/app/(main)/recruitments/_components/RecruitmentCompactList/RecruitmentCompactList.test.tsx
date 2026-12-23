@@ -29,7 +29,6 @@ const defaultProps = {
       dateFrom: '2026-12-01',
     },
     onChange: () => true,
-    onClear: () => {},
   },
   publicSort: 'date_asc',
   totalCount: 2,
@@ -116,7 +115,7 @@ describe('RecruitmentCompactList', () => {
     );
   });
 
-  it('絞り込みボタンでシートを開き、件数ボタンで閉じる', async () => {
+  it('絞り込みボタンでダイアログを開き、条件を変えていなければ件数ボタンで閉じる', async () => {
     const user = userEvent.setup();
     render(<RecruitmentCompactList {...defaultProps} />);
 

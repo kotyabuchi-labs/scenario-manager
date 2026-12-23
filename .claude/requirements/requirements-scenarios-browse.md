@@ -401,6 +401,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: 縮めた一覧の「絞り込み」で開いたダイアログでは、選んだ条件は「この条件で表示」を押すまで結果に反映されず、押さずに閉じると選ぶ前の条件に戻る
+- id: scenarios.browse.two-pane.filter-outside-keeps
+  kind: behavior
+  status: active
+  statement: 縮めた一覧の絞り込みのダイアログを開いたまま、右の詳細などダイアログの外を押しても、ダイアログは閉じず、変えた条件が残る
 ```
 
 ### 5.7 カードのお気に入りボタン
@@ -432,6 +436,8 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
 表は概要で、約束の正本は下の criteria。
 
@@ -470,6 +476,14 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: ログイン済みの利用者が一覧を開いたとき、分類の件数の取得に失敗すると、分類の「すべて」「お気に入り」「プレイ済み」「未プレイ」に件数は表示されない
+```
+
+
+```criteria
+- id: scenarios.browse.error.favorite-state
+  kind: behavior
+  status: active
+  statement: シナリオ一覧で自分のお気に入り状態の取得に失敗した場合、各カードのお気に入りを未登録として表示せず、状態を確認できなかったことと再試行の導線を表示する
 ```
 
 ## 8. 非機能要件

@@ -79,6 +79,25 @@ describe('criteria の結び付きと不足', () => {
     expect(result.pending).toEqual(pending());
   });
 
+  it('共通要件は入口ごとの台帳に任せ、直接の結び付けを拒否して不足に数えない', () => {
+    const state = stateFor(criterionFixture({ scope: ['screen'] }));
+    state.caseLinks.push(caseLink);
+
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(),
+    });
+
+    expect(result.issues).toEqual([
+      {
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: ID,
+        message: expect.stringContaining('e2e/ledger/common-criteria'),
+      },
+    ]);
+    expect(result.pending).toEqual(pending());
+  });
+
   it('skipのテストはIDと位置を報告し、結び付きを作らない', () => {
     const repo = createGithubEventGit();
     repos.push(repo);

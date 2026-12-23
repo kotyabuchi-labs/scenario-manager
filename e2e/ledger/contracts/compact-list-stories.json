@@ -75,7 +75,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:78396fd3ae5fc1eeb54333de239ffde2213c205aea8a811643d17afb8fc8a58e",
+    "target": "surface:247a180026d0c8916405fbd32d9cd6cc8822e74a67663e12c2c555d5a5f8f89c",
     "classification": "support",
     "requirements": [
       {
@@ -100,16 +100,18 @@
     "notApplicable": []
   },
   {
-    "target": "surface:be98fe2634af632756b3ba7ae07a83c9e3d3777fcd15c4d30f3004371ebc8712",
+    "target": "surface:360b4d6f77cd463a227ce096f43227112942c7c98d6a65f3227b4d0e26896234",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの募集の縮めた一覧Storyで「絞り込み」ボタンを押すと絞り込みシートが開き、閉じるとボタンが閉じた状態に戻る。",
+        "expectation": "1920pxの募集の縮めた一覧Storyで「絞り込み」を押すと絞り込みのダイアログが開き、Escか下のボタンで閉じるとボタンが閉じた状態に戻る。1920pxの募集詳細Storyでは、ダイアログが左の一覧と同じ位置に重なり、Esc・閉じるボタン・「この条件で表示」のどれで閉じても「絞り込み」にフォーカスが戻る。右の詳細の余白を押す・入力欄に入力する・Tabで詳細へ移るときは閉じず、選んだ条件が残る。",
         "basis": [
-          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.stories.tsx",
-          ".storybook/tests/compact-list-header.spec.ts"
+          ".claude/requirements/requirements-recruitments.md",
+          ".storybook/tests/recruitment-compact-filter.spec.ts",
+          ".storybook/tests/compact-list-header.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
         ],
         "executions": [
           {
@@ -118,30 +120,12 @@
             "runtime": "storybook",
             "variant": "recruitments-1920",
             "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
-    "target": "surface:56bcb0be75af047db44afe08c01e8f1fdf10d26e9b3d93db86973a5049cdb1a6",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxの募集の縮めた一覧Storyで、開いた絞り込みシートをEscで閉じると開閉の通知でシートが閉じ、下のボタンでも閉じられる。",
-        "basis": [
-          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.stories.tsx",
-          ".storybook/tests/compact-list-header.spec.ts"
-        ],
-        "executions": [
+          },
           {
             "profile": "storybook",
             "project": "",
             "runtime": "storybook",
-            "variant": "recruitments-1920",
+            "variant": "compact-1920",
             "actorBindings": []
           }
         ]
