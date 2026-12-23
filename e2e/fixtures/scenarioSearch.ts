@@ -42,7 +42,22 @@ type RelatedSessionSeed = Pick<
       type: Tables['session_participants']['Row']['participant_type'];
       status: Tables['session_participants']['Row']['participant_status'];
     }[];
+    /** このセッションの動画。URL は1件ごとに変える。 */
+    videos?: readonly ({ user: UserKind } & Partial<
+      Pick<Tables['video_links']['Insert'], 'created_at' | 'spoiler'>
+    >)[];
   };
+
+/** シナリオのレビュー1件。 */
+type ReviewSeed = { user: UserKind } & {
+  /** 紐づける関連セッションの名前。 */
+  session?: string;
+} & Partial<
+    Pick<
+      Tables['user_reviews']['Insert'],
+      'rating' | 'open_comment' | 'spoiler_comment' | 'created_at'
+    >
+  >;
 
 /** 検索の対象にするシナリオ1件。書かない人数・時間・作者・配布URLは未登録のままにする。 */
 type ScenarioSeed = Partial<
@@ -65,9 +80,10 @@ type ScenarioSeed = Partial<
   /** プレイ済みにした利用者。 */
   playedBy?: readonly UserKind[];
   sessions?: readonly RelatedSessionSeed[];
+  reviews?: readonly ReviewSeed[];
 };
 
-/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者も所有する。 */
+/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者・レビュー・動画も所有する。 */
 export const createScenarioSearchFixture = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
@@ -111,10 +127,10 @@ export const createScenarioSearchFixture = async (
 
   const createdBy = actors['creator-only'].identity.appUserId;
 
-  /** シナリオの関連セッションと、その参加者を作る。 */
+  /** シナリオの関連セッションと、その参加者・動画を作り、セッションの ID を返す。 */
   const createSession = async (
     scenarioId: string,
-    { participants, ...session }: RelatedSessionSeed,
+    { participants, videos = [], ...session }: RelatedSessionSeed,
   ) => {
     const sessionId = ulid();
     const keeper = participants.find(({ type }) => type === 'KEEPER');
@@ -144,6 +160,23 @@ export const createScenarioSearchFixture = async (
         }),
       );
     }
+    for (const { user, ...columns } of videos) {
+      const id = ulid();
+      const userId = actors[user].identity.appUserId;
+      await own(
+        { kind: 'video_links', id, scenarioId, sessionId, createdBy: userId },
+        () =>
+          admin.from('video_links').insert({
+            ...columns,
+            video_link_id: id,
+            scenario_id: scenarioId,
+            session_id: sessionId,
+            created_by_id: userId,
+            video_url: `https://example.com/videos/${id}`,
+          }),
+      );
+    }
+    return sessionId;
   };
 
   const tags = new Map<string, { tagId: string; name: string }>();
@@ -171,6 +204,7 @@ export const createScenarioSearchFixture = async (
       likedBy = [],
       playedBy = [],
       sessions = [],
+      reviews = [],
       ...columns
     } = seed;
     const createdAt = FIRST_CREATED_AT + index * MINUTE;
@@ -209,7 +243,28 @@ export const createScenarioSearchFixture = async (
         }),
       );
     }
-    for (const session of sessions) await createSession(scenarioId, session);
+    const sessionIds = new Map<string, string>();
+    for (const session of sessions)
+      sessionIds.set(
+        session.session_name,
+        await createSession(scenarioId, session),
+      );
+    for (const { user, session, ...review } of reviews) {
+      const sessionId = isNil(session) ? null : sessionIds.get(session);
+      if (sessionId === undefined)
+        throw new Error(`セッション「${session}」を作っていません。`);
+      const id = ulid();
+      const userId = actors[user].identity.appUserId;
+      await own({ kind: 'user_reviews', id, scenarioId, userId }, () =>
+        admin.from('user_reviews').insert({
+          ...review,
+          user_review_id: id,
+          scenario_id: scenarioId,
+          session_id: sessionId,
+          user_id: userId,
+        }),
+      );
+    }
   }
   return { nameById, tag, tags: [...tags.values()] };
 };

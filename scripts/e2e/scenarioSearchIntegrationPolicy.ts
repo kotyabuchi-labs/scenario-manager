@@ -48,6 +48,16 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-preference-user-deleted': {
     'confirmed-player': 'confirmed-player',
   },
+  'scenario-review-read': { anonymous: 'anonymous' },
+  'scenario-review-guest': { anonymous: 'anonymous' },
+  'scenario-review-others': { outsider: 'outsider' },
+  'scenario-review-single': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-order': { anonymous: 'anonymous' },
+  'scenario-video-unique': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-session-deleted': { 'confirmed-player': 'confirmed-player' },
+  'scenario-review-video-scenario-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
   'scenario-create-saves': { 'creator-only': 'creator-only' },
   'scenario-create-guest': { anonymous: 'anonymous' },
   'scenario-image-upload': { 'creator-only': 'creator-only' },

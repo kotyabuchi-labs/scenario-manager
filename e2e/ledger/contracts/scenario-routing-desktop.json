@@ -350,6 +350,94 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "詳細ページの表示データのレビューは、そのシナリオの分だけが投稿の新しい順に並び、紐づいたセッションのGMなら GM、ほかの参加なら PL、紐づかなければ役割なしになり、総件数も返る。プレイ動画は、そのシナリオの分だけが登録の新しい順に最大20件になる。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/viewModel.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "詳細に並ぶ user_reviews は、未ログインでも、ほかの利用者のJWTでも、他人を投稿者とする追加を 42501 で拒否し、他人のレビューの編集・削除では行が変わらない。自分のレビューを他人のものに付け替えることもできない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "詳細に並ぶレビューは利用者とシナリオの組で1件、動画は URL ごとに1件までで、2件目の追加と付け替えは 23505 で拒否される。セッションを削除するとその動画だけが、シナリオを削除するとそのレビューと動画だけが消える。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          ".claude/requirements/requirements-scenarios-video.md",
+          "supabase/migrations/0000_sleepy_moonstone.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

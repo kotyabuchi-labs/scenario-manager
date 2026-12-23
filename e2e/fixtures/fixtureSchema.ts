@@ -87,6 +87,19 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     userId: ulid,
   }),
   z.strictObject({
+    kind: z.literal('user_reviews'),
+    id: ulid,
+    scenarioId: ulid,
+    userId: ulid,
+  }),
+  z.strictObject({
+    kind: z.literal('video_links'),
+    id: ulid,
+    scenarioId: ulid,
+    sessionId: ulid,
+    createdBy: ulid,
+  }),
+  z.strictObject({
     kind: z.literal('session_availability_time_blocks'),
     id: ulid,
     sessionId: ulid,
@@ -213,9 +226,14 @@ export const fixtureManifestSchema = z
         (resource.kind === 'scenario_tags' &&
           has('scenarios', resource.scenarioId) &&
           has('tags', resource.tagId)) ||
-        (resource.kind === 'user_scenario_preferences' &&
+        ((resource.kind === 'user_scenario_preferences' ||
+          resource.kind === 'user_reviews') &&
           has('scenarios', resource.scenarioId) &&
           has('users', resource.userId)) ||
+        (resource.kind === 'video_links' &&
+          has('scenarios', resource.scenarioId) &&
+          has('game_sessions', resource.sessionId) &&
+          has('users', resource.createdBy)) ||
         (resource.kind === 'feedbacks' && has('users', resource.userId)) ||
         ((resource.kind === 'feedback_comments' ||
           resource.kind === 'feedback_votes') &&

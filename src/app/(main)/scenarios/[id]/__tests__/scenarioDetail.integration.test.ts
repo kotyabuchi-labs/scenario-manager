@@ -1,13 +1,13 @@
-import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
-
-import { getScenarioDetailViewModel } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { withScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import {
+  KEEPER,
+  openDetail,
+  scenarioIdOf,
+} from '@/__tests__/helpers/scenarioDetailIntegration';
 
-import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type {
   RelatedSessionSeed,
   ScenarioSeed,
@@ -15,39 +15,6 @@ import type {
 
 const PAGE = 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx';
 const PLAYED_COUNT = 'rpc:count_scenario_players';
-
-/** 名前からシナリオの ID を引く。 */
-const scenarioIdOf = (
-  { search }: ScenarioSearchIntegrationFixture,
-  name: string,
-) => {
-  const id = [...search.nameById].find(([, value]) => value === name)?.[0];
-  if (isNil(id)) throw new Error(`シナリオ「${name}」を作っていません。`);
-  return id;
-};
-
-/** 詳細ページが使う表示データを、利用者の cookie で組み立てる。 */
-const openDetail = async (
-  fixture: ScenarioSearchIntegrationFixture,
-  actor: keyof ScenarioSearchIntegrationFixture['actors'],
-  name: string,
-) => {
-  const detail = await withIntegrationRequest(
-    fixture.actors[actor],
-    fixture.journal.ownerTag,
-    () => getScenarioDetailViewModel(scenarioIdOf(fixture, name)),
-  );
-  if (isNil(detail)) throw new Error('シナリオの詳細を組み立てられません。');
-  expect(detail.scenario.name).toBe(name);
-  expect(detail.isLoggedIn).toBe(actor !== 'anonymous');
-  return detail;
-};
-
-const KEEPER = {
-  user: 'keeper-only',
-  type: 'KEEPER',
-  status: 'CONFIRMED',
-} as const;
 
 /**
  * 確定したプレイヤーと、参加をやめた利用者がいるセッション。
