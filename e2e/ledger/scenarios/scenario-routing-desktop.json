@@ -156,7 +156,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.two-pane.wide",
+          "scenarios.browse.two-pane.narrow"
+        ]
       },
       {
         "caseId": "scenario-routing-sidebar-keyboard",
@@ -221,7 +225,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.two-pane.direct-open"]
       },
       {
         "caseId": "scenario-routing-switch-detail-cache",
@@ -251,7 +256,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.two-pane.row-opens-detail"]
       },
       {
         "caseId": "scenario-routing-narrow-direct-no-search",
@@ -371,7 +377,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.two-pane.back-to-list",
+          "scenarios.browse.url.return-focuses-link",
+          "scenarios.browse.url.return-restores-position"
+        ]
       }
     ]
   }

@@ -525,7 +525,7 @@
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
-      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "fingerprint": "91e8b96fa0873c1024a5392364e92191114499bc19be0b16b05cf7fead181b83",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-guest-favorite",
@@ -659,7 +659,7 @@
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても検索APIを呼び直さない\"],0]",
-      "fingerprint": "858149ee2f244d2358f44583fb746f6c4e90ca4f83f17dbd6f8e03d6f884ae9d",
+      "fingerprint": "1e8e541f3946c0076b36738b72b039776eb93063a959944ef56af34504bf126e",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-routing-switch-detail-cache",
@@ -4877,7 +4877,7 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
-      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "fingerprint": "91e8b96fa0873c1024a5392364e92191114499bc19be0b16b05cf7fead181b83",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-guest-favorite",
