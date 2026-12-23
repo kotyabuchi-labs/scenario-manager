@@ -172,6 +172,22 @@ describe('RecruitmentFilters', () => {
     });
   });
 
+  it('選んだ開催日を、検索 API が受け取る YYYY-MM-DD の形で反映する', async () => {
+    const { user, onChange } = setup();
+    const dateFrom = screen.getByRole('textbox', { name: /開催日の開始/ });
+
+    await user.type(dateFrom, '2026/12/20');
+    await user.tab();
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        ...defaultValues,
+        dateFrom: '2026-12-20',
+      }),
+    );
+    expect(dateFrom).toHaveValue('2026/12/20');
+  });
+
   it('終了日だけが残った場合は範囲エラーを表示し、両方を外すと反映する', async () => {
     const { user, onChange } = setup({
       ...defaultValues,

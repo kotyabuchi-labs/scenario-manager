@@ -241,10 +241,13 @@ test(
     await openStory(page, 'pages-recruitments-詳細--default', desktop);
     const list = page.getByRole('navigation', { name: '募集', exact: true });
     const rows = list.getByRole('listitem').getByRole('link');
-    const sheet = page.getByRole('dialog', { name: '絞り込み', exact: true });
-    const keyword = keywordOf(sheet);
-    const showResults = (count: number) =>
-      sheet.getByRole('button', { name: `${count}件を表示`, exact: true });
+    const trigger = list.getByRole('button', { name: /^絞り込み/ });
+    const dialog = page.getByRole('dialog', { name: '絞り込み', exact: true });
+    const keyword = keywordOf(dialog);
+    const apply = dialog.getByRole('button', {
+      name: 'この条件で表示',
+      exact: true,
+    });
     await expect(rows).toHaveCount(4);
 
     await test.step('行は条件を引き継いだ募集詳細へのリンクで、開いている募集を示す', async () => {
@@ -255,32 +258,66 @@ test(
       );
     });
 
-    await test.step('絞り込みのシートでキーワードを入力し、Enterで適用する', async () => {
-      await list.getByRole('button', { name: '絞り込み', exact: true }).click();
-      await expect(sheet).toBeVisible();
-      await focusKeywordFromIcon(sheet);
+    await test.step('絞り込みのダイアログで入力したキーワードを、Enterで適用して閉じる', async () => {
+      await trigger.click();
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.getByRole('button', { name: '4件を表示', exact: true }),
+      ).toBeVisible();
+      await focusKeywordFromIcon(dialog);
       await keyword.fill('霧');
-      await expect(clearButtonOf(sheet)).toBeVisible();
-      await expect(showResults(4)).toBeVisible();
-      await keyword.press('Enter');
-      await expect(showResults(1)).toBeVisible();
-      await expectSubmitPrevented(sheet);
+      await expect(apply).toBeVisible();
+      await expectSubmitPrevented(dialog);
       await expect(keyword).toHaveValue('霧');
+      await expect(rows).toHaveCount(4);
+      await keyword.press('Enter');
+      await expect(dialog).toBeHidden();
+      await expect(rows).toHaveCount(1);
     });
 
-    await test.step('条件をクリアし、ゲームシステムで絞り込んで結果を見る', async () => {
-      await clearButtonOf(sheet).click();
-      await expect(showResults(4)).toBeVisible();
-      const chip = systemChipOf(sheet, 'シノビガミ');
+    await test.step('リセットしてゲームシステムを選び、「この条件で表示」で結果を見る', async () => {
+      await trigger.click();
+      await dialog
+        .getByRole('button', { name: 'リセット', exact: true })
+        .click();
+      await expect(keyword).toHaveValue('');
+      const chip = systemChipOf(dialog, 'シノビガミ');
       await chip.click();
       await expect(chip).toHaveAttribute('aria-pressed', 'true');
-      await showResults(1).click();
-      await expect(sheet).toBeHidden();
+      await expect(rows.first()).toContainText('霧の港町');
+      await apply.click();
+      await expect(dialog).toBeHidden();
       await expect(rows).toHaveCount(1);
+      await expect(rows.first()).toContainText('雨上がりのアトリエ');
       await expect(rows.first()).toHaveAttribute(
         'href',
         /^\/recruitments\/[0-9A-Z]{26}\?.*systems=/,
       );
+    });
+
+    await test.step('カレンダーで選んだ開催日で絞り込む', async () => {
+      await trigger.click();
+      await dialog
+        .getByRole('button', { name: 'リセット', exact: true })
+        .click();
+      const dateFrom = dialog.getByRole('textbox', { name: /開催日の開始/ });
+      await dateFrom.fill('2026/12/19');
+      await dateFrom.press('Enter');
+      await dateFrom
+        .locator('xpath=..')
+        .locator('[data-part="trigger"]')
+        .click();
+      // カレンダーは左の列に切り取られず、選んでも絞り込みは閉じない
+      const day = page.locator(
+        '[data-scope="date-picker"][data-part="table-cell-trigger"][data-value="2026-12-20"]:visible',
+      );
+      await day.click();
+      await expect(dialog).toBeVisible();
+      await expect(dateFrom).toHaveValue('2026/12/20');
+      await apply.click();
+      await expect(dialog).toBeHidden();
+      await expect(rows).toHaveCount(2);
+      await expect(rows.first()).toHaveAttribute('href', /dateFrom=2026-12-20/);
     });
 
     await test.step('続きがあるときは、もっと見るで残りを読み込む', async () => {

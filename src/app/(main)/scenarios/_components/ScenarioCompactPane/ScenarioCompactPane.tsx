@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
-import {
-  ArrowLeft,
-  CaretDown,
-  FadersHorizontal,
-  Minus,
-  X,
-} from '@phosphor-icons/react/ssr';
+import { ArrowLeft, CaretDown, Minus, X } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { requiresCategoryLogin } from '../../searchParams';
@@ -26,6 +20,7 @@ import {
   browseCompactBackLink,
   browseCompactRow,
 } from '@/components/blocks/BrowsePanel';
+import { FilterDialogTrigger } from '@/components/blocks/FilterDialog';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
@@ -201,24 +196,10 @@ export const ScenarioCompactPane = ({
                 </>
               }
               actions={
-                <Dialog.Trigger asChild>
-                  <Button
-                    ref={triggerRef}
-                    size="sm"
-                    variant="subtle"
-                    status="secondary"
-                    className="group"
-                  >
-                    <FadersHorizontal size={14} aria-hidden="true" />
-                    <span className={underlineLabel}>絞り込み</span>
-                    {chips.length > 0 && (
-                      <Badge size="sm" variant="muted">
-                        {chips.length}
-                        <span className={styles.srOnly}>件適用中</span>
-                      </Badge>
-                    )}
-                  </Button>
-                </Dialog.Trigger>
+                <FilterDialogTrigger
+                  ref={triggerRef}
+                  activeFilterCount={chips.length}
+                />
               }
               summary={
                 chips.length > 0 ? (

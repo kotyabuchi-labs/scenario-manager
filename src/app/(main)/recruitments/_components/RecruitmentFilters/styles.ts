@@ -1,4 +1,6 @@
-import { css, cx } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+
+import type { RecipeVariantProps } from '@/styled-system/css';
 
 export const stack = css({
   display: 'flex',
@@ -27,14 +29,25 @@ export const legend = css({
   fontWeight: 'semibold',
 });
 
-export const phaseOption = css({
-  minH: '11',
-  px: '3',
-  py: '2',
-  borderRadius: 'xl',
-  bg: 'bg.card',
-  '& [data-part=label]': { flex: '1', minW: '0' },
+export const phaseOption = cva({
+  base: {
+    minH: '11',
+    px: '3',
+    py: '2',
+    borderRadius: 'xl',
+    '& [data-part=label]': { flex: '1', minW: '0' },
+  },
+  variants: {
+    surface: {
+      card: { bg: 'bg.card' },
+      subtle: { bg: 'bg.subtle' },
+    },
+  },
 });
+
+export type PhaseSurface = NonNullable<
+  NonNullable<RecipeVariantProps<typeof phaseOption>>['surface']
+>;
 
 export const phaseLabel = css({
   display: 'flex',
@@ -52,13 +65,13 @@ export const systems = css({
 
 export const dateRow = css({
   display: 'grid',
-  gridTemplateColumns: '[auto minmax(0, 1fr)]',
+  gridTemplateColumns: '[minmax(0, 1fr) auto]',
   alignItems: 'center',
   gap: '2',
 });
 
 export const dateLabel = css({
-  pl: '1',
+  pr: '1',
   color: 'text.secondary',
   fontSize: 'sm',
 });
