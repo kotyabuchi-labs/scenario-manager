@@ -3,11 +3,20 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
+import { detectImageType, type ImageType } from '@/lib/storage/imageType';
 import { createClient } from '@/lib/supabase/server';
 
 type CloudflareEnv = {
   SCENARIO_IMAGES?: R2Bucket;
 };
+
+/** 保存するファイル名の拡張子。元のファイル名は使わない */
+const IMAGE_EXTENSIONS = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+} as const satisfies Record<ImageType, string>;
 
 /**
  * 画像をCloudflare R2にアップロードするAPI
@@ -36,23 +45,11 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData();
-    const file = formData.get('file') as File | null;
+    const file = formData.get('file');
 
-    if (!file) {
+    if (isNil(file) || typeof file === 'string') {
       return NextResponse.json(
         { error: 'ファイルが見つかりません' },
-        { status: 400 },
-      );
-    }
-
-    // ファイルタイプの検証
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json(
-        {
-          error:
-            '許可されていないファイル形式です。JPEG, PNG, WebP, GIFのみ対応しています。',
-        },
         { status: 400 },
       );
     }
@@ -62,6 +59,19 @@ export async function POST(request: NextRequest) {
     if (file.size > maxSize) {
       return NextResponse.json(
         { error: 'ファイルサイズが大きすぎます。5MB以下にしてください。' },
+        { status: 400 },
+      );
+    }
+
+    // ファイル形式の検証（中身で判定する）
+    const arrayBuffer = await file.arrayBuffer();
+    const imageType = detectImageType(new Uint8Array(arrayBuffer));
+    if (isNil(imageType)) {
+      return NextResponse.json(
+        {
+          error:
+            '許可されていないファイル形式です。JPEG, PNG, WebP, GIFのみ対応しています。',
+        },
         { status: 400 },
       );
     }
@@ -89,14 +99,12 @@ export async function POST(request: NextRequest) {
 
     // ユニークなキーを生成
     const timestamp = Date.now();
-    const ext = file.name.split('.').pop() || 'jpg';
-    const key = `scenarios/${timestamp}-${crypto.randomUUID()}.${ext}`;
+    const key = `scenarios/${timestamp}-${crypto.randomUUID()}.${IMAGE_EXTENSIONS[imageType]}`;
 
     // R2にアップロード
-    const arrayBuffer = await file.arrayBuffer();
     await bucket.put(key, arrayBuffer, {
       httpMetadata: {
-        contentType: file.type,
+        contentType: imageType,
       },
     });
 

@@ -25,7 +25,6 @@
   "scenarios.new.validation.duplicate-name",
   "scenarios.new.validation.duplicate-url",
   "scenarios.new.validation.duplicate-url-trailing-slash",
-  "scenarios.new.validation.image-type",
   "scenarios.new.validation.name-blank",
   "scenarios.new.validation.name-blank-server",
   "scenarios.new.validation.optional-blank-author",
