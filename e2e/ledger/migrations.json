@@ -1047,6 +1047,32 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
+      "policy": [
+        {
+          "deltaId": "332a4ca61d45dafcbc036f2939e9a3c4631bf9f56887467f1dd1d26714d65343",
+          "reason": "外側を押しても閉じない決定に変えたため、外側で閉じたときのフォーカスの約束をやめ、Esc・閉じるボタン・「この条件で表示」で閉じたときの約束（filter-close-focus）に置き換えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "34f52eb4ab2eae479357f9844d3488fa9b523a77ee8a7625ccf541c216c8c566",
+          "reason": "外側を押すと閉じて変更を捨てる約束をやめ、Esc か閉じるボタンで捨てる約束（close-discards）と、外側を押しても残る約束（outside-keeps）に分けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "45ae37f04cffc7162ef57bfa6bd5dd26dbda37c8753acc644fa47c752f300fb3",
+          "reason": "絞り込みのダイアログの契約の期待を、外側の余白で閉じる確認から、右の詳細を押す・入力しても閉じずに条件が残る確認に替えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "5136469cec95bb09fc6526606866301fbb7596140ba4470506e291708c927531",
+          "reason": "検索の失敗を、再試行できる一時的な障害（search-retry）と、条件の見直しが要る誤り（search-invalid）に分け、それぞれにテストを結び付けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.keyword-limit"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

@@ -349,6 +349,33 @@
     "notApplicable": []
   },
   {
+    "target": "surface:200ea00a64b159df7f3986349e059edf9e584d4d13cef302165d22d4fa39903f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで「絞り込み」のボタン（aria-expanded=false）を押すと、絞り込みのシートが開く。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:620c49609b805e66a84283e041af44e6ddb41a276050b573e91a9f8f53ce2ed2",
     "classification": "support",
     "requirements": [
@@ -377,7 +404,62 @@
     "notApplicable": []
   },
   {
+    "target": "surface:880bf7a635f83a3763477bef649cfd84f3792c076efd721cbac68e289e35abf7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開き直した絞り込みのシートでEscapeを押すとシートが閉じ、「絞り込み」のボタンが閉じた状態（aria-expanded=false）に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/modal/modal.tsx",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「1件を表示」を押すとシートが閉じ、一覧に1件の募集が表示される。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:81f85c63f300a84142f72b5b47bec8b2a009e38eec510230f0c7b7101442fa6b",
     "classification": "support",
     "requirements": [
       {
@@ -621,6 +703,32 @@
   },
   {
     "target": "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「条件をクリア」を押すと、キーワードが空になり結果のボタンが「4件を表示」に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af",
     "classification": "support",
     "requirements": [
       {
