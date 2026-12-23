@@ -8,8 +8,8 @@ import {
 } from './adapter';
 import { getPlayStats, groupPlayRecordsByMonth } from './playStats';
 
-import { getCurrentUserId } from '@/app/(main)/sessions/adapter';
 import { formatMonthDayJst, formatYearMonthJst } from '@/lib/formatters';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { ok, type Result } from '@/types/result';
 
@@ -37,7 +37,7 @@ export const getUserViewModel = async (
     getUserPlayRecords(userId),
     getHostedRecruitments(userId),
     getUserReviews(userId),
-    getCurrentUserId(),
+    getPageViewerId(),
   ]);
 
   if (!user.success) return user;

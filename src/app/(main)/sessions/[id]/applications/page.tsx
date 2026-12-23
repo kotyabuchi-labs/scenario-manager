@@ -1,13 +1,13 @@
 import { notFound, redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../adapter';
 import { isSessionManager } from '../../participantAdapter';
 import { ApplicationApprovalContent } from './_components/ApplicationApprovalContent';
 import { getApplicationSessionSummary, getApplications } from './adapter';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { getPageViewerId } from '@/lib/pageViewerId';
 
 export const metadata = {
   title: '参加申請管理',
@@ -34,7 +34,7 @@ export default async function ApplicationsPage({
   }
 
   // 認証チェック
-  const currentUserId = await getCurrentUserId();
+  const currentUserId = await getPageViewerId();
   if (isNil(currentUserId)) {
     return (
       <LoginRequired

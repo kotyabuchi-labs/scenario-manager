@@ -1,11 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { loadFailureResponse } from '../loadFailureResponse';
 import { calendarQuerySchema } from './schema';
 
+import { getCalendarSessions } from '@/app/(main)/sessions/adapter';
 import {
-  getCalendarSessions,
+  currentUserFailureResponse,
   getCurrentUserId,
-} from '@/app/(main)/sessions/adapter';
+} from '@/lib/currentUser';
 
 export async function GET(request: NextRequest) {
   const parsed = calendarQuerySchema.safeParse(
@@ -16,16 +18,15 @@ export async function GET(request: NextRequest) {
       { error: '表示月が正しくありません' },
       { status: 400 },
     );
-  const userId = await getCurrentUserId();
-  if (!userId)
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
   const result = await getCalendarSessions(
-    userId,
+    viewer.data,
     parsed.data.year,
     parsed.data.month,
   );
   if (!result.success)
-    return NextResponse.json({ error: result.error.message }, { status: 500 });
+    return loadFailureResponse('カレンダーのセッション', result.error);
   return NextResponse.json(result.data, {
     headers: { 'Cache-Control': 'private, no-store' },
   });

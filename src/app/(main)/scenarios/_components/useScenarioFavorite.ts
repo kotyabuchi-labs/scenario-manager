@@ -1,23 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query';
 
+import { FAVORITE_ERROR_MESSAGE } from '../[id]/messages';
 import {
   invalidateScenarioLists,
   updateScenarioFavoriteInLists,
 } from '../listQuery';
 
 import { usePreferenceToggle } from '@/hooks/usePreferenceToggle';
-import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { Result } from '@/types/result';
 import type { ScenarioCardData } from '../interface';
-
-export const FAVORITE_ERROR_MESSAGE = 'お気に入りを保存できませんでした';
 
 type ScenarioFavoriteOptions = Pick<
   ScenarioCardData,
   'scenarioId' | 'isFavorite'
 > & {
   isLoggedIn: boolean;
-  onSetFavorite: (isFavorite: boolean) => Promise<void>;
+  onSetFavorite: (isFavorite: boolean) => Promise<Result<void, SaveFailure>>;
 };
 
 /** カードと詳細でお気に入りの保存、通知、一覧の更新を揃える。 */
@@ -28,16 +28,15 @@ export const useScenarioFavorite = ({
   onSetFavorite,
 }: ScenarioFavoriteOptions) => {
   const queryClient = useQueryClient();
-  const { addMessage } = useSystemMessageActions();
 
   return usePreferenceToggle({
     value: isFavorite,
-    onToggle: async (nextValue) => {
-      await onSetFavorite(nextValue);
-      updateScenarioFavoriteInLists(queryClient, scenarioId, nextValue);
+    onToggle: (nextValue) => onSetFavorite(nextValue),
+    onSaved: (savedValue) => {
+      updateScenarioFavoriteInLists(queryClient, scenarioId, savedValue);
       void invalidateScenarioLists(queryClient);
     },
-    onSaveError: () => addMessage('danger', FAVORITE_ERROR_MESSAGE),
+    errorMessage: FAVORITE_ERROR_MESSAGE,
     isLoggedIn,
     loginMessage: 'お気に入りに追加するにはログインが必要です。',
   });

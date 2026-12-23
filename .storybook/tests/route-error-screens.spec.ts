@@ -29,20 +29,20 @@ for (const { variant, viewport } of viewports) {
       const canvas = page.getByRole('main');
 
       for (const { name, message } of routes) {
-        await test.step(`${name}のエラーを表示し、専用のresetを呼ぶ`, async () => {
+        await test.step(`${name}のエラーを表示し、専用のretryを呼ぶ`, async () => {
           const region = canvas.getByRole('region', { name, exact: true });
           const alert = region.getByRole('alert');
           await expect(alert.getByText(message, { exact: true })).toBeVisible();
-          await expect(region).toHaveAttribute('data-reset-count', '0');
+          await expect(region).toHaveAttribute('data-retry-count', '0');
           await alert
             .getByRole('button', { name: '再試行', exact: true })
             .click();
-          await expect(region).toHaveAttribute('data-reset-count', '1');
+          await expect(region).toHaveAttribute('data-retry-count', '1');
         });
       }
 
-      await expect(canvas.locator('[data-reset-count]')).toHaveCount(3);
-      await expect(canvas.locator('[data-reset-count="1"]')).toHaveCount(3);
+      await expect(canvas.locator('[data-retry-count]')).toHaveCount(3);
+      await expect(canvas.locator('[data-retry-count="1"]')).toHaveCount(3);
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(viewport.width);

@@ -805,6 +805,67 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
+      "policy": [
+        {
+          "deltaId": "1313b08cf6614930a38881c98d770de098b2620e60118521ac53e6c49b1a69e2",
+          "reason": "参加申請の失敗の理由が本番ビルドの画面まで届くことを確かめるため、ログインが切れた状態で申請したときの表示を契約に足した。Action 境界の観測は変えていない。",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        },
+        {
+          "deltaId": "2931aeda5a09b705ba977e02ee98526bae3606dfaea50564942133c7864f763a",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "49b0c58bdceeb6f41c4c33c179e65af767a700aa8caf2dbced210644e193bd1a",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "50b8f28ff4165f4d045838141a6a98643a17a4ae072829daf57628dabdb50b07",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "76905269c373d95e03adf118b7df822e6ad3014b19f18067ef3d2b4838646278",
+          "reason": "未ログインの応答の本文を、理由に応じた「ログインが必要です」に替えた。401 で拒否し通知を返さないことの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-summary.json"
+        },
+        {
+          "deltaId": "b50e6fe4650d38c6116d4b280166b4a42acf4d5d9580ff9ac10b92e088513f33",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-page.json"
+        },
+        {
+          "deltaId": "bd1a38ec86fbb5d3be790d5b77350e7d9e8970f67e1cfab32a65bd30d8ff780f",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "bf726dd85d88642c7cf6413bd977b6cc73105507a4c2a8392ffad44ec325fcae",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "dba788eb6ee142d04e110be50681b34ca6f1ed2fa0f1cb2accb41c719b8b056c",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "ec5c5fc553bdab8a8877126833c0d428fa2fe4856ecb89dab54b7335b088f584",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "ececde5268cf2d50367dcda4243ec39fb31eb9e409378bf28458f9675a568fb0",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

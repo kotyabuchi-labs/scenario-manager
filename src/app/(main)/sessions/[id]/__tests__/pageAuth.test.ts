@@ -5,6 +5,7 @@ import AvailabilityPage from '../schedule/availability/page';
 import ScheduleConfirmPage from '../schedule/confirm/page';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { err } from '@/types/result';
 
 const { getCurrentUserId, redirect, downstream } = vi.hoisted(() => ({
   getCurrentUserId: vi.fn(),
@@ -21,7 +22,7 @@ const { getCurrentUserId, redirect, downstream } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ redirect, notFound: vi.fn() }));
-vi.mock('../../adapter', () => ({ getCurrentUserId }));
+vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
 vi.mock('../../participantAdapter', () => ({
   isSessionManager: downstream.isSessionManager,
 }));
@@ -62,7 +63,9 @@ vi.mock(
 describe('セッション管理ページの未ログイン時の表示', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue(null);
+    getCurrentUserId.mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
   });
 
   it.each([

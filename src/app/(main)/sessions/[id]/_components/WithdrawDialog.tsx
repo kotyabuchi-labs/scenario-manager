@@ -70,7 +70,7 @@ export const WithdrawDialog = ({
       const result = await withdrawFromSessionAction(sessionId, data);
 
       if (!result.success) {
-        setServerError(result.error?.message ?? '辞退処理に失敗しました');
+        setServerError(result.error.message);
         return;
       }
 

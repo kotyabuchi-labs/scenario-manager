@@ -47,6 +47,7 @@
 
 - プロフィール登録の入力・検証・手順間の移動・登録完了時の表示とヘッダーへの反映、通知のスイッチの操作（[requirements-profile.md](requirements-profile.md)）
 - 利用者の公開情報と最終ログインの表示（[requirements-users.md](requirements-users.md)）
+- 画面を開くときや操作のときに利用者を確認できない場合（ログインの切れ・未登録・障害）の扱い（[requirements-auth-viewer.md](requirements-auth-viewer.md)）
 - アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
 - Discord Botの通知の配送、再送、通知の種類ごとの受信・届け先設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
 - Discord以外のログイン方法（requirements-v1.md の将来機能）

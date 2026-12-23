@@ -23,6 +23,7 @@ import {
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
+import type { ActionFailure } from '@/lib/actionFailure';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
@@ -38,8 +39,8 @@ type SubmitAvailabilityWorkspaceProps = {
     | ((
         timeBlocks: AvailabilityTimeBlockInput[],
       ) =>
-        | Promise<Result<AvailabilityTimeBlockRow[]>>
-        | Result<AvailabilityTimeBlockRow[]>)
+        | Promise<Result<AvailabilityTimeBlockRow[], ActionFailure>>
+        | Result<AvailabilityTimeBlockRow[], ActionFailure>)
     | undefined;
 };
 

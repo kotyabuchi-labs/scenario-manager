@@ -93,14 +93,14 @@ export const LoadingMobile: Story = {
   globals: mobile,
 };
 
-/** 再試行を押した回数を data-reset-count に出し、reset が呼ばれたことを確かめられるようにする。 */
-const ErrorWithResetCount = () => {
-  const [resets, setResets] = useState(0);
+/** 再試行を押した回数を data-retry-count に出し、retry が呼ばれたことを確かめられるようにする。 */
+const ErrorWithRetryCount = () => {
+  const [retries, setRetries] = useState(0);
   return (
-    <div data-reset-count={resets}>
+    <div data-retry-count={retries}>
       <NotificationsError
         error={new Error('Storybookでエラー画面を表示するためのデータ')}
-        reset={() => setResets((count) => count + 1)}
+        retry={() => setRetries((count) => count + 1)}
       />
     </div>
   );
@@ -110,7 +110,7 @@ export const MarkReadFailed: Story = {
   name: '既読にできない',
   beforeEach: () => {
     mocked(markNotificationReadAction).mockResolvedValue(
-      err(new Error('既読にできませんでした')),
+      err({ message: '既読にできませんでした' }),
     );
   },
 };
@@ -122,7 +122,7 @@ export const MarkReadFailedMobile: Story = {
 
 export const Failed: Story = {
   name: 'エラー',
-  render: () => <ErrorWithResetCount />,
+  render: () => <ErrorWithRetryCount />,
 };
 export const FailedMobile: Story = {
   ...Failed,

@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで募集の実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで募集の実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/recruitments/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -39,7 +39,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでセッションの実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでセッションの実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/sessions/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -72,7 +72,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで公開プロフィールの実エラー画面を表示すると、アラートに「公開プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで公開プロフィールの実エラー画面を表示すると、アラートに「公開プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/users/[id]/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -105,7 +105,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで募集のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで募集のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/recruitments/error.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",
@@ -139,7 +139,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでセッションのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでセッションのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/sessions/error.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",
@@ -173,7 +173,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで公開プロフィールのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで公開プロフィールのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/users/[id]/error.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",

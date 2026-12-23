@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { ParticipantStatuses } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
@@ -46,16 +47,18 @@ const validateAvailabilityTimeBlocks = (
     const startMs = new Date(timeBlock.startAt).getTime();
     const endMs = new Date(timeBlock.endAt).getTime();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
-      return err(new Error('日時形式が不正です'));
+      return err(userFacingError('日時形式が不正です'));
     }
     if (startMs >= endMs) {
-      return err(new Error('開始日時は終了日時より前である必要があります'));
+      return err(
+        userFacingError('開始日時は終了日時より前である必要があります'),
+      );
     }
     if (
       !hasThirtyMinuteBoundary(timeBlock.startAt) ||
       !hasThirtyMinuteBoundary(timeBlock.endAt)
     ) {
-      return err(new Error('日時は30分単位で指定してください'));
+      return err(userFacingError('日時は30分単位で指定してください'));
     }
   }
 
@@ -69,7 +72,7 @@ const validateAvailabilityTimeBlocks = (
       continue;
     }
     if (isOverlapping(prev, current)) {
-      return err(new Error('スケジュール同士が重複しています'));
+      return err(userFacingError('スケジュール同士が重複しています'));
     }
   }
 

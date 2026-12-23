@@ -477,7 +477,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('Conflict: session was modified');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
 
@@ -491,7 +493,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('Conflict: session was modified');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
 
@@ -567,7 +571,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('Conflict: session was modified');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
 
@@ -580,7 +586,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('Conflict: session was modified');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
   });
@@ -637,7 +645,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('Conflict: session was modified');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
 

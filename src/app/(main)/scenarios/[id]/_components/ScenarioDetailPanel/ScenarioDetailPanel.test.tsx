@@ -32,6 +32,9 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { ok, type Result } from '@/types/result';
+
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 
 const render = (ui: Parameters<typeof renderComponent>[0]) => {
   const QueryWrapper = createQueryTestWrapper({
@@ -57,8 +60,8 @@ const defaultProps: ScenarioDetailPanelProps = {
   isFavorite: false,
   isPlayed: false,
   now: '2026-12-01T00:00:00.000Z',
-  onSetFavorite: async () => {},
-  onTogglePlayed: async () => {},
+  onSetFavorite: async () => ok(undefined),
+  onTogglePlayed: async () => ok(undefined),
   sessions: [],
   videos: [],
   reviews: [],
@@ -144,7 +147,7 @@ describe('ScenarioDetailPanel', () => {
   });
 
   it('未ログイン時はログイン案内を開き、お気に入り更新は実行しない', async () => {
-    const onSetFavorite = vi.fn(async () => {});
+    const onSetFavorite = vi.fn(async () => ok(undefined));
     const openAuthPrompt = vi.fn();
     const user = userEvent.setup();
     render(
@@ -187,7 +190,7 @@ describe('ScenarioDetailPanel', () => {
   });
 
   it('未ログインでプレイ済みを押すとログイン案内を開く', async () => {
-    const onTogglePlayed = vi.fn(async () => {});
+    const onTogglePlayed = vi.fn(async () => ok(undefined));
     const openAuthPrompt = vi.fn();
     const user = userEvent.setup();
     render(
@@ -208,7 +211,7 @@ describe('ScenarioDetailPanel', () => {
   });
 
   it('プレイ済みをすぐに切り替え、更新に失敗したら元に戻す', async () => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const onTogglePlayed = vi.fn(() => request.promise);
     const user = userEvent.setup();
     render(
@@ -223,9 +226,9 @@ describe('ScenarioDetailPanel', () => {
     expect(onTogglePlayed).toHaveBeenCalledTimes(1);
 
     await act(async () => request.reject(new Error('Network unavailable')));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'プレイ済みの更新に失敗しました。もう一度お試しください。',
-    );
+    expect(
+      await screen.findByText('プレイ済みを保存できませんでした'),
+    ).toBeVisible();
     expect(button).toHaveAttribute('aria-pressed', 'false');
     expect(button).toHaveAttribute('aria-disabled', 'false');
   });
@@ -234,7 +237,7 @@ describe('ScenarioDetailPanel', () => {
     false,
     true,
   ])('初期お気に入り=%sから即座に表示を切り替え、処理中の重複操作を防ぐ', async (initialFavorite) => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const onSetFavorite = vi.fn(() => request.promise);
     const props = {
       ...defaultProps,
@@ -257,7 +260,7 @@ describe('ScenarioDetailPanel', () => {
       rerender(
         <ScenarioDetailPanel {...props} isFavorite={!initialFavorite} />,
       );
-      request.resolve();
+      request.resolve(ok(undefined));
     });
     await waitFor(() =>
       expect(button).toHaveAttribute('aria-disabled', 'false'),
@@ -269,11 +272,11 @@ describe('ScenarioDetailPanel', () => {
     false,
     true,
   ])('お気に入り=%sで失敗した場合は表示を戻し、再試行できる', async (initialFavorite) => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const onSetFavorite = vi
-      .fn<(isFavorite: boolean) => Promise<void>>()
+      .fn<(isFavorite: boolean) => Promise<Result<void, SaveFailure>>>()
       .mockReturnValueOnce(request.promise)
-      .mockResolvedValue(undefined);
+      .mockResolvedValue(ok(undefined));
     render(
       <ScenarioDetailPanel
         {...defaultProps}

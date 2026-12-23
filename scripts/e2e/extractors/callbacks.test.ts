@@ -356,7 +356,7 @@ describe('object戻り値とmountごとのprops供給', () => {
   });
 });
 
-describe('エラー境界のreset', () => {
+describe('エラー境界のretry', () => {
   const inspect = (files: Record<string, string>) => {
     const { context, index, resolve } = setup('const observed = [];', files);
     const routes = extractRoutes(context.files.map(({ path }) => path));
@@ -366,16 +366,16 @@ describe('エラー境界のreset', () => {
   };
 
   it.each([
-    ['error', '{ reset }', 'reset'],
-    ['global-error', '{ reset: retry }', 'retry'],
-  ])('%sのresetを直接指定しても子に渡してもlocalになる', (route, param, retry) => {
+    ['error', '{ retry }', 'retry'],
+    ['global-error', '{ retry: again }', 'again'],
+  ])('%sのretryを直接指定しても子に渡してもlocalになる', (route, param, handler) => {
     const { bindings, diagnostics } = inspect({
       [`src/app/${route}.tsx`]: `
         'use client';
         const RouteError = ({ onRetry }: { onRetry: () => void }) =>
           <button onClick={onRetry} />;
-        export default (${param}: { reset: () => void }) =>
-          <><button onClick={${retry}} /><RouteError onRetry={${retry}} /></>;
+        export default (${param}: { retry: () => void }) =>
+          <><button onClick={${handler}} /><RouteError onRetry={${handler}} /></>;
       `,
     });
     expect(diagnostics).toEqual([]);
@@ -395,18 +395,18 @@ describe('エラー境界のreset', () => {
 
   it.each([
     [
-      'pageルートのreset',
+      'pageルートのretry',
       'page',
-      `export default ({ reset }: { reset: () => void }) =>
-        <button onClick={reset} />;`,
+      `export default ({ retry }: { retry: () => void }) =>
+        <button onClick={retry} />;`,
     ],
     [
-      'エラー境界のresetを供給されていない子のreset',
+      'エラー境界のretryを供給されていない子のretry',
       'error',
-      `const RouteError = ({ reset }: { reset: () => void }) =>
-        <button onClick={reset} />;
-      export default ({ reset: routeReset, onRetry }: { reset: () => void; onRetry: () => void }) =>
-        <RouteError reset={onRetry} />;`,
+      `const RouteError = ({ retry }: { retry: () => void }) =>
+        <button onClick={retry} />;
+      export default ({ retry: routeRetry, onRetry }: { retry: () => void; onRetry: () => void }) =>
+        <RouteError retry={onRetry} />;`,
     ],
     [
       'エラー境界のerrorの呼び出し',
@@ -440,8 +440,8 @@ describe('エラー境界のreset', () => {
     });
     const withBoundary = inspect({
       ...page,
-      'src/app/error.tsx': `export default ({ reset }: { reset: () => void }) =>
-        <button onClick={reset} />;`,
+      'src/app/error.tsx': `export default ({ retry }: { retry: () => void }) =>
+        <button onClick={retry} />;`,
     }).bindings.find(({ entry }) => entry.id === 'page:src/app/page.tsx');
     expect(withBoundary?.bindingDigest).toBe(original?.bindingDigest);
   });

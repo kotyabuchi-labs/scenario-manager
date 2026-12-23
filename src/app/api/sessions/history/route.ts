@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 
+import { loadFailureResponse } from '../loadFailureResponse';
 import { historyQuerySchema } from '../schema';
 
+import { getHistorySessions } from '@/app/(main)/sessions/adapter';
 import {
+  currentUserFailureResponse,
   getCurrentUserId,
-  getHistorySessions,
-} from '@/app/(main)/sessions/adapter';
+} from '@/lib/currentUser';
 
 import type { NextRequest } from 'next/server';
 
@@ -18,12 +20,11 @@ export async function GET(request: NextRequest) {
       { error: '検索条件が正しくありません' },
       { status: 400 },
     );
-  const userId = await getCurrentUserId();
-  if (!userId)
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
   const { sort, roles, statuses, systems, limit, offset } = parsed.data;
   const result = await getHistorySessions(
-    userId,
+    viewer.data,
     roles,
     statuses,
     systems,
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
     offset,
   );
   if (!result.success)
-    return NextResponse.json({ error: result.error.message }, { status: 500 });
+    return loadFailureResponse('過去のセッション', result.error);
   return NextResponse.json(result.data, {
     headers: { 'Cache-Control': 'private, no-store' },
   });

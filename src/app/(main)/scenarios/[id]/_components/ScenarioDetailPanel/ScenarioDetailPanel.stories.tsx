@@ -13,6 +13,7 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
@@ -129,6 +130,7 @@ export const FavoritePending: Story = {
     onSetFavorite: async () => {
       const responseDelayMs = 3000;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
+      return ok(undefined);
     },
   },
   play: async ({ canvasElement }) => {
@@ -147,7 +149,7 @@ export const FavoriteFailure: Story = {
     onSetFavorite: async () => {
       const responseDelayMs = 500;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
-      throw new Error('Storybook: お気に入り更新の失敗');
+      return err({ message: 'お気に入りを保存できませんでした' });
     },
   },
 };
