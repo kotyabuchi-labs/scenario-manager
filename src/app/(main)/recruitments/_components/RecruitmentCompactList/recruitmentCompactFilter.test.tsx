@@ -120,7 +120,10 @@ const expectFilterClosed = () =>
   );
 
 // Ark UI の絞り込みを jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
-describe('募集詳細の左の一覧の絞り込み', { timeout: 15_000 }, () => {
+// describe の引数で指定すると、台帳の検査が中のテストの criteria を読めない。
+vi.setConfig({ testTimeout: 15_000 });
+
+describe('募集詳細の左の一覧の絞り込み', () => {
   it(
     '条件を変えても、適用するまで一覧の結果と URL は変わらない',
     { meta: { criteria: ['recruitments.compact.filter.draft'] } },

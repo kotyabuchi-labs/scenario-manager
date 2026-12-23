@@ -73,7 +73,7 @@ export const alignFeatures = <T extends Pick<DocEntry, 'feature' | 'format'>>(
 type LinkSources = {
   /** ゲートが数える結び付けのある active な criteria */
   counted: ReadonlySet<string>;
-  /** criteria-pending.json の ID */
+  /** criteria-pending.json の ID と、common-criteria-pending.json に入口が残る共通要件の ID */
   pending: ReadonlySet<string>;
 };
 

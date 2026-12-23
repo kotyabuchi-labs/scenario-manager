@@ -31,6 +31,7 @@ export const policyDeltaSchema = z.strictObject({
     'CASE_EXECUTIONS_REMOVED',
     'CASE_BINDINGS_REMOVED',
     'CRITERION_DOWNGRADED',
+    'COMMON_CRITERION_NARROWED',
     'PROFILE_REMOVED',
     'PROFILE_LAYER_CHANGED',
     'PROFILE_EXECUTIONS_REMOVED',
@@ -95,6 +96,14 @@ export const criterionDowngradeDelta = (
   status: Exclude<Criterion['status'], 'active'> | null,
 ): PolicyDelta =>
   buildPolicyDelta('CRITERION_DOWNGRADED', criterion.id, 'active', status);
+
+/** 共通要件の対象から条件を外す・非適用や免除に変える・要件の scope や kind を弱めるときも、同じ移行記録を求める。 */
+export const commonCriterionNarrowedDelta = (
+  subject: string,
+  before: unknown,
+  after: unknown,
+): PolicyDelta =>
+  buildPolicyDelta('COMMON_CRITERION_NARROWED', subject, before, after);
 
 /** 件数減少とは独立して、要件・免除・実行条件を弱め得る変更を列挙する。 */
 export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {

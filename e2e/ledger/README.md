@@ -26,6 +26,7 @@ updateで更新するファイル
 - `inventory.generated.json`・`legacy-tests.generated.json` は、入口の抽出結果と旧 test の目録です。
 - `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
 - `criteria-pending.json` は、満たすテストがない active の criteria の不足基準です。
+- `common-criteria-pending.json` は、共通要件の入口ごとの不足基準です。判定と証拠は `common-criteria/*.json` に手で書きます（[書き方](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
 既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
 

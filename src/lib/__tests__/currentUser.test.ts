@@ -39,7 +39,7 @@ describe('getCurrentUserId', () => {
     expect(await getCurrentUserId()).toEqual(ok('user-1'));
   });
 
-  it.each([
+  const SIGNED_OUT: [string, Error][] = [
     ['セッションが無い', new AuthSessionMissingError()],
     [
       'ログインの期限が切れている',
@@ -65,15 +65,22 @@ describe('getCurrentUserId', () => {
       'ログインの有効期間が終わっている',
       new AuthApiError('expired', 400, 'session_expired'),
     ],
-  ])('%sときは、ログインが必要なことを返す', async (_, error) => {
-    getUser.mockResolvedValue(signedOut(error));
+  ];
+  it(
+    'ログインが無いか切れているときは、ログインが必要なことを返す',
+    { meta: { commonEvidence: ['current-user-signed-out'] } },
+    async () => {
+      for (const [name, error] of SIGNED_OUT) {
+        getUser.mockResolvedValue(signedOut(error));
 
-    expect(await getCurrentUserId()).toEqual(
-      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-    );
-  });
+        expect(await getCurrentUserId(), name).toEqual(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        );
+      }
+    },
+  );
 
-  it.each([
+  const UNAVAILABLE: [string, Error][] = [
     ['通信に失敗した', new AuthRetryableFetchError('fetch failed', 0)],
     ['認証サーバーが応答しない', new AuthRetryableFetchError('timeout', 504)],
     [
@@ -84,35 +91,55 @@ describe('getCurrentUserId', () => {
       '問い合わせが多すぎる',
       new AuthApiError('rate limit', 429, 'over_request_rate_limit'),
     ],
-  ])('%sときは、未ログインとせず、確認できないことを返す', async (_, error) => {
-    getUser.mockResolvedValue(signedOut(error));
+  ];
+  it(
+    '認証の問い合わせに失敗したときは、未ログインとせず、確認できないことを返す',
+    { meta: { commonEvidence: ['current-user-auth-unavailable'] } },
+    async () => {
+      for (const [name, error] of UNAVAILABLE) {
+        getUser.mockResolvedValue(signedOut(error));
 
-    expect(await getCurrentUserId()).toEqual(
-      err({
-        reason: 'unavailable',
-        message: '利用者を確認できませんでした。時間をおいて再度お試しください',
-      }),
-    );
-  });
+        expect(await getCurrentUserId(), name).toEqual(
+          err({
+            reason: 'unavailable',
+            message:
+              '利用者を確認できませんでした。時間をおいて再度お試しください',
+          }),
+        );
+      }
+    },
+  );
 
-  it('利用者の行が無いときは、初回の登録を終えていないことを返す', async () => {
-    maybeSingle.mockResolvedValue({ data: null, error: null });
+  it(
+    '利用者の行が無いときは、初回の登録を終えていないことを返す',
+    { meta: { commonEvidence: ['current-user-unregistered'] } },
+    async () => {
+      maybeSingle.mockResolvedValue({ data: null, error: null });
 
-    expect(await getCurrentUserId()).toEqual(
-      err({
-        reason: 'unregistered',
-        message:
-          'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
-      }),
-    );
-  });
+      expect(await getCurrentUserId()).toEqual(
+        err({
+          reason: 'unregistered',
+          message:
+            'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        }),
+      );
+    },
+  );
+
+  it(
+    '利用者情報の取得に失敗したときは、確認できないことを返し、原因をログに残す',
+    { meta: { commonEvidence: ['current-user-profile-unavailable'] } },
+    async () => {
+      maybeSingle.mockResolvedValue({ data: null, error: new Error('db') });
+
+      expect(await getCurrentUserId()).toMatchObject({
+        error: { reason: 'unavailable' },
+      });
+      expect(logError).toHaveBeenCalledOnce();
+    },
+  );
 
   it.each([
-    [
-      '利用者情報の取得に失敗した',
-      () =>
-        maybeSingle.mockResolvedValue({ data: null, error: new Error('db') }),
-    ],
     [
       '認証の問い合わせが例外になった',
       () => getUser.mockRejectedValue(new Error('boom')),

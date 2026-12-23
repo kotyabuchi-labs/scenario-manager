@@ -215,6 +215,34 @@ describe('readRequirements', () => {
     ]);
   });
 
+  it.each([
+    ['知らない入口の種類', 'scope: [api]'],
+    ['同じ種類の重複', 'scope: [screen, screen]'],
+    ['空の配列', 'scope: []'],
+    ['配列でない値', 'scope: screen'],
+  ])('scope の%sを報告する', (_case, scope) => {
+    const { root, write } = fixture();
+    write(document({ 5: block('criteria', `${criterion}\n  ${scope}`) }));
+    expect(readRequirements(root).problems).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('scope は screen | '),
+      }),
+    ]);
+  });
+
+  it('scope の入口の種類を読む', () => {
+    const { root, write } = fixture();
+    write(
+      document({
+        5: block('criteria', `${criterion}\n  scope: [screen, http-api]`),
+      }),
+    );
+    expect(readRequirements(root)).toMatchObject({
+      problems: [],
+      entries: [{ scope: ['screen', 'http-api'] }],
+    });
+  });
+
   it('HTML コメントの中のブロックを報告する', () => {
     const { root, write } = fixture();
     write(document({ 5: `<!--\n${block('criteria', criterion)}\n-->` }));

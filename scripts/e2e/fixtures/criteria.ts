@@ -25,10 +25,11 @@ export const behaviorRequirementsFixture = (
 ) => {
   const block = [
     '```criteria',
-    ...criteria.flatMap(({ id, kind, status, statement }) => [
+    ...criteria.flatMap(({ id, kind, status, scope, statement }) => [
       `- id: ${id}`,
       `  kind: ${kind}`,
       `  status: ${status}`,
+      ...(scope ? [`  scope: [${scope.join(', ')}]`] : []),
       `  statement: ${statement}`,
     ]),
     '```',

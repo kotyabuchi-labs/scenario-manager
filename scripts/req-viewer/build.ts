@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { contractSchema, scenarioSchema } from '../../e2e/ledger/schema';
 import { baselineSchema } from '../e2e/baseline';
+import { COMMON_PENDING_PATH, readCommonTargets } from '../e2e/commonCriteria';
 import { readRequirements } from '../e2e/criteria';
 import {
   CRITERIA_PENDING_PATH,
@@ -362,6 +363,18 @@ for (const link of criteriaLinks.links) {
   });
 }
 
+// 共通要件の証拠（meta.commonEvidence）は、台帳が指す ID ごとに引く
+const testsByEvidence: Record<string, TestRef[]> = {};
+for (const link of criteriaLinks.evidence) {
+  pushTest(testsByEvidence, link.id, {
+    file: link.file,
+    line: link.line,
+    title: link.name,
+    layer: link.layer,
+    snippet: addSnippet(link.file, link.line, 0, 24),
+  });
+}
+
 // ---- 台帳: シナリオと case ----
 const scenarios = readdirSync(join(root, 'e2e/ledger/scenarios')).flatMap(
   (name) => {
@@ -421,6 +434,23 @@ for (const item of baselineSchema.parse(
 const criteriaPending = z
   .object({ ids: z.array(z.string()) })
   .parse(readJson(CRITERIA_PENDING_PATH)).ids;
+
+// ---- 共通要件: 入口ごとの判定と、確かめていない要件・条件 ----
+// 実行登録との照合は静的ゲートが行い、確かめていないものは保存済みの不足に残る
+const commonTargets = readCommonTargets(root);
+const commonPending = z
+  .object({ targets: z.record(z.string(), z.array(z.string())) })
+  .parse(readJson(COMMON_PENDING_PATH)).targets;
+for (const target of new Set([
+  ...commonTargets.map((entry) => entry.target),
+  ...Object.keys(commonPending),
+]))
+  describeTarget(target);
+const pendingCommonIds = new Set(
+  Object.values(commonPending)
+    .flat()
+    .map((key) => key.split('#')[0] ?? key),
+);
 
 // ---- 関連する Issue（gh で取れなければ Issue なしで作る） ----
 const issueListSchema = z.array(
@@ -514,8 +544,8 @@ const gate = evaluateCriteriaCoverage(
   // 比較元を今と同じにして、降格の検査を起こさない（ビュワーは今の状態だけを見る）
   { requirements, pending: undefined },
 );
-const counted = gate.criteria.filter(({ links }) =>
-  links.some((l) => l.counts),
+const counted = gate.criteria.filter(({ id, scope, links }) =>
+  isNil(scope) ? links.some((l) => l.counts) : !pendingCommonIds.has(id),
 );
 // 結び付けはあるが、ゲートが数えないもの（case が planned、invariant・authorization を integration 以外で確かめている）
 const uncounted = gate.criteria
@@ -524,7 +554,7 @@ const uncounted = gate.criteria
 const coverage = {
   ...buildCoverage(docs, {
     counted: new Set(counted.map(({ id }) => id)),
-    pending: new Set(criteriaPending),
+    pending: new Set([...criteriaPending, ...pendingCommonIds]),
   }),
   uncounted,
 };
@@ -544,6 +574,9 @@ const data = {
   targets,
   pendingByTarget,
   testsByCriteria,
+  commonTargets,
+  commonPending,
+  testsByEvidence,
   issuesFetched: !isNil(rawIssues),
   issues,
   issuesByCriterion: issueMatch.byCriterion,

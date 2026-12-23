@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import ts from 'typescript';
 
+import { id as evidenceId } from '../../e2e/ledger/schema';
 import { CRITERIA_ID } from './criteria';
 import { unwrapExpression } from './extractors/dependencyProvenance';
 import { getTestProjects } from './testClassification';
@@ -11,27 +12,38 @@ import { join } from 'node:path';
 type Location = { file: string; line: number };
 type CriteriaLink = Location & { name: string; id: string };
 type CriteriaLinkProblem = Location & { message: string };
-type CriteriaLinks = { links: CriteriaLink[]; problems: CriteriaLinkProblem[] };
+type CriteriaLinks = {
+  links: CriteriaLink[];
+  /** 共通要件の台帳から参照する meta.commonEvidence の ID。 */
+  evidence: CriteriaLink[];
+  problems: CriteriaLinkProblem[];
+};
 
 const CRITERIA_TEST_LAYERS = ['unit', 'unit-dom', 'component'] as const;
 type CriteriaTestLayer = (typeof CRITERIA_TEST_LAYERS)[number];
+type ClassifiedCriteriaLink = CriteriaLink & { layer: CriteriaTestLayer };
 type ClassifiedCriteriaLinks = {
-  links: (CriteriaLink & { layer: CriteriaTestLayer })[];
+  links: ClassifiedCriteriaLink[];
+  evidence: ClassifiedCriteriaLink[];
   problems: CriteriaLinkProblem[];
 };
 
 const TEST_NAMES = new Set(['it', 'test']);
 const SUITE_NAMES = new Set(['describe', 'suite']);
-const EXCLUDED_SUITE_MODIFIERS = new Set([
-  'each',
-  'fails',
-  'only',
-  'runIf',
-  'skip',
-  'skipIf',
-  'todo',
-]);
-const INVALID_ARRAY = 'meta.criteria は文字列リテラルの配列にする';
+// 付いていると、流れない・成否が逆になる・ほかのテストを止める options。
+const EXCLUDED_OPTIONS = ['skip', 'todo', 'fails', 'only'];
+const META_KEYS = [
+  {
+    key: 'criteria',
+    group: 'links',
+    isValid: (value: string) => CRITERIA_ID.test(value),
+  },
+  {
+    key: 'commonEvidence',
+    group: 'evidence',
+    isValid: (value: string) => evidenceId.safeParse(value).success,
+  },
+] as const;
 
 // 条件付きやパラメーター化された呼び出しも、修飾の起点までたどる。
 const callRoot = (input: ts.Expression): string | undefined => {
@@ -82,40 +94,58 @@ const findProperty = (input: ts.Expression, key: string): PropertyLookup => {
   return found;
 };
 
-const hasExcludedModifier = (input: ts.Expression): boolean => {
-  const expression = unwrapExpression(input);
-  if (ts.isPropertyAccessExpression(expression))
-    return (
-      EXCLUDED_SUITE_MODIFIERS.has(expression.name.text) ||
-      hasExcludedModifier(expression.expression)
-    );
-  if (ts.isElementAccessExpression(expression)) {
-    const member = unwrapExpression(expression.argumentExpression);
-    return (
-      (ts.isStringLiteralLike(member) &&
-        EXCLUDED_SUITE_MODIFIERS.has(member.text)) ||
-      hasExcludedModifier(expression.expression)
-    );
-  }
-  if (ts.isCallExpression(expression))
-    return hasExcludedModifier(expression.expression);
-  if (ts.isTaggedTemplateExpression(expression))
-    return hasExcludedModifier(expression.tag);
-  return false;
+// 関数の中を除き、そこで処理を抜けうる文か。
+const mayExit = (node: ts.Node): boolean =>
+  ts.isReturnStatement(node) ||
+  ts.isThrowStatement(node) ||
+  (!ts.isFunctionLike(node) && (ts.forEachChild(node, mayExit) ?? false));
+
+// 素の describe の直下に並べた呼び出しだけを、必ず流れるとみなす。条件・繰り返し・別名の suite は数えない。
+const isAlwaysReached = (call: ts.CallExpression): boolean => {
+  const statement = call.parent;
+  if (!ts.isExpressionStatement(statement)) return false;
+  const block = statement.parent;
+  if (ts.isSourceFile(block)) return true;
+  if (!ts.isBlock(block)) return false;
+  const body = block.parent;
+  if (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body)) return false;
+  if (
+    block.statements.slice(0, block.statements.indexOf(statement)).some(mayExit)
+  )
+    return false;
+  const suite = body.parent;
+  return (
+    ts.isCallExpression(suite) &&
+    suite.arguments.length === 2 &&
+    ts.isIdentifier(suite.expression) &&
+    SUITE_NAMES.has(suite.expression.text) &&
+    isAlwaysReached(suite)
+  );
 };
 
-const isInsideExcludedSuite = (call: ts.CallExpression) => {
-  for (let node = call.parent; !isNil(node); node = node.parent) {
-    if (!ts.isCallExpression(node)) continue;
-    const root = callRoot(node.expression);
-    if (
-      !isNil(root) &&
-      SUITE_NAMES.has(root) &&
-      hasExcludedModifier(node.expression)
-    )
-      return true;
-  }
-  return false;
+/** 本文が実行時に自分を skip しないと読み取れるか。 */
+const runsToEnd = (input: ts.Expression) => {
+  const body = unwrapExpression(input);
+  if (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body)) return false;
+  const context = body.parameters[0]?.name;
+  if (isNil(context)) return true;
+  if (!ts.isIdentifier(context))
+    return (
+      ts.isObjectBindingPattern(context) &&
+      context.elements.every(
+        ({ dotDotDotToken, name, propertyName }) =>
+          isNil(dotDotDotToken) && (propertyName ?? name).getText() !== 'skip',
+      )
+    );
+  // context をほかへ渡す・分解する書き方は、その先で skip しないと言えない。
+  const usesSkip = (node: ts.Node): boolean =>
+    ts.isIdentifier(node) && node.text === context.text
+      ? !(
+          ts.isPropertyAccessExpression(node.parent) &&
+          (node.parent.name === node || node.parent.name.text !== 'skip')
+        )
+      : (ts.forEachChild(node, usesSkip) ?? false);
+  return !usesSkip(body.body);
 };
 
 const testOptions = (
@@ -164,11 +194,13 @@ const collectLinks = (
   const report = (node: ts.Node, message: string) => {
     result.problems.push({ ...location(node), message });
   };
-  if ('opaque' in meta || !ts.isPropertyAssignment(meta.property)) {
+  const reportOpaque = (node: ts.Node) =>
     report(
-      'opaque' in meta ? meta.opaque : meta.property,
-      'meta.criteria の有無を静的に読めない。options と meta はオブジェクトリテラルで書く',
+      node,
+      'meta を静的に読めない。options と meta はオブジェクトリテラルで直接書く',
     );
+  if ('opaque' in meta || !ts.isPropertyAssignment(meta.property)) {
+    reportOpaque('opaque' in meta ? meta.opaque : meta.property);
     return;
   }
   const metadata = unwrapExpression(meta.property.initializer);
@@ -177,70 +209,80 @@ const collectLinks = (
     (ts.isIdentifier(metadata) && metadata.text === 'undefined')
   )
     return;
-  const lookup = findProperty(metadata, 'criteria');
-  if (isNil(lookup)) return;
-  const criteria = 'property' in lookup ? lookup.property : undefined;
-  const opaque =
-    'opaque' in lookup ? lookup.opaque : (lookup.spread ?? meta.spread);
-  if (isNil(criteria) || !isNil(opaque)) {
-    report(
-      opaque ?? metadata,
-      'meta.criteria を静的に読めない。options に直接書く',
-    );
-    return;
-  }
+
   const isPlainTest = ts.isIdentifier(call.expression) && TEST_NAMES.has(root);
-  if (!isPlainTest || isInsideExcludedSuite(call)) {
-    const value = ts.isPropertyAssignment(criteria)
-      ? criteria.initializer
-      : undefined;
-    const ids =
-      !isNil(value) && ts.isArrayLiteralExpression(value)
-        ? value.elements.filter(ts.isStringLiteral).map(({ text }) => text)
-        : [];
-    const rule = isPlainTest ? '実行対象' : '修飾なし';
-    const idsAt = ids.length ? `: ${ids.join(', ')}` : '';
-    report(call, `meta.criteria は${rule}の it または test に付ける${idsAt}`);
-    return;
-  }
-  if (isNil(title) || !ts.isStringLiteral(title)) {
-    report(call, 'meta.criteria を付けるテストの名前は文字列リテラルにする');
-    return;
-  }
-  if (isNil(args.body)) {
-    report(call, 'meta.criteria を付けるテストに実行関数が必要');
-    return;
-  }
-  if (
-    !ts.isPropertyAssignment(criteria) ||
-    !ts.isArrayLiteralExpression(criteria.initializer)
-  ) {
-    report(criteria, INVALID_ARRAY);
-    return;
-  }
+  const isExecuted =
+    isAlwaysReached(call) &&
+    EXCLUDED_OPTIONS.every((key) => isNil(findProperty(args.options, key)));
+  for (const { key, group, isValid } of META_KEYS) {
+    const lookup = findProperty(metadata, key);
+    if (isNil(lookup)) continue;
+    const opaque =
+      'opaque' in lookup ? lookup.opaque : (lookup.spread ?? meta.spread);
+    if ('opaque' in lookup || !isNil(opaque)) {
+      reportOpaque(opaque ?? metadata);
+      return;
+    }
+    const { property } = lookup;
+    const label = `meta.${key}`;
+    const invalidArray = `${label} は文字列リテラルの配列にする`;
+    const value =
+      ts.isPropertyAssignment(property) &&
+      ts.isArrayLiteralExpression(property.initializer)
+        ? property.initializer
+        : undefined;
+    if (!isPlainTest || !isExecuted) {
+      const ids = value?.elements
+        .filter(ts.isStringLiteral)
+        .map(({ text }) => text);
+      const rule = isPlainTest ? '実行対象' : '修飾なし';
+      const idsAt = ids?.length ? `: ${ids.join(', ')}` : '';
+      report(call, `${label} は${rule}の it または test に付ける${idsAt}`);
+      continue;
+    }
+    if (isNil(title) || !ts.isStringLiteral(title)) {
+      report(call, `${label} を付けるテストの名前は文字列リテラルにする`);
+      continue;
+    }
+    if (isNil(args.body)) {
+      report(call, `${label} を付けるテストに実行関数が必要`);
+      continue;
+    }
+    if (!runsToEnd(args.body)) {
+      report(
+        call,
+        `${label} を付けるテストは、途中で skip しない関数を直接書く`,
+      );
+      continue;
+    }
+    if (isNil(value)) {
+      report(property, invalidArray);
+      continue;
+    }
 
-  const ids = new Set<string>();
-  const problemCount = result.problems.length;
-  for (const element of criteria.initializer.elements) {
-    if (!ts.isStringLiteral(element)) report(element, INVALID_ARRAY);
-    else if (!CRITERIA_ID.test(element.text))
-      report(element, `meta.criteria の ID の形式が不正: ${element.text}`);
-    else if (ids.has(element.text))
-      report(element, `meta.criteria に重複した ID がある: ${element.text}`);
-    else ids.add(element.text);
-  }
-  if (result.problems.length !== problemCount) return;
+    const ids = new Set<string>();
+    const problemCount = result.problems.length;
+    for (const element of value.elements) {
+      if (!ts.isStringLiteral(element)) report(element, invalidArray);
+      else if (!isValid(element.text))
+        report(element, `${label} の ID の形式が不正: ${element.text}`);
+      else if (ids.has(element.text))
+        report(element, `${label} に重複した ID がある: ${element.text}`);
+      else ids.add(element.text);
+    }
+    if (result.problems.length !== problemCount) continue;
 
-  const at = location(call);
-  for (const id of ids) result.links.push({ ...at, name: title.text, id });
+    const at = location(call);
+    for (const id of ids) result[group].push({ ...at, name: title.text, id });
+  }
 };
 
-/** 指定されたテストファイルを実行せずに読み、criteriaとの対応と問題を返す。 */
+/** 指定されたテストファイルを実行せずに読み、criteria・共通要件の証拠との対応と問題を返す。 */
 export const readCriteriaLinksFromFiles = (
   root: string,
   files: readonly string[],
 ): CriteriaLinks => {
-  const result: CriteriaLinks = { links: [], problems: [] };
+  const result: CriteriaLinks = { links: [], evidence: [], problems: [] };
   for (const file of files) {
     let text: string;
     try {
@@ -278,6 +320,7 @@ export const readCriteriaLinks = (root: string): ClassifiedCriteriaLinks => {
     const reason = error instanceof Error ? error.message : String(error);
     return {
       links: [],
+      evidence: [],
       problems: [
         {
           file: 'src',
@@ -288,14 +331,19 @@ export const readCriteriaLinks = (root: string): ClassifiedCriteriaLinks => {
     };
   }
   const layers = CRITERIA_TEST_LAYERS.map((layer) => {
-    const result = readCriteriaLinksFromFiles(root, projects[layer]);
+    const { links, evidence, problems } = readCriteriaLinksFromFiles(
+      root,
+      projects[layer],
+    );
     return {
-      ...result,
-      links: result.links.map((link) => ({ ...link, layer })),
+      links: links.map((link) => ({ ...link, layer })),
+      evidence: evidence.map((link) => ({ ...link, layer })),
+      problems,
     };
   });
   return {
     links: layers.flatMap(({ links }) => links),
+    evidence: layers.flatMap(({ evidence }) => evidence),
     problems: layers.flatMap(({ problems }) => problems),
   };
 };

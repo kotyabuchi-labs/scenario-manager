@@ -1,0 +1,79 @@
+# セッション作成（失敗時の振る舞い） 要件定義書
+
+- 状態: 確定
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
+- 関連する計画: なし
+
+## 1. 目的
+
+セッションを作成するとき、必要なデータが足りない状態で操作を進めたり、入力した内容や招待した人を失ったりしないようにする。
+
+## 2. 利用者と権限
+
+操作・閲覧の権限は各機能の公開範囲と [共通要件](requirements-common.md) に従う。
+
+## 3. 範囲
+
+### 対象
+
+セッション作成画面と、参加者・シナリオの検索、登録の失敗。
+
+### 範囲外
+
+通常の作成手順と入力の項目は [旧セッション進行要件](requirements-session-flow.md) を参照する。セッションの公開範囲は [セッションの共通要件](requirements-sessions.md) が持つ。
+
+## 4. 利用者の流れ
+
+作成画面を開き、システム・参加者・シナリオを確認して入力する。読み取りが失敗した場合はその情報を取り直す。保存が失敗しても入力は残る。
+
+## 5. 機能要件
+
+失敗時の振る舞いは ## 7 が正本。
+
+## 6. 業務ルールと不変条件
+
+```criteria
+- id: sessions.new.rule.filter-failure
+  kind: invariant
+  status: active
+  statement: メンバーの未プレイ・所持・GM可能などの絞り込みを指定したシナリオ検索では、絞り込みに必要な情報の取得を失敗した場合に、絞り込めた結果として返すシナリオはない
+```
+
+## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
+```criteria
+- id: sessions.new.error.required-data
+  kind: behavior
+  status: active
+  statement: セッション作成画面を開き、本人の利用者情報またはゲームシステムの一覧を取得できない場合、作成フォームの代わりに取得に失敗したことと再試行が表示される
+- id: sessions.new.error.member-search
+  kind: behavior
+  status: active
+  statement: 作成画面で参加者の検索に失敗すると、検索欄の近くに「利用者を検索できませんでした」と再試行できる案内が表示される
+- id: sessions.new.error.scenario-search
+  kind: behavior
+  status: active
+  statement: 作成画面でシナリオの検索に失敗すると、検索の結果を表示する区画に「シナリオを検索できませんでした」と再試行できる案内が表示される
+- id: sessions.new.error.smart-filter
+  kind: behavior
+  status: active
+  statement: 未プレイ・所持・GM可能なシナリオを条件に検索して、条件の判定に必要な参加者のシナリオ情報を取得できなかった場合、条件を確認できなかった旨と再試行が表示される
+- id: sessions.new.error.save
+  kind: behavior
+  status: active
+  statement: セッションの作成に失敗した場合、作成画面に留まり、入力した内容と選んだ参加者・シナリオを保って、作成できなかった旨が表示される
+```
+
+## 8. 非機能要件
+
+なし。
+
+## 9. 決定事項
+
+共通の判断は [共通エラーハンドリング](requirements-common.md) を参照する。
+
+## 10. 未決定事項
+
+なし。
