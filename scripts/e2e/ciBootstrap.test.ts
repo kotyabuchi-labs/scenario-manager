@@ -171,10 +171,8 @@ describe('初回PRの固定legacy smoke比較元', () => {
     expect(manifest.projectionReasons).toContainEqual(
       expect.objectContaining({ code: 'FORCED_FULL' }),
     );
-    expect(plans.required.requirements).toEqual([
-      input.storyRow,
-      input.isolatedRow,
-    ]);
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
     expect(validateCiPartitionManifest({ ...ledgers, manifest }).plans).toEqual(
       plans,
     );
@@ -198,7 +196,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
       revision: policy.staticBase.sha,
       isBootstrap: false,
     });
-    expect(plans.required.requirements).toEqual([input.storyRow]);
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
   });
 
   it('承認済み初回を示す静的証拠がない場合は固定祖先を使わない', async () => {

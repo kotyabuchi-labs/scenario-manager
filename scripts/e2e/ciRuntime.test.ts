@@ -59,8 +59,11 @@ const env = {
   ...process.env,
   CI_FIXTURES_RESULT: 'success',
   CI_PLANNER_RESULT: 'success',
-  CI_REQUIRED_RESULT: 'success',
-  CI_LEGACY_RESULT: 'success',
+  CI_INTEGRATION_RESULT: 'skipped',
+  CI_ISOLATED_RESULT: 'skipped',
+  CI_STORYBOOK_RESULT: 'success',
+  CI_LEGACY_DESKTOP_RESULT: 'success',
+  CI_LEGACY_MOBILE_RESULT: 'success',
   CI_QUALITY_RESULT: 'success',
 };
 const signal = new AbortController().signal;
@@ -138,15 +141,16 @@ describe('CI worker', () => {
     vi.mocked(readCiContext).mockResolvedValue(skipped.context);
     vi.mocked(captureCiInputs).mockResolvedValue(skipped.initial);
     vi.mocked(prepareVerificationDetails).mockResolvedValue(skipped.prepared);
-    await expect(runCiShard(root, env, 'legacy-local', signal)).rejects.toThrow(
-      '空のshard',
-    );
+    await expect(
+      runCiShard(root, env, 'legacy-desktop', signal),
+    ).rejects.toThrow('空のshard');
     expect(vi.mocked(runVerification)).not.toHaveBeenCalled();
   });
 
   it.each([
-    'required',
-    'legacy-local',
+    'storybook',
+    'legacy-desktop',
+    'legacy-mobile',
   ] as const)('%sだけを実行し、独立IDの証拠を許可された名前だけに出す', async (shard) => {
     const { fixture } = setup;
     const { envelope, verification } = fixture.shards[shard];
@@ -168,7 +172,7 @@ describe('CI worker', () => {
         mode: 'partial',
         prepared: expect.objectContaining({ plan: verification.plan }),
         runnerSelections:
-          shard === 'required'
+          shard === 'storybook'
             ? [
                 expect.objectContaining({
                   kind: 'playwright',
@@ -214,7 +218,7 @@ describe('CI worker', () => {
           ? { inputs: { ...initial.inputs, digest: '0'.repeat(64) } }
           : { snapshot: { ...initial.snapshot, digest: '0'.repeat(64) } }),
       });
-    await expect(runCiShard(root, env, 'required', signal)).rejects.toThrow(
+    await expect(runCiShard(root, env, 'storybook', signal)).rejects.toThrow(
       'イベント・入力',
     );
     expect(vi.mocked(prepareVerificationDetails)).not.toHaveBeenCalled();
@@ -244,7 +248,7 @@ describe('CI worker', () => {
             },
           }),
     });
-    await expect(runCiShard(root, env, 'required', signal)).rejects.toThrow(
+    await expect(runCiShard(root, env, 'storybook', signal)).rejects.toThrow(
       '全登録',
     );
     expect(vi.mocked(runVerification)).not.toHaveBeenCalled();
@@ -252,7 +256,7 @@ describe('CI worker', () => {
   });
 
   it('独立IDのreceiptが失敗または欠落なら成功artifactを輸出しない', async () => {
-    const { receipt } = setup.fixture.shards.required.verification;
+    const { receipt } = setup.fixture.shards.storybook.verification;
     vi.mocked(runVerification).mockResolvedValueOnce({
       ...receipt,
       status: 'failed',
@@ -260,14 +264,14 @@ describe('CI worker', () => {
     vi.mocked(loadVerificationArtifacts).mockImplementationOnce(() => {
       throw new Error('独立IDのreceiptが失敗しました');
     });
-    await expect(runCiShard(root, env, 'required', signal)).rejects.toThrow(
+    await expect(runCiShard(root, env, 'storybook', signal)).rejects.toThrow(
       'receipt',
     );
     expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
   });
 
   it('後続の未起動stageがある場合は資源の残留を断定しない', async () => {
-    const { receipt } = setup.fixture.shards.required.verification;
+    const { receipt } = setup.fixture.shards.storybook.verification;
     const run = structuredClone(receipt);
     const execution = run.execution;
     const finished = execution?.stages[0];
@@ -295,7 +299,7 @@ describe('CI worker', () => {
     });
     const onProgress = vi.fn();
     await expect(
-      runCiShard(root, env, 'required', signal, onProgress),
+      runCiShard(root, env, 'storybook', signal, onProgress),
     ).rejects.toThrow('receipt');
     expect(onProgress).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -308,7 +312,7 @@ describe('CI worker', () => {
   });
 
   it('同じ検証IDでも選択digestが異なる有効な証拠は公開しない', async () => {
-    const { verification } = setup.fixture.shards.required;
+    const { verification } = setup.fixture.shards.storybook;
     const foreign = structuredClone(verification);
     if (!foreign.receipt.selection)
       throw new Error('選択fixtureがありません。');
@@ -319,7 +323,7 @@ describe('CI worker', () => {
     vi.mocked(runVerification).mockResolvedValueOnce(verification.receipt);
     vi.mocked(loadVerificationArtifacts).mockReturnValueOnce(foreign);
 
-    await expect(runCiShard(root, env, 'required', signal)).rejects.toThrow(
+    await expect(runCiShard(root, env, 'storybook', signal)).rejects.toThrow(
       '選択由来',
     );
     expect(loadVerificationArtifacts).toHaveBeenCalledExactlyOnceWith(
@@ -359,8 +363,9 @@ describe('CI aggregate', () => {
   it.each([
     'CI_FIXTURES_RESULT',
     'CI_PLANNER_RESULT',
-    'CI_REQUIRED_RESULT',
-    'CI_LEGACY_RESULT',
+    'CI_STORYBOOK_RESULT',
+    'CI_LEGACY_DESKTOP_RESULT',
+    'CI_LEGACY_MOBILE_RESULT',
     'CI_QUALITY_RESULT',
   ])('%sの失敗を成功artifactで代用しない', async (name) => {
     await expect(
@@ -370,13 +375,13 @@ describe('CI aggregate', () => {
   });
 
   it('片方のshard artifact欠落または自身の入力変化なら合格を保存しない', async () => {
-    artifacts.delete('legacy-local/receipt.json');
+    artifacts.delete('legacy-desktop/receipt.json');
     await expect(aggregateCiVerification(root, env, signal)).rejects.toThrow(
-      'legacy-local/receipt',
+      'legacy-desktop/receipt',
     );
     artifacts.set(
-      'legacy-local/receipt.json',
-      setup.fixture.shards['legacy-local'].verification.receipt,
+      'legacy-desktop/receipt.json',
+      setup.fixture.shards['legacy-desktop'].verification.receipt,
     );
     vi.mocked(assertCiUnchanged).mockRejectedValueOnce(
       new Error('集約中に入力が変化'),

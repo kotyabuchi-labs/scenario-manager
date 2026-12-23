@@ -9,7 +9,10 @@ import { writeArtifact } from './ledgerArtifacts';
 import { IMPACT_RULES_PATH, loadImpactRules } from './loadImpactRules';
 import { provePandaOutputs } from './pandaProvenance';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
-import { prepareVerificationDetails } from './prepareVerification';
+import {
+  prepareVerificationDetails,
+  type StaticCollection,
+} from './prepareVerification';
 import { projectSelection, selectImpacts } from './select';
 import { selectedPreparation } from './selectedPreparation';
 import { selectionReason } from './selectionSchema';
@@ -53,10 +56,19 @@ export const prepareChangedVerification = async (input: {
     input.forceFull || eventPolicy?.execution === 'full-required';
   save('static', { status: 'running', ...revisions });
   let state: Awaited<ReturnType<typeof collectStaticState>> | undefined;
+  let sharedCollection: StaticCollection | undefined;
   let result: Awaited<ReturnType<typeof checkStaticState>>;
   try {
     input.onPhase?.('static-ledger');
-    state = await collectStaticState(root, revisions);
+    state = await collectStaticState(
+      root,
+      revisions,
+      input.deferRunnerSelection && eventPolicy
+        ? (collection) => {
+            sharedCollection = structuredClone(collection);
+          }
+        : undefined,
+    );
     result = await checkStaticState({
       root,
       state,
@@ -91,7 +103,12 @@ export const prepareChangedVerification = async (input: {
     throw new Error('変更選択前の全体静的検査に失敗しました。');
   input.signal?.throwIfAborted();
   input.onPhase?.('collection');
-  const prepared = await prepareVerificationDetails(root);
+  const prepared = await prepareVerificationDetails(
+    root,
+    sharedCollection
+      ? { inputs: initial, collection: sharedCollection }
+      : undefined,
+  );
   if (
     Object.values(compareInputs(initial, prepared.inputs)).some(
       (paths) => paths.length > 0,

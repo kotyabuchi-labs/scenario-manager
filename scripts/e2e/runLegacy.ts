@@ -75,9 +75,26 @@ export const runLegacy = async (
   options: {
     appBuild?: VerificationAppBuild;
     verification?: (project: LegacyProject) => VerificationStageHooks;
+    verifiedProjects?: readonly LegacyProject[];
   } = {},
 ) => {
-  const projects = parseLegacyArguments(args);
+  if (
+    !isNil(options.verifiedProjects) &&
+    (args.length !== 0 ||
+      isNil(options.verification) ||
+      options.verifiedProjects.length === 0 ||
+      new Set(options.verifiedProjects).size !==
+        options.verifiedProjects.length ||
+      options.verifiedProjects.some(
+        (project) => !legacyProjectSchema.safeParse(project).success,
+      ))
+  )
+    throw new Error('検証projectの指定が不正です。');
+  const projects = isNil(options.verifiedProjects)
+    ? parseLegacyArguments(args)
+    : legacyProjectSchema.options.filter((project) =>
+        options.verifiedProjects?.includes(project),
+      );
   const worktreeRoot = await realpath(root);
   const controller = new AbortController();
   const interrupt = () => controller.abort();
@@ -86,7 +103,12 @@ export const runLegacy = async (
     | undefined;
   const failures: unknown[] = [];
   const state: {
-    status: 'running' | 'passed' | 'partial-passed' | 'failed';
+    status:
+      | 'running'
+      | 'passed'
+      | 'verified-subset-passed'
+      | 'partial-passed'
+      | 'failed';
     phase: string;
     failurePhase: string | null;
     progress: LegacyProgress | null;
@@ -195,6 +217,13 @@ export const runLegacy = async (
         projects: state.projects,
       });
       state.status = 'passed';
+    } else if (!isNil(options.verifiedProjects)) {
+      state.results = aggregateLegacyResults({
+        ...input,
+        projects: state.projects,
+        verifiedProjects: projects,
+      });
+      state.status = 'verified-subset-passed';
     } else state.status = 'partial-passed';
   } catch (error) {
     // 後続の照合段階と、project内で最初に失敗した段階を区別する。

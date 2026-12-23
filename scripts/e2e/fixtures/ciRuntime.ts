@@ -70,7 +70,7 @@ const runtimeFrom = <
     envelope.manifestDigest = digestCiPartitionManifest(manifest);
   }
   const initial = {
-    inputs: shards.required.verification.inputsStart,
+    inputs: shards.storybook.verification.inputsStart,
     snapshot: {
       ...snapshotFixture([
         { origin: 'committed', status: 'M', newPath: 'README.md' },

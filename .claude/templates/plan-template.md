@@ -49,7 +49,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過（準備の Batch を区切りでまとめるなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` に替え、「区切りでまとめる（区切り: Batch N）」と書く。区切りの Batch では `--base <まとめた最初の Batch の開始時の HEAD>` で流す）
+- [ ] 軽い検査が通過（`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>`）。区切りでまとめる（区切り: Batch 2）
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -72,7 +72,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` 通過
+- [ ] 軽い検査と、`pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` が通過（区切り）
 - [ ] `/review-diff` 実行（最終 Batch は必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -98,8 +98,10 @@
 ### 自動テスト
 
 ```bash
-pnpm quality:changed --base $(git merge-base origin/main HEAD)
+pnpm quality:changed --base $(git merge-base origin/main HEAD) --no-shadow
 ```
+
+全件の検査は PR の CI で確かめる。
 
 - 要件定義書の active な criteria が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
 

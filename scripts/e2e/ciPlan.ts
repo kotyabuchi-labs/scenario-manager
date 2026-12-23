@@ -10,6 +10,7 @@ import {
   digestCiFullCollection,
   isEmptyPlan,
 } from './ciPartition';
+import { ciShardIdSchema } from './ciPartitionSchema';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
 import { selectedPreparation } from './selectedPreparation';
@@ -92,12 +93,15 @@ export const planCiVerification = async (
   };
   const validateRunnerSelection = (
     partition: ReturnType<typeof createCiPartitionManifest>,
-  ) =>
-    selectedPreparation(
-      selection.prepared,
-      { plan: partition.plans.required },
-      { shouldAllowFullProfile: true },
-    );
+  ) => {
+    for (const id of ciShardIdSchema.options)
+      if (!isEmptyPlan(partition.plans[id]))
+        selectedPreparation(
+          selection.prepared,
+          { plan: partition.plans[id] },
+          { shouldAllowFullProfile: true },
+        );
+  };
   let partition = createCiPartitionManifest(partitionInput);
   try {
     validateRunnerSelection(partition);
@@ -110,7 +114,9 @@ export const planCiVerification = async (
     validateRunnerSelection(partition);
   }
   const { manifest } = partition;
-  const legacyLocal = !isEmptyPlan(partition.plans['legacy-local']);
+  const activeShards = ciShardIdSchema.options.filter(
+    (id) => !isEmptyPlan(partition.plans[id]),
+  );
   await checkpoint();
   signal.throwIfAborted();
   onProgress?.({ phase: 'artifacts' });
@@ -121,7 +127,7 @@ export const planCiVerification = async (
     phase: 'plan',
     workflow: context.workflow,
     head: context.eventPolicy.head,
-    // legacy-localのjobを起動するか。空のshardは最終ゲートが計画を作り直して照合する。
-    legacyLocal,
+    // 空のshardは最終ゲートが計画を作り直して照合する。
+    activeShards,
   };
 };

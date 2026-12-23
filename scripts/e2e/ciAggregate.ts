@@ -32,8 +32,11 @@ export const aggregateCiVerification = async (
     throw new Error('CIの必須jobが成功していません。');
   const jobResults = {
     planner: env.CI_PLANNER_RESULT ?? '',
-    required: env.CI_REQUIRED_RESULT ?? '',
-    'legacy-local': env.CI_LEGACY_RESULT ?? '',
+    integration: env.CI_INTEGRATION_RESULT ?? '',
+    isolated: env.CI_ISOLATED_RESULT ?? '',
+    storybook: env.CI_STORYBOOK_RESULT ?? '',
+    'legacy-desktop': env.CI_LEGACY_DESKTOP_RESULT ?? '',
+    'legacy-mobile': env.CI_LEGACY_MOBILE_RESULT ?? '',
   };
   onProgress?.({ phase: 'context' });
   const context = await readCiContext(root, env);

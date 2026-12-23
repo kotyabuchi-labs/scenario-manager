@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { ciFailedCheckSchema } from './ciCheckFailure';
-import { ciWorkflowSchema } from './ciPartitionSchema';
+import { ciShardIdSchema, ciWorkflowSchema } from './ciPartitionSchema';
 import {
   approvalFailureReasonSchema,
   approvalRequestSchema,
@@ -14,8 +14,7 @@ import type { VerificationPlan } from './verificationSchema';
 
 export const ciJobSchema = z.enum([
   'plan',
-  'required',
-  'legacy-local',
+  ...ciShardIdSchema.options,
   'aggregate',
 ]);
 const ciPhaseSchema = z.enum([

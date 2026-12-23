@@ -1,7 +1,6 @@
 import { isNil } from 'ramda';
 
 import { NotificationTypes } from '@/db/enum';
-import { resolveCurrentAppUserId } from '@/db/helpers';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
@@ -20,17 +19,6 @@ const NOTIFICATION_SELECT = `
   feedback:feedbacks(feedback_id, title),
   comment:feedback_comments(comment_id, content)
 `;
-
-/** ログイン中のアプリの利用者 ID。未ログインなら null。 */
-export const getCurrentUserId = async (): Promise<string | null> => {
-  const supabase = await createDbClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (isNil(user)) return null;
-  const result = await resolveCurrentAppUserId(supabase);
-  return result.success ? result.data : null;
-};
 
 /**
  * 本人あての通知を新しい順に読む。limit を渡さなければ全件（半年を過ぎた通知は毎日消える）。

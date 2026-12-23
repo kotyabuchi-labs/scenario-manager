@@ -58,6 +58,7 @@ import {
 } from './trustedRevision';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
+import type { StaticCollection } from './prepareVerification';
 
 export const ARTIFACTS = {
   inventory: 'e2e/ledger/inventory.generated.json',
@@ -74,6 +75,7 @@ const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 export const collectStaticState = async (
   root: string,
   revisions?: { base: string; head: string },
+  onCollected?: (collection: StaticCollection) => void,
 ) => {
   const surfaceChanges = isNil(revisions)
     ? undefined
@@ -94,11 +96,13 @@ export const collectStaticState = async (
       root,
       profile: 'storybook',
       config: '.storybook/playwright.config.ts',
+      setupProjects: [],
     }),
     discover({
       root,
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
+      setupProjects: [],
     }),
     discoverIntegration({ root }),
   ]);
@@ -144,6 +148,12 @@ export const collectStaticState = async (
   });
   const legacy = await buildLegacy(root, reports);
   surfaceChanges?.assertUnchanged();
+  onCollected?.({
+    inventory,
+    isolated: isolatedResult.value,
+    storybook: storybookResult.value,
+    integration: integrationResult.value,
+  });
   return {
     ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,

@@ -12,7 +12,13 @@ import {
   verificationPlanSchema,
 } from './verificationSchema';
 
-export const ciShardIdSchema = z.enum(['required', 'legacy-local']);
+export const ciShardIdSchema = z.enum([
+  'integration',
+  'isolated',
+  'storybook',
+  'legacy-desktop',
+  'legacy-mobile',
+]);
 
 export const ciWorkflowSchema = z.strictObject({
   runId: z.string().regex(/^[1-9][0-9]*$/u),
@@ -52,9 +58,11 @@ export const ciPartitionManifestSchema = z.strictObject({
   runnerSelectionFallback: z.literal(true).optional(),
   projectionReasons: z.array(selectionReasonSchema),
   shards: z.tuple([
-    shard.extend({ id: z.literal('required'), requiredKeys: keys.min(1) }),
-    // PRで変更選択がlegacyを要さない場合だけ、legacy-localは空になる。
-    shard.extend({ id: z.literal('legacy-local') }),
+    shard.extend({ id: z.literal('integration') }),
+    shard.extend({ id: z.literal('isolated') }),
+    shard.extend({ id: z.literal('storybook') }),
+    shard.extend({ id: z.literal('legacy-desktop') }),
+    shard.extend({ id: z.literal('legacy-mobile') }),
   ]),
 });
 

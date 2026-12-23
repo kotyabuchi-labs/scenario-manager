@@ -13,5 +13,3 @@ runs:
         cache: 'pnpm'
     - run: pnpm install --frozen-lockfile
       shell: bash
-    - run: pnpm prepare
-      shell: bash
