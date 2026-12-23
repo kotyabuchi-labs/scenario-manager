@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { publicSessionPhaseSchema } from '@/app/(main)/sessions/publicSearchPhases';
+import {
+  PUBLIC_SEARCH_PHASES,
+  publicSessionPhaseSchema,
+} from '@/app/(main)/sessions/publicSearchPhases';
 
 export const searchFormSchema = z
   .object({
@@ -29,3 +32,12 @@ export const searchFormSchema = z
   );
 
 export type SearchFormValues = z.infer<typeof searchFormSchema>;
+
+/** 条件を何も選んでいない状態。 */
+export const DEFAULT_SEARCH_FORM_VALUES: SearchFormValues = {
+  systems: [],
+  phases: [...PUBLIC_SEARCH_PHASES],
+  dateFrom: '',
+  dateTo: '',
+  q: '',
+};

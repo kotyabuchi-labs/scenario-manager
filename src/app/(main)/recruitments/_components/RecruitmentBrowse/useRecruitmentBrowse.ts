@@ -8,10 +8,10 @@ import {
   publicListQueryOptions,
 } from '../../../sessions/listQueries';
 import {
-  DEFAULT_PUBLIC_PHASES,
   publicSearchParamsParsers,
   serializePublicSearchParams,
 } from '../../../sessions/searchParams';
+import { DEFAULT_SEARCH_FORM_VALUES } from '../RecruitmentFilters/schema';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
@@ -45,7 +45,7 @@ export const useRecruitmentBrowse = (
     q: queryParams.q,
   };
   const query = buildApiQueryString(queryParams, queryParams.publicSort);
-  const { queryLengthErrorId, reportQueryLengthResult } =
+  const { queryLengthErrorId, reportQueryLengthResult, clearQueryLengthError } =
     useSearchQueryLengthError(query);
   const {
     data,
@@ -105,13 +105,7 @@ export const useRecruitmentBrowse = (
   };
 
   const handleReset = () => {
-    void handleSearch({
-      systems: [],
-      phases: DEFAULT_PUBLIC_PHASES,
-      dateFrom: '',
-      dateTo: '',
-      q: '',
-    });
+    void handleSearch(DEFAULT_SEARCH_FORM_VALUES);
   };
 
   return {
@@ -119,6 +113,7 @@ export const useRecruitmentBrowse = (
     publicSort: queryParams.publicSort,
     listQuery: serializePublicSearchParams(queryParams),
     queryLengthErrorId,
+    clearQueryLengthError,
     data,
     sessions,
     totalCount,

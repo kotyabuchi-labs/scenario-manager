@@ -11,41 +11,41 @@ const openStory = async (page: Page, id: string) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 };
 
-// 詳細を開いたときに左へ出す縮めた一覧。見出しの「一覧に戻る」と「絞り込み」シートを画面ごとに確かめる。
+// 詳細を開いたときに左へ出す縮めた一覧。見出しの「一覧に戻る」と「絞り込み」を画面ごとに確かめる。
 const lists = [
   {
     variant: 'feedback',
     story: 'pages-feedback-詳細-components-feedbackcompactlist--default',
     name: 'フィードバック',
     listPath: '/feedback',
-    hasFilter: true,
+    filter: '絞り込みシート',
   },
   {
     variant: 'recruitments',
     story: 'pages-recruitments-詳細-components-recruitmentcompactlist--default',
     name: '募集',
     listPath: '/recruitments',
-    hasFilter: true,
+    filter: '絞り込みのダイアログ',
   },
   {
     variant: 'history',
     story: 'pages-sessions-履歴の詳細-components-historycompactlist--default',
     name: '過去のセッション',
     listPath: '/sessions/history',
-    hasFilter: true,
+    filter: '絞り込みシート',
   },
   {
     variant: 'sessions',
     story: 'pages-sessions-詳細-components-sessioncompactlist--default',
     name: 'セッション',
     listPath: '/sessions',
-    hasFilter: false,
+    filter: null,
   },
 ] as const;
 
 for (const list of lists) {
   test(
-    `${list.name}の縮めた一覧は一覧へ戻るリンクを出し、絞り込みシートを開閉できる`,
+    `${list.name}の縮めた一覧は一覧へ戻るリンクを出し、${list.filter ?? '絞り込みシート'}を開閉できる`,
     {
       tag: [
         `@case:storybook-compact-list-header-${list.variant}`,
@@ -71,7 +71,7 @@ for (const list of lists) {
       );
 
       const filterButton = compact.getByRole('button', { name: /^絞り込み/ });
-      if (!list.hasFilter) {
+      if (list.filter === null) {
         await expect(filterButton).toHaveCount(0);
         return;
       }

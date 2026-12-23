@@ -57,6 +57,7 @@ export const RecruitmentBrowse = ({
     publicSort,
     listQuery,
     queryLengthErrorId,
+    clearQueryLengthError,
     data,
     sessions,
     totalCount,
@@ -100,6 +101,7 @@ export const RecruitmentBrowse = ({
         publicSort={publicSort}
         totalCount={totalCount}
         queryLengthAlert={queryLengthAlert}
+        onFilterClose={clearQueryLengthError}
         isLoading={isLoading}
         isInitialLoading={isInitialLoading}
         hasMore={hasNextPage}

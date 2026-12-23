@@ -135,14 +135,7 @@
     ]
   },
   {
-    "target": "surface:0609808679ae192e1281d54208323c4e332a7d5691d9fc93ac9f37d69e89ef26",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/input/input.tsx"
-    }
-  },
-  {
-    "target": "surface:0a432e2d1b143499f4a49ed83be369f17edb46c9b5b40ced15fa3b6637a6cfba",
+    "target": "surface:0ebea712000fcea391b47605b72548c28aec0ea1ef54dd331bcca841a9288371",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -150,30 +143,27 @@
       },
       {
         "id": "common.error.input-preserve",
-        "notApplicable": {
-          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
-        }
+        "conditions": []
       },
       {
         "id": "common.error.login-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
@@ -195,24 +185,152 @@
       {
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.unregistered-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       }
     ]
   },
   {
-    "target": "surface:1ab8a9eacb469b7c2e4384f5a887727e3c9c16224876a83a0ff266d5221f0812",
+    "target": "surface:0f4da89ba069916980a242bd94b5f35240a65c319bed785e9e98ba89cf9ddc99",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:1756fc5a64b4027e31b58c69f7edf245a57cf3c96637d732da218f84d0247301",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:18e3be5eae138185f6d6753fa2963d087c0763da8f47e4788c44d61330b587f3",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/input/input.tsx"
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx"
     }
   },
   {
@@ -223,78 +341,14 @@
     }
   },
   {
-    "target": "surface:25ef96e74939f982d4290d6d86318e3f21291af0d9c5596513cfd991452e5aab",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:2b93cf1a6a23031cb8e6be501d6fcd1cbb8f0a42465b391dff4c841437dc4ca9",
+    "target": "surface:247a180026d0c8916405fbd32d9cd6cc8822e74a67663e12c2c555d5a5f8f89c",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactRow.tsx"
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
     }
   },
   {
-    "target": "surface:2df78c70251c25d2c5147cfb43a9e73a06bf84264af120e0df93e7a62975de38",
+    "target": "surface:2db9f45f089c8d018746402d3568aaf2f3eeb972e1d63796f1f9f0f1e8b4c712",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -356,6 +410,13 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:3104e9e848b0ee5b48a3a81da030e10b6002ea4bd9ef7a98e5b0bbba399180fc",
+    "exempt": {
+      "reason": "ダイアログの中の下書きだけを変え、反映するまで通信しない",
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx"
+    }
   },
   {
     "target": "surface:33f16eb1e03d79c8a5e94c3a0dbe72fc0cddb8c059d7b135b6bcac16e3200da1",
@@ -365,24 +426,84 @@
     }
   },
   {
-    "target": "surface:3e75f024f3d23fa499adb6eb9c8bac3ac287df471344fd7430a3c5b6664590e3",
+    "target": "surface:360b4d6f77cd463a227ce096f43227112942c7c98d6a65f3227b4d0e26896234",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
     }
   },
   {
-    "target": "surface:4480fb8e4ab2e12e97bf00347ff063f93daf1e2a32900d846bebf7e1073ba019",
+    "target": "surface:45a9261d977a9e2772c7c544974c47b71ce306c4c48ad373c8c73a5fe9d4aae2",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:46cb8c9e26c04e753bdf50a9a330bde6d7f01b6b605049831ed0a61deb2578dd",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
-    }
-  },
-  {
-    "target": "surface:56bcb0be75af047db44afe08c01e8f1fdf10d26e9b3d93db86973a5049cdb1a6",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/modal/modal.tsx"
     }
   },
   {
@@ -393,7 +514,7 @@
     }
   },
   {
-    "target": "surface:5a04ccb75fa465ee8d1fda42817219f97c00b0da66fae84f2a24abb82aad5ed6",
+    "target": "surface:5e9a09287648ec72a345722f1e234390c5af840f65384ca772e7e04d607f8560",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -401,30 +522,27 @@
       },
       {
         "id": "common.error.input-preserve",
-        "notApplicable": {
-          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
-        }
+        "conditions": []
       },
       {
         "id": "common.error.login-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
@@ -446,15 +564,15 @@
       {
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.unregistered-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+          "reference": "src/components/elements/input/input.tsx"
         }
       }
     ]
@@ -465,70 +583,6 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
     }
-  },
-  {
-    "target": "surface:684e3034fb689b9d188e83cf81e478944ae0d0b4cc3dcffca2816426fbf67d8d",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      }
-    ]
   },
   {
     "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
@@ -602,11 +656,68 @@
     ]
   },
   {
-    "target": "surface:78396fd3ae5fc1eeb54333de239ffde2213c205aea8a811643d17afb8fc8a58e",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
-    }
+    "target": "surface:72d544aca8dde822f8fdf13f748c6d22aaa465682fb3a7859646206a3f3b0490",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      }
+    ]
   },
   {
     "target": "surface:78fecb698ef52e125e690c0ed904dd9416f4392a4d9769057b10ea2a94f37aa6",
@@ -704,71 +815,7 @@
     }
   },
   {
-    "target": "surface:93b35fac5e157db27a04cfa9e4b4e21f17d45c7c4ea791dfc2a4a513708ff7e5",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:9527e15bf38c4cc2ff6808c149d60952cd46d10f9c08c17bcca717693cd1afe4",
+    "target": "surface:9e7139eac7cb3bccd84588494e82b04cf1666bd2f7dfa450fa06a4105829d62d",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -819,198 +866,6 @@
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:95e434154a959b03afd08e2470ce027e90670fccedf6180084e7f8db00a2b360",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:9991c00d832a7e3fabe4da08376544d1bb833eab075b9bf18df0d0f72eb00a93",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:9f7e33e3e4fcd6c2cda675924d01cf9b413134143850106da9cf8e1ba3f4b59b",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/input/input.tsx"
         }
       },
@@ -1152,77 +1007,6 @@
     ]
   },
   {
-    "target": "surface:a822f04468492fecb5079e38c0feec974925936a16c3e45ab9ddaeaec6ded30e",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:ad51ade77de2e381e66003784547ed3efdb20f8db903e8178fdd7188d04e15f4",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/input/input.tsx"
-    }
-  },
-  {
     "target": "surface:b531282505903bf276c2e4b8a61c9d46bec52001fb54830379984787315209fd",
     "criteria": [
       {
@@ -1290,14 +1074,7 @@
     ]
   },
   {
-    "target": "surface:be98fe2634af632756b3ba7ae07a83c9e3d3777fcd15c4d30f3004371ebc8712",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
-    }
-  },
-  {
-    "target": "surface:c1081c9961a9e65ccf44f7315c755883a8553287889aaf0de75df68218d10af9",
+    "target": "surface:bf76f7d1199c4581fd8d177c6a61edf4c644ea3c6c6d1be719ed22b6f0661547",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -1311,21 +1088,21 @@
         "id": "common.error.login-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
@@ -1347,15 +1124,15 @@
       {
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
         }
       },
       {
         "id": "common.error.unregistered-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
+          "reference": "src/components/elements/input/input.tsx"
         }
       }
     ]
@@ -1425,7 +1202,7 @@
     ]
   },
   {
-    "target": "surface:c6afab16eb6bed17dee3c6893a9fd14c296423cb7737f6e0fecee2116944fd06",
+    "target": "surface:ccaa10169e1aa889836a6e522d6451e576a8a04cc5a1370cf860aee5366b4cbe",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -1439,21 +1216,21 @@
         "id": "common.error.login-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
@@ -1475,18 +1252,163 @@
       {
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/input/input.tsx"
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       },
       {
         "id": "common.error.unregistered-prompt",
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
+          "reference": "src/components/elements/Chip/Chip.tsx"
         }
       }
     ]
+  },
+  {
+    "target": "surface:db8d220afbcf19b2bca7368eb1936e916a02b54f0edf5cf519890c4418b6a76b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:dc7cbadf5c56a97385b3b38bb4bac2999e7a597aa3fbaa7ededc43de0e60a06e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:de2e9e4b81490a044c92c08cf44143f19e5b2878664bc8abee8280b26a4be1cc",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:df8d04f2cddec578a4eb5a9f53a4d09e1c9fe8c57b52f841c183bbdb12429ae1",
+    "exempt": {
+      "reason": "ダイアログの中の下書きだけを変え、反映するまで通信しない",
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx"
+    }
   },
   {
     "target": "surface:e5b24fb9b8f4aebab62e84d24ce4430351c834ca9f0a67ad26494561f838bfe2",
@@ -1556,146 +1478,32 @@
     ]
   },
   {
+    "target": "surface:e68c03f85e2126c2e5be97f087c1eedd29844031153b5e08ab4d06635cbeda0d",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:ea43964ffe0847b70e5e3ecb1cc8dc0e1e335292f75bdf26b7c29dd8ebff9fe3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:eb3c3e83c7bc11fdfeb789695051224e03fc7473468b33d92e0c060f47b747a0",
+    "exempt": {
+      "reason": "ダイアログの中の下書きだけを変え、反映するまで通信しない",
+      "reference": "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx"
+    }
+  },
+  {
     "target": "surface:eea3287e41c41c91b2442306f9fa5417962dea818469794fbf06e0d280e8f1d5",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
     }
-  },
-  {
-    "target": "surface:f19ceb5aa2302f4f3a8c8462a1882dfd12bb265d787fad1b6d2c61e5bb460caa",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/Chip/Chip.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:f3082219036fe210cf1977c8b8b4fe7b69394d411ddf4d15aeb7ed805ee8c5af",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
-    }
-  },
-  {
-    "target": "surface:fbec5a00afa83ae40bd6d3f210775ba182ccb6a09022de7442a5564da84f7591",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
-          "reference": "src/components/elements/input/input.tsx"
-        }
-      }
-    ]
   },
   {
     "target": "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af",
@@ -1762,6 +1570,13 @@
     ]
   },
   {
+    "target": "surface:fdb0c885f70082b738a0e5d56b5df994ab777817b1c15cb3d1d2efaf7935d256",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
     "target": "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd",
     "criteria": [
       {
@@ -1821,6 +1636,70 @@
         "notApplicable": {
           "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:ff2a775d289869f582be86eacd541c2a92884eddded1236a1845c04a34cfed47",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開募集の一覧・詳細取得。ログインを必要とする参加更新・個人情報の操作は別targetで検証",
+          "reference": "src/components/elements/input/input.tsx"
         }
       }
     ]

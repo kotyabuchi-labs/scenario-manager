@@ -77,64 +77,6 @@
     ]
   },
   {
-    "target": "surface:0a824ab40625f535a538341608db892515ec71a260a2de498ad4d526460ce061",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/radio-group/radio-group.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/radio-group/radio-group.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "検索条件の変更は保存更新を伴わない",
-          "reference": "src/components/elements/radio-group/radio-group.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
-  },
-  {
     "target": "surface:0c0b7e66e3e8b8ee96ffe5b33eb0c5e044a2e693d060845c508370adcf4d328b",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -300,72 +242,7 @@
     }
   },
   {
-    "target": "surface:1a9d56709109b75f554015b0f7ae48ab2cce4c5eb99613c950abf6a1f8dd7224",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
-  },
-  {
     "target": "surface:1c8e4d8b471a06416e569ad8c9976c5eec30154972e254406c6ed5955e9c2912",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
-    }
-  },
-  {
-    "target": "surface:26fa45de1e48e53e78b919f821e7dfaa4fc730c1d56b5f166b09de9369c81853",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
@@ -461,64 +338,6 @@
     }
   },
   {
-    "target": "surface:4171a1d08da65b8c548fbb0f128fd2dcc10f7a6c1682f827d8f9571e767772a5",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得条件・表示の切替で永続化の更新を行わない",
-          "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
-  },
-  {
     "target": "surface:4171cbc2908643b4313b8599ba8095f85d5bb80eb97184fdf13003e5b6370f19",
     "criteria": [
       {
@@ -605,6 +424,13 @@
     }
   },
   {
+    "target": "surface:4de6e0c13b93bb9e9b61d43596f5b9b02857751889d4dc93347e30857d37988f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+    }
+  },
+  {
     "target": "surface:56102f91109de20ef91b2db8aa8e96b2963caa7ed1658dff32e92ff9f9cab167",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
@@ -617,6 +443,64 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
     }
+  },
+  {
+    "target": "surface:5b4876e189e5527028cc170b7d4f5fcc50d3572d4377a9aca5c596b42e3f23cf",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得条件・表示の切替で永続化の更新を行わない",
+          "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
   },
   {
     "target": "surface:67dcaa939fa2c644085edc3c5fdf147813264963799fcd7d1622028cd8747152",
@@ -712,6 +596,71 @@
     }
   },
   {
+    "target": "surface:7685756a01502b95c19a52befaaf2ae8b4db4af189e17c639ce84c1becd1a628",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+    }
+  },
+  {
+    "target": "surface:77b7f1b3751cbbf5a8d3fb23a74c77d140f3e2692481a164ab3622f6630ff9bb",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
     "target": "surface:782c25f8db091fee367b4678285bfbb9535433fce8d7efdb443099d1f5c2792a",
     "criteria": [
       {
@@ -771,13 +720,6 @@
         "conditions": []
       }
     ]
-  },
-  {
-    "target": "surface:79c387f4bdab04f892b15567dd2609301e105857868ad576e279cd492fae0cfd",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/radio-group/radio-group.tsx"
-    }
   },
   {
     "target": "surface:7c85b7018b26dc7cd70bd67ead7bd63593b01b26d91a1c09548708db5f9c65fd",
@@ -1064,6 +1006,64 @@
     ]
   },
   {
+    "target": "surface:975e79d2416c32c1bdb759bdbbc8c2f87af4ec376b3632050abb6bb6fe9d2833",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
     "target": "surface:9ce7d578c7565e6d7b720cdc0f75e04509dc5362bf81526c683af5feaa5564bf",
     "criteria": [
       {
@@ -1197,10 +1197,10 @@
     }
   },
   {
-    "target": "surface:b017198c741cc695b62ae1410152bdd0d941609e323ac7774c96a02589be4d4a",
+    "target": "surface:a75226b8b9b53dc426a2fa8f26669e9abc0d56360b37b95a9fdf2ef3d324c2b4",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
     }
   },
   {
@@ -1381,6 +1381,13 @@
     ]
   },
   {
+    "target": "surface:c3e9514736efde60ad66c10bb1c0dd1db9816a8b65ac7a99df2d7968f476039c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
+    }
+  },
+  {
     "target": "surface:c51d430b93bec51432d4d6a6274b57be9096c1c43cdda262b8c2e8c53592cff9",
     "criteria": [
       {
@@ -1453,11 +1460,62 @@
     }
   },
   {
-    "target": "surface:d79822d7e1655dc45b12597e96f15eb6a277c29bcbefef1bc670f7f0ced92a3c",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx"
-    }
+    "target": "surface:d77a8f71d6ebbc67c8ab0c1eb3c31230b0414e65f20d31c361837072bae3bf0a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
   },
   {
     "target": "surface:dab451a0ac7bbd2e3c62a4e232820d868879019c9a960c160839e9e73d67fd77",
@@ -1526,64 +1584,6 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
     }
-  },
-  {
-    "target": "surface:ddb5402eff9701e0203f1397745be0e7d4cef4f5b49c80f902ab28e1669d1b2f",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": []
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "conditions": []
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "取得中心の操作に保存・更新の副作用はない",
-          "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
   },
   {
     "target": "surface:dfa85601bb357e4b69d7222d9a083d81681b75cfd51ceb7fe678fc44fd375068",

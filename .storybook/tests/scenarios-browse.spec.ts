@@ -78,6 +78,24 @@ const exerciseSearch = async (page: Page, scope: Locator) => {
     await expect(listbox).toBeVisible();
   });
 
+  await test.step('枠に収まらない検索語を横に送ると、色を付けて重ねた文字も同じだけ動く', async () => {
+    await input.fill('霧の港町と灯台守の物語'.repeat(12));
+    // 見える文字は、読み上げの対象から外した兄弟の要素に描いている
+    const mirror = input.locator('xpath=preceding-sibling::div[1]');
+    for (const left of [120, 0]) {
+      // キーでの移動は描き直しも起こすので、スクロールだけを起こす
+      await input.evaluate((element, value) => {
+        element.scrollLeft = value;
+      }, left);
+      await expect
+        .poll(() => input.evaluate((element) => element.scrollLeft))
+        .toBe(left);
+      await expect
+        .poll(() => mirror.evaluate((element) => element.scrollLeft))
+        .toBe(left);
+    }
+  });
+
   await test.step('候補を押すと、検索欄の語が候補で補われ、続けて書けるよう空白が付く', async () => {
     const listbox = await openCompletion(page, input);
     const first = listbox.getByRole('option').first();

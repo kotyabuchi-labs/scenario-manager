@@ -15,19 +15,19 @@
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
   "mtimes": {
-    "agentation": 1797950655194686000,
-    "apply-plan-review": 1797950655194686000,
-    "apply-review": 1798010258540163300,
-    "audit-test-overlap": 1797950655197684800,
-    "find-duplicates": 1798010258543172400,
-    "pr-writing": 1798010258550348200,
-    "requirements": 1798011465841265600,
-    "review-diff": 1798010258552346800,
-    "review-impl": 1798010258553348900,
-    "review-plan": 1798010258554346900,
-    "supabase-migrate": 1797950655219354700,
-    "supabase-postgres-best-practices": 1797950655241624600,
-    "web-design-guidelines": 1797950655242633200
+    "agentation": 1798012355240229600,
+    "apply-plan-review": 1798012355242230800,
+    "apply-review": 1798012355244738200,
+    "audit-test-overlap": 1798012355246741900,
+    "find-duplicates": 1798012355252740800,
+    "pr-writing": 1798012355278556900,
+    "requirements": 1798022931714050600,
+    "review-diff": 1798012355296621100,
+    "review-impl": 1798012355300620100,
+    "review-plan": 1798012355302621600,
+    "supabase-migrate": 1798012355304130100,
+    "supabase-postgres-best-practices": 1798012355344482900,
+    "web-design-guidelines": 1798012355347999500
   },
   "naming": {
     "agentation": "flat",
@@ -59,5 +59,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-23T17:36:37.0444301+09:00"
+  "updated_at": "2026-12-23T20:01:52.9707213+09:00"
 }
