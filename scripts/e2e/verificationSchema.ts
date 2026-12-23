@@ -23,12 +23,23 @@ export const verificationContextSchema = z.strictObject({
   selectionDigest: digest,
   inputDigest: digest,
 });
+/** 失敗を投げた行。エラー本文と、プロジェクトの外の場所は含まない。 */
+export const failureLocationSchema = z.strictObject({
+  // 実行環境の場所を出さないよう、プロジェクト内の相対パスだけを受け入れる。
+  file: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(/^(?![\\/])(?![A-Za-z]:)(?!\.\.(?:\/|$))/u),
+  line: z.number().int().positive(),
+});
 export const verificationAttemptSchema = z.strictObject({
   retry: z.number().int().nonnegative(),
   status: discoveryTestSchema.shape.expectedStatus,
   errorCount: z.number().int().nonnegative(),
   annotations: discoveryTestSchema.shape.annotations,
   failureKind: z.literal('assertion').optional(),
+  failedAt: failureLocationSchema.optional(),
 });
 export const verificationTestResultSchema = discoveryTestSchema
   .pick({
