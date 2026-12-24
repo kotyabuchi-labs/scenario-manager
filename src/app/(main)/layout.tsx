@@ -3,12 +3,11 @@ import { isNil } from 'ramda';
 
 import { MainLayoutContent } from './_components/MainLayoutContent/MainLayoutContent';
 
-import { logout } from '@/app/(auth)/logout/actions';
 import { AuthProvider } from '@/context';
 import { selectCurrentUser } from '@/db/helpers';
 import { DISCORD_LOGIN_MARKER_NAME } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
-import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
+import { getDiscordMeta } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
 
 import type { PropsWithChildren } from 'react';
@@ -49,15 +48,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
       // 未登録と確認できていないので、初回の登録のダイアログは開かない
       logger.error`利用者情報の取得に失敗しました: ${error}`;
     } else {
-      initialDiscordMeta = {
-        discordId: getDiscordAccountIdFromAuthUser(authUser) ?? authUser.id,
-        avatarUrl: authUser.user_metadata?.avatar_url ?? null,
-        userName: authUser.user_metadata?.full_name ?? null,
-        displayName:
-          authUser.user_metadata?.custom_claims?.global_name ??
-          authUser.user_metadata?.full_name ??
-          null,
-      };
+      initialDiscordMeta = getDiscordMeta(authUser);
     }
   }
 
@@ -73,7 +64,6 @@ export default async function MainLayout({ children }: PropsWithChildren) {
             ? null
             : { userId: initialUser.userId, needsAnswer: needsDiscordDmAnswer }
         }
-        onLogout={logout}
       >
         {children}
       </MainLayoutContent>

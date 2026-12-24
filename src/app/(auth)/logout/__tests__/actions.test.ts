@@ -19,6 +19,7 @@ vi.mock('@/lib/supabase/server', () => ({
 describe('logout', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    signOut.mockResolvedValue({ error: null });
     // 実物の redirect は例外を投げるので、そのあとの処理は動かない
     redirect.mockImplementation(() => {
       throw new Error('NEXT_REDIRECT');
@@ -42,5 +43,14 @@ describe('logout', () => {
 
     expect(signOut).toHaveBeenCalledOnce();
     expect(redirect).toHaveBeenCalledExactlyOnceWith('/');
+  });
+
+  it('ログアウトに失敗したら、目印を残したまま失敗を返し、移らない', async () => {
+    signOut.mockResolvedValue({ error: new Error('接続できません') });
+
+    await expect(logout()).resolves.toEqual({ success: false, error: null });
+
+    expect(deleteCookie).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

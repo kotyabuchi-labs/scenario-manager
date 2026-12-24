@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFeedbackAction } from './actions';
 import { FeedbackModal } from './FeedbackModal';
 
-import { seedFeedbackDb } from '@/__tests__/helpers/feedbackDb';
+import { isCountRequest, seedFeedbackDb } from '@/__tests__/helpers/feedbackDb';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { FeedbackCategories } from '@/db/enum';
 
@@ -84,8 +84,10 @@ describe('ダイアログを開いたあとの投稿の上限', () => {
     seedFeedbackDb({
       posts: [],
       viewer: VIEWER,
-      respond: ({ method }) =>
-        method === 'HEAD' ? new Response(null, { status: 500 }) : undefined,
+      respond: (request) =>
+        isCountRequest(request)
+          ? new Response(null, { status: 500 })
+          : undefined,
     });
 
     const { title } = await openDialog();

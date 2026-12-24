@@ -76,6 +76,10 @@ const createScenario = async (data: FormData): Promise<Result<Scenario>> => {
 }
 ```
 
+## 件数の取得
+
+件数だけが要るときは `.select('id', { count: 'exact' }).limit(0)` と書く。`head: true` は使わない（Biome の `no-head-count` で検出する）。`head: true` は HEAD の要求になり、PostgREST（14.3 で確認）は HEAD に応えたあと接続をすぐ閉じる。間の Kong がその接続を使い回すと、続く無関係の要求が切れる。GET は Kong が取り直すが、書き込みは取り直さず 502 になる（2026-12-24 に E2E の揺れ #277 の調査で確認）。
+
 ## Null/Undefinedチェック
 
 ### ramdaのisNilを使用

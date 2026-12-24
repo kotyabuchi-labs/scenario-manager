@@ -55,7 +55,7 @@ type FeedbackSearchResult = {
 };
 
 type FeedbackSearchResponse = FeedbackSearchResult & {
-  userId: string | null;
+  userId: string;
 };
 
 type FeedbackCounts = {

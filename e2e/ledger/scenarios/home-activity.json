@@ -1,0 +1,40 @@
+[
+  {
+    "scenarioId": "home-activity",
+    "title": "ホームの最近のアクティビティの絞り込み",
+    "cases": [
+      {
+        "caseId": "storybook-home-activity-filter",
+        "title": "最近のアクティビティを種類のタブで絞り込む",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:cdaac0decca555d22c11d5367972fe834420dd452e162f90e77c3b777a87a732",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

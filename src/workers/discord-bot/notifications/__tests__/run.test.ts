@@ -6,6 +6,7 @@ import {
   sendDirectMessage,
 } from '../../discordApi';
 import {
+  claimNotifications,
   fetchAdjustingSessions,
   fetchAvailabilities,
   fetchConfirmedParticipants,
@@ -15,7 +16,8 @@ import {
   fetchSessionsByIds,
   fetchUpcomingScheduleBlocks,
   fetchUsersByIds,
-  recordNotifications,
+  recordDelivered,
+  releaseNotifications,
 } from '../repository';
 import { MAX_DISCORD_REQUESTS, runNotifications } from '../run';
 
@@ -24,6 +26,7 @@ import { err, ok } from '@/types/result';
 import type { DiscordBotEnv } from '../../env';
 
 vi.mock('../repository', () => ({
+  claimNotifications: vi.fn(),
   fetchAdjustingSessions: vi.fn(),
   fetchAvailabilities: vi.fn(),
   fetchConfirmedParticipants: vi.fn(),
@@ -33,7 +36,8 @@ vi.mock('../repository', () => ({
   fetchSessionsByIds: vi.fn(),
   fetchUpcomingScheduleBlocks: vi.fn(),
   fetchUsersByIds: vi.fn(),
-  recordNotifications: vi.fn(),
+  recordDelivered: vi.fn(),
+  releaseNotifications: vi.fn(),
 }));
 vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
@@ -78,7 +82,11 @@ beforeEach(() => {
   vi.mocked(fetchAvailabilities).mockResolvedValue(ok([]));
   vi.mocked(fetchUsersByIds).mockResolvedValue(ok([]));
   vi.mocked(fetchSentKeys).mockResolvedValue(ok(new Set()));
-  vi.mocked(recordNotifications).mockResolvedValue(ok(undefined));
+  vi.mocked(claimNotifications).mockImplementation(async (_env, keys) =>
+    ok(new Set(keys)),
+  );
+  vi.mocked(recordDelivered).mockResolvedValue(ok(undefined));
+  vi.mocked(releaseNotifications).mockResolvedValue(ok(undefined));
   vi.mocked(sendChannelMessage).mockResolvedValue(ok(undefined));
   vi.mocked(sendDirectMessage).mockResolvedValue(ok(undefined));
 });
@@ -91,9 +99,7 @@ describe('runNotifications', () => {
     );
     const summary = await runNotifications(env, now);
     expect(sendChannelMessage).toHaveBeenCalledTimes(1);
-    expect(recordNotifications).toHaveBeenCalledWith(env, [
-      { notification_key: 'scenario_new:s1:g1', is_delivered: true },
-    ]);
+    expect(recordDelivered).toHaveBeenCalledWith(env, ['scenario_new:s1:g1']);
     expect(summary).toEqual({
       planned: 1,
       delivered: 1,
@@ -109,26 +115,29 @@ describe('runNotifications', () => {
     expect(summary.deferred).toBe(5);
   });
 
-  it('送信に失敗した通知も記録し、再送しない', async () => {
+  it('送れないと確認できた通知は記録を残し、再送しない', async () => {
     givenScenarios(1);
     vi.mocked(sendChannelMessage).mockResolvedValue(
       err(new DiscordApiError(403, 'Missing Access')),
     );
     const summary = await runNotifications(env, now);
-    expect(recordNotifications).toHaveBeenCalledWith(env, [
-      { notification_key: 'scenario_new:s0:g1', is_delivered: false },
+    expect(claimNotifications).toHaveBeenCalledWith(env, [
+      'scenario_new:s0:g1',
     ]);
+    expect(recordDelivered).not.toHaveBeenCalled();
+    expect(releaseNotifications).not.toHaveBeenCalled();
     expect(summary.failed).toBe(1);
   });
 
-  it('一時的な失敗は記録せず次回に再送する', async () => {
+  it('一時的な失敗は記録を消して次回に再送する', async () => {
     givenScenarios(2);
     vi.mocked(sendChannelMessage)
       .mockResolvedValueOnce(err(new DiscordApiError(500, 'error')))
       .mockResolvedValueOnce(ok(undefined));
     const summary = await runNotifications(env, now);
-    expect(recordNotifications).toHaveBeenCalledWith(env, [
-      { notification_key: 'scenario_new:s1:g1', is_delivered: true },
+    expect(recordDelivered).toHaveBeenCalledWith(env, ['scenario_new:s1:g1']);
+    expect(releaseNotifications).toHaveBeenCalledWith(env, [
+      'scenario_new:s0:g1',
     ]);
     expect(summary).toEqual({
       planned: 2,
@@ -145,8 +154,32 @@ describe('runNotifications', () => {
     );
     const summary = await runNotifications(env, now);
     expect(sendChannelMessage).toHaveBeenCalledTimes(1);
-    expect(recordNotifications).not.toHaveBeenCalled();
+    expect(recordDelivered).not.toHaveBeenCalled();
+    expect(vi.mocked(releaseNotifications).mock.calls[0]?.[1]).toHaveLength(3);
     expect(summary.deferred).toBe(3);
+  });
+
+  it('ほかの実行が先に記録した通知は送らない', async () => {
+    givenScenarios(2);
+    vi.mocked(claimNotifications).mockResolvedValue(
+      ok(new Set(['scenario_new:s1:g1'])),
+    );
+    await runNotifications(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(1);
+    expect(recordDelivered).toHaveBeenCalledWith(env, ['scenario_new:s1:g1']);
+    expect(releaseNotifications).not.toHaveBeenCalled();
+  });
+
+  it('送信の途中で例外が起きたら、届いたか分からない通知の記録は残す', async () => {
+    givenScenarios(3);
+    vi.mocked(sendChannelMessage)
+      .mockResolvedValueOnce(ok(undefined))
+      .mockRejectedValueOnce(new Error('boom'));
+    await expect(runNotifications(env, now)).rejects.toThrow('boom');
+    expect(recordDelivered).toHaveBeenCalledWith(env, ['scenario_new:s0:g1']);
+    expect(releaseNotifications).toHaveBeenCalledWith(env, [
+      'scenario_new:s2:g1',
+    ]);
   });
 
   it('送信済みキーを取得できなければ何も送らない（二重送信防止）', async () => {
@@ -154,7 +187,7 @@ describe('runNotifications', () => {
     vi.mocked(fetchSentKeys).mockResolvedValue(err(new Error('db down')));
     const summary = await runNotifications(env, now);
     expect(sendChannelMessage).not.toHaveBeenCalled();
-    expect(recordNotifications).not.toHaveBeenCalled();
+    expect(claimNotifications).not.toHaveBeenCalled();
     expect(summary.deferred).toBe(1);
   });
 

@@ -28,6 +28,9 @@ describe('Storybook の Server Action モック', () => {
       success: true,
       data: { hasVoted: true },
     });
-    expect(onLogoutComplete).toHaveBeenCalledWith(undefined);
+    expect(onLogoutComplete).toHaveBeenCalledWith({
+      success: true,
+      data: undefined,
+    });
   });
 });

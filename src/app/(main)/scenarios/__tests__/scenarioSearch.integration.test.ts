@@ -89,7 +89,8 @@ const expectFound = (
 const countRegisteredScenarios = async () => {
   const { count, error } = await createIntegrationAdminClient()
     .from('scenarios')
-    .select('*', { count: 'exact', head: true });
+    .select('*', { count: 'exact' })
+    .limit(0);
   if (!isNil(error) || isNil(count))
     throw new Error('登録されたシナリオの件数を数えられませんでした');
   return count;

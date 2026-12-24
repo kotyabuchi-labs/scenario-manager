@@ -9,7 +9,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "action:src/app/(main)/feedback/actions.ts#createCommentAction": [
@@ -101,7 +100,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result",
       "common.error.zero-affected"
     ],
@@ -455,7 +453,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "api:src/app/(auth)/auth/callback/route.ts#GET": [
@@ -489,27 +486,22 @@
       "common.error.api-forbidden",
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-unavailable",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
+      "common.error.authorization-unknown#auth-unavailable",
+      "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
       "common.error.read-result",
-      "common.error.safe-response#auth-unavailable",
       "common.error.safe-response#reference-unavailable",
-      "common.error.visibility-unknown"
+      "common.error.visibility-unknown#auth-unavailable",
+      "common.error.visibility-unknown#profile-unavailable"
     ],
     "api:src/app/api/feedback/search/route.ts#GET": [
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-unauthenticated",
-      "common.error.api-unavailable",
-      "common.error.api-unregistered",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
+      "common.error.authorization-unknown#auth-unavailable",
+      "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
+      "common.error.visibility-unknown#auth-unavailable",
+      "common.error.visibility-unknown#profile-unavailable"
     ],
     "api:src/app/api/notifications/summary/route.ts#GET": [
       "common.error.api-internal",
@@ -735,11 +727,7 @@
     "page:src/app/(main)/home/page.tsx": [
       "common.error.announce",
       "common.error.login-prompt",
-      "common.error.partial-read",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
       "common.error.refresh-preserve",
-      "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
     "page:src/app/(main)/notifications/page.tsx": [

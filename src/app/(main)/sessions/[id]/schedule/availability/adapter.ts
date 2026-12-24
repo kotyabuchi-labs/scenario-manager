@@ -241,7 +241,8 @@ export const hasUserAvailabilitySubmission = async (
     const supabase = await createDbClient();
     const { count, error } = await supabase
       .from('session_availability_time_blocks')
-      .select('availability_time_block_id', { count: 'exact', head: true })
+      .select('availability_time_block_id', { count: 'exact' })
+      .limit(0)
       .eq('session_id', sessionId)
       .eq('user_id', userId);
 

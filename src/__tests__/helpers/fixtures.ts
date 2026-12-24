@@ -23,7 +23,7 @@ export const createTestUser = async (override?: UserOverride) => {
     auth_user_id: authUserId,
     user_id: id,
     discord_account_id: `${TEST_PREFIX}_discord_${id}`,
-    user_name: `${TEST_PREFIX}_user_${id}`,
+    user_name: `test_${id}`,
     nickname: `${TEST_PREFIX} User ${id.slice(-4)}`,
     ...override,
   };

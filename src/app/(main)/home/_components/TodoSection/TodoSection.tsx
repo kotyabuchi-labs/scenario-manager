@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { isNil } from 'ramda';
 
-import { SECTION_LOAD_ERROR } from '../../messages';
 import * as homeStyles from '../../styles';
+import { SectionLoadError } from '../SectionLoadError';
 import * as styles from './styles';
 import { TodoCard } from './TodoCard';
 
@@ -38,7 +38,7 @@ export const TodoSection = ({ todos }: TodoSectionProps) => {
       />
 
       {isNil(todos) ? (
-        <p className={homeStyles.emptyStateText}>{SECTION_LOAD_ERROR}</p>
+        <SectionLoadError subject="返事や提出が必要な卓" />
       ) : todos.length === 0 ? (
         <p className={homeStyles.emptyStateText}>
           返事や提出が必要な卓はありません

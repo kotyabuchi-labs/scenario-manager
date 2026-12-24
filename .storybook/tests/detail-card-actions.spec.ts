@@ -37,8 +37,13 @@ test(
       await pauseMockActions(page);
       await save.click();
       await expect(save).toHaveAttribute('aria-disabled', 'true');
+      await expect(save).toHaveText('保存中...');
       await page.clock.resume();
-      await expect(save).toHaveText('保存', { timeout: 15_000 });
+      await expect(admin.getByText('保存しました')).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(save).toHaveText('保存');
+      await expect(save).toHaveAttribute('aria-disabled', 'false');
     });
 
     await test.step('重複のフィードバックから統合先の詳細へのリンクを出す', async () => {

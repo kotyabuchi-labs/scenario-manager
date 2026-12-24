@@ -1,6 +1,5 @@
 'use client';
 
-import { useTransition } from 'react';
 import { SignOut, User } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -9,26 +8,19 @@ import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar/avatar';
 import { Menu } from '@/components/elements/menu/menu';
+import { useLogout } from '@/hooks/useLogout';
 
 type UserMenuProps = {
   displayName: string;
   avatarUrl: string | null;
-  onLogout: () => Promise<void>;
 };
 
 /** ヘッダー右上のアバター。クリックでプロフィール設定とログアウトのメニューを開く。 */
-export const UserMenu = ({
-  displayName,
-  avatarUrl,
-  onLogout,
-}: UserMenuProps) => {
-  const [isPending, startTransition] = useTransition();
+export const UserMenu = ({ displayName, avatarUrl }: UserMenuProps) => {
+  const { isPending, handleLogout } = useLogout();
 
   const handleSelect = ({ value }: { value: string }) => {
-    if (value !== 'logout') return;
-    startTransition(async () => {
-      await onLogout();
-    });
+    if (value === 'logout') handleLogout();
   };
 
   return (

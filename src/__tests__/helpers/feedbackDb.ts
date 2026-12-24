@@ -69,6 +69,10 @@ export const seedFeedbackDb = ({
   };
 };
 
+/** 件数だけの照会（行を求めない `.limit(0)`）か */
+export const isCountRequest = ({ url }: Request) =>
+  new URL(url).searchParams.get('limit') === '0';
+
 /** 引用符で囲んだ ilike の条件（`"%語%"`）を、大文字と小文字を分けずに調べる。 */
 const matchesIlike = (value: unknown, quoted: string) => {
   const pattern = quoted
@@ -291,7 +295,7 @@ const answer = async (request: Request): Promise<Response> => {
     throw new Error(`想定していない要求です: ${request.method} ${name}`);
   }
   const matched = selectRows(tables[name], searchParams);
-  if (!['GET', 'HEAD'].includes(request.method)) {
+  if (request.method !== 'GET') {
     return respondWithRows(request, await writeRows(request, name, matched));
   }
   const historyOrder = searchParams.get('status_history.order');

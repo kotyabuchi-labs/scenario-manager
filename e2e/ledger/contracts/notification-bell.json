@@ -47,6 +47,31 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "隔離された受け手に、作った順と新しい順が違う通知が6件あるとき、ベルを押して開くパネルには、新しい順に5件の行だけが並び、いちばん古い通知は出ない。",
+        "basis": [
+          "e2e/isolated/notification-bell.spec.ts",
+          "src/components/blocks/NotificationBell/NotificationPanel.tsx",
+          "src/app/api/notifications/summary/route.ts",
+          "src/app/(main)/notifications/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

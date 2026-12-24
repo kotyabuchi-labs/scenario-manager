@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { withScenarioFavorites } from '../scenarios/adapter';
 import {
   getDashboardUser,
@@ -94,7 +96,10 @@ export const getHomeViewModel = async () => {
       todayLabel: formatSessionDateLong(today),
       todos: todos.success ? todos.data : null,
       upcoming: upcomingSessions,
-      nextSession: getNextSessionView(upcomingSessions?.sessions[0], today),
+      // 予定が無いこと（null）と、取得できなかったことを分ける
+      nextSession: isNil(upcomingSessions)
+        ? ('unavailable' as const)
+        : getNextSessionView(upcomingSessions.sessions[0], today),
       scenarios: scenarios.success ? scenarios.data : null,
       activities: activity.success ? activity.data : null,
       calendarDates: calendar.success ? calendar.data : null,

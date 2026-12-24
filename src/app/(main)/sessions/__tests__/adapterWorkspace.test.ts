@@ -31,14 +31,13 @@ let failTable = '';
 
 class Query {
   private call: Call;
-  private head = false;
+  private maxRows: number | undefined;
   constructor(table: string) {
     this.call = { table, selection: '', filters: [], orders: [] };
     calls.push(this.call);
   }
-  select(selection: string, options?: { head?: boolean }) {
+  select(selection: string) {
     this.call.selection = selection;
-    this.head = options?.head ?? false;
     return this;
   }
   filter(op: string, column: string, value: unknown) {
@@ -80,7 +79,11 @@ class Query {
     this.call.range = [start, end];
     return this;
   }
-  limit(value: number, options: { referencedTable: string }) {
+  limit(value: number, options?: { referencedTable: string }) {
+    if (options === undefined) {
+      this.maxRows = value;
+      return this;
+    }
     return this.filter('limit', options.referencedTable, value);
   }
   // biome-ignore lint/suspicious/noThenProperty: Supabase の await 可能なクエリを模擬する
@@ -200,7 +203,7 @@ class Query {
       }
     }
     return Promise.resolve(
-      resolve({ data: this.head ? null : rows, count, error: null }),
+      resolve({ data: rows.slice(0, this.maxRows), count, error: null }),
     );
   }
 }

@@ -10,6 +10,7 @@ import { approveApplicationAction } from '../[id]/applications/actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
+  createIntegrationAdminClient,
   readNotifications,
   readOtherUsersNotifications,
   sessionNotice,
@@ -36,20 +37,23 @@ type Fixture = NotificationIntegrationFixture;
 /** 受け手のほかの利用者には、通知が1件も無いことを確かめる。 */
 const expectNoNotificationsExcept = async (
   fixture: Fixture,
-  recipient: NotificationUser,
+  ...recipients: NotificationUser[]
 ) =>
-  expect(await readOtherUsersNotifications(fixture.actors, recipient)).toEqual(
-    [],
-  );
+  expect(
+    await readOtherUsersNotifications(fixture.actors, ...recipients),
+  ).toEqual([]);
 
 /** 申請者の JWT で申請し、成功したことを確かめる。 */
-const requestApplication = async ({ actors, session, journal }: Fixture) => {
+const requestApplication = async (
+  { actors, session, journal }: Fixture,
+  participantType: 'PLAYER' | 'SPECTATOR' = 'PLAYER',
+) => {
   const result = await withIntegrationRequest(
     actors.applicant,
     journal.ownerTag,
     () =>
       applyToSessionAction(session.sessionId, {
-        participantType: 'PLAYER',
+        participantType,
         applicationMessage: '参加させてください',
       }),
   );
@@ -72,7 +76,10 @@ const applyAsApplicant = async (fixture: Fixture) => {
 /** 指定した利用者の JWT で辞退し、成功したことを確かめる。 */
 const withdrawAs = async (
   { actors, session, journal }: Fixture,
-  kind: Extract<NotificationUser, 'applicant' | 'confirmed-player'>,
+  kind: Extract<
+    NotificationUser,
+    'applicant' | 'confirmed-player' | 'keeper-only'
+  >,
 ) => {
   const result = await withIntegrationRequest(
     actors[kind],
@@ -103,9 +110,22 @@ const expectNoNotifications = async (fixture: Fixture) => {
   await expectNoNotificationsExcept(fixture, 'creator-only');
 };
 
-/** 作成者あての、申請者が操作した参加申請が届いた通知の形。 */
-const applicationReceived = (fixture: Fixture) =>
-  sessionNotice(fixture, 'creator-only', 'applicant', 'APPLICATION_RECEIVED');
+/** 指定した主催者あての、申請者が操作した参加申請が届いた通知の形。 */
+const applicationReceived = (
+  fixture: Fixture,
+  recipient: 'creator-only' | 'keeper-only',
+) => sessionNotice(fixture, recipient, 'applicant', 'APPLICATION_RECEIVED');
+
+/** 作成者と GM に、参加申請が届いた通知が times 件ずつあり、ほかの利用者には無いことを確かめる。 */
+const expectApplicationReceived = async (fixture: Fixture, times: number) => {
+  for (const recipient of ['creator-only', 'keeper-only'] as const)
+    expect(await readNotifications(fixture.actors[recipient])).toEqual(
+      Array.from({ length: times }, () =>
+        applicationReceived(fixture, recipient),
+      ),
+    );
+  await expectNoNotificationsExcept(fixture, 'creator-only', 'keeper-only');
+};
 
 /** 作成者の JWT で申請者を承認し、成功したことを確かめる。 */
 const approveAsCreator = async ({ actors, session, journal }: Fixture) => {
@@ -123,7 +143,7 @@ const approveAsCreator = async ({ actors, session, journal }: Fixture) => {
 
 describe.sequential('参加の出来事の通知', () => {
   test(
-    'プレイヤーが参加を申請すると、作成者に参加申請が届いた通知が1件できる',
+    'プレイヤーが参加を申請すると、作成者と作成者でない GM に参加申請が届いた通知が1件ずつできる',
     {
       meta: {
         ledger: {
@@ -138,13 +158,9 @@ describe.sequential('参加の出来事の通知', () => {
         context,
         [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
-          const { actors } = fixture;
           await applyAsApplicant(fixture);
 
-          expect(await readNotifications(actors['creator-only'])).toEqual([
-            applicationReceived(fixture),
-          ]);
-          await expectNoNotificationsExcept(fixture, 'creator-only');
+          await expectApplicationReceived(fixture, 1);
           completeIntegrationCheck(evidence, APPLY, 'persist');
         },
       );
@@ -152,7 +168,7 @@ describe.sequential('参加の出来事の通知', () => {
   );
 
   test(
-    '辞退した申請者がもう一度申請すると、作成者に参加申請が届いた通知がもう1件できる',
+    '辞退した申請者がもう一度申請すると、作成者と作成者でない GM に参加申請が届いた通知がもう1件ずつできる',
     {
       meta: {
         ledger: {
@@ -167,18 +183,13 @@ describe.sequential('参加の出来事の通知', () => {
         context,
         [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
-          const { actors } = fixture;
           await applyAsApplicant(fixture);
           await withdrawAs(fixture, 'applicant');
-          // 2回目は同じ行を PENDING に戻すだけなので、journal には記録し直さない
-          await requestApplication(fixture);
+          // 2回目は同じ行を PENDING に戻すだけなので、journal には記録し直さない。通知は枠によらず作る
+          await requestApplication(fixture, 'SPECTATOR');
 
           // 申請中の辞退では通知を作らないので、2件とも参加申請の通知になる
-          expect(await readNotifications(actors['creator-only'])).toEqual([
-            applicationReceived(fixture),
-            applicationReceived(fixture),
-          ]);
-          await expectNoNotificationsExcept(fixture, 'creator-only');
+          await expectApplicationReceived(fixture, 2);
           completeIntegrationCheck(evidence, APPLY, 'persist');
         },
       );
@@ -255,7 +266,7 @@ describe.sequential('参加の出来事の通知', () => {
   );
 
   test(
-    '確定した参加者が辞退すると、作成者に辞退の通知が1件できる',
+    '確定した参加者が辞退すると、作成者と作成者でない GM に辞退の通知が1件ずつできる',
     {
       meta: {
         ledger: {
@@ -272,13 +283,86 @@ describe.sequential('参加の出来事の通知', () => {
         async (fixture, evidence) => {
           await withdrawAs(fixture, 'confirmed-player');
 
+          for (const recipient of ['creator-only', 'keeper-only'] as const)
+            expect(await readNotifications(fixture.actors[recipient])).toEqual([
+              sessionNotice(
+                fixture,
+                recipient,
+                'confirmed-player',
+                'PARTICIPANT_WITHDRAWN',
+              ),
+            ]);
+          await expectNoNotificationsExcept(
+            fixture,
+            'creator-only',
+            'keeper-only',
+          );
+          completeIntegrationCheck(evidence, WITHDRAW, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '作成者が GM も兼ねるセッションに申請すると、参加申請が届いた通知は作成者に1件だけできる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'notifications-create-application-received',
+          variant: 'notify-creator-keeper-once',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'applicant' }],
+        async (fixture, evidence) => {
+          const { actors, session } = fixture;
+          const changed = await createIntegrationAdminClient()
+            .from('game_sessions')
+            .update({ keeper_id: actors['creator-only'].identity.appUserId })
+            .eq('game_session_id', session.sessionId);
+          expect(changed.error).toBeNull();
+
+          await applyAsApplicant(fixture);
+
+          expect(await readNotifications(actors['creator-only'])).toEqual([
+            applicationReceived(fixture, 'creator-only'),
+          ]);
+          await expectNoNotificationsExcept(fixture, 'creator-only');
+          completeIntegrationCheck(evidence, APPLY, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '作成者でない GM が辞退すると、作成者にだけ辞退の通知が1件でき、GM 本人にはできない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'notifications-create-participant-withdrawn',
+          variant: 'no-self-notice-on-keeper-withdrawal',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        async (fixture, evidence) => {
+          await withdrawAs(fixture, 'keeper-only');
+
           expect(
             await readNotifications(fixture.actors['creator-only']),
           ).toEqual([
             sessionNotice(
               fixture,
               'creator-only',
-              'confirmed-player',
+              'keeper-only',
               'PARTICIPANT_WITHDRAWN',
             ),
           ]);
@@ -372,7 +456,9 @@ describe.sequential('参加の出来事の通知', () => {
           const notifications = await readNotifications(
             fixture.actors['creator-only'],
           );
-          expect(notifications).toEqual([applicationReceived(fixture)]);
+          expect(notifications).toEqual([
+            applicationReceived(fixture, 'creator-only'),
+          ]);
           expect(notifications.map(({ is_read }) => is_read)).toEqual([false]);
           completeIntegrationCheck(evidence, APPLY, 'persist');
         },

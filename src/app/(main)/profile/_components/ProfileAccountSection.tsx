@@ -1,13 +1,12 @@
 'use client';
 
-import { useTransition } from 'react';
 import { DiscordLogo, SignOut } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { logout } from '@/app/(auth)/logout/actions';
 import { Button } from '@/components/elements/button/button';
+import { useLogout } from '@/hooks/useLogout';
 
 import type { ProfileAccount } from '../viewModel';
 
@@ -22,7 +21,7 @@ export const ProfileAccountSection = ({
   registeredDate,
   isSaving,
 }: ProfileAccountSectionProps) => {
-  const [isPending, startTransition] = useTransition();
+  const { isPending, handleLogout } = useLogout();
 
   return (
     <section
@@ -63,7 +62,7 @@ export const ProfileAccountSection = ({
           disabled={isSaving}
           loading={isPending}
           prefix={<SignOut aria-hidden="true" />}
-          onClick={() => startTransition(logout)}
+          onClick={handleLogout}
         >
           ログアウト
         </Button>

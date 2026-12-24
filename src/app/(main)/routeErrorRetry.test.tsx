@@ -5,6 +5,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import NotificationsError from './notifications/error';
+import ProfileError from './profile/error';
 import RecruitmentsError from './recruitments/error';
 import SessionsError from './sessions/error';
 import UserError from './users/[id]/error';
@@ -36,6 +37,7 @@ describe('画面を取得できなかったときの「再試行」', () => {
     ['通知', NotificationsError as ErrorComponent],
     ['募集', RecruitmentsError as ErrorComponent],
     ['セッション', SessionsError as ErrorComponent],
+    ['プロフィール設定', ProfileError as ErrorComponent],
     ['公開プロフィール', UserError as ErrorComponent],
   ])('%sの画面は、サーバーから取り直す', async (_, errorComponent) => {
     const user = userEvent.setup();
