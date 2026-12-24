@@ -1217,6 +1217,32 @@
       "legacy": []
     },
     {
+      "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
+      "policy": [
+        {
+          "deltaId": "1b4331f03e244eabda9ddc350b899736d4d0ea67e71be5656d3f850dfefb8771",
+          "reason": "コメントの RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "66244639957a6d6a2c44f4c97894a378dbcdaa750b727ba6c5e96af031317b1f",
+          "reason": "投稿の RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "66e3ffb19c064815c7a29dffdbfb64d28f393830dd5d03929c657df0588c0dbf",
+          "reason": "投票の RLS の契約に、票数を直接書き換えられないことの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-vote-data.json"
+        },
+        {
+          "deltaId": "910a0de3ebffdcc63d4858ebd8435d7b2bf022c49a6518ead06ab9ebd41a0c4c",
+          "reason": "投稿の削除の権限の契約に、受付中でない投稿の削除を DB でも断ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {
