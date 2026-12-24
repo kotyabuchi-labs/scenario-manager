@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "7a45715a205c432a878752d3a824a0fb4286acb04a4f90495793a1a775b91ef2",
+    "fingerprint": "8d1610b78c8047c2f7d413857ca9dc466dee8a93b9805a0fbaa2491fc5b0de48",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -56,7 +56,7 @@
       {"path": "src/app/(main)/feedback/[id]/_components/StatusProgress/styles.ts", "hash": "a68f1c07437eb6ee867cfea1d6fb55ca19179a53402a4c9da27f60c925669200"},
       {"path": "src/app/(main)/feedback/[id]/_components/commentStyles.ts", "hash": "b48c5018b04c48cd894d3dd15ac4f8c96dc280f475a15aca4ee9c4a9ded44d86"},
       {"path": "src/app/(main)/feedback/[id]/_components/styles.ts", "hash": "dc9dda8f43bf8f26391d2843ae6a49d7f63a4af0b39ef38e8c8e6bf3a9d8c240"},
-      {"path": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "hash": "37d2762e2a6727c3a722ffb12d29fd520ae166633aaf0591f05683560f929227"},
+      {"path": "src/app/(main)/feedback/[id]/loadDetailViewModel.ts", "hash": "57be1c52e5c91b4c06f80574b61c256d698c05bc442ad04f53b226fd9468e9b0"},
       {"path": "src/app/(main)/feedback/[id]/loading.tsx", "hash": "016d2454ccca7d735a4b188c08909a7554a47b3926f0bc7a68ec104a4c46ab2c"},
       {"path": "src/app/(main)/feedback/[id]/page.tsx", "hash": "4a17f43c3c6366f42c5014ea2ae9c9482364c7a6243997ddc8c4a229957ea318"},
       {"path": "src/app/(main)/feedback/[id]/schema.ts", "hash": "479d5512d112328cfcc6e409eada09bad376a8542eee8e470a8a48fd8d671b74"},
@@ -121,7 +121,7 @@
       {"path": "src/app/(main)/feedback/getFeedbackAuth.ts", "hash": "4dbb5f31b2c6c275739a8ff7c32cb7d79edd64efc2ae3904e0a614192f354aad"},
       {"path": "src/app/(main)/feedback/helpers.ts", "hash": "89f198996be1946778cd1ba38d7af3c87bf14bb3ef55d28990385128379c73e5"},
       {"path": "src/app/(main)/feedback/hooks/useVoteToggle.ts", "hash": "38470328df15f5411f69109cdf318fdfa048c7a6b74d867fb74c58a686c56d85"},
-      {"path": "src/app/(main)/feedback/interface.ts", "hash": "11b6d67350963a98f917e50445ed04ee593f647428110c8b03b740cbf05c8a15"},
+      {"path": "src/app/(main)/feedback/interface.ts", "hash": "4eb511202e79c477435d631dcfab194f1bcbd3de570e36b033699e1c4523fc4b"},
       {"path": "src/app/(main)/feedback/layout.tsx", "hash": "37e708ce46a7a1c17da1e27032de01509b880080685de654e0e768fadeb40e58"},
       {"path": "src/app/(main)/feedback/page.tsx", "hash": "e08f059fe61bfa039ebef4ae5e2ee5db0c3551210c65d0cf80c1ac1b02be81e3"},
       {"path": "src/app/(main)/feedback/searchParams.ts", "hash": "bd8be39b44d6203963c99a5630c775522e42f71447dec06f3d39720c3cafe504"},
@@ -1361,8 +1361,8 @@
       {"path": "src/app/_components/landing/index.ts", "hash": "11ca01b9d745b01e27db6c30550f31547e27d9075251c04a225d3d99ff13e31f"},
       {"path": "src/app/_components/landing/styles.ts", "hash": "d6dd82ef99e07c93a36f267f01bee595f3085edf8378db10a2bec704927c6611"},
       {"path": "src/app/api/avatars/[...key]/route.ts", "hash": "50083143860eef769783b1144df1181d02d82bea9cbd72387b27ae2eab0e061e"},
-      {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "2d18c67c19abaaf94b4be1c01c93da974f51b6991cbfe767e547ef86e1c4cc57"},
-      {"path": "src/app/api/feedback/search/route.ts", "hash": "5c71f73a9baefd5aa98af264196bd80f006f1f3e96389a3f318b648f8f6a9c96"},
+      {"path": "src/app/api/feedback/screenshots/[...key]/route.ts", "hash": "717602d3a46ba18e7b4ebaae777314ddb707829667224a63232ac6cdaaa876b7"},
+      {"path": "src/app/api/feedback/search/route.ts", "hash": "0aabc93b0355ef0cc84313b5c63067dd1890bf9ea045760e5aaee869da7e1c69"},
       {"path": "src/app/api/notifications/summary/route.ts", "hash": "aa95f1022ea840edd4285dd1c37eabef78e5f955a71dbdfac751de21f737bf38"},
       {"path": "src/app/api/scenarios/search/route.ts", "hash": "d2a34685bc1371f52b0093ae9eb7d0d813d872d498435a9fb5042567ecc9a0dd"},
       {"path": "src/app/api/sessions/calendar/availability/route.ts", "hash": "4b7774f2ce25346f9fb5573a234b3c30cad1e9268a35d104e4a3b1702c53a7d0"},
@@ -2209,7 +2209,7 @@
     {
       "id": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1},
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 1},
       "symbol": "GET",
       "url": "/api/feedback/screenshots/[...key]",
       "slots": [],
@@ -2219,7 +2219,7 @@
     {
       "id": "api:src/app/api/feedback/search/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1},
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 30, "column": 1},
       "symbol": "GET",
       "url": "/api/feedback/search",
       "slots": [],
@@ -9353,14 +9353,14 @@
     {
       "id": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1},
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 1},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1},
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 30, "column": 1},
       "symbol": "GET",
       "slots": []
     },
@@ -20788,13 +20788,13 @@
       "from": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 1}
     },
     {
       "from": "api:src/app/api/feedback/search/route.ts#GET",
       "to": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 30, "column": 1}
     },
     {
       "from": "api:src/app/api/notifications/summary/route.ts#GET",
@@ -34620,43 +34620,49 @@
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/app/(main)/feedback/adapter.ts#isScreenshotKeyReferenced",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 31, "column": 40}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 28, "column": 40}
+    },
+    {
+      "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 25, "column": 31}
+    },
+    {
+      "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 24, "column": 24}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#getScreenshot",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 35, "column": 24}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 32, "column": 24}
     },
     {
       "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "to": "function:src/lib/storage/feedbackScreenshots.ts#isScreenshotKey",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 31, "column": 8}
-    },
-    {
-      "from": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
-      "to": "function:src/lib/supabase/server.ts#createClient",
-      "kind": "calls",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 22, "column": 26}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 28, "column": 8}
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
       "to": "function:src/app/(main)/feedback/adapter.ts#searchFeedbacks",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 99, "column": 24}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 90, "column": 24}
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
-      "to": "function:src/db/helpers.ts#selectCurrentUser",
+      "to": "function:src/lib/currentUser.ts#currentUserFailureResponse",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 82, "column": 32}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 32, "column": 31}
     },
     {
       "from": "function:src/app/api/feedback/search/route.ts#GET",
-      "to": "function:src/lib/supabase/server.ts#createClient",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 26, "column": 26}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 31, "column": 24}
     },
     {
       "from": "function:src/app/api/notifications/summary/route.ts#GET",
@@ -70619,11 +70625,17 @@
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "function:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "module:src/app/(main)/feedback/adapter.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 4, "column": 1}
     },
@@ -70631,37 +70643,37 @@
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "module:src/lib/storage/feedbackScreenshotRules.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 5, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "module:src/lib/storage/feedbackScreenshots.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 9, "column": 1}
-    },
-    {
-      "from": "module:src/app/api/feedback/screenshots/[...key]/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/app/api/feedback/search/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 30, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/db/enum.ts#extractValues",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 14, "column": 43}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 19, "column": 43}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
       "to": "function:src/db/enum.ts#extractValues",
       "kind": "calls",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 15, "column": 45}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 20, "column": 45}
+    },
+    {
+      "from": "module:src/app/api/feedback/search/route.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 17, "column": 16}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
@@ -70677,15 +70689,15 @@
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
-      "to": "module:src/db/helpers.ts",
+      "to": "module:src/lib/currentUser.ts",
       "kind": "imports",
       "source": {"file": "src/app/api/feedback/search/route.ts", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/api/feedback/search/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 7, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/api/notifications/summary/route.ts",
@@ -84900,7 +84912,7 @@
       "from": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
       "to": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 18, "column": 1}
+      "source": {"file": "src/app/api/feedback/screenshots/[...key]/route.ts", "line": 20, "column": 1}
     },
     {
       "from": "route:src/app/api/feedback/screenshots/[...key]/route.ts",
@@ -84912,7 +84924,7 @@
       "from": "route:src/app/api/feedback/search/route.ts",
       "to": "api:src/app/api/feedback/search/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 24, "column": 1}
+      "source": {"file": "src/app/api/feedback/search/route.ts", "line": 30, "column": 1}
     },
     {
       "from": "route:src/app/api/feedback/search/route.ts",

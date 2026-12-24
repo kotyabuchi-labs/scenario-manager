@@ -34,7 +34,10 @@ export const getFeedbackDetailViewModel = async (
   ]);
   if (!result.success || isNil(result.data)) notFound();
 
-  const { data: feedback } = result;
+  // 画像の API は未登録の人を断る。渡すと、登録を終えたあとも読み込みの失敗が画面に残る
+  const feedback = isNil(user)
+    ? { ...result.data, screenshotUrl: null }
+    : result.data;
   const isModerator = user?.role === Roles.MODERATOR.value;
 
   return {

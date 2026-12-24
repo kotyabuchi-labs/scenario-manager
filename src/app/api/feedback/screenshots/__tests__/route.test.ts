@@ -1,4 +1,4 @@
-import { AuthApiError } from '@supabase/supabase-js';
+import { AuthApiError, AuthSessionMissingError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../[...key]/route';
@@ -12,7 +12,14 @@ const { getUser, isScreenshotKeyReferenced, getCloudflareContext, get } =
   }));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => ({
+    auth: { getUser },
+    rpc: () => ({
+      select: () => ({
+        maybeSingle: async () => ({ data: { user_id: 'user-1' }, error: null }),
+      }),
+    }),
+  }),
 }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({ isScreenshotKeyReferenced }));
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext }));
@@ -36,7 +43,10 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   });
 
   it('未ログインなら401を返し、DBやR2にアクセスしない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
 
     const response = await requestScreenshot();
 

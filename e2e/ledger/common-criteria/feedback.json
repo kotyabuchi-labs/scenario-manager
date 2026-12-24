@@ -582,22 +582,131 @@
       },
       {
         "id": "common.error.api-unavailable",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unregistered",
-        "notApplicable": {
-          "reason": "認証済み利用者と投稿からの画像参照を確認する配信API。アプリ利用者IDの登録状態は参照しない",
-          "reference": "src/app/api/feedback/screenshots/[...key]/route.ts"
-        }
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-screenshot-unregistered"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.auth-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-screenshot-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "利用者情報が無いことを、取得の失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-screenshot-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、未登録と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.diagnostic-log",
@@ -622,7 +731,11 @@
           {
             "id": "auth-unavailable",
             "expectation": "認証の問い合わせに失敗したとき、応答にエラーの中身を含めない",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
           },
           {
             "id": "reference-unavailable",
@@ -633,7 +746,32 @@
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -692,15 +830,84 @@
       },
       {
         "id": "common.error.api-unauthenticated",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unavailable",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unregistered",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-search-unregistered"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.atomic-operation",
@@ -711,11 +918,85 @@
       },
       {
         "id": "common.error.auth-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "利用者情報が無いことを、取得の失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-search-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、未登録と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.destructive-compensation",
@@ -737,7 +1018,17 @@
       },
       {
         "id": "common.error.read-result",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得の失敗を、0件の成功と分けて返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.retry-duplicate",
@@ -748,11 +1039,55 @@
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、応答に障害の文面を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得に失敗したとき、応答にDBのエラーの文面を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.write-result",

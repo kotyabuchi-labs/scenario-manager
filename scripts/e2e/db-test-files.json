@@ -202,6 +202,10 @@
       "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
     },
     {
+      "path": "src/app/api/__tests__/viewerFailures.test.ts",
+      "reason": "Supabaseクライアントとデータ用のクライアント・R2をモックし、SDKのエラークラスだけを使って、利用者を確認できないときのHTTPの応答を検証する。"
+    },
+    {
       "path": "src/app/api/sessions/__tests__/failures.test.ts",
       "reason": "Supabaseクライアントとセッションのadapterをモックし、SDKのエラークラスだけを使って、取得の失敗に応じたHTTPの応答を検証する。"
     },
