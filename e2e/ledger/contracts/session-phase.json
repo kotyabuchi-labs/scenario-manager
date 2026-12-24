@@ -104,7 +104,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。",
+        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。画面を開いたあとにほかの主催者が更新していると、読み取った更新日時での変更を拒否する。",
         "basis": [
           "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/actions.ts:530",
@@ -132,6 +132,18 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
               }
             ]
           }

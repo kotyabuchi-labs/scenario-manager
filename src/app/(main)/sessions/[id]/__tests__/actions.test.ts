@@ -48,14 +48,9 @@ describe('updateBasicInfoAction', () => {
         data: { keeper_id: 'gm-1', created_by_id: 'host-1' },
         error: null,
       })
-      .mockResolvedValueOnce({ data: { scenario_id: null }, error: null })
-      .mockResolvedValueOnce({
-        data: { max_participant_count: 4, remaining_seat_count: 2 },
-        error: null,
-      });
-    const select = vi.fn().mockReturnValue({
-      eq: vi.fn().mockReturnValue({ maybeSingle }),
-    });
+      .mockResolvedValueOnce({ data: { scenario_id: null }, error: null });
+    // 1行の読み出しと、確定したプレイヤーの数（2人）の両方に答える。
+    const read = { eq: () => read, maybeSingle, count: 2, error: null };
     updateEq.mockReturnValue({
       eq: updateEq,
       select: vi.fn().mockResolvedValue({
@@ -64,7 +59,7 @@ describe('updateBasicInfoAction', () => {
       }),
     });
     update.mockReturnValue({ eq: updateEq });
-    from.mockReturnValue({ select, update });
+    from.mockReturnValue({ select: () => read, update });
   });
 
   it.each([
@@ -214,21 +209,21 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
         getCurrentUserId.mockResolvedValue(ok('host-1'));
         saved.mockResolvedValue({ data: [], error: null });
         const updateEq = vi.fn(() => ({ eq: updateEq, select: saved }));
-        from.mockReturnValue({
-          select: () => ({
-            eq: () => ({
-              maybeSingle: async () => ({
-                data: {
-                  created_by_id: 'host-1',
-                  session_phase: sessionPhase,
-                  scenario_id: null,
-                  max_participant_count: 4,
-                  remaining_seat_count: 2,
-                },
-                error: null,
-              }),
-            }),
+        const read = {
+          eq: () => read,
+          maybeSingle: async () => ({
+            data: {
+              created_by_id: 'host-1',
+              session_phase: sessionPhase,
+              scenario_id: null,
+            },
+            error: null,
           }),
+          count: 2,
+          error: null,
+        };
+        from.mockReturnValue({
+          select: () => read,
           update: () => ({ eq: updateEq }),
         });
 

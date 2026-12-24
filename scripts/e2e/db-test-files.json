@@ -115,6 +115,10 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオ詳細の関連セッションの範囲とプレイ済みの人数、未ログインで記録を読めないことを検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。検索用fixtureで、ほかの利用者の行への直接の書き込みの拒否・重複の拒否・削除の連鎖も検証する。"
+    },
+    {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、シナリオ詳細のレビューと動画の並び順・役割・上限、ほかの利用者のレビューの書き込みの拒否、重複の拒否、削除の連鎖を検証する。"
     },
@@ -141,6 +145,14 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationCancel.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請取消Actionの本人行削除、拒否と他人行の保持を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailAccess.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、主催者でない人の保存・リンクの操作・完了の拒否と、キャラシのURLを確定した本人だけが変えられることを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、詳細の保存が次の読み出しに出ること、残りの席・シナリオの変更・更新の競合・取り消しの規則、入力の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
