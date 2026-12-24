@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { drawElement } from './drawElement';
 import { readUsedFontCss } from './readUsedFontCss';
+import { waitForSettledStyle } from './waitForSettledStyle';
 
 vi.mock('modern-screenshot', () => ({ domToCanvas: vi.fn() }));
 vi.mock('./readUsedFontCss', () => ({ readUsedFontCss: vi.fn() }));
+vi.mock('./waitForSettledStyle', () => ({ waitForSettledStyle: vi.fn() }));
 
 const size = { width: 200, height: 40 };
 
@@ -120,6 +122,17 @@ describe('drawElement', () => {
   it('埋め込むフォントが無いときは、フォントを取りに行かない', async () => {
     await drawElement(setElement('<p>残り3席</p>'), size);
     expect(getOptions().font).toBe(false);
+  });
+
+  it('選んだ要素の見た目が落ち着いてから描く', async () => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    vi.mocked(waitForSettledStyle).mockReturnValue(promise);
+    const drawing = drawElement(setElement('<p>a</p>'), size);
+    await vi.waitFor(() => expect(waitForSettledStyle).toHaveBeenCalled());
+    expect(domToCanvas).not.toHaveBeenCalled();
+    resolve();
+    await drawing;
+    expect(domToCanvas).toHaveBeenCalledOnce();
   });
 
   it('何も描けていない画像は、失敗にする', async () => {
