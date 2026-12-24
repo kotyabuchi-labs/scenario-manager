@@ -2,6 +2,7 @@ import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
   mockComments,
   mockDuplicateFeedback,
+  mockFeedbackContext,
   mockFeedbackDetail,
   mockFeedbackDetailWithScreenshot,
 } from '../__mocks__/feedbackDetailMocks';
@@ -158,6 +159,7 @@ export const AsModerator: Story = {
     isModerator: true,
     feedback: {
       ...mockFeedbackDetail,
+      ...mockFeedbackContext,
       mergedFeedbacks: [],
       adminNote: '次のアップデートで対応予定です。',
     },

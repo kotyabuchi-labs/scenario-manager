@@ -66,6 +66,14 @@ export const mockFeedbackDetail: FeedbackDetail = {
   ],
 };
 
+/** 運営だけに渡る、送ったときの情報。 */
+export const mockFeedbackContext = {
+  pageUrl: 'https://scenario-manager.example.com/recruitments',
+  browserInfo:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0 | 1920x1080',
+  appVersion: '5e895ce0123456789abcdef0123456789abcdef0',
+} satisfies Partial<FeedbackDetail>;
+
 export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
   ...feedbackWithScreenshot,
   comments: [],

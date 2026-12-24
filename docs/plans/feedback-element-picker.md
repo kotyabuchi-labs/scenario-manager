@@ -405,23 +405,23 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 9-1. 運営だけに渡すデータ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/app/(main)/feedback/{adapter,interface}.ts`、`[id]/loadDetailViewModel.ts` とテスト
-- 変更内容: 運営以外には `pageUrl`・`browserInfo`・`appVersion` を null にする（今は前の2つが画面のデータに渡っている）。要素は運営のときだけ別に読む
+- 変更内容: 運営以外には `pageUrl`・`browserInfo`・`appVersion` を null にする（今は前の2つが画面のデータに渡っている）。要素を運営のときだけ別に読む処理は、表示する Batch 10 で足す
 
 ### Step 9-2. 送ったときの情報
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.admin.context`、`feedback.admin.app-version`、`feedback.admin.app-version-unknown`
 - 対象ファイル: `[id]/_components/FeedbackContextInfo.tsx` と Story（新規）、`AdminSection.tsx`、テスト
-- 変更内容: `page_url` は送った人が書き換えられるので、http と https だけをリンクにする
+- 変更内容: `page_url` は送った人が書き換えられるので、http と https だけをリンクにする。別のサイトへのリンクと見分けられるように、パスだけでなく URL の全体を出す
 
 ### Review Checkpoint: Batch 9
 
-- [ ] 受け入れテスト、軽い検査（区切り: Batch 11）。`/review-diff` → コミット
+- [x] 受け入れテスト、軽い検査（区切り: Batch 11）。`/review-diff` → コミット
 
 ## Batch 10: 管理者設定に選ばれた要素を出す
 
