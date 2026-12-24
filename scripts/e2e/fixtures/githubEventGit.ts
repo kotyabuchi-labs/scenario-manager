@@ -1,3 +1,5 @@
+import { appendGitFixtureConfig } from './gitFixtureConfig';
+
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
@@ -30,9 +32,7 @@ export const createGithubEventGit = () => {
     rmSync(root, { recursive: true, force: true });
   };
   git('init', '--quiet', '--object-format=sha1');
-  git('config', 'user.name', 'Event fixture');
-  git('config', 'user.email', 'fixture@example.invalid');
-  git('config', 'commit.gpgsign', 'false');
+  appendGitFixtureConfig(root, 'Event fixture');
   const commit = (name: string) => {
     write('file.txt', name);
     git('add', '--all');
