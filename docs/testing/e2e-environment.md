@@ -52,10 +52,6 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 - 前の実行の心拍が10分以上途絶えると、待っている実行は自分の札を外し、`GATE_QUEUE_STALLED` で終わる。表示された worktree・pid・最後の心拍・段を `pnpm gate:queue --json` と持ち主の実行ログで確かめる。ほかのセッションの process は止めず、持ち主に状況を伝える。待つのを自分でやめるときは Ctrl+C。
 - `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
 
-## CI でのイメージの取得
-
-CI の Supabase を使う job は、環境を起動する前に `scripts/ci/pull-supabase-images.sh` で5つのイメージを取る。ghcr.io と public.ecr.aws を替えながら4回まで取り直し、失敗の理由をログに出す。どちらから取っても、CLI が探す名前（[イメージの取得元](#イメージの取得元)）を付ける。取得できなければ、この step で job が落ちる。この step が通ったあとに起動で落ちたら、[起動に失敗したときの原因](#起動に失敗したときの原因)の分類を見る。イメージの一覧は `scripts/lib/supabase-images.sh` にあり、下のクラウド用のスクリプトと共有する。
-
 ## クラウドのコンテナで回す
 
 Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
@@ -79,7 +75,7 @@ run directoryには`manifest.json`、`owner.json`、`runtime.json`、`replay.jso
 
 ### イメージの取得元
 
-専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CI とクラウドの準備スクリプトは、同じ値を読んで、先に取ったイメージの名前を合わせる。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
+専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CI では `supabase start` がそのまま取得し、失敗したら[起動に失敗したときの原因](#起動に失敗したときの原因)の分類に残る。クラウドの準備スクリプトは、同じ値を読んで、先に取ったイメージの名前を合わせる。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
 
 ### 起動に失敗したときの原因
 
