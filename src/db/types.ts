@@ -1180,6 +1180,24 @@ export type Database = {
         };
         Returns: undefined;
       };
+      create_scenario: {
+        Args: {
+          p_author?: string;
+          p_description?: string;
+          p_distribute_url?: string;
+          p_handout_type: Database['public']['Enums']['handout_type'];
+          p_max_player?: number;
+          p_max_playtime?: number;
+          p_min_player?: number;
+          p_min_playtime?: number;
+          p_name: string;
+          p_scenario_id: string;
+          p_scenario_image_url?: string;
+          p_scenario_system_id: string;
+          p_tag_ids?: string[];
+        };
+        Returns: undefined;
+      };
       create_session_transaction: {
         Args: {
           p_creator_participant_type: Database['public']['Enums']['participant_type'];

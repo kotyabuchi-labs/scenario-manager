@@ -4,6 +4,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import ScenarioError from './scenarios/(browse)/[id]/error';
+import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
 
@@ -21,6 +22,7 @@ const RouteErrorScreens = () => {
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [scenarioRetries, setScenarioRetries] = useState(0);
+  const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
@@ -65,6 +67,15 @@ const RouteErrorScreens = () => {
         <ScenarioError
           error={routeError}
           retry={() => setScenarioRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="シナリオの登録"
+        data-retry-count={scenarioNewRetries}
+      >
+        <ScenarioNewError
+          error={routeError}
+          retry={() => setScenarioNewRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="作成ページ" data-retry-count={createPageRetries}>

@@ -1,18 +1,8 @@
 [
   "scenarios.new.access.guest-return-after-login",
-  "scenarios.new.error.load-failed",
   "scenarios.new.error.upload-failed",
-  "scenarios.new.limit.count-created-only",
-  "scenarios.new.limit.hourly",
-  "scenarios.new.limit.shared-across-servers",
-  "scenarios.new.rule.tags-atomic",
   "scenarios.new.rule.unused-upload",
   "scenarios.new.validation.duplicate-name",
   "scenarios.new.validation.duplicate-url",
-  "scenarios.new.validation.duplicate-url-trailing-slash",
-  "scenarios.new.validation.name-blank",
-  "scenarios.new.validation.name-blank-server",
-  "scenarios.new.validation.optional-blank-author",
-  "scenarios.new.validation.optional-blank-description",
-  "scenarios.new.validation.playtime-range"
+  "scenarios.new.validation.duplicate-url-trailing-slash"
 ]

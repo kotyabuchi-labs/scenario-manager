@@ -27,7 +27,7 @@ export const createScenarioAction = async (
   const checkResult = await checkScenarioCreation(input);
   if (!checkResult.success) return checkResult;
 
-  const { userId, data } = checkResult.data;
+  const data = checkResult.data;
 
   // 配布URLの重複チェック
   if (!isNil(data.distributeUrl)) {
@@ -44,24 +44,7 @@ export const createScenarioAction = async (
     }
   }
 
-  // シナリオ作成
-  const createResult = await createScenario(
-    {
-      name: data.name,
-      scenarioSystemId: data.scenarioSystemId,
-      handoutType: data.handoutType,
-      author: data.author,
-      description: data.description,
-      minPlayer: data.minPlayer,
-      maxPlayer: data.maxPlayer,
-      minPlaytime: data.minPlaytime,
-      maxPlaytime: data.maxPlaytime,
-      scenarioImageUrl: data.scenarioImageUrl,
-      distributeUrl: data.distributeUrl,
-      tagIds: data.tagIds,
-    },
-    userId,
-  );
+  const createResult = await createScenario(data);
 
   if (!createResult.success) {
     return failScenarioCreation(createResult.error);

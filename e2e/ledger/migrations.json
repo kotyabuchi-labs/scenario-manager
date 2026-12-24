@@ -2106,6 +2106,29 @@
       ]
     },
     {
+      "base": "9b268a4edaf750d6337e948e706f2053d88abb0f",
+      "policy": [
+        {
+          "deltaId": "02bb769e6a9f967ca241fe30916104965cde2aa7822ea7589bbcc1ffc30fc48b",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "28856f3d7cfde1b00fa58cbd1569e5484154a5565df4c3329e32b7422968dfd3",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "cbb0fa9885527027ddfa0221a7e2210c5a3e0aad048a720158651383e137ffa5",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [],
+      "deferredLive": []
+    },
+    {
       "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
       "policy": [],
       "legacy": [],
