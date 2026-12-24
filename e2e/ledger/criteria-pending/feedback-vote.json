@@ -1,10 +1,5 @@
 [
-  "feedback.vote.a11y.target-size",
   "feedback.vote.access.closed-rejected",
   "feedback.vote.access.guest-cannot-read",
-  "feedback.vote.display.closed-count-only",
-  "feedback.vote.display.list-follows-detail",
-  "feedback.vote.error.reverts",
-  "feedback.vote.error.toast-login",
-  "feedback.vote.error.toast-other"
+  "feedback.vote.display.closed-count-only"
 ]

@@ -234,10 +234,9 @@ describe('フィードバック詳細の管理者設定', () => {
     );
     expect(getCurrentStep()).toHaveTextContent('対応中');
     expect(note).toHaveValue('次のメモ');
-    expect(admin.getByRole('alert')).toBeEmptyDOMElement();
   });
 
-  it('保存に失敗するとアラートで通知し、表示とフォームを保存前に戻す', async () => {
+  it('保存に失敗すると通知し、表示とフォームを保存前に戻す', async () => {
     const user = userEvent.setup();
     vi.mocked(updateStatusAction).mockResolvedValue(
       err(new Error('更新に失敗')),
@@ -253,8 +252,8 @@ describe('フィードバック詳細の管理者設定', () => {
     await user.click(admin.getByRole('button', { name: /^保存$/ }));
 
     expect(await admin.findByText('保存に失敗しました')).toHaveAttribute(
-      'role',
-      'alert',
+      'aria-live',
+      'polite',
     );
     expect(admin.queryByText('保存しました')).not.toBeInTheDocument();
     await waitFor(() => expect(getCurrentStep()).toHaveTextContent('対応予定'));
