@@ -11,6 +11,11 @@ import type { ReactNode } from 'react';
 /** テスト用の QueryClient。失敗をすぐ確かめるため再試行しない。 */
 export const createTestQueryClient = () => makeQueryClient({ retry: false });
 
+// 書き込み待ちの列はテストをまたいで残るので、マウント時に1回だけ空にする。
+// NuqsTestingAdapter の既定の設定は描画のたびに空にするため、続けて打った文字が消えることがある。
+// 同じ要素を使い回すと、親が描画し直しても再描画されない。
+const resetUrlQueueOnMount = <NuqsTestingAdapter>{null}</NuqsTestingAdapter>;
+
 type QueryTestWrapperOptions = {
   queryClient: QueryClient;
   /** 初期の URL のクエリ（例: `'?q=港町'`） */
@@ -30,8 +35,10 @@ export const createQueryTestWrapper = ({
 }: QueryTestWrapperOptions) => {
   const QueryTestWrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
+      {resetUrlQueueOnMount}
       <NuqsTestingAdapter
         hasMemory
+        resetUrlUpdateQueueOnMount={false}
         // exactOptionalPropertyTypes のため、渡された時だけ props に含める
         {...(isNil(searchParams) ? {} : { searchParams })}
         {...(isNil(onUrlUpdate) ? {} : { onUrlUpdate })}

@@ -1,0 +1,1072 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { isNil } from 'ramda';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { feedbackViewerId } from '../__mocks__/feedbackMocks';
+import { createCommentAction, toggleVoteAction } from '../actions';
+
+import {
+  card,
+  cardTitles,
+  createPost,
+  detailPane,
+  filterPanel,
+  MODERATOR,
+  setupFeedback,
+} from '@/__tests__/helpers/feedbackPages';
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+
+import type { FeedbackDetail } from '../interface';
+
+vi.mock(
+  '@/lib/supabase/server',
+  async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer,
+);
+vi.mock(
+  '@/lib/supabase/client',
+  async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseBrowser,
+);
+vi.mock('next/link', async (importOriginal) =>
+  (await import('@/__tests__/helpers/nextServerMocks')).createLinkMock(
+    await importOriginal(),
+  ),
+);
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  ...(await import('@/__tests__/helpers/nextServerMocks')).navigationMock,
+}));
+vi.mock(
+  'next/cache',
+  async () => (await import('@/__tests__/helpers/nextServerMocks')).cacheMock,
+);
+
+// Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
+vi.setConfig({ testTimeout: 15_000 });
+
+type Status = FeedbackDetail['status'];
+type Comment = FeedbackDetail['comments'][number];
+
+const mine = {
+  userId: feedbackViewerId,
+  user: { userId: feedbackViewerId, nickname: '閲覧者', image: null },
+};
+const hrefOf = ({ feedbackId }: { feedbackId: string }) =>
+  `/feedback/${feedbackId}`;
+/** 表示の年が省かれない、過ぎた年の日時。番号は日付 */
+const dayOf = (day: number) => new Date(Date.UTC(2024, 4, day)).toISOString();
+
+const createComment = (
+  number: number,
+  content: string,
+  overrides: Partial<Comment> = {},
+): Comment => ({
+  commentId: `01KCMNT${String(number).padStart(19, '0')}`,
+  feedbackId: createPost(1, '').feedbackId,
+  userId: 'user-rin',
+  content,
+  isOfficial: false,
+  createdAt: dayOf(number),
+  updatedAt: dayOf(number),
+  user: { userId: 'user-rin', nickname: 'りん', image: null },
+  ...overrides,
+});
+
+/** 投稿1件の詳細を開く */
+const openDetail = async (
+  overrides: Parameters<typeof createPost>[2] = {},
+  options: Parameters<typeof setupFeedback>[0] = {},
+) => {
+  const post = createPost(1, '開いた声', overrides);
+  return setupFeedback({ url: hrefOf(post), posts: [post], ...options });
+};
+
+/** `path` への書き込みの応答を、`release` を呼ぶまで返さない */
+const holdWrites = (path: string) => {
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+  const writes: string[] = [];
+  return {
+    writes,
+    release: () => act(async () => resolve(undefined)),
+    respond: (request: Request) => {
+      const { pathname } = new URL(request.url);
+      if (request.method === 'GET' || !pathname.endsWith(path)) return;
+      writes.push(request.method);
+      return promise;
+    },
+  };
+};
+const failWrites = (path: string) => (request: Request) =>
+  request.method !== 'GET' && new URL(request.url).pathname.endsWith(path)
+    ? Response.json({ message: 'down' }, { status: 500 })
+    : undefined;
+
+const header = () => {
+  const element = detailPane()
+    .getByRole('heading', { level: 1 })
+    .closest('header');
+  if (isNil(element)) throw new Error('詳細の見出しがありません');
+  return within(element);
+};
+const region = (name: string) =>
+  within(detailPane().getByRole('region', { name }));
+const voteButton = () => header().getByRole('button', { name: '投票する' });
+const editButton = () =>
+  detailPane().queryByRole('button', { name: 'このフィードバックを編集' });
+const deleteButton = () =>
+  detailPane().queryByRole('button', { name: 'このフィードバックを削除' });
+const comments = () =>
+  region('コメント')
+    .queryAllByRole('listitem')
+    .map((item) => item.querySelector('p')?.textContent);
+const commentInput = () =>
+  region('コメント').getByRole('textbox', { name: 'コメント' });
+const sendComment = () =>
+  region('コメント').getByRole('button', { name: 'コメントする' });
+/** 対応の状況で、いまの段階 */
+const currentStep = () =>
+  region('対応の状況')
+    .getAllByRole('listitem')
+    .find((item) => item.getAttribute('aria-current') === 'step');
+
+const tearDown = () => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
+};
+afterEach(tearDown);
+const forEachCase = createForEachCase({ setUp: () => undefined, tearDown });
+
+describe('詳細の表示', () => {
+  it(
+    '状態・種類・題名・投稿者・投稿日・最終更新の日・本文を出す',
+    { meta: { criteria: ['feedback.detail.content'] } },
+    async () => {
+      await openDetail({
+        status: 'IN_PROGRESS',
+        category: 'UI_UX',
+        description: '一段落目です。\n\n二段落目です。',
+        user: { userId: 'user-rin', nickname: 'りん', image: null },
+        createdAt: dayOf(3),
+        updatedAt: dayOf(8),
+      });
+
+      expect(
+        header().getByRole('heading', { level: 1, name: '開いた声' }),
+      ).toBeVisible();
+      expect(header().getByText('対応中')).toBeVisible();
+      expect(header().getByText('画面・操作性')).toBeVisible();
+      expect(header().getByText('りん')).toBeVisible();
+      expect(
+        header().getByText('2024年5月3日').parentElement,
+      ).toHaveTextContent('2024年5月3日に投稿');
+      expect(
+        header().getByText('2024年5月8日').parentElement,
+      ).toHaveTextContent('最終更新 2024年5月8日');
+      expect(detailPane().getByText('一段落目です。')).toBeVisible();
+      expect(detailPane().getByText('二段落目です。')).toBeVisible();
+    },
+  );
+
+  it(
+    '新規から完了までの5段階と、到達した段階の日を出す',
+    { meta: { criteria: ['feedback.detail.progress'] } },
+    async () => {
+      const steps: [Status, string][] = [
+        ['NEW', '新規'],
+        ['TRIAGED', '検討中'],
+        ['PLANNED', '対応予定'],
+        ['IN_PROGRESS', '対応中'],
+        ['DONE', '完了'],
+      ];
+      await forEachCase(steps, async ([status]) => {
+        const reached = steps.findIndex(([step]) => step === status);
+        await openDetail({
+          status,
+          createdAt: dayOf(1),
+          statusHistory: steps
+            .slice(1, reached + 1)
+            .map(([step], index) => ({
+              status: step,
+              changedAt: dayOf(index + 2),
+            }))
+            .toReversed(),
+        });
+
+        const items = region('対応の状況').getAllByRole('listitem');
+        expect(items).toHaveLength(steps.length);
+        items.forEach((item, index) => {
+          expect(item).toHaveTextContent(steps[index]?.[1] ?? '');
+          expect(within(item).queryByText(/^2024/)?.textContent).toBe(
+            index <= reached ? `2024年5月${index + 1}日` : undefined,
+          );
+        });
+        expect(currentStep()).toBe(items[reached]);
+      });
+    },
+  );
+
+  it(
+    '対応しない・重複の投稿には、5段階の代わりにその状態と日を出す',
+    { meta: { criteria: ['feedback.detail.closed'] } },
+    async () => {
+      const closed: [Status, string][] = [
+        ['WONT_FIX', '対応しない'],
+        ['DUPLICATE', '重複'],
+      ];
+      await forEachCase(closed, async ([status, label]) => {
+        await openDetail({
+          status,
+          createdAt: dayOf(1),
+          statusHistory: [
+            { status: 'TRIAGED', changedAt: dayOf(2) },
+            { status, changedAt: dayOf(5) },
+          ],
+        });
+
+        const progress = region('対応の状況');
+        expect(progress.getByText(label)).toBeVisible();
+        expect(progress.getByText('2024年5月5日')).toBeVisible();
+        expect(progress.queryAllByRole('listitem')).toHaveLength(0);
+        expect(progress.queryByText('検討中')).not.toBeInTheDocument();
+      });
+    },
+  );
+
+  it(
+    '統合された投稿から統合先へ、統合先から統合された投稿へ移れる',
+    {
+      meta: {
+        criteria: [
+          'feedback.detail.merged-into-link',
+          'feedback.detail.merged-list',
+        ],
+      },
+    },
+    async () => {
+      const target = createPost(1, '統合先の声');
+      const merged = {
+        status: 'DUPLICATE',
+        mergedIntoId: target.feedbackId,
+      } as const;
+      const newer = createPost(3, '新しい重複', merged);
+      const { follow } = await setupFeedback({
+        url: hrefOf(newer),
+        posts: [target, newer, createPost(2, '古い重複', merged)],
+      });
+
+      await follow(detailPane().getByRole('link', { name: '統合先を見る' }));
+
+      expect(
+        header().getByRole('heading', { name: '統合先の声' }),
+      ).toBeVisible();
+      const links = region('統合された投稿').getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual([
+        '古い重複',
+        '新しい重複',
+      ]);
+
+      const [oldest] = links;
+      if (isNil(oldest)) throw new Error('統合された投稿がありません');
+      await follow(oldest);
+
+      expect(header().getByRole('heading', { name: '古い重複' })).toBeVisible();
+    },
+  );
+
+  it(
+    '存在しない投稿と、形式の違う ID では、見つからない画面になる',
+    { meta: { criteria: ['feedback.detail.not-found'] } },
+    async () => {
+      const posts = [createPost(1, 'ある声')];
+      await forEachCase(
+        [hrefOf(createPost(2, '')), '/feedback/abc'],
+        async (url) => {
+          await expect(setupFeedback({ url, posts })).rejects.toMatchObject({
+            digest: 'NEXT_HTTP_ERROR_FALLBACK;404',
+          });
+        },
+      );
+    },
+  );
+
+  it(
+    '条件を変えた一覧から開いた詳細で「一覧に戻る」を押すと、同じ条件の一覧に戻る',
+    { meta: { criteria: ['feedback.detail.back-keeps-conditions'] } },
+    async () => {
+      const target = { category: 'BUG', status: 'DONE', ...mine } as const;
+      const { user, follow, openWrittenUrl } = await setupFeedback({
+        posts: [
+          createPost(1, '票の多いタグの声', { ...target, voteCount: 5 }),
+          createPost(2, '新しいタグの声', target),
+          createPost(3, '語が違う声', target),
+          createPost(4, '他人のタグの声', { ...target, userId: 'other' }),
+          createPost(5, '種類が違うタグの声', { ...target, category: 'OTHER' }),
+          createPost(6, '状態が違うタグの声', { ...target, status: 'NEW' }),
+        ],
+      });
+      const panel = filterPanel();
+      const search = () => screen.getByRole('searchbox');
+      const waitForNarrowed = () =>
+        waitFor(() =>
+          expect(cardTitles()).toEqual(['新しいタグの声', '票の多いタグの声']),
+        );
+      await user.click(panel.getByRole('radio', { name: /^不具合/ }));
+      await user.click(panel.getByRole('checkbox', { name: /^完了/ }));
+      await user.click(panel.getByRole('checkbox', { name: /^新規/ }));
+      await user.click(panel.getByRole('switch', { name: '自分の投稿だけ' }));
+      await user.type(search(), 'タグ');
+      await user.click(screen.getByRole('radio', { name: '新着順' }));
+      await waitForNarrowed();
+      await openWrittenUrl();
+      await waitForNarrowed();
+
+      await follow(card('新しいタグの声').getByRole('link'));
+      await follow(detailPane().getByRole('link', { name: '一覧に戻る' }));
+
+      await waitForNarrowed();
+      expect(
+        filterPanel().getByRole('radio', { name: /^不具合/ }),
+      ).toBeChecked();
+      expect(search()).toHaveValue('タグ');
+      expect(screen.getByRole('radio', { name: '新着順' })).toBeChecked();
+    },
+  );
+
+  it(
+    '添付の画像を読み込めないと、代わりの文を出す',
+    { meta: { criteria: ['feedback.screenshot.load-failed'] } },
+    async () => {
+      await openDetail({ screenshotUrl: 'feedback-screenshots/missing.png' });
+      const failed = 'スクリーンショットを表示できませんでした';
+      const image = detailPane().getByAltText('添付されたスクリーンショット');
+      expect(detailPane().queryByText(failed)).not.toBeInTheDocument();
+
+      act(() => image.dispatchEvent(new Event('error')));
+
+      expect(detailPane().getByText(failed)).toBeVisible();
+      expect(image).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('閲覧者ごとの違い', () => {
+  it(
+    '未ログインなら、投稿の中身も投票ボタンも出さずにログインを案内する',
+    {
+      meta: {
+        criteria: [
+          'feedback.access.guest-detail-login-required',
+          'feedback.vote.access.guest-hidden',
+        ],
+      },
+    },
+    async () => {
+      const { reload } = await openDetail(
+        { description: '見えない本文' },
+        { viewer: null },
+      );
+
+      expect(
+        // 同じ文を、開いた案内のダイアログにも出す
+        screen.getByText('フィードバックの詳細を見るにはログインが必要です', {
+          selector: 'section > p',
+        }),
+      ).toBeVisible();
+      expect(screen.queryByText('開いた声')).not.toBeInTheDocument();
+      expect(screen.queryByText('見えない本文')).not.toBeInTheDocument();
+      const votes = () =>
+        screen.queryAllByRole('button', { name: '投票する', hidden: true });
+      expect(votes()).toHaveLength(0);
+
+      window.history.replaceState(null, '', '/feedback');
+      await reload();
+      expect(
+        screen.getByText('フィードバックを見るにはログインが必要です'),
+      ).toBeVisible();
+      expect(votes()).toHaveLength(0);
+    },
+  );
+
+  it(
+    '編集は新規と検討中、削除は新規の、自分の投稿だけでできる',
+    {
+      meta: {
+        criteria: [
+          'feedback.access.edit-button-visibility',
+          'feedback.access.delete-button-visibility',
+        ],
+      },
+    },
+    async () => {
+      const own: [Status, { edit: boolean; delete: boolean }][] = [
+        ['NEW', { edit: true, delete: true }],
+        ['TRIAGED', { edit: true, delete: false }],
+        ['PLANNED', { edit: false, delete: false }],
+        ['IN_PROGRESS', { edit: false, delete: false }],
+        ['DONE', { edit: false, delete: false }],
+        ['WONT_FIX', { edit: false, delete: false }],
+        ['DUPLICATE', { edit: false, delete: false }],
+      ];
+      const none = { edit: false, delete: false };
+      const cases = [
+        ...own.map(([status, shown]) => ({ post: { status, ...mine }, shown })),
+        { post: { status: 'NEW' as const }, shown: none },
+        {
+          post: { status: 'NEW' as const },
+          viewer: MODERATOR,
+          shown: none,
+        },
+      ];
+      await forEachCase(cases, async ({ post, shown, ...options }) => {
+        await openDetail(post, options);
+        expect({
+          edit: !isNil(editButton()),
+          delete: !isNil(deleteButton()),
+        }).toEqual(shown);
+      });
+    },
+  );
+
+  it(
+    '優先度と「管理者設定」は運営だけに出す',
+    {
+      meta: {
+        criteria: [
+          'feedback.access.admin-section-hidden',
+          'feedback.access.priority-hidden',
+        ],
+      },
+    },
+    async () => {
+      const post = { priority: 'HIGH', ...mine } as const;
+      const { unmount } = await openDetail(post);
+      expect(header().getByRole('heading', { name: '開いた声' })).toBeVisible();
+      expect(screen.queryByText(/優先度/)).not.toBeInTheDocument();
+      expect(screen.queryByText('管理者設定')).not.toBeInTheDocument();
+      unmount();
+
+      await openDetail(post, { viewer: MODERATOR });
+      expect(header().getByText('優先度 高')).toBeVisible();
+      expect(
+        region('管理者設定').getByRole('button', { name: '保存' }),
+      ).toBeVisible();
+    },
+  );
+});
+
+describe('投票', () => {
+  it(
+    '対応が終わっていない投稿では、一覧と詳細の両方に票数と投票済みかを示すボタンを出す',
+    {
+      meta: {
+        criteria: [
+          'feedback.vote.display.both-places',
+          'feedback.vote.a11y.pressed-state',
+        ],
+      },
+    },
+    async () => {
+      const statuses = ['NEW', 'TRIAGED', 'PLANNED', 'IN_PROGRESS'] as const;
+      const votes = [
+        { hasVoted: true, voteCount: 12 },
+        { hasVoted: false, voteCount: 7 },
+      ];
+      await forEachCase(
+        statuses.flatMap((status) =>
+          votes.map((vote) => ({ status, ...vote })),
+        ),
+        async (post) => {
+          const { follow } = await openDetail(post);
+          const expectVote = (button: HTMLElement) => {
+            expect(button).toHaveAttribute(
+              'aria-pressed',
+              String(post.hasVoted),
+            );
+            expect(
+              within(button).getByText(String(post.voteCount)),
+            ).toBeVisible();
+          };
+          expectVote(voteButton());
+
+          await follow(detailPane().getByRole('link', { name: '一覧に戻る' }));
+          await waitFor(() => expect(cardTitles()).toHaveLength(1));
+          expectVote(
+            card('開いた声').getByRole('button', { name: '投票する' }),
+          );
+        },
+      );
+    },
+  );
+
+  it(
+    '一覧のカードで投票しても、詳細へは移らない',
+    { meta: { criteria: ['feedback.vote.display.button-outside-link'] } },
+    async () => {
+      const { user } = await setupFeedback({
+        posts: [createPost(1, '一覧の声')],
+      });
+      await waitFor(() => expect(cardTitles()).toHaveLength(1));
+      const vote = () =>
+        card('一覧の声').getByRole('button', { name: '投票する' });
+      expect(vote().closest('a')).toBeNull();
+
+      await user.click(vote());
+
+      await waitFor(() =>
+        expect(vote()).toHaveAttribute('aria-pressed', 'true'),
+      );
+      expect(window.location.pathname).toBe('/feedback');
+    },
+  );
+
+  it(
+    '押すと応答を待たずに票数と選択が変わり、応答までは押し直しても送らず、フォーカスも残る',
+    {
+      meta: {
+        criteria: [
+          'feedback.vote.toggle.immediate',
+          'feedback.vote.toggle.no-double-submit',
+          'feedback.vote.a11y.count-announced',
+          'feedback.vote.a11y.pending-keeps-focus',
+        ],
+      },
+    },
+    async () => {
+      const { writes, release, respond } = holdWrites('/feedback_votes');
+      const { user } = await openDetail({ voteCount: 3 }, { respond });
+      const button = voteButton();
+      const count = within(button).getByText('3');
+      expect(count).toHaveAttribute('aria-live', 'polite');
+
+      await user.click(button);
+
+      await waitFor(() => expect(writes).toEqual(['POST']));
+      // 読み上げられるよう、票数を入れる要素は作り直さずに中身だけを変える
+      expect(count).toHaveTextContent(/^4$/);
+      expect(button).toContainElement(count);
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      // disabled にすると、ブラウザではフォーカスが外れる（jsdom では外れない）
+      expect(button).not.toHaveAttribute('disabled');
+      expect(button).toHaveFocus();
+
+      await user.click(button);
+      await user.keyboard('{Enter}');
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+
+      await release();
+      await waitFor(() =>
+        expect(button).toHaveAttribute('aria-disabled', 'false'),
+      );
+      expect(writes).toEqual(['POST']);
+      expect(button).toHaveFocus();
+      expect(count).toHaveTextContent(/^4$/);
+    },
+  );
+});
+
+describe('投票のサーバーでの検証', () => {
+  it(
+    '投稿の ID の形式が違うと、エラーを返して票を記録しない',
+    { meta: { criteria: ['feedback.vote.validation.invalid-id'] } },
+    async () => {
+      const { writes, release, respond } = holdWrites('/feedback_votes');
+      await release();
+      await openDetail({}, { respond });
+
+      expect(await toggleVoteAction('abc')).toEqual({
+        success: false,
+        error: new Error('無効なフィードバックIDです'),
+      });
+      expect(writes).toEqual([]);
+    },
+  );
+});
+
+describe('コメント', () => {
+  it(
+    '1000文字まで受け付ける',
+    { meta: { criteria: ['feedback.validation.comment-max'] } },
+    async () => {
+      const cases = [
+        { length: 1000, isAccepted: true },
+        { length: 1001, isAccepted: false },
+      ];
+      await forEachCase(cases, async ({ length, isAccepted }) => {
+        const { reload } = await openDetail();
+        const content = 'あ'.repeat(length);
+
+        const result = await act(() =>
+          createCommentAction(createPost(1, '').feedbackId, content),
+        );
+
+        expect(result.success).toBe(isAccepted);
+        await reload();
+        expect(comments()).toEqual(isAccepted ? [content] : []);
+      });
+    },
+  );
+
+  it(
+    '古い順に並べて件数を出し、運営のコメントは「運営チーム」とする',
+    {
+      meta: {
+        criteria: [
+          'feedback.comment.order',
+          'feedback.comment.count',
+          'feedback.comment.official-badge',
+        ],
+      },
+    },
+    async () => {
+      const none = 'まだコメントはありません';
+      const { unmount } = await openDetail();
+      expect(region('コメント').getByText('0件')).toBeVisible();
+      expect(region('コメント').getByText(none)).toBeVisible();
+      unmount();
+
+      await openDetail({
+        comments: [
+          createComment(3, '三つ目'),
+          createComment(1, '一つ目'),
+          createComment(2, '運営の返事', {
+            isOfficial: true,
+            user: { userId: 'user-staff', nickname: '運営の人', image: null },
+          }),
+        ],
+      });
+
+      expect(comments()).toEqual(['一つ目', '運営の返事', '三つ目']);
+      expect(region('コメント').getByText('3件')).toBeVisible();
+      expect(region('コメント').queryByText(none)).not.toBeInTheDocument();
+      const authors = region('コメント')
+        .getAllByRole('listitem')
+        .map((item) => [
+          !isNil(within(item).queryByText('りん')),
+          !isNil(within(item).queryByText('運営チーム')),
+        ]);
+      expect(authors).toEqual([
+        [true, false],
+        [false, true],
+        [true, false],
+      ]);
+      expect(
+        region('コメント').queryByText('運営の人'),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    '送ったコメントは、開き直しても最後に出る',
+    { meta: { criteria: ['feedback.comment.add-persists'] } },
+    async () => {
+      const { user, reload } = await openDetail({
+        comments: [createComment(1, '前からあるコメント')],
+      });
+
+      await user.type(commentInput(), '新しいコメント');
+      await user.click(sendComment());
+      await waitFor(() => expect(commentInput()).toHaveValue(''));
+      await reload();
+
+      expect(comments()).toEqual(['前からあるコメント', '新しいコメント']);
+      expect(region('コメント').getByText('閲覧者')).toBeVisible();
+    },
+  );
+
+  it(
+    '運営が送ると「運営チーム」のコメントになる',
+    { meta: { criteria: ['feedback.comment.moderator-is-official'] } },
+    async () => {
+      const { user, reload } = await openDetail({}, { viewer: MODERATOR });
+
+      await user.type(commentInput(), '対応します');
+      await user.click(sendComment());
+      await waitFor(() => expect(commentInput()).toHaveValue(''));
+
+      const expectOfficial = () => {
+        expect(comments()).toEqual(['対応します']);
+        expect(region('コメント').getByText('運営チーム')).toBeVisible();
+        expect(
+          region('コメント').queryByText('閲覧者'),
+        ).not.toBeInTheDocument();
+      };
+      await waitFor(expectOfficial);
+      await reload();
+      expectOfficial();
+    },
+  );
+
+  it(
+    '空のままや空白だけでは送れない',
+    { meta: { criteria: ['feedback.validation.comment-blank'] } },
+    async () => {
+      await forEachCase(['', '   '], async (content) => {
+        const { user, reload } = await openDetail();
+        if (content) await user.type(commentInput(), content);
+        await user.click(sendComment());
+
+        expect(
+          await region('コメント').findByText('コメントを入力してください'),
+        ).toBeVisible();
+        await reload();
+        expect(comments()).toEqual([]);
+      });
+    },
+  );
+
+  it(
+    '上限に達していると、書いた内容を残して理由を出す',
+    { meta: { criteria: ['feedback.error.comment-limit'] } },
+    async () => {
+      const justNow = new Date().toISOString();
+      const written = Array.from({ length: 20 }, (_, index) =>
+        createComment(index + 1, `済み${index + 1}`, {
+          ...mine,
+          createdAt: justNow,
+        }),
+      );
+      const { user } = await openDetail({ comments: written });
+
+      await user.type(commentInput(), '21件目');
+      await user.click(sendComment());
+
+      expect(await region('コメント').findByRole('alert')).toHaveTextContent(
+        'コメントの投稿上限に達しました。しばらくお待ちください。',
+      );
+      expect(commentInput()).toHaveValue('21件目');
+      await waitFor(() => expect(comments()).toHaveLength(20));
+    },
+  );
+});
+
+describe('自分の投稿の編集', () => {
+  const openEdit = async (
+    overrides: Parameters<typeof openDetail>[0] = {},
+    options: Parameters<typeof openDetail>[1] = {},
+  ) => {
+    const page = await openDetail(
+      { category: 'BUG', description: '元の本文', ...mine, ...overrides },
+      options,
+    );
+    const button = editButton();
+    if (isNil(button)) throw new Error('編集ボタンがありません');
+    await page.user.click(button);
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+    );
+    return {
+      ...page,
+      dialog,
+      title: dialog.getByRole('textbox', { name: /タイトル/ }),
+      description: dialog.getByRole('textbox', { name: /詳細/ }),
+      save: dialog.getByRole('button', { name: '更新する' }),
+    };
+  };
+
+  it(
+    '今の内容が入ったダイアログが開き、添付の欄は出ない',
+    {
+      meta: {
+        criteria: [
+          'feedback.edit.prefilled',
+          'feedback.screenshot.not-in-edit',
+        ],
+      },
+    },
+    async () => {
+      const { dialog, title, description } = await openEdit();
+
+      expect(dialog.getByRole('radio', { name: '不具合' })).toBeChecked();
+      expect(title).toHaveValue('開いた声');
+      expect(description).toHaveValue('元の本文');
+      expect(dialog.queryByText(/スクリーンショット/)).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    '保存すると完了を伝えて閉じ、詳細が新しい内容になる。検討中だった投稿は新規に戻る',
+    {
+      meta: {
+        criteria: ['feedback.edit.save', 'feedback.edit.triaged-resets-to-new'],
+      },
+    },
+    async () => {
+      const { user, dialog, title, description, save } = await openEdit({
+        status: 'TRIAGED',
+      });
+
+      await user.click(dialog.getByText('その他'));
+      await user.clear(title);
+      await user.type(title, '直した題名');
+      await user.clear(description);
+      await user.type(description, '直した本文');
+      await user.click(save);
+
+      expect(
+        await dialog.findByText('フィードバックを更新しました。'),
+      ).toBeVisible();
+      await waitFor(
+        () =>
+          expect(
+            screen.queryByRole('dialog', { name: 'フィードバックを編集' }),
+          ).not.toBeInTheDocument(),
+        { timeout: 5000 },
+      );
+      await waitFor(() =>
+        expect(
+          header().getByRole('heading', { name: '直した題名' }),
+        ).toBeVisible(),
+      );
+      expect(header().getByText('その他')).toBeVisible();
+      expect(header().getByText('新規')).toBeVisible();
+      expect(detailPane().getByText('直した本文')).toBeVisible();
+    },
+  );
+
+  it(
+    '保存に失敗すると、入力を残して知らせ、もう一度保存できる',
+    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    async () => {
+      const fail = failWrites('/feedbacks');
+      let isDown = true;
+      const { user, dialog, title, save } = await openEdit(
+        {},
+        { respond: (request) => (isDown ? fail(request) : undefined) },
+      );
+      await user.type(title, 'を直す');
+
+      await user.click(save);
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title).toHaveValue('開いた声を直す');
+
+      isDown = false;
+      // 保存中の表示が終わるのを待つ
+      await user.click(await dialog.findByRole('button', { name: '更新する' }));
+      expect(
+        await dialog.findByText('フィードバックを更新しました。'),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '開いている間に編集できない状態になっていたら、入力を残して理由を出す',
+    { meta: { criteria: ['feedback.error.edit-status-changed'] } },
+    async () => {
+      let isPlanned = false;
+      const { user, dialog, title, save } = await openEdit(
+        {},
+        {
+          respond: (request) =>
+            isPlanned &&
+            new URL(request.url).searchParams.get('select') === 'user_id,status'
+              ? Response.json([
+                  { user_id: feedbackViewerId, status: 'PLANNED' },
+                ])
+              : undefined,
+        },
+      );
+      await user.type(title, 'を直す');
+      isPlanned = true;
+
+      await user.click(save);
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        '受付中または検討中のフィードバックのみ編集できます',
+      );
+      expect(title).toHaveValue('開いた声を直す');
+    },
+  );
+});
+
+describe('自分の投稿の削除', () => {
+  const openDelete = async (
+    options: Parameters<typeof setupFeedback>[0] = {},
+  ) => {
+    const post = createPost(1, '消す声', mine);
+    const page = await setupFeedback({
+      url: hrefOf(post),
+      posts: [post, createPost(2, '残る声')],
+      ...options,
+    });
+    const button = deleteButton();
+    if (isNil(button)) throw new Error('削除ボタンがありません');
+    await page.user.click(button);
+    const dialog = within(
+      await screen.findByRole('alertdialog', {
+        name: 'フィードバックを削除しますか？',
+      }),
+    );
+    return {
+      ...page,
+      dialog,
+      input: dialog.getByRole('textbox'),
+      run: dialog.getByRole('button', { name: '削除する' }),
+    };
+  };
+  const dialogIsClosed = () =>
+    waitFor(() =>
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
+    );
+
+  it(
+    '「削除する」と入力するまで実行できず、キャンセルすると投稿は残る',
+    {
+      meta: {
+        criteria: ['feedback.delete.confirm-typing', 'feedback.delete.cancel'],
+      },
+    },
+    async () => {
+      const { user, dialog, input, run, reload } = await openDelete();
+      expect(run).toHaveAttribute('aria-disabled', 'true');
+      await user.type(input, '削除す');
+      expect(run).toHaveAttribute('aria-disabled', 'true');
+      await user.click(run);
+      await user.type(input, 'る');
+      expect(run).not.toHaveAttribute('aria-disabled');
+
+      await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+
+      await dialogIsClosed();
+      expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+      await reload();
+      expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+
+  it(
+    '実行すると、削除したことを伝えて一覧に移り、その投稿は一覧に出ない',
+    { meta: { criteria: ['feedback.delete.success'] } },
+    async () => {
+      const { user, input, run } = await openDelete();
+
+      await user.type(input, '削除する');
+      await user.click(run);
+
+      expect(
+        await screen.findByText('フィードバックを削除しました'),
+      ).toBeVisible();
+      await waitFor(() => expect(cardTitles()).toEqual(['残る声']));
+      expect(window.location.pathname).toBe('/feedback');
+    },
+  );
+
+  it(
+    '失敗すると、確認のダイアログに理由を出し、投稿は残る',
+    { meta: { criteria: ['feedback.error.delete-failed'] } },
+    async () => {
+      const { user, dialog, input, run, reload } = await openDelete({
+        respond: failWrites('/feedbacks'),
+      });
+
+      await user.type(input, '削除する');
+      await user.click(run);
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        '削除に失敗しました。時間をおいて再度お試しください',
+      );
+      await reload();
+      expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+});
+
+describe('運営の管理者設定', () => {
+  const before = {
+    status: 'NEW',
+    priority: 'LOW',
+    adminNote: '前のメモ',
+  } as const;
+  const choice = (group: string, name: string) =>
+    within(
+      region('管理者設定').getByRole('radiogroup', { name: group }),
+    ).getByRole('radio', { name });
+  const note = () =>
+    region('管理者設定').getByRole('textbox', { name: '運営メモ（非公開）' });
+  const saveButton = () =>
+    region('管理者設定').getByRole('button', { name: /^保存/ });
+  /** 状態・優先度・運営メモを変えて保存を押す */
+  const changeAndSave = async (
+    options: Parameters<typeof setupFeedback>[0] = {},
+  ) => {
+    const page = await openDetail(before, { viewer: MODERATOR, ...options });
+    await page.user.click(choice('ステータスを変更', '対応中'));
+    await page.user.click(choice('優先度', '高'));
+    await page.user.clear(note());
+    await page.user.type(note(), '新しいメモ');
+    await page.user.click(saveButton());
+    return page;
+  };
+  const expectShown = (status: string, priority: string, adminNote: string) => {
+    expect(header().getByText(status)).toBeVisible();
+    expect(header().getByText(`優先度 ${priority}`)).toBeVisible();
+    expect(currentStep()).toHaveTextContent(status);
+    expect(choice('ステータスを変更', status)).toBeChecked();
+    expect(choice('優先度', priority)).toBeChecked();
+    expect(note()).toHaveValue(adminNote);
+  };
+
+  it(
+    '保存すると「保存しました」と出て、開き直しても保存した値のまま',
+    {
+      meta: {
+        criteria: ['feedback.admin.save', 'feedback.admin.save-persists'],
+      },
+    },
+    async () => {
+      const { reload } = await changeAndSave();
+
+      expect(
+        await region('管理者設定').findByText('保存しました'),
+      ).toBeVisible();
+      await reload();
+      expectShown('対応中', '高', '新しいメモ');
+    },
+  );
+
+  it(
+    '応答を待たずに詳細の状態と対応の状況が変わり、保存中も保存ボタンにフォーカスが残る',
+    {
+      meta: {
+        criteria: [
+          'feedback.admin.save-immediate',
+          'feedback.a11y.admin-pending-keeps-focus',
+        ],
+      },
+    },
+    async () => {
+      const { writes, release, respond } = holdWrites('/feedbacks');
+      await changeAndSave({ respond });
+
+      await waitFor(() => expect(writes).toEqual(['PATCH']));
+      expect(header().getByText('対応中')).toBeVisible();
+      expect(currentStep()).toHaveTextContent('対応中');
+      expect(saveButton()).toHaveAttribute('aria-disabled', 'true');
+      // disabled にすると、ブラウザではフォーカスが外れる（jsdom では外れない）
+      expect(saveButton()).not.toHaveAttribute('disabled');
+      expect(saveButton()).toHaveFocus();
+
+      await release();
+      expect(
+        await region('管理者設定').findByText('保存しました'),
+      ).toBeVisible();
+      expect(saveButton()).toHaveAttribute('aria-disabled', 'false');
+      expect(saveButton()).toHaveFocus();
+    },
+  );
+
+  it(
+    '失敗すると「保存に失敗しました」と出て、値と詳細の状態が保存前に戻る',
+    { meta: { criteria: ['feedback.error.admin-save-failed'] } },
+    async () => {
+      await changeAndSave({ respond: failWrites('/feedbacks') });
+
+      expect(
+        await region('管理者設定').findByText('保存に失敗しました'),
+      ).toBeVisible();
+      await waitFor(() => expectShown('新規', '低', '前のメモ'));
+    },
+  );
+});
