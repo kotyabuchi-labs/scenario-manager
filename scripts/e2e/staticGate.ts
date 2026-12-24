@@ -399,6 +399,9 @@ export const checkStaticState = async ({
     head: revisions.head,
     policy,
   });
+  const previousEntries = new Set(
+    previousMigrations.entries.map((entry) => serialize(entry)),
+  );
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
     if (bases.has(entry.base))
@@ -408,12 +411,7 @@ export const checkStaticState = async ({
         message: '同じbaseの移行記録が重複しています',
       });
     bases.add(entry.base);
-    if (
-      entry.base !== migrationBase &&
-      !previousMigrations.entries.some(
-        (old) => serialize(old) === serialize(entry),
-      )
-    )
+    if (entry.base !== migrationBase && !previousEntries.has(serialize(entry)))
       issues.push({
         code: 'UNRELATED_MIGRATION',
         subject: entry.base,
@@ -432,8 +430,11 @@ export const checkStaticState = async ({
         message: '既存の移行記録は保持してください',
       });
   }
+  // 比較元にある記録は、同じ分岐点から先に入った別の PR のもの。その縮小は比較元の台帳に
+  // 反映済みで差分が残らないため、検査中の変更の記録として照合しない。
   const migration = migrations.entries.find(
-    (entry) => entry.base === migrationBase,
+    (entry) =>
+      entry.base === migrationBase && !previousEntries.has(serialize(entry)),
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
   const policyDeltas = [
