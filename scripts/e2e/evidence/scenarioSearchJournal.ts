@@ -23,6 +23,8 @@ const RESOURCE_KINDS = new Set<FixtureResource['kind']>([
   'user_scenario_preferences',
   'game_sessions',
   'session_participants',
+  'game_schedule_time_blocks',
+  'session_availability_time_blocks',
   'user_reviews',
   'video_links',
 ]);

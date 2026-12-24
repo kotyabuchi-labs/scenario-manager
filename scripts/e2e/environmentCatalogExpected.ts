@@ -16,7 +16,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-23: 20261223120000_restrict_users_private_columns.sql の get_current_user（関数1件）を追加し、users の表単位の SELECT を anon / authenticated から外した。
 // 2026-12-23: 20261223130000_restrict_users_image_to_own_path.sql の users.image の CHECK（制約1件）を追加。
 // 2026-12-24: 20261224100000_record_current_user_login.sql の record_current_user_login（関数1件）と users.lastlogin_at の既定値を追加。
-// 2026-12-24: 20261224110000_answer_current_user_discord_dm.sql の answer_current_user_discord_dm（関数1件）を追加。
+// 2026-12-24: 20261224123719_answer_current_user_discord_dm.sql の answer_current_user_discord_dm（関数1件）を追加。
 // ローカル実行結果から自動bootstrap/更新は行わず、migrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,

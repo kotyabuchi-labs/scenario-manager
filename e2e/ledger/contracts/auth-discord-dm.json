@@ -169,7 +169,7 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
-          "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
+          "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
         ],
         "executions": [
           {
@@ -197,7 +197,7 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
-          "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
+          "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
         ],
         "executions": [
           {
@@ -233,7 +233,7 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
-          "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
+          "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
         ],
         "executions": [
           {
@@ -257,7 +257,7 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/app/(main)/_components/DiscordDmPrompt/__tests__/answer.integration.test.ts",
-          "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
+          "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
         ],
         "executions": [
           {

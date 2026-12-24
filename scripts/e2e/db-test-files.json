@@ -164,6 +164,14 @@
       "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、公開範囲ごとに読めるセッション、関係者でない人の詳細の「見つからない」、公開の検索の対象を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/sessionList.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、セッション一覧のAPIの範囲・区画・並び・人数、次の開催、本人のスケジュールだけが返ることを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
     },
