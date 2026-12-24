@@ -42,6 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => buildClient(browserRow),
 }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({

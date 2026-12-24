@@ -14,6 +14,7 @@ import {
   feedbackCounts,
   feedbackViewerId,
 } from '../../__mocks__/feedbackMocks';
+import { feedbackListKey } from '../../feedbackQueries';
 import { FeedbackBrowse } from './FeedbackBrowse';
 
 import {
@@ -44,6 +45,60 @@ vi.mock('../../hooks/useVoteToggle', () => ({
     toggle: vi.fn(),
   }),
 }));
+
+/** 一覧だけの表示と、詳細の横に出す縮めた一覧（詳細を開いているか） */
+const LIST_LAYOUTS = [false, true];
+/** 取得に成功したときだけ出す、0件の文と最後まで表示した文 */
+const SETTLED_TEXT =
+  /条件に合うフィードバックはありません|まだフィードバックがありません|すべてのフィードバックを表示しました/;
+
+const listResponse = (title: string) =>
+  Response.json({
+    feedbacks: [{ ...exampleFeedback, feedbackId: title, title }],
+    totalCount: 2,
+    userId: feedbackViewerId,
+  });
+const unavailable = () => new Response(null, { status: 503 });
+
+const renderList = (
+  isDetailOpen: boolean,
+  ...responses: (Response | Promise<Response>)[]
+) => {
+  vi.mocked(usePathname).mockReturnValue(
+    isDetailOpen ? '/feedback/opened' : '/feedback',
+  );
+  const fetcher = vi.fn<typeof fetch>();
+  for (const response of responses) {
+    fetcher.mockReturnValueOnce(Promise.resolve(response));
+  }
+  const queryClient = createTestQueryClient();
+  const { unmount } = render(
+    <TwoPaneStateContext.Provider
+      value={{
+        isDetailOpen,
+        isListVisible: true,
+        openedInApp: isDetailOpen,
+        isWide: true,
+      }}
+    >
+      <FeedbackBrowse
+        viewerId={feedbackViewerId}
+        counts={feedbackCounts}
+        fetcher={fetcher}
+      />
+    </TwoPaneStateContext.Provider>,
+    { wrapper: createQueryTestWrapper({ queryClient }) },
+  );
+  return { unmount, queryClient };
+};
+
+/** 失敗の表示から再試行し、取得中に失敗の表示が消えるまで待つ。 */
+const retryUntilAlertClears = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: '再試行' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  );
+};
 
 describe('FeedbackBrowse', () => {
   it('初回取得中はカードのスケルトンを表示し、取得後に空状態を表示する', async () => {
@@ -224,4 +279,144 @@ describe('FeedbackBrowse', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+
+  it(
+    '「もっと見る」に失敗すると、表示済みの投稿を残して失敗を知らせ、再試行で続きを出す',
+    {
+      meta: {
+        commonEvidence: [
+          'feedback-list-load-more-failure',
+          'feedback-compact-list-load-more-failure',
+        ],
+      },
+    },
+    async () => {
+      for (const isDetailOpen of LIST_LAYOUTS) {
+        const { unmount } = renderList(
+          isDetailOpen,
+          listResponse('1件目'),
+          unavailable(),
+          listResponse('2件目'),
+        );
+        fireEvent.click(
+          await screen.findByRole('button', { name: 'もっと見る' }),
+        );
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('一覧を取得できませんでした。');
+        expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
+        expect(screen.queryByText(SETTLED_TEXT)).not.toBeInTheDocument();
+        expect(screen.queryByText(/ログイン/)).not.toBeInTheDocument();
+
+        fireEvent.click(within(alert).getByRole('button', { name: '再試行' }));
+        expect(
+          await screen.findByRole('link', { name: '2件目' }),
+        ).toBeVisible();
+        expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '一度も取得できないまま再試行にも失敗すると、0件とは違う失敗の表示をもう一度出す',
+    {
+      meta: {
+        commonEvidence: [
+          'feedback-list-retry-failure',
+          'feedback-compact-list-retry-failure',
+        ],
+      },
+    },
+    async () => {
+      for (const isDetailOpen of LIST_LAYOUTS) {
+        const retried = Promise.withResolvers<Response>();
+        const { unmount } = renderList(
+          isDetailOpen,
+          unavailable(),
+          retried.promise,
+        );
+        await retryUntilAlertClears();
+        retried.resolve(unavailable());
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('一覧を取得できませんでした。');
+        expect(
+          within(alert).getByRole('button', { name: '再試行' }),
+        ).toBeVisible();
+        expect(screen.queryByText(SETTLED_TEXT)).not.toBeInTheDocument();
+        expect(screen.queryByText(/ログイン/)).not.toBeInTheDocument();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '続きの再試行にも失敗すると、表示済みの投稿を残して失敗をもう一度出す',
+    {
+      meta: {
+        commonEvidence: [
+          'feedback-list-load-more-retry-failure',
+          'feedback-compact-list-load-more-retry-failure',
+        ],
+      },
+    },
+    async () => {
+      for (const isDetailOpen of LIST_LAYOUTS) {
+        const retried = Promise.withResolvers<Response>();
+        const { unmount } = renderList(
+          isDetailOpen,
+          listResponse('1件目'),
+          unavailable(),
+          retried.promise,
+        );
+        fireEvent.click(
+          await screen.findByRole('button', { name: 'もっと見る' }),
+        );
+        await retryUntilAlertClears();
+        retried.resolve(unavailable());
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+          '一覧を取得できませんでした。',
+        );
+        expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '表示済みの一覧の取り直しと、その再試行に失敗すると、投稿を残して失敗をもう一度出す',
+    {
+      meta: {
+        commonEvidence: [
+          'feedback-list-refetch-failure',
+          'feedback-compact-list-refetch-failure',
+        ],
+      },
+    },
+    async () => {
+      for (const isDetailOpen of LIST_LAYOUTS) {
+        const retried = Promise.withResolvers<Response>();
+        const { unmount, queryClient } = renderList(
+          isDetailOpen,
+          listResponse('1件目'),
+          unavailable(),
+          retried.promise,
+        );
+        await screen.findByRole('link', { name: '1件目' });
+        // 投票のあとと、詳細を閉じたときに、一覧を取り直す。
+        void queryClient.invalidateQueries({ queryKey: feedbackListKey });
+        await retryUntilAlertClears();
+        retried.resolve(unavailable());
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+          '一覧を取得できませんでした。',
+        );
+        expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
+        unmount();
+      }
+    },
+  );
 });
