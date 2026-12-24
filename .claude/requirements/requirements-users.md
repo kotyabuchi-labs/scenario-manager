@@ -220,6 +220,10 @@
   kind: behavior
   status: active
   statement: 「書いたレビュー」の節に、本人が書いたレビューが書いた日時の新しい順に、件数と一緒に表示される。各レビューにはシナリオ名・星の評価・書いた日付・本文が表示される
+- id: users.reviews.date-year
+  kind: behavior
+  status: active
+  statement: レビューを書いた日が、日本時間で今年でないときは、年も付けて「2025年11月9日」の形で表示する
 - id: users.reviews.role
   kind: behavior
   status: active
@@ -391,6 +395,12 @@
   status: accepted
   decision: 最終ログインの日付は、今年でないときだけ年も出す
   reason: 月日だけだと、1年以上前のログインが最近のものに見える（ユーザー確認 2026-12-24）
+  rejected:
+    - いつも年を出す: ほとんどの日付は今年なので、表示が長くなるだけになる
+- id: users.decision.review-date-year
+  status: accepted
+  decision: 書いたレビューの日付も、最終ログインと同じく、今年でないときだけ年も出す
+  reason: 月日だけだと、1年以上前の感想が最近のものに見える（ユーザー確認 2026-12-24）
   rejected:
     - いつも年を出す: ほとんどの日付は今年なので、表示が長くなるだけになる
 - id: users.decision.last-login-recording

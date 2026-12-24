@@ -430,7 +430,7 @@
     - 読み込んだ分だけを画面で並べ替える（以前の実装）: 全体の順にならない
 - id: scenarios.decision.review-show-date
   status: accepted
-  decision: シナリオ詳細のレビューのカードに投稿した日付を出す
+  decision: シナリオ詳細のレビューのカードに投稿した日付を出す。今年でないときだけ年も出す（ユーザー確認 2026-12-24）
   reason: 新着順で並べても、いつの感想か分からないと、シナリオの改訂の前後などを読み手が判断できないため
 - id: scenarios.decision.review-no-unrated-label
   status: accepted

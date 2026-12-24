@@ -101,7 +101,10 @@ const playRow = (
   ...values,
 });
 type ReviewValues = Partial<
-  Pick<Tables['user_reviews']['Row'], 'user_id' | 'rating' | 'spoiler_comment'>
+  Pick<
+    Tables['user_reviews']['Row'],
+    'user_id' | 'rating' | 'spoiler_comment' | 'created_at'
+  >
 > & {
   session?: Pick<
     Tables['game_sessions']['Row'],
@@ -850,6 +853,10 @@ describe('書いたレビュー', () => {
     '件数と、シナリオ名・評価・書いた日付・本文を表示する',
     { meta: { criteria: ['users.reviews.list'] } },
     async () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
       await openPage({
         reviews: [reviewRow('一'), reviewRow('二', { rating: 2 })],
       });
@@ -870,6 +877,27 @@ describe('書いたレビュー', () => {
         expect(card?.getByText('11月9日')).toBeVisible();
         expect(card?.getByText(`${name}の感想`)).toBeVisible();
       }
+    },
+  );
+
+  it(
+    '書いた日が今年でなければ年も表示し、今年かどうかは日本時間で決める',
+    { meta: { criteria: ['users.reviews.date-year'] } },
+    async () => {
+      // 日本時間では 2027年1月1日 0:30
+      vi.useFakeTimers({
+        now: new Date('2026-12-31T15:30:00Z'),
+        toFake: ['Date'],
+      });
+      await openPage({
+        reviews: [
+          reviewRow('今年', { created_at: '2026-12-31T15:00:00' }),
+          reviewRow('去年', { created_at: '2026-12-31T14:59:00' }),
+        ],
+      });
+
+      expect(reviews().getByText('1月1日')).toBeVisible();
+      expect(reviews().getByText('2026年12月31日')).toBeVisible();
     },
   );
 
