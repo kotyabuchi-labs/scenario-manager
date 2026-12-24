@@ -46,7 +46,7 @@ export const Default: Story = {
     variant: 'solid',
     size: 'md',
     loading: false,
-    loadingText: 'Loading...',
+    loadingText: '読み込み中...',
     disabled: false,
   },
   render: (args) => <Button {...args}>{args.children ?? 'Button'}</Button>,

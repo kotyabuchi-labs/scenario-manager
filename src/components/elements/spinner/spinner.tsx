@@ -11,7 +11,7 @@ type SpinnerProps = {
 
 export const Spinner = ({
   size = 'md',
-  loadingLabel = 'Loading...',
+  loadingLabel = '読み込み中',
 }: SpinnerProps) => {
   return (
     <SpinnerGap
