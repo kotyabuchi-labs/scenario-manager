@@ -7,9 +7,14 @@ import {
   checkBaseline,
   isNewSourceDiagnostic,
 } from './baseline';
+import {
+  COMMON_PENDING_PATH,
+  checkCommonPending,
+  compareCommonCriteria,
+  readCommonTargets,
+} from './commonCriteria';
 import { readRequirements } from './criteria';
 import {
-  CRITERIA_PENDING_PATH,
   checkCriteriaPending,
   evaluateCriteriaCoverage,
   readCriteriaComparison,
@@ -18,14 +23,13 @@ import { readCriteriaLinks } from './criteriaLinks';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import {
   type GithubEventPolicy,
   githubEventPolicySchema,
 } from './githubEventSchema';
 import { impactRulesSchema } from './impactRulesSchema';
-import { buildInventory, serializeInventory } from './inventory';
+import { buildInventory } from './inventory';
 import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
@@ -44,9 +48,10 @@ import {
 import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
+import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
@@ -58,26 +63,33 @@ import {
 } from './trustedRevision';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
+import type { CommonSources } from './commonCriteria';
+import type { StaticCollection } from './prepareVerification';
 
 export const ARTIFACTS = {
+  // コミットしていた頃の目録の場所。UI初期移行の観測元（過去のコミット）を読むときだけ使う。
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
-  criteriaPending: CRITERIA_PENDING_PATH,
+  commonPending: COMMON_PENDING_PATH,
 } as const;
 export { migrationsSchema };
 const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
-export const collectStaticState = async (root: string) => {
+export const collectStaticState = async (
+  root: string,
+  revisions?: { base: string; head: string },
+  onCollected?: (collection: StaticCollection) => void,
+) => {
+  const surfaceChanges = isNil(revisions)
+    ? undefined
+    : createFixedSurfaceLineChanges(root, revisions);
   const requirements = readRequirements(root);
-  const testLinks = readCriteriaLinks(root);
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
+  const { evidence: units, ...testLinks } = readCriteriaLinks(root);
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   const [
     ledgerResult,
     appResult,
@@ -86,7 +98,11 @@ export const collectStaticState = async (root: string) => {
     integrationResult,
   ] = await Promise.allSettled([
     loadLedgerWithLocations(root),
-    discover({ root, profile: 'app', config: 'playwright.config.ts' }),
+    discover({
+      root,
+      profile: 'app',
+      config: 'playwright.legacy-local.config.ts',
+    }),
     discover({
       root,
       profile: 'storybook',
@@ -140,10 +156,24 @@ export const collectStaticState = async (root: string) => {
     ),
   });
   const legacy = await buildLegacy(root, reports);
+  const commonState: CommonSources = {
+    registrations: bindings.registrations,
+    targets: readCommonTargets(root),
+    units,
+  };
+  surfaceChanges?.assertUnchanged();
+  onCollected?.({
+    inventory,
+    isolated: isolatedResult.value,
+    storybook: storybookResult.value,
+    integration: integrationResult.value,
+  });
   return {
+    ...(isNil(surfaceChanges) ? {} : { surfaceChanges }),
     inventory,
     ledger,
     criteriaState: { requirements, testLinks, caseLinks },
+    commonState,
     baseline,
     legacy,
     registrations: bindings.registrations.length,
@@ -194,19 +224,20 @@ export const checkStaticState = async ({
         (staticBase.kind === 'push-bootstrap' ? policy.head : staticBase.sha))
   )
     throw new Error('静的比較のbase/headがGitHubイベントと一致しません');
+  if (
+    !isNil(state.surfaceChanges) &&
+    (state.surfaceChanges.base !== revisions.base ||
+      state.surfaceChanges.revision !== revisions.head)
+  )
+    throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
-  for (const [file, expected] of [
-    [ARTIFACTS.inventory, serializeInventory(state.inventory)],
-    [ARTIFACTS.legacy, serialize(state.legacy)],
-  ] as const) {
-    if (readArtifact(root, file) !== expected)
-      issues.push({
-        code: 'STALE_ARTIFACT',
-        subject: file,
-        message:
-          '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
-      });
-  }
+  if (readArtifact(root, ARTIFACTS.legacy) !== serialize(state.legacy))
+    issues.push({
+      code: 'STALE_ARTIFACT',
+      subject: ARTIFACTS.legacy,
+      message:
+        '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
+    });
   const head = baselineSchema.parse(
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );
@@ -221,10 +252,19 @@ export const checkStaticState = async ({
     evaluateCriteriaCoverage(state.criteriaState, criteriaBase);
   issues.push(
     ...criteriaIssues,
-    ...checkCriteriaPending(
-      criteriaCoverage,
-      criteriaBase.pending,
-      readArtifact(root, ARTIFACTS.criteriaPending),
+    ...checkCriteriaPending(root, criteriaCoverage),
+  );
+  const { issues: commonIssues, ...commonCoverage } = compareCommonCriteria(
+    root,
+    revisions.base,
+    state,
+    criteriaBase.requirements.entries,
+  );
+  issues.push(
+    ...commonIssues,
+    ...checkCommonPending(
+      commonCoverage.pending,
+      readArtifact(root, ARTIFACTS.commonPending),
     ),
   );
   const baseText = readRevisionFile(root, revisions.base, ARTIFACTS.baseline);
@@ -355,6 +395,9 @@ export const checkStaticState = async ({
     head: revisions.head,
     policy,
   });
+  const previousEntries = new Set(
+    previousMigrations.entries.map((entry) => serialize(entry)),
+  );
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
     if (bases.has(entry.base))
@@ -364,12 +407,7 @@ export const checkStaticState = async ({
         message: '同じbaseの移行記録が重複しています',
       });
     bases.add(entry.base);
-    if (
-      entry.base !== migrationBase &&
-      !previousMigrations.entries.some(
-        (old) => serialize(old) === serialize(entry),
-      )
-    )
+    if (entry.base !== migrationBase && !previousEntries.has(serialize(entry)))
       issues.push({
         code: 'UNRELATED_MIGRATION',
         subject: entry.base,
@@ -388,20 +426,34 @@ export const checkStaticState = async ({
         message: '既存の移行記録は保持してください',
       });
   }
+  // 比較元にある記録は、同じ分岐点から先に入った別の PR のもの。その縮小は比較元の台帳に
+  // 反映済みで差分が残らないため、検査中の変更の記録として照合しない。
   const migration = migrations.entries.find(
-    (entry) => entry.base === migrationBase,
+    (entry) =>
+      entry.base === migrationBase && !previousEntries.has(serialize(entry)),
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
   const policyDeltas = [
     ...(isNil(baseLedger) ? [] : comparePolicy(baseLedger, state.ledger)),
     ...criteriaCoverage.downgraded.map(({ delta }) => delta),
+    ...commonCoverage.narrowed,
   ].sort((left, right) => left.id.localeCompare(right.id));
   const downgradedByDelta = new Map(
     criteriaCoverage.downgraded.map((entry) => [entry.delta.id, entry]),
   );
+  const narrowedByDelta = new Map(
+    commonCoverage.narrowed.map((delta) => [delta.id, delta]),
+  );
   issues.push(
     ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []).map(
       (issue) => {
+        const narrowed = narrowedByDelta.get(issue.subject);
+        if (issue.code === 'MISSING_POLICY_MIGRATION' && !isNil(narrowed))
+          return {
+            ...issue,
+            subject: narrowed.subject,
+            message: `共通要件の適用を弱めるには ${ARTIFACTS.migrations} に移行理由と参照先が必要です (deltaId: ${narrowed.id})`,
+          };
         const downgrade = downgradedByDelta.get(issue.subject);
         if (issue.code !== 'MISSING_POLICY_MIGRATION' || isNil(downgrade))
           return issue;
@@ -532,6 +584,7 @@ export const checkStaticState = async ({
       verifyLedgerRebaselineApproval(
         { core, surface: surface.addedDiagnostics.map(surfacePendingKey) },
         ledgerRebaselineApproval,
+        surface.addedDiagnostics,
       );
     } catch (error) {
       throw issues.length > core.length
@@ -539,6 +592,7 @@ export const checkStaticState = async ({
         : error;
     }
   }
+  state.surfaceChanges?.assertUnchanged();
   return {
     ...surface.receipt,
     issues: isBootstrap
@@ -546,6 +600,7 @@ export const checkStaticState = async ({
       : issues.filter((issue) => !isNewSourceDiagnostic(issue)),
     policyDeltas,
     criteriaCoverage,
+    commonCoverage,
     isBootstrap,
     ...(isPushBootstrap
       ? { historicalComparison: 'unavailable' as const }

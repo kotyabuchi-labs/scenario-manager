@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -149,6 +155,25 @@ describe('RecruitmentFilters', () => {
     );
   });
 
+  it('書きかけのキーワードが長すぎても、ほかの条件は反映できる', async () => {
+    const { user, onChange } = setup();
+    const keyword = screen.getByRole('searchbox', { name: 'キーワード' });
+    fireEvent.change(keyword, { target: { value: 'あ'.repeat(201) } });
+
+    await user.click(
+      screen.getByRole('button', { name: 'クトゥルフ神話TRPG' }),
+    );
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        ...defaultValues,
+        systems: ['coc'],
+      }),
+    );
+    expect(keyword).toHaveValue('あ'.repeat(201));
+    expect(keyword).toBeValid();
+  });
+
   it('条件の反映が拒否されたときに選択とキーワードを元へ戻す', async () => {
     const values = { ...defaultValues, q: '月蝕' };
     const { user, onChange } = setup(values, false);
@@ -170,6 +195,22 @@ describe('RecruitmentFilters', () => {
       expect(onChange).toHaveBeenNthCalledWith(2, { ...values, q: '灯台守' });
       expect(keyword).toHaveValue('月蝕');
     });
+  });
+
+  it('選んだ開催日を、検索 API が受け取る YYYY-MM-DD の形で反映する', async () => {
+    const { user, onChange } = setup();
+    const dateFrom = screen.getByRole('textbox', { name: /開催日の開始/ });
+
+    await user.type(dateFrom, '2026/12/20');
+    await user.tab();
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        ...defaultValues,
+        dateFrom: '2026-12-20',
+      }),
+    );
+    expect(dateFrom).toHaveValue('2026/12/20');
   });
 
   it('終了日だけが残った場合は範囲エラーを表示し、両方を外すと反映する', async () => {

@@ -8,6 +8,13 @@ const uuid = z.uuid();
 /** 旧シナリオ絞り込みの実タグ名。検索語と所有照合で同じ値を使う。 */
 export const legacyFilterTagName = (ownerTag: string) =>
   `legacy-filter-${ownerTag}`;
+/** シナリオ検索の統合テストのタグ名。前の部分で所有を照合し、後ろの名前でcase内のタグを見分ける。 */
+export const scenarioSearchTagName = (ownerTag: string, name: string) =>
+  `search-${ownerTag}-${name}`;
+/** 登録画面のisolatedのcaseで選ぶタグの名前。画面の幅に収まるよう、所有の印は先頭だけを使う。 */
+export const scenarioCreateTagName = (ownerTag: string) =>
+  `create-${ownerTag.slice(0, 12)}`;
+const ISOLATED_PROJECTS = ['chromium', 'mobile-chrome'];
 export const fixtureOwnerSchema = z.strictObject({
   lease: environmentLeaseSchema,
   project: z.string().min(1).max(100),
@@ -57,6 +64,8 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     feedbackId: ulid,
     userId: ulid,
   }),
+  // 1つの投稿に1つまで。主キーは投稿のID。
+  z.strictObject({ kind: z.literal('feedback_elements'), feedbackId: ulid }),
   // 状態を変えるとトリガーが作る。変えた人は退会で null になる。
   z.strictObject({
     kind: z.literal('feedback_status_history'),
@@ -78,6 +87,19 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     kind: z.literal('user_scenario_preferences'),
     scenarioId: ulid,
     userId: ulid,
+  }),
+  z.strictObject({
+    kind: z.literal('user_reviews'),
+    id: ulid,
+    scenarioId: ulid,
+    userId: ulid,
+  }),
+  z.strictObject({
+    kind: z.literal('video_links'),
+    id: ulid,
+    scenarioId: ulid,
+    sessionId: ulid,
+    createdBy: ulid,
   }),
   z.strictObject({
     kind: z.literal('session_availability_time_blocks'),
@@ -107,6 +129,8 @@ export const fixtureResourceKey = (resource: FixtureResource): string => {
       return `${resource.kind}:${resource.sessionId}:${resource.userId}`;
     case 'feedback_votes':
       return `${resource.kind}:${resource.feedbackId}:${resource.userId}`;
+    case 'feedback_elements':
+      return `${resource.kind}:${resource.feedbackId}`;
     case 'feedback_status_history':
       return `${resource.kind}:${resource.feedbackId}:${resource.changedAt}`;
     case 'user_scenario_preferences':
@@ -195,20 +219,32 @@ export const fixtureManifestSchema = z
           has('game_sessions', resource.sessionId) &&
           has('users', resource.userId)) ||
         (resource.kind === 'tags' &&
-          manifest.owner.caseId === 'legacy-suite' &&
-          resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+          ((manifest.owner.caseId === 'legacy-suite' &&
+            resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+            (ISOLATED_PROJECTS.includes(manifest.owner.project) &&
+              resource.name === scenarioCreateTagName(manifest.ownerTag)) ||
+            (manifest.owner.project === 'integration' &&
+              resource.name.startsWith(
+                scenarioSearchTagName(manifest.ownerTag, ''),
+              )))) ||
         (resource.kind === 'scenario_tags' &&
           has('scenarios', resource.scenarioId) &&
           has('tags', resource.tagId)) ||
-        (resource.kind === 'user_scenario_preferences' &&
+        ((resource.kind === 'user_scenario_preferences' ||
+          resource.kind === 'user_reviews') &&
           has('scenarios', resource.scenarioId) &&
           has('users', resource.userId)) ||
+        (resource.kind === 'video_links' &&
+          has('scenarios', resource.scenarioId) &&
+          has('game_sessions', resource.sessionId) &&
+          has('users', resource.createdBy)) ||
         (resource.kind === 'feedbacks' && has('users', resource.userId)) ||
         ((resource.kind === 'feedback_comments' ||
           resource.kind === 'feedback_votes') &&
           has('feedbacks', resource.feedbackId) &&
           has('users', resource.userId)) ||
-        (resource.kind === 'feedback_status_history' &&
+        ((resource.kind === 'feedback_status_history' ||
+          resource.kind === 'feedback_elements') &&
           has('feedbacks', resource.feedbackId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           has('game_sessions', resource.sessionId) &&

@@ -4,7 +4,7 @@ import { profileFormSchema } from '../schema';
 
 /**
  * プロフィール編集フォームのZodスキーマバリデーションテスト
- * 要件: requirements-profile.md 4.1 profileFormSchema
+ * 要件: requirements-profile.md の 7（profile.input.*。結び付けは未）
  */
 describe('profileFormSchema', () => {
   // 有効なデータのベースライン

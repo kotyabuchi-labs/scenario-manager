@@ -1,9 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../adapter';
 import {
   approveApplication,
   isSessionManager,
@@ -11,6 +9,8 @@ import {
 } from '../../participantAdapter';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -23,36 +23,37 @@ const logger = getAppLogger(['app', 'sessions']);
 export const approveApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '申請の承認に失敗しました';
   if (!isValidUlid(sessionId)) {
-    return err(new Error('無効なセッションIDです'));
+    return err({ message: '無効なセッションIDです' });
   }
   if (!isValidUlid(applicantUserId)) {
-    return err(new Error('無効な利用者IDです'));
+    return err({ message: '無効な利用者IDです' });
   }
 
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const result = await approveApplication(sessionId, applicantUserId, userId);
     if (!result.success) {
       logger.error`参加申請承認エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidatePath(`/sessions/${sessionId}/applications`);
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -62,35 +63,36 @@ export const approveApplicationAction = async (
 export const rejectApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '申請の拒否に失敗しました';
   if (!isValidUlid(sessionId)) {
-    return err(new Error('無効なセッションIDです'));
+    return err({ message: '無効なセッションIDです' });
   }
   if (!isValidUlid(applicantUserId)) {
-    return err(new Error('無効な利用者IDです'));
+    return err({ message: '無効な利用者IDです' });
   }
 
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const result = await rejectApplication(sessionId, applicantUserId, userId);
     if (!result.success) {
       logger.error`参加申請拒否エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidatePath(`/sessions/${sessionId}/applications`);
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };

@@ -25,14 +25,13 @@ description: GitHub Issue と docs/plans/ の進行中の計画から現在の�
 |--------|------|
 | GitHub Issue（`gh issue list`） | 未実装の機能・技術的な課題（正本） |
 | `docs/plans/*.md` | 進行中の実装計画（Batch / Step のチェックボックス） |
-| `docs/plans/done/` | 完了した計画（集計対象外。経緯の確認にだけ使う） |
 
 ## 実行手順
 
 ### Step 1: 情報の取得
 
 1. `gh issue list --state open --limit 100 --json number,title,labels,updatedAt` で未完了の Issue を取得する
-2. `docs/plans/*.md`（`done/` を除く）を読み、各計画の Batch / Step のチェックボックス（`[x]` / `[ ]`）を数える
+2. `docs/plans/*.md`を読み、各計画の Batch / Step のチェックボックス（`[x]` / `[ ]`）を数える
 3. `git status` と `git log --oneline -10` で、今のブランチと直近の作業を確かめる
 
 ### Step 2: 集計 → サマリー生成 → タスク候補抽出

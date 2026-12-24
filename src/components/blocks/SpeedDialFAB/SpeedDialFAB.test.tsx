@@ -168,16 +168,26 @@ describe('SpeedDialFAB', () => {
     });
 
     // SD-C09: 未認証ユーザーにシナリオ登録が表示されない
-    it('シナリオ登録が表示されない', async () => {
-      const user = userEvent.setup();
-      render(<Unauthenticated />);
+    it(
+      'シナリオ登録が表示されない',
+      {
+        meta: {
+          criteria: ['scenarios.new.access.guest-entry-hidden-quick-action'],
+        },
+      },
+      async () => {
+        const user = userEvent.setup();
+        render(<Unauthenticated />);
 
-      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+        await user.click(
+          screen.getByRole('button', { name: 'メニューを開く' }),
+        );
 
-      expect(
-        screen.queryByRole('button', { name: /シナリオ登録/ }),
-      ).not.toBeInTheDocument();
-    });
+        const menu = screen.getByRole('region', { name: 'クイック操作' });
+        expect(menu).toHaveTextContent('シナリオ検索');
+        expect(menu).not.toHaveTextContent('シナリオ登録');
+      },
+    );
 
     // SD-C10: 未認証ユーザーにログインが表示される
     it('ログインが表示される', async () => {

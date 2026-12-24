@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
+import { sideEffectAssetPath } from '../source';
 import { readRhfFactory, readRhfInvocation } from './callbackFormSubmit';
 import { createComponentPropSuppliers } from './componentPropSuppliers';
 import { createDatabaseResolver } from './database';
@@ -17,6 +18,7 @@ import {
   isProgramValueWritten,
   typeOnlyAlias,
 } from './localParameterCallers';
+import { createReactCacheReader } from './reactCache';
 import { createReactContextValues } from './reactContextValues';
 import { createReactEffectLocals } from './reactEffectLocals';
 import {
@@ -24,7 +26,9 @@ import {
   inlineReactCallback,
 } from './reactMemoCallbacks';
 import { extractRoutes, matchHrefRoutes } from './routes';
+import { isArrayOrTupleType, standardMethod } from './standardLibrary';
 import { createTrustedCalls, timerKind } from './trustedCalls';
+import { createValueCallTargets } from './valueCallTargets';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -79,10 +83,12 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const trustedCalls = createTrustedCalls(context, index);
+  const reactCache = createReactCacheReader(context, index, trustedCalls);
   const factoryReturns = createFactoryReturnMember(
     context,
     index,
     trustedCalls,
+    reactCache,
   );
   const hrefPaths = createHrefFunctionReader(context, index, {
     allowUnion: true,
@@ -96,14 +102,23 @@ export const extractDependencies = (
     index,
     trustedCalls,
   );
-  const database = createDatabaseResolver(context, index, provenance);
-  const isZodConstruction = createZodConstructionReader(
+  const database = createDatabaseResolver(context, index, provenance, {
+    factoryReturns,
+    reactCache,
+  });
+  const zod = createZodConstructionReader(
     context,
     index,
     provenance,
+    trustedCalls,
   );
   const memoCallbacks = createReactMemoCallbacks(context, index);
-  const effectLocals = createReactEffectLocals(context, index);
+  const effectLocals = createReactEffectLocals(
+    context,
+    index,
+    memoCallbacks.owner,
+  );
+  const valueTargets = createValueCallTargets(context, index);
   const invokedFunctions = new Map<string, ScopedCallback>();
   const recordEffect = (fn: EffectFunction) => {
     for (
@@ -199,12 +214,53 @@ export const extractDependencies = (
     for (const reference of references) visitReference(reference);
   };
 
+  // 標準mapで要素の関数を直接呼ぶ場合は、そのmapを実行する関数も依存元になる。
+  const mapElementOwner = (node: ts.Node) => {
+    if (!ts.isCallExpression(node)) return undefined;
+    const callee = unwrapExpression(node.expression);
+    if (!ts.isIdentifier(callee)) return undefined;
+    const parameter = trustedCalls.rawDeclaration(callee);
+    if (isNil(parameter) || !ts.isParameter(parameter)) return undefined;
+    const callback = parameter.parent;
+    // `items.map(((item) => item()))` のように括弧で包んだcallbackも同じに扱う。
+    let argument: ts.Node = callback;
+    while (ts.isParenthesizedExpression(argument.parent))
+      argument = argument.parent;
+    if (
+      !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) ||
+      callback.parameters[0] !== parameter ||
+      ts.findAncestor(node.parent, ts.isFunctionLike) !== callback
+    )
+      return undefined;
+    const map = argument.parent;
+    if (
+      !ts.isCallExpression(map) ||
+      map.arguments[0] !== argument ||
+      !ts.isPropertyAccessExpression(map.expression) ||
+      map.expression.name.text !== 'map' ||
+      !standardMethod(context, map.expression.name, ['Array', 'ReadonlyArray'])
+    )
+      return undefined;
+    // `items?.map` は、配列が無ければ実行しないので、null・undefinedを除いて判定する。
+    const type = context.checker.getNonNullableType(
+      context.checker.getTypeAtLocation(map.expression.expression),
+    );
+    if (!isArrayOrTupleType(context.checker, type)) return undefined;
+    return index.enclosingFunction(map)?.id;
+  };
+
   /** 動的呼出を黙って捨てず、所属moduleと解決可能な参照moduleへ接続する。 */
   const unresolved = (node: ts.Node, code: string, message: string) => {
     warn(node, code, message);
     const from = owner(node);
     addEdge(from, moduleId(node), 'unresolved', node);
     addReferenceEdges(from, node, [node]);
+    const mapOwner =
+      code === 'UNRESOLVED_CALL' ? mapElementOwner(node) : undefined;
+    if (!isNil(mapOwner) && mapOwner !== from) {
+      addEdge(mapOwner, moduleId(node), 'unresolved', node);
+      addReferenceEdges(mapOwner, node, [node]);
+    }
   };
 
   const importModule = (
@@ -213,6 +269,11 @@ export const extractDependencies = (
     kind: 'imports' | 'exports',
   ) => {
     const target = provenance.declarations(specifier).find(ts.isSourceFile);
+    const asset =
+      ts.isImportDeclaration(node) && !isNil(index.filePath(node))
+        ? sideEffectAssetPath(node, index.filePath(node) ?? '')
+        : undefined;
+    if (!isNil(asset) && context.assetFiles.has(asset)) return;
     if (
       target &&
       (index.filePath(target) || provenance.generatedPath(target))
@@ -346,7 +407,7 @@ export const extractDependencies = (
   /** その場で宣言されたコールバックに、既存のanchor方式で安定したIDを与える。 */
   const inlineCallback = (
     body: ts.ArrowFunction | ts.FunctionExpression,
-    kind: 'parameter' | 'prop' | 'factory',
+    kind: 'parameter' | 'prop' | 'factory' | 'cache',
   ): ScopedCallback => {
     const identity = anchor(
       body,
@@ -354,7 +415,9 @@ export const extractDependencies = (
         ? 'PARAMETER_CALLBACK'
         : kind === 'prop'
           ? 'PROP_CALLBACK'
-          : 'FACTORY_CALLBACK',
+          : kind === 'cache'
+            ? 'CACHE_CALLBACK'
+            : 'FACTORY_CALLBACK',
     );
     const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
     const enclosing = index.enclosingFunction(body.parent);
@@ -362,6 +425,23 @@ export const extractDependencies = (
       ? `function:${index.filePath(body)}#`
       : `${enclosing.id}/`;
     return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
+  };
+
+  /** react の cache(fn) で包んだ関数の呼び出しを、包んだ関数への辺にする。 */
+  const recordCachedCall = (call: Call) => {
+    const wrapped = reactCache.read(call.expression)?.fn;
+    if (isNil(wrapped)) return false;
+    const registered = index.getFunction(wrapped);
+    if (!isNil(registered)) {
+      addEdge(owner(call), registered.id, 'calls', call);
+      return true;
+    }
+    if (!ts.isArrowFunction(wrapped) && !ts.isFunctionExpression(wrapped))
+      return false;
+    const callback = inlineCallback(wrapped, 'cache');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
+    return true;
   };
 
   /** 全供給元を確定できた場合だけ、渡された関数への辺を登録する。 */
@@ -405,6 +485,37 @@ export const extractDependencies = (
       invokedFunctions.set(callback.id, callback);
     for (const target of targets) addEdge(owner(call), target, 'calls', call);
     addReferenceEdges(owner(call), call, call.arguments ?? []);
+    return true;
+  };
+
+  /** 全呼び出し元が Panda の生成した recipe の export を渡す引数の呼出を、生成 module への uses の辺にする。 */
+  const recordGeneratedRecipeCalls = (
+    call: Call,
+    declaration: ts.ParameterDeclaration | ts.BindingElement,
+  ) => {
+    if (!ts.isCallExpression(call) || !isNil(call.questionDotToken))
+      return false;
+    const values =
+      programParameterCallers.boundArgumentsForParameter(declaration);
+    if (isNil(values) || values.length === 0) return false;
+    const origins: ts.Declaration[] = [];
+    for (const value of values) {
+      if (!ts.isIdentifier(value)) return false;
+      const declarations = provenance.declarations(value);
+      if (
+        declarations.length === 0 ||
+        !declarations.every((origin) =>
+          provenance
+            .generatedPath(origin)
+            ?.startsWith('styled-system/recipes/'),
+        )
+      )
+        return false;
+      origins.push(...declarations);
+    }
+    for (const origin of origins)
+      addEdge(owner(call), moduleId(origin), 'uses', call);
+    addReferenceEdges(owner(call), call, call.arguments);
     return true;
   };
 
@@ -484,6 +595,29 @@ export const extractDependencies = (
     return true;
   };
 
+  /** const objectのメソッド・`.bind`・動的importの分割代入・返した関数への辺を記録する。 */
+  const recordValueCall = (call: ts.CallExpression) => {
+    // `.bind` は関数を作るだけなので、束ねた元の関数を使う辺にする。
+    const bound = valueTargets.boundFunction(call);
+    if (!isNil(bound)) {
+      addEdge(owner(call), bound.id, 'uses', call);
+      addReferenceEdges(owner(call), call, call.arguments);
+      return true;
+    }
+    const target = valueTargets.callTarget(call);
+    if (isNil(target)) return false;
+    if (target.kind === 'function') {
+      addEdge(owner(call), target.record.id, 'calls', call);
+      return true;
+    }
+    const callback =
+      memoCallbacks.owner(target.body.body) ??
+      inlineCallback(target.body, 'factory');
+    invokedFunctions.set(callback.id, callback);
+    addEdge(owner(call), callback.id, 'calls', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -516,7 +650,8 @@ export const extractDependencies = (
       !isNil(declarationAtCall) &&
       (ts.isParameter(declarationAtCall) ||
         ts.isBindingElement(declarationAtCall)) &&
-      recordParameterCalls(call, declarationAtCall)
+      (recordParameterCalls(call, declarationAtCall) ||
+        recordGeneratedRecipeCalls(call, declarationAtCall))
     )
       return;
     if (ts.isCallExpression(call)) {
@@ -583,6 +718,8 @@ export const extractDependencies = (
       return;
     }
     if (!isNil(routeTargets)) return;
+    if (ts.isCallExpression(call) && recordValueCall(call)) return;
+    if (recordCachedCall(call)) return;
     if (ts.isCallExpression(call)) {
       if (recordFactoryMemberCall(call)) return;
       const factory =
@@ -657,7 +794,23 @@ export const extractDependencies = (
       }
     }
     if (database.isKnownQueryBuilder(call)) return;
-    if (ts.isCallExpression(call) && isZodConstruction(call)) return;
+    if (ts.isCallExpression(call)) {
+      const targets = zod.read(call);
+      if (!isNil(targets)) {
+        for (const target of targets)
+          addEdge(owner(call), target.id, 'calls', call);
+        return;
+      }
+      // 検証は保存されたcallbackを実行するため、外部実装の由来だけでは証明できない。
+      if (zod.isValidation(call)) {
+        unresolved(
+          call,
+          'UNRESOLVED_CALL',
+          '呼出先の実装を単一の関数へ解決できません。',
+        );
+        return;
+      }
+    }
     if (provenance.externalImplementation(call.expression)) {
       const reference = ts.isPropertyAccessExpression(call.expression)
         ? call.expression.name

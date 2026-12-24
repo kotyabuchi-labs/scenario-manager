@@ -5,8 +5,16 @@ import {
   CRITERIA_ID,
   REQUIREMENTS_DIR,
   readRequirementsFrom,
+  requirementsNameOf,
+  requiresIntegration,
 } from './criteria';
-import { parseArtifact } from './ledgerArtifacts';
+import {
+  listArtifacts,
+  parseArtifact,
+  readArtifact,
+  removeArtifact,
+  writeArtifact,
+} from './ledgerArtifacts';
 import { criterionDowngradeDelta } from './policy';
 import {
   readRevisionDirectoryNames,
@@ -17,16 +25,20 @@ import type { LedgerCase, LedgerIssue } from '../../e2e/ledger/schema';
 import type { Criterion, readRequirements } from './criteria';
 import type { readCriteriaLinks } from './criteriaLinks';
 
-export const CRITERIA_PENDING_PATH = 'e2e/ledger/criteria-pending.json';
+export const CRITERIA_PENDING_DIR = 'e2e/ledger/criteria-pending';
 
-const pendingSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  ids: z.array(z.string().regex(CRITERIA_ID)),
-});
+const pendingSchema = z.array(z.string().regex(CRITERIA_ID));
 
-type CriteriaPending = z.infer<typeof pendingSchema>;
+/**
+ * 要件定義書の名前（requirements-{名前}.md）ごとの、満たすテストがない active の ID。
+ * 満たす対象のある文書は、不足が0件でも空の配列で残す（不足が無いことと、基準を入れる前とを区別する）。
+ */
+type CriteriaPending = { [document: string]: string[] };
 type Requirements = ReturnType<typeof readRequirements>;
-type CriteriaLinks = ReturnType<typeof readCriteriaLinks>;
+type CriteriaLinks = Pick<
+  ReturnType<typeof readCriteriaLinks>,
+  'links' | 'problems'
+>;
 type CaseLink = Pick<LedgerCase, 'caseId' | 'layer' | 'status'> & {
   id: string;
   file: string;
@@ -48,8 +60,36 @@ type CriteriaState = {
 const location = ({ file, line }: Pick<Criterion, 'file' | 'line'>) =>
   `${file}:${line}`;
 
-const parsePending = (contents: string) =>
-  pendingSchema.parse(parseArtifact(contents, CRITERIA_PENDING_PATH));
+/** 文書ごとの不足基準のファイル。並行の PR が別の文書を変えても衝突しないように分ける。 */
+export const criteriaPendingPath = (document: string) =>
+  `${CRITERIA_PENDING_DIR}/${document}.json`;
+
+const readPendingFrom = (
+  names: string[],
+  read: (file: string) => string | undefined,
+): CriteriaPending | undefined => {
+  const documents = names
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.slice(0, -'.json'.length))
+    .sort();
+  if (documents.length === 0) return undefined;
+  return Object.fromEntries(
+    documents.map((document) => {
+      const file = criteriaPendingPath(document);
+      try {
+        return [document, pendingSchema.parse(parseArtifact(read(file), file))];
+      } catch (cause) {
+        throw new Error(`${file} を読み込めません`, { cause });
+      }
+    }),
+  );
+};
+
+/** 作業ツリーの不足基準を読む。1件も無ければ undefined。 */
+export const readCriteriaPending = (root: string) =>
+  readPendingFrom(listArtifacts(root, CRITERIA_PENDING_DIR), (file) =>
+    readArtifact(root, file),
+  );
 
 /** 要件と不足基準を同じ固定コミットから読む。 */
 export const readCriteriaComparison = (root: string, revision: string) => {
@@ -61,10 +101,12 @@ export const readCriteriaComparison = (root: string, revision: string) => {
       return contents;
     },
   });
-  const contents = readRevisionFile(root, revision, CRITERIA_PENDING_PATH);
   return {
     requirements,
-    pending: isNil(contents) ? undefined : parsePending(contents),
+    pending: readPendingFrom(
+      readRevisionDirectoryNames(root, revision, CRITERIA_PENDING_DIR),
+      (file) => readRevisionFile(root, revision, file),
+    ),
   };
 };
 
@@ -119,11 +161,18 @@ export const evaluateCriteriaCoverage = (
       });
       continue;
     }
+    if (!isNil(covered.scope)) {
+      issues.push({
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: link.id,
+        message: `${link.id} は共通要件です。satisfies・meta.criteria ではなく e2e/ledger/common-criteria に、入口ごとの証拠を書いてください`,
+      });
+      continue;
+    }
     const isCountable = !('caseId' in link) || link.status === 'implemented';
-    const requiresIntegration =
-      covered.kind === 'invariant' || covered.kind === 'authorization';
     const counts =
-      isCountable && (!requiresIntegration || link.layer === 'integration');
+      isCountable &&
+      (!requiresIntegration(covered) || link.layer === 'integration');
     covered.links.push({ ...link, counts });
     const layer = covered.layers[link.layer] ?? { links: 0, qualifying: 0 };
     covered.layers[link.layer] = layer;
@@ -149,12 +198,17 @@ export const evaluateCriteriaCoverage = (
     ];
   });
   const criteria = [...active.values()];
-  const pending = criteria.filter(
+  // 共通要件の不足は、入口ごとに commonCriteria.ts が数える。
+  const required = criteria.filter(({ scope }) => isNil(scope));
+  const pending = required.filter(
     ({ links }) => !links.some(({ counts }) => counts),
   );
+  const documents = [
+    ...new Set(required.map(({ file }) => requirementsNameOf(file))),
+  ].sort();
   if (!isNil(base.pending)) {
     const previouslyActive = new Set(formerlyActive.map(({ id }) => id));
-    const previouslyPending = new Set(base.pending.ids);
+    const previouslyPending = new Set(Object.values(base.pending).flat());
     for (const entry of pending) {
       if (previouslyActive.has(entry.id) && !previouslyPending.has(entry.id))
         issues.push({
@@ -167,70 +221,108 @@ export const evaluateCriteriaCoverage = (
   return {
     issues,
     criteria,
-    pending: {
-      schemaVersion: 1 as const,
-      ids: pending.map(({ id }) => id).sort(),
-    },
+    pending: Object.fromEntries(
+      documents.map((document) => [
+        document,
+        pending
+          .filter(({ file }) => requirementsNameOf(file) === document)
+          .map(({ id }) => id)
+          .sort(),
+      ]),
+    ),
     downgraded,
   };
 };
 
-/** 作業ツリーの不足基準が現在の不足と一致するかをIDごとに確かめる。 */
+/** 作業ツリーの不足基準が現在の不足と一致するかを、文書とIDごとに確かめる。 */
 export const checkCriteriaPending = (
-  result: Pick<
-    ReturnType<typeof evaluateCriteriaCoverage>,
-    'pending' | 'criteria'
-  >,
-  base: CriteriaPending | undefined,
-  contents: string | undefined,
+  root: string,
+  {
+    pending,
+    criteria,
+  }: Pick<ReturnType<typeof evaluateCriteriaCoverage>, 'pending' | 'criteria'>,
 ): LedgerIssue[] => {
-  const expected = new Set(result.pending.ids);
-  let saved: string[];
+  let saved: CriteriaPending;
   try {
-    saved = isNil(contents) ? [] : parsePending(contents).ids;
-  } catch {
+    saved = readCriteriaPending(root) ?? {};
+  } catch (error) {
     return [
       {
         code: 'INVALID_CRITERIA_PENDING',
-        subject: CRITERIA_PENDING_PATH,
-        message:
-          'criteria の不足基準を読み込めません。台帳更新で生成してください',
+        subject: CRITERIA_PENDING_DIR,
+        message: `criteria の不足基準を読み込めません。台帳更新で生成してください: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       },
     ];
   }
-  const issues: LedgerIssue[] = [];
-  const seen = new Set<string>();
-  for (const id of saved) {
-    if (seen.has(id) || !expected.has(id))
-      issues.push({
-        code: 'CRITERIA_PENDING_MISMATCH',
-        subject: id,
-        message: `${CRITERIA_PENDING_PATH}: ${id} が重複しているか、現在の不足にありません`,
-      });
-    seen.add(id);
-  }
-  for (const criterion of result.criteria) {
-    if (expected.has(criterion.id) && !seen.has(criterion.id))
-      issues.push({
-        code: 'CRITERIA_PENDING_MISMATCH',
-        subject: criterion.id,
-        message: `${location(criterion)}: ${criterion.id} が ${CRITERIA_PENDING_PATH} に記録されていません`,
-      });
-  }
-  if (isNil(contents) && issues.length === 0) {
-    const first = result.criteria[0];
-    if (!isNil(first) || !isNil(base))
-      issues.push({
-        code: 'CRITERIA_PENDING_MISMATCH',
-        subject: first?.id ?? CRITERIA_PENDING_PATH,
-        message: `${CRITERIA_PENDING_PATH}: 保存済みの criteria 不足基準がありません`,
-      });
-  }
-  return issues;
+  const mismatch = (subject: string, message: string) => ({
+    code: 'CRITERIA_PENDING_MISMATCH',
+    subject,
+    message,
+  });
+  const locations = new Map(
+    criteria.map((entry) => [entry.id, location(entry)]),
+  );
+  const documents = [
+    ...new Set([...Object.keys(saved), ...Object.keys(pending)]),
+  ].sort();
+  return documents.flatMap((document) => {
+    const file = criteriaPendingPath(document);
+    const expectedIds = pending[document];
+    const savedIds = saved[document];
+    if (isNil(expectedIds))
+      return [
+        mismatch(
+          file,
+          `${file}: 対応する要件定義書に active の criteria がありません`,
+        ),
+      ];
+    if (isNil(savedIds))
+      return [
+        mismatch(file, `${file}: 保存済みの criteria 不足基準がありません`),
+      ];
+    const expected = new Set(expectedIds);
+    const seen = new Set<string>();
+    const issues: LedgerIssue[] = [];
+    for (const id of savedIds) {
+      if (seen.has(id) || !expected.has(id))
+        issues.push(
+          mismatch(
+            id,
+            `${file}: ${id} が重複しているか、現在の不足にありません`,
+          ),
+        );
+      seen.add(id);
+    }
+    for (const id of expectedIds) {
+      if (!seen.has(id))
+        issues.push(
+          mismatch(
+            id,
+            `${locations.get(id)}: ${id} が ${file} に記録されていません`,
+          ),
+        );
+    }
+    return issues;
+  });
 };
 
-/** 台帳の更新コマンドで保存する形式に整える。 */
-export const serializeCriteriaPending = (value: CriteriaPending) =>
-  `${JSON.stringify(value, null, 2)}\n`;
+/** 台帳の更新で不足基準を文書ごとに保存し、対象の無くなった文書のファイルを消す。 */
+export const writeCriteriaPending = (
+  root: string,
+  pending: CriteriaPending,
+) => {
+  for (const [document, ids] of Object.entries(pending))
+    writeArtifact(
+      root,
+      criteriaPendingPath(document),
+      `${JSON.stringify(ids, null, 2)}\n`,
+    );
+  for (const name of listArtifacts(root, CRITERIA_PENDING_DIR)) {
+    if (!Object.hasOwn(pending, name.replace(/\.json$/, '')))
+      removeArtifact(root, `${CRITERIA_PENDING_DIR}/${name}`);
+  }
+};
 
 export type { CriteriaState };

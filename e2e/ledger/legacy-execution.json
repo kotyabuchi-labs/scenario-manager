@@ -525,7 +525,7 @@
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
-      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "fingerprint": "91e8b96fa0873c1024a5392364e92191114499bc19be0b16b05cf7fead181b83",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-guest-favorite",
@@ -659,7 +659,7 @@
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても検索APIを呼び直さない\"],0]",
-      "fingerprint": "858149ee2f244d2358f44583fb746f6c4e90ca4f83f17dbd6f8e03d6f884ae9d",
+      "fingerprint": "1e8e541f3946c0076b36738b72b039776eb93063a959944ef56af34504bf126e",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-routing-switch-detail-cache",
@@ -2607,7 +2607,7 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-detail-actions.desktop.spec.ts\",[\"シナリオ詳細 認証済みアクション（PC）\",\"プレイ済みを切り替えるとログインユーザーの押下状態が保存される\"],0]",
-      "fingerprint": "52e928b252b536230850b2943959d176ea10ea26608b495e1964d8cdbf4bb682",
+      "fingerprint": "39a6743f10600cee10dd68dfab2436f3e750971efb6fa9d354c4ff34b16946b2",
       "disposition": "registered",
       "registration": {
         "caseId": "redesign-auth-scenario-played-toggle",
@@ -4877,7 +4877,7 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
-      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "fingerprint": "91e8b96fa0873c1024a5392364e92191114499bc19be0b16b05cf7fead181b83",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-guest-favorite",
@@ -8432,6 +8432,26 @@
       "registration": {
         "caseId": "auth-feedback-screenshot-unreferenced",
         "variant": "unreferenced-key",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "user-detail-not-found",
+        "variant": "not-found",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "user-detail-not-found",
+        "variant": "not-found",
         "binding": "main"
       }
     }

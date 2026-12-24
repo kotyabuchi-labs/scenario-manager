@@ -1,0 +1,1668 @@
+[
+  {
+    "target": "surface:94892ae4f2c3e487b943af53067667a622d2c57d57964d92da85f667ba2d30bc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで「並び替え」で古い順を選ぶと、いちばん古い「海辺のあいまいな約束」が先頭のカードになる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:31f108912bd51b7a54195c21e38f0c4cb89a207a0a892362fbaa0b7e31167ba0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで「もっと見る」を押すと、3件だったカードが6件になる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:454b48db819e938eb220adc1954f9bbedf84a5bf72d10c7f2691f1f37efddf5c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyでカードのシナリオ名のリンクの行き先が、そのシナリオの詳細（/scenarios/scenario-seaside）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:782c25f8db091fee367b4678285bfbb9535433fce8d7efdb443099d1f5c2792a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyでカードの「お気に入り」を押すと、押された状態（aria-pressed=\"true\"）になる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFavoriteButton/ScenarioFavoriteButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f91c1b03ffea9535dcde9c05a8412bd2c5d5d3940859b526e2e884bf3024efd1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みの分類で「お気に入り」を押すと選ばれ、「フィルターをクリア」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bce94d65f70f618551cd8dcac4a731b0e156c4eed6bf4f3addf71555f5c3cb2c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みの「フィルターをクリア」を押すと、選んだ分類・システムが外れ、一覧が6件に戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4171cbc2908643b4313b8599ba8095f85d5bb80eb97184fdf13003e5b6370f19",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みのシステム「CoC 6版」を押すと含む条件になり、一覧が4件に絞られる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bf9cf677fd9baf28f343a89c7a27dc6c60424fe11f58a5b1365341d84680436b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みのタグ「ホラー」を押すと含む条件になり、「CoC 6版」と合わせて一覧が0件に絞られる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3f4d33e60d2d1608de7800f0bb237862d7f22f4614b0046d54d7e295d4fdb32f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みのシステムの「他1件を表示」を押すと、隠れていた「ダブルクロス The 3rd」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:faf06afc03aa7354ef41ed979b6a07d6015a86459557a2a6e6615c8eb6aa7c69",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで左の絞り込みのタグの「他1件を表示」を押すと、隠れていた「和風」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4ccb769c8d1580d7606215b731512c8912b4941b05661011cc3e822de9a3ba42",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで検索欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:19fb5a8acac11ea7b9df2b4def35412180811714d2d20d4f855d13caff832fbb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで検索欄に「is:」と入れると、補完の候補が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8bf31a10c5eeffcee6799d7bd699b9975f414aeef6b440611d46274e0eaf9960",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧StoryでEscで閉じた補完の候補は、入力欄を押すと開き直す。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:17715f5c3128d693e57cdf3e8e166c30d5bdd4aacc8e0b91b9ba0d905c31c052",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで補完の候補が開いた検索欄で下矢印キーを押すと、2つ目の候補が選ばれた状態になり、Escで候補が閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:144730e85118ae94cbb9599c525bba77d3377a914de817a34c404b484ed3119c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧StoryでEscで候補を閉じた検索欄で左矢印キーでカーソルを値の途中へ戻すと、その位置の候補で開き直す。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4019e456863c438b140b9f72afb6c7bb7b0d5afb69a8b04decfb5efc1d348355",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで検索欄に枠に収まらない長い語を入れて横に送ると、色を付けて重ねた文字も同じ位置まで動く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f437b93277d311ac461ef8938e10136c97555e90297c54351dcb3b45eda8dcca",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで補完の候補を押すと、検索欄の語がその候補で補われ、末尾に空白が付く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fb3ac30d39359a425b49b12833726189a8d62af69c7918e00a46db424005ca7f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで補完の候補に detail が0の click（支援技術の操作）が届くと、検索欄の語がその候補で補われる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dfa85601bb357e4b69d7222d9a083d81681b75cfd51ceb7fe678fc44fd375068",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで補完の候補が開いた検索欄の外を押してフォーカスが外れると、候補が閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7c85b7018b26dc7cd70bd67ead7bd63593b01b26d91a1c09548708db5f9c65fd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧StoryでIMEの変換を始めた検索欄では、入力しても候補が開かず、Enterでも候補で補われない。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1805ad332d4aae16a78de1432d0a023882ca1aba8411254d96e830ad41500a65",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧StoryでIMEの変換を終えると、検索欄の補完の候補が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e01374b07a2e4a09d32e78e29c1e3428f823e7d017b5ed5a755696893ab659cd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで検索欄に「雨」と入れてEnterを押すと、一覧が1件に絞られる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:88c50c3a1a583c5cf737813f42645f60fc6947d970e98ce36fdff51fa8fee610",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで「検索欄をクリア」を押すと、検索欄が空になり、入力欄にフォーカスが残る。続けてEnterを押すと一覧が6件に戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8064a6728128e5713e02307f915d9a920f4352e9f1f704775673575790d81c9a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで合うシナリオが無い検索のあとの「条件をリセット」を押すと、一覧が6件に戻り、検索欄が空になる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:92df3d99a1cb25fd191c1ac855879658194366aa829044b73dc49cd70ea42a55",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで「検索の書き方」を押すと、「検索の書き方」ダイアログが開く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:802eec99e44c7f49488ed49df7814801f2aeecfb8cb5152a64fcf827f626e13e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧Storyで開いた「検索の書き方」ダイアログはEscで閉じられる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "grid-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8216ceb4e7748e5b2e1b9f62cea49f06faa2d2f3ed5152300a8a9be9408cfcab",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで空の一覧の「シナリオを登録する」を押すと「シナリオを登録」ダイアログが開き、Escで閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4242828dacb7ad6947fbc21ba3b9989b13fc6989c98cc5c07a8632e55a12d3e0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで「シナリオを登録」ダイアログの「手動で入力」のリンクの行き先が /scenarios/new になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d5b183dce4a986c83e9c2e0d20234c10a3d9b1801906ff57badced78742640d9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで「シナリオを登録」ダイアログの「URLから読み込む」のリンクの行き先が /scenarios/import になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c0a353487081703620fd390236a763ca5ce7436226abdacaee55314d199292e8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで取得に失敗した一覧の「再試行」を押すと、失敗の知らせが消え、カードが出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fa53a3c227c9127b706a785bc51785698ad8fc91b1eefcfbb1f42c43306ff22a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで未ログインの一覧で左の絞り込みの「お気に入り」を押すと、ログインの案内が開き、分類は選ばれないままになる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ecdbdceb646496307a5a29e0aea6a511f1e8cc3ccd09721757d7c1cf4fb37633",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ一覧の状態ごとのStoryで未ログインで個人の分類を指定した空の一覧の「ログイン」を押すと、ログインの案内が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6e60a62490202480ba839fc2a81f4a229c50001bd13ef31fb74d6be0db9440f8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで「絞り込み」を押すと、絞り込みのシートが開く。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:34c0ca1d8f717db4e78c36f086348784ef4558b8db183a6db0b1e007a193c8d0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで開いた絞り込みのシートはEscで閉じられる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0cfaaac5fbbbf9e6029e18795aa57ca4463773d757b6ada21f83b2dc6fccb0a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートの分類で「お気に入り」を押すと選ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1c8e4d8b471a06416e569ad8c9976c5eec30154972e254406c6ed5955e9c2912",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートのシステムの「他1件を表示」を押すと、隠れていた「ダブルクロス The 3rd」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e115980dfa89683c3c3ed3c8ddf330770948257d42d14dd480bac1663fa04d98",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートのタグの「他1件を表示」を押すと、隠れていた「和風」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f84159c8e8fff14bbe9e53454564c2c28d164991440ebd665205488126d7d316",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートのシステム「CoC 6版」を押すと含む条件になる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c51d430b93bec51432d4d6a6274b57be9096c1c43cdda262b8c2e8c53592cff9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートのタグ「ホラー」を押すと含む条件になり、表示ボタンが「0件を表示」になる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8590e7c01f6298ed4d54af43cf51a8f612df5ea68a43f4ef5ea18c4fe4e63f2c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートの「フィルターをクリア」を押すと、選んだシステム・タグ・分類が外れる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFilters/ScenarioFilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f2b70b718efa6f4c2a3e500eb8481328558c2e362f763139835a68177527c54d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのシナリオ一覧Storyで絞り込みのシートの「6件を表示」を押すと、シートが閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a3440ed79e6a97120eacb2310aa748aede61eb15bd7bcd2e7244e554ed414674",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの未ログインのシナリオ一覧Storyで絞り込みのシートの「お気に入り」を押すと、ログインの案内が開き、分類は選ばれないままになる。",
+        "basis": [
+          "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-guest-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5643fe8990c6c3dae1a5225e0edbe68c4a31ed3c695008e64408a6e2880a420f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の検索欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cdfe527954a962d3e71f85450705a8374d1b30f9b7a20b56834a1e72c9e78800",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の補完の候補が開いた検索欄で下矢印キーを押すと、2つ目の候補が選ばれた状態になり、Escで候補が閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:90f75e9b8c7cddf84abb93628ee5e2b57ba38abb7627edb4b671cace82e7be0a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧のEscで候補を閉じた検索欄で左矢印キーでカーソルを値の途中へ戻すと、その位置の候補で開き直す。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:126005343814c0a51b99c1fb50911c0c10a99740e63c59f9eb9e390452ff9c33",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の検索欄に枠に収まらない長い語を入れて横に送ると、色を付けて重ねた文字も同じ位置まで動く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:13d2d0cb7399c45e926128146e3f396ae49c7e8de453f5d44ca7d4b7087fc3b2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の補完の候補を押すと、検索欄の語がその候補で補われ、末尾に空白が付く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:83bf8bbfd3cc5f0c62083e538e7675692c7b39ec5fef3b85852d4cc21db817e8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の補完の候補に detail が0の click（支援技術の操作）が届くと、検索欄の語がその候補で補われる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a56829e0d67cd7ed1aebd98bd4adc257bd7bf2018eb8564a4e6df5df582db9bb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の補完の候補が開いた検索欄の外を押してフォーカスが外れると、候補が閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:67dcaa939fa2c644085edc3c5fdf147813264963799fcd7d1622028cd8747152",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧のIMEの変換を始めた検索欄では、入力しても候補が開かず、Enterでも候補で補われない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:75e303c596f642c14d07fb405541d6da699bf7d3cebc3c84ba339e3239786c29",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧のIMEの変換を終えると、検索欄の補完の候補が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:975e79d2416c32c1bdb759bdbbc8c2f87af4ec376b3632050abb6bb6fe9d2833",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログの分類で「お気に入り」を押すと選ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4de6e0c13b93bb9e9b61d43596f5b9b02857751889d4dc93347e30857d37988f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログのシステムの「他1件を表示」を押すと、隠れていた「ダブルクロス The 3rd」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7685756a01502b95c19a52befaaf2ae8b4db4af189e17c639ce84c1becd1a628",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログのタグの「他1件を表示」を押すと、隠れていた「和風」が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCheckboxList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:77b7f1b3751cbbf5a8d3fb23a74c77d140f3e2692481a164ab3622f6630ff9bb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログのタグ「ホラー」を押すと含む条件になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c3e9514736efde60ad66c10bb1c0dd1db9816a8b65ac7a99df2d7968f476039c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログの「リセット」を押すと、選んだタグと分類が外れる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx",
+          "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d77a8f71d6ebbc67c8ab0c1eb3c31230b0414e65f20d31c361837072bae3bf0a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログのシステム「CoC 6版」を押すと含む条件になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5b4876e189e5527028cc170b7d4f5fcc50d3572d4377a9aca5c596b42e3f23cf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログで「CoC 6版」を選んで「この条件で表示」を押すと、ダイアログが閉じ、一覧が3件に絞られる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioFilterDialog.tsx",
+          "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0f0dcb2a2e3de7f007e4d9514c2c2f08a85d50cfa6fca3f96c8ffc5a14b73eac",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の適用中の条件のチップ「条件「CoC 6版」を外す」を押すと、条件が外れ、一覧が6件に戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:70678b224862e38163176b94a46ca9d24f9874119f34f4ca6ad21eb603457f18",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1360pxの2ペインのシナリオ詳細Storyで、縮めた一覧の合うシナリオが無い検索のあとの「条件をリセット」を押すと、一覧が6件に戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-1360",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a75226b8b9b53dc426a2fa8f26669e9abc0d56360b37b95a9fdf2ef3d324c2b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未ログインのシナリオ詳細Storyで、縮めた一覧の絞り込みのダイアログの「お気に入り」を押すと、ログインの案内が開き、分類は選ばれないままになる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/components/blocks/FilterPanel/FilterCategoryRadioGroup.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-guest-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:881450b2dfec668abcfa341913af30f15ea9768342e55f72b03fca6b1fd7204a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細の状態ごとのStoryで、縮めた一覧の「もっと見る」を押すと、3件だった行が6件になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dab451a0ac7bbd2e3c62a4e232820d868879019c9a960c160839e9e73d67fd77",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細の状態ごとのStoryで、縮めた一覧の取得に失敗した状態の「再試行」を押すと、失敗の知らせが消え、行が6件出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:73e4004b6dade776ca7dfd238c3bd069917d5bfd220f0056459bee73b29b00ec",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細の状態ごとのStoryで、縮めた一覧の未ログインで個人の分類を指定した空の状態の「ログイン」を押すと、ログインの案内が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenarios-browse.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "two-pane-states-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

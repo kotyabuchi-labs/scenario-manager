@@ -1,312 +1,399 @@
-# 認証画面（Login / Signup 統合）要件定義書
+# 認証・初回ログイン 要件定義書
 
-**作成日**: 2026-01-28
-**TDDフェーズ**: 要件定義
+- 状態: 確定
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ローカルの [画面モック ZIP](../../docs/designs/mocks/シナプレ管理くん%20画面モック（フロストトーン）-project.zip) の `DialogsAccount.dc.html`・`DialogsDiscordDM.dc.html`・`Profile.dc.html`）
+- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
 
----
+## 1. 目的
 
-## 1. 概要
+週末に遊ぶGMや初めて参加するPLが、普段使っているDiscordアカウントでログインし、見ていたシナリオやセッションに戻れるようにする。初めて使う人はプロフィールを登録し、セッションに関するDiscord DM通知を受け取るかを自分で決められる。登録済みの人にも同じ選択の機会を設ける。
 
-### 1.1 目的
+## 2. 利用者と権限
 
-Discord OAuthによる認証と初回ユーザー登録を、シームレスなフローで提供する。
-独立したログイン/サインアップ画面を廃止し、アプリ内の各所からDiscord認証を直接呼び出す形に統合する。
+| 利用者 | できること | できないこと |
+|--------|-----------|-------------|
+| 未ログイン | ランディングの閲覧、Discordでログイン | DM通知設定の保存 |
+| Discord認証済み・未登録 | 自分のプロフィールの登録、DM通知の選択 | 他人の設定の変更 |
+| 登録済み・DM未回答 | DM通知の選択 | 他人の設定の変更 |
+| 登録済み・DM回答済み | 自分の設定を見直す | 他人の設定の変更 |
 
-### 1.2 対象ユーザー
+プロフィールの登録・更新の権限は [requirements-profile.md](requirements-profile.md) の 2、DM設定と回答日時の閲覧権限は [requirements-users.md](requirements-users.md) の `users.access.private-account-fields` が正本。
 
-- 田中さん（週末GM・30代）: サクッとログインしてセッション管理したい
-- 鈴木さん（新人PL・20代）: 初めてのサービスに手軽に登録したい
-- すべてのユーザー: Discord認証のみ
-
-### 1.3 ユーザーストーリー
-
-```
-US-A01: 未ログインユーザーとして、ランディングページからDiscord認証でログインできる
-US-A02: 未ログインユーザーとして、ヘッダーのログインボタンからDiscord認証でログインできる
-US-A03: 未ログインユーザーとして、認証が必要な操作をした際にDiscord認証に導かれる
-US-A04: 初回ログインユーザーとして、認証後にプロフィール設定ができる（ステップ形式）
-US-A05: 初回ログインユーザーとして、Step2（任意項目）をスキップして登録完了できる
-US-A06: 認証済みユーザーとして、ログイン前に見ていたページに自動的に戻れる
-US-A07: 認証済みユーザーとして、ランディングページから直接シナリオ一覧に遷移する
-```
-
----
-
-## 2. 機能要件
-
-### 2.1 認証フロー全体
-
-```
-[未ログイン]
-  ├── ランディングページ（/）
-  │     └── CTAボタン → ログイン状態チェック
-  │           ├── ログイン済み → /scenarios へ遷移
-  │           └── 未ログイン → Discord OAuth を直接起動
-  │
-  ├── ヘッダーのログインボタン
-  │     └── クリック → Discord OAuth を直接起動
-  │
-  └── 認証が必要な操作（セッション参加等）
-        └── クリック → Discord OAuth を直接起動
-
-[Discord OAuth 完了]
-  └── /auth/callback
-        ├── 既存ユーザー → リダイレクト元のページに戻る（なければ /home）
-        └── 新規ユーザー → リダイレクト元のページに戻り、プロフィール設定モーダルを自動表示
+```criteria
+- id: auth.access.dm-guest-denied
+  kind: authorization
+  status: active
+  statement: 未ログインの呼び出しでDM通知の設定を変更しようとしても拒否され、どの利用者の設定も回答日時も変わらない
+- id: auth.access.dm-own-only
+  kind: authorization
+  status: active
+  statement: ログイン中の利用者が他人のDM通知の設定や回答日時を画面を通さずに変更しようとしても拒否され、他人の設定も回答日時も変わらない
+- id: auth.access.guest-no-onboarding
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者にはプロフィール登録とDM通知の確認ダイアログが表示されない
 ```
 
-### 2.2 ランディングページの認証ボタン動作
-
-| 状態 | ボタン表示 | 動作 |
-|------|-----------|------|
-| 未ログイン | 「はじめる」等のCTA | Discord OAuth を起動 |
-| ログイン済み | 「シナリオを探す」等 | `/scenarios` へ遷移 |
-
-### 2.3 ヘッダーのログインボタン動作
-
-| 状態 | 表示 | 動作 |
-|------|------|------|
-| 未ログイン | 「ログイン」ボタン | Discord OAuth を起動 |
-| ログイン済み | アバター / ユーザーメニュー | プロフィール等へ遷移 |
-
-### 2.4 リダイレクト制御
-
-- Discord OAuth 起動前に、現在のURLを `redirectTo` パラメータとして保持する
-- callback後に `redirectTo` があれば元のページに戻る
-- `redirectTo` がなければ `/home` へ遷移
-- 新規ユーザーの場合は先に `/signup` へ遷移し、プロフィール設定完了後に元のページへ
-
-### 2.5 プロフィール設定モーダル
-
-**独立した /signup ページは廃止し、モーダルダイアログで表示する。**
-OAuth callback 後にリダイレクト元ページ上でモーダルが自動的に開く。
-
-#### 画面構成: ステップ形式（モーダル内スライドアニメーション）
-
-**Step 1: 基本情報（必須）**
-
-| 項目 | 型 | 必須 | バリデーション | 説明 |
-|------|-----|------|---------------|------|
-| アバター | image | - | 自動取得 | Discord アバターを表示（編集不可） |
-| ユーザー名 | string | ○ | 英数字 + `_`、3〜20文字、一意 | URLやID表示用 |
-| 表示名 | string | ○ | 1〜50文字 | 他ユーザーに見える名前 |
-
-- **ユーザー名のデフォルト値**: Discord名から自動生成（特殊文字を`_`に置換、長さ調整）
-- **表示名のデフォルト値**: Discordの表示名をそのまま使用
-- **ユーザー名の一意性チェック**: フォーカスアウト時にリアルタイム確認
-  - 使用可能 → 緑チェックマーク表示
-  - 使用済み → エラーメッセージ「このユーザー名は既に使用されています」
-  - チェック中 → ローディングインジケーター表示
-- **「次へ」ボタン**: Step 2へスライド遷移
-
-**Step 2: 追加情報（任意・スキップ可能）**
-
-| 項目 | 型 | 必須 | バリデーション | 説明 |
-|------|-----|------|---------------|------|
-| 自己紹介 | text | - | 500文字以内 | フリーテキスト |
-| 好きなシステム | string[] | - | チップ選択（複数可） | scenario_systems テーブルから取得 |
-| 好きなシナリオ | string | - | 500文字以内 | フリーテキスト |
-
-- **「スキップ」ボタン**: Step 2をスキップして登録完了
-- **「登録する」ボタン**: 入力内容を保存して登録完了
-- 登録完了後 → モーダルを閉じて現在のページに留まる（ページ内容をリフレッシュ）
-
-#### ステップ遷移のUI
-
-- 横スライドアニメーション（右方向）
-- Step インジケーター（ドットやステップバー）で現在位置を表示
-- Step 2 → Step 1 に戻れる（左スワイプ or 戻るボタン）
-
-### 2.6 /login・/signup ページの廃止
-
-独立した `/login` および `/signup` ページは廃止する。
-
-- `/login` へのアクセス → Discord OAuth を直接起動（互換性のため）
-- `/signup` へのアクセス → `/home` にリダイレクト（互換性のため）
-- ヘッダーやランディングから直接OAuth起動し、プロフィール設定はモーダルで行うため専用画面は不要
-
----
-
-## 3. データ項目
-
-### 3.1 ユーザー登録時に保存する項目
-
-| カラム | 型 | 必須 | ソース | 説明 |
-|--------|-----|------|--------|------|
-| user_id | ULID | ○ | 自動生成 | 主キー |
-| discord_id | string | ○ | Discord OAuth | Discord ユーザーID |
-| user_name | string | ○ | Step 1 フォーム | ユーザー名（一意） |
-| nickname | string | ○ | Step 1 フォーム | 表示名 |
-| image | string | - | Discord OAuth | アバターURL |
-| bio | string | - | Step 2 フォーム | 自己紹介 |
-| role | enum | ○ | デフォルト: MEMBER | 権限 |
-| created_at | timestamp | ○ | 自動 | 登録日時 |
-| updated_at | timestamp | ○ | 自動 | 更新日時 |
-
-### 3.2 好きなシステム
-
-`user_favorite_systems` テーブル（未作成の場合は新規作成が必要）
-
-| カラム | 型 | 必須 | 説明 |
-|--------|-----|------|------|
-| user_id | FK | ○ | users.user_id |
-| scenario_system_id | FK | ○ | scenario_systems.scenario_system_id |
-
-### 3.3 好きなシナリオ
-
-`users` テーブルの `favorite_scenarios` カラム（text型）として保存、
-もしくは別テーブル。テキスト入力なので `users.favorite_scenarios` に格納が簡潔。
-
----
-
-## 4. バリデーションルール
-
-### 4.1 ユーザー名（userName）
-
-| ルール | 条件 | エラーメッセージ |
-|--------|------|----------------|
-| 必須 | 空文字不可 | ユーザー名を入力してください |
-| 文字種 | `/^[a-zA-Z0-9_]+$/` | ユーザー名は英数字とアンダースコアのみ使用できます |
-| 最小文字数 | 3文字以上 | ユーザー名は3文字以上で入力してください |
-| 最大文字数 | 20文字以下 | ユーザー名は20文字以内で入力してください |
-| 一意性 | DB内で一意 | このユーザー名は既に使用されています |
-
-### 4.2 表示名（nickname）
-
-| ルール | 条件 | エラーメッセージ |
-|--------|------|----------------|
-| 必須 | 空文字不可 | 表示名を入力してください |
-| 最大文字数 | 50文字以下 | 表示名は50文字以内で入力してください |
-
-### 4.3 自己紹介（bio）
-
-| ルール | 条件 | エラーメッセージ |
-|--------|------|----------------|
-| 最大文字数 | 500文字以下 | 自己紹介は500文字以内で入力してください |
-
-### 4.4 好きなシナリオ（favoriteScenarios）
-
-| ルール | 条件 | エラーメッセージ |
-|--------|------|----------------|
-| 最大文字数 | 500文字以下 | 500文字以内で入力してください |
-
----
-
-## 5. 権限制御
-
-| 操作 | 未ログイン | ログイン済み |
-|------|-----------|-------------|
-| ランディングページ閲覧 | ○ | ○ |
-| Discord認証の起動 | ○ | - |
-| プロフィール設定モーダル表示 | - | ○（初回ログイン時に自動表示） |
-| /signup へのアクセス（互換性） | → /login（OAuth起動） | → /home にリダイレクト |
-
----
-
-## 6. エラーケース
-
-| ケース | 挙動 |
-|--------|------|
-| Discord認証キャンセル | ランディングまたは元のページに戻る。エラーメッセージは表示しない |
-| Discord認証エラー | エラーメッセージ表示「ログインに失敗しました。もう一度お試しください。」 |
-| ユーザー名重複（フォーカスアウト時） | 入力欄下にエラー表示 |
-| ユーザー名重複（送信時） | エラーメッセージ「このユーザー名は既に使用されています」 |
-| ネットワークエラー（一意性チェック） | チェックをスキップし、送信時にサーバー側で検証 |
-| ネットワークエラー（送信時） | エラーメッセージ「登録に失敗しました。もう一度お試しください。」 |
-
----
-
-## 7. テスト観点（/gen-test への引き継ぎ）
-
-### 7.1 正常系
-
-- [ ] Discord OAuth を起動してコールバックを受信できる
-- [ ] 既存ユーザーがログインした場合、元のページにリダイレクトされる
-- [ ] 新規ユーザーがログインした場合、プロフィール設定モーダルが自動表示される
-- [ ] Step 1 で有効なユーザー名・表示名を入力して次へ進める
-- [ ] Step 2 をスキップして登録完了できる
-- [ ] Step 2 で任意項目を入力して登録完了できる
-- [ ] 登録完了後にリダイレクト元のページに遷移する
-- [ ] Discord名からユーザー名・表示名がデフォルト入力される
-
-### 7.2 異常系・境界値
-
-- [ ] ユーザー名が空の場合、エラーメッセージが表示される
-- [ ] ユーザー名が2文字の場合、エラーメッセージが表示される
-- [ ] ユーザー名が3文字の場合、有効（境界値）
-- [ ] ユーザー名が20文字の場合、有効（境界値）
-- [ ] ユーザー名が21文字の場合、エラーメッセージが表示される
-- [ ] ユーザー名に特殊文字を含む場合、エラーメッセージが表示される
-- [ ] ユーザー名が重複している場合、フォーカスアウト時にエラー表示
-- [ ] 表示名が空の場合、エラーメッセージが表示される
-- [ ] 表示名が50文字の場合、有効（境界値）
-- [ ] 表示名が51文字の場合、エラーメッセージが表示される
-- [ ] 自己紹介が500文字の場合、有効（境界値）
-- [ ] 自己紹介が501文字の場合、エラーメッセージが表示される
-- [ ] Discord認証がキャンセルされた場合、元のページに戻る
-- [ ] Discord認証がエラーの場合、エラーメッセージが表示される
-
-### 7.3 権限制御
-
-- [ ] 未ログインユーザーが /signup にアクセスした場合、OAuth起動にリダイレクト
-- [ ] 登録済みユーザーが /signup にアクセスした場合、/home にリダイレクト
-- [ ] 新規ユーザーのOAuth callback後にプロフィール設定モーダルが自動表示される
-- [ ] プロフィール設定モーダルは閉じるボタンでは閉じない（必須入力のため）
-
----
-
-## 8. 実装の優先度
-
-### 8.1 MVP（必須）
-
-- ランディングページからのDiscord認証起動
-- ヘッダーのログインボタンからの認証起動
-- リダイレクト制御（元のページに戻る）
-- Step 1: 基本情報入力（ユーザー名 + 表示名）
-- ユーザー名の一意性チェック（フォーカスアウト時）
-- Discord名からのデフォルト値生成
-
-### 8.2 Nice to Have（後回し可）
-
-- Step 2: 追加情報入力（自己紹介、好きなシステム、好きなシナリオ）
-- ステップ間のスワイプアニメーション
-- `user_favorite_systems` テーブルの新規作成
-- `users.favorite_scenarios` カラムの追加
-
----
-
-## 9. 未決定事項
-
-| 項目 | 検討内容 |
-|------|----------|
-| /login パスの扱い | 廃止してOAuthリダイレクト or ランディングにリダイレクト |
-| 好きなシナリオの保存形式 | users テーブルにカラム追加 or 別テーブル |
-| user_favorite_systems テーブル | 新規マイグレーション必要。既存の user_scenario_preferences との関係整理 |
-| Discord名からのユーザー名生成ロジック | 特殊文字の置換ルール、重複時のサフィックス付与 |
-
----
-
-## 10. TDD対象一覧
-
-| 対象 | 種別 | ファイルパス | 備考 |
-|------|------|-------------|------|
-| signupFormSchema (Step1) | Zodスキーマ | `src/components/blocks/SignupModal/schema.ts` | ユーザー名 + 表示名 |
-| signupStep2Schema | Zodスキーマ | `src/components/blocks/SignupModal/schema.ts` | 自己紹介 + 好きなシステム + 好きなシナリオ |
-| checkUserNameAvailability | adapter関数 | `src/components/blocks/SignupModal/adapter.ts` | ユーザー名一意性チェック |
-| createUser | Server Action | `src/components/blocks/SignupModal/actions.ts` | ユーザー登録処理 |
-| generateUserName | ユーティリティ | `src/components/blocks/SignupModal/utils.ts` | Discord名からユーザー名自動生成 |
-| SignupModal | コンポーネント | `src/components/blocks/SignupModal/SignupModal.tsx` | プロフィール設定モーダル |
-| AuthRedirect | ユーティリティ | `src/lib/auth/redirect.ts` | リダイレクト制御（新規ユーザーフラグ管理） |
-
----
-
-## 11. 既存実装からの変更点
-
-| 項目 | 現状 | 変更後 |
-|------|------|--------|
-| ログイン画面 | `/login` に独立した画面 | 廃止。各所からOAuth直接起動 |
-| 認証ボタン | ログイン画面内のみ | ランディングCTA + ヘッダー + 認証必要操作 |
-| リダイレクト先 | `/auth/callback` → `/home` 固定 | 元のページに戻る |
-| プロフィール設定 | 1画面にユーザー名 + 表示名 | 2ステップ構成（Step2はスキップ可） |
-| バリデーション | useState + 手動バリデーション | Zod + React Hook Form |
-| ユーザー名チェック | なし | フォーカスアウト時にリアルタイムチェック |
+## 3. 範囲
+
+### 対象
+
+- Discord認証の入口と成功・キャンセル・失敗時の遷移
+- 初回登録を始める条件と完了後に戻る先
+- 新規・既存利用者のDM通知の同意、その記録と再表示の条件
+- Discordのアイコンの取得とログイン時の更新
+
+### 範囲外
+
+- プロフィール登録の入力・検証・手順間の移動・登録完了時の表示とヘッダーへの反映、通知のスイッチの操作（[requirements-profile.md](requirements-profile.md)）
+- 利用者の公開情報と最終ログインの表示（[requirements-users.md](requirements-users.md)）
+- 画面を開くときや操作のときに利用者を確認できない場合（ログインの切れ・未登録・障害）の扱い（[requirements-auth-viewer.md](requirements-auth-viewer.md)）
+- アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
+- Discord Botの通知の配送、再送、通知の種類ごとの受信・届け先設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
+- Discord以外のログイン方法（requirements-v1.md の将来機能）
+
+## 4. 利用者の流れ
+
+1. 未ログインの利用者はランディングやヘッダーからDiscord認証を始める。ログインが必要な操作ではログインの案内から認証を始められる。
+2. Discordで認証すると、見ていたアプリ内のページに戻る。
+   - 新規利用者はプロフィール設定を「基本情報 → 追加情報 → 通知」の3手順で進め、DMを受け取るか選ぶ。登録完了の表示で「はじめる」を押す。
+   - 登録済みでDMの受け取りについて未回答の利用者は、DM通知の確認に答える。
+   - 登録済みで回答済みの利用者は、そのままページを利用できる。
+3. DMを受け取るかどうかは後からプロフィール設定の「通知」で切り替えられる。
+
+## 5. 機能要件
+
+### 5.1 ログインの入口
+
+```criteria
+- id: auth.login.landing
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がランディングの「Discordでログイン」を押すと、Discord認証が始まる
+- id: auth.login.landing-signed-in
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がランディングの「ホームへ」を押すと、ホーム（/home）が開く
+- id: auth.login.header
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がヘッダーの「ログイン」を押すと、Discord認証が始まる
+- id: auth.login.header-signed-in
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者のヘッダーにはログインのボタンの代わりに自分のアバターとユーザーメニューが表示される
+- id: auth.login.required-prompt
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がログインを必要とする操作を選ぶと、「ログイン / 新規登録」の案内が表示される
+- id: auth.login.prompt-continue
+  kind: behavior
+  status: active
+  statement: ログインの案内で「Discordで続ける」を押すと、Discord認証が始まる
+- id: auth.login.prompt-dismiss
+  kind: behavior
+  status: active
+  statement: ログインの案内で「あとで」を押すと、ダイアログが閉じて元の画面を利用できる
+- id: auth.login.home-guest
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者がホーム（/home）を直接開くと、ランディング（/）へ移る
+```
+
+### 5.2 認証後に戻る先
+
+```criteria
+- id: auth.return.original-page
+  kind: behavior
+  status: active
+  statement: ログイン前に開いていたアプリ内のページからDiscord認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
+- id: auth.return.default-home
+  kind: behavior
+  status: active
+  statement: ランディングからのログインなど、戻り先が指定されていない状態でDiscord認証に成功すると、ホーム（/home）が開く
+- id: auth.return.reject-external
+  kind: behavior
+  status: active
+  statement: 認証後の戻り先にアプリ外のURLや認証のコールバックURLが指定されていても、認証後はホーム（/home）へ移る
+- id: auth.return.registered
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者がDiscord認証に成功して戻ると、プロフィール登録のダイアログが表示されない
+- id: auth.return.removed-routes
+  kind: behavior
+  status: active
+  statement: ログイン状態に関係なく、廃止した /login と /signup のURLを直接開くと404の画面が表示される
+```
+
+### 5.3 初回の登録
+
+プロフィール設定の3手順そのものは [requirements-profile.md](requirements-profile.md) の 5.4 と 7 が正本。
+
+```criteria
+- id: auth.signup.open
+  kind: behavior
+  status: active
+  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く
+- id: auth.signup.finish
+  kind: behavior
+  status: active
+  statement: 新規利用者が登録完了の表示で「はじめる」を押すと、ダイアログが閉じ、認証後に戻ったページが登録後の内容に更新される
+```
+
+### 5.4 Discord DM通知の確認
+
+```criteria
+- id: auth.dm.new-prompt
+  kind: behavior
+  status: active
+  statement: 新規利用者がプロフィール設定の3手順目を開くと、「DiscordのDMで通知を受け取りますか？」と「受け取る」「受け取らない」の選択肢が表示される
+- id: auth.dm.existing-prompt
+  kind: behavior
+  status: active
+  statement: 登録済みでDM通知について未回答の利用者がログインすると、「Discordの通知」の確認ダイアログが自動的に開き、「受け取る」「受け取らない」が表示される
+- id: auth.dm.wait-for-login
+  kind: behavior
+  status: active
+  statement: 機能の公開時点ですでにログイン中の未回答の利用者には、同じ認証状態でページの閲覧や再読み込みをしてもDM確認のダイアログは表示されず、次にDiscordでログインしたときに表示される
+- id: auth.dm.explanation
+  kind: behavior
+  status: active
+  statement: 新規・既存いずれのDM確認でも、スケジュール提出のリマインドと日程確定のリマインド（日本時間20時）、セッション開始前のお知らせ（前日と1時間前）の説明が表示される
+- id: auth.dm.optional-consent
+  kind: behavior
+  status: active
+  statement: DM確認には、受け取らなくてもアプリの機能を利用できることが表示される
+- id: auth.dm.change-later
+  kind: behavior
+  status: active
+  statement: DM確認には、設定の「通知」で受け取るかどうかを後から変更できることが表示される
+- id: auth.dm.delivery-caveat
+  kind: behavior
+  status: active
+  statement: DM確認には、Discordのプライバシー設定によってDMが届かないことがある旨が表示される
+- id: auth.dm.existing-cannot-dismiss
+  kind: behavior
+  status: active
+  statement: 登録済みの未回答の人へのDM確認には閉じるボタンが無く、本人の回答が保存されるまでEscapeやダイアログの外側を押しても閉じない
+- id: auth.dm.existing-close
+  kind: behavior
+  status: active
+  statement: 登録済みの未回答の利用者が「受け取る」または「受け取らない」を選んで保存に成功すると、確認のダイアログが閉じる
+- id: auth.dm.answered-no-prompt
+  kind: behavior
+  status: active
+  statement: DM通知を受け取るかどうかを回答済みの利用者が再ログインすると、どちらの回答でもDM確認のダイアログは表示されない
+- id: auth.dm.pending
+  kind: behavior
+  status: active
+  statement: 登録済みの人へのDM確認で一方のボタンを押してから保存の応答が返るまで、どちらの回答ボタンを押しても再送信されない
+```
+
+### 5.5 Discordのアイコン
+
+```criteria
+- id: auth.avatar.first-registration
+  kind: behavior
+  status: active
+  statement: Discordのアイコンを持つ新規利用者が登録を終えると、その人のプロフィール画像にDiscordのアイコンが表示される
+- id: auth.avatar.refresh
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者がDiscord側でアイコンを変更してからログインすると、アプリで表示されるプロフィール画像も新しい画像に変わる
+```
+
+## 6. 業務ルールと不変条件
+
+データの形は [DM設定のマイグレーション](../../supabase/migrations/20261210090000_add_users_discord_dm_preference.sql) と [DBの型](../../src/db/types.ts) を参照する。利用者と認証アカウントの一意性は `profile.account.one-per-login`、本人の公開範囲は `users.access.private-account-fields` を参照する。
+
+```criteria
+- id: auth.dm.default-off
+  kind: invariant
+  status: active
+  statement: DM通知について本人の回答が記録されていない利用者は受信オフである
+- id: auth.dm.save-accept
+  kind: invariant
+  status: active
+  statement: 本人がDM通知の受け取りに同意する操作の保存が成功すると、受信設定がオンになり、その回答日時が記録される
+- id: auth.dm.save-decline
+  kind: invariant
+  status: active
+  statement: 本人がDM通知の受け取りを断る操作の保存が成功すると、受信設定がオフになり、その回答日時が記録される
+- id: auth.dm.no-implicit-consent
+  kind: invariant
+  status: active
+  statement: Discordでの認証やBotのサーバー連携をしただけではDMの受信設定がオンにならない
+- id: auth.dm.delivery-opt-in
+  kind: invariant
+  status: active
+  statement: Discord Botは、送信時に本人がDM通知の受信を許可している利用者にだけ、個人宛てのDM通知を送る
+- id: auth.dm.account-isolation
+  kind: invariant
+  status: active
+  statement: 同じ端末で別のDiscordアカウントにログインし直しても、前の利用者のDM通知の回答が引き継がれない
+- id: auth.dm.atomic-answer
+  kind: invariant
+  status: active
+  statement: DM通知の回答を保存する操作が失敗した場合、受信設定と回答日時はどちらも保存前の値のままである
+- id: auth.dm.concurrent-answer
+  kind: invariant
+  status: active
+  statement: 同じ利用者の未回答者向けDM確認を複数のタブから保存すると、最初に保存が成功した回答だけが記録され、後の確認からの保存は拒否されて受信設定も回答日時も変わらない
+- id: auth.signup.atomic-registration
+  kind: invariant
+  status: active
+  statement: 新規利用者の最終手順で登録が成功した場合、利用者のプロフィールとDM通知の回答は両方保存され、登録処理が失敗した場合はどちらも作成されない
+```
+
+## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
+プロフィール項目の入力規則・登録のエラーは [requirements-profile.md](requirements-profile.md) の 5.4・7 を参照する。
+
+```criteria
+- id: auth.login.cancel
+  kind: behavior
+  status: active
+  statement: 未ログインの人がDiscord認証をキャンセルすると、未ログインのまま認証を始めた画面に戻り、エラーは表示されない
+- id: auth.login.failure
+  kind: behavior
+  status: active
+  statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインに失敗しました。もう一度お試しください。」と表示され、もう一度ログインを始められる
+- id: auth.signup.lookup-failure
+  kind: behavior
+  status: active
+  statement: Discord認証後に登録済みかどうかを調べる処理が失敗すると、プロフィール登録もDM確認も開かず、取得の失敗と再試行の案内が表示される
+- id: auth.dm.existing-save-failure
+  kind: behavior
+  status: active
+  statement: 登録済みで未回答の利用者が通信やDBのエラーでDM確認の回答を保存できなかったときは、確認画面に留まり、保存の失敗を知らせ、回答を再試行できる
+- id: auth.dm.concurrent-answer-error
+  kind: behavior
+  status: active
+  statement: 別のタブでDM確認の回答を保存したあと、開いたままの確認画面から再び回答を保存しようとすると、すでに回答済みで保存できなかったことを示すエラーが表示される
+- id: auth.dm.concurrent-answer-dismiss
+  kind: behavior
+  status: active
+  statement: 別のタブで回答済みだと分かった利用者は、確認画面を閉じてアプリの利用を続けられる
+- id: auth.dm.existing-viewer-changed
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者へのDM確認を表示したあとに、別のタブでログアウトしたか別の利用者がログインしていたときは、その確認で回答すると保存しなかったことを示すエラーが表示され、確認を閉じると画面がいまのログインの状態に切り替わる
+- id: auth.avatar.refresh-failure
+  kind: behavior
+  status: active
+  statement: Discordのアイコンの取得か差し替えが失敗しても、登録済みの利用者はログインでき、プロフィール画像は前のまま表示される
+- id: auth.avatar.first-registration-failure
+  kind: behavior
+  status: active
+  statement: 新規登録のときにDiscordのアイコンの取得に失敗しても登録は完了し、プロフィール画像は未設定で保存される
+- id: auth.error.session-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン状態の問い合わせに失敗した利用者がホームを開くと、ランディングへ移らずに認証状態を確認できなかった旨と再試行が表示される
+- id: auth.error.global-state-unknown
+  kind: behavior
+  status: active
+  statement: 共通のヘッダーで認証または登録済みの利用者情報の問い合わせに失敗した場合、未ログインや新規登録の状態に切り替わらず、確認できなかった旨と再試行が表示される
+```
+
+## 8. 非機能要件
+
+```criteria
+- id: auth.layout.desktop-login
+  kind: constraint
+  status: active
+  statement: PCでDiscord認証を始めると別ウィンドウで認証でき、認証後には元のウィンドウで操作を続けられる
+- id: auth.layout.mobile-login
+  kind: constraint
+  status: active
+  statement: スマホでDiscord認証を始めると同じタブで認証へ移り、認証後にアプリへ戻れる
+- id: auth.a11y.dm-dialog
+  kind: constraint
+  status: active
+  statement: 新規・既存いずれのDM確認でも「受け取らない」と「受け取る」は表示と同じアクセシブル名を持ち、キーボードだけでどちらの回答も選べる
+- id: auth.a11y.dm-focus
+  kind: constraint
+  status: active
+  statement: DM確認が開いている間、TabとShift+Tabでフォーカスを移しても背後のページの操作へフォーカスが移らない
+- id: auth.a11y.dm-error
+  kind: constraint
+  status: active
+  statement: DM確認の回答の保存に失敗したことが支援技術に読み上げられる
+- id: auth.layout.dm-mobile
+  kind: constraint
+  status: active
+  statement: スマホでもDM確認の説明を最後まで読め、「受け取る」と「受け取らない」の両方を押せる
+```
+
+## 9. 決定事項
+
+```decisions
+- id: auth.decision.discord-only
+  status: accepted
+  decision: ログインはDiscord認証に統一し、独立したログイン・登録画面は設けず、登録は戻り先ページ上のダイアログで行う
+  reason: 旧要件では利用者が使い慣れたDiscordで認証し、見ていたページで作業を続けられることを目的としていた
+- id: auth.decision.return-home
+  status: accepted
+  decision: ログイン前の戻り先が指定されていないときはホーム（/home）を開く。ログイン済みでランディングのリンクを押したときもホームを開く
+  reason: 既定の行き先をホームに統一すると決めた（ユーザー確認 2026-12-20）
+  rejected:
+    - シナリオ一覧（/scenarios）: 旧要件の一部に残っていたが、今後の既定の行き先にはしない
+- id: auth.decision.removed-routes
+  status: accepted
+  decision: /login と /signup は廃止したままにし、直接開くと404を表示する
+  reason: 認証の入口が他の画面に揃っているため、専用ルートは不要と決めた（ユーザー確認 2026-12-20）
+  rejected:
+    - 旧URLから認証やホームに転送する: 旧URLの互換性は維持しない
+- id: auth.decision.dm-explicit-opt-in
+  status: accepted
+  decision: 新規登録の最後と登録済み未回答者のログイン時に、DM通知の内容を説明し、受け取るか本人に選んでもらう。受信の初期値はオフで、拒否してもアプリを利用できる
+  reason: "Discord連携だけで不要なDMが届くのを防ぎ、どんな通知が届くか分かった上で本人が同意できるようにする（Issue #38・画面モック）"
+- id: auth.decision.dm-answer-record
+  status: accepted
+  decision: 同意・拒否のどちらでも回答日時を記録し、回答を保存した人には確認を繰り返さない
+  reason: "拒否した人も未回答の人と区別し、次回以降のログイン時に確認を出さないため（Issue #38・DM設定のマイグレーション）"
+- id: auth.decision.dm-next-login
+  status: accepted
+  decision: 機能の公開時点ですでにログインしている未回答の利用者には、次回のDiscordログインの成功後に確認を表示する
+  reason: 公開直後に利用中の画面を中断せず、次のログインで確認すると決めた（ユーザー確認 2026-12-20）
+- id: auth.decision.dm-login-marker
+  status: accepted
+  decision: Discordのログインが成功したときに、本人の認証のIDを入れたCookieを目印として端末に残し、目印がいまの本人のものでDM通知に未回答のときだけ確認を出す。期限は認証のCookieと同じ長さにし、アプリのログアウトのボタンで消す（/logout を直接開いたときは消せず、残る）。目印には署名しない
+  reason: 答えずにブラウザーを閉じても、次に開いたときに確認を出せる。目印で変わるのは本人の画面に確認を出すかどうかだけで、書き換えても回答や他人の情報は変わらない（ユーザー確認 2026-12-23）
+  rejected:
+    - 目印に署名する: 守るものが無いのに、鍵の管理と、鍵が無いときの失敗が増える
+- id: auth.decision.dm-concurrent-answer
+  status: accepted
+  decision: 未回答者向けの確認の回答は最初の保存だけ受け付ける。別のタブからの遅れた回答はエラーにし、受信設定の変更は設定画面から行える
+  reason: 後の操作には保存できなかったことを表示し、すでに記録された回答を上書きしないと決めた（ユーザー確認 2026-12-20）
+- id: auth.decision.dm-viewer-check
+  status: accepted
+  decision: 登録済みの人への確認の回答は、確認を表示した利用者といまログインしている利用者が同じときだけ保存する。違うとき・ログアウトしていたときは保存せず、そのことを知らせ、閉じたあとにページを読み直していまの状態にする
+  reason: 確認を開いたまま別のアカウントでログインし直した人の回答にしないため。ログアウトした人を閉じられない確認に残さないため（ユーザー確認 2026-12-23）
+- id: auth.decision.dm-single-switch
+  status: accepted
+  decision: 今回はDiscord DM通知全体の受信を一つの設定で切り替えられるようにする
+  reason: "Issue #38のモックで決まった受信確認を本番Cron有効化前に揃えるため。通知の種類や届け先ごとの設定は別途同Issueで扱う"
+- id: auth.decision.dm-save-retry
+  status: accepted
+  decision: 新規登録でも登録済み利用者でも、DMの回答の保存に失敗したら確認画面に留まり、エラーを出して再試行できるようにする
+  reason: 本人が選んだ回答を記録できたか確認できるようにすると決めた（ユーザー確認 2026-12-20）
+  rejected:
+    - 受信オフのまま閉じて次回ログインで再確認する: 選んだ内容が保存されなかったまま確認を閉じることになる
+- id: auth.decision.avatar-resync
+  status: accepted
+  decision: プロフィール画像はDiscordのアイコンに合わせ、ログインのたびに変更を反映する。画像の同期が失敗してもログインを止めない
+  reason: プロフィールの画像はDiscord側で変更するという決定（profile.decision.avatar-discord-only）と整合させるため
+- id: auth.decision.avatar-internal-only
+  status: accepted
+  decision: 保存するプロフィール画像は、アプリに写したDiscordのアイコンだけにする。写せなかったとき・Discordで画像を設定していないとき・開発環境では未設定にして代わりの表示を出し、次のログインで取り直す。すでに保存されているそれ以外の値は、制約を加えるときに未設定へ直す
+  reason: DiscordのアイコンのURLにはDiscordのアカウントIDが入る。画像は誰でも読めるので、URLのまま保存すると users.access.private-account-fields を守れない。写したパスに残るアイコンのハッシュからは、アカウントIDを逆算できない
+  rejected:
+    - 写せなかったときだけDiscordのURLを保存する: その間、アカウントIDを誰でも読める
+```
+
+## 10. 未決定事項
+
+なし

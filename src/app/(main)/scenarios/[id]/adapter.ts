@@ -329,30 +329,6 @@ export const getUserScenarioPreference = async (
 };
 
 /**
- * Supabase Auth UIDでユーザーを取得する
- */
-export const getUserByAuthUserId = async (
-  authUserId: string,
-): Promise<Result<{ userId: string } | null>> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('users')
-      .select('user_id')
-      .eq('auth_user_id', authUserId)
-      .maybeSingle();
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    return ok(data ? { userId: data.user_id } : null);
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
-
-/**
  * 指定されたお気に入り状態を保存する。
  */
 export const setFavorite = async (

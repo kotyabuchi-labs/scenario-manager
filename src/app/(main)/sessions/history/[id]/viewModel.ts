@@ -3,7 +3,6 @@ import { isNil } from 'ramda';
 import { getScenarioReviewStats } from '../../../scenarios/[id]/adapter';
 import { getSessionDetail } from '../../[id]/adapter';
 import { resolveSessionViewer } from '../../[id]/viewModel';
-import { getCurrentUserId } from '../../adapter';
 
 import {
   ParticipantStatuses,
@@ -11,6 +10,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { getFirstSessionSchedule } from '@/lib/sessionSchedule';
 import { ok } from '@/types/result';
 
@@ -25,7 +25,7 @@ type EndedSessionRoute =
 export const loadEndedSessionView = async (
   id: string,
 ): Promise<Result<EndedSessionRoute>> => {
-  const currentUserId = await getCurrentUserId();
+  const currentUserId = await getPageViewerId();
   const result = await getSessionDetail(id, !isNil(currentUserId));
   if (!result.success) return result;
 

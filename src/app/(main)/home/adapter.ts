@@ -6,6 +6,7 @@ import {
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
@@ -30,17 +31,13 @@ import type {
  * React cache() でリクエスト内メモ化し、layout.tsx との重複呼び出しを排除
  */
 export const getDashboardUser = cache(
-  async (
-    authId: string,
-  ): Promise<
+  async (): Promise<
     Result<{ nickname: string; image: string | null; userId: string }>
   > => {
     try {
       const supabase = await createDbClient();
-      const { data, error } = await supabase
-        .from('users')
+      const { data, error } = await selectCurrentUser(supabase)
         .select('user_id, nickname, image')
-        .eq('auth_user_id', authId)
         .single();
 
       if (error) {

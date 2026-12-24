@@ -1,5 +1,9 @@
 import { isNil } from 'ramda';
 
+import { IMAGE_EXTENSIONS } from './imageType';
+
+import type { ImageType } from './imageType';
+
 /**
  * R2 に写した Discord のアイコンの、URL とキーの規則。
  * 表示の部品からも読むため、R2 や Cloudflare の読み込みを持たない。
@@ -9,15 +13,6 @@ export const AVATAR_KEY_PREFIX = 'avatars/';
 /** アプリで画像を返す経路（R2 のキーの `avatars/` をこの前に置き換える） */
 export const AVATAR_PATH_PREFIX = '/api/avatars/';
 
-export const AVATAR_EXTENSIONS = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-} as const;
-
-export type AvatarContentType = keyof typeof AVATAR_EXTENSIONS;
-
 /** Discord のアイコンのハッシュ（動くアイコンは `a_` が付く） */
 const DISCORD_AVATAR_URL_PATTERN =
   /^https:\/\/cdn\.discordapp\.com\/avatars\/\d+\/((?:a_)?[0-9a-f]{32})\.\w+(?:\?.*)?$/;
@@ -25,8 +20,8 @@ const DISCORD_AVATAR_URL_PATTERN =
 const AVATAR_KEY_PATTERN =
   /^avatars\/[0-9A-HJKMNP-TV-Z]{26}\/(?:a_)?[0-9a-f]{32}\.(?:png|jpg|webp|gif)$/;
 
-export const isAvatarContentType = (type: string): type is AvatarContentType =>
-  type in AVATAR_EXTENSIONS;
+export const isAvatarContentType = (type: string): type is ImageType =>
+  type in IMAGE_EXTENSIONS;
 
 /** Discord のアイコンの URL からハッシュを取り出す。既定のアイコンなどハッシュが無い URL は null。 */
 export const getDiscordAvatarHash = (url: string): string | null =>

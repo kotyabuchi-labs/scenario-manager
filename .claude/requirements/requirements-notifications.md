@@ -1,8 +1,8 @@
 # 通知 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」ボードと、全画面のヘッダーの簡易通知）
-- 関連する計画: [docs/plans/done/notifications.md](../../docs/plans/done/notifications.md)
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」「ヘッダーの通知を確認できないとき」ボードと、全画面のヘッダーの簡易通知）
+- 関連する計画: notifications（3324cf67）
 
 ## 1. 目的
 
@@ -68,9 +68,9 @@
 
 ### 範囲外
 
-- アプリの外への通知（Discord ボットなど）。Issue #32 で作る。前日・当日・1週間前のリマインダーと、種類ごとの受け取り設定もそこで決める
+- アプリの外への通知（Discord Botなど）は [Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38) で扱う。Discord DM通知の同意・確認は [requirements-auth.md](requirements-auth.md)、受信設定の切り替えは [requirements-profile.md](requirements-profile.md) の 5.5 が正本。通知の種類・届け先ごとの受け取り設定とリマインダー時刻の追加は同Issueで検討する
 - 動画リンクの登録の通知。動画リンクの登録（Issue #20）といっしょに作る
-- 参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。却下を知らせるなら、対象の持ち方から決め直す
+- 1件ずつの参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。締め切ったあとの一括拒否だけは、セッションを対象にして知らせる（`notifications.create.bulk-rejected`。決め事は [requirements-sessions-participation.md](requirements-sessions-participation.md) の `sessions.decision.participation-bulk-reject-notice`）
 - 投票した人への通知（`requirements-feedback-vote.md` の範囲。今は作らない）
 
 ## 4. 利用者の流れ
@@ -211,7 +211,7 @@ GM（募集したセッションの作成者）:
 
 ### 5.3 行の文言と移る先
 
-1行目は種類と対象から組み立てる。2行目（補足）は、対象から組み立てられるものだけを出し、それ以外の種類では出さない（`notifications.decision.second-line-from-target`）。種類の言葉とアイコンは画面モックの通知のボードに従う。名前（セッション名・フィードバックの題名・利用者名）は表示するときの名前で、変更すると過去の通知の表示も変わる。
+1行目は種類と対象から組み立てる。2行目（補足）は、対象から組み立てられるものだけを出し、それ以外の種類では出さない（`notifications.decision.second-line-from-target`）。例外は一括拒否の理由で、通知の側に持つ。種類の言葉とアイコンは画面モックの通知のボードに従う。名前（セッション名・フィードバックの題名・利用者名）は表示するときの名前で、変更すると過去の通知の表示も変わる。
 
 | 種類 | 種類の言葉 | 1行目 | 2行目 | 押すと移る先 |
 |------|------|------|------|------|
@@ -223,6 +223,9 @@ GM（募集したセッションの作成者）:
 | スケジュールの提出の依頼（再調整） | スケジュール | 「セッション名」の日程を調整し直します。スケジュールを出してください | なし | スケジュールの提出の画面 |
 | 日程が確定した | 日程 | 「セッション名」の日程が決まりました | 確定している日程の日時 | セッション詳細 |
 | セッションが中止された | 中止 | 「セッション名」が中止になりました | なし | セッション詳細 |
+| シナリオが決まった・変わった | シナリオ | 「セッション名」のシナリオが決まりました | シナリオ名 | セッション詳細 |
+| GM が交代した | 参加者 | 「セッション名」の GM が交代しました | なし | 全体公開ならセッション詳細。フォロワーのみなら移らない |
+| 承認待ちの申請がまとめて断られた | 参加申請 | 「セッション名」への参加申請は見送りになりました | 主催者が書いた理由（書いたとき） | 全体公開ならセッション詳細。フォロワーのみなら移らない |
 | キャラシの登録の依頼 | キャラシ提出 | 「セッション名」のキャラシを登録してください | なし | セッション詳細 |
 | フィードバックの状態が変わった | フィードバック | 「題名」が〜になりました | なし | フィードバックの詳細 |
 | 運営がコメントした | フィードバック | 「題名」に運営がコメントしました | そのコメントの先頭 | フィードバックの詳細 |
@@ -261,6 +264,18 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 「深海卓」が中止された通知は、1行目に「「深海卓」が中止になりました」と表示され、2行目は表示されない
+- id: notifications.display.scenario-decided
+  kind: behavior
+  status: active
+  statement: 「深海卓」のシナリオが「狂気山脈」に決まった通知は、1行目に「「深海卓」のシナリオが決まりました」、2行目にシナリオ名「狂気山脈」が表示される
+- id: notifications.display.keeper-replaced
+  kind: behavior
+  status: active
+  statement: 「深海卓」の GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」と表示され、2行目は表示されない
+- id: notifications.display.bulk-rejected
+  kind: behavior
+  status: active
+  statement: 「深海卓」で申請がまとめて断られた通知は、1行目に「「深海卓」への参加申請は見送りになりました」、主催者が理由を書いたときは2行目にその理由が表示される
 - id: notifications.display.character-sheet-requested
   kind: behavior
   status: active
@@ -296,7 +311,15 @@ GM（募集したセッションの作成者）:
 - id: notifications.link.other-session
   kind: behavior
   status: active
-  statement: 参加申請が届いた通知とスケジュールの提出の依頼を除く、セッションの通知を押すと、そのセッションの詳細に移る
+  statement: 参加申請が届いた通知・スケジュールの提出の依頼・一括拒否の通知・GM が交代した通知を除く、セッションの通知を押すと、そのセッションの詳細に移る
+- id: notifications.link.left-session-public
+  kind: behavior
+  status: active
+  statement: 全体公開のセッションの、一括拒否の通知か GM が交代した通知を押すと、そのセッションの詳細に移る
+- id: notifications.link.left-session-followers-only
+  kind: behavior
+  status: active
+  statement: フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知を押しても、ほかの画面に移らず通知の一覧のまま残る
 - id: notifications.link.feedback
   kind: behavior
   status: active
@@ -325,6 +348,10 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: プレイヤーがセッションに参加を申請すると、そのセッションの作成者に、参加申請が届いた通知が1件作られる
+- id: notifications.create.application-received-keeper
+  kind: invariant
+  status: active
+  statement: 作成者でない GM がいるセッションに、利用者がどの枠でも参加を申請すると、その GM にも、参加申請が届いた通知が1件作られる
 - id: notifications.create.application-approved
   kind: invariant
   status: active
@@ -341,6 +368,10 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 確定した参加者が辞退すると、セッションの作成者に、辞退の通知が1件作られる
+- id: notifications.create.participant-withdrawn-keeper
+  kind: invariant
+  status: active
+  statement: 作成者でない GM がいるセッションで、GM 以外の確定した参加者が辞退すると、その GM にも、辞退の通知が1件作られる
 - id: notifications.create.no-notice-on-application-withdrawal
   kind: invariant
   status: active
@@ -353,6 +384,22 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 日程が確定する、または確定している日程が変わると、確定した参加者それぞれに、日程が確定した通知が1件ずつ作られる
+- id: notifications.create.scenario-decided
+  kind: invariant
+  status: active
+  statement: 主催者がセッションにシナリオを設定するか、決まっていたシナリオを別のシナリオに変えると、確定した参加者と申請中の利用者それぞれに、シナリオが決まった通知が1件ずつ作られる
+- id: notifications.create.keeper-replaced
+  kind: invariant
+  status: active
+  statement: GM の枠の申請の承認で GM が置き換わると、前の GM に、GM が交代した通知が1件作られる
+- id: notifications.create.no-notice-on-scenario-cleared
+  kind: invariant
+  status: active
+  statement: 主催者がセッションのシナリオを解除して未定に戻しても、シナリオが決まった通知は作られない
+- id: notifications.create.bulk-rejected
+  kind: invariant
+  status: active
+  statement: 主催者が承認待ちの申請をまとめて拒否すると、断られた申請者それぞれに、申請が見送られた通知が1件ずつ作られる
 - id: notifications.create.session-cancelled
   kind: invariant
   status: active
@@ -409,6 +456,8 @@ GM（募集したセッションの作成者）:
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 利用者が入力する項目は無い。失敗しうる操作は、既読にする操作とキャラシの登録を促す操作。
 
 | 操作 | 失敗したときの扱い |
@@ -433,6 +482,34 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+- id: notifications.error.list-load
+  kind: behavior
+  status: active
+  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
+- id: notifications.error.viewer-check
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
+- id: notifications.error.bell-initial-load
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が画面を開きベル用の通知の取得に失敗すると、未読0件として表示されず、通知を確認できなかったことが分かる
+- id: notifications.error.bell-refresh
+  kind: behavior
+  status: active
+  statement: ベルの通知を取り直す処理に失敗すると、最後に取得できた未読件数と通知の表示は残り、最新の状態を確認できなかった旨が表示される
+- id: notifications.error.bell-mark
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗している間は、パネルを開かなくても、PCとスマホのベルに確認できていないことを示す印が表示される
+- id: notifications.error.bell-retry
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗しているとき、PCのパネルの「再試行」を押して取得に成功すると、未読の件数と通知が表示され、確認できなかった旨の表示が消える
+- id: notifications.read.error-reason
+  kind: behavior
+  status: active
+  statement: 既読にする操作が、ログインが切れていたか利用者を確認できなかったために失敗すると、既読にできなかったことに続けて、その理由（requirements-auth-viewer.md の 7 の文言）が表示される
 ```
 
 ## 8. 非機能要件
@@ -450,6 +527,10 @@ GM（募集したセッションの作成者）:
   kind: constraint
   status: active
   statement: 通知のパネルが開いているときに Escape キーを押すとパネルが閉じ、フォーカスが通知のボタンに戻る
+- id: notifications.a11y.no-link-row
+  kind: constraint
+  status: active
+  statement: 押しても移る先が無い通知の行（フォロワーのみのセッションの一括拒否と GM の交代）は、リンクとしてもボタンとしても読み上げられない
 - id: notifications.remind.once-per-day
   kind: constraint
   status: active
@@ -528,7 +609,7 @@ GM（募集したセッションの作成者）:
   reason: 統合はアプリに操作が無く、運営がダッシュボードで直接書き換えている。確定した日程を調整中に戻す操作も無い。操作した人が分からない書き込みでは通知を作らない（自分への通知を避けられず、テストの fixture でも通知ができてしまう）。2026-12-12 に利用者が決めた
 - id: notifications.decision.second-line-from-target
   status: accepted
-  decision: 行の2行目は、対象から組み立てられる補足だけを出す（日程の日時、コメントの本文の先頭、統合先の題名）。そのため、コメントの通知はどのコメントかを持つ
+  decision: 行の2行目は、対象から組み立てられる補足だけを出す（日程の日時、コメントの本文の先頭、統合先の題名、シナリオ名）。そのため、コメントの通知はどのコメントかを持つ。例外は一括拒否の理由で、申請の行が拒否で消えるため通知の側に持つ（sessions.decision.participation-bulk-reject-notice）
   reason: ユーザーの判断（2026-12-12）。固定の案内文より、行を開かずに中身が分かる
   rejected:
     - 1行目だけにする: 日程の日時やコメントの中身を見るために、毎回画面を移る必要がある
@@ -564,8 +645,8 @@ GM（募集したセッションの作成者）:
   reason: 狭い画面に幅400のパネルを出すと通知の画面とほぼ同じになり、2つを持つ意味が無い。「すべて既読にする」も通知の画面にある
 - id: notifications.decision.recipients
   status: accepted
-  decision: 参加申請と辞退の通知はセッションの作成者に、キャンセルの通知は確定した参加者と申請中の利用者に、日程の通知は確定した参加者に届ける。承認前の申請の取り下げは通知しない
-  reason: 取り下げは承認前なので GM への通知は要らない（requirements-session-flow.md 4章）。キャンセルは、申請中の人も予定を立てているため知らせる
+  decision: 参加申請と辞退の通知はセッションの作成者と GM に（同じ人なら1件）、キャンセルとシナリオが決まった・変わった通知は確定した参加者と申請中の利用者に、日程の通知は確定した参加者に、一括拒否の通知は断られた申請者に、GM が交代した通知は前の GM に届ける。承認前の申請の取り下げは通知しない
+  reason: 申請と辞退は、承認の権限を持つ主催者（作成者と GM）が知る必要がある。作成者だけにすると、作成者でない GM が申請に気づけない（2026-12-19 にユーザーが決めた）。取り下げは承認前なので GM への通知は要らない（取り下げは申請中のときだけできる。sessions.participation.rule.cancel-pending-only）。キャンセルは、申請中の人も予定を立てているため知らせる
 - id: notifications.decision.list-all-show-in-pages
   status: accepted
   decision: 通知の画面は180日分の通知を1回で取得し、種類と「未読だけ / すべて」の絞り込みは画面の中で行う。表示は新しい順に30件ずつで、「もっと見る」で続きを出す
@@ -586,6 +667,10 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる
   reason: 2026-12-14 に利用者が決めた。「すべて既読にする」のように行に結びつかない操作の失敗も同じ場所に出せる
+- id: notifications.decision.bell-failure-mark
+  status: accepted
+  decision: ベル用の通知を確認できていないことは、件数のバッジとは別の印（ベルの右下の「!」）で表し、アクセシブル名にも入れる。最初の取得の失敗では件数と「すべて既読にする」を出さず、取り直しの失敗では前の件数と通知を残す
+  reason: 2026-12-23 に利用者が画面モックで決めた。スマホのベルはパネルを開かないので、ベルだけで分かるようにする
 - id: notifications.decision.remind-no-targets
   status: accepted
   decision: キャラシが未登録のプレイヤーがいないとき、登録を促すボタンは押せない状態で出し、未登録のプレイヤーがいないことを添える。直接呼ばれてもサーバーは受け付けず、1日1回の回数も使わない

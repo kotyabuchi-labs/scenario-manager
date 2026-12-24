@@ -1,26 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useId, useReducer, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
-import { equals, isNil } from 'ramda';
+import { equals } from 'ramda';
 
 import { getRecruitmentFilterChips } from './activeFilters';
-import { type SearchFormValues, searchFormSchema } from './schema';
+import { RecruitmentFilterFields } from './RecruitmentFilterFields';
+import {
+  DEFAULT_SEARCH_FORM_VALUES,
+  type SearchFormValues,
+  searchFormSchema,
+} from './schema';
 import * as styles from './styles';
 
-import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
 import {
   BrowseFilterClearButton,
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { Chip } from '@/components/elements/Chip';
-import { Checkbox } from '@/components/elements/checkbox';
-import { DatePicker, parseDate } from '@/components/elements/date-picker';
-import { Input } from '@/components/elements/input';
-import { SessionPhases } from '@/db/enum';
 
 import type { ScenarioSystem } from '@/app/(main)/sessions/interface';
 
@@ -32,25 +30,6 @@ export type RecruitmentFiltersProps = {
   variant?: 'panel' | 'sheet';
 };
 
-const PHASE_HINTS = {
-  RECRUITING: '参加を申請できる',
-  PREPARATION: '募集を締め切り、準備中',
-};
-
-const DATE_FIELDS = [
-  { name: 'dateFrom', label: 'から', accessibleLabel: '開催日の開始' },
-  { name: 'dateTo', label: 'まで', accessibleLabel: '開催日の終了' },
-] as const;
-
-const toDatePickerValue = (value: string | undefined) => {
-  if (isNil(value) || value === '') return [];
-  try {
-    return [parseDate(value)];
-  } catch {
-    return [];
-  }
-};
-
 /** 募集の条件を編集し、検証に通った操作をその場で反映する。 */
 export const RecruitmentFilters = ({
   systems,
@@ -59,11 +38,7 @@ export const RecruitmentFilters = ({
   onClear,
   variant = 'panel',
 }: RecruitmentFiltersProps) => {
-  const id = useId();
-  const titleId = `${id}-title`;
-  const keywordId = `${id}-keyword`;
-  const dateHintId = `${id}-date-hint`;
-  const dateErrorId = `${id}-date-error`;
+  const titleId = useId();
   const receivedValues = useRef<SearchFormValues | null>(null);
   const appliedValues = useRef(values);
   const revision = useRef(0);
@@ -71,18 +46,17 @@ export const RecruitmentFilters = ({
     (key: number) => key + 1,
     0,
   );
+  const methods = useForm<SearchFormValues>({
+    resolver: zodResolver(searchFormSchema),
+    defaultValues: values,
+  });
   const {
-    register,
     getValues,
-    setValue,
     reset,
     trigger,
     watch,
     formState: { errors },
-  } = useForm<SearchFormValues>({
-    resolver: zodResolver(searchFormSchema),
-    defaultValues: values,
-  });
+  } = methods;
 
   const resetFilters = useCallback(
     (next: SearchFormValues) => {
@@ -107,11 +81,11 @@ export const RecruitmentFilters = ({
 
   const draft = watch();
   const canClear = getRecruitmentFilterChips(draft, systems).length > 0;
-  const dateError = errors.dateFrom?.message;
 
   const handleApply = async (includeKeyword = false) => {
     const currentRevision = ++revision.current;
-    const isValid = await trigger();
+    // キーワードを確定しない操作は、書きかけのキーワードの長さで止めない
+    const isValid = await trigger(includeKeyword ? undefined : 'dateFrom');
     if (!isValid || currentRevision !== revision.current) return;
 
     const current = getValues();
@@ -131,15 +105,8 @@ export const RecruitmentFilters = ({
 
   const handleClear = () => {
     revision.current += 1;
-    const defaults = {
-      systems: [],
-      phases: [...PUBLIC_SEARCH_PHASES],
-      dateFrom: '',
-      dateTo: '',
-      q: '',
-    };
-    appliedValues.current = defaults;
-    resetFilters(defaults);
+    appliedValues.current = DEFAULT_SEARCH_FORM_VALUES;
+    resetFilters(DEFAULT_SEARCH_FORM_VALUES);
     onClear();
   };
 
@@ -159,118 +126,18 @@ export const RecruitmentFilters = ({
           actions={clearButton}
         />
       )}
-      <div>
-        <label htmlFor={keywordId} className={styles.srOnly}>
-          キーワード
-        </label>
-        <Input
-          id={keywordId}
-          type="search"
-          enterKeyHint="search"
-          focusStyle="field"
-          size="lg"
-          prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
-          placeholder="セッション名・募集文・シナリオ名"
-          {...register('q')}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            void handleApply(true);
-          }}
+      <FormProvider {...methods}>
+        <RecruitmentFilterFields
+          systems={systems}
+          keywordError={errors.q?.message}
+          dateError={errors.dateFrom?.message}
+          datePickerKey={datePickerKey}
+          portalled={!isSheet}
+          phaseSurface="card"
+          onSelect={() => void handleApply()}
+          onKeywordEnter={() => void handleApply(true)}
         />
-      </div>
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>状態</legend>
-        {PUBLIC_SEARCH_PHASES.map((phase) => (
-          <Checkbox
-            key={phase}
-            checked={draft.phases.includes(phase)}
-            className={styles.phaseOption}
-            onCheckedChange={({ checked }) => {
-              const phases = getValues('phases');
-              setValue(
-                'phases',
-                PUBLIC_SEARCH_PHASES.filter((value) =>
-                  value === phase ? checked === true : phases.includes(value),
-                ),
-              );
-              void handleApply();
-            }}
-          >
-            <span className={styles.phaseLabel}>
-              <span>{SessionPhases[phase].label}</span>
-              <span className={styles.hint}>{PHASE_HINTS[phase]}</span>
-            </span>
-          </Checkbox>
-        ))}
-      </fieldset>
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>ゲームシステム</legend>
-        <div className={styles.systems}>
-          {systems.map(({ systemId, name }) => (
-            <Chip
-              key={systemId}
-              label={name}
-              selected={draft.systems.includes(systemId)}
-              onClick={() => {
-                const selectedSystems = getValues('systems');
-                setValue(
-                  'systems',
-                  selectedSystems.includes(systemId)
-                    ? selectedSystems.filter((value) => value !== systemId)
-                    : [...selectedSystems, systemId],
-                );
-                void handleApply();
-              }}
-            />
-          ))}
-        </div>
-      </fieldset>
-      <fieldset
-        className={styles.fieldset}
-        aria-describedby={
-          dateError ? `${dateHintId} ${dateErrorId}` : dateHintId
-        }
-      >
-        <legend className={styles.legend}>開催日</legend>
-        {DATE_FIELDS.map(({ name, label, accessibleLabel }) => {
-          const inputId = `${id}-${name}`;
-          const labelId = `${inputId}-label`;
-          return (
-            <div key={name} className={styles.dateRow}>
-              <label
-                id={labelId}
-                htmlFor={inputId}
-                className={styles.dateLabel}
-              >
-                <span className={styles.srOnly}>{accessibleLabel} </span>
-                {label}
-              </label>
-              <DatePicker
-                key={datePickerKey}
-                ids={{ input: () => inputId, label: () => labelId }}
-                name={name}
-                invalid={!isNil(dateError)}
-                focusStyle="field"
-                portalled={!isSheet}
-                value={toDatePickerValue(draft[name])}
-                onValueChange={({ valueAsString }) => {
-                  setValue(name, valueAsString[0] ?? '');
-                  void handleApply();
-                }}
-              />
-            </div>
-          );
-        })}
-        <p id={dateHintId} className={styles.dateHint}>
-          日程が未定の募集は、開催日を指定すると外れます
-        </p>
-        {dateError && (
-          <p id={dateErrorId} role="alert" className={styles.dateError}>
-            {dateError}
-          </p>
-        )}
-      </fieldset>
+      </FormProvider>
     </form>
   );
 

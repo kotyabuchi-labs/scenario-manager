@@ -14,8 +14,10 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getAppLogger } from '@/lib/logger';
+import { ok, type Result } from '@/types/result';
 
 import type { InfiniteData } from '@tanstack/react-query';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { SearchResult } from '../../interface';
 
 const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
@@ -103,19 +105,23 @@ beforeEach(() => {
 });
 
 describe('ScenarioFavoriteButton', () => {
-  it.each([
-    false,
-    true,
-  ])('お気に入りが %s のときもシナリオ名でボタンを識別できる', (isFavorite) => {
-    setup(isFavorite);
+  it(
+    'シナリオ名でボタンを識別でき、お気に入りかどうかを aria-pressed で伝える',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.favorite-name'] },
+    },
+    () => {
+      setup(false);
+      setup(true);
 
-    expect(
-      screen.getByRole('button', { name: buttonName, pressed: isFavorite }),
-    ).toBeVisible();
-  });
+      const [off, on] = screen.getAllByRole('button', { name: buttonName });
+      expect(off).toHaveAttribute('aria-pressed', 'false');
+      expect(on).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
   it('保存だけを待ち、一覧の再取得が終わる前に操作できる', async () => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     const refetch = Promise.withResolvers<void>();
     vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
       request.promise,
@@ -144,7 +150,7 @@ describe('ScenarioFavoriteButton', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(queryClient.getQueryData(listOptions.queryKey)).toEqual(cachedList);
 
-    await act(async () => request.resolve());
+    await act(async () => request.resolve(ok(undefined)));
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith(
       { queryKey: scenarioListKeys.all },
       { throwOnError: true },
@@ -187,7 +193,7 @@ describe('ScenarioFavoriteButton', () => {
   });
 
   it('保存に失敗すると押下状態を戻して失敗を伝える', async () => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<Result<void, SaveFailure>>();
     vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
       request.promise,
     );
@@ -211,7 +217,9 @@ describe('ScenarioFavoriteButton', () => {
   });
 
   it('一覧の再取得に失敗しても、保存した表示とキャッシュを保持する', async () => {
-    vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValueOnce(undefined);
+    vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValueOnce(
+      ok(undefined),
+    );
     const logger = getAppLogger(['app', 'scenarios']);
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
     const refetchError = new Error('一覧の再取得に失敗');

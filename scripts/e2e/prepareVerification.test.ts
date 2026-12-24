@@ -2,10 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { ledgerSchema } from '../../e2e/ledger/schema';
+import { readCiFailedCheck } from './ciCheckFailure';
 import { discoverySchema } from './discoverySchema';
 import { inventoryFixture } from './fixtures/selection';
+import { buildInventory } from './inventory';
 import { legacyKey } from './legacy';
-import { prepareVerification } from './prepareVerification';
+import {
+  prepareVerification,
+  prepareVerificationDetails,
+} from './prepareVerification';
 
 const mocks = vi.hoisted(() => ({
   capture: vi.fn(),
@@ -37,7 +42,9 @@ vi.mock('./requirements', () => ({ validateLedger: mocks.validate }));
 vi.mock('./inventory', () => ({
   buildInventory: vi.fn(() => inventoryFixture()),
 }));
-vi.mock('./source', () => ({ loadSource: vi.fn(() => ({})) }));
+vi.mock('./source', () => ({
+  loadProductAndStorySources: vi.fn(() => [{}, {}]),
+}));
 vi.mock('./scheduleCheckExpectations', () => ({
   createScheduleExpectations: mocks.schedule,
 }));
@@ -121,6 +128,96 @@ beforeEach(() => {
 });
 
 describe('verification準備の失敗境界', () => {
+  it('同一入力で共通列挙を再利用してもappはruntime configで再列挙する', async () => {
+    const { inputs } = fixture();
+    const discovery = (profile: string) =>
+      discoverySchema.parse({
+        schemaVersion: 1,
+        profile,
+        projects: [],
+        tests: [],
+        errors: [],
+      });
+    const integration = {
+      schemaVersion: 1 as const,
+      runner: {
+        name: 'vitest' as const,
+        version: '3.2.4' as const,
+        project: 'integration' as const,
+        pool: 'threads' as const,
+        fileParallelism: false as const,
+        maxWorkers: 1 as const,
+        includeTaskLocation: true as const,
+      },
+      config: 'vitest.integration.collect.config.ts' as const,
+      registrations: [],
+      discovery: discovery('integration'),
+    };
+    // fixtureのfingerprintは既存のcompare mockで検証する。
+    const shared = {
+      inputs: {
+        schemaVersion: 1 as const,
+        algorithm: 'sha256' as const,
+        root: 'fixture-root',
+        rules: 'fixed-input-scope-v1-next16-template-v1' as const,
+        files: [],
+        digest: inputs.digest,
+      },
+      collection: {
+        inventory: inventoryFixture(),
+        isolated: discovery('isolated'),
+        storybook: discovery('storybook'),
+        integration,
+      },
+    };
+    const result = await prepareVerificationDetails('fixture-root', shared);
+    expect(result.discoveries.map(({ profile }) => profile)).toEqual([
+      'app',
+      'isolated',
+      'storybook',
+      'integration',
+    ]);
+    expect(mocks.discover).toHaveBeenCalledExactlyOnceWith({
+      root: 'fixture-root',
+      profile: 'app',
+      config: 'playwright.legacy-local.config.ts',
+    });
+    expect(mocks.integration).not.toHaveBeenCalled();
+    expect(mocks.validate).toHaveBeenCalledOnce();
+    expect(mocks.schedule).toHaveBeenCalledOnce();
+    expect(mocks.integrationExpected).toHaveBeenCalledOnce();
+    expect(mocks.origins).toHaveBeenCalledOnce();
+    expect(mocks.plan).toHaveBeenCalledOnce();
+    expect(mocks.compare).toHaveBeenCalledTimes(2);
+
+    mocks.compare.mockReturnValueOnce({
+      added: [],
+      removed: [],
+      changed: ['e2e/spec.ts'],
+    });
+    await expect(
+      prepareVerificationDetails('fixture-root', shared),
+    ).rejects.toSatisfy(
+      (error) => readCiFailedCheck(error) === 'inputs-changed',
+    );
+    expect(mocks.discover).toHaveBeenCalledTimes(1);
+
+    // 目録だけを受け取った場合は、抽出を省き、ほかの一覧は列挙する。
+    vi.mocked(buildInventory).mockClear();
+    mocks.discover.mockClear();
+    await prepareVerificationDetails('fixture-root', {
+      inputs: shared.inputs,
+      collection: { inventory: shared.collection.inventory },
+    });
+    expect(buildInventory).not.toHaveBeenCalled();
+    expect(mocks.discover.mock.calls.map(([{ profile }]) => profile)).toEqual([
+      'app',
+      'isolated',
+      'storybook',
+    ]);
+    expect(mocks.integration).toHaveBeenCalledOnce();
+  });
+
   it('legacy全4projectの選択を明示extraへ保持し、実discoveryと対応させる', async () => {
     fixture();
     const tests = legacyProjectSchema.options.map((project) => ({
@@ -286,7 +383,6 @@ describe('verification準備の失敗境界', () => {
       root: 'fixture-root',
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
   });
 

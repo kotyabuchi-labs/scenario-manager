@@ -22,8 +22,15 @@ type NotificationCaseDefinition = {
   session: 'created' | 'rpc';
   /** セッションの参加者になる actor の組。 */
   participants: readonly FixtureActor['kind'][];
-  /** fixture が作るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。 */
-  feedback: { vote: boolean; officialComment: boolean } | null;
+  /**
+   * case が終わったときに残るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。
+   * element は、画面から選んだ要素が付いた投稿か。
+   */
+  feedback: {
+    vote: boolean;
+    officialComment: boolean;
+    element?: boolean;
+  } | null;
   /** 運営が状態を変え、状態の履歴ができてよいか。 */
   statusHistory: boolean;
 };
@@ -50,6 +57,21 @@ const REMIND_SESSION = {
   feedback: null,
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
+
+/** 利用者の行だけを見る case（DM通知の設定、公開しない列）のセッション。 */
+const USER_ROW_SESSION = {
+  session: 'created',
+  participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+  feedback: null,
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
+
+/** フィードバックの作成と要素の case のセッション。投稿は Action・RPC か fixture が作る。 */
+const FEEDBACK_SESSION = {
+  session: 'created',
+  participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators' | 'feedback'>;
 
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
@@ -223,6 +245,81 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
   },
+  // フィードバックの作成と、要素の読み書きの権限。
+  'feedback-create-all-or-nothing': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-text-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-image-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-app-version': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-app-version-format': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-elements-read': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-elements-write-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-elements-one-per-post': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-rpc-shared-screenshot': {
+    operators: {
+      outsider: [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
   // フィードバックの削除。fixture は投稿者の投稿を作る（受付中でない投稿は variant で状態を変えて作る）。
   'feedback-delete': {
     operators: { 'creator-only': 'creator-only' },
@@ -249,6 +346,31 @@ export const NOTIFICATION_CASES: Readonly<
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
+  },
+  // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
+  'feedback-delete-images': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-delete-image-failed': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-element-image': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-element-image-moderator': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
   },
   // フィードバックの通知。投票した人（outsider）がいる投稿で、投稿者にだけ通知ができることを確かめる。
   'notifications-create-feedback-status-changed': {
@@ -447,6 +569,115 @@ export const NOTIFICATION_CASES: Readonly<
       ],
     },
     ...REMIND_SESSION,
+  },
+  // 利用者の公開しない列。セッションの参加者からの埋め込みも確かめる
+  'users-private-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'users-private-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'users-private-others-deny': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // 最終ログインの記録。セッションは使わない
+  'users-login-record': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-unregistered': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
+  'profile-dm-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-dm-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-dm-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-dm-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-dm-atomic': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  // 登録済みで未回答の利用者の、DM通知の確認への回答
+  'dm-answer-save': {
+    operators: {
+      'accept-and-decline': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'outsider' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-concurrent': {
+    operators: {
+      'several-tabs': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-account-switch': {
+    operators: {
+      'switched-account': [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-guest-deny': {
+    operators: {
+      anonymous: 'anonymous',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unregistered-deny': {
+    operators: {
+      unregistered: 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-own-only': {
+    operators: {
+      outsider: 'outsider',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-invalid': {
+    operators: {
+      'not-boolean': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-atomic': {
+    operators: {
+      'null-answer': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unavailable': {
+    operators: {
+      'auth-outage': 'creator-only',
+      'lookup-outage': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
   },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {

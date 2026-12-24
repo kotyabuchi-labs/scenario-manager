@@ -32,6 +32,7 @@ export default async function ProfilePage() {
         userName: user.userName,
         bio: user.bio ?? '',
       }}
+      discordDmEnabled={user.discordDmEnabled}
       account={account}
     />
   );

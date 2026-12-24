@@ -40,6 +40,16 @@
     ]
   },
   {
+    "id": "scenario-search",
+    "actors": [
+      "anonymous",
+      "creator-only",
+      "keeper-only",
+      "confirmed-player",
+      "outsider"
+    ]
+  },
+  {
     "id": "notification-inbox",
     "actors": ["applicant", "keeper-only"]
   },
@@ -96,11 +106,43 @@
     "actors": []
   },
   {
+    "id": "session-detail-operation-stories",
+    "actors": []
+  },
+  {
     "id": "page-primary-action-stories",
     "actors": []
   },
   {
     "id": "detail-card-action-stories",
     "actors": []
+  },
+  {
+    "id": "session-new-form-stories",
+    "actors": []
+  },
+  {
+    "id": "recruitment-list-operation-stories",
+    "actors": []
+  },
+  {
+    "id": "scenarios-browse-stories",
+    "actors": []
+  },
+  {
+    "id": "sessions-browse-stories",
+    "actors": []
+  },
+  {
+    "id": "scenario-new-form-stories",
+    "actors": []
+  },
+  {
+    "id": "scenario-create",
+    "actors": ["creator-only"]
+  },
+  {
+    "id": "feedback-element",
+    "actors": ["creator-only", "outsider", "moderator"]
   }
 ]

@@ -24,6 +24,13 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
     variant: 'recipient',
     projects: ['chromium'],
   },
+  // プロフィール設定で切り替えた Discord DM通知が、開き直しても残る（profile.dm.persists）
+  'profile-dm-persists': { variant: 'recipient' },
+  // DM通知の確認は、次のDiscordのログインで出て、どちらで答えても再ログインで出ない（auth.dm.existing-prompt など）
+  'dm-prompt-accept': { variant: 'recipient' },
+  'dm-prompt-decline': { variant: 'recipient' },
+  // 別のタブでログアウトしてから答えると、保存しなかったと知らせる（auth.dm.existing-viewer-changed）
+  'dm-prompt-signed-out': { variant: 'recipient' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

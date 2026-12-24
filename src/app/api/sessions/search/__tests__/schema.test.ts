@@ -43,6 +43,7 @@ describe('publicSessionSearchSchema', () => {
     { sort: 'invalid' },
     { limit: '0' },
     { offset: '-1' },
+    { q: 'あ'.repeat(201) },
   ])('不正な条件を拒否する: %j', (input) => {
     expect(publicSessionSearchSchema.safeParse(input).success).toBe(false);
   });

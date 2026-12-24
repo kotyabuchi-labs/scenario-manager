@@ -2,7 +2,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import {
   SCHEDULE_EVIDENCE_TEST_COUNT,
@@ -14,7 +13,7 @@ import { loadLedger } from './ledger';
 import * as requirements from './requirements';
 import { validateLedger } from './requirements';
 import { prepareScheduleCheck } from './scheduleCheck';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { projectSurfaceGraph, withSurfaceNodes } from './surfaceProjection';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
@@ -79,6 +78,14 @@ export async function cancelApplicationAction() {}`,
     'src/components/blocks/NotificationRow/NotificationRow.tsx',
     'export function NotificationRow() { return <li><a href="/">通知</a></li> }',
   );
+  fixture.write(
+    'src/app/(main)/scenarios/new/page.tsx',
+    'export default function ScenarioNewPage() { return <main>登録</main> }',
+  );
+  fixture.write(
+    'src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx',
+    'export function FeedbackElementInfo() { return <section>選ばれた要素</section> }',
+  );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
   fixture.write(
     votePage,
@@ -87,8 +94,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   );
 
   const sourceInventory = buildInventory(
-    loadSource(fixture.root),
-    loadStorySurfaceContext(fixture.root),
+    ...loadProductAndStorySources(fixture.root),
   );
   const value = scheduleEvidenceFixture();
   const confirm = value.ledger.scenarios
@@ -103,11 +109,27 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   const voteTarget = vote?.checks.find(({ target }) =>
     target.startsWith('surface:'),
   );
-  // 通知の受け手の case はどれも同じ行の関数を同じ条件で確かめるので、契約は最初の case から1つ作る
+  // 通知の受け手とシナリオの登録の case は、それぞれ同じ対象を同じ条件で確かめるので、契約は最初の case から1つ作る
   const inbox = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
     .find(({ fixture: id }) => id === 'notification-inbox');
-  if (!confirm || !application || !vote || !voteTarget || !inbox)
+  const create = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ fixture: id }) => id === 'scenario-create');
+  // 要素つきの投稿は case ごとに開く人が違うので、契約の条件は両方の case を合わせる
+  const elements = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .filter(({ fixture: id }) => id === 'feedback-element');
+  const [element] = elements;
+  if (
+    !confirm ||
+    !application ||
+    !vote ||
+    !voteTarget ||
+    !inbox ||
+    !create ||
+    !element
+  )
     throw new Error('隔離検査のfixtureがありません');
 
   // 投票の合成ルートだけ、厳密な本番契約が要求する固定IDへ差し替える。
@@ -155,8 +177,23 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   value.ledger.fixtures.push(
     { id: 'feedback-vote', actors: ['creator-only', 'outsider'] },
     { id: 'notification-inbox', actors: ['applicant', 'keeper-only'] },
+    { id: 'scenario-create', actors: ['creator-only'] },
+    {
+      id: 'feedback-element',
+      actors: ['creator-only', 'outsider', 'moderator'],
+    },
   );
-  value.ledger.contracts = [confirm, application, vote, inbox].flatMap((item) =>
+  value.ledger.contracts = [
+    confirm,
+    application,
+    vote,
+    inbox,
+    create,
+    {
+      ...element,
+      executions: elements.flatMap(({ executions }) => executions),
+    },
+  ].flatMap((item) =>
     item.checks.map(({ target, aspect }) => ({
       target,
       classification: aspect === 'render' ? 'support' : 'write',
@@ -172,6 +209,22 @@ export default function FeedbackPage() { return <VoteButton /> }`,
       notApplicable: [],
     })),
   );
+  // ログインが切れた申請は、往復の case と同じ申請の Action の契約に権限の観点を足す
+  const signedOut = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'session-application-signed-out');
+  const applyContract = value.ledger.contracts.find(
+    ({ target }) => target === signedOut?.checks[0]?.target,
+  );
+  if (!signedOut || !applyContract)
+    throw new Error('参加申請の失敗のfixtureがありません');
+  applyContract.requirements.push({
+    aspect: 'authorization',
+    layers: ['browser'],
+    expectation: '操作結果を照合する',
+    basis: ['docs/fixture.md'],
+    executions: signedOut.executions,
+  });
   const ledger = value.ledger;
   for (const [name, contents] of Object.entries({
     'profiles.json': ledger.profiles,
@@ -182,7 +235,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(7);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(9);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(

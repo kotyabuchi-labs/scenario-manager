@@ -1,0 +1,8 @@
+[
+  "sessions.new.error.member-search",
+  "sessions.new.error.required-data",
+  "sessions.new.error.save",
+  "sessions.new.error.scenario-search",
+  "sessions.new.error.smart-filter",
+  "sessions.new.rule.filter-failure"
+]

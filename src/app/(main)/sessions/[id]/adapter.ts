@@ -4,6 +4,7 @@ import { ulid } from 'ulid';
 import { characterSheetRequestStatusSchema } from './schema';
 
 import { SchedulePhases, SessionPhases } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import {
   formatSessionDateLong,
@@ -33,6 +34,9 @@ import type {
 type SessionLinkType = Database['public']['Enums']['session_link_type'];
 
 const logger = getAppLogger(['app', 'sessions']);
+
+const STALE_SESSION_MESSAGE =
+  'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください';
 
 // ========================================
 // プライベートヘルパー: DB結果の変換関数
@@ -112,7 +116,7 @@ export const getSessionDetail = async (
           keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
           creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
           scenarios(*, scenario_systems(*)),
-          session_participants(*, users(*)),
+          session_participants(*, users(user_id, user_name, nickname, image)),
           session_links(*)
         `)
         .eq('game_session_id', sessionId)
@@ -275,7 +279,7 @@ export const getSessionPhase = async (
     }
 
     if (isNil(data)) {
-      return err(new Error('セッションが見つかりません'));
+      return err(userFacingError('セッションが見つかりません'));
     }
 
     return ok(data.session_phase);
@@ -309,7 +313,7 @@ export const updateSessionPhase = async (
     }
 
     if (!updatedSessions || updatedSessions.length === 0) {
-      return err(new Error('Conflict: session was modified'));
+      return err(userFacingError(STALE_SESSION_MESSAGE));
     }
 
     return ok(undefined);
@@ -356,7 +360,7 @@ export const completeSession = async (
     }
 
     if (!updatedSessions || updatedSessions.length === 0) {
-      return err(new Error('Conflict: session was modified'));
+      return err(userFacingError(STALE_SESSION_MESSAGE));
     }
 
     return ok(undefined);
@@ -419,7 +423,7 @@ export const updateSessionBasicInfo = async (
     }
 
     if (isNil(current)) {
-      return err(new Error('セッションが見つかりません'));
+      return err(userFacingError('セッションが見つかりません'));
     }
 
     // remaining_seat_count の計算（maxParticipantCount=0 は「制限なし」）
@@ -446,7 +450,9 @@ export const updateSessionBasicInfo = async (
       newRemaining = data.maxParticipantCount - occupiedSeats;
 
       if (newRemaining < 0) {
-        return err(new Error('参加上限を現在の参加者数以下に設定できません'));
+        return err(
+          userFacingError('参加上限を現在の参加者数以下に設定できません'),
+        );
       }
     } else {
       // 有限→有限: デルタ計算
@@ -454,7 +460,9 @@ export const updateSessionBasicInfo = async (
       newRemaining = current.remaining_seat_count + delta;
 
       if (newRemaining < 0) {
-        return err(new Error('参加上限を現在の参加者数以下に設定できません'));
+        return err(
+          userFacingError('参加上限を現在の参加者数以下に設定できません'),
+        );
       }
     }
 
@@ -476,14 +484,14 @@ export const updateSessionBasicInfo = async (
     if (error) {
       // FK違反（存在しないシナリオID）: PostgreSQL error code 23503
       if (error.code === '23503') {
-        return err(new Error('指定されたシナリオが見つかりません'));
+        return err(userFacingError('指定されたシナリオが見つかりません'));
       }
       logger.error`基本情報更新エラー: ${error.message}`;
       return err(new Error(error.message));
     }
 
     if (!updatedSessions || updatedSessions.length === 0) {
-      return err(new Error('Conflict: session was modified'));
+      return err(userFacingError(STALE_SESSION_MESSAGE));
     }
 
     return ok(undefined);
@@ -658,16 +666,16 @@ export const requestCharacterSheets = async (
     if (error) {
       // RPC の英語のメッセージは画面に出さず、ログにだけ残す
       logger.error`キャラシの依頼RPCエラー: ${error.message}`;
-      return err(new Error('キャラシの登録を促せませんでした'));
+      return err(userFacingError('キャラシの登録を促せませんでした'));
     }
     const parsed = characterSheetRequestStatusSchema.safeParse(data);
     if (!parsed.success) {
       logger.error`キャラシの依頼RPCの戻り値が不正: ${data}`;
-      return err(new Error('キャラシの依頼の結果を読めませんでした'));
+      return err(userFacingError('キャラシの依頼の結果を読めませんでした'));
     }
     return ok(parsed.data);
   } catch (e) {
     logger.error`requestCharacterSheets 予期しないエラー: ${e}`;
-    return err(new Error('キャラシの登録を促せませんでした'));
+    return err(userFacingError('キャラシの登録を促せませんでした'));
   }
 };

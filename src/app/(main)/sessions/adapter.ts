@@ -13,7 +13,6 @@ import {
   SessionPhases,
   SessionVisibilities,
 } from '@/db/enum';
-import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
@@ -21,7 +20,8 @@ import {
   compareSessionSchedules,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
-import { createClient, createDbClient } from '@/lib/supabase/server';
+import { quoteFilterValue } from '@/lib/supabase/filterValue';
+import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
@@ -54,27 +54,6 @@ import type { UpcomingListGroup } from './upcomingGroups';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * 現在のユーザーIDを取得
- */
-export const getCurrentUserId = async (): Promise<string | null> => {
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return null;
-    }
-
-    const result = await resolveCurrentAppUserIdByAuthUid(supabase, user.id);
-    return result.success ? result.data : null;
-  } catch {
-    return null;
-  }
-};
-
-/**
  * 公開セッションを検索
  */
 export const searchPublicSessions = async (
@@ -91,10 +70,10 @@ export const searchPublicSessions = async (
     const supabase = await createDbClient();
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
-    const { creatorId, systemIds } = params;
+    const { keeperId, systemIds } = params;
     // 主催中の募集には、シナリオ未登録のセッションも含める。
     const scenarioRelation =
-      isNil(creatorId) || (systemIds?.length ?? 0) > 0
+      isNil(keeperId) || (systemIds?.length ?? 0) > 0
         ? 'scenarios!inner'
         : 'scenarios';
 
@@ -112,7 +91,8 @@ export const searchPublicSessions = async (
           scenario_system_id,
           system:scenario_systems!inner(name, color)
         ),
-        keyword_scenario:scenarios()
+        keyword_scenario:scenarios(),
+        keeper_participant:session_participants()
       ` as const,
         { count: 'exact' },
       )
@@ -120,8 +100,21 @@ export const searchPublicSessions = async (
       // 公開検索には、閲覧者が誰でも全体公開のセッションだけを出す。
       .eq('visibility', SessionVisibilities.PUBLIC.value);
 
-    if (!isNil(creatorId)) {
-      query = query.eq('created_by_id', creatorId);
+    if (!isNil(keeperId)) {
+      // 作成後に決まった GM は keeper_id に入らないので、確定した GM の参加者も見る。
+      query = query
+        .eq('keeper_participant.user_id', keeperId)
+        .eq(
+          'keeper_participant.participant_type',
+          ParticipantTypes.KEEPER.value,
+        )
+        .eq(
+          'keeper_participant.participant_status',
+          ParticipantStatuses.CONFIRMED.value,
+        )
+        .or(
+          `keeper_id.eq.${quoteFilterValue(keeperId)},keeper_participant.not.is.null`,
+        );
     }
 
     // システムIDフィルタ
@@ -140,13 +133,13 @@ export const searchPublicSessions = async (
         ? keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         : `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
       // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
-      const quotedPattern = pattern.replace(/[\\"]/g, '\\$&');
+      const quotedPattern = quoteFilterValue(pattern);
 
       // 検索専用の空の埋め込みを使い、表示用のシナリオとシステム条件を保つ。
       query = query
         .filter('keyword_scenario.name', operator, pattern)
         .or(
-          `session_name.${operator}."${quotedPattern}",session_description.${operator}."${quotedPattern}",keyword_scenario.not.is.null`,
+          `session_name.${operator}.${quotedPattern},session_description.${operator}.${quotedPattern},keyword_scenario.not.is.null`,
         );
     }
 

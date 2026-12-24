@@ -22,7 +22,7 @@ argument-hint: "[plan-file-name]"
 - `docs/plans/` 内で一致するファイルを探す（拡張子 `.md` は省略可能）
 
 引数がない場合:
-- `docs/plans/` 直下の `.md` ファイル（完了した計画を置く `done/` は除く）を更新日時の降順で取得
+- `docs/plans/` 直下の `.md` ファイルを更新日時の降順で取得
 - **最新4件をユーザーに提示し、AskUserQuestion で選択させる**
 
 ```
@@ -98,15 +98,16 @@ TodoList の各タスクを上から順番に実行する。
 
 **実行フロー**:
 
-1. `pnpm check` で整形してから、`pnpm quality:changed --base <固定比較元> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（全件 shadow は PR の前に1回だけ流す。`tdd-workflow.md` の⑥）。計画が準備の Batch のゲートを区切りでまとめているなら、区切りの手前の Batch では `pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` に替え、区切りの Batch で、まとめた最初の Batch の開始時の HEAD を比較元にして流す（`plan-mode.md` の「準備の Batch のゲートを区切りでまとめる」）。ゲートの実行中は作業ツリーを書き換えない
+1. `pnpm check` で整形してから、`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテストと、入口・契約・criteria を変えたら `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` を流す。計画で区切りとした Batch（最終 Batch は必ず区切り）では、続けて `pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。全件の検査は PR の CI に任せる。ゲートの実行中は作業ツリーを書き換えない
 2. 同じ合否は `.claude/rules/testing-patterns.md` を正本にする。操作数・成功件数だけでassertionの十分性を決めず、拒否・失敗・再試行の反例をレビューする
 3. **閾値チェック**: `git diff HEAD --stat -- . ":(exclude)docs/"` でファイル数・変更行数を確認
 4. **閾値超え**（ファイル数 > 5 or 変更行数 > 100）の場合:
    - `/review-diff` を実行（Skill ツールで呼び出し）
    - 必須指摘があれば修正
-5. レビュー通過後（または閾値以下でスキップ時）に `/commit` でコミット
-6. **TaskUpdate** で Batch タスクを `completed` に変更
-7. 次の Batch に進む
+5. この Batch で決め事・仕様が変わったなら（ユーザーの回答、計画の決定事項の変更、レビューを受けた振る舞いの変更など）、要件定義書と関連する定義書に反映したかを確かめ、反映をこのコミットに入れる（`tdd-workflow.md` の「決め事・仕様が変わったら」）
+6. レビュー通過後（または閾値以下でスキップ時）に `/commit` でコミット
+7. **TaskUpdate** で Batch タスクを `completed` に変更
+8. 次の Batch に進む
 
 **最終 Batch 完了後は閾値に関係なく `/review-diff` を必ず実行する。** その前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える。Batch ごとの `/review-diff` はその Batch の差分しか見ないので、別の Batch で足したファイルどうしの重複は拾えない（`tdd-workflow.md` の⑤）。
 

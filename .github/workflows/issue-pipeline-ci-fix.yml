@@ -27,7 +27,9 @@ concurrency:
 jobs:
   prepare:
     name: 直しにいくかを決める
+    # Claude API の認証設定（WIF の Variables）が無い間は直しにいかない（本体と同じく待つだけにする）
     if: >-
+      vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != '' &&
       github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -66,7 +68,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write # Claude GitHub App のトークンを OIDC で受け取るため（その push で CI が動く）
+      id-token: write # OIDC トークンで Claude API（WIF）と Claude GitHub App のトークン（その push で CI が動く）を受け取るため
       actions: write # 失敗のログ・アーティファクトの取得と、CI の流し直し
     env:
       BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -107,7 +109,13 @@ jobs:
         uses: anthropics/claude-code-action@v1
         timeout-minutes: 70
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
+          # workflow_run は main の実行として扱われるので、main に絞った WIF のルールに一致する
+          # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           # 落ちた CI はパイプラインが Claude GitHub App で push した commit で動いている
           allowed_bots: claude
           # Claude は CI の検証役ではなく変更を書く側なので、手元と同じ動き（台帳の更新・比較元の指定）にする
@@ -158,6 +166,38 @@ jobs:
             --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/main)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push origin ${{ env.BRANCH }})" "Bash(gh pr view:*)"
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh pr close:*)" "Bash(gh pr edit:*)" "Bash(gh pr comment:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)" "Bash(gh run rerun:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["fixed","flaky","needs_info","failed"]},"summary":{"type":"string"}},"required":["status","summary"]}'
+
+      # claude-code-action は Claude の出力を隠すため、API エラーで止まっても理由がログに残らない。
+      # 実行記録の最後の結果から、エラーの種類と文言だけを出す（プロンプトや Claude の作業内容は出さない）。
+      # Claude が作業ツリーを書き換えうるので、スクリプトファイルにせずここに書く
+      - name: Claude が止まった理由をログに出す
+        if: failure() && steps.claude.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          if [ ! -f "$file" ]; then
+            echo "Claude の実行記録がない（Claude Code が起動する前に止まった）"
+            exit 0
+          fi
+          read -r api_error api_error_status < <(jq -r '
+            [.[] | select(.type == "result")] | last // {}
+            | "\(.api_error // "-" | gsub("[^a-z_]"; "")) \(.api_error_status // "-" | tostring | gsub("[^0-9]"; ""))"' "$file") || true
+          echo "::error title=Claude が止まった理由::api_error=${api_error:--} api_error_status=${api_error_status:--}"
+          # 記録の文字列がワークフローコマンドとして解釈されないよう、出力の間はコマンドを止める
+          token="stop-$(openssl rand -hex 16)"
+          echo "::stop-commands::$token"
+          jq -r '
+            [.[] | select(.type == "result")] | last
+            | if . == null then "結果の記録がない（Claude Code が結果を返す前に止まった）"
+              else
+                "subtype: \(.subtype)",
+                "is_error: \(.is_error)",
+                "terminal_reason: \(.terminal_reason // "-")",
+                "api_error: \(.api_error // "-")",
+                "api_error_status: \(.api_error_status // "-")",
+                (if .is_error == true then "result: \(.result // "" | .[0:1000])" else empty end)
+              end' "$file" || echo "実行記録を読めなかった"
+          echo "::$token::"
 
       # 結果を反映するスクリプトは default branch のものを、Claude が終わってから取り出す
       # （作業ツリーの版は Claude が書き換えうる）

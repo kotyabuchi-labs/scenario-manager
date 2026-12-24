@@ -112,14 +112,15 @@ describe.sequential('状態の変更Actionの利用者JWT境界', () => {
       title: '募集中から完了への遷移',
       phase: 'COMPLETED',
       stale: false,
-      message: 'RECRUITING から COMPLETED へのフェーズ遷移は許可されていません',
+      message: '今の状態ではこの操作はできません',
     },
     {
       variant: 'stale-updated-at',
       title: '古い更新日時での変更',
       phase: 'PREPARATION',
       stale: true,
-      message: 'Conflict: session was modified',
+      message:
+        'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
     },
   ] as const;
 

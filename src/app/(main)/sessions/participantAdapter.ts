@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -97,12 +98,14 @@ export const applyToSession = async (
       .maybeSingle();
 
     if (isNil(session)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
     }
 
     // 募集中かどうか確認
     if (session.session_phase !== SessionPhases.RECRUITING.value) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.RECRUITMENT_CLOSED));
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.RECRUITMENT_CLOSED),
+      );
     }
 
     // 既に申請済みかどうか確認
@@ -144,7 +147,7 @@ export const applyToSession = async (
           applicationMessage: input.applicationMessage ?? null,
         });
       }
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_APPLIED));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_APPLIED));
     }
 
     // 参加申請を作成
@@ -190,7 +193,7 @@ export const approveApplication = async (
     // GMかどうか確認（参加申請データの取得より先に認可チェック）
     const isGM = await isSessionManager(sessionId, gmUserId);
     if (!isGM) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
 
     // 参加申請の存在確認
@@ -202,21 +205,23 @@ export const approveApplication = async (
       .maybeSingle();
 
     if (isNil(participant)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND));
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND),
+      );
     }
 
     // 辞退済みの場合は承認不可
     if (
       participant.participant_status === ParticipantStatuses.WITHDRAWN.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
     }
 
     // 既に処理済みかどうか確認
     if (
       participant.participant_status === ParticipantStatuses.CONFIRMED.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     // PLAYER 承認時は残りPL募集席を確認（観戦は対象外）
@@ -233,7 +238,7 @@ export const approveApplication = async (
       }
 
       if (isNil(sessionCapacity) || sessionCapacity.remaining_seat_count <= 0) {
-        return err(new Error(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
+        return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
       }
     }
 
@@ -278,7 +283,7 @@ export const rejectApplication = async (
     // GMかどうか確認（認可チェックをデータアクセスより先に実施）
     const isGM = await isSessionManager(sessionId, gmUserId);
     if (!isGM) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
 
     // 参加申請の存在確認
@@ -290,14 +295,16 @@ export const rejectApplication = async (
       .maybeSingle();
 
     if (isNil(participant)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND));
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND),
+      );
     }
 
     // 承認済み参加者は拒否できない（辞退フローを案内）
     if (
       participant.participant_status === ParticipantStatuses.CONFIRMED.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
     // 参加者レコードを削除
@@ -337,7 +344,7 @@ export const withdrawFromSession = async (
       .maybeSingle();
 
     if (isNil(session)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
     }
 
     // 完了済みセッションからは辞退できない
@@ -345,7 +352,7 @@ export const withdrawFromSession = async (
       session.session_phase === SessionPhases.COMPLETED.value ||
       session.session_phase === SessionPhases.CANCELLED.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.CANNOT_WITHDRAW));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.CANNOT_WITHDRAW));
     }
 
     // 参加者かどうか確認
@@ -357,14 +364,14 @@ export const withdrawFromSession = async (
       .maybeSingle();
 
     if (isNil(participant)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.NOT_PARTICIPANT));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NOT_PARTICIPANT));
     }
 
     // 既に辞退済みの場合
     if (
       participant.participant_status === ParticipantStatuses.WITHDRAWN.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
     }
 
     // ステータスを WITHDRAWN に更新し、辞退理由を保存
@@ -420,21 +427,21 @@ export const cancelApplication = async (
       .maybeSingle();
 
     if (isNil(participant)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.NOT_PARTICIPANT));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NOT_PARTICIPANT));
     }
 
     // 辞退済みの場合は取り消せない
     if (
       participant.participant_status === ParticipantStatuses.WITHDRAWN.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_WITHDRAWN));
     }
 
     // 承認済みの場合は取り消せない（辞退を使う）
     if (
       participant.participant_status === ParticipantStatuses.CONFIRMED.value
     ) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
     // 申請を削除
@@ -474,23 +481,25 @@ export const cancelSession = async (
       .maybeSingle();
 
     if (isNil(session)) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
     }
 
     // GMかどうか確認
     const isGM = await isSessionManager(sessionId, gmUserId);
     if (!isGM) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
 
     // 完了済みはキャンセルできない
     if (session.session_phase === SessionPhases.COMPLETED.value) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.COMPLETED_CANNOT_CANCEL));
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.COMPLETED_CANNOT_CANCEL),
+      );
     }
 
     // 既にキャンセル済み
     if (session.session_phase === SessionPhases.CANCELLED.value) {
-      return err(new Error(PARTICIPANT_ERROR_MESSAGES.ALREADY_CANCELLED));
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_CANCELLED));
     }
 
     // キャンセル処理（キャンセル理由を保存）

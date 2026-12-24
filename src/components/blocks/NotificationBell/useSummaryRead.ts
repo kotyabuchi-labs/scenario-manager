@@ -9,6 +9,7 @@ import {
 import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
 import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type {
   NotificationItem,
@@ -29,7 +30,7 @@ export const useSummaryRead = () => {
 
   const markRead = (
     toRead: (summary: NotificationSummary) => NotificationSummary,
-    save: () => Promise<Result<unknown>>,
+    save: () => Promise<Result<unknown, SaveFailure>>,
   ) => {
     const previous = queryClient.getQueryData<NotificationSummary>(
       notificationKeys.summary,
@@ -43,15 +44,18 @@ export const useSummaryRead = () => {
     queryClient.setQueryData(notificationKeys.summary, next);
     startTransition(async () => {
       const result = await save();
-      if (result.success) {
-        // 保存の前に始まった取り直し（画面の移動など）が古い未読を書き戻すので、保存後に取り直す
-        void queryClient.invalidateQueries({
-          queryKey: notificationKeys.summary,
-        });
-        return;
+      if (!result.success) {
+        queryClient.setQueryData(notificationKeys.summary, previous);
+        addMessage(
+          'danger',
+          saveFailureMessage(READ_ERROR_MESSAGE, result.error),
+        );
       }
-      queryClient.setQueryData(notificationKeys.summary, previous);
-      addMessage('danger', READ_ERROR_MESSAGE);
+      // 保存の前に始まった取り直し（画面の移動など）が古い未読を書き戻すので、取り直す。
+      // 書き換えは「確認できていない」状態も消すので、保存に失敗したときも確かめ直す
+      void queryClient.invalidateQueries({
+        queryKey: notificationKeys.summary,
+      });
     });
   };
 

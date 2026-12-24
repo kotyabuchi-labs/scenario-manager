@@ -6,11 +6,11 @@ import {
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
-  getUserByAuthUserId,
   getUserScenarioPreference,
 } from './adapter';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { createClient } from '@/lib/supabase/server';
 
 import type {
@@ -46,7 +46,7 @@ export const getScenarioDetailViewModel = async (
 
   let currentUserId: string | undefined;
   if (authUser) {
-    const userResult = await getUserByAuthUserId(authUser.id);
+    const userResult = await getCurrentUser();
     if (userResult.success && userResult.data) {
       currentUserId = userResult.data.userId;
     }

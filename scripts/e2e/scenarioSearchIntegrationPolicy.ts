@@ -1,0 +1,117 @@
+import { isNil } from 'ramda';
+
+import type { FixtureActor } from '../../e2e/fixtures/fixtureSchema';
+
+/** ログインする actor の組。全 case で同じ。 */
+export const SCENARIO_SEARCH_USER_KINDS = [
+  'creator-only',
+  'keeper-only',
+  'confirmed-player',
+  'outsider',
+] as const satisfies readonly FixtureActor['kind'][];
+
+// 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。variant ごとに検索する actor を書く。
+export const SCENARIO_SEARCH_CASES: Readonly<
+  Record<string, Readonly<Record<string, FixtureActor['kind']>>>
+> = {
+  'scenario-search-names': { anonymous: 'anonymous' },
+  'scenario-search-selections': { anonymous: 'anonymous' },
+  'scenario-search-exclusions': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-ranges': { anonymous: 'anonymous' },
+  'scenario-search-order': { anonymous: 'anonymous' },
+  'scenario-search-categories': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-category-counts': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-category-guest': { anonymous: 'anonymous' },
+  'scenario-search-category-own': { 'confirmed-player': 'confirmed-player' },
+  'scenario-search-public': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    outsider: 'outsider',
+  },
+  'scenario-detail-sessions': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'scenario-detail-played-count': {
+    anonymous: 'anonymous',
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-preference-guest-read': { anonymous: 'anonymous' },
+  'scenario-preference-others': { outsider: 'outsider' },
+  'scenario-preference-single': { 'confirmed-player': 'confirmed-player' },
+  'scenario-preference-scenario-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-preference-user-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-review-read': { anonymous: 'anonymous' },
+  'scenario-review-guest': { anonymous: 'anonymous' },
+  'scenario-review-others': { outsider: 'outsider' },
+  'scenario-review-single': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-order': { anonymous: 'anonymous' },
+  'scenario-video-unique': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-session-deleted': { 'confirmed-player': 'confirmed-player' },
+  'scenario-review-video-scenario-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-create-saves': { 'creator-only': 'creator-only' },
+  'scenario-create-guest': { anonymous: 'anonymous' },
+  'scenario-image-upload': { 'creator-only': 'creator-only' },
+  'scenario-create-duplicate': { 'creator-only': 'creator-only' },
+  'scenario-create-direct-write': { outsider: 'outsider' },
+  'scenario-create-creator-deleted': { 'creator-only': 'creator-only' },
+  'user-detail-readable-sessions': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'user-detail-history-scope': { anonymous: 'anonymous' },
+  'user-detail-history-limit': { anonymous: 'anonymous' },
+  'user-detail-recruitments': { 'confirmed-player': 'confirmed-player' },
+  'user-detail-reviews': { anonymous: 'anonymous' },
+  'session-list-guest': { anonymous: 'anonymous' },
+  'session-list-scope': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-list-groups': { 'confirmed-player': 'confirmed-player' },
+  'session-list-order': { 'confirmed-player': 'confirmed-player' },
+  'session-list-participant-count': { 'confirmed-player': 'confirmed-player' },
+  'session-list-next': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-list-availability-own': { 'creator-only': 'creator-only' },
+  'session-access-read': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-access-not-found': { anonymous: 'anonymous', outsider: 'outsider' },
+  'session-access-search': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+};
+
+/** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */
+export const scenarioSearchBindings = (claim: {
+  caseId: string;
+  variant: string;
+}) => {
+  const actor = Object.entries(SCENARIO_SEARCH_CASES).find(
+    ([caseId]) => caseId === claim.caseId,
+  )?.[1]?.[claim.variant];
+  return isNil(actor) ? undefined : [{ role: 'operator', actor }];
+};

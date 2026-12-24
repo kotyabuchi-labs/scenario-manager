@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
 import { captureInputs, type InputFingerprint } from './fingerprint';
+import {
+  emptyCommonCoverage,
+  emptyCommonSources,
+} from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import {
   impactFixture,
@@ -16,7 +20,10 @@ import { IMPACT_RULES_PATH } from './loadImpactRules';
 import { type PandaProvenance, provePandaOutputs } from './pandaProvenance';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
-import { prepareVerificationDetails } from './prepareVerification';
+import {
+  prepareVerificationDetails,
+  type StaticCollection,
+} from './prepareVerification';
 import { selectedPreparation } from './selectedPreparation';
 import { buildSnapshotInventories } from './snapshotInventory';
 import { checkStaticState, collectStaticState } from './staticGate';
@@ -104,7 +111,7 @@ const receipt = (name: string): unknown => {
 };
 const configureRuntimeInputs = (inputs: InputFingerprint) => {
   vi.mocked(captureInputs).mockResolvedValue(inputs);
-  vi.mocked(prepareVerificationDetails).mockResolvedValue({
+  const prepared: Awaited<ReturnType<typeof prepareVerificationDetails>> = {
     plan: selection.fullPlan,
     inputs,
     scheduleExpected: [],
@@ -133,7 +140,9 @@ const configureRuntimeInputs = (inputs: InputFingerprint) => {
         tests: [],
       },
     },
-  });
+  };
+  vi.mocked(prepareVerificationDetails).mockResolvedValue(prepared);
+  return prepared.integrationCollection;
 };
 const proof = (
   status: PandaProvenance['status'],
@@ -201,12 +210,14 @@ beforeEach(() => {
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,
     criteriaState: emptyCriteriaState(),
+    commonState: emptyCommonSources(),
   });
   vi.mocked(checkStaticState).mockResolvedValue({
     ...surfaceLedgerFixture().receipt,
     issues: [],
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
+    commonCoverage: emptyCommonCoverage(),
     isBootstrap: false,
   });
   vi.mocked(baselineDigest).mockReturnValue(digest('baseline'));
@@ -296,6 +307,37 @@ describe('変更選択の準備境界', () => {
     expect(prepareVerificationDetails).not.toHaveBeenCalled();
   });
 
+  it('指摘のコードごとの件数だけをCLIへ出し、対象と本文は静的証跡に残す', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const result = await checkStaticState({
+      root,
+      state: await collectStaticState(root),
+      revisions,
+    });
+    const issue = (code: string, subject: string) => ({
+      code,
+      subject,
+      message: 'private-message',
+    });
+    const issues = [
+      issue('UNUSED_POLICY_MIGRATION', 'private-first'),
+      issue('STALE_ARTIFACT', 'private-artifact'),
+      issue('UNUSED_POLICY_MIGRATION', 'private-second'),
+    ];
+    vi.mocked(checkStaticState).mockResolvedValueOnce({ ...result, issues });
+
+    await expect(prepare()).rejects.toThrow('全体静的検査に失敗');
+    expect(receipt('static')).toMatchObject({ status: 'failed', issues });
+    expect(stderr).toHaveBeenCalledExactlyOnceWith(
+      `[e2e-static] ${JSON.stringify({
+        failure: 'STATIC_LEDGER_ISSUES',
+        artifactPath: `${prefix}/static.json`,
+        issueCounts: { UNUSED_POLICY_MIGRATION: 2, STALE_ARTIFACT: 1 },
+      })}\n`,
+    );
+    expect(prepareVerificationDetails).not.toHaveBeenCalled();
+  });
+
   it('開始通知の書き込みが失敗しても静的検査をfailedとして保存する', async () => {
     const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const onPhase = vi.fn(() => {
@@ -349,6 +391,7 @@ describe('変更選択の準備境界', () => {
         issues,
         policyDeltas: [],
         criteriaCoverage: emptyCriteriaCoverage(),
+        commonCoverage: emptyCommonCoverage(),
         isBootstrap: false,
       };
     });
@@ -471,23 +514,49 @@ describe('変更選択の準備境界', () => {
     expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
     expect(vi.mocked(selectedPreparation)).not.toHaveBeenCalled();
     expect(receipt('generated-inputs')).toBeNull();
+    expect(vi.mocked(collectStaticState)).toHaveBeenCalledExactlyOnceWith(
+      root,
+      revisions,
+      undefined,
+    );
+    expect(
+      vi.mocked(prepareVerificationDetails),
+    ).toHaveBeenCalledExactlyOnceWith(root, undefined);
   });
 
   it.each([
-    'pull_request',
-    'push',
-    'schedule',
-    'workflow_dispatch',
-  ] as const)('%sの静的比較・Git採取・実行方針を分ける', async (event) => {
+    ...(
+      [
+        'pull_request',
+        'merge_group',
+        'push',
+        'schedule',
+        'workflow_dispatch',
+      ] as const
+    ).flatMap((event) =>
+      [false, true].map((deferRunnerSelection) => ({
+        event,
+        deferRunnerSelection,
+      })),
+    ),
+  ])('$event の静的比較・Git採取・実行方針とplanner共有 ($deferRunnerSelection)', async ({
+    event,
+    deferRunnerSelection,
+  }) => {
     const isPullRequest = event === 'pull_request';
-    const isComparison = isPullRequest || event === 'push';
+    const isComparison =
+      isPullRequest || event === 'push' || event === 'merge_group';
     const staticSha = isComparison ? revisions.base : revisions.head;
     const impactBase = isPullRequest ? 'd'.repeat(40) : null;
     const eventPolicy = githubEventPolicySchema.parse({
       schemaVersion: 1,
       event,
       repository: 'owner/repository',
-      eventRef: isPullRequest ? 'refs/pull/1/merge' : 'refs/heads/main',
+      eventRef: isPullRequest
+        ? 'refs/pull/1/merge'
+        : event === 'merge_group'
+          ? `refs/heads/gh-readonly-queue/main/pr-1-${revisions.head}`
+          : 'refs/heads/main',
       head: revisions.head,
       staticBase: {
         kind: isComparison ? 'comparison' : 'self',
@@ -517,7 +586,42 @@ describe('変更選択の準備境界', () => {
         ...(isPullRequest ? { eventBase: staticSha } : {}),
       },
     });
-    const result = await prepareChangedVerification({ root, prefix, env });
+    const inputs = fingerprint();
+    const integration = configureRuntimeInputs(inputs);
+    const collection: StaticCollection = {
+      inventory: selection.inventories.working,
+      isolated: { ...integration.discovery, profile: 'isolated' },
+      storybook: { ...integration.discovery, profile: 'storybook' },
+      integration,
+    };
+    const staticState = await collectStaticState(root);
+    vi.mocked(collectStaticState).mockClear();
+    vi.mocked(collectStaticState).mockImplementationOnce(
+      async (_root, _revisions, onCollected) => {
+        if (deferRunnerSelection) expect(onCollected).toBeTypeOf('function');
+        else expect(onCollected).toBeUndefined();
+        onCollected?.(collection);
+        return staticState;
+      },
+    );
+    const result = await prepareChangedVerification({
+      root,
+      prefix,
+      env,
+      deferRunnerSelection,
+    });
+    expect(result.inventory).toBe(staticState.inventory);
+    expect(
+      vi.mocked(prepareVerificationDetails),
+    ).toHaveBeenCalledExactlyOnceWith(
+      root,
+      deferRunnerSelection ? { inputs, collection } : undefined,
+    );
+    if (deferRunnerSelection) {
+      const shared = vi.mocked(prepareVerificationDetails).mock.calls[0]?.[1];
+      expect(shared?.collection).not.toBe(collection);
+      expect(shared?.collection.integration).not.toBe(integration);
+    }
     expect(vi.mocked(checkStaticState)).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ revisions: ciRevisions }),
     );

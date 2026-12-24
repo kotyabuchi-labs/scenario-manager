@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { confirmScheduleTimeBlocksAction } from './actions';
 
+import { userFacingError } from '@/lib/actionFailure';
+import { ok } from '@/types/result';
+
 import type { ConfirmScheduleTimeBlocksValues } from './schema';
 
 const dependencies = vi.hoisted(() => ({
@@ -13,7 +16,7 @@ const dependencies = vi.hoisted(() => ({
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('../../../adapter', () => ({
+vi.mock('@/lib/currentUser', () => ({
   getCurrentUserId: dependencies.getCurrentUserId,
 }));
 vi.mock('../../../participantAdapter', () => ({
@@ -41,7 +44,7 @@ const input: ConfirmScheduleTimeBlocksValues = {
 describe('confirmScheduleTimeBlocksActionのエラー返却形', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    dependencies.getCurrentUserId.mockResolvedValue('user-id');
+    dependencies.getCurrentUserId.mockResolvedValue(ok('user-id'));
     dependencies.isSessionManager.mockResolvedValue(true);
     dependencies.getSchedulingPhases.mockResolvedValue({
       success: true,
@@ -53,7 +56,7 @@ describe('confirmScheduleTimeBlocksActionのエラー返却形', () => {
   it('存在しないセッションの既知メッセージをplain objectで返す', async () => {
     dependencies.getSchedulingPhases.mockResolvedValueOnce({
       success: false,
-      error: new Error('セッションが見つかりません'),
+      error: userFacingError('セッションが見つかりません'),
     });
 
     await expect(

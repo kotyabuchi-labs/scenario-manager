@@ -1,12 +1,12 @@
 import type {
   GameScheduleTimeBlockRow,
   GameSessionRow,
+  PublicUserRow,
   ScenarioRow,
   ScenarioSystemRow,
   SessionAvailabilityTimeBlockRow,
   SessionLinkRow,
   SessionParticipantRow,
-  UserRow,
 } from '@/db/helpers';
 import type { Database } from '@/db/types';
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
@@ -18,7 +18,7 @@ type GameScheduleTimeBlock = GameScheduleTimeBlockRow;
 type Scenario = ScenarioRow;
 type ScenarioSystem = ScenarioSystemRow;
 type SessionParticipant = SessionParticipantRow;
-type User = UserRow;
+type User = PublicUserRow;
 type SessionLink = SessionLinkRow;
 
 type NextUpcomingSession = Pick<
@@ -33,7 +33,7 @@ type NextUpcomingSession = Pick<
 
 // 参加者（ユーザー情報付き）
 type ParticipantWithUser = SessionParticipant & {
-  user: User;
+  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
 // タイムラインイベント。date は出来事が発生した日時。
@@ -220,7 +220,7 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 
 // 公開卓検索パラメータ
 type PublicSearchParams = {
-  creatorId?: GameSessionRow['createdById'];
+  keeperId?: GameSessionRow['keeperId'];
   systemIds?: string[];
   phases?: PublicSearchPhase[];
   dateFrom?: Date;

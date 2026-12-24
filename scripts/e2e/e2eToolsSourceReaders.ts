@@ -29,6 +29,11 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         'src/ のリンクボタンの実装を読み、抽出器が props を解決できることを確かめる。',
     },
     {
+      file: 'scripts/e2e/extractors/surfaceStyleContext.test.ts',
+      reason:
+        'src/lib/create-style-context.tsx を読み、抽出器の認定用の写しと実行時の構文が一致することを確かめる。',
+    },
+    {
       file: 'scripts/e2e/extractors/surfaces.test.ts',
       reason:
         'src/components/elements/button/button.tsx を抽出器への入力に使う。',
@@ -145,6 +150,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     file: 'scripts/e2e/runnerSelection.test.ts',
     reason:
       '生成した Vitest 設定が一時リポジトリの db-test-files.json とテストを読む。',
+  },
+  {
+    file: 'scripts/e2e/storybookTestServer.test.ts',
+    reason:
+      'リポジトリの test-results に一時の Playwright 設定を書き、@playwright/test を解決して子プロセスで起動する。',
   },
   {
     file: 'scripts/e2e/storybookVerificationCli.test.ts',

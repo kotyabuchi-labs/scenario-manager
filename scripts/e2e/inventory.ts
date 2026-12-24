@@ -1,11 +1,12 @@
+import stringify from 'json-stringify-pretty-compact';
+
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
 import { extractRoutes } from './extractors/routes';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { inventorySchema, inventoryV1Schema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { createSourceIndex } from './sourceIndex';
 import { analyzeSurfaceInventory } from './surfaceInventory';
 
@@ -13,7 +14,6 @@ import { randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
-  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -24,7 +24,13 @@ import { fileURLToPath } from 'node:url';
 import type { Inventory, InventoryV1 } from './inventorySchema';
 import type { SourceContext } from './source';
 
-const DEFAULT_OUTPUT = 'e2e/ledger/inventory.generated.json';
+/** 手元で見るための書き出し先。検査は毎回抽出し直し、このファイルを読まない。 */
+export const INVENTORY_OUTPUT = 'test-results/ledger/inventory.json';
+/**
+ * 目録の1行の上限（字下げを含む）。これに収まるオブジェクト・配列は1行に書く。
+ * source・locator のような短い値まで展開すると、目録の行数と大きさがほぼ倍になるため。
+ */
+const INVENTORY_LINE_LENGTH = 160;
 
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
@@ -44,7 +50,7 @@ export const serializeInventory = (input: Inventory) => {
     compare(JSON.stringify(a), JSON.stringify(b)),
   );
   inventory.surfaceAnalysis.storyReferences.sort((a, b) => compare(a.id, b.id));
-  return `${JSON.stringify(inventory, null, 2)}\n`;
+  return `${stringify(inventory, { maxLength: INVENTORY_LINE_LENGTH })}\n`;
 };
 
 /** 新しいUI観測を既存coreへ混ぜず、保存v1との厳格な比較に使う。 */
@@ -129,12 +135,11 @@ export const buildInventory = (
   });
 };
 
-/** --checkでは書き換えず、更新時は一時ファイルから置換する。 */
+/** 一時ファイルから置換し、途中の内容を残さない。 */
 export const saveInventory = (
   root: string,
   output: string,
   inventory: Inventory,
-  shouldCheck: boolean,
 ) => {
   const target = resolve(root, output);
   const localPath = relative(root, target);
@@ -153,14 +158,6 @@ export const saveInventory = (
     );
   }
   const serialized = serializeInventory(inventory);
-  if (shouldCheck) {
-    if (!existsSync(target) || readFileSync(target, 'utf8') !== serialized) {
-      throw new Error(
-        'inventoryが最新ではありません。更新して差分を確認してください。',
-      );
-    }
-    return;
-  }
   mkdirSync(dirname(target), { recursive: true });
   const temporary = `${target}.${randomUUID()}.tmp`;
   try {
@@ -173,36 +170,29 @@ export const saveInventory = (
 
 const main = () => {
   const args = process.argv.slice(2);
-  let shouldCheck = false;
-  let output = DEFAULT_OUTPUT;
+  let output = INVENTORY_OUTPUT;
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (argument === '--check') shouldCheck = true;
-    else if (argument === '--output' && args[index + 1]) {
+    if (argument === '--output' && args[index + 1]) {
       const value = args[index + 1];
       if (!value || value.startsWith('--'))
         throw new Error('--outputの値が必要です。');
       output = value;
       index += 1;
-    } else
-      throw new Error('使用法: inventory.ts [--check] [--output 相対パス]');
+    } else throw new Error('使用法: inventory.ts [--output 相対パス]');
   }
   const root = process.cwd();
-  const inventory = buildInventory(
-    loadSource(root),
-    loadStorySurfaceContext(root),
-  );
-  // 比較・保存に失敗しても、解析診断を確認できるよう先に出力する。
+  const inventory = buildInventory(...loadProductAndStorySources(root));
+  // 保存に失敗しても、解析診断を確認できるよう先に出力する。
   // CLIの構造化結果。時刻や秘密情報は出力しない。
   process.stdout.write(
     `${JSON.stringify({
       nodes: inventory.nodes.length,
       diagnostics: inventory.diagnostics,
       output,
-      mode: shouldCheck ? 'check' : 'update',
     })}\n`,
   );
-  saveInventory(root, output, inventory, shouldCheck);
+  saveInventory(root, output, inventory);
   if (inventory.diagnostics.some((item) => item.severity === 'error'))
     process.exitCode = 1;
 };

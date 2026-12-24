@@ -1,4 +1,4 @@
-import { isNil } from 'ramda';
+import { countBy, isNil } from 'ramda';
 
 import { baselineDigest } from './baseline';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
@@ -9,7 +9,11 @@ import { writeArtifact } from './ledgerArtifacts';
 import { IMPACT_RULES_PATH, loadImpactRules } from './loadImpactRules';
 import { provePandaOutputs } from './pandaProvenance';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
-import { prepareVerificationDetails } from './prepareVerification';
+import {
+  prepareVerificationDetails,
+  type StaticCollection,
+} from './prepareVerification';
+import { writeProgressStderr } from './progressStderr';
 import { projectSelection, selectImpacts } from './select';
 import { selectedPreparation } from './selectedPreparation';
 import { selectionReason } from './selectionSchema';
@@ -53,10 +57,19 @@ export const prepareChangedVerification = async (input: {
     input.forceFull || eventPolicy?.execution === 'full-required';
   save('static', { status: 'running', ...revisions });
   let state: Awaited<ReturnType<typeof collectStaticState>> | undefined;
+  let sharedCollection: StaticCollection | undefined;
   let result: Awaited<ReturnType<typeof checkStaticState>>;
   try {
     input.onPhase?.('static-ledger');
-    state = await collectStaticState(root);
+    state = await collectStaticState(
+      root,
+      revisions,
+      input.deferRunnerSelection && eventPolicy
+        ? (collection) => {
+            sharedCollection = structuredClone(collection);
+          }
+        : undefined,
+    );
     result = await checkStaticState({
       root,
       state,
@@ -87,11 +100,25 @@ export const prepareChangedVerification = async (input: {
     legacyTests: state.legacy.tests.length,
   };
   save('static', staticReport);
-  if (result.issues.length > 0)
+  if (result.issues.length > 0) {
+    // 原因をCIのログから読めるよう、コードごとの件数だけを出す。対象と本文は証跡に残す。
+    writeProgressStderr(
+      `[e2e-static] ${JSON.stringify({
+        failure: 'STATIC_LEDGER_ISSUES',
+        artifactPath: `${prefix}/static.json`,
+        issueCounts: countBy(({ code }) => code, result.issues),
+      })}\n`,
+    );
     throw new Error('変更選択前の全体静的検査に失敗しました。');
+  }
   input.signal?.throwIfAborted();
   input.onPhase?.('collection');
-  const prepared = await prepareVerificationDetails(root);
+  const prepared = await prepareVerificationDetails(
+    root,
+    sharedCollection
+      ? { inputs: initial, collection: sharedCollection }
+      : undefined,
+  );
   if (
     Object.values(compareInputs(initial, prepared.inputs)).some(
       (paths) => paths.length > 0,
@@ -214,6 +241,7 @@ export const prepareChangedVerification = async (input: {
     revisions,
     eventPolicy,
     prepared,
+    inventory: state.inventory,
     capture,
     graph,
     rules,

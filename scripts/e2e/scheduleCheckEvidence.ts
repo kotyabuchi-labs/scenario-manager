@@ -11,10 +11,20 @@ import {
 } from '../../e2e/fixtures/fixtureSchema';
 import { APPLICATION_RESOURCE_KINDS } from './evidence/applicationResources';
 import { checkNotificationInboxJournal } from './evidence/notificationInboxJournal';
+import { checkScenarioCreateJournal } from './evidence/scenarioCreateJournal';
+import {
+  FEEDBACK_ELEMENT_FIXTURE,
+  FEEDBACK_ELEMENT_ROLES,
+} from './feedbackElementIsolatedPolicy';
 import {
   NOTIFICATION_INBOX_FIXTURE,
   NOTIFICATION_INBOX_ROLES,
 } from './notificationIsolatedPolicy';
+import {
+  SCENARIO_CREATE_FIXTURE,
+  SCENARIO_CREATE_ROLES,
+} from './scenarioCreateIsolatedPolicy';
+import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -165,18 +175,26 @@ const checkFixture = (
   }
   const identities = actors.data.actors;
   const isFeedbackVote = expected.fixture === 'feedback-vote';
+  const isElement = expected.fixture === FEEDBACK_ELEMENT_FIXTURE;
   const isInbox = expected.fixture === NOTIFICATION_INBOX_FIXTURE;
+  const isCreate = expected.fixture === SCENARIO_CREATE_FIXTURE;
   const roles =
     expected.fixture === 'session-application'
       ? APPLICATION_ROLES
       : isFeedbackVote
         ? FEEDBACK_VOTE_ROLES
-        : isInbox
-          ? NOTIFICATION_INBOX_ROLES
-          : ROLES;
-  // 投票と通知の受け手の fixture は匿名の actor を作らない。
+        : isElement
+          ? FEEDBACK_ELEMENT_ROLES
+          : isInbox
+            ? NOTIFICATION_INBOX_ROLES
+            : isCreate
+              ? SCENARIO_CREATE_ROLES
+              : ROLES;
+  // 投票・要素つきの投稿・通知の受け手・シナリオの登録の fixture は匿名の actor を作らない。
   const actorKinds =
-    isFeedbackVote || isInbox ? roles : ['anonymous', ...roles];
+    isFeedbackVote || isElement || isInbox || isCreate
+      ? roles
+      : ['anonymous', ...roles];
   if (
     identities.length !== actorKinds.length ||
     actorKinds.some(
@@ -231,10 +249,20 @@ const checkFixture = (
         (code) => add(code, subject),
       );
   }
-  // 通知の受け手の fixture はキーパーがセッションを作るので、作成者の照合は上で行う。
+  if (isCreate)
+    checkScenarioCreateJournal(
+      {
+        caseId: expected.caseId,
+        resources: journal.resources,
+      },
+      (code) => add(code, subject),
+    );
+  // 登録の fixture はセッションを作らない。通知の受け手の fixture はキーパーがセッションを作るので、作成者の照合は上で行う。
   if (
     !isFeedbackVote &&
+    !isElement &&
     !isInbox &&
+    !isCreate &&
     (sessions.length !== 1 ||
       sessions.some(
         ({ resource }) =>
@@ -261,6 +289,19 @@ const checkFixture = (
     )
       add('FEEDBACK_VOTE_RESOURCES_MISMATCH', subject);
   }
+  if (isElement) {
+    const [post, element, ...others] = journal.resources
+      .map(({ resource }) => resource)
+      .filter(({ kind }) => !['auth-user', 'users'].includes(kind));
+    if (
+      post?.kind !== 'feedbacks' ||
+      element?.kind !== 'feedback_elements' ||
+      others.length > 0 ||
+      post.userId !== creator?.appUserId ||
+      element.feedbackId !== post.id
+    )
+      add('FEEDBACK_ELEMENT_RESOURCES_MISMATCH', subject);
+  }
   if (expected.fixture === 'session-application') {
     if (
       journal.resources.some(
@@ -280,7 +321,12 @@ const checkFixture = (
     const participants = journal.resources.flatMap(({ resource }) =>
       resource.kind === 'session_participants' ? [resource] : [],
     );
-    const participantRoles = ['creator-only', 'confirmed-player', 'applicant'];
+    // ログインが切れた申請では、申請者の参加行ができていないことを確かめる
+    const participantRoles = [
+      'creator-only',
+      'confirmed-player',
+      ...(expected.caseId === APPLICATION_SIGNED_OUT_CASE ? [] : ['applicant']),
+    ];
     if (
       session?.kind !== 'game_sessions' ||
       participants.length !== participantRoles.length ||

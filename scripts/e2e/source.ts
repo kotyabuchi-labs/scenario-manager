@@ -20,6 +20,21 @@ const posix = (value: string) => value.replaceAll('\\', '/');
 const normalizeText = (value: string) => value.replace(/\r\n?/g, '\n');
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
+
+/** 名前を受けずにimportした相対パスのCSSの、ルートからのパス。 */
+export const sideEffectAssetPath = (statement: ts.Statement, file: string) => {
+  if (
+    !ts.isImportDeclaration(statement) ||
+    statement.importClause !== undefined ||
+    !ts.isStringLiteral(statement.moduleSpecifier)
+  )
+    return undefined;
+  const specifier = statement.moduleSpecifier.text;
+  if (!specifier.startsWith('.') || !specifier.endsWith('.css'))
+    return undefined;
+  const asset = path.posix.join(path.posix.dirname(file), specifier);
+  return asset.startsWith('../') ? undefined : asset;
+};
 const hash = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 const isInside = (root: string, file: string) => {
@@ -217,13 +232,74 @@ const createManifest = (contents: Map<string, string>): SourceManifest => {
   return { files, fingerprint: hash(JSON.stringify(files)) };
 };
 
-/** アプリを実行せず単一Programを構築し、安定したsource snapshotと診断を返す。 */
-export const loadSource = (
+type EntryMode = 'product' | 'storybook';
+
+/** 既定のlibと外部パッケージを除いた、プロジェクトのファイルかを判定する。 */
+export const isProjectSourceFile =
+  (program: ts.Program) => (sourceFile: ts.SourceFile) =>
+    !program.isSourceFileDefaultLibrary(sourceFile) &&
+    !program.isSourceFileFromExternalLibrary(sourceFile);
+type Snapshot = SnapshotFiles & {
+  packages: ReturnType<typeof createStablePackageSystem>['system'];
+};
+
+/**
+ * 入口からimport・reference・型参照をたどり、そのcontextが見てよいプロジェクトのファイルを集める。
+ * 解決はProgramと同じhost・optionsで行うので、Programの読み込み範囲と一致する。
+ */
+const collectReachable = (
+  program: ts.Program,
+  host: ts.CompilerHost,
+  options: ts.CompilerOptions,
+  cache: ts.ModuleResolutionCache,
+  starts: readonly string[],
+) => {
+  const reached = new Set<ts.SourceFile>();
+  const queue = [...starts];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    const sourceFile = program.getSourceFile(file);
+    if (sourceFile === undefined || reached.has(sourceFile)) continue;
+    reached.add(sourceFile);
+    const { fileName, text } = sourceFile;
+    const info = ts.preProcessFile(text, true, true);
+    for (const { fileName: specifier } of info.importedFiles) {
+      const resolved = ts.resolveModuleName(
+        specifier,
+        fileName,
+        options,
+        host,
+        cache,
+      ).resolvedModule;
+      if (resolved !== undefined && !resolved.isExternalLibraryImport)
+        queue.push(resolved.resolvedFileName);
+    }
+    for (const { fileName: reference } of info.referencedFiles)
+      queue.push(path.resolve(path.dirname(fileName), reference));
+    for (const { fileName: directive } of info.typeReferenceDirectives) {
+      const resolved = ts.resolveTypeReferenceDirective(
+        directive,
+        fileName,
+        options,
+        host,
+      ).resolvedTypeReferenceDirective;
+      if (
+        resolved?.resolvedFileName !== undefined &&
+        !resolved.isExternalLibraryImport
+      )
+        queue.push(resolved.resolvedFileName);
+    }
+  }
+  return reached;
+};
+
+/**
+ * アプリを実行せず、指定した入口の種類をまとめた単一Programを構築する。
+ * 型チェッカーは共有し、contextごとに入口から到達するファイルだけを見せる。
+ */
+const loadContexts = <Mode extends EntryMode>(
   directory: string,
-  snapshot?: SnapshotFiles & {
-    packages: ReturnType<typeof createStablePackageSystem>['system'];
-  },
-  options: { entryMode?: 'product' | 'storybook' } = {},
+  snapshot: Snapshot | undefined,
+  modes: readonly Mode[],
 ) => {
   const root = path.resolve(directory);
   const gitFiles = snapshot
@@ -231,9 +307,10 @@ export const loadSource = (
     : listGitFiles(root);
   const gitFileSet = new Set(gitFiles);
   const relative = createPaths(root, gitFiles);
-  const diagnostics: InventoryDiagnostic[] = [];
-  const contents = new Map<string, string>();
-  const access = createFileAccess(root, relative, diagnostics);
+  // 設定とファイルの読み込みの診断は、どのcontextにも出す（どちらの入口が読んだかを区別しない）。
+  const sharedDiagnostics: InventoryDiagnostic[] = [];
+  const configContents = new Map<string, string>();
+  const access = createFileAccess(root, relative, sharedDiagnostics);
   const physical = {
     ...ts.sys,
     readFile: access.readFile,
@@ -250,21 +327,23 @@ export const loadSource = (
           access.isAllowed(file),
       )
     : physical;
-  const isStorybook = options.entryMode === 'storybook';
-  const entries = gitFiles
+  const sourceFiles = gitFiles
     .filter((file) => file.startsWith('src/'))
     .filter((file) => {
       const absolute = path.join(root, file);
       // cached一覧には未stage削除も残るため、現在のsnapshotからは除く。
       return system.fileExists(absolute);
-    })
-    // Gitはdirectory symlink自体を返すため、範囲検査を入口判定より先に行う。
-    .filter(isStorybook ? isStorySourceEntry : isSourceEntry);
+    });
+  // Gitはdirectory symlink自体を返すため、範囲検査を入口判定より先に行う。
+  const entriesOf = (mode: EntryMode) =>
+    sourceFiles.filter(
+      mode === 'storybook' ? isStorySourceEntry : isSourceEntry,
+    );
   const config = readConfig(
     root,
     relative,
-    diagnostics,
-    contents,
+    sharedDiagnostics,
+    configContents,
     access,
     system,
   );
@@ -290,54 +369,137 @@ export const loadSource = (
       (snapshot ? system.fileExists(file) : access.isAllowed(file)) &&
       gitFileSet.has(relative(file)),
   );
+  const entries = new Map(modes.map((mode) => [mode, entriesOf(mode)]));
   const program = ts.createProgram({
     rootNames: [
-      ...entries.map((file) => path.join(root, file)),
+      ...new Set(
+        [...entries.values()].flat().map((file) => path.join(root, file)),
+      ),
       ...declarations,
     ],
     options: compilerOptions,
     host,
   });
   const checker = program.getTypeChecker();
-  const indexedFiles = isStorybook
-    ? [
-        ...new Set([
-          ...entries,
-          ...program
-            .getSourceFiles()
-            .map(({ fileName }) => relative(fileName))
-            .filter((file) => gitFileSet.has(file) && isSourceEntry(file)),
-        ]),
-      ].sort(compare)
-    : entries;
-  const files = indexedFiles.flatMap((file) => {
-    const sourceFile = program.getSourceFile(path.join(root, file));
-    return sourceFile ? [{ path: file, sourceFile }] : [];
-  });
-  for (const sourceFile of program.getSourceFiles()) {
-    const file = relative(sourceFile.fileName);
-    if (
-      !isInside(root, sourceFile.fileName) ||
-      file.startsWith('node_modules/')
-    )
-      continue;
-    contents.set(file, normalizeText(sourceFile.text));
-    for (const diagnostic of program.getSyntacticDiagnostics(sourceFile))
-      diagnostics.push(
-        createDiagnostic(diagnostic, 'SOURCE_PARSE_ERROR', root, relative),
-      );
-  }
-  diagnostics.sort((left, right) =>
-    compare(JSON.stringify(left), JSON.stringify(right)),
-  );
-  return {
+  const cache = ts.createModuleResolutionCache(
     root,
-    program,
-    checker,
-    files,
-    manifest: createManifest(contents),
-    diagnostics,
+    (file) => host.getCanonicalFileName(file),
+    compilerOptions,
+  );
+  const contextOf = (mode: Mode) => {
+    const modeEntries = entries.get(mode) ?? [];
+    const scope =
+      modes.length === 1
+        ? new Set(program.getSourceFiles())
+        : collectReachable(program, host, compilerOptions, cache, [
+            ...modeEntries.map((file) => path.join(root, file)),
+            ...declarations,
+          ]);
+    const scopedFiles = program
+      .getSourceFiles()
+      .filter((sourceFile) => scope.has(sourceFile));
+    const indexedFiles =
+      mode === 'storybook'
+        ? [
+            ...new Set([
+              ...modeEntries,
+              ...scopedFiles
+                .map(({ fileName }) => relative(fileName))
+                .filter((file) => gitFileSet.has(file) && isSourceEntry(file)),
+            ]),
+          ].sort(compare)
+        : modeEntries;
+    const files = indexedFiles.flatMap((file) => {
+      const sourceFile = program.getSourceFile(path.join(root, file));
+      return sourceFile ? [{ path: file, sourceFile }] : [];
+    });
+    const contents = new Map(configContents);
+    const diagnostics = [...sharedDiagnostics];
+    for (const sourceFile of scopedFiles) {
+      const file = relative(sourceFile.fileName);
+      if (
+        !isInside(root, sourceFile.fileName) ||
+        file.startsWith('node_modules/')
+      )
+        continue;
+      contents.set(file, normalizeText(sourceFile.text));
+      for (const diagnostic of program.getSyntacticDiagnostics(sourceFile))
+        diagnostics.push(
+          createDiagnostic(diagnostic, 'SOURCE_PARSE_ERROR', root, relative),
+        );
+    }
+    diagnostics.sort((left, right) =>
+      compare(JSON.stringify(left), JSON.stringify(right)),
+    );
+    // 副作用のためにimportしたCSSは型の解決に現れないので、Gitにある実ファイルだけを中身ごと記録する。
+    const assetFiles = new Set<string>();
+    for (const { sourceFile } of files) {
+      for (const statement of sourceFile.statements) {
+        const asset = sideEffectAssetPath(
+          statement,
+          relative(sourceFile.fileName),
+        );
+        if (asset === undefined || !gitFileSet.has(asset)) continue;
+        const text = system.readFile(path.join(root, asset));
+        if (text === undefined) continue;
+        contents.set(asset, normalizeText(text));
+        assetFiles.add(asset);
+      }
+    }
+    return {
+      root,
+      program,
+      checker,
+      files,
+      /** そのcontextが見てよいプロジェクトのファイル（既定のlibと外部パッケージを除く）。 */
+      projectFiles: scopedFiles.filter(isProjectSourceFile(program)),
+      /** 副作用のためにimportした、Gitにある同じプロジェクトのCSS。 */
+      assetFiles: assetFiles as ReadonlySet<string>,
+      manifest: createManifest(contents),
+      diagnostics,
+    };
   };
+  const contexts = modes.map(contextOf);
+  // 到達の計算はProgramの読み込みと同じ規則で行うが、JSDocのimport型のように拾えない参照もある。
+  // どのcontextにも入らないファイルは黙って解析から落ちるので、ここで止める。
+  const covered = new Set(contexts.flatMap(({ projectFiles }) => projectFiles));
+  const missing = program
+    .getSourceFiles()
+    .filter(isProjectSourceFile(program))
+    .filter((sourceFile) => !covered.has(sourceFile))
+    .map(({ fileName }) => relative(fileName));
+  if (missing.length > 0)
+    throw new Error(
+      `入口からたどれないファイルをProgramが読み込みました: ${missing.join(', ')}`,
+    );
+  return contexts;
+};
+
+/** 1種類の入口だけでProgramを構築し、安定したsource snapshotと診断を返す。 */
+export const loadSource = (
+  directory: string,
+  snapshot?: Snapshot,
+  options: { entryMode?: EntryMode } = {},
+) => {
+  const [context] = loadContexts(directory, snapshot, [
+    options.entryMode ?? 'product',
+  ]);
+  if (context === undefined) throw new Error('sourceを読み込めません。');
+  return context;
+};
+
+/** productとstoryの入口を1つのProgramで読み、型チェッカーを共有した2つのcontextを返す。 */
+export const loadProductAndStorySources = (
+  directory: string,
+  snapshot?: Snapshot,
+) => {
+  const [product, story] = loadContexts(directory, snapshot, [
+    'product',
+    'storybook',
+  ]);
+  if (product === undefined || story === undefined)
+    throw new Error('sourceを読み込めません。');
+  return [product, story] as const;
 };
 
 export type SourceContext = ReturnType<typeof loadSource>;

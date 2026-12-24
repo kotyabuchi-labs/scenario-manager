@@ -25,10 +25,11 @@ export const behaviorRequirementsFixture = (
 ) => {
   const block = [
     '```criteria',
-    ...criteria.flatMap(({ id, kind, status, statement }) => [
+    ...criteria.flatMap(({ id, kind, status, scope, statement }) => [
       `- id: ${id}`,
       `  kind: ${kind}`,
       `  status: ${status}`,
+      ...(scope ? [`  scope: [${scope.join(', ')}]`] : []),
       `  statement: ${statement}`,
     ]),
     '```',
@@ -63,6 +64,6 @@ export const emptyCriteriaState = (): CriteriaState => ({
 /** 要件定義書が無い一時リポジトリの静的証跡。 */
 export const emptyCriteriaCoverage = () => ({
   criteria: [],
-  pending: { schemaVersion: 1 as const, ids: [] },
+  pending: {},
   downgraded: [],
 });

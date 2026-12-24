@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { inputFingerprintSchema } from './fingerprint';
 import { createVerificationRunResult as runResult } from './fixtures/changedVerificationRun';
+import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage } from './fixtures/criteria';
 import {
   calendarFile,
   impactFixture,
+  inventoryFixture,
   snapshotFixture,
 } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
@@ -142,6 +144,7 @@ const prepare = (path: string, forceFull = false) => {
     },
     eventPolicy: undefined,
     prepared,
+    inventory: inventoryFixture(),
     capture: { snapshot },
     graph: fixture.graph,
     rules: fixture.rules,
@@ -158,6 +161,7 @@ const prepare = (path: string, forceFull = false) => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: false,
       baselineDigest: 'e'.repeat(64),
       registrations: 55,

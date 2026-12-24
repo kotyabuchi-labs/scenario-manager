@@ -4,6 +4,7 @@ import {
   NOTIFICATION_USER_KINDS,
   notificationBindings,
 } from '../notificationIntegrationPolicy';
+import { checkActorRoster } from './actorRoster';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -30,6 +31,7 @@ const FEEDBACK_KINDS = new Set<FixtureResource['kind']>([
   'feedbacks',
   'feedback_votes',
   'feedback_comments',
+  'feedback_elements',
 ]);
 
 /**
@@ -51,38 +53,11 @@ export const checkNotificationJournal = (
   if (isNil(bindings) || !isDeepStrictEqual(input.actorBindings, bindings))
     add('ACTOR_BINDINGS_MISMATCH');
 
-  const rosterKinds = ['anonymous', ...NOTIFICATION_USER_KINDS];
   const users = input.actors.flatMap((actor) =>
     actor.kind === 'anonymous' ? [] : [actor],
   );
-  if (
-    input.actors.length !== rosterKinds.length ||
-    rosterKinds.some(
-      (kind) =>
-        input.actors.filter((actor) => actor.kind === kind).length !== 1,
-    ) ||
-    new Set(users.map(({ authUserId }) => authUserId)).size !==
-      NOTIFICATION_USER_KINDS.length ||
-    new Set(users.map(({ appUserId }) => appUserId)).size !==
-      NOTIFICATION_USER_KINDS.length
-  )
-    add('ACTOR_ROSTER_INVALID');
-
   const resources = input.resources.map(({ resource }) => resource);
-  for (const user of users)
-    if (
-      !resources.some(
-        (resource) =>
-          resource.kind === 'auth-user' && resource.id === user.authUserId,
-      ) ||
-      !resources.some(
-        (resource) =>
-          resource.kind === 'users' &&
-          resource.id === user.appUserId &&
-          resource.authUserId === user.authUserId,
-      )
-    )
-      add('ACTOR_MAPPING_MISMATCH');
+  checkActorRoster(input.actors, resources, NOTIFICATION_USER_KINDS, add);
 
   const idOf = (kind: FixtureActor['kind']) =>
     users.find((user) => user.kind === kind)?.appUserId;
@@ -123,6 +98,7 @@ export const checkNotificationJournal = (
   const children = resources.flatMap((resource) =>
     resource.kind === 'feedback_votes' ||
     resource.kind === 'feedback_comments' ||
+    resource.kind === 'feedback_elements' ||
     resource.kind === 'feedback_status_history'
       ? [resource]
       : [],
@@ -152,6 +128,7 @@ export const checkNotificationJournal = (
       voters,
       feedback?.vote === true ? [idOf('outsider')] : [],
     ) ||
+    count('feedback_elements') !== (feedback?.element === true ? 1 : 0) ||
     // Action がサーバーで作ったコメントは数えないので、公式コメントは1件以上を求める。
     (feedback?.officialComment === true && official.length === 0) ||
     // 数えない行も、作った人・受け取った人はこの case の利用者に限る。

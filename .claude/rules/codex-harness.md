@@ -1,6 +1,6 @@
 # Codex ハーネス（Codex CLI 経由の実装フロー）
 
-実装を **Codex CLI** に委ね、メインの Claude（Opus）を中心に **計画 → 指示 → 自動ゲート → レビュー → 差し戻し** を回すハーネス方式。異なるモデル（Codex 実装 / Claude レビュー）のクロスチェックで単一モデルの盲点を消す。
+実装を **Codex CLI** に委ね、メインの Claude（オーケストレータ）を中心に **計画 → 指示 → 自動ゲート → レビュー → 差し戻し** を回すハーネス方式。異なるモデル（Codex 実装 / Claude レビュー）のクロスチェックで単一モデルの盲点を消す。
 
 > このルールは **Claude 運用系**（Codex には無関係）。`AGENTS.md` の目次の対象からは除外する。
 
@@ -10,9 +10,9 @@
 
 | 役割 | 誰 | models.json キー | 責務 |
 |------|----|------------------|------|
-| オーケストレータ | メイン Claude | `orchestrator`（opus） | 計画・プロンプト作成・最終判断・**コミット** |
-| Codex ドライバー | Sonnet サブエージェント | `codexDriver`（sonnet） | Codex 起動・自動ゲート実行・レビュー起動・差し戻し・ループ運行 |
-| レビュアー | `/review-diff` の並列エージェント | `reviewer`（sonnet） | 6観点レビュー（品質判定の目） |
+| オーケストレータ | メイン Claude | `orchestrator` | 計画・プロンプト作成・最終判断・**コミット** |
+| Codex ドライバー | サブエージェント | `codexDriver` | Codex 起動・自動ゲート実行・レビュー起動・差し戻し・ループ運行 |
+| レビュアー | `/review-diff` の並列エージェント | `reviewer` | 6観点レビュー（品質判定の目） |
 | 実装 | Codex CLI | `implementer`（`default` / `light` / `maxCoding`） | コード実装 |
 
 **ドライバーは「品質の判定者」ではなく「運行管理者」**。品質の目は決定論ツール（Biome/テスト）＋ `/review-diff` が担う。
@@ -39,7 +39,7 @@ criteria から作る実装を除外するのは、内側の TDD がテストを
 
 ### トリガー: 該当タスクは既定でハーネス（明示指示を待たない）
 
-**「使う」基準に該当する実装タスクは、ユーザーの明示指示（`/codex-implement` 等）が無くても、オーケストレータが既定でハーネスを起動する**（2026-07-20 ユーザーの恒久承認。2026-12-12 に、要件定義書の criteria から作る実装を対象から外した）。
+**「使う」基準に該当する実装タスクは、ユーザーの明示指示（`/codex-implement` 等）が無くても、オーケストレータが既定でハーネスを起動する**（ユーザーの恒久承認）。
 
 - これは「サブエージェントはユーザーが求めない限り起動しない」という標準ガイダンスに対する、本ハーネスに限った**恒久的な起動承認**。該当タスクごとに「ハーネスで回すか」を確認する必要はない。
 - 「使わない」側（軽微・調査・設計）は従来どおり Claude が直接。判断に迷う境界例のみ確認する。
@@ -48,11 +48,11 @@ criteria から作る実装を除外するのは、内側の TDD がテストを
 ## 全体フロー
 
 ```
-[Opus] タスク受領
+[オーケストレータ] タスク受領
   → (3ファイル/100行超なら Plan で計画・Batch 分割: plan-mode.md)
   → コーディングプロンプト作成（受け入れ基準=テストを明記）
   ↓ Agent(subagent_type=codexドライバー, model=sonnet)
-[Sonnet ドライバー]
+[ドライバー]
   → codex exec で実装指示（Codex は AGENTS.md で規約を参照）
   ↓
 [Codex] 実装（in-place。コミットはしない）
@@ -63,17 +63,17 @@ criteria から作る実装を除外するのは、内側の TDD がテストを
 [レビュー] /review-diff（未コミット差分を6観点。small=シリアル/large=並列を自動判定）
   │  ├─ blocking(必須) あり → 指摘を Codex に差し戻し（同一セッション）
   │  └─ blocking なし ↓
-[Sonnet ドライバー] → [Opus] へ構造化レポート（変更点/テスト結果/レビュー結果/残 non-blocking）
+[ドライバー] → [オーケストレータ] へ構造化レポート（変更点/テスト結果/レビュー結果/残 non-blocking）
   ↓
-[Opus] 最終判断 → コミット（レビュー通過後にコミットする既存規約と一致）
+[オーケストレータ] 最終判断 → コミット（レビュー通過後にコミットする既存規約と一致）
 ```
 
 ## 各ステップ詳細
 
-### Step 1. 計画（Opus）
+### Step 1. 計画（オーケストレータ）
 - 3ファイル or 100行を超える見込みなら `Plan`（`plan-mode.md`）。Batch 単位に分割し、**Batch ごとに 実装→ゲート→レビュー→コミット**（`plan-mode.md` の Batch チェックポイント）。
 
-### Step 2. コーディングプロンプト作成（Opus）
+### Step 2. コーディングプロンプト作成（オーケストレータ）
 Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を自動参照するので規約は全文再掲しない。**タスク固有の要点のみ**）:
 
 ```
@@ -99,15 +99,15 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - `.env*` を読まない。DB（psql・Supabase CLI・REST）や外部のサービスに接続しない。DB の確認が必要なら作業を止めて報告する
 ```
 
-> **秘密情報と外部接続（必須）**: Codex のサンドボックス（`workspace-write`）は書き込みを作業フォルダーに限るだけで、**読み取りは制限しない**。2026-11 に Codex が `.env` の DB 接続情報を読み、psql で共有 DB に直接接続した（読んだ内容はモデルの提供元へ送られうる）。プロンプトの「制約」に上の1行を必ず入れ、起動時は外部接続も止める（Step 3 のコマンド）。DB のマイグレーション作成・適用・確認はオーケストレータが行う。
+> **秘密情報と外部接続（必須）**: Codex のサンドボックス（`workspace-write`）は書き込みを作業フォルダーに限るだけで、**読み取りは制限しない**。`.env` の DB 接続情報を読んで DB に直接接続することができ、実際に起きた（読んだ内容はモデルの提供元へ送られうる）。プロンプトの「制約」に上の1行を必ず入れ、起動時は外部接続も止める（Step 3 のコマンド）。DB のマイグレーション作成・適用・確認はオーケストレータが行う。
 
-### Step 3. ドライバー起動（Opus → Sonnet subagent）
+### Step 3. ドライバー起動（オーケストレータ → サブエージェント）
 - `Agent` で Codex ドライバーを起動（model は `models.json` の `codexDriver`）。
 - 初回実装: `codex exec -s workspace-write -c approval_policy="never" -c sandbox_workspace_write.network_access=false -m <models.json.implementer.default> -c model_reasoning_effort="<models.json.implementer.reasoningEffort>" <prompt>`（`-s workspace-write` でワークスペース書込を許可、`network_access=false` で外部接続を止める、`approval_policy="never"` でサンドボックス外での実行の申請自体をさせない。プロンプトは引数 or stdin）。
-  - `approval_policy="never"` は必須。利用者の `~/.codex/config.toml` は `approval_policy = "on-request"` と `approvals_reviewer = "guardian_subagent"` で、Codex の「サンドボックス外で実行したい」申請を Codex 側の審査役が自動で承認しうる（2026-11 の psql 直接接続はこの経路と考えられる）。
+  - `approval_policy="never"` は必須。利用者の `~/.codex/config.toml` は `approval_policy = "on-request"` と `approvals_reviewer = "guardian_subagent"` で、Codex の「サンドボックス外で実行したい」申請を Codex 側の審査役が自動で承認しうる。
   - 起動時に「Loaded only N of M bytes from ... AGENTS.md」の警告が出ていないことを確かめる。出ていたら AGENTS.md が Codex の読み込み上限（`project_doc_max_bytes`、既定 32KB）を超えて切り捨てられている。上限を引き上げてしのがず、AGENTS.md（目次）を小さくする。
 - **差し戻し（同一セッション継続）**: `codex exec resume <SESSION_ID> -m <models.json.implementer.default> -c model_reasoning_effort="<models.json.implementer.reasoningEffort>" -c sandbox_mode="workspace-write" -c approval_policy="never" -c sandbox_workspace_write.network_access=false <prompt>` を使う。
-  - **`-m` は必須**。resume はセッションの文脈を引き継ぐが、モデルは引き継がず `~/.codex/config.toml` の既定に戻る（2026-11 に、初回は `models.json` のモデルで、差し戻しだけ config の既定の別モデルで動いていた）。
+  - **`-m` は必須**。resume はセッションの文脈を引き継ぐが、モデルは引き継がず `~/.codex/config.toml` の既定に戻る。
   - セッションは `--last` ではなく、初回の起動ログに出る SESSION_ID で指定する（並行して別の Codex が動いていると、`--last` は別のセッションを拾う）。
 - ドライバーは Codex の出力に `.env` の読み取りや DB・外部への接続が見えたら、その場で Codex を止めてエスカレーションする。
   - 注意: `resume` サブコマンドは `-s` を受け付けない。sandbox は **`-c sandbox_mode="..."`** で指定する（`--last` は直近セッション、`SESSION_ID` 指定も可）。
@@ -124,17 +124,17 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - 全通過 → Step 6。
 
 ### Step 6. レビュー（ドライバー → `/review-diff`）
-- 未コミット差分を `/review-diff` でレビュー（`code-reviewer` は非推奨・使わない）。
+- 未コミット差分を `/review-diff` でレビュー。
 - 判定は `/review-diff` が最終行に出力する **`REVIEW_RESULT ... blocking=<N>`** をパースする。`blocking>0` → 必須指摘をCodexに差し戻し、`blocking=0` → 通過。**推奨/検討(non-blocking)** ではループしない。
 
 ### Step 7. ループ制御
 - **1ラウンド = ゲート＋レビュー**。差し戻しは同一 Codex セッションへ、指摘（ゲート失敗ログ or 必須findings）を具体的に渡す。
-- **最大3ラウンド**。3ラウンドで blocking が収束しない、または指摘が振動（A直すとB壊れる）する場合は **Opus へエスカレーション**（残 findings と経緯を添えて）。Opus が「自分で直す / 再スコープ / non-blocking として受容」を判断。
-- 各ラウンドの diff とレビュー verdict を記録し、Opus の最終判断材料にする。
+- **最大3ラウンド**。3ラウンドで blocking が収束しない、または指摘が振動（A直すとB壊れる）する場合は **オーケストレータへエスカレーション**（残 findings と経緯を添えて）。オーケストレータが「自分で直す / 再スコープ / non-blocking として受容」を判断。
+- 各ラウンドの diff とレビュー verdict を記録し、オーケストレータの最終判断材料にする。
 
 ### Step 8. 完了報告とコミット
-- ドライバーは Opus へ**構造化レポート**（変更ファイル / テスト結果 / レビュー結果 / 残 non-blocking / ラウンド数）を返す。
-- **コミットは Opus が行う**（レビュー通過後にコミットする既存規約 `plan-mode.md` と一致）。Conventional Commits。
+- ドライバーはオーケストレータへ**構造化レポート**（変更ファイル / テスト結果 / レビュー結果 / 残 non-blocking / ラウンド数）を返す。
+- **コミットはオーケストレータが行う**（レビュー通過後にコミットする既存規約 `plan-mode.md` と一致）。Conventional Commits。
 
 ## Codex への規約供給
 - Codex はリポジトリルートの **`AGENTS.md`** を自動参照する。これは `.claude/rules/` の**目次**（各ルールの読むとき・ファイルの場所・節の見出し）を載せた生成物（`scripts/gen-agents-md.mjs`、lefthook で自動同期）。本文は載せず、Codex に該当ファイルを読ませる（全文を埋め込むと読み込み上限を超えて切り捨てられるため）。
@@ -142,7 +142,7 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - 規約を変えるときは `.claude/rules/*.md` を編集 → `AGENTS.md` は自動再生成される。**Codex 用に別途規約を書かない**（単一ソース）。
 
 ## 実行環境
-- **既定は in-place**（現ブランチの作業ツリーで直接実行）。本ハーネスは順次実行（Opus が待つ）で並行編集の衝突が起きないため、worktree の隔離は不要。
+- **既定は in-place**（現ブランチの作業ツリーで直接実行）。本ハーネスは順次実行（オーケストレータが待つ）で並行編集の衝突が起きないため、worktree の隔離は不要。
 - **worktree はオプトイン**（本当に Codex を並列で複数走らせる時のみ）。その場合は `.env*` 等の非追跡ファイルをコピーする setup を明示的に行う。
 
 ## プロセス後始末（`agent-strategy.md` 準拠）

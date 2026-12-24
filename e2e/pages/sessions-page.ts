@@ -83,6 +83,17 @@ export class SessionsPage extends BasePage {
     await this.navigate(view === 'history' ? '/sessions/history' : '/sessions');
   }
 
+  /**
+   * PC で詳細の左に出る縮めた一覧の読み込みを待つ。
+   * 見出しの件数は、「参加予定」と「日程調整・募集中」の両方を取得し終えたときに出る。
+   */
+  async waitForCompactList() {
+    await this.listPane
+      .getByRole('navigation', { name: 'セッション' })
+      .getByText(/^\d+件$/)
+      .waitFor();
+  }
+
   /** 狭い画面ではシートを開いて履歴リンクを表示する。 */
   async showHistoryLink() {
     const link = this.page

@@ -96,7 +96,7 @@ PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド
 
 ### 任意値 `'[...]'`（Biome で検出する）
 
-`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。どれも error で、`pnpm check` と lefthook（ステージしたファイル）のコミットで止まる（移行の経緯は `docs/plans/done/panda-token-cleanup.md`）。
+`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。どれも error で、`pnpm check` と lefthook（ステージしたファイル）のコミットで止まる（移行の経緯は 計画 panda-token-cleanup（6a40b053））。
 
 | 書き方 | 扱い |
 |---|---|
@@ -130,8 +130,8 @@ MCPツールはPandaCSSが設定を解析済みの構造化データとして返
 
 | 層 | ファイル | 役割 | 命名 | 値の形式 |
 |----|---------|------|------|---------|
-| **base（`colors`）** | `src/styles/tokens/colors.ts`（+`colorValues.ts`） | **ベースカラーの定義そのもの**。色相・明度のパレット。意味は持たない | 色相＋段階（`green.500`, `gray.100`, `paperBorder.50`） | **すべて OKLCH** |
-| **semantic（`semanticTokens`）** | `src/styles/semanticTokens.ts` | base に **意味・役割を与えた別名**。コンポーネントはこちらを参照 | 用途・役割（`bg.card`, `text.body`, `border.default`） | base への参照（`{colors.green.500}`） |
+| **base（`colors`）** | `src/styles/tokens/colors.ts`（+`colorValues.ts`） | **ベースカラーの定義そのもの**。色相・明度のパレット。意味は持たない | 色相＋段階（`accent.500`, `mist.100`, `purple.500`） | **すべて OKLCH** |
+| **semantic（`semanticTokens`）** | `src/styles/semanticTokens.ts` | base に **意味・役割を与えた別名**。コンポーネントはこちらを参照 | 用途・役割（`bg.card`, `text.body`, `border.default`） | base への参照（`{colors.accent.500}`） |
 
 - **`colors` と `semanticTokens` は別物**。`colors`＝「どんな色があるか」、`semanticTokens`＝「その色を何に使うか」。semantic は必ず base を参照し、**semantic やコンポーネントに生の色値（oklch/hex）を直書きしない**。
 - コンポーネントが参照するのは原則 **semantic トークン**。base を直接参照するのは意味付け不要な純粋な色相利用（例: 色相そのものを見せる色見本やバッジ）に限る。
@@ -149,13 +149,13 @@ MCPツールはPandaCSSが設定を解析済みの構造化データとして返
 
 プロジェクト全体のUIトーン: **モダン × ソフト × レイヤードUI**
 
-**UI実装時は `ui-design-system.md` メモリを必ず参照すること。**
+**UI を実装するときは、まず Serena メモリ `ui-design-system` を読む**（正本の場所と、トーンの要点をまとめている）。
 
 | 原則 | 説明 |
 |------|------|
-| ボーダーレス基調 | 境界線は基調として避け、輪郭は影で表現する。ただし border が最適な箇所では意図的に使ってよい（下記） |
+| ボーダーレス基調 | 境界線は基調として避け、面の明るさの差で見分ける。浮かせる面は影で表す。border が最適な箇所では意図的に使ってよい（下記） |
 | 面で区切る | 各情報ブロックは「面」として認識できること |
-| 影で階層化 | 階層差は影の強弱で表現する |
+| 明るさと影で階層化 | 重なりは面の明るさの差で、手前に浮く面は影で表現する |
 | 余白で構造化 | 背景色と余白によって情報の階層を表現する |
 | セマンティックHTML | 見た目ではなく意味に基づいて要素を選択 |
 
@@ -163,31 +163,31 @@ MCPツールはPandaCSSが設定を解析済みの構造化データとして返
 
 判断基準は elevation の意味: **浮かせたい＝影 / 同じ高さで区切りたい＝border**。
 
-| border を使う（最適な場面） | 従来どおり影で表す |
+| border を使う（最適な場面） | border を使わない |
 |------|------|
-| フォーカスリング（`borders.focusRing`） | カードの輪郭（`card.default`） |
-| 入力欄のアフォーダンスが必要な箇所 | 浮かせたい面（パネル/メニュー/ダイアログ） |
+| フォーカスリング（`borders.focusRing`） | カードの輪郭（面の明るさの差で見分ける） |
+| 入力欄のアフォーダンスが必要な箇所 | 浮かせたい面（メニュー/ダイアログ。影で表す） |
 | 高密度な表・リスト行の区切り（影だと重い） | チップ/タグの外形 |
-| 同一 elevation の面どうしの境界 | ホバーで持ち上がる要素 |
+| 同一 elevation の面どうしの境界 | ホバーの表現（地の色を変える。持ち上げない） |
 | 半透明背景・画像上の要素の輪郭（影が効かない） | |
 | 選択/アクティブ状態の強調（例: 選択カードに `primary` border） | |
 
 border は必ず既存トークン（`border.{default,subtle,focus,error}` / `borders.soft`）を参照する。`1px solid #...` のハードコードは禁止。
 
 **実装パターン** - セマンティックトークンを使用:
-- カード: `shadow: 'card.default', _hover: { shadow: 'card.hover' }`
-- チップ: `bg: 'chip.default', shadow: 'chip.default'`
+- カード: `card` レシピ（`src/styles/recipes/card.ts`）を使う。線も影も付けず、地（`bg.card`）とパネルの明るさの差で見分ける。押せるカードはホバーで `bg.cardHover` に変える。`shadow: 'card.default'` は、パネルの外に浮かせる面に使う
+- チップ: `chip` レシピ（`src/styles/recipes/chip.ts`）を使う。地は `bg.subtle`、選択中は `bg.selectedStrong`
 - オーバーレイ: `bg: 'overlay.light'` または `'overlay.dark'`
 - 区切り線: `border-top`ではなく`<hr>`要素を使用
-- 入力フィールド: border なし、bg を少し暗く
+- 入力フィールド: `input` レシピを使う。地は `bg.subtle`、通常の輪郭は透明な線で、フォーカス時に `focusRing` を出す
 
 **重要**: 新しい色・影・サイズを追加する場合は、必ず`src/styles/semanticTokens.ts`にトークンとして定義し、コンポーネントではトークン名を参照すること。コンポーネント側のスタイルに生の色値（`rgba(...)`, `oklch(...)`等）を直接書かない。
 
-**カラートークンは OKLCH 直書き**: パレット本体 `src/styles/tokens/colors.ts` は **OKLCH** で定義する（全ファミリーで同一の L/C ランプを共有し色相のみ変える同一トーン設計）。「OKLCH禁止・HEX」の旧方針は撤回。ただしこれは**トークン定義ファイルの話**で、コンポーネント側は引き続きトークン名を参照する（生の oklch を直書きしない）。
+**カラートークンは OKLCH 直書き**: パレット本体 `src/styles/tokens/colors.ts` は **OKLCH** で定義する（色相のファミリーは同一の L/C ランプを共有し色相のみ変える。`mist`・`accent`・`danger`・`status` は `tone.ts` で生成する）。これは**トークン定義ファイルの話**で、コンポーネント側は引き続きトークン名を参照する（生の oklch を直書きしない）。
 
 ### 例外: データ駆動の動的色（DB管理カラー）
 
-DB 等から来る**動的な色**（例: `tags.color`）はクラス事前生成が不可能なため、以下を限定的に許可する。**静的な色はこの例外の対象外**（従来どおり HEX トークン固定）。
+DB 等から来る**動的な色**（例: `tags.color`）はクラス事前生成が不可能なため、以下を限定的に許可する。**静的な色はこの例外の対象外**（OKLCH のトークンを参照する）。
 
 | 通常の禁止 | 動的色での例外 |
 |---|---|

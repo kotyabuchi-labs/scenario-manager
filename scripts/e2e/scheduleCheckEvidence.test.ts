@@ -466,6 +466,89 @@ describe('日程の必要登録集合', () => {
   });
 });
 
+describe('ログインが切れた参加申請のisolated実行証跡', () => {
+  const SIGNED_OUT = 'session-application-signed-out';
+  const setup = () => {
+    const value = fixture();
+    const item = value.ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === SIGNED_OUT);
+    const test = value.discovery.tests.find(({ tags }) =>
+      tags.includes(`@case:${SIGNED_OUT}`),
+    );
+    const evidence = value.data.find(
+      ({ entry }) => entry.caseId === SIGNED_OUT,
+    );
+    if (item === undefined || test === undefined || evidence === undefined)
+      throw new Error('fixture不足');
+    return { ...value, item, test, evidence };
+  };
+
+  it('chromium の登録だけで照合を通す', () => {
+    const { ledger, discovery } = setup();
+    const projects = createScheduleExpectations(ledger, discovery)
+      .filter(({ caseId }) => caseId === SIGNED_OUT)
+      .map(({ test }) => test.project);
+    expect(projects).toEqual(['chromium']);
+  });
+
+  it('mobile-chrome の登録があると拒否する', () => {
+    const { ledger, discovery, item, test } = setup();
+    item.executions.push({
+      ...at(item.executions, 0),
+      project: 'mobile-chrome',
+    });
+    discovery.tests.push({
+      ...structuredClone(test),
+      testId: 'signed-out-on-mobile',
+      project: 'mobile-chrome',
+    });
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('台帳とテストを同時に消しても拒否する', () => {
+    const { ledger, discovery, test } = setup();
+    ledger.scenarios = ledger.scenarios.filter(({ cases }) =>
+      cases.every(({ caseId }) => caseId !== SIGNED_OUT),
+    );
+    discovery.tests = discovery.tests.filter((entry) => entry !== test);
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('権限の確認を別の観点に替えると拒否する', () => {
+    const { ledger, discovery, item } = setup();
+    at(item.checks, 0).aspect = 'persist';
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      'ログインが切れた参加申請',
+    );
+  });
+
+  it('申請者の参加行ができていたら拒否する', () => {
+    const { input, evidence } = setup();
+    const { journal, actors } = evidence;
+    const session = journal.resources.find(
+      ({ resource }) => resource.kind === 'game_sessions',
+    )?.resource;
+    if (session?.kind !== 'game_sessions')
+      throw new Error('申請fixtureのセッションがありません。');
+    journal.resources.push({
+      resource: {
+        kind: 'session_participants',
+        sessionId: session.id,
+        userId: at(actors, 1).appUserId,
+      },
+      status: 'removed',
+    });
+    expect(codes(input)).toEqual([
+      'APPLICATION_PARTICIPANT_RESOURCES_MISMATCH',
+    ]);
+  });
+});
+
 describe('フィードバック投票のisolated実行証跡', () => {
   it('日程・申請・通知の受け手に加えて独立したフィードバック2件を受け付ける', () => {
     const { input } = fixture();
@@ -506,6 +589,112 @@ describe('フィードバック投票のisolated実行証跡', () => {
         'NOTIFICATION_INBOX_RESOURCES_MISMATCH',
       ]),
     );
+  });
+
+  describe('要素つきの投稿の case', () => {
+    const hiddenCase = () => {
+      const { input, data } = fixture();
+      const target = data.find(
+        ({ entry }) => entry.caseId === 'feedback-element-hidden',
+      );
+      if (target === undefined) throw new Error('fixture不足');
+      return { input, target };
+    };
+
+    it('添えた要素の行が無い証跡を拒否する', () => {
+      const { input, target } = hiddenCase();
+      target.journal.resources = target.journal.resources.filter(
+        ({ resource }) => resource.kind !== 'feedback_elements',
+      );
+      expect(codes(input)).toEqual(['FEEDBACK_ELEMENT_RESOURCES_MISMATCH']);
+    });
+
+    it('投稿者がほかの利用者になっている証跡を拒否する', () => {
+      const { input, target } = hiddenCase();
+      for (const { resource } of target.journal.resources)
+        if (resource.kind === 'feedbacks')
+          resource.userId = at(target.actors, 1).appUserId;
+      expect(codes(input)).toEqual(['FEEDBACK_ELEMENT_RESOURCES_MISMATCH']);
+    });
+
+    it('運営で開いて「見えない」ことを確かめる登録を拒否する', () => {
+      const { ledger, discovery } = fixture();
+      const item = ledger.scenarios
+        .flatMap(({ cases }) => cases)
+        .find(({ caseId }) => caseId === 'feedback-element-hidden');
+      for (const { actorBindings } of item?.executions ?? [])
+        for (const binding of actorBindings)
+          if (binding.role === 'observer') binding.actor = 'moderator';
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        '実actor条件',
+      );
+    });
+
+    it('片方の端末の登録が欠けていれば拒否する', () => {
+      const { ledger, discovery } = fixture();
+      const item = ledger.scenarios
+        .flatMap(({ cases }) => cases)
+        .find(({ caseId }) => caseId === 'feedback-element-moderator');
+      item?.executions.pop();
+      discovery.tests = discovery.tests.filter(
+        ({ tags, project }) =>
+          !tags.includes('@case:feedback-element-moderator') ||
+          project !== 'mobile-chrome',
+      );
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        '要素つきの投稿',
+      );
+    });
+  });
+
+  describe('シナリオの登録の case', () => {
+    const journalOf = (caseId: string) => {
+      const { input, data } = fixture();
+      const target = data.find(({ entry }) => entry.caseId === caseId);
+      if (target === undefined) throw new Error('fixture不足');
+      return { input, target };
+    };
+
+    it('登録せずに戻る case で、登録されたシナリオが残っていれば拒否する', () => {
+      const { input, target } = journalOf('scenario-create-cancel');
+      target.journal.resources.push({
+        resource: {
+          kind: 'scenarios',
+          id: `01N${'0'.repeat(23)}`,
+          createdBy: at(target.actors, 0).appUserId,
+        },
+        status: 'removed',
+      });
+      expect(codes(input)).toContain('SCENARIO_CREATE_RESOURCES_MISMATCH');
+    });
+
+    it.each([
+      ['登録したシナリオ', ['scenarios', 'scenario_tags']],
+      ['シナリオに付けたタグ', ['scenario_tags']],
+      ['選べるタグ', ['tags', 'scenario_tags']],
+    ])('%s の行が無い証跡を拒否する', (_label, kinds) => {
+      const { input, target } = journalOf('scenario-create-persists');
+      target.journal.resources = target.journal.resources.filter(
+        ({ resource }) => !kinds.includes(resource.kind),
+      );
+      expect(codes(input)).toEqual(['SCENARIO_CREATE_RESOURCES_MISMATCH']);
+    });
+
+    it('片方の端末の登録が欠けていれば拒否する', () => {
+      const { ledger, discovery } = fixture();
+      const item = ledger.scenarios
+        .flatMap(({ cases }) => cases)
+        .find(({ caseId }) => caseId === 'scenario-create-cancel');
+      item?.executions.pop();
+      discovery.tests = discovery.tests.filter(
+        ({ tags, project }) =>
+          !tags.includes('@case:scenario-create-cancel') ||
+          project !== 'mobile-chrome',
+      );
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        'シナリオの登録',
+      );
+    });
   });
 
   it('通知の表に無いcaseを通知の受け手のfixtureとして受け付けない', () => {

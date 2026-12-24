@@ -1,0 +1,81 @@
+[
+  {
+    "target": "rpc:get_current_user",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が呼ぶと、公開しない列を含む本人の行だけが1件返る。同じ利用者がほかの人の公開しない列を直接読もうとすると42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/db/__tests__/usersPrivateColumns.integration.test.ts",
+          "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと42501で拒否され、利用者の表の公開しない列も取得・絞り込み・埋め込みのどれでも42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/db/__tests__/usersPrivateColumns.integration.test.ts",
+          "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "利用者の画像に保存できるのは、本人のIDが入ったアプリ内の画像のパスだけ。Discordの画像のURL・余分な文字の付いたパス・ほかの人のパスは23514で拒否され、画像は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/db/__tests__/usersPrivateColumns.integration.test.ts",
+          "supabase/migrations/20261223130000_restrict_users_image_to_own_path.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

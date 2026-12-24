@@ -7,14 +7,18 @@ import { ISOLATED_BASE_URL } from '../isolatedRuntime';
 import {
   createApplicationActors,
   createCaseActors,
+  createFeedbackElementActors,
   createFeedbackVoteActors,
   createNotificationInboxActors,
+  createScenarioCreateActors,
 } from './actors';
 import { closeActorContexts } from './closeActorContexts';
+import { createFeedbackElementFixture } from './feedbackElement';
 import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
 import { createNotificationInboxFixture } from './notificationInbox';
+import { createScenarioCreateFixture } from './scenarioCreate';
 import { createSessionApplicationFixture } from './sessionApplication';
 import { createSessionFixture } from './sessions';
 
@@ -205,6 +209,28 @@ export const feedbackVoteTest = withActors(createFeedbackVoteActors).extend<{
   },
 });
 
+/** 画面の要素を添えた投稿を、投稿者・ほかの利用者・運営の独立contextで開く。 */
+export const feedbackElementTest = withActors(
+  createFeedbackElementActors,
+).extend<{
+  feedbackElementFixture: Awaited<
+    ReturnType<typeof createFeedbackElementFixture>
+  >;
+}>({
+  feedbackElementFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    await use(
+      await createFeedbackElementFixture(
+        fixtureConnection,
+        fixtureJournal,
+        actors,
+      ),
+    );
+  },
+});
+
 type NotificationInbox = Awaited<
   ReturnType<typeof createNotificationInboxFixture>
 >;
@@ -232,6 +258,31 @@ export const notificationInboxTest = withActors(
         input,
       );
     });
+  },
+});
+
+type ScenarioCreate = Awaited<ReturnType<typeof createScenarioCreateFixture>>;
+
+/** 登録する利用者と選べるタグを渡し、画面から登録したシナリオも後始末する。 */
+export const scenarioCreateTest = withActors(
+  createScenarioCreateActors,
+).extend<{
+  scenarioCreateFixture: Pick<ScenarioCreate, 'tagName' | 'findCreated'>;
+}>({
+  scenarioCreateFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    const { ownCreated, ...fixture } = await createScenarioCreateFixture(
+      fixtureConnection,
+      fixtureJournal,
+      actors,
+    );
+    try {
+      await use(fixture);
+    } finally {
+      await ownCreated();
+    }
   },
 });
 

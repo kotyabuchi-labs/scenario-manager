@@ -72,7 +72,7 @@ Windows環境でNode.jsプロセスを確認：
 
 ```bash
 # Node.jsプロセス一覧（コマンドライン付き）
-wmic process where "name='node.exe'" get ProcessId,CommandLine /format:list 2>nul
+powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process -Filter "Name='\''node.exe'\''" | Select-Object ProcessId,ParentProcessId,CommandLine | Format-List'
 ```
 
 ### Step 2: ブラウザプロセスの確認
@@ -80,17 +80,8 @@ wmic process where "name='node.exe'" get ProcessId,CommandLine /format:list 2>nu
 自動操作用のブラウザプロセスを確認：
 
 ```bash
-# Headless Chrome / Playwright用Chromeの確認（--remote-debugging-port付き）
-wmic process where "name='chrome.exe'" get ProcessId,CommandLine /format:list 2>nul | findstr /i "remote-debugging-port headless"
-
-# Playwright用Chromiumの確認
-wmic process where "name='chromium.exe'" get ProcessId,CommandLine /format:list 2>nul
-
-# Playwright用Firefoxの確認（-jugglerオプション付き）
-wmic process where "name='firefox.exe'" get ProcessId,CommandLine /format:list 2>nul | findstr /i "juggler"
-
-# Playwright WebKitの確認
-wmic process where "name='Playwright.exe'" get ProcessId,CommandLine /format:list 2>nul
+# 自動操作のフラグが付いたブラウザだけを出す（通常のブラウザは出さない）
+powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process | Where-Object { $_.Name -in "chrome.exe","chromium.exe","firefox.exe","Playwright.exe" -and $_.CommandLine -match "remote-debugging-port|--headless|-juggler|ms-playwright" } | Select-Object Name,ProcessId,CommandLine | Format-List'
 ```
 
 ### Step 3: ポート使用状況の確認
@@ -184,10 +175,7 @@ cmd //c "taskkill /PID <PID> /F"
 このコマンドが呼ばれたら：
 
 1. **プロセス情報を収集**
-   - `wmic process where "name='node.exe'"`でNode.jsプロセスを取得
-   - `wmic process where "name='chrome.exe'"`でChromeプロセスを取得（`--remote-debugging-port`または`--headless`付きのみ）
-   - `wmic process where "name='chromium.exe'"`でPlaywright用Chromiumを取得
-   - `wmic process where "name='firefox.exe'"`でPlaywright用Firefox（`-juggler`付き）を取得
+   - Step 1・Step 2 のコマンドで Node.js と自動操作用ブラウザのプロセスを取得
    - `netstat -ano`でポート使用状況を確認
    - コマンドライン引数からプロセスの種類を判別
 

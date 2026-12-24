@@ -9,6 +9,12 @@ import { BasePage } from './base-page';
 import type { Locator, Page } from '@playwright/test';
 import type { AvailabilityTimeBlockInput } from '../../src/app/(main)/sessions/[id]/schedule/availability/interface';
 
+/** 候補のシートが開くのを待つ1回あたりの時間。超えたらクリックが捨てられたとみて押し直す。 */
+const DRAWER_OPEN_TIMEOUT_MS = 2_000;
+
+/** datetime-local の値から日付だけを取り出す。 */
+const toDay = (value: string) => value.slice(0, 'yyyy-MM-dd'.length);
+
 /**
  * 日程確定ページのPage Object
  */
@@ -28,6 +34,7 @@ export class ScheduleConfirmPage extends BasePage {
   readonly addButton: Locator;
   readonly candidateRows: Locator;
   readonly successMessage: Locator;
+  private readonly selectionSummary: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -68,6 +75,7 @@ export class ScheduleConfirmPage extends BasePage {
     this.successMessage = this.actionBar.getByText('確定日程を保存しました。', {
       exact: true,
     });
+    this.selectionSummary = this.actionBar.getByText(/^選択中\s/);
     this.editor = page.getByRole('region', { name: '日程を追加', exact: true });
     this.startInput = this.editor.getByLabel('開始', { exact: true });
     this.endInput = this.editor.getByLabel('終了', { exact: true });
@@ -104,14 +112,32 @@ export class ScheduleConfirmPage extends BasePage {
     await this.confirmButton.click();
   }
 
+  /**
+   * 画面の準備（hydration）が終わるまで待つ。
+   * 入力欄の既定値は hydration 後の effect で入るため、空でなくなったことを目印にする。
+   */
+  private async waitForReady() {
+    await expect(this.startInput).not.toHaveValue('');
+    await expect(this.endInput).not.toHaveValue('');
+  }
+
   /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
   private async withCandidates(check: () => Promise<void>) {
     if (!(await this.candidatesToggle.isVisible())) {
       await check();
       return;
     }
-    await this.candidatesToggle.click();
-    await expect(this.candidatesDrawer).toBeVisible();
+    // hydration の前に押したクリックは捨てられる。開いていなければ押し直す。
+    // 入力欄の既定値は利用者が空にすることもあるため、準備完了の目印には使わない。
+    await expect(async () => {
+      if (
+        (await this.candidatesToggle.getAttribute('aria-expanded')) !== 'true'
+      )
+        await this.candidatesToggle.click();
+      await expect(this.candidatesDrawer).toBeVisible({
+        timeout: DRAWER_OPEN_TIMEOUT_MS,
+      });
+    }).toPass();
     await check();
     await this.candidatesDrawer
       .getByRole('button', { name: '閉じる', exact: true })
@@ -122,11 +148,21 @@ export class ScheduleConfirmPage extends BasePage {
   /** Asia/Tokyoの日時入力から、実際の追加ボタンで枠を追加する。 */
   async addTimeBlock(block: AvailabilityTimeBlockInput) {
     // 初期表示の空欄が選択日の既定値に置き換わってから編集する。
-    await expect(this.startInput).not.toHaveValue('');
-    await expect(this.endInput).not.toHaveValue('');
-    await this.startInput.fill(toScheduleInput(block.startAt));
-    await this.endInput.fill(toScheduleInput(block.endAt));
+    await this.waitForReady();
+    const summaryBefore = await this.selectionSummary.innerText();
+    // 追加の前は、開始欄の日付が選択日と一致している。
+    const selectedDay = toDay(await this.startInput.inputValue());
+    const start = toScheduleInput(block.startAt);
+    const end = toScheduleInput(block.endAt);
+    await this.startInput.fill(start);
+    await this.endInput.fill(end);
     await this.addButton.click();
+    // 追加は非同期の検証のあとに反映される。
+    await expect(this.selectionSummary).not.toHaveText(summaryBefore);
+    // 選択日が変わると、合計の表示より少し遅れて入力欄が既定値（開始の3時間後など）に戻る。
+    // 戻る前に次の枠を入力すると上書きされるため、2時間の枠の終了が残っている間は待つ。
+    if (toDay(start) !== selectedDay)
+      await expect(this.endInput).not.toHaveValue(end);
   }
 
   /** 指定された位置の枠を削除し、候補数の更新を待つ。 */

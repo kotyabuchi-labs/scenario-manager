@@ -1,6 +1,9 @@
+import { useState } from 'react';
+
 import { PageStoryFrame } from '../../../../.storybook/components/PageStoryFrame';
 import { ScenarioListPanel } from './_components/ScenarioListPanel';
 import {
+  guestCategoryCounts,
   scenarios,
   systems,
   tags,
@@ -9,17 +12,26 @@ import { useScenarioListFixture } from './_components/ScenarioListPanel/useScena
 import { ScenarioShell } from './_components/ScenarioShell';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ScenarioListItem } from './interface';
+import type { ScenarioCategoryCounts, ScenarioListItem } from './interface';
 
 const ScenariosPagePreview = ({
   items = scenarios,
   isLoading = false,
+  categoryCounts,
+  fetchError,
 }: {
   items?: ScenarioListItem[];
   isLoading?: boolean;
+  categoryCounts?: ScenarioCategoryCounts;
+  /**
+   * 取得に失敗した状態で開き、「再試行」で一覧を出す。
+   * initial は最初の取得、changed は条件や並び順を変えた取得（直前のカードを残す）
+   */
+  fetchError?: 'initial' | 'changed';
 }) => {
   // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
   const listProps = useScenarioListFixture(items, true);
+  const [isFailed, setIsFailed] = useState(Boolean(fetchError));
   return (
     <ScenarioShell
       list={
@@ -27,6 +39,17 @@ const ScenariosPagePreview = ({
           systems={systems}
           tags={tags}
           {...listProps}
+          {...(categoryCounts ? { categoryCounts } : {})}
+          {...(isFailed
+            ? {
+                // 実画面は初回の取得に失敗すると一覧・件数・続きが無い
+                ...(fetchError === 'initial'
+                  ? { scenarios: [], totalCount: 0 }
+                  : {}),
+                hasMore: false,
+                onRetry: () => setIsFailed(false),
+              }
+            : {})}
           isLoading={isLoading}
         />
       }
@@ -43,7 +66,10 @@ const meta = {
   },
   decorators: [
     (Story, { parameters }) => (
-      <PageStoryFrame searchParams={parameters.searchParams ?? ''}>
+      <PageStoryFrame
+        searchParams={parameters.searchParams ?? ''}
+        {...(parameters.isGuest === true ? { user: null } : {})}
+      >
         <Story />
       </PageStoryFrame>
     ),
@@ -63,8 +89,40 @@ export const WithActiveFilters: Story = {
 };
 export const Empty: Story = { name: '空', args: { items: [] } };
 export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
+/** 取得に失敗した状態（「再試行」で一覧が出る） */
+export const FetchFailed: Story = {
+  name: '取得に失敗',
+  args: { fetchError: 'initial' },
+};
+/** 条件や並び順を変えた取得に失敗した状態（直前のカードを残し、見えている範囲の下端で知らせる） */
+export const RefetchFailed: Story = {
+  name: '条件を変えた取得に失敗',
+  args: { fetchError: 'changed' },
+};
+export const MobileRefetchFailed: Story = {
+  ...RefetchFailed,
+  name: '条件を変えた取得に失敗（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+/** 未ログイン: 個人の分類は件数が無く、選ぶとログインを案内する */
+export const LoggedOut: Story = {
+  name: '未ログイン',
+  args: { categoryCounts: guestCategoryCounts },
+  parameters: { isGuest: true },
+};
+/** 未ログインで個人の分類を URL で指定した空の一覧（ログインを案内する） */
+export const LoggedOutPersonalCategory: Story = {
+  name: '未ログインで個人の分類',
+  args: { items: [], categoryCounts: guestCategoryCounts },
+  parameters: { isGuest: true, searchParams: '?is=fav' },
+};
 /** スマホ幅: 絞り込みは見出し行の「絞り込み」ボタンからシートで開く */
 export const Mobile: Story = {
   name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+export const MobileLoggedOut: Story = {
+  ...LoggedOut,
+  name: '未ログイン（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

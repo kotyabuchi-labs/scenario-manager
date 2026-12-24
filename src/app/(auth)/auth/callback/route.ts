@@ -1,5 +1,8 @@
+import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
+import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
@@ -37,6 +40,12 @@ const refreshAvatar = async (
   if (!isNil(user.image)) await deleteAvatar(user.image, user.user_id);
 };
 
+/** 最終ログインを記録する。失敗してもログインは止めない。 */
+const recordLogin = async (supabase: SupabaseClient) => {
+  const { error } = await supabase.rpc('record_current_user_login');
+  if (!isNil(error)) logger.error`最終ログインを記録できませんでした: ${error}`;
+};
+
 export const GET = async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
@@ -51,10 +60,12 @@ export const GET = async (request: Request) => {
       } = await supabase.auth.getUser();
 
       if (authUser) {
-        const { data: existingUser } = await supabase
-          .from('users')
+        // 画像の写し直しの失敗に左右されないよう、先に残す
+        const cookieStore = await cookies();
+        cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
+
+        const { data: existingUser } = await selectCurrentUser(supabase)
           .select('user_id, nickname, image')
-          .eq('auth_user_id', authUser.id)
           .maybeSingle();
 
         const discordMeta = {
@@ -70,11 +81,14 @@ export const GET = async (request: Request) => {
         };
 
         if (existingUser) {
-          await refreshAvatar(
-            supabase,
-            existingUser,
-            discordMeta.avatarUrl ?? null,
-          );
+          await Promise.all([
+            recordLogin(supabase),
+            refreshAvatar(
+              supabase,
+              existingUser,
+              discordMeta.avatarUrl ?? null,
+            ),
+          ]);
           return createPopupResponse({
             type: 'success',
             redirectTo: '/home',

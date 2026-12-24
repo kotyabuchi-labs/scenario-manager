@@ -1,13 +1,16 @@
 'use client';
 
 import {
+  type RefObject,
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { RadioGroup } from '@ark-ui/react/radio-group';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,9 +33,14 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { ElementField } from './ElementField';
+import { ElementPicker } from './elementPicker/ElementPicker';
+import { toFeedbackFormData } from './feedbackFormData';
+import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
+import { useElementAttachment } from './useElementAttachment';
 
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
@@ -43,6 +51,7 @@ import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
 
 import type { ReactNode } from 'react';
+import type { DescribedElement } from './elementPicker/describeElement';
 
 const CATEGORY_FIELDS = {
   [FeedbackCategories.BUG.value]: {
@@ -82,25 +91,6 @@ type EditTarget = Pick<
   feedbackId: string;
 };
 
-const toFeedbackFormData = ({
-  category,
-  title,
-  description,
-  screenshot,
-}: FeedbackFormValues) => {
-  const formData = new FormData();
-  formData.set('category', category);
-  formData.set('title', title);
-  formData.set('description', description);
-  formData.set('pageUrl', window.location.href);
-  formData.set(
-    'browserInfo',
-    `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
-  );
-  if (!isNil(screenshot)) formData.set('screenshot', screenshot);
-  return formData;
-};
-
 type FeedbackModalProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
@@ -119,6 +109,7 @@ export const FeedbackModal = ({
 }: FeedbackModalProps) => {
   const isEditMode = !isNil(editTarget);
   const formId = useId();
+  const elementStatusId = useId();
   const titleId = `${formId}-title`;
   const descriptionId = `${formId}-description`;
   const publicationNoticeId = `${formId}-publication`;
@@ -128,8 +119,19 @@ export const FeedbackModal = ({
   const [isRateLimited, setIsRateLimited] = useState(false);
   const [isPreparingScreenshot, setIsPreparingScreenshot] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<Element | null>(null);
+  const startPickingButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelPickingButtonRef = useRef<HTMLButtonElement>(null);
+  const removeElementButtonRef = useRef<HTMLButtonElement>(null);
+  // 要素を選んだあとにダイアログへ戻ったとき、フォーカスを移すボタン
+  const [returnButtonRef, setReturnButtonRef] =
+    useState<RefObject<HTMLButtonElement | null> | null>(null);
   const showRateLimit = isRateLimited && !isEditMode && !isSubmitted;
   const showStatus = isSubmitted || showRateLimit;
+
+  useLayoutEffect(() => {
+    if (open) openerRef.current = document.activeElement;
+  }, [open]);
 
   useEffect(() => {
     if (!open || isEditMode) return;
@@ -193,8 +195,11 @@ export const FeedbackModal = ({
 
   const category = watch('category');
   const screenshot = watch('screenshot');
+  const element = watch('element');
+  const attachment = useElementAttachment((next) => setValue('element', next));
   // 種類を切り替えても画面が揺れないよう、添付欄はどの種類でも出す
-  const canAttachScreenshot = !isEditMode && !showStatus;
+  const canAttach = !isEditMode && !showStatus;
+  const isPreparingImage = isPreparingScreenshot || attachment.isPreparing;
   const placeholders = CATEGORY_FIELDS[category];
 
   const handleScreenshotChange = (file: File | null) => {
@@ -208,20 +213,23 @@ export const FeedbackModal = ({
 
   const onSubmit = (data: FeedbackFormValues) => {
     // 送信中に Enter でもう一度送られても、二重に投稿しない
-    if (isPending || isPreparingScreenshot) return;
+    if (isPending || isPreparingImage) return;
     setServerError(null);
     const failureMessage = isEditMode
-      ? '更新に失敗しました'
-      : '送信に失敗しました';
+      ? EDIT_FAILED_MESSAGE
+      : POST_FAILED_MESSAGE;
 
     startTransition(async () => {
       try {
         const result = isEditMode
           ? await updateFeedbackAction(editTarget.feedbackId, data)
-          : await createFeedbackAction(toFeedbackFormData(data));
+          : await createFeedbackAction(
+              toFeedbackFormData(data),
+              data.element ?? null,
+            );
 
         if (!result.success) {
-          setServerError(result.error?.message ?? failureMessage);
+          setServerError(result.error.message);
           return;
         }
       } catch {
@@ -236,11 +244,49 @@ export const FeedbackModal = ({
 
   const handleClose = () => onOpenChange({ open: false });
 
+  const handleDialogOpenChange = (details: { open: boolean }) => {
+    // Ark の Drawer は、こちらから隠したときも閉じ終わりに通知する。選ぶ間は閉じたことにしない
+    if (!attachment.isPicking) onOpenChange(details);
+  };
+
   const handleExitComplete = () => {
+    // 要素を選ぶ間は隠しているだけなので、書きかけの内容を残す
+    if (attachment.isPicking) return;
+    setReturnButtonRef(null);
+    attachment.handleRemove();
     reset();
     setServerError(null);
     setIsSubmitted(false);
     setIsRateLimited(false);
+  };
+
+  const handleStartPicking = () => {
+    setReturnButtonRef(startPickingButtonRef);
+    attachment.handleStart();
+  };
+
+  const handleCancelPicking = () => attachment.handleCancel();
+
+  const handlePick = (picked: DescribedElement) => {
+    setReturnButtonRef(removeElementButtonRef);
+    attachment.handlePick(picked);
+  };
+
+  const handleRemoveElement = () => {
+    // 押したボタンは消えるので、代わりに出る入口のボタンにフォーカスを移す
+    flushSync(attachment.handleRemove);
+    startPickingButtonRef.current?.focus();
+  };
+
+  const getInitialFocus = () => returnButtonRef?.current ?? null;
+
+  // 要素を選ぶと、直前のフォーカスが案内のボタンに変わるので、戻り先を自分で決める
+  const getFinalFocus = () => {
+    if (attachment.isPicking) return cancelPickingButtonRef.current;
+    const opener = openerRef.current;
+    return !isNil(returnButtonRef) && opener instanceof HTMLElement
+      ? opener
+      : null;
   };
 
   const statusClassName = isSubmitted
@@ -273,7 +319,8 @@ export const FeedbackModal = ({
         type="submit"
         status="primary"
         size="md"
-        disabled={isPreparingScreenshot}
+        disabled={isPreparingImage}
+        aria-describedby={attachment.isPreparing ? elementStatusId : undefined}
         loading={isPending}
         loadingText={isEditMode ? '更新中...' : '送信中...'}
         prefix={
@@ -288,14 +335,30 @@ export const FeedbackModal = ({
 
   return (
     <Modal
-      open={open}
-      onOpenChange={onOpenChange}
+      open={open && !attachment.isPicking}
+      onOpenChange={handleDialogOpenChange}
       dismissible={!isPending}
       onExitComplete={handleExitComplete}
       title={isEditMode ? 'フィードバックを編集' : 'フィードバックを送る'}
       trigger={trigger}
+      outside={
+        open && attachment.isPicking ? (
+          <ElementPicker
+            onPick={handlePick}
+            onCancel={handleCancelPicking}
+            cancelButtonRef={cancelPickingButtonRef}
+          />
+        ) : null
+      }
       footer={footer}
-      initialFocus={showStatus ? 'close' : 'field'}
+      initialFocus={
+        showStatus
+          ? 'close'
+          : isNil(returnButtonRef)
+            ? 'field'
+            : getInitialFocus
+      }
+      finalFocus={getFinalFocus}
       closeButtonRef={closeButtonRef}
       alert={showStatus ? null : serverError}
       mobileSheet
@@ -415,19 +478,31 @@ export const FeedbackModal = ({
             />
           </FormField>
 
-          {canAttachScreenshot && (
-            <ScreenshotField
-              value={screenshot}
-              onChange={handleScreenshotChange}
-              onReject={() =>
-                setError('screenshot', {
-                  message: 'PNG・JPEG・WebP 形式の画像を選んでください',
-                })
-              }
-              onPreparingChange={setIsPreparingScreenshot}
-              error={errors.screenshot}
-              disabled={isPending}
-            />
+          {canAttach && (
+            <div className={styles.attachments}>
+              <ScreenshotField
+                value={screenshot}
+                onChange={handleScreenshotChange}
+                onReject={() =>
+                  setError('screenshot', {
+                    message: 'PNG・JPEG・WebP 形式の画像を選んでください',
+                  })
+                }
+                onPreparingChange={setIsPreparingScreenshot}
+                error={errors.screenshot}
+                disabled={isPending}
+              />
+              <ElementField
+                value={element}
+                isPreparing={attachment.isPreparing}
+                statusId={elementStatusId}
+                onStart={handleStartPicking}
+                onRemove={handleRemoveElement}
+                startButtonRef={startPickingButtonRef}
+                removeButtonRef={removeElementButtonRef}
+                disabled={isPending || isPreparingScreenshot}
+              />
+            </div>
           )}
 
           {!isEditMode && (
@@ -448,7 +523,16 @@ export const FeedbackModal = ({
               </div>
               <p className={styles.notice}>
                 <Info size={14} className={styles.noticeIcon} aria-hidden />
-                現在のページURLやブラウザの情報が自動で送信されます
+                <span>
+                  現在のページURLやブラウザの情報が自動で送信されます
+                  {isNil(element) ? null : (
+                    <span className={styles.noticeLine}>
+                      {isNil(element.image) && !attachment.isPreparing
+                        ? '選んだ要素の情報は、運営だけに届きます'
+                        : '選んだ要素の画像と情報は、運営だけに届きます'}
+                    </span>
+                  )}
+                </span>
               </p>
             </>
           )}

@@ -10,7 +10,7 @@
 pnpm e2e:ledger:check --base <レビュー対象の比較commitまたはref>
 ```
 
-ローカルはbaseを明示します。PR CIはイベントのbase/head SHAを使い、`--base`を拒否します。保存したinventoryとlegacy目録の陳腐化、台帳と登録の不一致、既存不足の増加、理由のない契約縮小を検出します。台帳ファイルは変更せず、詳細は`test-results/quality/static-gate.json`へ出力します。列挙の一時ログは`test-results/discovery/`です。
+ローカルはbaseを明示します。PR CIはイベントのbase/head SHAを使い、`--base`を拒否します。保存したlegacy目録の陳腐化、台帳と登録の不一致、既存不足の増加、理由のない契約縮小を検出します。台帳ファイルは変更せず、詳細は`test-results/quality/static-gate.json`へ出力します。列挙の一時ログは`test-results/discovery/`です。
 
 実装を変更した後、保存物の差分を確認するには次を実行します。
 
@@ -19,15 +19,17 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較ref>
 ```
 
-updateは再抽出と保存を行い、解消済みの不足を取り除きます。契約と UI 操作の不足（`pending-baseline.json`・`surface-pending.json`）が増える更新は拒否します。criteria の比較条件は[不足の基準を更新する手順](../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pendingjson)を参照してください。
+updateは再抽出と保存を行い、解消済みの不足を取り除きます。契約と UI 操作の不足（`pending-baseline.json`・`surface-pending.json`）が増える更新は拒否します。criteria の比較条件は[不足の基準を更新する手順](../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pending)を参照してください。
 
 updateで更新するファイル
 
-- `inventory.generated.json`・`legacy-tests.generated.json` は、入口の抽出結果と旧 test の目録です。
+- `legacy-tests.generated.json` は、旧 test の目録です。
+- `test-results/ledger/inventory.json` は、入口の抽出結果（目録）です。手元で ID を調べるためのもので、コミットしません。検査はこのファイルを読まず、毎回ソースから抽出します。
 - `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
-- `criteria-pending.json` は、満たすテストがない active の criteria の不足基準です。
+- `criteria-pending/*.json` は、満たすテストがない active の criteria の不足基準です。要件定義書ごとに分かれます。
+- `common-criteria-pending.json` は、共通要件の入口ごとの不足基準です。判定と証拠は `common-criteria/*.json` に手で書きます（[書き方](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
-既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。inventoryだけを更新・検査する場合は`pnpm e2e:inventory` / `pnpm e2e:inventory --check`も使用できます。
+既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
 
 ## 初回bootstrapのレビュー
 

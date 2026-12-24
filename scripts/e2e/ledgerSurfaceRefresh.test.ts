@@ -1,18 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pendingKey, serializeBaseline } from './baseline';
+import { CRITERIA_PENDING_DIR, criteriaPendingPath } from './criteriaCoverage';
 import { captureInputs } from './fingerprint';
+import { emptyCommonSources } from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
   criterionFixture,
   emptyCriteriaState,
   REQUIREMENTS_FILE_FIXTURE,
 } from './fixtures/criteria';
+import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
-import { projectInventoryV1, serializeInventoryV1 } from './inventory';
+import { INVENTORY_OUTPUT, serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
-import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
+import {
+  listArtifacts,
+  parseArtifact,
+  readArtifact,
+  removeArtifact,
+  writeArtifact,
+} from './ledgerArtifacts';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
 import { buildSnapshotInventories } from './snapshotInventory';
@@ -59,7 +68,9 @@ vi.mock('./gitSnapshot', async (original) => ({
 }));
 vi.mock('./ledgerArtifacts', async (original) => ({
   ...(await original<typeof import('./ledgerArtifacts')>()),
+  listArtifacts: vi.fn(),
   readArtifact: vi.fn(),
+  removeArtifact: vi.fn(),
   writeArtifact: vi.fn(),
 }));
 vi.mock('./snapshotInventory', () => ({ buildSnapshotInventories: vi.fn() }));
@@ -85,6 +96,7 @@ const BASE_REF = 'review/base';
 const SOURCE = { file: 'src/app/page.tsx', line: 1, column: 1 };
 const PAGE = 'page:src/app/page.tsx';
 const DIGEST = 'a'.repeat(64);
+const CRITERIA_PENDING_FILE = criteriaPendingPath('sample');
 const CORE_BASELINE: PendingBaseline = { schemaVersion: 1, items: [] };
 const LEGACY = {
   schemaVersion: 1 as const,
@@ -97,6 +109,11 @@ const ARTIFACT_FILES = new Map<string, string>();
 const HEAD_FILES = new Map<string, string>();
 const BASE_FILES = new Map<string, string>();
 const SAVED = new Map<string, string>();
+
+const namesIn = (files: Map<string, string>, directory: string) =>
+  [...files.keys()]
+    .filter((path) => path.startsWith(`${directory}/`))
+    .map((path) => path.slice(directory.length + 1));
 
 const fingerprint = (
   files: InputFingerprint['files'] = [],
@@ -149,6 +166,7 @@ const makeState = (): StaticState => {
     registrations: 0,
     surfacePending: buildSurfacePending(inventory, []),
     criteriaState: emptyCriteriaState(),
+    commonState: emptyCommonSources(),
   };
 };
 
@@ -205,17 +223,18 @@ beforeEach(() => {
     ARTIFACTS.migrations,
     JSON.stringify({ schemaVersion: 1, entries: [] }),
   );
-  BASE_FILES.set(
-    ARTIFACTS.inventory,
-    serializeInventoryV1(projectInventoryV1(state.inventory)),
-  );
   vi.mocked(readArtifact).mockImplementation((_root, path) =>
     ARTIFACT_FILES.get(path),
   );
   vi.mocked(writeArtifact).mockImplementation((_root, path, value) => {
     SAVED.set(path, value);
   });
-  vi.mocked(readRevisionDirectoryNames).mockReturnValue([]);
+  vi.mocked(listArtifacts).mockImplementation((_root, directory) =>
+    namesIn(ARTIFACT_FILES, directory),
+  );
+  vi.mocked(readRevisionDirectoryNames).mockImplementation(
+    (_root, _ref, directory) => namesIn(HEAD_FILES, directory),
+  );
   vi.mocked(readRevisionFile).mockImplementation((_root, ref, path) =>
     (ref === BASE ? BASE_FILES : ref === HEAD ? HEAD_FILES : undefined)?.get(
       path,
@@ -279,12 +298,11 @@ describe('通常更新の保存境界', () => {
     expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
       serializeSurfacePending(pending),
     );
-    expect(
-      parseArtifact(
-        SAVED.get(ARTIFACTS.criteriaPending),
-        ARTIFACTS.criteriaPending,
-      ),
-    ).toEqual({ schemaVersion: 1, ids: [] });
+    expect(namesIn(SAVED, CRITERIA_PENDING_DIR)).toEqual([]);
+    expect(SAVED.get(INVENTORY_OUTPUT)).toBe(
+      serializeInventory(state.inventory),
+    );
+    expect(SAVED.has(ARTIFACTS.inventory)).toBe(false);
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
   });
 
@@ -312,22 +330,58 @@ describe('通常更新の保存境界', () => {
     expectNoWrites();
   });
 
-  it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存する', async () => {
+  it('通常更新で行の変わっていない契約不足を追加すると作り直しを案内する', async () => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    state.inventory.surfaceAnalysis.sites.push(site);
+    state.inventory.surfaceAnalysis.bindings.push(binding);
+    state.surfacePending = pending;
+    const prior = {
+      ...migrated(),
+      pending: { schemaVersion: 1 as const, items: [] },
+    };
+    setMigration(HEAD_FILES, prior);
+    setMigration(ARTIFACT_FILES, prior);
+    const isSiteChanged = vi.fn(() => false);
+    vi.mocked(collectStaticState).mockResolvedValueOnce({
+      ...state,
+      surfaceChanges: {
+        base: HEAD,
+        revision: HEAD,
+        fingerprint: DIGEST,
+        assertUnchanged: vi.fn(),
+        isSiteChanged,
+      },
+    });
+    vi.stubEnv(
+      'E2E_LEDGER_REBASELINE_APPROVAL',
+      JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: pending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    );
+    await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
+      '契約が必要です（update では契約待ちを追加できません。追加するには rebaseline と承認が必要です）',
+    );
+    expect(isSiteChanged).toHaveBeenCalledWith(site);
+    expectNoWrites();
+  });
+
+  it('criteriaの不足基準から解消分を除き、新しいIDの不足を保存し、対象の無い文書のファイルを消す', async () => {
     setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
     const old = criterionFixture();
     const added = criterionFixture({ id: 'sample.feature.remove' });
-    vi.mocked(readRevisionDirectoryNames).mockReturnValue([
-      'requirements-sample.md',
-    ]);
     HEAD_FILES.set(
       REQUIREMENTS_FILE_FIXTURE,
       behaviorRequirementsFixture([old]),
     );
-    HEAD_FILES.set(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
-    );
+    HEAD_FILES.set(CRITERIA_PENDING_FILE, JSON.stringify([old.id]));
+    ARTIFACT_FILES.set(CRITERIA_PENDING_FILE, JSON.stringify([old.id]));
+    ARTIFACT_FILES.set(criteriaPendingPath('retired'), JSON.stringify([]));
     state.criteriaState.requirements.entries.push(old, added);
     state.criteriaState.testLinks.links.push({
       id: old.id,
@@ -341,28 +395,48 @@ describe('通常更新の保存境界', () => {
       mode: 'update',
     });
     expect(
+      parseArtifact(SAVED.get(CRITERIA_PENDING_FILE), CRITERIA_PENDING_FILE),
+    ).toEqual([added.id]);
+    expect(removeArtifact).toHaveBeenCalledOnce();
+    expect(removeArtifact).toHaveBeenCalledWith(
+      ROOT,
+      criteriaPendingPath('retired'),
+    );
+  });
+
+  it('共通要件の不足を、入口ごとに保存する', async () => {
+    setMigration(HEAD_FILES);
+    setMigration(ARTIFACT_FILES);
+    const target = 'api:src/app/api/home/route.ts#GET';
+    const criterion = criterionFixture({ scope: ['http-api'] });
+    state.criteriaState.requirements.entries.push(criterion);
+    state.inventory.nodes.push({
+      id: target,
+      kind: 'api',
+      source: { file: 'src/app/api/home/route.ts', line: 1, column: 1 },
+      slots: [],
+    });
+
+    await refreshLedger(ROOT, 'update');
+
+    expect(
       parseArtifact(
-        SAVED.get(ARTIFACTS.criteriaPending),
-        ARTIFACTS.criteriaPending,
+        SAVED.get(ARTIFACTS.commonPending),
+        ARTIFACTS.commonPending,
       ),
-    ).toEqual({ schemaVersion: 1, ids: [added.id] });
+    ).toEqual({ schemaVersion: 1, targets: { [target]: [criterion.id] } });
+    expect(namesIn(SAVED, CRITERIA_PENDING_DIR)).toEqual([]);
   });
 
   it('固定HEADで解消済みのcriteriaの不足を書き戻さない', async () => {
     setMigration(HEAD_FILES);
     setMigration(ARTIFACT_FILES);
     const old = criterionFixture();
-    vi.mocked(readRevisionDirectoryNames).mockReturnValue([
-      'requirements-sample.md',
-    ]);
     HEAD_FILES.set(
       REQUIREMENTS_FILE_FIXTURE,
       behaviorRequirementsFixture([old]),
     );
-    HEAD_FILES.set(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [] }),
-    );
+    HEAD_FILES.set(CRITERIA_PENDING_FILE, JSON.stringify([]));
     state.criteriaState.requirements.entries.push(old);
 
     await expect(refreshLedger(ROOT, 'update')).rejects.toThrow(
@@ -430,40 +504,63 @@ describe('通常更新の保存境界', () => {
     );
   });
 
-  it('作り直しでも比較元に無い契約不足は保存しない', async () => {
-    const empty = {
+  it.each([
+    { isExisting: false, isChanged: false },
+    { isExisting: false, isChanged: true },
+    { isExisting: true, isChanged: false },
+    { isExisting: true, isChanged: true },
+  ])('契約待ちの作り直し（既存=$isExisting、行変更=$isChanged）', async ({
+    isExisting,
+    isChanged,
+  }) => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    state.inventory.surfaceAnalysis.sites.push(site);
+    state.inventory.surfaceAnalysis.bindings.push(binding);
+    state.surfacePending = pending;
+    const prior = {
       ...migrated(),
-      pending: { schemaVersion: 1 as const, items: [] },
+      pending: isExisting ? pending : { schemaVersion: 1 as const, items: [] },
     };
-    setMigration(BASE_FILES, empty);
-    setMigration(HEAD_FILES, empty);
-    setMigration(ARTIFACT_FILES);
+    setMigration(BASE_FILES, prior);
+    setMigration(HEAD_FILES, prior);
+    setMigration(ARTIFACT_FILES, prior);
+    const isSiteChanged = vi.fn(() => isChanged);
     vi.mocked(collectStaticState).mockResolvedValueOnce({
       ...state,
-      surfacePending: {
-        schemaVersion: 1,
-        items: [
-          {
-            category: 'deficiency',
-            deficiency: {
-              target: `surface:${'c'.repeat(64)}`,
-              aspect: 'contract',
-              layer: null,
-              caseId: null,
-              variant: null,
-              actorBindings: null,
-              profile: null,
-              project: null,
-              runtime: null,
-            },
-          },
-        ],
+      surfaceChanges: {
+        base: BASE,
+        revision: HEAD,
+        fingerprint: DIGEST,
+        assertUnchanged: vi.fn(),
+        isSiteChanged,
       },
     });
-    await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
-      '作り直しで契約不足を増やせません',
-    );
-    expectNoWrites();
+    const additions = {
+      core: [],
+      surface: isExisting ? [] : pending.items.map(surfacePendingKey),
+    };
+    const entry = { digest: pendingAdditionsDigest(additions), note: '' };
+    vi.stubEnv('E2E_LEDGER_REBASELINE_APPROVAL', JSON.stringify([entry]));
+    if (isChanged) {
+      await expect(refreshLedger(ROOT, 'rebaseline', BASE_REF)).rejects.toThrow(
+        isExisting
+          ? '行が変わった既存の契約待ち'
+          : '行が変わった新しい契約不足',
+      );
+      expectNoWrites();
+    } else {
+      await expect(
+        refreshLedger(ROOT, 'rebaseline', BASE_REF),
+      ).resolves.toEqual({
+        mode: 'rebaseline',
+        pendingItems: 0,
+        ...(isExisting ? {} : { approvalRequest: { entry, ...additions } }),
+      });
+      expect(SAVED.get(SURFACE_ARTIFACTS.pending)).toBe(
+        serializeSurfacePending(pending),
+      );
+    }
+    expect(isSiteChanged).toHaveBeenCalledWith(site);
   });
 
   it('作り直しではcoreの未解決の呼び出しを入れ替え、両方の一覧を保存する', async () => {

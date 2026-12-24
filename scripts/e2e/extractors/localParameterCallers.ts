@@ -26,32 +26,16 @@ export const outermostParentheses = (input: ts.Node) => {
   return node;
 };
 
-const filesByProgram = new WeakMap<ts.Program, readonly ts.SourceFile[]>();
-
-const projectFiles = (program: ts.Program) => {
-  const cached = filesByProgram.get(program);
-  if (!isNil(cached)) return cached;
-  const files = program
-    .getSourceFiles()
-    .filter(
-      (file) =>
-        !program.isSourceFileDefaultLibrary(file) &&
-        !program.isSourceFileFromExternalLibrary(file),
-    );
-  filesByProgram.set(program, files);
-  return files;
-};
-
-const namedImports = new WeakMap<ts.Program, Set<ts.Symbol>>();
+// 同じProgramでもcontextごとに見えるファイルが違うため、見えるファイルの一覧を鍵にする。
+const namedImports = new WeakMap<readonly ts.SourceFile[], Set<ts.Symbol>>();
 
 /** 未公開の名前を指定した import も、参照先ファイルのスコープで宣言を照合する。 */
-const importedSymbols = ({ checker, program }: SourceContext) => {
-  const cached = namedImports.get(program);
+const importedSymbols = ({ checker, projectFiles }: SourceContext) => {
+  const cached = namedImports.get(projectFiles);
   if (!isNil(cached)) return cached;
-  const files = projectFiles(program);
-  const sources = new Set(files);
+  const sources = new Set(projectFiles);
   const symbols = new Set<ts.Symbol>();
-  for (const file of files) {
+  for (const file of projectFiles) {
     for (const statement of file.statements) {
       if (!ts.isImportDeclaration(statement)) continue;
       const bindings = statement.importClause?.namedBindings;
@@ -72,7 +56,7 @@ const importedSymbols = ({ checker, program }: SourceContext) => {
       }
     }
   }
-  namedImports.set(program, symbols);
+  namedImports.set(projectFiles, symbols);
   return symbols;
 };
 
@@ -81,7 +65,7 @@ export const collectLocalDirectCalls = (
   context: SourceContext,
   fn: LocalFunction,
 ): readonly ts.CallExpression[] | undefined => {
-  const { checker, program } = context;
+  const { checker } = context;
   const source = fn.getSourceFile();
   const parent = outermostParentheses(fn).parent;
   const declaration = ts.isFunctionDeclaration(fn)
@@ -127,7 +111,7 @@ export const collectLocalDirectCalls = (
   // module でないファイルのトップレベル宣言は別ファイルから直接参照できる。
   const otherFiles =
     !ts.isExternalModule(source) && ts.isSourceFile(statement.parent)
-      ? projectFiles(program).filter((file) => file !== source)
+      ? context.projectFiles.filter((file) => file !== source)
       : undefined;
   return collectDirectCalls(
     source,
@@ -246,7 +230,10 @@ type ProgramReferences = {
   unavailable: Set<ts.Symbol>;
 };
 
-const programReferences = new WeakMap<ts.Program, ProgramReferences>();
+const programReferences = new WeakMap<
+  readonly ts.SourceFile[],
+  ProgramReferences
+>();
 
 const typePosition = (node: ts.Node) => {
   for (let parent = node.parent; !isNil(parent); parent = parent.parent) {
@@ -277,8 +264,8 @@ export const typeOnlyAlias = (
 
 /** 別名を実宣言に戻し、program 内の参照を一度だけ検査する。 */
 const referencesForProgram = (context: SourceContext) => {
-  const { checker, program } = context;
-  const cached = programReferences.get(program);
+  const { checker } = context;
+  const cached = programReferences.get(context.projectFiles);
   if (!isNil(cached)) return cached;
   const calls = new Map<ts.Symbol, ts.CallExpression[]>();
   const rejected = new Set<ts.Symbol>();
@@ -286,7 +273,7 @@ const referencesForProgram = (context: SourceContext) => {
   const written = new Set<ts.Symbol>();
   const values = new Map<ts.Symbol, ts.Node[]>();
   const unavailable = new Set<ts.Symbol>();
-  const files = projectFiles(program);
+  const files = context.projectFiles;
   const sources = new Set(files);
   const projectModule = (symbol: ts.Symbol) =>
     symbol.declarations?.some(
@@ -301,7 +288,11 @@ const referencesForProgram = (context: SourceContext) => {
           (ts.isVariableDeclaration(node) &&
             !isNil(node.initializer) &&
             (inlineFunction(skipParentheses(node.initializer)) ||
-              ts.isCallExpression(skipParentheses(node.initializer)))) ||
+              ts.isCallExpression(skipParentheses(node.initializer)) ||
+              // メソッドを持つ object の参照の形も、同じ索引で確かめる。
+              ts.isObjectLiteralExpression(
+                skipParentheses(node.initializer),
+              ))) ||
           ts.isExportAssignment(node)),
     );
   const resolve = (symbol: ts.Symbol | undefined) =>
@@ -407,7 +398,7 @@ const referencesForProgram = (context: SourceContext) => {
     values,
     unavailable,
   };
-  programReferences.set(program, result);
+  programReferences.set(context.projectFiles, result);
   return result;
 };
 
@@ -442,6 +433,19 @@ export const isProgramValueWritten = (
 };
 
 /** 全ファイルで直接呼び出される関数だけを受け入れる。 */
+/**
+ * 宣言した名前への program 全体の直接の呼び出し。直接の呼び出し以外の参照や動的 import があれば返さない。
+ * 呼び出しが無ければ空の配列を返す。
+ */
+const programNameReferences = (context: SourceContext, name: ts.Identifier) => {
+  const symbol = context.checker.getSymbolAtLocation(name);
+  if (isNil(symbol) || symbol.declarations?.length !== 1) return undefined;
+  const { calls, rejected, dynamicFiles } = referencesForProgram(context);
+  if (rejected.has(symbol) || dynamicFiles.has(name.getSourceFile()))
+    return undefined;
+  return calls.get(symbol) ?? [];
+};
+
 export const collectProgramDirectCalls = (
   context: SourceContext,
   fn: LocalFunction,
@@ -460,21 +464,25 @@ export const collectProgramDirectCalls = (
     !ts.isIdentifier(declaration.name)
   )
     return undefined;
-  const symbol = context.checker.getSymbolAtLocation(declaration.name);
-  if (isNil(symbol) || symbol.declarations?.length !== 1) return undefined;
-  const { calls, rejected, dynamicFiles } = referencesForProgram(context);
-  if (rejected.has(symbol) || dynamicFiles.has(fn.getSourceFile()))
-    return undefined;
+  const outer = programNameReferences(context, declaration.name);
+  if (isNil(outer)) return undefined;
+  const { calls, rejected } = referencesForProgram(context);
   const inner =
     ts.isFunctionExpression(fn) && !isNil(fn.name)
       ? context.checker.getSymbolAtLocation(fn.name)
       : undefined;
   if (!isNil(inner) && rejected.has(inner)) return undefined;
-  const sites = [
-    ...(calls.get(symbol) ?? []),
-    ...(isNil(inner) ? [] : (calls.get(inner) ?? [])),
-  ];
+  const sites = [...outer, ...(isNil(inner) ? [] : (calls.get(inner) ?? []))];
   return sites.length > 0 ? sites : undefined;
+};
+
+/** const の名前への参照が program 全体ですべて直接の呼び出しなら、その呼び出しを返す。 */
+export const collectProgramNameCalls = (
+  context: SourceContext,
+  name: ts.Identifier,
+): readonly ts.CallExpression[] | undefined => {
+  const sites = programNameReferences(context, name);
+  return isNil(sites) || sites.length === 0 ? undefined : sites;
 };
 
 type ParameterBinding = ts.ParameterDeclaration | ts.BindingElement;
@@ -678,6 +686,20 @@ export const createProgramParameterCallers = (
             return undefined;
         }
         values.push(value);
+      }
+      return values;
+    },
+    /** 全呼び出し元が渡した式を、関数かどうかを問わずそのまま返す。省略した呼び出し元があれば返さない。 */
+    boundArgumentsForParameter: (declaration: ParameterBinding) => {
+      const binding = bindingFor(declaration);
+      if (isNil(binding)) return undefined;
+      const calls = callsFor(binding.fn);
+      if (isNil(calls)) return undefined;
+      const values: ts.Expression[] = [];
+      for (const call of calls) {
+        const reading = argumentExpression(call, binding, true);
+        if (reading?.kind !== 'bound') return undefined;
+        values.push(reading.expression);
       }
       return values;
     },

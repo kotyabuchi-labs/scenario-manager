@@ -1,0 +1,129 @@
+[
+  {
+    "scenarioId": "scenario-new-form-stories",
+    "title": "シナリオ登録の入力と操作",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-new-inputs",
+        "title": "シナリオ登録で入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:38d3e901ea5d3e6c12a04c22911cb87e359b0972a8a0dcdb6737d40ca6669c3b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7e3da90e34c2b6b21e571192614b11a02ed8930b635a5a5a8ccec06e2c3c9e51",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:078ee7275669d7dd9b275f4ff076044d0276b6fb7f94440b1faa45dd2f24194c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:08aeb8fa3413055a268f9167319e8e7c8d2254b12a1ed5de3514320cce1ae9d0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:84a46c6372b49e6a81d72691d0aa8357e2294381c97714ae0b37754f498cf9d6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:88d7705ab7d8427103eaf21b1d2c1b7cfbf5d7f92e439d9b6006337633cd70ee",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fbb1b09e78b4dd5c94c65e5ecbcfe9bc931ff4bb7d41da1b3ef9ad5ae1a44436",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f673a6175f6f733fed709cd1aa05c908269a4bba5d5ffb130b791c088be33ab4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:480f216a387ef28852fae4a1067585bb5cbb6bd21a5e6096236cb9b5122b29f9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0cc2706a056b67858fb7fd38eb5090bc228495d07ef2feea7b29128f7e01a2da",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0b0ca6d817ef9506cd2335663151d216aea47a49606ee80c0bf63c225f6005c7",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.form.toc"]
+      },
+      {
+        "caseId": "storybook-scenario-new-submit",
+        "title": "入力済みのシナリオ登録フォームを送信すると登録中になり、押せなくなる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:621e9893fc0153b9400b439fec20ecae5c183165d4b3d0b7de3ef15185cf15f8",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

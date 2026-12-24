@@ -33,7 +33,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - **UI**: Ark UI + 自作コンポーネント
 - **Linter/Formatter**: Biome
 - **Testing**: Vitest + Storybook + Playwright
-- **Hosting**: Cloudflare Pages (via OpenNext)
+- **Hosting**: Cloudflare Workers (via OpenNext)
 
 ## Directory Structure
 
@@ -68,7 +68,7 @@ src/
 | Null/Undefinedチェック | `ramda` の `isNil` を使用 | `error-handling.md` |
 | スタイル分離 | 同階層の `styles.ts` に定義 | `styling-rules.md` |
 | 楽観的更新 | `useOptimistic` + `useTransition` | `react-rules.md` |
-| アイコン | @phosphor-icons/react を使用（絵文字禁止） | `icons.md` |
+| アイコン | `@phosphor-icons/react/ssr` を使用（絵文字禁止） | `icons.md` |
 | ログ出力 | LogTape を使用（console禁止） | `logging.md` |
 
 ## Rules Reference
@@ -88,7 +88,7 @@ src/
 | `plan-mode.md` | Planエージェント使用ガイド |
 | `agent-strategy.md` | サブエージェント活用、プロセス管理 |
 | `tdd-workflow.md` | TDD開発フロー、スキル一覧 |
-| `testing-patterns.md` | テスト安定化（E2Eポート運用、セレクタ鉄則、共有DBフレーク対策、a11y/コンポーネント落とし穴） |
+| `testing-patterns.md` | テスト安定化（E2Eポート運用、セレクタ鉄則、専用DBとfixture、a11y/コンポーネント落とし穴） |
 | `bash-rules.md` | Bashコマンド実行ルール |
 | `terminology.md` | UI用語の使い分け（スケジュール/日程） |
 | `codex-harness.md` | Codex CLI 経由の実装フロー（計画→指示→自動ゲート→レビュー→差し戻し） |
@@ -110,7 +110,6 @@ src/
 | `/mock-design` | 画面モック | フロストトーンの画面モックを、トーンと全画面の統一ルールに沿って作る・直す・点検する |
 | `/gen-test` | Red | criteria を1件受け取り、受け入れテストを1本書く（内側の TDD は続けて自分で回す。`tdd-workflow.md`） |
 | `/fix-bug` | バグ修正 | 再現テスト → 修正 |
-| `/review-fix` | レビュー | コード規約準拠チェック |
 | `/review-diff` | レビュー | 未コミット差分の多角的レビュー |
 | `/review-plan` | レビュー | 実装計画の多角的レビュー |
 | `/apply-review` | レビュー反映 | コードレビュー指摘をコードに反映 |
@@ -126,13 +125,13 @@ src/
 ## Memory Files Reference
 
 Serenaメモリ（`.serena/memories/`）:
-- `ui-design-system.md` - カラーパレット、コンポーネントパターン
+- `ui-design-system.md` - UI の正本の場所と、フロストトーンの要点
 - `ui-component-behavior.md` - コンポーネント動作仕様
 - `ark-ui-pandacss-styling.md` - Ark UI + PandaCSSスタイリング
 
 ## Progress Management
 
-進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したものは `docs/plans/done/`）。
+進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したら消し、経緯はコミットの本文に残す）。
 
 ## Database Schema
 
@@ -143,7 +142,7 @@ Serenaメモリ（`.serena/memories/`）:
 
 ## Deployment
 
-- **本番環境**: Cloudflare Pages
+- **本番環境**: Cloudflare Workers
 - **ビルド**: `pnpm build:cloudflare`
 - **デプロイ**: `pnpm deploy`
 - **本番URL**: https://scenario-manager.kotyabuchi.workers.dev

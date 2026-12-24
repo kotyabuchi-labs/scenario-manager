@@ -13,6 +13,8 @@ import * as stories from './RecruitmentApplyCard.stories';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { err, ok, type Result } from '@/types/result';
 
+import type { ActionFailure } from '@/lib/actionFailure';
+
 vi.mock('@/app/(main)/sessions/listQueries', () => ({
   markSessionListsDirty: vi.fn(),
 }));
@@ -96,7 +98,7 @@ describe('募集詳細の参加申請カード', () => {
 
   it('送信直後に承認待ちの見出しへフォーカスを移し、成功後に一覧を無効化する', async () => {
     const props = createProps();
-    const request = Promise.withResolvers<Result<void>>();
+    const request = Promise.withResolvers<Result<void, ActionFailure>>();
     props.onApply.mockReturnValueOnce(request.promise);
     const user = userEvent.setup();
     render(<RecruitmentApplyCard {...props} />);
@@ -133,7 +135,7 @@ describe('募集詳細の参加申請カード', () => {
 
   it('送信が失敗するとエラーを表示し、入力を保ったメッセージ欄へフォーカスを戻す', async () => {
     const props = createProps();
-    const request = Promise.withResolvers<Result<void>>();
+    const request = Promise.withResolvers<Result<void, ActionFailure>>();
     props.onApply.mockReturnValueOnce(request.promise);
     const user = userEvent.setup();
     render(<RecruitmentApplyCard {...props} />);
@@ -149,7 +151,7 @@ describe('募集詳細の参加申請カード', () => {
     expect(screen.getByRole('status')).toBeVisible();
 
     await act(async () =>
-      request.resolve(err(new Error('申請を送信できませんでした'))),
+      request.resolve(err({ message: '申請を送信できませんでした' })),
     );
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();

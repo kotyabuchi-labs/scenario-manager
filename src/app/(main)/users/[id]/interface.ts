@@ -1,15 +1,15 @@
 import type { ParticipantTypes } from '@/db/enum';
 import type {
   GameSessionRow,
+  PublicUserRow,
   ScenarioRow,
   ScenarioSystemRow,
   UserReviewRow,
-  UserRow,
 } from '@/db/helpers';
 import type { ReviewRole } from '@/lib/reviewRole';
 
 // ユーザー型
-type User = UserRow;
+type User = PublicUserRow;
 
 type PlayRole =
   (typeof ParticipantTypes)[keyof typeof ParticipantTypes]['shortLabel'];
@@ -27,6 +27,11 @@ type PlayRecord = Pick<
   durationMinutes: number | null;
   role: PlayRole;
   participants: PlayParticipant[];
+};
+
+/** 完了したセッション1件のうち、回数を数えるのに使う分 */
+type CompletedPlay = Pick<PlayRecord, 'role'> & {
+  systemName: ScenarioSystemRow['name'] | null;
 };
 
 type PlayParticipant = Pick<User, 'userId' | 'image'> & {
@@ -48,4 +53,10 @@ type UserProfilePageProps = {
   }>;
 };
 
-export type { PlayRecord, User, UserProfilePageProps, UserReview };
+export type {
+  CompletedPlay,
+  PlayRecord,
+  User,
+  UserProfilePageProps,
+  UserReview,
+};

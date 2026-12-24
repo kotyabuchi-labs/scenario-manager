@@ -1,0 +1,204 @@
+[
+  {
+    "target": "api:src/app/api/avatars/[...key]/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開取得または現在の本人に限定した取得。第三者の対象IDを指定した呼出しの権限判定は存在しない。未登録/未ログインは別条件として扱う",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "avatar-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "notApplicable": {
+          "reason": "ゲストにも公開されている読み取りAPI",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "ゲスト公開のAPI",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "公開アバターAPIは認証・閲覧権限を問い合わせない",
+          "reference": "src/app/api/avatars/[...key]/route.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/upload/route.ts#POST",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "新規の一意キーへ単一のR2オブジェクトを保存する入口。特定の既存対象、複数書き込み、補償削除はこの入口で扱わない",
+          "reference": "src/app/api/upload/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "画像アップロードの現行個別要件はログイン必須。本人の認証を確認し、新規キーに保存する。アプリ利用者の登録・他人の対象の変更はシナリオ登録Actionが担当する",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "新規の一意キーへ単一のR2オブジェクトを保存する入口。特定の既存対象、複数書き込み、補償削除はこの入口で扱わない",
+          "reference": "src/app/api/upload/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "画像アップロードの現行個別要件はログイン必須。本人の認証を確認し、新規キーに保存する。アプリ利用者の登録・他人の対象の変更はシナリオ登録Actionが担当する",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "新規の一意キーへ単一のR2オブジェクトを保存する入口。特定の既存対象、複数書き込み、補償削除はこの入口で扱わない",
+          "reference": "src/app/api/upload/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "新規の一意キーへ単一のR2オブジェクトを保存する入口。特定の既存対象、複数書き込み、補償削除はこの入口で扱わない",
+          "reference": "src/app/api/upload/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新規の一意キーへ単一のR2オブジェクトを保存する入口。特定の既存対象、複数書き込み、補償削除はこの入口で扱わない",
+          "reference": "src/app/api/upload/route.ts"
+        }
+      }
+    ]
+  }
+]

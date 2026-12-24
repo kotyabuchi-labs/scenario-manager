@@ -7,6 +7,7 @@ import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 import { InteractionModalityTracker } from '../src/app/_components/InteractionModalityTracker';
 import { AgentationCanvas } from './AgentationCanvas';
 import { StoryQueryProvider } from './components/StoryQueryProvider';
+import { holdNotificationSummary } from './mocks/notificationSummary';
 
 import type { Preview } from '@storybook/react';
 
@@ -14,6 +15,7 @@ import type { Preview } from '@storybook/react';
 // import() の評価を避け、各テストの vi.mock に差し替えを任せる。
 if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(auth)/logout/actions.ts'));
+  sb.mock(import('../src/app/(main)/_components/DiscordDmPrompt/actions.ts'));
   sb.mock(import('../src/app/(main)/feedback/actions.ts'));
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
@@ -37,6 +39,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
 
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
+  beforeEach: holdNotificationSummary,
   decorators: [
     (Story, context) =>
       createElement(

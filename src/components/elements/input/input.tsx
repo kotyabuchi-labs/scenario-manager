@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useRef } from 'react';
 import { ark } from '@ark-ui/react/factory';
+import { isNil } from 'ramda';
 
 import { styled } from '@/styled-system/jsx';
 import { input, inputGroup } from '@/styled-system/recipes';
@@ -92,11 +93,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       event: React.MouseEvent<HTMLDivElement>,
     ) => {
       const target = event.target as HTMLElement;
-      if (target === innerRef.current) return;
+      const inputElement = innerRef.current;
+      if (isNil(inputElement) || target === inputElement) return;
       if (target.closest('button, a, input, select, textarea, [role="button"]'))
         return;
       event.preventDefault();
-      innerRef.current?.focus();
+      inputElement.focus();
     };
 
     return (

@@ -13,6 +13,7 @@ import {
   RecruitmentFilters,
   removeChip,
 } from '../RecruitmentFilters';
+import { INVALID_SEARCH_MESSAGE } from '../RecruitmentFilters/schema';
 import { RecruitmentListSkeleton } from '../RecruitmentListSkeleton';
 import { RecruitmentFilterSheet } from './RecruitmentFilterSheet';
 import { RECRUITMENT_PAGE_HEADING } from './recruitmentPageHeading';
@@ -57,6 +58,7 @@ export const RecruitmentBrowse = ({
     publicSort,
     listQuery,
     queryLengthErrorId,
+    clearQueryLengthError,
     data,
     sessions,
     totalCount,
@@ -68,6 +70,7 @@ export const RecruitmentBrowse = ({
     isLoading,
     isFetchingNextPage,
     isError,
+    isInvalidSearch,
     hasNextPage,
     retry,
     loadMore,
@@ -100,10 +103,12 @@ export const RecruitmentBrowse = ({
         publicSort={publicSort}
         totalCount={totalCount}
         queryLengthAlert={queryLengthAlert}
+        onFilterClose={clearQueryLengthError}
         isLoading={isLoading}
         isInitialLoading={isInitialLoading}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
+        isInvalidSearch={isInvalidSearch}
         onLoadMore={loadMore}
         {...(isError && !isFetching ? { onRetry: retry } : {})}
       />
@@ -111,7 +116,7 @@ export const RecruitmentBrowse = ({
   }
 
   const chips = getRecruitmentFilterChips(values, systems);
-  const isSettled = !isFetching && !isError;
+  const isSettled = !isFetching && !isError && !isInvalidSearch;
 
   return (
     <div className={styles.browse_layout}>
@@ -142,7 +147,7 @@ export const RecruitmentBrowse = ({
             <span aria-live="polite" className={styles.browse_count}>
               {hasData ? `${totalCount}件` : null}
             </span>
-            {hasData && totalCount > 0 && (
+            {!isNil(totalCount) && totalCount > 0 && (
               <ToggleGroup
                 aria-label="並び替え"
                 className={styles.browse_sort}
@@ -182,6 +187,11 @@ export const RecruitmentBrowse = ({
                 再試行
               </Button>
             </div>
+          )}
+          {isInvalidSearch && (
+            <p role="alert" className={styles.browse_notice}>
+              {INVALID_SEARCH_MESSAGE}
+            </p>
           )}
           {isInitialLoading ? <RecruitmentListSkeleton /> : null}
           {hasData && isSettled && sessions.length === 0 && (

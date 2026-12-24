@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
-import { loadSource } from '../source';
 import { isStorySourceEntry } from '../sourceFiles';
 import { unwrapExpression } from './dependencyProvenance';
 import { runtimeExports } from './exports';
@@ -12,12 +11,6 @@ import type { SourceContext } from '../source';
 import type { SourceIndex } from '../sourceIndex';
 import type { SurfaceDiagnostic, SurfaceEntry } from '../surfaceSchema';
 import type { EntryRoot } from './surfaceTypes';
-
-/** productと別Programを、同じGit/VFS入力から組み立てる。 */
-export const loadStorySurfaceContext = (
-  root: string,
-  snapshot?: Parameters<typeof loadSource>[1],
-) => loadSource(root, snapshot, { entryMode: 'storybook' });
 
 const rootDiagnostics = (index: SourceIndex) => {
   const anchor = createDiagnosticAnchors(index);

@@ -7,6 +7,8 @@ import { DEFAULT_FILTER } from '../../searchParams';
 import { useSearchQueryText } from '../useSearchQueryText';
 import { SearchQueryInput } from './SearchQueryInput';
 
+import { describeElement } from '@/components/blocks/FeedbackModal/elementPicker/describeElement';
+
 const tags = [
   { tagId: 'horror', name: 'ホラー' },
   { tagId: 'mystery', name: '推理' },
@@ -46,21 +48,28 @@ const setup = (initialValue = '') => {
 const getSelected = () => screen.getByRole('option', { selected: true });
 
 describe('SearchQueryInput', () => {
-  it('入力があるときだけクリアボタンを出し、押すと文字を消して入力欄にフォーカスを残す', async () => {
-    const { input, user, onSubmit } = setup('tags:ホラー');
-    const clear = screen.getByRole('button', { name: '検索欄をクリア' });
+  it(
+    '入力があるときだけクリアボタンを出し、押すと文字を消して入力欄にフォーカスを移す',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.clear-keeps-focus'] },
+    },
+    async () => {
+      const { input, user, onSubmit } = setup('tags:ホラー');
+      const clear = screen.getByRole('button', { name: '検索欄をクリア' });
 
-    input.focus();
-    await user.click(clear);
+      // キーボードでボタンに移ってから押しても、入力欄に移る
+      clear.focus();
+      await user.keyboard('{Enter}');
 
-    expect(input).toHaveValue('');
-    expect(input).toHaveFocus();
-    // 検索の確定は Enter に任せる（クリアだけでは条件を変えない）
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(
-      screen.queryByRole('button', { name: '検索欄をクリア' }),
-    ).not.toBeInTheDocument();
-  });
+      expect(input).toHaveValue('');
+      expect(input).toHaveFocus();
+      // 検索の確定は Enter に任せる（クリアだけでは条件を変えない）
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(
+        screen.queryByRole('button', { name: '検索欄をクリア' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it('上下キーで候補を循環し、Tab で選択中のキーを補完する', async () => {
     const { input, user } = setup();
@@ -83,16 +92,26 @@ describe('SearchQueryInput', () => {
     expect(input).toHaveFocus();
   });
 
-  it('複数候補の先頭から上で末尾へ、末尾から下で先頭へ移る', async () => {
-    const { input, user } = setup();
-    await user.type(input, 'is:');
-    expect(getSelected()).toHaveTextContent('お気に入り');
-    await user.keyboard('{ArrowUp}');
-    expect(getSelected()).toHaveTextContent('未プレイ');
-    expect(input).toHaveAttribute('aria-activedescendant', getSelected().id);
-    await user.keyboard('{ArrowDown}{ArrowDown}');
-    expect(getSelected()).toHaveTextContent('プレイ済み');
-  });
+  it(
+    '複数候補の先頭から上で末尾へ、末尾から下で先頭へ移る',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.completion-arrows'] },
+    },
+    async () => {
+      const { input, user } = setup();
+      await user.type(input, 'is:');
+      expect(getSelected()).toHaveTextContent('お気に入り');
+      await user.keyboard('{ArrowUp}');
+      expect(getSelected()).toHaveTextContent('未プレイ');
+      expect(input).toHaveAttribute('aria-activedescendant', getSelected().id);
+      await user.keyboard('{ArrowDown}');
+      expect(getSelected()).toHaveTextContent('お気に入り');
+      await user.keyboard('{ArrowDown}');
+      expect(getSelected()).toHaveTextContent('プレイ済み');
+      await user.keyboard('{ArrowUp}');
+      expect(getSelected()).toHaveTextContent('お気に入り');
+    },
+  );
 
   it('キーから値へ候補をつなぎ、1回目のEnterで値を補完し、2回目で検索する', async () => {
     const { input, user, onSubmit } = setup();
@@ -138,45 +157,99 @@ describe('SearchQueryInput', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('Escape と blur で閉じ、候補が閉じていれば Tab はフォーカスを移す', async () => {
-    const { input, user, onSubmit } = setup();
-    await user.type(input, 'is:');
-    const listId = screen.getByRole('listbox').id;
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(input).toHaveAttribute('aria-controls', listId);
-    expect(input).not.toHaveAttribute('aria-activedescendant');
-    expect(input).toHaveValue('is:');
-    expect(onSubmit).not.toHaveBeenCalled();
-    // 入力があるので、入力欄の次はクリアボタン、その次が外の操作
-    await user.tab();
-    expect(
-      screen.getByRole('button', { name: '検索欄をクリア' }),
-    ).toHaveFocus();
-    await user.tab();
-    const next = screen.getByRole('button', { name: '次の操作' });
-    expect(next).toHaveFocus();
+  it(
+    '入力した語に合うキーと、タグ・システム・分類の名前を候補に出し、Tab で選んだ候補を補完する',
+    {
+      meta: { criteria: ['scenarios.browse.keyword.completion'] },
+    },
+    async () => {
+      const { input, user } = setup();
+      for (const { text, label, completed } of [
+        { text: 'pl', label: 'players:', completed: 'players:' },
+        { text: '霧 tags:推', label: '推理', completed: '霧 tags:推理 ' },
+        {
+          text: 'system:クト',
+          label: 'クトゥルフ神話TRPG',
+          completed: 'system:クトゥルフ神話TRPG ',
+        },
+        { text: 'is:fa', label: 'fav', completed: 'is:fav ' },
+      ]) {
+        await user.clear(input);
+        await user.type(input, text);
+        expect(
+          screen.getAllByRole('option').map((item) => item.ariaLabel),
+        ).toEqual([label]);
+        await user.keyboard('{Tab}');
+        expect(input).toHaveValue(completed);
+      }
 
-    await user.click(input);
-    await user.keyboard('p');
-    expect(screen.getByRole('listbox')).toBeVisible();
-    await user.click(next);
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-  });
+      // 選び直した候補で補完する
+      await user.clear(input);
+      await user.type(input, 'tags:');
+      await user.keyboard('{ArrowDown}{Tab}');
+      expect(input).toHaveValue('tags:推理 ');
 
-  it('IME 変換中のキーは横取りせず、候補と検索に適用しない', async () => {
-    const { input, user, onSubmit } = setup();
-    await user.type(input, 'is:');
-    fireEvent.compositionStart(input);
-    for (const key of ['ArrowDown', 'Tab', 'Enter', 'Escape']) {
-      expect(fireEvent.keyDown(input, { key, isComposing: true })).toBe(true);
-    }
-    fireEvent.submit(input.closest('form') ?? input);
-    expect(input).toHaveValue('is:');
-    expect(onSubmit).not.toHaveBeenCalled();
-    fireEvent.compositionEnd(input);
-    expect(getSelected()).toHaveTextContent('お気に入り');
-  });
+      // カーソルの後ろの語ではなく、カーソルの位置の語に合う候補を出す
+      await user.clear(input);
+      await user.type(input, 'tags:ホ is:fav');
+      await user.keyboard('{ArrowLeft>7/}');
+      expect(getSelected()).toHaveAccessibleName('ホラー');
+    },
+  );
+
+  it(
+    'Escape と blur で閉じ、候補が閉じていれば Tab はフォーカスを移す',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.completion-escape'] },
+    },
+    async () => {
+      const { input, user, onSubmit } = setup();
+      await user.type(input, 'is:');
+      const listId = screen.getByRole('listbox').id;
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveFocus();
+      expect(input).toHaveAttribute('aria-controls', listId);
+      expect(input).not.toHaveAttribute('aria-activedescendant');
+      expect(input).toHaveValue('is:');
+      expect(onSubmit).not.toHaveBeenCalled();
+      // 入力があるので、入力欄の次はクリアボタン、その次が外の操作
+      await user.tab();
+      expect(
+        screen.getByRole('button', { name: '検索欄をクリア' }),
+      ).toHaveFocus();
+      await user.tab();
+      const next = screen.getByRole('button', { name: '次の操作' });
+      expect(next).toHaveFocus();
+
+      await user.click(input);
+      await user.keyboard('p');
+      expect(screen.getByRole('listbox')).toBeVisible();
+      await user.click(next);
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    'IME 変換中のキーは横取りせず、候補と検索に適用しない',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.completion-ime'] },
+    },
+    async () => {
+      const { input, user, onSubmit } = setup();
+      await user.type(input, 'is:');
+      fireEvent.compositionStart(input);
+      for (const key of ['ArrowDown', 'ArrowUp', 'Tab', 'Enter', 'Escape']) {
+        expect(fireEvent.keyDown(input, { key, isComposing: true })).toBe(true);
+        expect(getSelected()).toHaveTextContent('お気に入り');
+      }
+      fireEvent.submit(input.closest('form') ?? input);
+      expect(input).toHaveValue('is:');
+      expect(onSubmit).not.toHaveBeenCalled();
+      fireEvent.compositionEnd(input);
+      expect(getSelected()).toHaveTextContent('お気に入り');
+    },
+  );
 
   it('マウスで候補を選んでも入力欄のフォーカスを保つ', async () => {
     const { input, user, onSubmit } = setup();
@@ -292,5 +365,12 @@ describe('SearchQueryInput', () => {
     input.scrollLeft = 42;
     fireEvent.scroll(input);
     expect(mirror?.scrollLeft).toBe(42);
+  });
+
+  it('フィードバックに添える要素の文言に、写しに出した検索語を入れない', () => {
+    const { container } = setup('深海 tags:ホラー');
+    expect(describeElement(container).label).toBe(
+      'Enter で検索 検索構文の例 次の操作',
+    );
   });
 });

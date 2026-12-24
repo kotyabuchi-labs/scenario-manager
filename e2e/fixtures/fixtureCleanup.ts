@@ -26,11 +26,14 @@ const ORDER: FixtureResource['kind'][] = [
   'notifications',
   'feedback_comments',
   'feedback_votes',
+  'feedback_elements',
   'feedback_status_history',
   'feedbacks',
   'game_schedule_time_blocks',
   'session_availability_time_blocks',
   'session_participants',
+  'user_reviews',
+  'video_links',
   'game_sessions',
   'user_scenario_preferences',
   'scenario_tags',
@@ -56,6 +59,8 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { comment_id: resource.id };
     case 'feedback_votes':
       return { feedback_id: resource.feedbackId, user_id: resource.userId };
+    case 'feedback_elements':
+      return { feedback_id: resource.feedbackId };
     case 'feedback_status_history':
       return {
         feedback_id: resource.feedbackId,
@@ -67,6 +72,10 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { session_id: resource.sessionId, user_id: resource.userId };
     case 'user_scenario_preferences':
       return { scenario_id: resource.scenarioId, user_id: resource.userId };
+    case 'user_reviews':
+      return { user_review_id: resource.id };
+    case 'video_links':
+      return { video_link_id: resource.id };
     case 'session_availability_time_blocks':
       return { availability_time_block_id: resource.id };
     case 'game_schedule_time_blocks':
@@ -88,6 +97,7 @@ const identity = (resource: RowResource): Record<string, string> => {
     case 'scenario_tags':
     case 'session_participants':
     case 'feedback_votes':
+    case 'feedback_elements':
     case 'feedback_status_history':
     case 'user_scenario_preferences':
       return key;
@@ -98,6 +108,19 @@ const identity = (resource: RowResource): Record<string, string> => {
         ...key,
         feedback_id: resource.feedbackId,
         user_id: resource.userId,
+      };
+    case 'user_reviews':
+      return {
+        ...key,
+        scenario_id: resource.scenarioId,
+        user_id: resource.userId,
+      };
+    case 'video_links':
+      return {
+        ...key,
+        scenario_id: resource.scenarioId,
+        session_id: resource.sessionId,
+        created_by_id: resource.createdBy,
       };
     case 'session_availability_time_blocks':
       return {
@@ -123,7 +146,14 @@ const dependencies = (resource: FixtureResource): string[] => {
     case 'scenario_tags':
       return [`scenarios:${resource.scenarioId}`, `tags:${resource.tagId}`];
     case 'user_scenario_preferences':
+    case 'user_reviews':
       return [`scenarios:${resource.scenarioId}`, `users:${resource.userId}`];
+    case 'video_links':
+      return [
+        `scenarios:${resource.scenarioId}`,
+        `game_sessions:${resource.sessionId}`,
+        `users:${resource.createdBy}`,
+      ];
     case 'users':
       return [`auth-user:${resource.authUserId}`];
     case 'feedbacks':
@@ -133,6 +163,7 @@ const dependencies = (resource: FixtureResource): string[] => {
       return [`feedbacks:${resource.feedbackId}`, `users:${resource.userId}`];
     // 履歴はフィードバックのもの。変えた人は別caseの運営でもよい。
     case 'feedback_status_history':
+    case 'feedback_elements':
       return [`feedbacks:${resource.feedbackId}`];
     case 'scenarios':
     case 'game_sessions':
@@ -271,7 +302,8 @@ export const cleanupFixture = async (
     }
   }
   // UI/RPC生成の子は同caseの親・userを照合し、journal保存後だけ削除対象へ加える。
-  for (const resource of [...known.values()]) {
+  // 見つけた子も known に足すので、その子（投稿に付いた要素など）まで続けてたどる。
+  for (const resource of known.values()) {
     if (denied.has(fixtureResourceKey(resource))) continue;
     const discovered = await collectFixtureChildren(client, resource);
     if (discovered.issues.length > 0) {

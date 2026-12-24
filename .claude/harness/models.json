@@ -1,15 +1,15 @@
 {
   "_description": "Codexハーネスの役割→モデルID対応表（単一ソース）。ルール本文やスクリプトにモデルIDを直書きせず、常にこのファイルを参照する。モデル世代交代時はこのファイルのみ更新すればよい。ハーネス起動前に、各IDがその時点の最新世代かを確かめる（手順は codex-harness.md「モデルの世代確認」）。",
   "orchestrator": {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "role": "メインのClaude。タスク統括・計画・最終判断・コミット"
   },
   "codexDriver": {
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "role": "Codexセッションの起動・指示・自動ゲート実行・レビュー結果の差し戻し・ループ運行管理"
   },
   "reviewer": {
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "role": "/review-diff の並列レビューエージェント。各 .claude/agents/*.md の frontmatter model: sonnet に対応"
   },
   "implementer": {
@@ -20,5 +20,5 @@
     "cli": "codex --model <id>  または  ~/.codex/config.toml の model=",
     "reasoningEffort": "high"
   },
-  "_updated": "2026-11-26"
+  "_updated": "2026-12-22"
 }

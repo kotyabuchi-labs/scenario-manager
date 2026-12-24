@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  CRITERIA_PENDING_PATH,
+  CRITERIA_PENDING_DIR,
   checkCriteriaPending,
+  criteriaPendingPath,
   evaluateCriteriaCoverage,
   readCriteriaComparison,
-  serializeCriteriaPending,
+  readCriteriaPending,
+  writeCriteriaPending,
 } from './criteriaCoverage';
 import { readCriteriaLinksFromFiles } from './criteriaLinks';
 import {
@@ -20,7 +22,8 @@ import { createGithubEventGit } from './fixtures/githubEventGit';
 const ID = CRITERIA_ID_FIXTURE;
 const CASE_FILE = 'e2e/ledger/scenarios/sample.json';
 const TEST_FILE = 'src/example.test.ts';
-const pending = (...ids: string[]) => ({ schemaVersion: 1 as const, ids });
+const PENDING_FILE = criteriaPendingPath('sample');
+const pending = (...ids: string[]) => ({ sample: ids });
 const stateFor = (...entries: ReturnType<typeof criterionFixture>[]) => {
   const state = emptyCriteriaState();
   state.requirements.entries = entries;
@@ -45,6 +48,21 @@ const repos: ReturnType<typeof createGithubEventGit>[] = [];
 afterEach(() => {
   for (const repo of repos.splice(0)) repo.cleanup();
 });
+
+const createRepo = () => {
+  const repo = createGithubEventGit();
+  repos.push(repo);
+  return repo;
+};
+/** 不足基準を作業ツリーに保存した状態で、現在の不足と照合する。 */
+const checkSaved = (
+  result: Parameters<typeof checkCriteriaPending>[1],
+  saved: Parameters<typeof writeCriteriaPending>[1],
+) => {
+  const { root } = createRepo();
+  writeCriteriaPending(root, saved);
+  return checkCriteriaPending(root, result);
+};
 
 describe('criteria の結び付きと不足', () => {
   it.each([
@@ -76,12 +94,30 @@ describe('criteria の結び付きと不足', () => {
         message: expect.stringContaining(`${TEST_FILE}:1`),
       },
     ]);
-    expect(result.pending).toEqual(pending());
+    expect(result.pending).toEqual({});
+  });
+
+  it('共通要件は入口ごとの台帳に任せ、直接の結び付けを拒否して不足に数えない', () => {
+    const state = stateFor(criterionFixture({ scope: ['screen'] }));
+    state.caseLinks.push(caseLink);
+
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(),
+    });
+
+    expect(result.issues).toEqual([
+      {
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: ID,
+        message: expect.stringContaining('e2e/ledger/common-criteria'),
+      },
+    ]);
+    expect(result.pending).toEqual({});
   });
 
   it('skipのテストはIDと位置を報告し、結び付きを作らない', () => {
-    const repo = createGithubEventGit();
-    repos.push(repo);
+    const repo = createRepo();
     repo.write(
       TEST_FILE,
       `it.skip('項目を追加する', { meta: { criteria: ['${ID}'] } }, () => {});`,
@@ -188,13 +224,7 @@ describe('criteria の結び付きと不足', () => {
         message: expect.stringContaining(REQUIREMENTS_FILE_FIXTURE),
       },
     ]);
-    expect(
-      checkCriteriaPending(
-        result,
-        base.pending,
-        serializeCriteriaPending(pending(ID)),
-      ),
-    ).toEqual([]);
+    expect(checkSaved(result, pending(ID))).toEqual([]);
   });
 
   it('新しいactiveとplannedからactiveになったIDを同じ変更で不足に足せる', () => {
@@ -214,23 +244,16 @@ describe('criteria の結び付きと不足', () => {
     const result = evaluateCriteriaCoverage(state, base);
     expect(result.issues).toEqual([]);
     expect(result.pending).toEqual(pending(ID, promoted.id));
-    expect(
-      checkCriteriaPending(
-        result,
-        base.pending,
-        serializeCriteriaPending(result.pending),
-      ),
-    ).toEqual([]);
+    expect(checkSaved(result, result.pending)).toEqual([]);
   });
 
   it('固定コミットに不足基準が無い初回は既存のactiveも不足に足せる', () => {
-    const repo = createGithubEventGit();
-    repos.push(repo);
+    const repo = createRepo();
     repo.write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture());
     const revision = repo.commit('要件定義書だけを保存');
     const state = stateFor(criterionFixture());
     repo.write(REQUIREMENTS_FILE_FIXTURE, '# 作業ツリーの変更');
-    repo.write(CRITERIA_PENDING_PATH, serializeCriteriaPending(pending()));
+    writeCriteriaPending(repo.root, pending());
 
     const base = readCriteriaComparison(repo.root, revision);
 
@@ -241,13 +264,7 @@ describe('criteria の結び付きと不足', () => {
     const result = evaluateCriteriaCoverage(state, base);
     expect(result.issues).toEqual([]);
     expect(result.pending).toEqual(pending(ID));
-    expect(
-      checkCriteriaPending(
-        result,
-        base.pending,
-        serializeCriteriaPending(result.pending),
-      ),
-    ).toEqual([]);
+    expect(checkSaved(result, result.pending)).toEqual([]);
   });
 
   it('現在の不足と異なる基準をIDと位置付きで拒否する', () => {
@@ -257,17 +274,11 @@ describe('criteria の結び付きと不足', () => {
     const extra = 'sample.feature.other';
 
     expect(result.issues).toEqual([]);
-    expect(
-      checkCriteriaPending(
-        result,
-        base.pending,
-        serializeCriteriaPending(pending(extra)),
-      ),
-    ).toEqual([
+    expect(checkSaved(result, pending(extra))).toEqual([
       {
         code: 'CRITERIA_PENDING_MISMATCH',
         subject: extra,
-        message: expect.stringContaining(CRITERIA_PENDING_PATH),
+        message: expect.stringContaining(PENDING_FILE),
       },
       {
         code: 'CRITERIA_PENDING_MISMATCH',
@@ -287,20 +298,108 @@ describe('criteria の結び付きと不足', () => {
 
     expect(result.issues).toEqual([]);
     expect(result.pending).toEqual(pending());
-    expect(checkCriteriaPending(result, undefined, undefined)).toEqual([
+    expect(checkSaved(result, {})).toEqual([
+      {
+        code: 'CRITERIA_PENDING_MISMATCH',
+        subject: PENDING_FILE,
+        message: expect.stringContaining('不足基準がありません'),
+      },
+    ]);
+    expect(checkSaved(result, pending())).toEqual([]);
+  });
+
+  it('不足を要件定義書ごとのファイルに分け、固定コミットからまとめて読み戻す', () => {
+    const other = criterionFixture({
+      id: 'other.feature.add',
+      file: '.claude/requirements/requirements-other-topic.md',
+    });
+    const state = stateFor(criterionFixture(), other);
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: stateFor().requirements,
+      pending: undefined,
+    });
+    const expected = { 'other-topic': [other.id], sample: [ID] };
+    expect(result.pending).toEqual(expected);
+
+    const repo = createRepo();
+    writeCriteriaPending(repo.root, result.pending);
+    const revision = repo.commit('文書ごとの不足基準');
+    expect(readCriteriaPending(repo.root)).toEqual(expected);
+    expect(readCriteriaComparison(repo.root, revision).pending).toEqual(
+      expected,
+    );
+  });
+
+  it('比較元にその文書のファイルだけが無くても、既存のactiveの新しい不足を拒否する', () => {
+    const state = stateFor(criterionFixture());
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: { other: [] },
+    });
+
+    expect(result.issues).toEqual([
+      {
+        code: 'NEW_CRITERIA_PENDING',
+        subject: ID,
+        message: expect.stringContaining(REQUIREMENTS_FILE_FIXTURE),
+      },
+    ]);
+  });
+
+  it('比較元で別の文書のファイルにあった不足は、文書を移しても増加と扱わない', () => {
+    const state = stateFor(criterionFixture());
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: { other: [ID] },
+    });
+
+    expect(result.issues).toEqual([]);
+    expect(result.pending).toEqual(pending(ID));
+  });
+
+  it('別の文書のファイルに書かれたIDと、対象の無い文書のファイルを拒否する', () => {
+    const state = stateFor(criterionFixture());
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(ID),
+    });
+
+    expect(checkSaved(result, { removed: [ID], sample: [] })).toEqual([
+      {
+        code: 'CRITERIA_PENDING_MISMATCH',
+        subject: criteriaPendingPath('removed'),
+        message: expect.stringContaining('active の criteria がありません'),
+      },
       {
         code: 'CRITERIA_PENDING_MISMATCH',
         subject: ID,
-        message: expect.stringContaining(CRITERIA_PENDING_PATH),
+        message: expect.stringContaining(PENDING_FILE),
       },
     ]);
-    expect(
-      checkCriteriaPending(
-        result,
-        undefined,
-        serializeCriteriaPending(pending()),
-      ),
-    ).toEqual([]);
+  });
+
+  it('対象の無くなった文書のファイルだけを消す', () => {
+    const { root } = createRepo();
+    writeCriteriaPending(root, { removed: [ID], sample: [ID] });
+    writeCriteriaPending(root, pending());
+    expect(readCriteriaPending(root)).toEqual(pending());
+  });
+
+  it('読み込めない不足基準を拒否する', () => {
+    const state = stateFor(criterionFixture());
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(ID),
+    });
+    const repo = createRepo();
+    repo.write(PENDING_FILE, '{');
+    expect(checkCriteriaPending(repo.root, result)).toEqual([
+      {
+        code: 'INVALID_CRITERIA_PENDING',
+        subject: CRITERIA_PENDING_DIR,
+        message: expect.stringContaining(PENDING_FILE),
+      },
+    ]);
   });
 
   it('要件定義書の書式違反を位置付きで拒否する', () => {

@@ -205,6 +205,29 @@ describe('GlobalHeader', () => {
   });
 
   describe('シナリオ登録ボタン', () => {
+    it(
+      '未ログインでは、シナリオの一覧と詳細に登録ボタンを出さない',
+      {
+        meta: { criteria: ['scenarios.new.access.guest-entry-hidden-header'] },
+      },
+      () => {
+        mockUseAuth.mockReturnValue({
+          ...loggedIn,
+          user: null,
+          isAuthenticated: false,
+        });
+        for (const pathname of ['/scenarios', '/scenarios/example']) {
+          mockPathname.mockReturnValue(pathname);
+          const { unmount } = renderHeader();
+          expect(
+            screen.getByRole('button', { name: 'ログイン' }),
+          ).toBeVisible();
+          expect(screen.queryByText('シナリオを登録')).toBeNull();
+          unmount();
+        }
+      },
+    );
+
     it('シナリオ画面で登録ボタンが表示される', () => {
       mockPathname.mockReturnValue('/scenarios');
       mockUseAuth.mockReturnValue({

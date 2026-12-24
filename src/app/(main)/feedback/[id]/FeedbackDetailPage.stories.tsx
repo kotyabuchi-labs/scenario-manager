@@ -2,14 +2,18 @@ import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
   mockComments,
   mockDuplicateFeedback,
+  mockFeedbackContext,
   mockFeedbackDetail,
   mockFeedbackDetailWithScreenshot,
+  mockFeedbackElement,
 } from '../__mocks__/feedbackDetailMocks';
 import {
   authorFeedback,
   feedbackCounts,
   feedbackViewerId,
+  fetchFeedbacksFailingOnce,
   fetchStoryFeedbacks,
+  resetFeedbacksFailingOnce,
 } from '../__mocks__/feedbackMocks';
 import { FeedbackBrowse } from '../_components/FeedbackBrowse';
 import { FeedbackDetail } from './_components/FeedbackDetail';
@@ -35,7 +39,7 @@ const meta = {
     listQuery: '',
   },
   decorators: [
-    (Story, { args }) => (
+    (Story, { args, parameters }) => (
       <FeedbackStoryFrame
         searchParams={args.listQuery}
         user={{
@@ -49,7 +53,11 @@ const meta = {
           <FeedbackBrowse
             viewerId={feedbackViewerId}
             counts={feedbackCounts}
-            fetcher={fetchStoryFeedbacks}
+            fetcher={
+              typeof parameters.listFetcher === 'function'
+                ? parameters.listFetcher
+                : fetchStoryFeedbacks
+            }
           />
         }
       >
@@ -76,6 +84,7 @@ export const AsAuthor: Story = {
       updatedAt: authorFeedback.createdAt,
       statusHistory: [],
       mergedFeedbacks: [],
+      element: null,
     },
   },
   parameters: {
@@ -152,6 +161,8 @@ export const AsModerator: Story = {
     isModerator: true,
     feedback: {
       ...mockFeedbackDetail,
+      ...mockFeedbackContext,
+      element: mockFeedbackElement,
       mergedFeedbacks: [],
       adminNote: '次のアップデートで対応予定です。',
     },
@@ -173,6 +184,12 @@ export const NoComments: Story = {
       mergedFeedbacks: [],
     },
   },
+};
+
+export const ListRecoversOnRetry: Story = {
+  name: '一覧の取得失敗から再試行',
+  parameters: { listFetcher: fetchFeedbacksFailingOnce },
+  beforeEach: resetFeedbacksFailingOnce,
 };
 
 const mobileGlobals = {

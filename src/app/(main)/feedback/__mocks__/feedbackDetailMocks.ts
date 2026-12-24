@@ -1,6 +1,10 @@
 import { exampleFeedback, feedbackWithScreenshot } from './feedbackMocks';
 
-import type { CommentWithUser, FeedbackDetail } from '../interface';
+import type {
+  CommentWithUser,
+  FeedbackDetail,
+  FeedbackElementDetail,
+} from '../interface';
 
 export const mockComments: CommentWithUser[] = [
   {
@@ -55,6 +59,7 @@ export const mockFeedbackDetail: FeedbackDetail = {
     { status: 'TRIAGED', changedAt: '2026-11-20T10:00:00Z' },
     { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
   ],
+  element: null,
   mergedFeedbacks: [
     mockDuplicateFeedback,
     {
@@ -66,9 +71,31 @@ export const mockFeedbackDetail: FeedbackDetail = {
   ],
 };
 
+/** 運営だけに渡る、投稿に添えられた画面の要素。 */
+export const mockFeedbackElement: FeedbackElementDetail = {
+  label: '夜鳴きの街 オープンキャンペーン',
+  kind: 'LINK',
+  selector:
+    'main > div:nth-of-type(2) > article:nth-of-type(1) > a:nth-of-type(1)',
+  positionX: 500,
+  positionY: 188,
+  width: 674,
+  height: 159,
+  imageUrl: '/storybook/scenario-umibe.jpg',
+};
+
+/** 運営だけに渡る、送ったときの情報。 */
+export const mockFeedbackContext = {
+  pageUrl: 'https://scenario-manager.example.com/recruitments',
+  browserInfo:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0 | 1920x1080',
+  appVersion: '5e895ce0123456789abcdef0123456789abcdef0',
+} satisfies Partial<FeedbackDetail>;
+
 export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
   ...feedbackWithScreenshot,
   comments: [],
   mergedFeedbacks: [],
   statusHistory: [],
+  element: null,
 };

@@ -117,9 +117,10 @@ export const runVerification = async (
       options.selection.fullPlanDigest !== selectionDigest
     )
       throw new Error('全件実行のplanが選択由来の全件digestと一致しません。');
-    state.legacyLocalRequested = prepared.plan.requirements.some(
-      ({ profile }) => profile === 'app',
-    );
+    state.legacyLocalRequested = [
+      ...prepared.plan.requirements,
+      ...prepared.plan.allowedExtraTests,
+    ].some(({ profile }) => profile === 'app');
     inputs = prepared.inputs;
     state.inputDigestBefore = inputs.digest;
     const planContent = serializeVerificationPlan(prepared.plan);
@@ -170,6 +171,9 @@ export const runVerification = async (
       inputDigestBefore: inputs.digest,
       inputDigestAfter: after.digest,
       stages: state.execution.stages,
+      ...(state.mode === 'partial' && prepared.plan.requirements.length === 0
+        ? { allowLegacyExtrasOnly: true }
+        : {}),
     });
     const changed = state.checkpoints.some(({ changes }) =>
       Object.values(changes).some((paths) => paths.length > 0),

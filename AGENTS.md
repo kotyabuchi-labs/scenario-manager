@@ -52,7 +52,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - **UI**: Ark UI + 自作コンポーネント
 - **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンあり）
 - **Testing**: Vitest + Storybook + Playwright
-- **Hosting**: Cloudflare Pages (via OpenNext)
+- **Hosting**: Cloudflare Workers (via OpenNext)
 
 ## Directory Structure
 
@@ -106,7 +106,7 @@ src/
 
 ## Deployment
 
-- **本番環境**: Cloudflare Pages
+- **本番環境**: Cloudflare Workers
 - **ビルド**: `pnpm build:cloudflare`
 - **デプロイ**: `pnpm deploy`
 - **本番URL**: https://scenario-manager.kotyabuchi.workers.dev
@@ -181,7 +181,7 @@ src/
 ## テスト安定化パターン（プロジェクト固有のノウハウ）
 
 - ファイル: `.claude/rules/testing-patterns.md`
-- 読むとき: テスト（特に E2E）を書く・直すとき。ポート運用・セレクタの鉄則・共有 DB のフレーク対策
+- 読むとき: テスト（特に E2E）を書く・直すとき。ポート運用・セレクタの鉄則・専用 DB と fixture
 - 節: 1. 共通品質ゲートと実行範囲 ／ 2. E2E セレクタの鉄則 ／ 3. 専用DB・fixtureと検証の責務 ／ 4. 外部ネットワーク依存テスト ／ 5. a11y / コンポーネントの落とし穴（実バグ由来） ／ 6. 進め方の原則
 
 ## UI用語ルール

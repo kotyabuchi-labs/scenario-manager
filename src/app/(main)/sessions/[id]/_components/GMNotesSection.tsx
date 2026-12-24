@@ -57,7 +57,7 @@ export const GMNotesSection = ({
         const result = await updateMemoAction(sessionId, data.memo);
         if (result.success) markSessionListsDirty();
         if (!result.success) {
-          setServerError(result.error?.message ?? 'メモの更新に失敗しました');
+          setServerError(result.error.message);
         } else {
           setIsEditing(false);
           reset({ memo: data.memo });
@@ -105,12 +105,15 @@ export const GMNotesSection = ({
         >
           <Textarea
             rows={6}
+            aria-label="GMメモ"
             placeholder="メモを入力..."
             {...register('memo')}
           />
           <FieldError error={errors.memo} />
           {!isNil(serverError) && (
-            <p className={styles.memo_editError}>{serverError}</p>
+            <p role="alert" className={styles.memo_editError}>
+              {serverError}
+            </p>
           )}
           <div className={styles.memo_editFooter}>
             <span className={styles.memo_editCharCount}>

@@ -1,0 +1,121 @@
+[
+  {
+    "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "運営が、要素の画像の付いた投稿のGETをすると、送ったものと同じバイト列を、保存したときの形式・Cache-Control: private, no-store・X-Content-Type-Options: nosniff で返す。バケットはメモリー上の代わりを使う。形の正しくないID・画像の無い要素・保存先に無い画像の404と、取得の失敗の500は、routeの単体テストで確かめる。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインは401と「ログインが必要です」、投稿者本人とほかの利用者は本文の無い404を返し、画像は返らない。運営には200を返す。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "運営が、要素の画像の付いた投稿のGETをすると、送ったものと同じバイト列を、保存したときの形式・Cache-Control: private, no-store・X-Content-Type-Options: nosniff で返す。バケットはメモリー上の代わりを使う。形の正しくないID・画像の無い要素・保存先に無い画像の404と、取得の失敗の500は、routeの単体テストで確かめる。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

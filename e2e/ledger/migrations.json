@@ -2,6 +2,42 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
+      "policy": [
+        {
+          "deltaId": "016affc1ba11f909ce2857e68ed8454af23cbdb78c0267194cb5610e507af53c",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「更新する」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48"
+        },
+        {
+          "deltaId": "09c10b24f05e7e09860674cef417bb4ca1ced7959ccdd9da85b5b50815d74d03",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。入力の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862"
+        },
+        {
+          "deltaId": "5f5be5d6efd1114c51f3201048143d7a543cbc73d1cdc4df357582fa5d9ded9b",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。case が指す4つの操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/page-primary-action-stories.json#storybook-profile-form-actions"
+        },
+        {
+          "deltaId": "a317a1b5307ff95533438bc5f3290f74f47c632689a0a7ebf72289854374f40a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「ログアウト」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1"
+        },
+        {
+          "deltaId": "b6cacb4a180b0569da61e7cd76e996bd8fff5a6af1a80da1c5209f21f5f3bf4a",
+          "reason": "プロフィール設定に通知のスイッチを足したとき、Enter で未保存の下書きまで保存されないようフォームの範囲をプロフィールの欄だけに狭め、値を FormProvider から受け取る形にしたので、操作の ID が変わった。「変更を取り消す」の契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c"
+        },
+        {
+          "deltaId": "f6ee0bc2376e399001a59af8d94a92e21cdb8db63b331dc49e564956fd44c757",
+          "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
+          "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
       "policy": [
         {
@@ -766,6 +802,364 @@
           "deltaId": "d53ba7942e534ffff83d53e3a69a1729a5baef577c53347612b7d0d8e131efa4",
           "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
           "reference": "e2e/ledger/contracts/notifications-remind.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
+      "policy": [
+        {
+          "deltaId": "1313b08cf6614930a38881c98d770de098b2620e60118521ac53e6c49b1a69e2",
+          "reason": "参加申請の失敗の理由が本番ビルドの画面まで届くことを確かめるため、ログインが切れた状態で申請したときの表示を契約に足した。Action 境界の観測は変えていない。",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        },
+        {
+          "deltaId": "2931aeda5a09b705ba977e02ee98526bae3606dfaea50564942133c7864f763a",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "49b0c58bdceeb6f41c4c33c179e65af767a700aa8caf2dbced210644e193bd1a",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "50b8f28ff4165f4d045838141a6a98643a17a4ae072829daf57628dabdb50b07",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "76905269c373d95e03adf118b7df822e6ad3014b19f18067ef3d2b4838646278",
+          "reason": "未ログインの応答の本文を、理由に応じた「ログインが必要です」に替えた。401 で拒否し通知を返さないことの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-summary.json"
+        },
+        {
+          "deltaId": "b50e6fe4650d38c6116d4b280166b4a42acf4d5d9580ff9ac10b92e088513f33",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/notifications-page.json"
+        },
+        {
+          "deltaId": "bd1a38ec86fbb5d3be790d5b77350e7d9e8970f67e1cfab32a65bd30d8ff780f",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "bf726dd85d88642c7cf6413bd977b6cc73105507a4c2a8392ffad44ec325fcae",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "dba788eb6ee142d04e110be50681b34ca6f1ed2fa0f1cb2accb41c719b8b056c",
+          "reason": "通知を確認できないときの表示（最初の取得の失敗・取り直しの失敗）の確認を足した。もとの条件はすべて残している",
+          "reference": "e2e/ledger/contracts/notification-bell.json"
+        },
+        {
+          "deltaId": "ec5c5fc553bdab8a8877126833c0d428fa2fe4856ecb89dab54b7335b088f584",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "ececde5268cf2d50367dcda4243ec39fb31eb9e409378bf28458f9675a568fb0",
+          "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "aeedcb80f755b6ab6f51d96bc838eccfee7010b8",
+      "policy": [
+        {
+          "deltaId": "0750bc4bf47fae4eb15cdce4051c358e3d5b76b9d61b38ece9480d199863250f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "1d25fd060687b22fbd2076948d1ac841fc94736f8cbc38ccef40fa5fd58db0f2",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "23d22c28d5987133740b4899a97fcb15f1a30427add0bf2295ca9c04fa9aabab",
+          "reason": "絞り込みの開閉の確認先を、シートとボタンからダイアログの開閉に替えた。画面での確認の手順は減らしていない",
+          "reference": "e2e/ledger/scenarios/compact-list-stories.json"
+        },
+        {
+          "deltaId": "38c12e07ace2c0da6f7919494b2867ca5e71be32c387f58d0008d135d1d7cdb8",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "394fed7fcd2d3a57f787f688568b7b527b2e49747f4a3735de50b980d7a46025",
+          "reason": "入力欄の部品を分けて操作の ID が変わったので、確認先を新しい ID に替えた。画面での確認は変えていない",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "395b3c7e02f5fff2a5b0dc5dc5dadc974d02f7a6a2e0fef68268fcd9c6156d4f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "3fa14faa158a9392a1bc4bd5a1487cbe4cf96309f4488b69cd5fe877b0ceb235",
+          "reason": "確認先の操作の ID を新しいものに替え、期待する結果を、まとめて反映する動きに合わせた",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "3fbccbdfee6e266165bb1e3b045553193afa7a25a26137094da8848eb8f53128",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "40e2ec1a57bbb4f47d5290f9a20af5d44c5a2c600344e4819630c0234d9c3d5d",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "44ba78abdf1f90889e298e4a91589dab3051ada1168e8c477351a8617bd17e7b",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "54e43006685933de1a5e6851a686935c8562c55169ac443a5505a68b1e627cec",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "56c24ca685c67b6655c3b3860cbb727a1464aa8e42d119e295b4c0ab36a99221",
+          "reason": "入力欄の部品を分けて操作の ID が変わったので、確認先を新しい ID に替えた。画面での確認は変えていない",
+          "reference": "e2e/ledger/scenarios/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "578b1a2bb67c395b49d5f465169e1870c864b69f96052d7f688e3ebbd0b59e9f",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "57f31eee9acf4e81133642f9763c893c93319094189873afde1895cf60bee5a0",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "594b53f0e5a0f6692bc839480f96263fae6007f1f4b52d0f2835f6f0b77d1627",
+          "reason": "ダイアログの部品を共有にして操作の ID が変わったので、確認先を新しい ID に替えた。もとの確認は残している",
+          "reference": "e2e/ledger/scenarios/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "62d9ce8753edee8a98b92e1ef5e041aae253f8eb762cc8818824c321f0c8ae51",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "79c7fb8fb38259470aa713386e6ad1b4ac9049e3553c3572f30d903f3cd672a7",
+          "reason": "絞り込みの開閉がシートとボタンの2つの操作から、ダイアログの開閉の1つの操作に変わった。開く・閉じる・フォーカスが戻る確認は、ダイアログの開閉の契約に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "80620804613cd0ac768306641bcbbeff3d1ad2d037bd01714d968f34e12661f8",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "848bd0c813a8c3ac8d82a3c99b3557157e3ca4d703b2ca56c7d7f168c702cd2a",
+          "reason": "絞り込みの開閉がシートとボタンの2つの操作から、ダイアログの開閉の1つの操作に変わった。開く・閉じる・フォーカスが戻る確認は、ダイアログの開閉の契約に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "8c7d99d2eab6492b56b1cb7a789e47a9e59b9596022b3c0bec181d3a52fae285",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "8d605e41295620c04f691e64e4132bb93890ec208e3c5785c2d8bcf5fc3203d9",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/compact-list-stories.json"
+        },
+        {
+          "deltaId": "906d49fbbfefaea5ecfde6ac4b5a9667e7c920f1b3e6911a8c3935935296eeba",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "9262136f07f443316455da7b63720e294a2ee64f218a9e824b58be4db8375817",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "9558799042a19ca9986655988b58d3dc3d05feff938d9e73cd36d15724d513da",
+          "reason": "縮めた一覧の絞り込みを、選んだそばから反映するシートから、「この条件で表示」でまとめて反映するダイアログに変えたので、操作の ID と期待する結果が変わった。新しい ID に、新しい動きの確認を移した",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-draft"
+        },
+        {
+          "deltaId": "9feec5b105664e02a613c1c3e4ee6662342e94e6cd599a678232510f978146cb",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "ace23f58965ecd252ec65aabe20f20925ef15652f4bf4cfc26b13837e4bd96b7",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "c12a1e948eac09e91a76d6a7dabf09cf253848374b742815ea1f736c7074798a",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "cff2800197679fd2ca73ef08e6d45d66ae00be287214474ef95826910dc62569",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "d3a0debfbff9593e9c43e978946b8f311febf443ccb8ab767d50168de0e2ed0f",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "d45b5d1ecfaf0956de1fd8b75dd3cb21c584f54bfabeb4fbeb0062eed2fa3547",
+          "reason": "縮めた一覧を絞り込みのダイアログの親で包んだので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "d6ec9254f6a97bd9fa672defb98c7b6edaf02258f8d33a3e87fac69da245acc4",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "e1dca38fb5b75bac8b109c0b5cc3c5316170e599a364db472c59b01c50bd19aa",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        },
+        {
+          "deltaId": "eae13bdae7a0ead20457c24708f0d32f3ee345037429a655d884b432eaa0cd46",
+          "reason": "ダイアログの部品を共有にして操作の ID が変わったので、確認先を新しい ID に替えた。もとの確認は残している",
+          "reference": "e2e/ledger/scenarios/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "ec20f252ed6dcd73fda9b37c495233e490ee1e880afc0147bae7baf2e99e7a85",
+          "reason": "ダイアログの枠とボタンを募集と共有する部品（FilterDialog）に移したので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/scenarios-browse-stories.json"
+        },
+        {
+          "deltaId": "f2bf6c3dd2fc662d7d6b17998e4d7c9826205e65e9e5f301d88e8f8bae688924",
+          "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
+          "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
+      "policy": [
+        {
+          "deltaId": "332a4ca61d45dafcbc036f2939e9a3c4631bf9f56887467f1dd1d26714d65343",
+          "reason": "外側を押しても閉じない決定に変えたため、外側で閉じたときのフォーカスの約束をやめ、Esc・閉じるボタン・「この条件で表示」で閉じたときの約束（filter-close-focus）に置き換えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "34f52eb4ab2eae479357f9844d3488fa9b523a77ee8a7625ccf541c216c8c566",
+          "reason": "外側を押すと閉じて変更を捨てる約束をやめ、Esc か閉じるボタンで捨てる約束（close-discards）と、外側を押しても残る約束（outside-keeps）に分けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "45ae37f04cffc7162ef57bfa6bd5dd26dbda37c8753acc644fa47c752f300fb3",
+          "reason": "絞り込みのダイアログの契約の期待を、外側の余白で閉じる確認から、右の詳細を押す・入力しても閉じずに条件が残る確認に替えた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.compact-filter-outside-keeps"
+        },
+        {
+          "deltaId": "5136469cec95bb09fc6526606866301fbb7596140ba4470506e291708c927531",
+          "reason": "検索の失敗を、再試行できる一時的な障害（search-retry）と、条件の見直しが要る誤り（search-invalid）に分け、それぞれにテストを結び付けた",
+          "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.keyword-limit"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "a197a10094400fc7d59907670512f1d00ea68ed8",
+      "policy": [
+        {
+          "deltaId": "5635f6cf14197640a36e06fb547171b4bb3955f03f422c227e4f0bdfe6417103",
+          "reason": "検索 API の返す結果の契約に、隔離DBの統合テストで確かめる条件・除外・並び順・分類の期待を書き足した。所有タグの絞り込みと「もっと見る」の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-search-api.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
+      "policy": [
+        {
+          "deltaId": "1d8238d223fc124250e4e22f192b6a39e58aa7964e1331114dbe1e467f02b36f",
+          "reason": "存在しないシナリオを拒否する契約に、表へ直接書いても外部キーで拒否される期待を書き足した。Action の拒否の期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "67e041b4305aed671aeaafe7b37dc6e98b8157bd3a8d9ffc106ebfe24beb81c0",
+          "reason": "存在しないシナリオを拒否する契約に、表へ直接書いても外部キーで拒否される期待を書き足した。Action の拒否の期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "b2eef413095b9452c865581899b057d78e0fef15271aa5cb64d56fb714dd1ca2",
+          "reason": "詳細ページを直接開く契約に、一覧から選んだときの題名へのフォーカス、狭い画面の単独表示、存在しない ID の表示の期待を書き足した。直接開いたときの期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/scenario-routing-desktop.json"
+        },
+        {
+          "deltaId": "c219934df2a9beaac7651676ed153246ac6dba0f0d5b3b6026ad616b7cb0b841",
+          "reason": "お気に入り・プレイ済みの保存の契約に、同じ利用者が2件目の記録を作れないことと、シナリオか利用者を削除すると記録も消えることの期待を書き足した。今までの保存・解除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "e20ddfe43b133d69bf7f5b142237b05be1e5f0678fa275edf64c450e95d2e9b7",
+          "reason": "お気に入り・プレイ済みの保存の契約に、同じ利用者が2件目の記録を作れないことと、シナリオか利用者を削除すると記録も消えることの期待を書き足した。今までの保存・解除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-preferences.json"
+        },
+        {
+          "deltaId": "e52537440d8899da9215594e76398512d004cf9cf184fac8e84e8358b4af5ece",
+          "reason": "認証済みの詳細の契約に、お気に入りとプレイ済みを付ける・外す両方向の保存、人数の増減、作成リンクの移動先の期待を書き足した。ほかの期待はそのまま残している。",
+          "reference": "e2e/ledger/scenarios/redesign-auth-scenario-actions.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "b230e108196566595240dc7165bd79d350112ac2",
+      "policy": [
+        {
+          "deltaId": "6bf96e444877daa8a5f461a53a09f810b94198179f6526c379d7a56b694ef33d",
+          "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        },
+        {
+          "deltaId": "f6184ed29b785728c46f83537c8eecf315cff11c6f737d76da40f12a4dc528c7",
+          "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "acbf483b3647aa3da8f3fc75e8293caeb515bf9c",
+      "policy": [
+        {
+          "deltaId": "2036383d212f6ac5b12662093c77fec66a68d49ca98056e3a89095d7c3277920",
+          "reason": "新しい関数の契約で、RLS を適用外とした。対象の行は引数ではなく呼んだ人の認証から決め、本人の行だけが変わることは persist で確かめる。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        },
+        {
+          "deltaId": "31167b66c83d2e55d2fda606ebe9042a5fdf7110cd6d666acade74129ca4b4c4",
+          "reason": "新しい関数の契約で、atomicity を適用外とした。書き込みは1文だけで、途中まで保存された状態にならない。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
+      "policy": [
+        {
+          "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
+          "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
+          "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
         }
       ],
       "legacy": []

@@ -2,32 +2,32 @@
   "managed": {
     "agentation": "a686c2e3862f1d60d48b5c6b50c7784fdf1456666203fd83d62f770fe4773d83",
     "apply-plan-review": "f15958e33ac19707d3e740b3c0ce3a496d7a4774b174f842609323e301788395",
-    "apply-review": "c78886202bff00e3dce0f8f026646fdf6fb61296989325067cbe35882cb8f32d",
+    "apply-review": "7547d649b414a992dc9872ef63562c2b5285fcca707f18212d89882cbbb19bc1",
     "audit-test-overlap": "76c6c85f7734e99766210efac84a488b418fb68ccc66cd21d7309bee06d4c1b4",
-    "find-duplicates": "3967f10311503866959f0568f506ec46d618f7fe3bbbf5cdc167c25ee00e9b77",
-    "pr-writing": "e601463391c7b82e8e53045c5b812616db5521e61e2bf3b9c507fbaabc5e7f85",
-    "requirements": "df4821100026219477df331c64afe1f0aa0612e6e47c2ff7d016f53c0d81108d",
-    "review-diff": "8ab16560064f720ecf68ba54adcfb5198746b40fc7cb4073704cac98e47cc92a",
-    "review-impl": "b9979f8952e39feaedf44af6265aa0b6d1cf6599822208379e6ca3a06d7e7755",
-    "review-plan": "8234a004a2408cceb90af3b9c555436d146223b22af26f4275aad9742c0a39ec",
+    "find-duplicates": "be1f8cafbe25133579c7bcf0e8f9139fb8ed2efada30487f23b292267ca1f04b",
+    "pr-writing": "dbb90ff74e556f1787d4730b58644fe377107ca7c4de33db02b35719409b2a00",
+    "requirements": "886cfa69fc05713fa5f07ea65d95c509a59512e290bb8ffa1fc2a59a73f36b22",
+    "review-diff": "65661c4e92ed5eff071cf329993ecc15aeb7d00d2a6dcb998d6424c90d8a7014",
+    "review-impl": "b4e7c7222cb64e2a5babdc5282391604461cc1b5cdd95d32142ae728f1b24ddb",
+    "review-plan": "d55cee3d6a9c1195441064d08c08e6c9c725e62682efdab033518b3ac19972f1",
     "supabase-migrate": "d68439e0fa6f15a4b25d128dab5c32fe15351f2ca77ca777d75ce81871eacb09",
     "supabase-postgres-best-practices": "7a1deaff2ae715718d762cc43733ccbe9dd611b448e1ca6cdca7d2b7cf24c3a2",
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
   "mtimes": {
-    "agentation": 1797403984522076700,
-    "apply-plan-review": 1797403984524075900,
-    "apply-review": 1797403984525078100,
-    "audit-test-overlap": 1797403984527079700,
-    "find-duplicates": 1797403984531629700,
-    "pr-writing": 1797403984544443500,
-    "requirements": 1797494527050668600,
-    "review-diff": 1797403984547960300,
-    "review-impl": 1797403984548960300,
-    "review-plan": 1797403984551514500,
-    "supabase-migrate": 1797403984554525900,
-    "supabase-postgres-best-practices": 1797403984629658600,
-    "web-design-guidelines": 1797403984659331300
+    "agentation": 1798092058359185300,
+    "apply-plan-review": 1798092058359185300,
+    "apply-review": 1798092058359185300,
+    "audit-test-overlap": 1798092058359185300,
+    "find-duplicates": 1798092058359185300,
+    "pr-writing": 1798092058359185300,
+    "requirements": 1798092058359185300,
+    "review-diff": 1798092058359185300,
+    "review-impl": 1798092058359185300,
+    "review-plan": 1798092058359185300,
+    "supabase-migrate": 1798092058359185300,
+    "supabase-postgres-best-practices": 1798092058359185300,
+    "web-design-guidelines": 1798092058359185300
   },
   "naming": {
     "agentation": "flat",
@@ -59,5 +59,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-17T17:08:07.5082212+09:00"
+  "updated_at": "2026-12-24T16:38:26.7951389+09:00"
 }

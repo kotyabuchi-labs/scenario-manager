@@ -149,6 +149,19 @@ export const createFeedbackVoteActors = async (
   };
 };
 
+/** 要素つきの投稿のisolatedのcaseで、投稿者・ほかの利用者・運営の3人を作る。 */
+export const createFeedbackElementActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return {
+    'creator-only': await create('creator-only'),
+    outsider: await create('outsider'),
+    moderator: await create('moderator'),
+  };
+};
+
 /** 通知のcaseで、セッションとフィードバックの両方の出来事に関わる6人を作る。 */
 export const createNotificationActors = async (
   connection: FixtureConnection,
@@ -178,7 +191,22 @@ export const createNotificationInboxActors = async (
   };
 };
 
+/** シナリオの登録のisolatedのcaseで、登録する1人を作る。 */
+export const createScenarioCreateActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return { 'creator-only': await create('creator-only') };
+};
+
+type ScenarioCreateActors = Awaited<
+  ReturnType<typeof createScenarioCreateActors>
+>;
 type FeedbackVoteActors = Awaited<ReturnType<typeof createFeedbackVoteActors>>;
+type FeedbackElementActors = Awaited<
+  ReturnType<typeof createFeedbackElementActors>
+>;
 type CaseActors = Awaited<ReturnType<typeof createCaseActors>>;
 type ApplicationActors = Awaited<ReturnType<typeof createApplicationActors>>;
 type NotificationActors = Awaited<ReturnType<typeof createNotificationActors>>;
@@ -188,7 +216,9 @@ type NotificationInboxActors = Awaited<
 export type {
   ApplicationActors,
   CaseActors,
+  FeedbackElementActors,
   FeedbackVoteActors,
   NotificationActors,
   NotificationInboxActors,
+  ScenarioCreateActors,
 };

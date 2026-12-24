@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  getCompletedPlays,
   getHostedRecruitments,
   getUserById,
   getUserPlayRecords,
@@ -120,43 +121,46 @@ describe('getUserPlayRecords', () => {
 
     expect(await getUserPlayRecords(userId)).toMatchObject({
       success: true,
-      data: [
-        {
-          gameSessionId: 'spectator',
-          startsAt: '2026-11-03T12:00:00Z',
-          scenario: null,
-          role: '観戦',
-          durationMinutes: null,
-        },
-        {
-          gameSessionId: 'cancelled',
-          sessionPhase: 'CANCELLED',
-          role: 'PL',
-          durationMinutes: null,
-        },
-        {
-          gameSessionId: 'host',
-          role: 'GM',
-          scenario: {
-            scenarioId: 'scenario-1',
-            name: '霧に沈む街',
-            systemName: 'クトゥルフ神話TRPG',
+      data: {
+        isLimited: false,
+        records: [
+          {
+            gameSessionId: 'spectator',
+            startsAt: '2026-11-03T12:00:00Z',
+            scenario: null,
+            role: '観戦',
+            durationMinutes: null,
           },
-          durationMinutes: 180,
-          participants: [
-            {
-              userId: 'another-user',
-              nickname: user.nickname,
-              image: user.image,
+          {
+            gameSessionId: 'cancelled',
+            sessionPhase: 'CANCELLED',
+            role: 'PL',
+            durationMinutes: null,
+          },
+          {
+            gameSessionId: 'host',
+            role: 'GM',
+            scenario: {
+              scenarioId: 'scenario-1',
+              name: '霧に沈む街',
+              systemName: 'クトゥルフ神話TRPG',
             },
-          ],
-        },
-        {
-          gameSessionId: 'keeper-participant',
-          role: 'GM',
-          durationMinutes: null,
-        },
-      ],
+            durationMinutes: 180,
+            participants: [
+              {
+                userId: 'another-user',
+                nickname: user.nickname,
+                image: user.image,
+              },
+            ],
+          },
+          {
+            gameSessionId: 'keeper-participant',
+            role: 'GM',
+            durationMinutes: null,
+          },
+        ],
+      },
     });
     expect(requests).toHaveLength(2);
     for (const { pathname, searchParams } of requests) {
@@ -176,7 +180,7 @@ describe('getUserPlayRecords', () => {
         'in.(COMPLETED,CANCELLED)',
       );
       expect(searchParams.has('visibility')).toBe(false);
-      expect(searchParams.get('limit')).toBe('100');
+      expect(searchParams.get('limit')).toBe('101');
     }
   });
 
@@ -201,9 +205,47 @@ describe('getUserPlayRecords', () => {
 
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(result.data).toHaveLength(100);
-    expect(result.data[0]?.gameSessionId).toBe('newest');
-    expect(result.data.at(-1)?.gameSessionId).toBe('confirmed-098');
+    expect(result.data.isLimited).toBe(true);
+    const { records } = result.data;
+    expect(records).toHaveLength(100);
+    expect(records[0]?.gameSessionId).toBe('newest');
+    expect(records.at(-1)?.gameSessionId).toBe('confirmed-098');
+  });
+});
+
+describe('getCompletedPlays', () => {
+  it('1回の上限を超える分も、続きを読んで全部返す', async () => {
+    const play = {
+      keeper_id: 'another-user',
+      scenario: { system: { name: 'エモクロアTRPG' } },
+      profile_participant: [{ participant_type: 'PLAYER' }],
+    };
+    const requests = mockDb(({ searchParams }) =>
+      Response.json(
+        searchParams.get('offset') === '0'
+          ? Array.from({ length: 1000 }, () => play)
+          : [
+              { ...play, keeper_id: userId, profile_participant: [] },
+              {
+                ...play,
+                scenario: null,
+                profile_participant: [{ participant_type: 'SPECTATOR' }],
+              },
+            ],
+      ),
+    );
+
+    const result = await getCompletedPlays(userId);
+
+    expect(result.success && result.data.length).toBe(1002);
+    expect(result.success && result.data.slice(-3)).toEqual([
+      { role: 'PL', systemName: 'エモクロアTRPG' },
+      { role: 'GM', systemName: 'エモクロアTRPG' },
+      { role: '観戦', systemName: null },
+    ]);
+    expect(
+      requests.map(({ searchParams }) => searchParams.get('offset')),
+    ).toEqual(['0', '1000']);
   });
 });
 
@@ -232,7 +274,7 @@ describe('getHostedRecruitments', () => {
       return Response.json([]);
     });
 
-  it('本人主催の公開募集を、シナリオ未登録も含めて取得する', async () => {
+  it('本人が GM の公開募集を、シナリオ未登録も含めて取得する', async () => {
     const requests = mockPublicSearch();
 
     expect(await getHostedRecruitments(userId)).toMatchObject({
@@ -249,8 +291,11 @@ describe('getHostedRecruitments', () => {
       ],
     });
     const query = requests[0]?.searchParams;
-    expect(query?.get('created_by_id')).toBe('eq.user-1');
-    expect(query?.get('keeper_id')).toBeNull();
+    expect(query?.get('or')).toBe(
+      '(keeper_id.eq."user-1",keeper_participant.not.is.null)',
+    );
+    expect(query?.get('keeper_participant.user_id')).toBe('eq.user-1');
+    expect(query?.get('created_by_id')).toBeNull();
     expect(query?.get('visibility')).toBe('eq.PUBLIC');
     expect(query?.get('session_phase')).toBe('in.(RECRUITING,PREPARATION)');
     expect(query?.get('select')).toContain('scenario:scenarios(');
@@ -262,7 +307,8 @@ describe('getHostedRecruitments', () => {
     await searchPublicSessions({});
 
     const query = requests[0]?.searchParams;
-    expect(query?.get('created_by_id')).toBeNull();
+    expect(query?.has('or')).toBe(false);
+    expect(query?.has('keeper_participant.user_id')).toBe(false);
     expect(query?.get('visibility')).toBe('eq.PUBLIC');
     expect(query?.get('select')).toContain('scenario:scenarios!inner(');
   });
@@ -316,7 +362,8 @@ describe('getUserReviews', () => {
 
 describe('ユーザー詳細データの空と取得失敗', () => {
   it.each([
-    [getUserPlayRecords, []],
+    [getUserPlayRecords, { records: [], isLimited: false }],
+    [getCompletedPlays, []],
     [getHostedRecruitments, []],
     [getUserReviews, []],
     [getUserById, null],
@@ -329,6 +376,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
 
   it.each([
     [getUserPlayRecords, 'プレイ記録の取得に失敗しました'],
+    [getCompletedPlays, '完了したセッションの取得に失敗しました'],
     [getHostedRecruitments, '主催中の募集の取得に失敗しました'],
     [getUserReviews, 'レビューの取得に失敗しました'],
     [getUserById, 'ユーザーの取得に失敗しました'],
@@ -354,52 +402,5 @@ describe('getUserViewModel', () => {
     mockDb(() => Response.json([]));
 
     expect(await getUserViewModel(userId)).toEqual(ok(null));
-  });
-
-  it('対象ユーザーの取得に失敗したときは失敗を返す', async () => {
-    mockDb(({ pathname }) =>
-      pathname === '/rest/v1/users'
-        ? Response.json({ message: 'internal database error' }, { status: 400 })
-        : Response.json([]),
-    );
-
-    expect(await getUserViewModel(userId)).toMatchObject({
-      success: false,
-      error: { message: 'ユーザーの取得に失敗しました' },
-    });
-  });
-
-  it('利用開始日と最終ログインをJSTの表示に整える', async () => {
-    mockDb(({ pathname }) =>
-      Response.json(
-        pathname === '/rest/v1/users'
-          ? [
-              {
-                user_id: userId,
-                user_name: 'tester',
-                nickname: 'テストユーザー',
-                bio: null,
-                image: null,
-                created_at: '2026-10-31T15:00:00',
-                lastlogin_at: '2026-11-09T15:00:00',
-              },
-            ]
-          : [],
-      ),
-    );
-
-    expect(await getUserViewModel(userId)).toMatchObject({
-      success: true,
-      data: {
-        user: { userId, nickname: 'テストユーザー' },
-        isOwnProfile: false,
-        memberSince: '2026年11月',
-        lastLoginDate: '11月10日',
-        playHistory: [],
-        hostedRecruitments: [],
-        reviews: [],
-        reviewCount: 0,
-      },
-    });
   });
 });

@@ -21,6 +21,7 @@ export const exampleFeedback: FeedbackWithUser = {
   hasVoted: false,
   user: { userId: 'user-minato', nickname: 'みなと', image: null },
   adminNote: null,
+  appVersion: null,
   browserInfo: null,
   pageUrl: null,
   priority: null,
@@ -116,8 +117,10 @@ export const feedbackCounts: FeedbackCounts = {
   total: feedbacks.length,
 };
 
-/** Story 内でも検索条件・URL の並び順・ページ送りを使う。 */
-export const fetchStoryFeedbacks: typeof fetch = async (input) => {
+const searchFeedbacks = (
+  source: FeedbackWithUser[],
+  input: Parameters<typeof fetch>[0],
+) => {
   const { searchParams } = new URL(String(input), 'http://storybook.local');
   const category = searchParams.get('category');
   const q = (searchParams.get('q') ?? '').toLowerCase();
@@ -126,7 +129,7 @@ export const fetchStoryFeedbacks: typeof fetch = async (input) => {
   const sort = searchParams.get('sort');
   const offset = Number(searchParams.get('offset') ?? 0);
   const limit = Number(searchParams.get('limit') ?? 20);
-  const filtered = feedbacks.filter(
+  const filtered = source.filter(
     (feedback) =>
       (!category || feedback.category === category) &&
       (!statuses || statuses.includes(feedback.status)) &&
@@ -145,4 +148,41 @@ export const fetchStoryFeedbacks: typeof fetch = async (input) => {
     totalCount: filtered.length,
     userId: feedbackViewerId,
   } satisfies FeedbackSearchResponse);
+};
+
+/** Story 内でも検索条件・URL の並び順・ページ送りを使う。 */
+export const fetchStoryFeedbacks: typeof fetch = async (input) =>
+  searchFeedbacks(feedbacks, input);
+
+/** 1ページに収まらない一覧。続きの読み込みを Story で確かめる。 */
+const manyFeedbacks: FeedbackWithUser[] = [
+  ...feedbacks,
+  ...Array.from({ length: 20 }, (_, index) => {
+    const serial = String(index + 1).padStart(2, '0');
+    return {
+      ...exampleFeedback,
+      feedbackId: `01ARZ3NDEKTSV4RRFFQ69G6F${serial}`,
+      title: `追加のフィードバック ${serial}`,
+      description: '続きの読み込みで表示する投稿です。',
+      status: 'NEW' as const,
+      voteCount: 0,
+      commentCount: 0,
+    };
+  }),
+];
+
+let hasFailedOnce = false;
+
+/** 再試行の Story ごとに、最初の取得を失敗させ直す。 */
+export const resetFeedbacksFailingOnce = () => {
+  hasFailedOnce = false;
+};
+
+/** 最初の取得だけ失敗し、再試行すると1ページに収まらない一覧を返す。 */
+export const fetchFeedbacksFailingOnce: typeof fetch = async (input) => {
+  if (!hasFailedOnce) {
+    hasFailedOnce = true;
+    return new Response(null, { status: 500 });
+  }
+  return searchFeedbacks(manyFeedbacks, input);
 };

@@ -4,6 +4,8 @@ import { scenarioFixture } from './fixtures';
 import { ScenarioDetailActions } from './ScenarioDetailActions';
 import { ScenarioDetailHero } from './ScenarioDetailHero';
 
+import { ok } from '@/types/result';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const scenario = {
@@ -25,8 +27,8 @@ const meta = {
         isLoggedIn
         isFavorite
         isPlayed={false}
-        onSetFavorite={fn(async () => {})}
-        onTogglePlayed={fn(async () => {})}
+        onSetFavorite={fn(async () => ok(undefined))}
+        onTogglePlayed={fn(async () => ok(undefined))}
       />
     ),
   },

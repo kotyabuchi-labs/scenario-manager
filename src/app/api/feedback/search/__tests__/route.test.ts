@@ -34,16 +34,16 @@ describe('GET /api/feedback/search', () => {
   }) => {
     const userQuery = {
       select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
       maybeSingle: vi.fn().mockResolvedValue({ data: user }),
     };
+    const rpc = vi.fn().mockReturnValue(userQuery);
     createClientMock.mockResolvedValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({
           data: { user: { id: 'auth-user-id' } },
         }),
       },
-      from: vi.fn().mockReturnValue(userQuery),
+      rpc,
     });
     searchFeedbacksMock.mockResolvedValue({
       success: true,
@@ -54,7 +54,9 @@ describe('GET /api/feedback/search', () => {
       new NextRequest(`http://localhost/api/feedback/search${query}`),
     );
 
-    expect(userQuery.eq).toHaveBeenCalledWith('auth_user_id', 'auth-user-id');
+    expect(rpc).toHaveBeenCalledWith('get_current_user', undefined, {
+      get: true,
+    });
     expect(searchFeedbacksMock).toHaveBeenCalledTimes(shouldSearch ? 1 : 0);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({

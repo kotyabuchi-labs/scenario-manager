@@ -3,8 +3,8 @@ import { isNil } from 'ramda';
 import { baselineSchema, checkBaseline, serializeBaseline } from './baseline';
 import { readSnapshotFile } from './gitSnapshot';
 import { serializeInventory } from './inventory';
-import { inventorySchema } from './inventorySchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
+import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   checkSurfaceMigration,
   checkSurfacePending,
@@ -38,6 +38,7 @@ import { join } from 'node:path';
 
 import type { PendingBaseline } from './baseline';
 import type { Inventory } from './inventorySchema';
+import type { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import type { SavedSurfaceState } from './surfaceMigration';
 import type { SurfaceMigrationHistoryProof } from './surfaceMigrationHistory';
 import type {
@@ -56,6 +57,7 @@ type SurfaceState = {
   inventory: Inventory;
   baseline: PendingBaseline;
   surfacePending: SurfacePending;
+  surfaceChanges?: ReturnType<typeof createFixedSurfaceLineChanges>;
 };
 
 type SurfaceGateInput = {
@@ -240,7 +242,7 @@ const checkHistoricalMigration = async (
 
 /** 静的検査のUI証跡と、承認の照合に必要な追加診断を返す。 */
 export const checkSurfaceState = async (input: SurfaceGateInput) => {
-  const { root, revisions, artifacts, state } = input;
+  const { root, revisions, state } = input;
   const base = readSurfaceStateAtRevision(root, revisions.base);
   if (isNil(base)) {
     const origin = resolveMigrationOrigin(input);
@@ -260,12 +262,6 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
       addedDiagnostics: [],
     };
   }
-  inventorySchema.parse(
-    parseArtifact(
-      readRevisionFile(root, revisions.base, artifacts.inventory),
-      artifacts.inventory,
-    ),
-  );
   if (base.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('移行時に固定したUI必須化の規則が変わっています。');
   const saved = parseSurfaceArtifacts((path) => readArtifact(root, path));
@@ -273,6 +269,13 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
     base,
     head: saved,
     current: state.surfacePending,
+    isSiteChanged: createSurfaceTargetChangeCheck({
+      root,
+      base: revisions.base,
+      head: isNil(revisions.eventPolicy) ? undefined : revisions.head,
+      analysis: state.inventory.surfaceAnalysis,
+      surfaceChanges: state.surfaceChanges,
+    }),
     ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
       ? {}
       : { allowDiagnostics: true }),

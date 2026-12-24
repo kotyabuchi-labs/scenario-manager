@@ -1,0 +1,18 @@
+[
+  "feedback.vote.a11y.target-size",
+  "feedback.vote.access.action-requires-login",
+  "feedback.vote.access.closed-rejected",
+  "feedback.vote.access.count-not-writable",
+  "feedback.vote.access.guest-cannot-read",
+  "feedback.vote.access.others-vote-not-removable",
+  "feedback.vote.access.own-vote-only",
+  "feedback.vote.cascade.feedback-deleted",
+  "feedback.vote.cascade.user-deleted",
+  "feedback.vote.count-matches-votes",
+  "feedback.vote.display.closed-count-only",
+  "feedback.vote.display.list-follows-detail",
+  "feedback.vote.error.reverts",
+  "feedback.vote.error.toast-login",
+  "feedback.vote.error.toast-other",
+  "feedback.vote.one-per-user"
+]

@@ -55,7 +55,7 @@ export const CharacterSheetEdit = ({
         const result = await updateCharacterSheetAction(sessionId, data.url);
         if (result.success) markSessionListsDirty();
         if (!result.success) {
-          setServerError(result.error?.message ?? '更新に失敗しました');
+          setServerError(result.error.message);
         } else {
           setIsEditing(false);
           reset({ url: normalizedUrl ?? '' });
@@ -82,6 +82,7 @@ export const CharacterSheetEdit = ({
         <div className={styles.participants_csEditInputRow}>
           <Input
             type="url"
+            aria-label="キャラクターシートURL"
             placeholder="https://..."
             size="xs"
             {...register('url')}
@@ -89,7 +90,9 @@ export const CharacterSheetEdit = ({
         </div>
         <FieldError error={errors.url} />
         {!isNil(serverError) && (
-          <p className={styles.participants_csEditError}>{serverError}</p>
+          <p role="alert" className={styles.participants_csEditError}>
+            {serverError}
+          </p>
         )}
         <div className={styles.participants_csEditActions}>
           <Button

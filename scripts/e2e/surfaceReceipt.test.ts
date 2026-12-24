@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, baselineSchema, pendingKey } from './baseline';
 import { inventoryFixture } from './fixtures/selection';
-import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceLedgerFixture,
+} from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
@@ -98,7 +101,7 @@ const report = {
   base,
   baselineDigest: baselineDigest(baseline),
 };
-const input = { root, policy, artifacts, report, inputs };
+const input = { root, policy, artifacts, inventory, report, inputs };
 const pendingWithDiagnostic: SavedSurfaceState['pending'] = {
   schemaVersion: 1,
   items: [
@@ -117,7 +120,6 @@ beforeEach(() => {
   vi.resetAllMocks();
   files.clear();
   save(head, fixture);
-  put(head, artifacts.inventory, inventory);
   put(head, artifacts.baseline, baseline);
   vi.mocked(readRevisionFile).mockImplementation((_root, revision, path) =>
     files.get(`${revision}:${path}`),
@@ -128,9 +130,8 @@ beforeEach(() => {
 });
 
 describe('移行済みbaseのCI静的証跡', () => {
-  it('固定HEADと履歴を照合し、観測時のGit snapshotを作り直さない', () => {
+  it('目録の保存が無い固定HEADと履歴を照合し、観測時のGit snapshotを作り直さない', () => {
     save(base, fixture);
-    put(base, artifacts.inventory, inventory);
     put(base, artifacts.baseline, baseline);
     expect(() => assertSurfaceReceipt(input)).not.toThrow();
     expect(captureGitSnapshot).not.toHaveBeenCalled();
@@ -161,7 +162,6 @@ describe('移行済みbaseのCI静的証跡', () => {
 
   it('比較元とHEADのcore・UIの追加診断を1つの承認で照合する', () => {
     save(base, fixture);
-    put(base, artifacts.inventory, inventory);
     put(base, artifacts.baseline, baseline);
     const currentCore = baselineSchema.parse({
       schemaVersion: 1,
@@ -209,9 +209,57 @@ describe('移行済みbaseのCI静的証跡', () => {
     ).not.toThrow();
   });
 
+  it('承認済み契約待ちも固定コミットのsite行差分を再照合する', () => {
+    const { site, binding, pending } = surfaceDeficiencyFixture();
+    save(base, fixture);
+    put(base, artifacts.baseline, baseline);
+    const current = inventoryFixture();
+    current.nodes.push({
+      id: binding.entry.id,
+      kind: 'page',
+      source: { file: site.source.file, line: 1, column: 1 },
+      slots: [],
+    });
+    current.surfaceAnalysis.sites.push(site);
+    current.surfaceAnalysis.bindings.push(binding);
+    save(head, { ...fixture, pending });
+    const changed = {
+      ...input,
+      inventory: current,
+      report: {
+        ...report,
+        surfacePendingDigest: surfacePendingDigest(pending),
+      },
+      ledgerRebaselineApproval: JSON.stringify([
+        {
+          digest: pendingAdditionsDigest({
+            core: [],
+            surface: pending.items.map(surfacePendingKey),
+          }),
+        },
+      ]),
+    };
+    let patch = '';
+    vi.mocked(gitRead).mockImplementation((_root, args) =>
+      Buffer.from(args[0] === 'ls-tree' ? `${site.source.file}\0` : patch),
+    );
+    expect(() => assertSurfaceReceipt(changed)).not.toThrow();
+    patch = [
+      `:100644 100644 1234567 2345678 M\0${site.source.file}\0\0`,
+      `diff --git a/${site.source.file} b/${site.source.file}\n`,
+      '@@ -4 +4 @@\n-旧\n+新\n',
+    ].join('');
+    expect(() => assertSurfaceReceipt(changed)).toThrow(
+      '行が変わった新しい契約不足',
+    );
+    expect(gitRead).toHaveBeenCalledWith(
+      root,
+      expect.arrayContaining(['diff', '-U0', base, head]),
+    );
+  });
+
   it('push-bootstrapでは一致する作り直し承認があっても診断を追加できない', () => {
     save(base, fixture);
-    put(base, artifacts.inventory, inventory);
     put(base, artifacts.baseline, baseline);
     save(head, { ...fixture, pending: pendingWithDiagnostic });
     // 証跡の比較対象に差がある場合も、push-bootstrapでは追加を拒否する。
@@ -259,7 +307,6 @@ describe('移行済みbaseのCI静的証跡', () => {
     'observationBaseSha',
   ] as const)('%sだけを取り違えた成果物を拒否する', (field) => {
     save(base, fixture);
-    put(base, artifacts.inventory, inventory);
     expect(() =>
       assertSurfaceReceipt({
         ...input,
@@ -270,7 +317,6 @@ describe('移行済みbaseのCI静的証跡', () => {
 
   it('報告とHEADのdigestが合っても、移行履歴改変や比較元の片側欠落を拒否する', () => {
     save(base, fixture);
-    put(base, artifacts.inventory, inventory);
     const migration = {
       ...fixture.migration,
       newObservationDigest: '0'.repeat(64),
@@ -366,24 +412,24 @@ describe('初期移行のCI静的証跡', () => {
     ).toThrow('現在の観測');
   });
 
-  it('保存inventoryのUI観測を置き換えると初期証跡が一致しない', () => {
+  it('抽出したUI観測が移行記録と違えば初期証跡を拒否する', () => {
     const report = initial();
-    put(head, artifacts.inventory, {
+    const changed = {
       ...inventory,
       surfaceAnalysis: {
         ...inventory.surfaceAnalysis,
         storyReferences: [
           {
             id: 'fixture-story',
-            kind: 'entry',
+            kind: 'entry' as const,
             source: { file: 'src/fixture.stories.tsx', line: 1, column: 1 },
           },
         ],
       },
-    });
-    expect(() => assertSurfaceReceipt({ ...input, report })).toThrow(
-      '現在の観測',
-    );
+    };
+    expect(() =>
+      assertSurfaceReceipt({ ...input, inventory: changed, report }),
+    ).toThrow('現在の観測');
   });
 
   const historical = () => {

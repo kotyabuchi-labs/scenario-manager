@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import {
+  act,
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -13,10 +16,12 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { captureElementImage } from './elementPicker/captureElementImage';
 import { FeedbackModal } from './FeedbackModal';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { FeedbackCategories } from '@/db/enum';
+import { FeedbackElementKinds } from '@/lib/feedbackElement';
 import { resizeImageKeepAspect } from '@/lib/image';
 import { err, ok } from '@/types/result';
 
@@ -24,6 +29,10 @@ vi.mock('./actions', () => ({
   checkRateLimitAction: vi.fn(),
   createFeedbackAction: vi.fn(),
   updateFeedbackAction: vi.fn(),
+}));
+
+vi.mock('./elementPicker/captureElementImage', () => ({
+  captureElementImage: vi.fn(),
 }));
 
 vi.mock('@/lib/image', () => ({
@@ -43,6 +52,54 @@ const getScreenshotInput = () => {
     .querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('添付ファイルの入力欄が見つかりません');
   return input;
+};
+
+const getSendDialog = async () =>
+  within(await screen.findByRole('dialog', { name: 'フィードバックを送る' }));
+
+/** 画面のボタンと一緒に描き、開閉の状態を持たせる */
+const PickablePage = () => {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <button type="button">参加を申し込む</button>
+      <button type="button" onClick={() => setOpen(true)}>
+        もう一度開く
+      </button>
+      <FeedbackModal
+        open={open}
+        onOpenChange={(details) => setOpen(details.open)}
+      />
+    </>
+  );
+};
+
+/** 「画面の要素を選ぶ」から、画面のボタンを選んでダイアログに戻る */
+const pickElement = async (user: ReturnType<typeof userEvent.setup>) => {
+  const dialog = await getSendDialog();
+  await user.click(dialog.getByRole('button', { name: '画面の要素を選ぶ' }));
+  await screen.findByRole('region', { name: '要素の選択' });
+  const target = screen.getByRole('button', {
+    name: '参加を申し込む',
+    hidden: true,
+  });
+  // 位置の無い click は、当たった要素をそのまま選ぶ（jsdom は位置から要素を探せない）
+  fireEvent.click(target, { detail: 0 });
+  return getSendDialog();
+};
+
+const fillText = async (
+  user: ReturnType<typeof userEvent.setup>,
+  dialog: Awaited<ReturnType<typeof getSendDialog>>,
+) => {
+  await user.type(
+    dialog.getByRole('textbox', { name: /^タイトル/ }),
+    '残り席を目立たせたい',
+  );
+  await user.type(
+    dialog.getByRole('textbox', { name: /^詳細/ }),
+    '空きを見落とします。',
+  );
 };
 
 const renderDialog = async (onSuccess = vi.fn()) => {
@@ -209,6 +266,84 @@ describe('FeedbackModal', () => {
     expect(await dialog.findByRole('img')).toBeVisible();
     expect(resizeImageKeepAspect).toHaveBeenCalledTimes(2);
   });
+
+  it(
+    '画像の「スクリーンショットを外す」を押してから送ると、画像の無い投稿になる',
+    { meta: { criteria: ['feedback.screenshot.remove'] } },
+    async () => {
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      await user.upload(getScreenshotInput(), makeScreenshot());
+      const attached = within(
+        await dialog.findByRole('region', {
+          name: '添付したスクリーンショット',
+        }),
+      );
+      await user.click(
+        attached.getByRole('button', { name: 'スクリーンショットを外す' }),
+      );
+      await user.type(
+        dialog.getByRole('textbox', { name: /^タイトル/ }),
+        '検索条件を保存したい',
+      );
+      await user.type(
+        dialog.getByRole('textbox', { name: /^詳細/ }),
+        'よく使う条件を残したいです。',
+      );
+      await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+      await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledOnce());
+      const formData = vi.mocked(createFeedbackAction).mock.calls[0]?.[0];
+      expect(formData?.get('title')).toBe('検索条件を保存したい');
+      expect(formData?.has('screenshot')).toBe(false);
+    },
+  );
+
+  it(
+    'どの種類を選んでも「画面の要素を選ぶ」が表示される',
+    { meta: { criteria: ['feedback.element.pick.entry'] } },
+    async () => {
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      const categories = within(
+        dialog.getByRole('radiogroup', { name: '種類' }),
+      );
+
+      for (const label of ['不具合', '画面・操作性', '機能要望', 'その他']) {
+        await user.click(categories.getByText(label, { exact: true }));
+        expect(categories.getByRole('radio', { name: label })).toBeChecked();
+        expect(
+          dialog.getByRole('button', { name: '画面の要素を選ぶ' }),
+        ).toBeVisible();
+      }
+    },
+  );
+
+  it(
+    '編集のダイアログには「画面の要素を選ぶ」が表示されない',
+    { meta: { criteria: ['feedback.element.pick.not-in-edit'] } },
+    async () => {
+      render(
+        <FeedbackModal
+          open
+          onOpenChange={vi.fn()}
+          editTarget={{
+            feedbackId: 'test-feedback',
+            category: FeedbackCategories.BUG.value,
+            title: '表示が崩れる',
+            description: '一覧の表示が崩れます。',
+          }}
+        />,
+      );
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      expect(dialog.getByRole('textbox', { name: /^タイトル/ })).toBeVisible();
+      expect(
+        dialog.queryByRole('button', { name: '画面の要素を選ぶ' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it('種類を切り替えても添付した画像は残る', async () => {
     const user = userEvent.setup();
@@ -403,9 +538,72 @@ describe('FeedbackModal', () => {
     expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
 
+  it(
+    'サーバーと通信できずに送れなかったときも、入力を残して知らせる',
+    { meta: { criteria: ['feedback.error.post-failed'] } },
+    async () => {
+      vi.mocked(createFeedbackAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
+      await user.type(title, '届かない声');
+      await user.type(dialog.getByRole('textbox', { name: /^詳細/ }), '本文');
+
+      await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title).toHaveValue('届かない声');
+      expect(
+        await dialog.findByRole('button', { name: '送信する' }),
+      ).toBeEnabled();
+    },
+  );
+
+  it(
+    'サーバーと通信できずに編集を保存できなかったときも、入力を残して知らせる',
+    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    async () => {
+      vi.mocked(updateFeedbackAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      const user = userEvent.setup();
+      render(
+        <FeedbackModal
+          open
+          onOpenChange={vi.fn()}
+          editTarget={{
+            feedbackId: 'feedback-id',
+            category: FeedbackCategories.BUG.value,
+            title: '元の題名',
+            description: '元の本文',
+          }}
+        />,
+      );
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
+      await user.type(title, 'を直す');
+
+      await user.click(dialog.getByRole('button', { name: '更新する' }));
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title).toHaveValue('元の題名を直す');
+      expect(
+        await dialog.findByRole('button', { name: '更新する' }),
+      ).toBeEnabled();
+    },
+  );
+
   it('送信失敗時に入力を保持して再送信できる', async () => {
     vi.mocked(createFeedbackAction).mockResolvedValueOnce(
-      err(new Error('もう一度お試しください')),
+      err({ message: 'もう一度お試しください' }),
     );
     const user = userEvent.setup();
     const dialog = await renderDialog();
@@ -430,5 +628,253 @@ describe('FeedbackModal', () => {
       ),
     ).toBeVisible();
     expect(createFeedbackAction).toHaveBeenCalledTimes(2);
+  });
+
+  describe('選んだ要素', () => {
+    const image = new File(['見た目'], 'element', { type: 'image/webp' });
+    const elementPreviewUrl = 'blob:feedback-element';
+
+    beforeEach(() => {
+      vi.mocked(captureElementImage).mockResolvedValue(image);
+      createObjectURL.mockImplementation((file) =>
+        file === image ? elementPreviewUrl : previewUrl,
+      );
+    });
+
+    it('見た目の画像と文言・種類を表示し、その画像を付けて送る', async () => {
+      const user = userEvent.setup();
+      render(<PickablePage />);
+      const dialog = await pickElement(user);
+      const selected = within(
+        dialog.getByRole('region', { name: '選んだ要素' }),
+      );
+
+      expect(
+        await selected.findByRole('img', { name: '選んだ要素の見た目' }),
+      ).toHaveAttribute('src', elementPreviewUrl);
+      expect(selected.getByText('参加を申し込む')).toBeVisible();
+      expect(selected.getByText('ボタン')).toBeVisible();
+
+      await fillText(user, dialog);
+      await user.click(dialog.getByRole('button', { name: '送信する' }));
+      await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledOnce());
+      const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+      expect(element).toMatchObject({
+        label: '参加を申し込む',
+        kind: FeedbackElementKinds.BUTTON.value,
+      });
+      expect(element?.image).toBe(image);
+    });
+
+    it(
+      '画像を作っている間は準備中と出て送れず、できたら送れる',
+      { meta: { criteria: ['feedback.element.selected.preparing'] } },
+      async () => {
+        const capture = Promise.withResolvers<File | null>();
+        vi.mocked(captureElementImage).mockReturnValue(capture.promise);
+        const user = userEvent.setup();
+        render(<PickablePage />);
+        const dialog = await pickElement(user);
+
+        expect(dialog.getByText('見た目を準備しています')).toBeVisible();
+        const submit = dialog.getByRole('button', { name: '送信する' });
+        expect(submit).toBeDisabled();
+        expect(submit).toHaveAccessibleDescription('見た目を準備しています');
+        expect(
+          dialog.getByText(/選んだ要素の画像と情報は、運営だけに届きます/),
+        ).toBeVisible();
+        await fillText(user, dialog);
+        // ボタンを通らない送信も止める
+        const form = submit.closest('[role="dialog"]')?.querySelector('form');
+        if (!(form instanceof HTMLFormElement))
+          throw new Error('form がありません');
+        await act(async () => fireEvent.submit(form));
+        expect(createFeedbackAction).not.toHaveBeenCalled();
+
+        capture.resolve(image);
+        await waitFor(() => expect(submit).toBeEnabled());
+        expect(dialog.queryByText('見た目を準備しています')).toBeNull();
+        expect(submit).not.toHaveAccessibleDescription();
+
+        await user.click(submit);
+        await waitFor(() =>
+          expect(createFeedbackAction).toHaveBeenCalledOnce(),
+        );
+      },
+    );
+
+    it('画像を作っている間に外したら、あとからできた画像で要素を戻さない', async () => {
+      const capture = Promise.withResolvers<File | null>();
+      vi.mocked(captureElementImage).mockReturnValue(capture.promise);
+      const user = userEvent.setup();
+      render(<PickablePage />);
+      const dialog = await pickElement(user);
+      await user.click(
+        dialog.getByRole('button', { name: '選んだ要素を外す' }),
+      );
+      expect(dialog.getByRole('button', { name: '送信する' })).toBeEnabled();
+
+      await act(async () => capture.resolve(image));
+      expect(dialog.queryByRole('region', { name: '選んだ要素' })).toBeNull();
+      expect(
+        dialog.getByRole('button', { name: '画面の要素を選ぶ' }),
+      ).toBeVisible();
+    });
+
+    it('選び直したら、前に選んだ要素の画像を使わない', async () => {
+      const first = Promise.withResolvers<File | null>();
+      vi.mocked(captureElementImage).mockReturnValueOnce(first.promise);
+      const user = userEvent.setup();
+      render(<PickablePage />);
+      const dialog = await pickElement(user);
+      await user.click(
+        dialog.getByRole('button', { name: '選んだ要素を外す' }),
+      );
+      const again = await pickElement(user);
+      await again.findByRole('img', { name: '選んだ要素の見た目' });
+
+      await act(async () => first.resolve(null));
+      expect(
+        again.getByRole('img', { name: '選んだ要素の見た目' }),
+      ).toBeVisible();
+    });
+
+    it(
+      '画像を作れなかったときは、そのことと文言・種類を表示し、画像の無い要素の情報を付けて送れる',
+      { meta: { criteria: ['feedback.element.error.preview-failed'] } },
+      async () => {
+        vi.mocked(captureElementImage).mockResolvedValue(null);
+        const user = userEvent.setup();
+        render(<PickablePage />);
+        const dialog = await pickElement(user);
+        const selected = within(
+          dialog.getByRole('region', { name: '選んだ要素' }),
+        );
+
+        const status = selected.getByRole('status');
+        expect(
+          await selected.findByText('見た目を表示できませんでした'),
+        ).toBeVisible();
+        // 準備中から出している場所の中身だけが変わるので、読み上げられる
+        expect(selected.getByRole('status')).toBe(status);
+        expect(status).toHaveTextContent('見た目を表示できませんでした');
+        expect(selected.queryByRole('img')).toBeNull();
+        expect(selected.getByText('参加を申し込む')).toBeVisible();
+        expect(selected.getByText('ボタン')).toBeVisible();
+
+        await fillText(user, dialog);
+        await user.click(dialog.getByRole('button', { name: '送信する' }));
+        await waitFor(() =>
+          expect(createFeedbackAction).toHaveBeenCalledOnce(),
+        );
+        const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+        expect(element).toMatchObject({
+          label: '参加を申し込む',
+          kind: FeedbackElementKinds.BUTTON.value,
+          image: null,
+        });
+      },
+    );
+
+    it(
+      '「選んだ要素を外す」を押すと入口に戻り、そのまま送ると要素が付かない',
+      { meta: { criteria: ['feedback.element.selected.remove'] } },
+      async () => {
+        const user = userEvent.setup();
+        render(<PickablePage />);
+        const dialog = await pickElement(user);
+        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await user.click(
+          dialog.getByRole('button', { name: '選んだ要素を外す' }),
+        );
+
+        expect(dialog.queryByRole('region', { name: '選んだ要素' })).toBeNull();
+        expect(
+          dialog.getByRole('button', { name: '画面の要素を選ぶ' }),
+        ).toBeVisible();
+
+        await fillText(user, dialog);
+        await user.click(dialog.getByRole('button', { name: '送信する' }));
+        await waitFor(() =>
+          expect(createFeedbackAction).toHaveBeenCalledOnce(),
+        );
+        expect(vi.mocked(createFeedbackAction).mock.lastCall?.[1]).toBeNull();
+      },
+    );
+
+    it(
+      '要素を選んだあとに閉じて開き直すと、要素は選ばれていない',
+      { meta: { criteria: ['feedback.element.selected.reset-on-close'] } },
+      async () => {
+        const user = userEvent.setup();
+        render(<PickablePage />);
+        const dialog = await pickElement(user);
+        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+        await user.click(screen.getByRole('button', { name: 'もう一度開く' }));
+        const reopened = await getSendDialog();
+        expect(
+          reopened.getByRole('button', { name: '画面の要素を選ぶ' }),
+        ).toBeVisible();
+        expect(
+          reopened.queryByRole('region', { name: '選んだ要素' }),
+        ).toBeNull();
+      },
+    );
+
+    it('画像を作っている間に閉じたら、開き直しても要素は選ばれていない', async () => {
+      const capture = Promise.withResolvers<File | null>();
+      vi.mocked(captureElementImage).mockReturnValue(capture.promise);
+      const user = userEvent.setup();
+      render(<PickablePage />);
+      const dialog = await pickElement(user);
+      await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await act(async () => capture.resolve(image));
+
+      await user.click(screen.getByRole('button', { name: 'もう一度開く' }));
+      const reopened = await getSendDialog();
+      expect(reopened.queryByRole('region', { name: '選んだ要素' })).toBeNull();
+      expect(reopened.getByRole('button', { name: '送信する' })).toBeEnabled();
+    });
+
+    it(
+      '保存に失敗しても選んだ要素は残り、もう一度送れる',
+      { meta: { criteria: ['feedback.element.error.keeps-selection'] } },
+      async () => {
+        vi.mocked(createFeedbackAction).mockResolvedValueOnce(
+          err({ message: 'もう一度お試しください' }),
+        );
+        const user = userEvent.setup();
+        render(<PickablePage />);
+        const dialog = await pickElement(user);
+        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await fillText(user, dialog);
+        await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+        expect(await dialog.findByRole('alert')).toHaveTextContent(
+          'もう一度お試しください',
+        );
+        const selected = within(
+          dialog.getByRole('region', { name: '選んだ要素' }),
+        );
+        expect(
+          selected.getByRole('img', { name: '選んだ要素の見た目' }),
+        ).toBeVisible();
+        expect(selected.getByText('参加を申し込む')).toBeVisible();
+
+        await user.click(
+          await dialog.findByRole('button', { name: '送信する' }),
+        );
+        await waitFor(() =>
+          expect(createFeedbackAction).toHaveBeenCalledTimes(2),
+        );
+        const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+        expect(element).toMatchObject({ label: '参加を申し込む' });
+        expect(element?.image).toBe(image);
+      },
+    );
   });
 });

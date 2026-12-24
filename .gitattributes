@@ -13,3 +13,7 @@
 *.ttf binary
 *.eot binary
 *.otf binary
+
+# 抽出器が書き出す台帳の生成物。PR の差分では畳む（中身の確認は台帳の検査が行う）
+e2e/ledger/*.generated.json linguist-generated=true
+e2e/legacy/*.generated.json linguist-generated=true

@@ -55,15 +55,16 @@ describe('CIの有効計画とowner分割', () => {
     expect(manifest.projectionReasons.map(({ code }) => code)).toEqual([
       'CI_FIXED_SMOKE',
     ]);
-    expect(plans.required.requirements).toEqual([input.storyRow]);
-    expect(plans.required.allowedExtraTests).toEqual([]);
-    expect(plans['legacy-local']).toEqual({
-      schemaVersion: 1,
-      requirements: [],
-      allowedExtraTests: [],
-    });
-    expect(manifest.shards[1]).toMatchObject({
-      id: 'legacy-local',
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(plans.storybook.allowedExtraTests).toEqual([]);
+    for (const id of ['legacy-desktop', 'legacy-mobile'] as const)
+      expect(plans[id]).toEqual({
+        schemaVersion: 1,
+        requirements: [],
+        allowedExtraTests: [],
+      });
+    expect(manifest.shards[3]).toMatchObject({
+      id: 'legacy-desktop',
       requiredKeys: [],
       extraKeys: [],
     });
@@ -83,10 +84,11 @@ describe('CIの有効計画とowner分割', () => {
     input.changeDecision.legacyPolicy = 'legacy-local';
     input.changeDecision.reasons = [selectionReason('UNKNOWN_CHANGE')];
     const { manifest, plans } = createCiPartitionManifest(input);
-    expect(plans['legacy-local'].requirements).toEqual([input.appRow]);
-    expect(plans['legacy-local'].allowedExtraTests).toEqual(
-      input.fullPlan.allowedExtraTests,
-    );
+    expect(plans['legacy-desktop'].requirements).toEqual([input.appRow]);
+    expect([
+      ...plans['legacy-desktop'].allowedExtraTests,
+      ...plans['legacy-mobile'].allowedExtraTests,
+    ]).toEqual(input.fullPlan.allowedExtraTests);
     expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
       'LEGACY_REGRESSION_EXECUTION',
     );
@@ -95,7 +97,7 @@ describe('CIの有効計画とowner分割', () => {
   it('保存manifestで空のlegacy-localに登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
-    manifest.shards[1].requiredKeys.push(input.appRow.key);
+    manifest.shards[3].requiredKeys.push(input.appRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -109,10 +111,8 @@ describe('CIの有効計画とowner分割', () => {
     });
     expect(manifest.changeDecision).toEqual(input.changeDecision);
     expect(manifest.effectivePlanDigest).toBe(manifest.fullPlanDigest);
-    expect(plans.required.requirements).toEqual([
-      input.storyRow,
-      input.isolatedRow,
-    ]);
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
     expect(validateCiPartitionManifest({ ...input, manifest })).toEqual({
       manifest,
       plans,
@@ -141,14 +141,13 @@ describe('CIの有効計画とowner分割', () => {
       dependsOn: [],
     });
     const { manifest, plans } = createCiPartitionManifest(input);
-    expect(plans.required.requirements).toEqual([
-      input.storyRow,
-      input.isolatedRow,
-    ]);
-    expect(plans['legacy-local'].requirements).toEqual([input.appRow]);
-    expect(plans['legacy-local'].allowedExtraTests).toEqual(
-      input.fullPlan.allowedExtraTests,
-    );
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
+    expect(plans['legacy-desktop'].requirements).toEqual([input.appRow]);
+    expect([
+      ...plans['legacy-desktop'].allowedExtraTests,
+      ...plans['legacy-mobile'].allowedExtraTests,
+    ]).toEqual(input.fullPlan.allowedExtraTests);
     expect(manifest.changeDecision?.requestedRequiredKeys).toEqual([
       input.appRow.key,
     ]);
@@ -191,13 +190,15 @@ describe('CIの有効計画とowner分割', () => {
       legacyKeys: [],
     });
     expect(
-      [...plans.required.requirements, ...plans['legacy-local'].requirements]
+      Object.values(plans)
+        .flatMap(({ requirements }) => requirements)
         .map(({ key }) => key)
         .sort(),
     ).toEqual(input.fullPlan.requirements.map(({ key }) => key).sort());
-    expect(plans['legacy-local'].allowedExtraTests).toEqual(
-      input.fullPlan.allowedExtraTests,
-    );
+    expect([
+      ...plans['legacy-desktop'].allowedExtraTests,
+      ...plans['legacy-mobile'].allowedExtraTests,
+    ]).toEqual(input.fullPlan.allowedExtraTests);
   });
 
   it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
@@ -215,11 +216,22 @@ describe('CIの有効計画とowner分割', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/runner依存/u);
   });
 
+  it('別の非app profileのrunner依存は独立shardで成功と扱わない', () => {
+    const input = ciPartitionFixture();
+    input.storyRow.dependencies.push(input.isolatedRow.key);
+    input.changeDecision.fullPlanDigest = digestVerificationPlan(
+      input.fullPlan,
+    );
+    expect(() =>
+      createCiPartitionManifest({ ...input, runnerSelectionFallback: true }),
+    ).toThrow(/runner依存/u);
+  });
+
   it('保存manifestから業務登録を別shardへ移し替えても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
     manifest.shards[0].requiredKeys.push(input.appRow.key);
-    manifest.shards[1].requiredKeys.splice(0, 1, input.storyRow.key);
+    manifest.shards[3].requiredKeys.splice(0, 1, input.storyRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -277,7 +289,7 @@ describe('CI固定smokeの完全性', () => {
     expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
       'scenario-search-reset',
     ]);
-    expect(plans['legacy-local'].requirements).toEqual([]);
+    expect(plans['legacy-desktop'].requirements).toEqual([]);
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
       input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
     );
@@ -294,7 +306,10 @@ describe('CI固定smokeの完全性', () => {
       changeDecision: null,
     });
     expect(
-      full.plans['legacy-local'].requirements
+      [
+        ...full.plans['legacy-desktop'].requirements,
+        ...full.plans['legacy-mobile'].requirements,
+      ]
         .map(({ key }) => key)
         .filter((key) => smokeKeys.includes(key))
         .sort(),

@@ -2,15 +2,17 @@ import { css, cva } from '@/styled-system/css';
 
 export const steps = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '2.5',
+  gap: { base: '1.5', sm: '2.5' },
   listStyle: 'none',
 });
 
 export const step = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2',
+  gap: { base: '1.5', sm: '2' },
+  whiteSpace: 'nowrap',
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'text.secondary',
@@ -18,10 +20,10 @@ export const step = css({
     fontWeight: 'bold',
     color: 'text.title',
   },
-  _first: {
+  '&:not(:last-child)': {
     _after: {
       content: '""',
-      w: { base: '5', sm: '10' },
+      w: { base: '4', sm: '10' },
       h: '0.5',
       rounded: 'full',
       bg: 'border.default',

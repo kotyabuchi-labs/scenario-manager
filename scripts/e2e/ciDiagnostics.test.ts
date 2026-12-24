@@ -6,6 +6,7 @@ import {
   createCiFailure,
   toPublicFailedTests,
 } from './ciDiagnostics';
+import { rateLimitedStartFailure } from './fixtures/environmentStartFailure';
 import { verificationFixture } from './fixtures/verification';
 
 const verificationId = 'abcdef123456';
@@ -63,14 +64,14 @@ it('有効なrunとattempt、固定コードと段階だけを公開する', () 
   expect(JSON.stringify(report)).not.toContain('fixture-secret');
   expect(
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: { phase: 'receipt', verificationId },
       env: { ...env, GITHUB_RUN_ATTEMPT: '1e2' },
       interrupted: true,
     }),
   ).toMatchObject({
     status: 'failed',
-    job: 'required',
+    job: 'storybook',
     phase: 'receipt',
     code: 'CI_INTERRUPTED',
     verificationId,
@@ -143,7 +144,7 @@ it('固定の歴史再生診断をplanの静的検査失敗だけに追加する
     surfaceReplay: { step: 'panda', processFailure: 'aborted' },
   });
   for (const override of [
-    { job: 'required' },
+    { job: 'storybook' },
     { progress: { phase: 'collection' } },
     { surfaceReplay: { ...replay, step: 'private-step' } },
     { surfaceReplay: { ...replay, processFailure: 'private-cause' } },
@@ -174,6 +175,7 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       { code: 'STAGE_MISSING', subject: 'app-desktop' },
     ],
     plan,
+    [],
   );
   expect(failedTests).toEqual([
     {
@@ -191,6 +193,56 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       titlePath: extra.test.titlePath,
     },
   ]);
+});
+
+it('失敗テストの終わり方と落ちた行を実行結果から添え、外の場所を持つ結果は使わない', () => {
+  const { plan, stage, report } = verificationFixture();
+  const [first] = plan.requirements;
+  if (isNil(first)) throw new Error('fixture不足');
+  const issues = [{ code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key }];
+  const failWith = (failedAt: { file: string; line: number }) => [
+    {
+      ...stage,
+      report: {
+        ...report,
+        tests: report.tests.map((test) =>
+          test.testId === first.test.testId
+            ? {
+                ...test,
+                outcome: 'unexpected',
+                results: test.results.map((attempt) => ({
+                  ...attempt,
+                  status: 'timedOut',
+                  errorCount: 1,
+                  failedAt,
+                })),
+              }
+            : test,
+        ),
+      },
+    },
+  ];
+  expect(
+    toPublicFailedTests(
+      issues,
+      plan,
+      failWith({ file: 'e2e/pages/sample-page.ts', line: 12 }),
+    ),
+  ).toMatchObject([
+    {
+      status: 'timedOut',
+      failedAt: { file: 'e2e/pages/sample-page.ts', line: 12 },
+    },
+  ]);
+  for (const file of ['/home/runner/a.ts', '../a.ts', 'C:/a.ts']) {
+    const [failedTest] = toPublicFailedTests(
+      issues,
+      plan,
+      failWith({ file, line: 12 }),
+    );
+    expect(failedTest).toMatchObject({ file: first.test.file });
+    expect(failedTest?.failedAt).toBeUndefined();
+  }
 });
 
 it('公開する失敗テストは20件までに切り詰め、絶対パスは出さない', () => {
@@ -211,6 +263,7 @@ it('公開する失敗テストは20件までに切り詰め、絶対パスは�
       subject: key,
     })),
     { requirements, allowedExtraTests: [] },
+    [],
   );
   expect(failedTests).toHaveLength(20);
   expect(JSON.stringify(failedTests)).not.toContain('/home/runner');
@@ -252,7 +305,7 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
   }
   expect(
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: receipt,
       env: process.env,
       interrupted: false,
@@ -260,10 +313,54 @@ it('失敗テストを段階の更新後も保持し、許可外のfieldを受�
   ).toMatchObject({ phase: 'receipt', failedTests });
 });
 
+it('環境の起動の失敗を専用のコードで示し、許可外の値を受け入れない', () => {
+  const environmentFailures = [
+    {
+      stageId: 'app-mobile-chrome',
+      phase: 'start',
+      start: rateLimitedStartFailure,
+    },
+  ] as const;
+  const [failure] = environmentFailures;
+  const previous = { phase: 'execution' } as const;
+  const receipt = { phase: 'receipt', verificationId, issueCount: 204 };
+  const report = (update: unknown, interrupted = false) =>
+    createCiFailure({
+      job: 'legacy-mobile',
+      progress: advanceCiProgress(previous, update),
+      env: process.env,
+      interrupted,
+    });
+  expect(report({ ...receipt, environmentFailures })).toMatchObject({
+    code: 'CI_ENVIRONMENT_START_FAILED',
+    phase: 'receipt',
+    issueCount: 204,
+    environmentFailures,
+  });
+  expect(report({ ...receipt, environmentFailures }, true)).toMatchObject({
+    code: 'CI_INTERRUPTED',
+  });
+  // 環境が起動していれば、これまでどおり結果の照合の失敗として示す。
+  expect(report({ ...receipt, environmentFailures: [] }).code).toBe(
+    'CI_RECEIPT_INVALID',
+  );
+  for (const invalid of [
+    { ...failure, phase: 'verify' },
+    { ...failure, stageId: '../../private' },
+    { ...failure, message: 'secret-token' },
+    { ...failure, start: { ...failure.start, detail: 'secret-token' } },
+    { ...failure, start: { ...failure.start, log: 'secret-token' } },
+  ]) {
+    const update = { ...receipt, environmentFailures: [invalid] };
+    expect(advanceCiProgress(previous, update)).toBe(previous);
+    expect(JSON.stringify(report(update))).not.toContain('secret-token');
+  }
+});
+
 it('照合で止まった比較を固定名のときだけ公開する', () => {
   const failure = (failedCheck: unknown) =>
     createCiFailure({
-      job: 'required',
+      job: 'storybook',
       progress: { phase: 'collection' },
       env: process.env,
       interrupted: false,

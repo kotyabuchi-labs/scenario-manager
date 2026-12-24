@@ -1,9 +1,12 @@
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import {
+  pagedRecruitmentFetcher,
   RecruitmentsStoryFrame,
+  recoveringRecruitmentFetcher,
   recruitmentDetailPath,
   recruitmentFiltersQuery,
   recruitmentListArgs,
+  resetRecoveringRecruitmentFetcher,
 } from './__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import {
@@ -71,3 +74,12 @@ export const SignedIn: Story = {
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Loading: Story = { ...LoadingContent, name: '読み込み中' };
 export const Failed: Story = { ...FailedContent, name: '取得失敗' };
+export const HasMore: Story = {
+  name: '続きあり',
+  args: { fetcher: pagedRecruitmentFetcher },
+};
+export const RetryRecovers: Story = {
+  name: '取得失敗から再試行',
+  args: { fetcher: recoveringRecruitmentFetcher },
+  beforeEach: resetRecoveringRecruitmentFetcher,
+};

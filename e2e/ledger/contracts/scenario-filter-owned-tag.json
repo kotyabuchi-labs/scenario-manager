@@ -116,11 +116,12 @@
     "requirements": [
       {
         "aspect": "response",
-        "layers": ["browser"],
-        "expectation": "同じ所有タグIDを指定して通常の検索APIに送信すると、含む条件ではそのタグ名とIDが付いた所有シナリオを返し、除外条件ではそのタグ付きシナリオを返さない。 公開一覧で「もっと見る」を押すと、検索APIのGETはlimit=20、offset=20のリクエストに成功し、隔離データ21件の残り1件を返す。",
+        "layers": ["browser", "integration"],
+        "expectation": "同じ所有タグIDを指定して通常の検索APIに送信すると、含む条件ではそのタグ名とIDが付いた所有シナリオを返し、除外条件ではそのタグ付きシナリオを返さない。 公開一覧で「もっと見る」を押すと、検索APIのGETはlimit=20、offset=20のリクエストに成功し、隔離データ21件の残り1件を返す。 隔離DBの利用者JWTと匿名では、名前・作者・システム・タグ・人数・時間・分類の条件と、それぞれの除外、並び順のとおりに所有シナリオを返し、分類の件数は条件によらず本人の記録から数える。条件なしでは登録されたすべてのシナリオを返す。",
         "basis": [
           "e2e/scenarios/filter.spec.ts",
-          "e2e/scenarios/search.spec.ts"
+          "e2e/scenarios/search.spec.ts",
+          "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts"
         ],
         "executions": [
           {
@@ -168,6 +169,89 @@
               {
                 "role": "visitor",
                 "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "隔離DBの検索で、未ログインが分類を含める・除く条件にすると1件も返さず、ログイン中は本人の記録だけで分類を絞り、ほかの利用者だけのお気に入りを返さない。DB の関数 search_scenarios を直接呼んでも同じになる。",
+        "basis": [
+          "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts",
+          "supabase/migrations/0027_search_scenarios_include_unset_range.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
               }
             ]
           }

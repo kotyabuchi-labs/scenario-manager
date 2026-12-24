@@ -3,7 +3,7 @@ name: Test
 on:
   pull_request:
     branches: [main, develop, feat/ui-local-test-prerequisite]
-  # マージキュー（docs/plans/done/merge-queue.md）。組の親と PR をマージしたコミットを全件で検査する。
+  # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
   # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
   merge_group:
     types: [checks_requested]
@@ -17,13 +17,70 @@ permissions:
   contents: read
 
 jobs:
+  # マージキューの組が、PR の CI で既に全件を通ったものと同じ検査になるなら、重い検査を省く。
+  # 組の中身（tree）が PR の head と同じで、PR の CI が組の親を比較元に全件を流して成功しているときだけ（scripts/e2e/mergeQueueReuse.ts）。
+  # PR の CI は普段は差分で絞った実行なので、多くの組は従来どおり全件を流す。判断できないときも全件に倒す。
+  reuse:
+    name: Merge queue reuse
+    # merge_group 以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.decide.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Find the successful PR run
+        id: pr_run
+        run: |
+          merged="$(git rev-parse --verify --quiet HEAD^2 || true)"
+          if [ -z "$merged" ]; then exit 0; fi
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$merged&event=pull_request&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | select(. != null) | "\(.id) \(.run_attempt)"' || true)"
+          if [ -z "$run" ]; then exit 0; fi
+          read -r id attempt <<< "$run"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.pr_run.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: e2e-plan-${{ steps.pr_run.outputs.run_id }}-${{ steps.pr_run.outputs.attempt }}
+          path: test-results/ci/reuse
+          run-id: ${{ steps.pr_run.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Decide whether to reuse the PR run
+        id: decide
+        run: pnpm exec tsx scripts/e2e/mergeQueueReuse.ts
+        env:
+          PR_RUN_ID: ${{ steps.pr_run.outputs.run_id }}
+          PR_RUN_ATTEMPT: ${{ steps.pr_run.outputs.attempt }}
+          PR_MANIFEST_PATH: test-results/ci/reuse/manifest.json
+
   planner:
     name: E2E plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: reuse
+    # reuseが失敗しても全件を流す（省くのは再利用できると判断できたときだけ）。
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     outputs:
-      # PRで変更選択がlegacyを要さないとき false。aggregateは台帳から作り直した計画で空を確かめる。
-      legacy_local: ${{ steps.verify.outputs.legacy_local }}
+      # 各shardの空判定。aggregateが台帳から計画を再構築して照合する。
+      integration: ${{ steps.verify.outputs.integration }}
+      isolated: ${{ steps.verify.outputs.isolated }}
+      storybook: ${{ steps.verify.outputs.storybook }}
+      legacy_desktop: ${{ steps.verify.outputs.legacy_desktop }}
+      legacy_mobile: ${{ steps.verify.outputs.legacy_mobile }}
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -65,6 +122,8 @@ jobs:
     name: Quality (${{ matrix.check }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +140,8 @@ jobs:
     name: E2E policy fixtures (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -131,13 +192,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  e2e-required:
-    name: E2E required
-    # 専用のローカル Supabase（Docker）と Playwright を使う重いジョブだけ Blacksmith で動かす（#45）。
-    # 4 vCPU は GitHub の公開リポジトリ向け標準 runner と同じ数で、Docker のイメージは Blacksmith 側で自動的にキャッシュされる。
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+  e2e-integration:
+    name: E2E integration
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.integration == 'true' }}
     steps:
       - *checkout
       - *setup
@@ -156,30 +217,28 @@ jobs:
           binary="$(command -v supabase)"
           test "$(head -c 4 "$binary" | od -An -tx1 | tr -d '[:space:]')" = 7f454c46
           test "$(supabase --version)" = 2.75.0
-      - &install-chromium
-        run: pnpm exec playwright install --with-deps chromium
       - id: verify
-        run: pnpm e2e:ci shard required
+        run: pnpm e2e:ci shard integration
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
-          name: e2e-required-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-integration-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            test-results/ci/required/envelope.json
-            test-results/ci/required/plan.json
-            test-results/ci/required/receipt.json
-            test-results/ci/required/inputs-start.json
-            test-results/ci/required/inputs-end.json
+            test-results/ci/integration/envelope.json
+            test-results/ci/integration/plan.json
+            test-results/ci/integration/receipt.json
+            test-results/ci/integration/inputs-start.json
+            test-results/ci/integration/inputs-end.json
           if-no-files-found: error
           retention-days: 7
-      - name: Upload safe required failure
+      - name: Upload safe integration failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-required-failure-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/required/failure.json
+          name: e2e-integration-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration/failure.json
           if-no-files-found: warn
           retention-days: 7
       - &rerun-guidance
@@ -187,12 +246,92 @@ jobs:
         if: ${{ failure() && github.run_attempt > 1 }}
         run: echo '::notice::Artifacts must come from the same attempt. If you retried only failed jobs, choose Re-run all jobs.'
 
-  e2e-legacy-local:
-    name: E2E legacy-local
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    timeout-minutes: 60
+  e2e-isolated:
+    name: E2E isolated
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     needs: planner
-    if: needs.planner.outputs.legacy_local == 'true'
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.isolated == 'true' }}
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - &install-chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - id: verify
+        run: pnpm e2e:ci shard isolated
+        env:
+          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/isolated/envelope.json
+            test-results/ci/isolated/plan.json
+            test-results/ci/isolated/receipt.json
+            test-results/ci/isolated/inputs-start.json
+            test-results/ci/isolated/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe isolated failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
+  e2e-storybook:
+    name: E2E storybook
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.storybook == 'true' }}
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *install-chromium
+      - id: verify
+        run: pnpm e2e:ci shard storybook
+        env:
+          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/storybook/envelope.json
+            test-results/ci/storybook/plan.json
+            test-results/ci/storybook/receipt.json
+            test-results/ci/storybook/inputs-start.json
+            test-results/ci/storybook/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe storybook failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-storybook-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/storybook/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
+  e2e-legacy-desktop:
+    name: E2E legacy-desktop
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_desktop == 'true' }}
     steps:
       - *checkout
       - *setup
@@ -201,27 +340,67 @@ jobs:
       - *verify-supabase
       - *install-chromium
       - id: verify
-        run: pnpm e2e:ci shard legacy-local
+        run: pnpm e2e:ci shard legacy-desktop
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-local-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-legacy-desktop-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            test-results/ci/legacy-local/envelope.json
-            test-results/ci/legacy-local/plan.json
-            test-results/ci/legacy-local/receipt.json
-            test-results/ci/legacy-local/inputs-start.json
-            test-results/ci/legacy-local/inputs-end.json
+            test-results/ci/legacy-desktop/envelope.json
+            test-results/ci/legacy-desktop/plan.json
+            test-results/ci/legacy-desktop/receipt.json
+            test-results/ci/legacy-desktop/inputs-start.json
+            test-results/ci/legacy-desktop/inputs-end.json
           if-no-files-found: error
           retention-days: 7
-      - name: Upload safe legacy-local failure
+      - name: Upload safe legacy-desktop failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-local-failure-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-local/failure.json
+          name: e2e-legacy-desktop-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/legacy-desktop/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
+  e2e-legacy-mobile:
+    name: E2E legacy-mobile
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_mobile == 'true' }}
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - *install-chromium
+      - id: verify
+        run: pnpm e2e:ci shard legacy-mobile
+        env:
+          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-legacy-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/legacy-mobile/envelope.json
+            test-results/ci/legacy-mobile/plan.json
+            test-results/ci/legacy-mobile/receipt.json
+            test-results/ci/legacy-mobile/inputs-start.json
+            test-results/ci/legacy-mobile/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe legacy-mobile failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-legacy-mobile-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/legacy-mobile/failure.json
           if-no-files-found: warn
           retention-days: 7
       - *rerun-guidance
@@ -231,8 +410,11 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, quality, fixtures, e2e-required, e2e-legacy-local]
+    needs: [reuse, planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]
     steps:
+      - name: Accept the PR run verified with the same tree
+        if: needs.reuse.outputs.reuse == 'true'
+        run: echo '::notice::PR の CI が同じ中身・同じ比較元で全件を通っているため、キューの検査を省きました（Merge queue reuse の log）。'
       - *checkout
       - *setup
       - if: needs.planner.result == 'success'
@@ -240,29 +422,48 @@ jobs:
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/plan
-      - if: needs.e2e-required.result == 'success'
+      - if: needs.e2e-integration.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          name: e2e-required-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/required
-      - if: needs.e2e-legacy-local.result == 'success'
+          name: e2e-integration-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration
+      - if: needs.e2e-isolated.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          name: e2e-legacy-local-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-local
+          name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated
+      - if: needs.e2e-storybook.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/storybook
+      - if: needs.e2e-legacy-desktop.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-legacy-desktop-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/legacy-desktop
+      - if: needs.e2e-legacy-mobile.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-legacy-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/legacy-mobile
       - name: Verify job outcomes and shard artifacts
         id: verify
-        if: ${{ always() && steps.setup.outcome == 'success' }}
+        if: ${{ always() && steps.setup.outcome == 'success' && needs.reuse.outputs.reuse != 'true' }}
         run: pnpm e2e:ci aggregate
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
-          CI_REQUIRED_RESULT: ${{ needs.e2e-required.result }}
-          CI_LEGACY_RESULT: ${{ needs.e2e-legacy-local.result }}
+          CI_INTEGRATION_RESULT: ${{ needs.e2e-integration.result }}
+          CI_ISOLATED_RESULT: ${{ needs.e2e-isolated.result }}
+          CI_STORYBOOK_RESULT: ${{ needs.e2e-storybook.result }}
+          CI_LEGACY_DESKTOP_RESULT: ${{ needs.e2e-legacy-desktop.result }}
+          CI_LEGACY_MOBILE_RESULT: ${{ needs.e2e-legacy-mobile.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
           CI_QUALITY_RESULT: ${{ needs.quality.result }}
-      - uses: actions/upload-artifact@v4
+      - if: needs.reuse.outputs.reuse != 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: e2e-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/aggregate/receipt.json

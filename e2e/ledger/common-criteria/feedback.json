@@ -1,0 +1,3275 @@
+[
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "コメント追加とDBトリガー。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/app/(main)/feedback/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "投票の存在確認後、追加または削除の片方。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "投票の存在確認後、追加または削除の片方。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "投票の存在確認後、追加または削除の片方を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#updateStatusAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "状態更新と通知トリガー。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/components/blocks/FeedbackModal/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "フィードバックのUPDATE。分岐ごとの単一のSQL変更（DB同一トランザクションのトリガーを含む）であり、独立した複数書込みの途中失敗は生じない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "フィードバックのUPDATE。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "フィードバックのUPDATEを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "conditions": [
+          {
+            "id": "not-moderator",
+            "expectation": "運営でない利用者には、画像があることを知らせないため、403ではなく404を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-internal",
+        "notApplicable": {
+          "reason": "失敗しうる処理は認証・DB・画像の保存先への問い合わせだけで、その失敗は api-unavailable で503として確かめる。ほかに中断しうる内部処理がない",
+          "reference": "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": [
+          {
+            "id": "malformed-id",
+            "expectation": "投稿のIDの形が正しくない呼び出しに400を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-invalid-id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-not-found",
+        "conditions": [
+          {
+            "id": "no-image",
+            "expectation": "要素の画像が付いていない投稿に404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-none"
+              }
+            ]
+          },
+          {
+            "id": "missing-object",
+            "expectation": "保存先に画像が無いとき404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-missing-object"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["anonymous"]
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-element-image-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "投稿に画像があるかの確認に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-db-failure"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "画像の保存先が応答しないとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-element-image-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの理由と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-element-image-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "no-profile",
+            "expectation": "利用者情報の不存在を、取得の失敗と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-element-image-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、不存在と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "lookup-failure",
+            "expectation": "運営でも、認証・利用者情報・要素の行のどれかの確認に失敗したら、画像の取得を行わず失敗を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗の原因をログに残す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗をログに残す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "投稿に画像があるかの確認の失敗を、投稿のIDと原因とともにログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-lookup-failure"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先からの取得の失敗を、投稿のIDと原因とともにログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "画像の有無の確認の失敗を、画像が無いこと（404）と別の結果（503）にする",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-lookup-failure"
+              },
+              {
+                "unit": "feedback-element-image-db-failure"
+              },
+              {
+                "unit": "feedback-element-image-none"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先の失敗を、保存先に画像が無いこと（404）と別の結果（503）にする",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              },
+              {
+                "unit": "feedback-element-image-missing-object"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者の確認の失敗では、決まった文言だけを返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "画像の有無の確認の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-db-failure"
+              },
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先の失敗では、保存先のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "lookup-failure",
+            "expectation": "運営でも、認証・利用者情報・要素の行のどれかの確認に失敗したら、画像を返さない",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "not-moderator",
+            "expectation": "閲覧の権限が無い利用者には、画像を返さない",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["anonymous", "creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/feedback/screenshots/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "conditions": [
+          {
+            "id": "unreferenced",
+            "expectation": "どの投稿にも添付されていないキーには404を返す",
+            "evidence": [
+              {
+                "case": "auth-feedback-screenshot-unreferenced",
+                "variants": ["unreferenced-key"]
+              }
+            ]
+          },
+          {
+            "id": "object-missing",
+            "expectation": "投稿から参照されていても、保存先に画像が無ければ404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-object-missing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "case": "guest-feedback-screenshot-login",
+                "variants": ["login-required"]
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-expired-session"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "認証済み利用者と投稿からの画像参照を確認する配信API。アプリ利用者IDの登録状態は参照しない",
+          "reference": "src/app/api/feedback/screenshots/[...key]/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先からの読み取りに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-storage-failure"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": []
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照を確かめられないとき、応答にエラーの中身を含めない",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/feedback/search/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開一覧または本人の投稿・個人用分類を検索する入口。第三者の非公開対象IDや権限を要求する操作がなく、未ログイン・未登録・照会障害の条件は別の共通要件で検証する",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索・集計APIの0件は成功として扱う",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、検索せずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": []
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/api/feedback/search/route.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "layout:src/app/(main)/feedback/layout.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/feedback/[id]/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/feedback/[id]/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/feedback/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+          "reference": "src/app/(main)/feedback/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:count_feedbacks_by_category_and_status",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "SQL RPCはJWT受理後のDB実行であり、認証サービスへの問い合わせとアプリ側の利用者情報取得結果の分類は呼出元の責務。DB内認可の失敗はauthorizationで検証",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "読み取り専用入口で更新・後片付けは行わない",
+          "reference": "src/app/(main)/feedback/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:create_feedback",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "element-violation",
+            "expectation": "要素が制約に違反すると、投稿のINSERTのあとで失敗する。RPCの失敗後に投稿も残らない",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createFeedbackAction が分ける",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しでは、投稿を保存しない",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一トランザクションで投稿と要素を足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が投稿のIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "保存の前に存在・状態・重複を読む処理がない。IDの重複・本人・形式は、保存と同じトランザクションの制約とポリシーで確かめる",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "same-id",
+            "expectation": "同じ投稿のIDでもう一度呼んでも拒否され、投稿も要素も1件のままになる",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "element-violation",
+            "expectation": "投稿を保存できても要素を保存できなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:06f809c111ceecab12a2de959f969c25a512e8f3db12a81c5e176bfba6ce7523",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:0dcf9753b0b62018ace3aa93bdeb83881ee7d8ff33101150438676d6157b7377",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+    }
+  },
+  {
+    "target": "surface:0f9de2ccc43521307daf039438cbf934607dd921b2a45f4bf7e46b2e33403a11",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:1987193088739ebe896be82137ac2a8d3dc26e9394451f2b96267d181d5c6556",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:224b3a645f2d35b431d1ccf0f7b49ff08081564f22919d22d0e17488394fcc16",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:230c2f367a30596a53ccea4a9700005fa1c58e565376305c0c0f3003d1a8c4a0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:2bef8af1d3dc4bd0b8fe1699e8d989a6eec0572c967479784af491fd20619a6c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:2d629c97234843a69c2a48c326f0e20f4cf67cec35772acd0f159dd18e1ebedc",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文も「すべて表示しました」の文も出ない",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:2f16b4ea035f0671c0fab11b41621927b2c26db2aca5f7f21d288cc5d2c88de3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:339bb505bdef52989156ad5f2257d3b852ffbc1babbc04240c77470e08a07d9a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:350d88f68525b5e4cc5646255998a60fc2b85081caaf63bbb90da40e729f8062",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+    }
+  },
+  {
+    "target": "surface:39353aec2357b2efcb343fb70247e3eb50899a5f0c63c3e99f65daceb3c77557",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "縮めた一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxの「一覧の取得失敗から再試行」Storyで、縮めた一覧の取得の失敗を知らせる表示の「再試行」を押すと、失敗の表示が消えて20行が出る。",
+            "evidence": [
+              {
+                "case": "storybook-feedback-detail-list-retry-load-more",
+                "variants": ["detail-list-retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-refetch-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+    "exempt": {
+      "reason": "文字列をクリップボードに写すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:42d539b9de2fec2494ac4296ffefa7a71f984c6f80dfde9513e83ce0be067210",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:44c7beeeccdd04e5cbd2d49373cd56f50e724491d8c4719e6d6fe944fbef9859",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:44cea7be85a021d02e7018642f6c66f4288ce100e3383b837f2563907e5bf731",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:4740835cf9d2f5bbbdc12c1156defad5efa8a261ed89825fec2f6e3957a3d612",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:4bbbb903722e5d68028eb7cd9e6484bdf6e03993f600c3b551abeaacad37b08e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:54849ef35ac2a57e8d3c250bf95ba14015bb4a2a0f416367a06217808368c3c0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:579956e207dd2986cd3d062728babd48488f8e3bfc8c950b7da53d4cbe4406fb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:5a178a000aef52d43153661c05358b80f8c9ec7b973e540af21060838896cd79",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx"
+    }
+  },
+  {
+    "target": "surface:62ca8ac66bb9f676d7161d2b372fae52ad2128c060a681417c8bbafca4c4d9c7",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactRow.tsx"
+    }
+  },
+  {
+    "target": "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:6b6e63d7cc32ead66a3c7171cff3ba3043b82f71f616dee5fba6c73046799593",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:718da27779d254128601559a602433c5f025a96d6c08e1bed1145ebfdf25b45d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "画像の取得エラーで更新送信は行わない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "単一の添付画像のonError。件数・一覧再取得・登録/ログイン案内の責務は詳細pageまたは画像配信APIにある",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "画像の取得エラーで更新送信は行わない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "画像の取得エラーで更新送信は行わない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "単一の添付画像のonError。件数・一覧再取得・登録/ログイン案内の責務は詳細pageまたは画像配信APIにある",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "単一の添付画像のonError。件数・一覧再取得・登録/ログイン案内の責務は詳細pageまたは画像配信APIにある",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "画像の取得エラーで更新送信は行わない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "単一の添付画像のonError。件数・一覧再取得・登録/ログイン案内の責務は詳細pageまたは画像配信APIにある",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:730710c7dde91a4f3b38772c14542115861509b0ce0f72ee9417cc269c8479c5",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:77ba0b47a648c7eb199a97011b67a8677069ea6531f7d9e6ed2d4814bb4ec490",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/radio-group/radio-group.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:79889591460a0a19667658d5890bd86cd8d215ad03a115b4bb4339ea99fdbebe",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx"
+    }
+  },
+  {
+    "target": "surface:7e7433ae054f4d470882be04ff173be79b9b90c388930179d2ca926aae55b12b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:7ea888e59936e2af3896268f5d0ffa0346250aa9a0f81d4adc52f006d855e28c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+    }
+  },
+  {
+    "target": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:8ef4dbdd7ffc96f2b6a60d1e740a424a308e8300cf5ad02674bf527648597200",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:913e7044b7e08e69fc235773cd3439654751aa3e1861945968a65db914badfe6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:958d6f74ba598ed3df78468d0ab43a4b50f260d5048d4ffdd6439adbd7ceda63",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/_components/FeedbackCard/FeedbackCard.tsx"
+    }
+  },
+  {
+    "target": "surface:9c10e1d141e6716106ff048935c6f86fe97af8e8977324906267f8440bcc0a8a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+    }
+  },
+  {
+    "target": "surface:a2ff821fe0608932d03a88c1f1cf5cd960434e43c17f295a136a71f19e26d9ec",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
+    }
+  },
+  {
+    "target": "surface:ae237824f786dee3c8560670fcf848f8edb16f73f47f0b64bde4124bd3015ffd",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/[id]/_components/StatusProgress/StatusProgress.tsx"
+    }
+  },
+  {
+    "target": "surface:b62b1bb6cb32599f2c434d27f2ff8987619a9bc65f83d35698a4f10d5a424a1e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          },
+          {
+            "id": "count-unavailable",
+            "expectation": "狭い画面で一覧を一度も取得できていないとき、絞り込みのシートは「0件を表示」と出さない",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "1920pxの「取得失敗から再試行」Storyで、一覧の取得の失敗を知らせる表示の「再試行」を押すと、失敗の表示が消えて20件のカードが出る。",
+            "evidence": [
+              {
+                "case": "storybook-feedback-list-retry-load-more",
+                "variants": ["retry-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-refetch-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:c3f342738a8042b8045e10bdb9b202b2a65080c8fec6642019c327346dbc2238",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:c631d85e130f98f47f166a98931a47667d2f62f3e09addac39308eeb255970df",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/AdminSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d84d78179e70e2942ff455af6ca7cb5424a0948e0dbd8b6dafa46092280bc10c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:d85107c13af1ef9726d664edcf8dacbaeb04cde456e006638fa3fd98090f025a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:dd510a28562769e49a9b1cc7606ee46fd904c69676213b89c2d01dad61bc09fe",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:de7c4c73faf85a0ed52409a89a5fa63e0edb4327588f5826cbe431ffb9c4fa5c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/CommentSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/CommentSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/feedback/[id]/_components/CommentSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:e05ca11055b06e128b1511e97c6d79b39669361aa5d6b79e3e422cdd798da73d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:e5c3fcee72aa4eeeec4193c738d96fa59fe3bbad41740674d9635d7e37ce18ea",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:e6f410f8aaa385fd7aa87759316c72c15b7431c9fd7af98293a9e5360e9791db",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:ed896e818b7e4641f0f596464d7a767243673318dba114cfb2f3b0e3409d0660",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx"
+    }
+  },
+  {
+    "target": "surface:fa1f55e8f1931edb473cc4f376e5bc709e79f0d2b1b4b837f743bbc89d53e35b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索条件の変更は保存更新を伴わない",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  }
+]

@@ -1,12 +1,13 @@
 import { SessionPagePanel } from '../sessions/_components/SessionPagePanel';
-import { getAllSystems, getCurrentUserId } from '../sessions/adapter';
+import { getAllSystems } from '../sessions/adapter';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import { RECRUITMENT_PAGE_HEADING } from './_components/RecruitmentBrowse/recruitmentPageHeading';
 
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 
 export const RecruitmentsBrowseRoute = async () => {
-  const [systems, userId] = await Promise.all([
+  const [systems, viewer] = await Promise.all([
     getAllSystems(),
     getCurrentUserId(),
   ]);
@@ -21,5 +22,7 @@ export const RecruitmentsBrowseRoute = async () => {
     );
   }
 
+  // 誰が見ても同じ一覧なので、利用者を確認できなくても表示を続ける。ID は取得結果のキャッシュを分けるだけ
+  const userId = viewer.success ? viewer.data : null;
   return <RecruitmentBrowse viewerId={userId} systems={systems.data} />;
 };

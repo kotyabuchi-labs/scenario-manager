@@ -1,7 +1,11 @@
 import { isNil } from 'ramda';
 import ts from 'typescript';
 
-import { unwrapExpression } from './dependencyProvenance';
+import {
+  createDependencyProvenance,
+  unwrapExpression,
+} from './dependencyProvenance';
+import { isProgramValueWritten, typeOnlyAlias } from './localParameterCallers';
 import { contextValueAttribute } from './reactContextValues';
 import { createChildSlotVerifier } from './surfaceChildForwarding';
 import {
@@ -23,13 +27,43 @@ import type { SurfaceEvent } from '../surfaceSchema';
 
 const REPO_BUTTON_PATH = 'src/components/elements/button/button.tsx';
 
-type EventProp = { name: string; event: SurfaceEvent };
+/**
+ * supplementary: 中身の分からない spread だけから来うるときは操作にしない補助のイベント。
+ * 未知の spread から来うる未対応のイベントは、もともと診断も操作も作っていない。
+ */
+type EventProp = { name: string; event: SurfaceEvent; supplementary?: true };
 type Opening = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
 
+const clickCaptureEvent: EventProp = {
+  name: 'onClickCapture',
+  event: 'click-capture',
+  supplementary: true,
+};
+// Ark の Dialog と Drawer は、閉じる動きが終わったあとに onExitComplete を呼ぶ。
+const exitCompleteEvent: EventProp = {
+  name: 'onExitComplete',
+  event: 'exit-complete',
+  supplementary: true,
+};
 const intrinsicEvents: readonly EventProp[] = [
   { name: 'onClick', event: 'click' },
   { name: 'onChange', event: 'change' },
   { name: 'onSelect', event: 'select' },
+  clickCaptureEvent,
+  { name: 'onDoubleClick', event: 'double-click', supplementary: true },
+  { name: 'onMouseDown', event: 'mouse-down', supplementary: true },
+  { name: 'onMouseLeave', event: 'mouse-leave', supplementary: true },
+  { name: 'onKeyDown', event: 'key-down', supplementary: true },
+  { name: 'onKeyUp', event: 'key-up', supplementary: true },
+  { name: 'onBlur', event: 'blur', supplementary: true },
+  { name: 'onScroll', event: 'scroll', supplementary: true },
+  {
+    name: 'onCompositionStart',
+    event: 'composition-start',
+    supplementary: true,
+  },
+  { name: 'onCompositionEnd', event: 'composition-end', supplementary: true },
+  { name: 'onError', event: 'error', supplementary: true },
 ];
 const formEvents: readonly EventProp[] = [
   { name: 'onSubmit', event: 'submit' },
@@ -38,8 +72,17 @@ const formEvents: readonly EventProp[] = [
 const navigationEvents: readonly EventProp[] = [
   { name: 'href', event: 'navigate' },
 ];
+// next/link はクリックのあと、クライアントの遷移の直前に onNavigate を呼ぶ。
+const nextLinkEvents: readonly EventProp[] = [
+  ...navigationEvents,
+  { name: 'onClick', event: 'click', supplementary: true },
+  { name: 'onNavigate', event: 'before-navigate', supplementary: true },
+];
 const arkEvents = new Map<string, readonly EventProp[]>([
-  ['Dialog.Root', [{ name: 'onOpenChange', event: 'open-change' }]],
+  [
+    'Dialog.Root',
+    [{ name: 'onOpenChange', event: 'open-change' }, exitCompleteEvent],
+  ],
   [
     'Combobox.Root',
     [
@@ -56,6 +99,21 @@ const arkEvents = new Map<string, readonly EventProp[]>([
   ],
   ['Tabs.Root', [{ name: 'onValueChange', event: 'select' }]],
   ['Switch.Root', [{ name: 'onCheckedChange', event: 'change' }]],
+  // RootのUse*Propsと各部位のHTMLPropsにある操作を追う。
+  ['ToggleGroup.Root', [{ name: 'onValueChange', event: 'change' }]],
+  ['ToggleGroup.Item', [{ name: 'onClick', event: 'click' }]],
+  ['RadioGroup.Root', [{ name: 'onValueChange', event: 'change' }]],
+  ['RadioGroup.Item', [{ name: 'onClick', event: 'click' }, clickCaptureEvent]],
+  ['RadioGroup.ItemHiddenInput', [{ name: 'onChange', event: 'change' }]],
+  ['NumberInput.Root', [{ name: 'onValueChange', event: 'change' }]],
+  ['NumberInput.Input', intrinsicEvents],
+  ['NumberInput.IncrementTrigger', [{ name: 'onClick', event: 'click' }]],
+  ['NumberInput.DecrementTrigger', [{ name: 'onClick', event: 'click' }]],
+  ['Select.Trigger', [{ name: 'onClick', event: 'click' }]],
+  ['Select.ClearTrigger', [{ name: 'onClick', event: 'click' }]],
+  ['Select.Item', [{ name: 'onClick', event: 'click' }]],
+  ['Select.HiddenSelect', [{ name: 'onChange', event: 'change' }]],
+  ['ark.div', intrinsicEvents],
 ]);
 const arkSlots = new Set([
   ...arkEvents.keys(),
@@ -71,6 +129,25 @@ const arkSlots = new Set([
   'Switch.HiddenInput',
   'Switch.Label',
   'Switch.Thumb',
+  'RadioGroup.Indicator',
+  'RadioGroup.ItemControl',
+  'RadioGroup.ItemText',
+  'RadioGroup.Label',
+  'NumberInput.Control',
+  'NumberInput.Label',
+  'NumberInput.Scrubber',
+  'NumberInput.ValueText',
+  'Select.Control',
+  'Select.Content',
+  'Select.Indicator',
+  'Select.ItemGroup',
+  'Select.ItemGroupLabel',
+  'Select.ItemIndicator',
+  'Select.ItemText',
+  'Select.Label',
+  'Select.List',
+  'Select.Positioner',
+  'Select.ValueText',
 ]);
 
 const drawerSlotFiles = new Map([
@@ -116,7 +193,12 @@ const safeQualifier = (
       checker.getSymbolAtLocation(node) === symbol &&
       !ts.isImportClause(node.parent) &&
       !ts.isImportSpecifier(node.parent) &&
-      !ts.isNamespaceImport(node.parent)
+      !ts.isNamespaceImport(node.parent) &&
+      !(
+        ts.isQualifiedName(node.parent) &&
+        ts.isTypeQueryNode(node.parent.parent)
+      ) &&
+      !ts.isTypeQueryNode(node.parent)
     ) {
       let access: ts.Node = node;
       while (
@@ -226,6 +308,13 @@ const importIdentity = (context: SourceContext, input: ts.Expression) => {
       !safeQualifier(checker, symbol, declaration)
     )
       return undefined;
+    if (
+      moduleName === 'react' &&
+      members.length === 1 &&
+      members[0] === 'forwardRef' &&
+      !safeQualifier(checker, symbol, declaration)
+    )
+      return undefined;
     return {
       moduleName,
       packageName,
@@ -317,6 +406,132 @@ const isGeneratedStyled = (
     }) === true
   );
 };
+
+// src/lib/create-style-context.tsx の実行時の構文の写し。
+// 元のファイルを変更したら、この写しも同じ形に直す。型注釈や整形の違いは許容する。
+const styleContextSource = ts.createSourceFile(
+  'create-style-context.tsx',
+  `
+  'use client';
+  import { createContext, forwardRef, useContext } from 'react';
+  const StyleContext = createContext(null);
+  export const createStyleContext = (recipe) => {
+    const variantKeys = new Set(recipe.variantKeys);
+    const useStyleContext = () => {
+      const context = useContext(StyleContext);
+      if (!context) {
+        throw new Error('useStyleContext must be used within a StyleContext.Provider');
+      }
+      return context;
+    };
+    const withProvider = (Component, slot) => {
+      const StyledComponent = forwardRef((props, ref) => {
+        const { className, ...rest } = props;
+        const entries = Object.entries(rest);
+        const variantProps = Object.fromEntries(
+          entries.filter(([key]) => variantKeys.has(key)),
+        );
+        const elementProps = Object.fromEntries(
+          entries.filter(([key]) => !variantKeys.has(key)),
+        );
+        const styles = recipe(variantProps);
+        const slotClassName = styles[slot];
+        return (
+          <StyleContext.Provider value={styles}>
+            <Component
+              ref={ref}
+              className={className ? \`\${slotClassName} \${className}\` : slotClassName}
+              {...elementProps}
+            />
+          </StyleContext.Provider>
+        );
+      });
+      StyledComponent.displayName = \`Styled\${Component.displayName || Component.name || 'Component'}\`;
+      return StyledComponent;
+    };
+    const withContext = (Component, slot) => {
+      const StyledComponent = forwardRef((props, ref) => {
+        const { className, ...rest } = props;
+        const styles = useStyleContext();
+        const slotClassName = styles[slot];
+        return (
+          <Component
+            ref={ref}
+            className={className ? \`\${slotClassName} \${className}\` : slotClassName}
+            {...rest}
+          />
+        );
+      });
+      StyledComponent.displayName = \`Styled\${Component.displayName || Component.name || 'Component'}\`;
+      return StyledComponent;
+    };
+    return { withProvider, withContext };
+  };
+  `,
+  ts.ScriptTarget.Latest,
+  true,
+  ts.ScriptKind.TSX,
+);
+
+const runtimeNode = (node: ts.Node): ts.Node => {
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node))
+    return runtimeNode(node.expression);
+  return node;
+};
+
+const runtimeChildren = (node: ts.Node) => {
+  const children: ts.Node[] = [];
+  ts.forEachChild(node, (child) => {
+    if (
+      !ts.isTypeNode(child) &&
+      !ts.isTypeParameterDeclaration(child) &&
+      !ts.isTypeAliasDeclaration(child) &&
+      !(ts.isImportSpecifier(child) && child.isTypeOnly) &&
+      !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces)
+    )
+      children.push(runtimeNode(child));
+  });
+  return children;
+};
+
+/** 固定のラッパーからのprops転送を認め、操作属性の変更を含む別の実装は拒否する。 */
+const sameRuntime = (actual: ts.Node, expected: ts.Node): boolean => {
+  if (actual.kind !== expected.kind) return false;
+  if (
+    ts.isVariableDeclarationList(actual) &&
+    (actual.flags & ts.NodeFlags.BlockScoped) !==
+      (expected.flags & ts.NodeFlags.BlockScoped)
+  )
+    return false;
+  // 演算子は子ノードでなく値で持つため、子の照合だけでは書き換えを拾えない。
+  if (
+    (ts.isPrefixUnaryExpression(actual) ||
+      ts.isPostfixUnaryExpression(actual)) &&
+    (ts.isPrefixUnaryExpression(expected) ||
+      ts.isPostfixUnaryExpression(expected)) &&
+    actual.operator !== expected.operator
+  )
+    return false;
+  const left = runtimeChildren(actual);
+  const right = runtimeChildren(expected);
+  if (left.length !== right.length) return false;
+  if (left.length === 0) return actual.getText() === expected.getText();
+  return left.every((child, i) => {
+    const match = right[i];
+    return !isNil(match) && sameRuntime(child, match);
+  });
+};
+
+/**
+ * withProvider・withContextがレシピへ回すpropsの名前。Arkの操作のprops（on*・value など）と
+ * 重ならない名前に限ると、残りのpropsがそのままArkの部位へ渡ることが確かめられる。
+ * レシピに別の名前を足したら、Arkのpropsと重ならないことを確かめてからここに足す。
+ */
+const STYLE_VARIANT_KEYS: readonly string[] = ['size', 'variant', 'focusStyle'];
+
+/** スタイル付き部品の認定に使う実行時の構文を照合する。 */
+export const matchesStyleContextSource = (source: ts.SourceFile) =>
+  sameRuntime(source, styleContextSource);
 
 type ButtonForwarding = 'legacy' | 'guarded';
 
@@ -658,6 +873,8 @@ export const createSurfaceAdapters = (
     ts.VariableDeclaration,
     ButtonForwarding | false
   >();
+  const styleContexts = new WeakMap<ts.SourceFile, boolean>();
+  const provenance = createDependencyProvenance(context, index);
   const isReactExport = (expression: ts.Expression, name: string) => {
     const identity = importIdentity(context, expression);
     return identity?.moduleName === 'react' && identity.name === name;
@@ -708,7 +925,12 @@ export const createSurfaceAdapters = (
     return {
       id: `package:${imported.moduleName}#${imported.name}`,
       events: arkEvents.get(imported.name) ?? [],
-      rendersChildren: imported.name !== 'Switch.HiddenInput',
+      rendersChildren: ![
+        'Switch.HiddenInput',
+        'RadioGroup.ItemHiddenInput',
+        'NumberInput.Input',
+        'Select.HiddenSelect',
+      ].includes(imported.name),
     };
   };
   // 固定のArk Drawer実装で描画とpresenceの由来を確認できた部位だけを追う。
@@ -746,7 +968,10 @@ export const createSurfaceAdapters = (
       id: `package:@ark-ui/react/drawer#${imported.name}`,
       events:
         imported.name === 'Drawer.Root'
-          ? [{ name: 'onOpenChange', event: 'open-change' } satisfies EventProp]
+          ? ([
+              { name: 'onOpenChange', event: 'open-change' },
+              exitCompleteEvent,
+            ] satisfies EventProp[])
           : [],
       rendersChildren: true,
       drawerSlot: imported.name,
@@ -794,6 +1019,214 @@ export const createSurfaceAdapters = (
       writtenProperties = found;
     }
     return writtenProperties.get(symbol) ?? new Set<string>();
+  };
+  const isLegacyButtonDeclaration = (declared: ts.VariableDeclaration) =>
+    index.filePath(declared) === REPO_BUTTON_PATH &&
+    ts.isIdentifier(declared.name) &&
+    declared.name.text === 'Button';
+  /** 生成レシピが除くキーは、確認済みのスタイル属性に限る。 */
+  const hasStyleVariantKeys = (recipe: ts.Expression) => {
+    const checker = context.checker;
+    const symbol = checker.getSymbolAtLocation(recipe);
+    if (isNil(symbol) || typeOnlyAlias(checker, symbol)) return false;
+    const resolved =
+      symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+    const declaration = resolved.valueDeclaration;
+    const path = isNil(declaration)
+      ? undefined
+      : provenance.generatedPath(declaration);
+    if (
+      !path?.startsWith('styled-system/recipes/') ||
+      isProgramValueWritten(context, resolved) ||
+      propertyWrites(resolved).size > 0
+    )
+      return false;
+    const keys = checker.getTypeAtLocation(recipe).getProperty('variantKeys');
+    if (isNil(keys)) return false;
+    const element = checker.getIndexTypeOfType(
+      checker.getTypeOfSymbolAtLocation(keys, recipe),
+      ts.IndexKind.Number,
+    );
+    if (isNil(element)) return false;
+    const types = element.isUnion() ? element.types : [element];
+    return types.every(
+      (type) =>
+        type.isStringLiteral() && STYLE_VARIANT_KEYS.includes(type.value),
+    );
+  };
+  /** createStyleContextから分割代入した関数で包まれたArk部位を取り出す。 */
+  const styleContextTags = new WeakMap<
+    ts.Declaration,
+    ReturnType<typeof resolveStyleContextTag>
+  >();
+  const styleContextTag = (declared: ts.Declaration | undefined) => {
+    if (isNil(declared)) return undefined;
+    if (styleContextTags.has(declared)) return styleContextTags.get(declared);
+    const tag = resolveStyleContextTag(declared);
+    styleContextTags.set(declared, tag);
+    return tag;
+  };
+  const resolveStyleContextTag = (declared: ts.Declaration | undefined) => {
+    if (
+      isNil(declared) ||
+      !ts.isVariableDeclaration(declared) ||
+      !ts.isIdentifier(declared.name) ||
+      !ts.isVariableDeclarationList(declared.parent) ||
+      (declared.parent.flags & ts.NodeFlags.Const) === 0
+    )
+      return undefined;
+    const call = declared.initializer;
+    if (
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      !isNil(call.questionDotToken) ||
+      call.arguments.length !== 2 ||
+      !ts.isIdentifier(call.expression)
+    )
+      return undefined;
+    const [target, slot] = call.arguments;
+    if (isNil(target) || isNil(slot) || !ts.isStringLiteral(slot))
+      return undefined;
+    const ark = arkTag(importIdentity(context, target));
+    if (isNil(ark)) return undefined;
+    const checker = context.checker;
+    const symbol = checker.getSymbolAtLocation(declared.name);
+    if (
+      isNil(symbol) ||
+      isProgramValueWritten(context, symbol) ||
+      [...propertyWrites(symbol)].some((name) => name !== 'displayName')
+    )
+      return undefined;
+    const wrapper = checker.getSymbolAtLocation(call.expression);
+    const binding = wrapper?.valueDeclaration;
+    if (
+      isNil(wrapper) ||
+      isProgramValueWritten(context, wrapper) ||
+      isNil(binding) ||
+      !ts.isBindingElement(binding) ||
+      !ts.isObjectBindingPattern(binding.parent) ||
+      !isNil(binding.dotDotDotToken) ||
+      !isNil(binding.initializer) ||
+      !['withProvider', 'withContext'].includes(
+        (binding.propertyName ?? binding.name).getText(),
+      )
+    )
+      return undefined;
+    const factoryBinding = binding.parent.parent;
+    if (
+      !ts.isVariableDeclaration(factoryBinding) ||
+      !ts.isVariableDeclarationList(factoryBinding.parent) ||
+      (factoryBinding.parent.flags & ts.NodeFlags.Const) === 0
+    )
+      return undefined;
+    const factory = factoryBinding.initializer;
+    if (
+      isNil(factory) ||
+      !ts.isCallExpression(factory) ||
+      !isNil(factory.questionDotToken) ||
+      factory.arguments.length !== 1 ||
+      !ts.isIdentifier(factory.expression)
+    )
+      return undefined;
+    const factorySymbol = checker.getSymbolAtLocation(factory.expression);
+    if (
+      isNil(factorySymbol) ||
+      typeOnlyAlias(checker, factorySymbol) ||
+      isProgramValueWritten(context, factorySymbol)
+    )
+      return undefined;
+    const origin =
+      factorySymbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(factorySymbol).valueDeclaration
+        : factorySymbol.valueDeclaration;
+    if (
+      isNil(origin) ||
+      !ts.isVariableDeclaration(origin) ||
+      !ts.isIdentifier(origin.name) ||
+      origin.name.text !== 'createStyleContext' ||
+      index.filePath(origin) !== 'src/lib/create-style-context.tsx'
+    )
+      return undefined;
+    const source = origin.getSourceFile();
+    const verified =
+      styleContexts.get(source) ??
+      (matchesStyleContextSource(source) &&
+        source.statements.some(
+          (statement) =>
+            ts.isImportDeclaration(statement) &&
+            !isNil(statement.importClause?.namedBindings) &&
+            ts.isNamedImports(statement.importClause.namedBindings) &&
+            statement.importClause.namedBindings.elements
+              .filter((item) => !item.isTypeOnly)
+              .every((item) => isReactExport(item.name, item.name.text)),
+        ));
+    styleContexts.set(source, verified);
+    const recipe = factory.arguments[0];
+    return verified && !isNil(recipe) && hasStyleVariantKeys(recipe)
+      ? ark
+      : undefined;
+  };
+  /** ReactのforwardRefに渡した、自作constの同期renderだけを取り出す。 */
+  const forwardRef = (opening: Opening) => {
+    const name = opening.tagName;
+    if (!ts.isIdentifier(name)) return undefined;
+    const checker = context.checker;
+    let symbol = checker.getSymbolAtLocation(name);
+    const seen = new Set<ts.Symbol>();
+    while (!isNil(symbol) && symbol.flags & ts.SymbolFlags.Alias) {
+      if (
+        seen.has(symbol) ||
+        symbol.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration)
+      )
+        return undefined;
+      seen.add(symbol);
+      symbol = checker.getImmediateAliasedSymbol(symbol);
+    }
+    const declared = symbol?.valueDeclaration;
+    if (
+      isNil(symbol) ||
+      isNil(declared) ||
+      !ts.isVariableDeclaration(declared) ||
+      !ts.isIdentifier(declared.name) ||
+      !ts.isVariableDeclarationList(declared.parent) ||
+      !(declared.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declared.parent.parent) ||
+      !ts.isSourceFile(declared.parent.parent.parent) ||
+      [...propertyWrites(symbol)].some((name) => name !== 'displayName')
+    )
+      return undefined;
+    const path = index.filePath(declared);
+    const call = declared.initializer;
+    // 既存Buttonの操作とloading/asChildの判定、site IDは専用adapterで維持する。
+    if (
+      isNil(path) ||
+      isLegacyButtonDeclaration(declared) ||
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      !isNil(call.questionDotToken) ||
+      call.arguments.length !== 1
+    )
+      return undefined;
+    const factory = importIdentity(context, call.expression);
+    const render = call.arguments[0];
+    if (
+      factory?.moduleName !== 'react' ||
+      !['forwardRef', 'default.forwardRef'].includes(factory.name) ||
+      isNil(render) ||
+      (!ts.isArrowFunction(render) && !ts.isFunctionExpression(render)) ||
+      render.modifiers?.some(
+        (modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword,
+      ) ||
+      (ts.isFunctionExpression(render) && !isNil(render.asteriskToken))
+    )
+      return undefined;
+    return {
+      id: `export:${path}#${declared.name.text}`,
+      node: render,
+      isForwardRef: true,
+    };
   };
   /** PandaCSS の styled で Ark の要素または要素名を包んだ部品を、その要素として扱う。 */
   const styledElementTag = (declared: ts.Declaration | undefined) => {
@@ -843,9 +1276,7 @@ export const createSurfaceAdapters = (
     if (
       !isNil(declared) &&
       ts.isVariableDeclaration(declared) &&
-      index.filePath(declared) === REPO_BUTTON_PATH &&
-      ts.isIdentifier(declared.name) &&
-      declared.name.text === 'Button'
+      isLegacyButtonDeclaration(declared)
     ) {
       const known =
         buttons.get(declared) ?? isForwardedButton(context, declared);
@@ -861,6 +1292,10 @@ export const createSurfaceAdapters = (
     }
     const styled = styledElementTag(declared);
     if (!isNil(styled)) return styled;
+    const styleContext = typeOnlyAlias(checker, symbol)
+      ? undefined
+      : styleContextTag(declared);
+    if (!isNil(styleContext)) return styleContext;
     if (isLinkButton(opening, declared))
       return {
         id: `export:${LINK_BUTTON_PATH}#LinkButton`,
@@ -898,6 +1333,7 @@ export const createSurfaceAdapters = (
     if (
       imported?.moduleName === '@phosphor-icons/react/ssr' &&
       isDecorativePhosphorIcon(
+        checker,
         opening,
         imported.name,
         symbol?.declarations?.[0],
@@ -913,9 +1349,32 @@ export const createSurfaceAdapters = (
     if (imported?.moduleName === 'next/link' && imported.name === 'default')
       return {
         id: 'package:next/link#default',
-        events: navigationEvents,
+        events: nextLinkEvents,
         rendersChildren: true,
       };
+    if (
+      !isNil(imported) &&
+      ['next/image', 'next/script'].includes(imported.moduleName) &&
+      imported.name === 'default'
+    )
+      return {
+        id: `package:${imported.moduleName}#default`,
+        events: [],
+        rendersChildren: false,
+        isPassiveNext: true,
+      };
+    if (
+      (imported?.moduleName === 'react-hook-form' &&
+        imported.name === 'FormProvider') ||
+      (imported?.moduleName === 'jotai' && imported.name === 'Provider')
+    )
+      return {
+        id: `package:${imported.moduleName}#${imported.name}`,
+        events: [],
+        rendersChildren: true,
+      };
+    const ark = arkTag(imported);
+    if (!isNil(ark)) return ark;
     const element = arkElementName(imported);
     if (!isNil(element) && !isNil(imported))
       return {
@@ -923,7 +1382,7 @@ export const createSurfaceAdapters = (
         events: intrinsicTag(element).events,
         rendersChildren: true,
       };
-    return drawerTag(name, imported) ?? arkTag(imported);
+    return drawerTag(name, imported);
   };
   const portalChild = (call: ts.CallExpression) => {
     const imported = importIdentity(context, call.expression);
@@ -934,6 +1393,7 @@ export const createSurfaceAdapters = (
   };
   return {
     tag,
+    forwardRef,
     intrinsicTag,
     portalChild,
     conditionalArkTag: (expression: ts.Expression) => {
@@ -949,5 +1409,5 @@ export const createSurfaceAdapters = (
   };
 };
 
-export { functionReturns };
+export { exitCompleteEvent, functionReturns };
 export type { EventProp, Opening };

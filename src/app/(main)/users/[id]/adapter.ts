@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { comparePlayRecordsByStart } from './playStats';
+import { comparePlayRecordsByStart, MAX_PLAY_RECORDS } from './playStats';
 
 import { searchPublicSessions } from '@/app/(main)/sessions/adapter';
 import {
@@ -12,26 +12,28 @@ import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PublicSession } from '@/app/(main)/sessions/interface';
 import type { Database } from '@/db/types';
-import type { PlayRecord, User, UserReview } from './interface';
+import type { CompletedPlay, PlayRecord, User, UserReview } from './interface';
 
 const logger = getAppLogger(['app', 'users']);
-const MAX_PLAY_RECORDS = 100;
 const CONFIRMED = ParticipantStatuses.CONFIRMED.value;
 const HOSTED_RECRUITMENT_PAGE_SIZE = 100;
+const COMPLETED_PLAY_PAGE_SIZE = 1000;
 const REVIEW_PAGE_SIZE = 1000;
 const PLAY_RECORD_PHASES = [
   SessionPhases.COMPLETED.value,
   SessionPhases.CANCELLED.value,
 ];
 
+type Tables = Database['public']['Tables'];
 type SessionDate = Pick<
-  Database['public']['Tables']['game_sessions']['Row'],
+  Tables['game_sessions']['Row'],
   'schedule_date' | 'scheduled_at'
 >;
 
@@ -40,17 +42,40 @@ const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) => {
   return isNil(startsAt) ? null : withUtcOffsetFallback(startsAt);
 };
 
+/** セッションの GM か、確定した参加の役割から、本人の役割を決める。 */
+const getPlayRole = (
+  isKeeper: boolean,
+  participantType:
+    | Tables['session_participants']['Row']['participant_type']
+    | undefined,
+): PlayRecord['role'] => {
+  if (isKeeper || participantType === ParticipantTypes.KEEPER.value)
+    return ParticipantTypes.KEEPER.shortLabel;
+  return participantType === ParticipantTypes.PLAYER.value
+    ? ParticipantTypes.PLAYER.shortLabel
+    : ParticipantTypes.SPECTATOR.shortLabel;
+};
+
+/** GM か、profile_participant に絞り込んだ参加者であるセッションを選ぶ条件。 */
+const playedByFilter = (userId: string) =>
+  `keeper_id.eq.${quoteFilterValue(userId)},profile_participant.not.is.null`;
+
 /**
  * ユーザーIDでユーザーを取得する
  */
 export const getUserById = async (
   userId: string,
-): Promise<Result<User | null>> => {
+): Promise<
+  Result<Pick<
+    User,
+    'userName' | 'nickname' | 'bio' | 'image' | 'createdAt' | 'lastloginAt'
+  > | null>
+> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
       .from('users')
-      .select('*')
+      .select('user_name, nickname, bio, image, created_at, lastlogin_at')
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -62,14 +87,12 @@ export const getUserById = async (
   }
 };
 
-/** 閲覧者が読める、対象ユーザーの完了・中止セッションを取得する。 */
+/** 閲覧者が読める、対象ユーザーの完了・中止セッションを、新しい順に上限まで取得する。 */
 export const getUserPlayRecords = async (
   userId: string,
-): Promise<Result<PlayRecord[]>> => {
+): Promise<Result<{ records: PlayRecord[]; isLimited: boolean }>> => {
   try {
     const supabase = await createDbClient();
-    // or() に渡す主催者 ID は PostgREST のフィルター値として引用する。
-    const quotedUserId = userId.replace(/[\\"]/g, '\\$&');
     const makeQuery = () =>
       supabase
         .from('game_sessions')
@@ -84,21 +107,21 @@ export const getUserPlayRecords = async (
         // 辞退・未確定の参加は遊んだ記録にも参加者の顔にも入れない。
         .eq('profile_participant.participant_status', CONFIRMED)
         .eq('participants.participant_status', CONFIRMED)
-        .or(`keeper_id.eq."${quotedUserId}",profile_participant.not.is.null`)
+        .or(playedByFilter(userId))
         .in('session_phase', PLAY_RECORD_PHASES);
 
-    // 確定日程と初期の開催日時の各集合で上位を取り、開催順に合わせる。
+    // 確定日程と初期の開催日時の各集合で上位を取り、開催順に合わせる。上限を超えたかが分かるよう、1件多く取る。
     const [confirmed, legacy] = await Promise.all([
       makeQuery()
         .not('schedule_date', 'is', null)
         .order('schedule_date', { ascending: false })
         .order('game_session_id', { ascending: true })
-        .limit(MAX_PLAY_RECORDS),
+        .limit(MAX_PLAY_RECORDS + 1),
       makeQuery()
         .is('schedule_date', null)
         .order('scheduled_at', { ascending: false, nullsFirst: false })
         .order('game_session_id', { ascending: true })
-        .limit(MAX_PLAY_RECORDS),
+        .limit(MAX_PLAY_RECORDS + 1),
     ]);
     const error = confirmed.error ?? legacy.error;
     if (!isNil(error)) throw error;
@@ -106,12 +129,6 @@ export const getUserPlayRecords = async (
     const records = [...(confirmed.data ?? []), ...(legacy.data ?? [])].map(
       (session): PlayRecord => {
         const { scenario, participants, schedule_blocks: blocks } = session;
-        const participantType = participants.find(
-          (participant) => participant.user_id === userId,
-        )?.participant_type;
-        const isGm =
-          session.keeper_id === userId ||
-          participantType === ParticipantTypes.KEEPER.value;
 
         return {
           gameSessionId: session.game_session_id,
@@ -130,11 +147,11 @@ export const getUserPlayRecords = async (
             blocks.length > 0
               ? calcTotalTimeBlockMinutes(blocks.map(camelCaseKeys))
               : null,
-          role: isGm
-            ? ParticipantTypes.KEEPER.shortLabel
-            : participantType === ParticipantTypes.PLAYER.value
-              ? ParticipantTypes.PLAYER.shortLabel
-              : ParticipantTypes.SPECTATOR.shortLabel,
+          role: getPlayRole(
+            session.keeper_id === userId,
+            participants.find(({ user_id }) => user_id === userId)
+              ?.participant_type,
+          ),
           participants: participants.map(({ user_id, user }) => ({
             userId: user_id,
             nickname: user?.nickname ?? null,
@@ -145,14 +162,57 @@ export const getUserPlayRecords = async (
     );
 
     records.sort(comparePlayRecordsByStart);
-    return ok(records.slice(0, MAX_PLAY_RECORDS));
+    return ok({
+      records: records.slice(0, MAX_PLAY_RECORDS),
+      isLimited: records.length > MAX_PLAY_RECORDS,
+    });
   } catch (error) {
     logger.error`プレイ記録の取得に失敗しました（userId: ${userId}）: ${error}`;
     return err(new Error('プレイ記録の取得に失敗しました'));
   }
 };
 
-/** 対象ユーザーが主催する、募集中・準備中の公開セッションを取得する。 */
+/** 閲覧者が読める、対象ユーザーの完了したセッションすべての、役割とシステムを取得する。 */
+export const getCompletedPlays = async (
+  userId: string,
+): Promise<Result<CompletedPlay[]>> => {
+  try {
+    const supabase = await createDbClient();
+    const plays: CompletedPlay[] = [];
+    for (let offset = 0; ; offset += COMPLETED_PLAY_PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from('game_sessions')
+        .select(`
+          keeper_id,
+          scenario:scenarios(system:scenario_systems(name)),
+          profile_participant:session_participants(participant_type)
+        `)
+        .eq('profile_participant.user_id', userId)
+        .eq('profile_participant.participant_status', CONFIRMED)
+        .or(playedByFilter(userId))
+        .eq('session_phase', SessionPhases.COMPLETED.value)
+        .order('game_session_id', { ascending: true })
+        .range(offset, offset + COMPLETED_PLAY_PAGE_SIZE - 1);
+      if (!isNil(error)) throw error;
+      if (isNil(data)) return ok(plays);
+      for (const { keeper_id, scenario, profile_participant } of data) {
+        plays.push({
+          role: getPlayRole(
+            keeper_id === userId,
+            profile_participant[0]?.participant_type,
+          ),
+          systemName: scenario?.system?.name ?? null,
+        });
+      }
+      if (data.length < COMPLETED_PLAY_PAGE_SIZE) return ok(plays);
+    }
+  } catch (error) {
+    logger.error`完了したセッションの取得に失敗しました（userId: ${userId}）: ${error}`;
+    return err(new Error('完了したセッションの取得に失敗しました'));
+  }
+};
+
+/** 対象ユーザーが GM の、募集中・準備中の公開セッションを取得する。 */
 export const getHostedRecruitments = async (
   userId: string,
 ): Promise<Result<PublicSession[]>> => {
@@ -161,7 +221,7 @@ export const getHostedRecruitments = async (
     let totalCount: number;
     do {
       const result = await searchPublicSessions(
-        { creatorId: userId },
+        { keeperId: userId },
         'date_asc',
         HOSTED_RECRUITMENT_PAGE_SIZE,
         sessions.length,

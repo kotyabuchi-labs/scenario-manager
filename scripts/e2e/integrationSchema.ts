@@ -126,7 +126,12 @@ export const integrationExpectationSchema = z.strictObject({
   claim: integrationClaimSchema,
   options: integrationOptionsSchema,
   actorBindings: executionSchema.shape.actorBindings,
-  fixture: z.enum(['schedule', 'session-application', 'notification']),
+  fixture: z.enum([
+    'schedule',
+    'session-application',
+    'notification',
+    'scenario-search',
+  ]),
   checks: z.array(integrationCompletedCheckSchema).min(1),
 });
 
@@ -147,8 +152,11 @@ type IntegrationExpectation = z.infer<typeof integrationExpectationSchema>;
 // Vitest 3.2.4はruntimeでoptions.metaを転送するが、TestOptionsには宣言がない。
 declare module '@vitest/runner' {
   interface TestOptions {
-    // 統合テストは case への結び付き、unit・component の受け入れテストは criteria の ID を書く
-    meta?: { ledger: IntegrationClaim } | { criteria: string[] };
+    // 統合テストは case への結び付き、unit・component のテストは criteria の ID と、共通要件の台帳から参照する証拠の ID を書く
+    meta?:
+      | { ledger: IntegrationClaim }
+      | { criteria: string[]; commonEvidence?: string[] }
+      | { commonEvidence: string[] };
   }
   interface TaskMeta {
     ledger?: IntegrationClaim;

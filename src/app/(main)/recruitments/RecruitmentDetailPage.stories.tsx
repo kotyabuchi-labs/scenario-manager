@@ -2,9 +2,12 @@ import { fn } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import {
+  pagedRecruitmentFetcher,
   RecruitmentsStoryFrame,
+  recoveringRecruitmentFetcher,
   recruitmentDetailPath,
   recruitmentListArgs,
+  resetRecoveringRecruitmentFetcher,
 } from './__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import { RecruitmentDetailContent } from './[id]/_components/RecruitmentDetailContent';
@@ -26,7 +29,7 @@ const meta = {
   },
   args: detailStories.args,
   decorators: [
-    (Story, { args }) => (
+    (Story, { args, parameters }) => (
       <RecruitmentsStoryFrame
         user={
           args.currentUserId
@@ -36,6 +39,7 @@ const meta = {
         list={
           <RecruitmentBrowse
             {...recruitmentListArgs}
+            fetcher={parameters.listFetcher ?? recruitmentListArgs.fetcher}
             viewerId={args.currentUserId}
           />
         }
@@ -76,6 +80,15 @@ export const MultipleDates: Story = {
     },
   },
 };
+export const ListHasMore: Story = {
+  name: '縮めた一覧の続きあり',
+  parameters: { listFetcher: pagedRecruitmentFetcher },
+};
+export const ListRetryRecovers: Story = {
+  name: '縮めた一覧の取得失敗から再試行',
+  parameters: { listFetcher: recoveringRecruitmentFetcher },
+  beforeEach: resetRecoveringRecruitmentFetcher,
+};
 export const Loading: Story = {
   name: '読み込み中',
   render: () => <RecruitmentDetailSkeleton />,
@@ -90,7 +103,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      reset={fn()}
+      retry={fn()}
     />
   ),
 };

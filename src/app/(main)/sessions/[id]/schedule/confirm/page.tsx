@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../../adapter';
 import { isSessionManager } from '../../../participantAdapter';
 import {
   canConfirmScheduleInCurrentPhase,
@@ -14,6 +13,7 @@ import { getScheduleRecommendations } from './adapter';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { getPageViewerId } from '@/lib/pageViewerId';
 
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
 
@@ -40,7 +40,7 @@ export default async function ScheduleConfirmPage({
     notFound();
   }
 
-  const currentUserId = await getCurrentUserId();
+  const currentUserId = await getPageViewerId();
   if (isNil(currentUserId)) {
     return (
       <LoginRequired

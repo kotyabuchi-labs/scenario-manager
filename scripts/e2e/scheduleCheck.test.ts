@@ -16,11 +16,10 @@ import { runScheduleCheck } from './scheduleCheck';
 vi.mock('./discover', () => ({ discover: vi.fn() }));
 vi.mock('./ledger', () => ({ loadLedger: vi.fn() }));
 vi.mock('./inventory', () => ({ buildInventory: vi.fn() }));
-vi.mock('./extractors/surfaceRoots', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./extractors/surfaceRoots')>()),
-  loadStorySurfaceContext: vi.fn(),
+vi.mock('./source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./source')>()),
+  loadProductAndStorySources: vi.fn(() => [{}, {}]),
 }));
-vi.mock('./source', () => ({ loadSource: vi.fn() }));
 vi.mock('./requirements', () => ({ validateLedger: vi.fn() }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: vi.fn() }));
@@ -73,7 +72,6 @@ describe('日程browserの実行入口', () => {
       root: '/repository',
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
-      setupProjects: [],
     });
     expect(validateLedger).toHaveBeenCalledOnce();
     expect(runIsolatedCheck).toHaveBeenCalledWith(

@@ -1,9 +1,12 @@
+import { isNil } from 'ramda';
+import ts from 'typescript';
+
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createSurfaceLocator } from './surfaceLocator';
+import { createSiteDiscriminators } from './surfaceSiteDiscriminators';
 
 import { createHash } from 'node:crypto';
 
-import type ts from 'typescript';
 import type { SourceIndex } from '../sourceIndex';
 import type {
   SurfaceDiagnostic,
@@ -22,15 +25,24 @@ const compare = (left: string, right: string) =>
 const scopeKey = (scope: Scope) =>
   JSON.stringify([scope.entry, scope.frame.mountSiteIds]);
 
+type SiteDetails =
+  | { kind: 'mount' }
+  | { kind: 'interaction'; event: SurfaceEvent };
+
 /** siteの同形衝突とmount単位の診断を、構文位置の証拠とともに保存する。 */
 export const createSurfaceSites = (
   index: SourceIndex,
   tagId: (opening: Opening) => string,
+  mapIdentity: (call: ts.CallExpression) => string | undefined,
 ) => {
   const { locator, tagLocator } = createSurfaceLocator(tagId);
+  const discriminatorOf = createSiteDiscriminators(mapIdentity);
   const sites = new Map<
     string,
-    { site: SurfaceSite; occurrences: Map<ts.Node, Map<string, Scope>> }
+    {
+      site: SurfaceSite;
+      occurrences: Map<ts.Node, Map<string, Scope>>;
+    }
   >();
   const pending = new Map<ts.Node, Map<string, Encounter>>();
 
@@ -53,22 +65,35 @@ export const createSurfaceSites = (
     scope: Scope,
     node: ts.Node,
     tag: string,
-    details: { kind: 'mount' } | { kind: 'interaction'; event: SurfaceEvent },
+    details: SiteDetails,
     position = node,
     keys: string[] = [],
+    eventAttribute?: string,
   ) => {
     const ownerId = scope.frame.ownerId;
-    const path = [...locator(node), ...keys];
+    // 操作のsiteは、そのイベントの属性を渡しうる双子の中で区別する。
+    const discriminator = discriminatorOf(node, eventAttribute);
+    const path = [
+      ...locator(node),
+      ...keys,
+      ...(isNil(discriminator) ? [] : [discriminator]),
+    ];
     const digest = createHash('sha256')
       .update(JSON.stringify([ownerId, tag, path, details]))
       .digest('hex');
     const id = `surface-site:${digest}`;
+    const element = ts.isJsxOpeningElement(node) ? node.parent : node;
+    const startLine = index.location(element).line;
+    const endLine =
+      element
+        .getSourceFile()
+        .getLineAndCharacterOfPosition(element.getEnd() - 1).line + 1;
     const site: SurfaceSite = {
       id,
       ownerId,
       tag,
       locator: path,
-      source: index.location(position),
+      source: { ...index.location(position), startLine, endLine },
       ...details,
     };
     const existing = sites.get(id) ?? {
@@ -90,6 +115,7 @@ export const createSurfaceSites = (
     const ambiguous = new Set<string>();
     for (const [id, { occurrences }] of sites) {
       if (occurrences.size === 1) continue;
+      // 構文の区別でも分けられない衝突（探索中のframeで決まる材料の重なり）は、曖昧として捨て、操作に届くものは診断に出す。
       ambiguous.add(id);
       // 操作や未解決の描画に到達しないmount同士は、操作の証拠を曖昧にしない。
       if (!relevant.has(id)) continue;

@@ -24,6 +24,7 @@ const iconWeights = new Set([
 type StaticClass = (value: ts.Expression) => boolean;
 
 const isDecorativeProp = (
+  checker: ts.TypeChecker,
   prop: ts.JsxAttributeLike,
   isStaticClass?: StaticClass,
 ) => {
@@ -33,32 +34,56 @@ const isDecorativeProp = (
   if (isNil(value)) return name === 'aria-hidden' || name === 'mirrored';
   const input = ts.isJsxExpression(value) ? value.expression : value;
   if (isNil(input)) return false;
-  const literal = unwrapExpression(input);
-  const text = ts.isStringLiteral(literal) ? literal.text : undefined;
-  switch (name) {
-    case 'aria-hidden':
-      return text === 'true' || literal.kind === ts.SyntaxKind.TrueKeyword;
-    case 'mirrored':
+  // unionの各候補が装飾値であることだけを証明する。描画候補には展開しない。
+  const allowsLiteral = (value: string | number | boolean) => {
+    switch (name) {
+      case 'aria-hidden':
+        return value === 'true' || value === true;
+      case 'mirrored':
+        return typeof value === 'boolean';
+      case 'size':
+        return typeof value === 'string' || typeof value === 'number';
+      case 'weight':
+        return typeof value === 'string' && iconWeights.has(value);
+      case 'className':
+      case 'color':
+      case 'data-icon':
+        return typeof value === 'string';
+      default:
+        return false;
+    }
+  };
+  const allowsType = (type: ts.Type) => {
+    if (type.isStringLiteral() || type.isNumberLiteral())
+      return allowsLiteral(type.value);
+    if (type.flags & ts.TypeFlags.BooleanLiteral)
+      return allowsLiteral(checker.typeToString(type) === 'true');
+    return name === 'size' && (type.flags & ts.TypeFlags.Number) !== 0;
+  };
+  const isDecorativeValue = (input: ts.Expression): boolean => {
+    const literal = unwrapExpression(input);
+    if (ts.isConditionalExpression(literal))
       return (
-        literal.kind === ts.SyntaxKind.TrueKeyword ||
-        literal.kind === ts.SyntaxKind.FalseKeyword
+        isDecorativeValue(literal.whenTrue) &&
+        isDecorativeValue(literal.whenFalse)
       );
-    case 'size':
-      return !isNil(text) || ts.isNumericLiteral(literal);
-    case 'weight':
-      return !isNil(text) && iconWeights.has(text);
-    case 'className':
-      return !isNil(text) || isStaticClass?.(input) === true;
-    case 'color':
-    case 'data-icon':
-      return !isNil(text);
-    default:
-      return false;
-  }
+    if (ts.isStringLiteral(literal)) return allowsLiteral(literal.text);
+    if (ts.isNumericLiteral(literal))
+      return allowsLiteral(Number(literal.text));
+    if (literal.kind === ts.SyntaxKind.TrueKeyword) return allowsLiteral(true);
+    if (literal.kind === ts.SyntaxKind.FalseKeyword)
+      return allowsLiteral(false);
+    if (name === 'className' && isStaticClass?.(input) === true) return true;
+    const type = checker.getTypeAtLocation(literal);
+    if (type.isUnion()) return type.types.every(allowsType);
+    return name === 'size' && allowsType(type);
+  };
+  return isDecorativeValue(input);
 };
 
 /** 固定版SSRの同名アイコンだけを、子と転送可能な属性がないSVGとして認める。 */
 export const isDecorativePhosphorIcon = (
+  checker: ts.TypeChecker,
   opening: Opening,
   name: string,
   localDeclaration: ts.Declaration | undefined,
@@ -88,13 +113,13 @@ export const isDecorativePhosphorIcon = (
       ts.isJsxAttribute(property) &&
       ts.isIdentifier(property.name) &&
       property.name.text === 'aria-hidden' &&
-      isDecorativeProp(property),
+      isDecorativeProp(checker, property),
   );
   return (
     !isNil(stem) &&
     (name === stem || name === `${stem}Icon`) &&
     opening.attributes.properties.every((property) =>
-      isDecorativeProp(property, hidden ? isStaticClass : undefined),
+      isDecorativeProp(checker, property, hidden ? isStaticClass : undefined),
     )
   );
 };

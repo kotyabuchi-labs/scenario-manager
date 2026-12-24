@@ -798,5 +798,213 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:4a6bded3708870a13a2304cdb0a20d73fae20421751800fbe1d87a9dcc90ffdc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyでセッションの取り消しの確認を開き、「取り消し理由」に入力すると欄に入力した文字が入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:764f549a4ccd53672a1e9c1d643a125ab0834f76ab39e8f23af755d992b7328d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyでセッションの取り消しの確認を開き、確認の文字の欄に入力すると欄に入力した文字が入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9bc713fa8baebab56b5c0432e7a5af8b03f6259daa4dcaad84acf4c043c18195",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyでセッションの取り消しの確認に理由と確認の文字を入れてEscで閉じ、開き直すと両方の欄が空に戻っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/CancelSessionDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:70296cc34ce1f42acf7023c123fb320bda649c4d56e428c0e1fe685e37896606",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加者のセッション詳細Storyで辞退の確認を開き、「辞退の理由」に入力すると欄に入力した文字が入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9d18df49b843e529af731aaa5c986bd8fc1254485b402e26ed5976fe927967cf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加者のセッション詳細Storyで辞退の理由を入れてEscで閉じ、開き直すと理由の欄が空に戻っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/WithdrawDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:70ce09f56de0e164a26c798b8091443e7e53847d9b4e43366d0b42d4a4784324",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで参加申請の参加タイプを選び直し一言メッセージを入れてEscで閉じ、開き直すと最初の参加タイプと空のメッセージに戻っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b0afe8d018df85582960d253bc62e587b0d738144f35e2e6265d7265a6e71746",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで参加申請の2つ目の参加タイプを選ぶと、その参加タイプが選ばれる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fa2fb0a1bc67045aa5a1762975dff2ce36d14f945492e45e558d59389bf86bb8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで参加申請の「一言メッセージ」に入力すると欄に入力した文字が入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipationRequestDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

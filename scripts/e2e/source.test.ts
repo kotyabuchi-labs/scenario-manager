@@ -8,7 +8,7 @@ import {
 import fixture from './fixtures/source/project.json';
 import routeFixture from './fixtures/source/routes.json';
 import { buildInventory } from './inventory';
-import { loadSource } from './source';
+import { loadProductAndStorySources, loadSource } from './source';
 
 import { execFileSync } from 'node:child_process';
 import {
@@ -201,6 +201,33 @@ describe('loadSource', () => {
       'src/lib/value.stories.tsx',
     ]);
     expect(loadSource(root).manifest).toEqual(product.manifest);
+  });
+
+  it('productとstoryを1つのProgramで読んでも、productのcontextにはstoryのファイルを見せない', () => {
+    const root = createProject();
+    const story = 'src/StoryOnly.stories.tsx';
+    write(root, story, 'export default {}; export const Example = {};');
+    const [product, storybook] = loadProductAndStorySources(root);
+    const paths = (files: readonly ts.SourceFile[]) =>
+      files.map(({ fileName }) =>
+        path.relative(root, fileName).replaceAll('\\', '/'),
+      );
+    expect(paths(storybook.projectFiles)).toContain(story);
+    expect(paths(product.projectFiles)).not.toContain(story);
+  });
+
+  it('入口からたどった範囲がProgramの読み込みより狭いときは、黙って進まずに止める', () => {
+    const root = createProject();
+    // JSDoc の import 型は ts.preProcessFile では拾えないが、JS の Program は読み込む。
+    write(root, 'src/lib/onlyFromJsdoc.test.ts', 'export type Value = string;');
+    write(
+      root,
+      'src/lib/jsdocEntry.js',
+      "/** @param {import('./onlyFromJsdoc.test').Value} value */\nexport const pass = (value) => value;",
+    );
+    expect(() => loadProductAndStorySources(root)).toThrow(
+      'src/lib/onlyFromJsdoc.test.ts',
+    );
   });
 
   it('trackedとuntrackedを列挙しtests・stories・生成物・ignoreを入口から除く', () => {

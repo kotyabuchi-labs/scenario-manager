@@ -61,7 +61,10 @@ export const resolveSurfaceCallbacks = ({
   const adapters = createCallbackAdapters(context, index);
   const trusted = createTrustedCalls(context, index, { surface: true });
   const factoryReturns = createFactoryReturnMember(context, index, trusted);
-  const hrefPaths = createHrefFunctionReader(context, index);
+  // 候補がそれぞれちょうど1つのページに当たるときだけ、すべてを遷移先にする。
+  const hrefPaths = createHrefFunctionReader(context, index, {
+    allowUnion: true,
+  });
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const callFrames = createCallFrames(context, index);
@@ -429,10 +432,11 @@ export const resolveSurfaceCallbacks = ({
       };
       const paths = hrefPaths(value, resolveArgument);
       const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
-      const target = targets?.length === 1 ? targets[0] : undefined;
-      if (!isNil(target)) {
-        trace.targets.add(target);
-        flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
+      if (!isNil(targets) && targets.length > 0) {
+        for (const target of targets) {
+          trace.targets.add(target);
+          flow(trace, 'navigate-to', caller, nodeEndpoint(target), value);
+        }
         return;
       }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
@@ -746,8 +750,9 @@ export const resolveSurfaceCallbacks = ({
         }
         return;
       }
-      if (trusted === 'pure') {
-        // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
+      if (trusted === 'pure' || trusted === 'query-cache') {
+        // 配列の some・sort や setQueriesData の updater などに渡したその場の関数は、
+        // その場で呼ばれるので中身もたどる。
         for (const item of call.arguments)
           if (
             (ts.isArrowFunction(item) || ts.isFunctionExpression(item)) &&
@@ -755,6 +760,8 @@ export const resolveSurfaceCallbacks = ({
           )
             walk(trace, item.body, frame, owner);
       }
+      // OAuth の開始など、アプリの外へ出る呼び出しは外部への遷移として記録する。
+      if (trusted === 'external-navigation') trace.external = true;
       if (!isNil(trusted)) return;
       const kind = adapters.callKind(call.expression);
       const argument = call.arguments[0];

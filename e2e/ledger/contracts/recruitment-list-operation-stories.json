@@ -1,0 +1,1081 @@
+[
+  {
+    "target": "surface:dc7cbadf5c56a97385b3b38bb4bac2999e7a597aa3fbaa7ededc43de0e60a06e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みのキーワード欄の虫眼鏡のアイコンを押すと、キーワードの入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9e7139eac7cb3bccd84588494e82b04cf1666bd2f7dfa450fa06a4105829d62d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みのキーワード欄に入力すると、適用する前から「条件をクリア」が出る。結果は4件のまま変わらない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ff2a775d289869f582be86eacd541c2a92884eddded1236a1845c04a34cfed47",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みのキーワード欄でEnterを押すと入力したキーワードを適用し、結果が1件になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ff56c9c6762a582bf6288f69ae3d600f8267a7f165269e3b7116450fcc7ade91",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みのフォームに送信のイベントが来ても既定の動作を止め、ページを読み込み直さず入力したキーワードが残る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みの見出しの「条件をクリア」を押すと、キーワードが空になり結果が4件に戻り、「条件をクリア」が消える。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ccaa10169e1aa889836a6e522d6451e576a8a04cc5a1370cf860aee5366b4cbe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、常設の絞り込みのゲームシステムの「シノビガミ」を押すと選択中（aria-pressed=true）になり、結果が1件になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:690d104b4c59267ecb5e7ea073380de764905b8a5896b68c510992b4629f67be",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、ゲームシステムを選んだ後に結果の上の「シノビガミの条件を外す」を押すと、条件が外れて結果が4件に戻り、絞り込みの「シノビガミ」も選択されていない状態に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c512bf3e8c706ca8db3018d3bf8cf9d03c3cf23c57ff1ac7af07660f3f7aea1e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、並び替えの「残り席順」を選ぶと、先頭のカードが開催日順の「星降る夜の約束」から残り席の多い「霧の港町」に変わる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:78fecb698ef52e125e690c0ed904dd9416f4392a4d9769057b10ea2a94f37aa6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、キーワードを適用した後の募集カードのリンクは、募集詳細（/recruitments/<ID>）に検索条件のクエリを付けた行き先になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
+          "src/components/blocks/RecruitmentSessionCard/RecruitmentSessionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a3c703a7436d7be1772274d645881ea0de3a0aca12ebeb5ae1ba2f3bf88fbc62",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧Storyで、0件になるキーワードを適用すると「条件に合う募集はありません」と「検索条件をクリア」が出て、押すと結果が4件に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e5b24fb9b8f4aebab62e84d24ce4430351c834ca9f0a67ad26494561f838bfe2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧の続きありStoryで、最初の2件の下の「もっと見る」を押すと残りを読み込んで4件になり、「すべての募集を表示しました」が出る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b531282505903bf276c2e4b8a61c9d46bec52001fb54830379984787315209fd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集一覧の取得失敗から再試行Storyで、取得に失敗した案内の「再試行」を押すと一覧を取り直して4件を表示し、案内が消える。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "panel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8e7feec951de76c498aab6841fefbd9622b9798c5a03b460a6fc916f297fe47d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで「絞り込み」のボタン（aria-expanded=false）を押すと、絞り込みのシートが開く。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:200ea00a64b159df7f3986349e059edf9e584d4d13cef302165d22d4fa39903f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで「絞り込み」のボタン（aria-expanded=false）を押すと、絞り込みのシートが開く。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:620c49609b805e66a84283e041af44e6ddb41a276050b573e91a9f8f53ce2ed2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開き直した絞り込みのシートでEscapeを押すとシートが閉じ、「絞り込み」のボタンが閉じた状態（aria-expanded=false）に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/modal/modal.tsx",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:880bf7a635f83a3763477bef649cfd84f3792c076efd721cbac68e289e35abf7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開き直した絞り込みのシートでEscapeを押すとシートが閉じ、「絞り込み」のボタンが閉じた状態（aria-expanded=false）に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/modal/modal.tsx",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:686d1a33c9162b6f942ebe627b5c6cb24b05e179f01475ef0b40a1665812149b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「1件を表示」を押すとシートが閉じ、一覧に1件の募集が表示される。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:81f85c63f300a84142f72b5b47bec8b2a009e38eec510230f0c7b7101442fa6b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「1件を表示」を押すとシートが閉じ、一覧に1件の募集が表示される。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/blocks/FilterSheet/FilterSheet.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/RecruitmentBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:46cb8c9e26c04e753bdf50a9a330bde6d7f01b6b605049831ed0a61deb2578dd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄の虫眼鏡のアイコンを押すと、キーワードの入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ea43964ffe0847b70e5e3ecb1cc8dc0e1e335292f75bdf26b7c29dd8ebff9fe3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄の虫眼鏡のアイコンを押すと、キーワードの入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2db9f45f089c8d018746402d3568aaf2f3eeb972e1d63796f1f9f0f1e8b4c712",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄に入力すると、適用する前から「条件をクリア」が出る。結果のボタンは「4件を表示」のまま変わらない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bf76f7d1199c4581fd8d177c6a61edf4c644ea3c6c6d1be719ed22b6f0661547",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄に入力すると、適用する前から「条件をクリア」が出る。結果のボタンは「4件を表示」のまま変わらない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5e9a09287648ec72a345722f1e234390c5af840f65384ca772e7e04d607f8560",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄でEnterを押すと入力したキーワードを適用し、結果のボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1756fc5a64b4027e31b58c69f7edf245a57cf3c96637d732da218f84d0247301",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのキーワード欄でEnterを押すと入力したキーワードを適用し、結果のボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:589ff5b7ff4d1a8ab18931f267dab114157d17015d921c7d4ea174f6e5b73165",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのフォームに送信のイベントが来ても既定の動作を止め、ページを読み込み直さず入力したキーワードが残る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:eea3287e41c41c91b2442306f9fa5417962dea818469794fbf06e0d280e8f1d5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのフォームに送信のイベントが来ても既定の動作を止め、ページを読み込み直さず入力したキーワードが残る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「条件をクリア」を押すと、キーワードが空になり結果のボタンが「4件を表示」に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートの「条件をクリア」を押すと、キーワードが空になり結果のボタンが「4件を表示」に戻る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:de2e9e4b81490a044c92c08cf44143f19e5b2878664bc8abee8280b26a4be1cc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのゲームシステムの「シノビガミ」を押すと選択中（aria-pressed=true）になり、結果のボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0ebea712000fcea391b47605b72548c28aec0ea1ef54dd331bcca841a9288371",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集一覧のスマホStoryで、開いた絞り込みのシートのゲームシステムの「シノビガミ」を押すと選択中（aria-pressed=true）になり、結果のボタンが「1件を表示」になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e68c03f85e2126c2e5be97f087c1eedd29844031153b5e08ab4d06635cbeda0d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧では、行が募集詳細（/recruitments/<ID>）へのリンクで、開いている募集の行に aria-current=page が付く。ゲームシステムで絞り込んだ後の行のリンクには検索条件のクエリが付く。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactRow.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fdb0c885f70082b738a0e5d56b5df994ab777817b1c15cb3d1d2efaf7935d256",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログのキーワード欄の虫眼鏡のアイコンを押すと、キーワードの入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:df8d04f2cddec578a4eb5a9f53a4d09e1c9fe8c57b52f841c183bbdb12429ae1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログのキーワード欄に入力すると、下のボタンが「この条件で表示」に変わり、左の一覧の行は4件のまま変わらない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0f4da89ba069916980a242bd94b5f35240a65c319bed785e9e98ba89cf9ddc99",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログのキーワード欄でEnterを押すと、ダイアログが閉じ、入力したキーワードで絞り込んだ1件が左の一覧に出る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:18e3be5eae138185f6d6753fa2963d087c0763da8f47e4788c44d61330b587f3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログのフォームに送信のイベントが来ても既定の動作を止め、ページを読み込み直さず入力したキーワードが残る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3104e9e848b0ee5b48a3a81da030e10b6002ea4bd9ef7a98e5b0bbba399180fc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログの「リセット」を押すと、適用済みのキーワードが入力欄から消える。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:eb3c3e83c7bc11fdfeb789695051224e03fc7473468b33d92e0c060f47b747a0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログのゲームシステムの「シノビガミ」を押すと選択中（aria-pressed=true）になり、左の一覧の行は変わらない。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:72d544aca8dde822f8fdf13f748c6d22aaa465682fb3a7859646206a3f3b0490",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細Storyの左の縮めた一覧で開いた絞り込みのダイアログの「この条件で表示」を押すと、ダイアログが閉じ、選んだゲームシステムの1件が左の一覧に出る。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx",
+          "src/components/blocks/FilterDialog/FilterDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:db8d220afbcf19b2bca7368eb1936e916a02b54f0edf5cf519890c4418b6a76b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細の縮めた一覧の続きありStoryで、縮めた一覧の「もっと見る」を押すと残りを読み込み、行が2件から4件になる。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:45a9261d977a9e2772c7c544974c47b71ce306c4c48ad373c8c73a5fe9d4aae2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの募集詳細の縮めた一覧の取得失敗から再試行Storyで、縮めた一覧の取得に失敗した案内の「再試行」を押すと一覧を取り直して4行を表示し、案内が消える。",
+        "basis": [
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-list-operations.spec.ts",
+          "src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx",
+          "src/app/(main)/recruitments/_components/RecruitmentBrowse/useRecruitmentBrowse.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

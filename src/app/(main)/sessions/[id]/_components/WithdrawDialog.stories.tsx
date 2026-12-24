@@ -52,7 +52,7 @@ export const SubmitFailed: Story = {
   name: '送信失敗',
   beforeEach: () => {
     mocked(withdrawFromSessionAction).mockResolvedValueOnce(
-      err(new Error(errorMessage)),
+      err({ message: errorMessage }),
     );
   },
   play: async ({ canvasElement, userEvent }) => {

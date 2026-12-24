@@ -6,12 +6,13 @@ import { useQueryStates } from 'nuqs';
 import {
   buildApiQueryString,
   publicListQueryOptions,
+  SessionListRequestError,
 } from '../../../sessions/listQueries';
 import {
-  DEFAULT_PUBLIC_PHASES,
   publicSearchParamsParsers,
   serializePublicSearchParams,
 } from '../../../sessions/searchParams';
+import { DEFAULT_SEARCH_FORM_VALUES } from '../RecruitmentFilters/schema';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
@@ -45,7 +46,7 @@ export const useRecruitmentBrowse = (
     q: queryParams.q,
   };
   const query = buildApiQueryString(queryParams, queryParams.publicSort);
-  const { queryLengthErrorId, reportQueryLengthResult } =
+  const { queryLengthErrorId, reportQueryLengthResult, clearQueryLengthError } =
     useSearchQueryLengthError(query);
   const {
     data,
@@ -53,6 +54,7 @@ export const useRecruitmentBrowse = (
     isFetching,
     isFetchingNextPage,
     isError,
+    error,
     hasNextPage,
     fetchNextPage,
     refetch,
@@ -60,11 +62,15 @@ export const useRecruitmentBrowse = (
     ...publicListQueryOptions(viewerId ?? null, query, fetcher),
     enabled: isListVisible,
   });
+  // 同じ条件で取り直しても必ず断られるので、障害とは分けて条件の見直しを案内する
+  const isInvalidSearch =
+    error instanceof SessionListRequestError && error.status === 400;
   const sessions = useMemo(
     () => data?.pages.flatMap((page) => page.sessions) ?? [],
     [data],
   );
-  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
+  // 取得できていない間は undefined にし、該当なしの 0 件と区別する
+  const totalCount = data?.pages.at(-1)?.totalCount;
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
@@ -105,13 +111,7 @@ export const useRecruitmentBrowse = (
   };
 
   const handleReset = () => {
-    void handleSearch({
-      systems: [],
-      phases: DEFAULT_PUBLIC_PHASES,
-      dateFrom: '',
-      dateTo: '',
-      q: '',
-    });
+    void handleSearch(DEFAULT_SEARCH_FORM_VALUES);
   };
 
   return {
@@ -119,6 +119,7 @@ export const useRecruitmentBrowse = (
     publicSort: queryParams.publicSort,
     listQuery: serializePublicSearchParams(queryParams),
     queryLengthErrorId,
+    clearQueryLengthError,
     data,
     sessions,
     totalCount,
@@ -129,7 +130,8 @@ export const useRecruitmentBrowse = (
     isFetching,
     isLoading: isFetching || (isPending && isListVisible),
     isFetchingNextPage,
-    isError,
+    isError: isError && !isInvalidSearch,
+    isInvalidSearch,
     hasNextPage,
     retry,
     loadMore,

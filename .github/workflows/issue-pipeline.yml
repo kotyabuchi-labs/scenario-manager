@@ -37,11 +37,27 @@ jobs:
       issue_number: ${{ steps.pick.outputs.issue_number }}
       stage: ${{ steps.pick.outputs.stage }}
     steps:
+      # Claude API の認証設定（WIF）が無いまま動かすと、選んだ issue がすぐ失敗して「要確認」になる。
+      # 設定されるまでは何も選ばずに終える
+      - name: Claude API の認証設定を確かめる
+        id: auth
+        env:
+          RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ORG_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+        run: |
+          if [ -z "$RULE_ID" ] || [ -z "$ORG_ID" ]; then
+            echo "::warning::Variables の ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID が未設定のため、issue を選ばずに終了します（docs/issue-pipeline.md の「最初の設定」）"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.auth.outputs.ready == 'true'
         with:
           sparse-checkout: .github/scripts/issue-pipeline
           persist-credentials: false
       - id: pick
+        if: steps.auth.outputs.ready == 'true'
         uses: actions/github-script@v7
         env:
           REQUESTED_ISSUE: ${{ inputs.issue_number }}
@@ -60,7 +76,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write # Claude GitHub App のトークンを OIDC で受け取るため
+      id-token: write # OIDC トークンで Claude API（WIF）と Claude GitHub App のトークンを受け取るため
       actions: write # 終わったあとに次の実行を起動するため
     env:
       ISSUE_NUMBER: ${{ needs.pick.outputs.issue_number }}
@@ -109,7 +125,12 @@ jobs:
         uses: anthropics/claude-code-action@v1
         timeout-minutes: 40
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
+          # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           # このジョブは workflow_dispatch / schedule でしか動かない。
           # 次の実行を GITHUB_TOKEN で起動すると実行者が github-actions[bot] になるため許可する
           allowed_bots: github-actions
@@ -154,7 +175,12 @@ jobs:
         uses: anthropics/claude-code-action@v1
         timeout-minutes: 100
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
+          # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           allowed_bots: github-actions
           additional_permissions: |
             actions: read
@@ -211,6 +237,38 @@ jobs:
             --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/main)" "Bash(pnpm e2e:ledger:staged)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push -u origin ${{ env.BRANCH }})" "Bash(gh pr create:*)"
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["pr_created","needs_info","failed"]},"pr_number":{"type":"integer"},"summary":{"type":"string"}},"required":["status","summary"]}'
+
+      # claude-code-action は Claude の出力を隠すため、API エラーで止まっても理由がログに残らない。
+      # 実行記録の最後の結果から、エラーの種類と文言だけを出す（プロンプトや Claude の作業内容は出さない）。
+      # Claude が作業ツリーを書き換えうるので、スクリプトファイルにせずここに書く
+      - name: Claude が止まった理由をログに出す
+        if: failure() && (steps.investigate.outcome == 'failure' || steps.implement.outcome == 'failure')
+        continue-on-error: true
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          if [ ! -f "$file" ]; then
+            echo "Claude の実行記録がない（Claude Code が起動する前に止まった）"
+            exit 0
+          fi
+          read -r api_error api_error_status < <(jq -r '
+            [.[] | select(.type == "result")] | last // {}
+            | "\(.api_error // "-" | gsub("[^a-z_]"; "")) \(.api_error_status // "-" | tostring | gsub("[^0-9]"; ""))"' "$file") || true
+          echo "::error title=Claude が止まった理由::api_error=${api_error:--} api_error_status=${api_error_status:--}"
+          # 記録の文字列がワークフローコマンドとして解釈されないよう、出力の間はコマンドを止める
+          token="stop-$(openssl rand -hex 16)"
+          echo "::stop-commands::$token"
+          jq -r '
+            [.[] | select(.type == "result")] | last
+            | if . == null then "結果の記録がない（Claude Code が結果を返す前に止まった）"
+              else
+                "subtype: \(.subtype)",
+                "is_error: \(.is_error)",
+                "terminal_reason: \(.terminal_reason // "-")",
+                "api_error: \(.api_error // "-")",
+                "api_error_status: \(.api_error_status // "-")",
+                (if .is_error == true then "result: \(.result // "" | .[0:1000])" else empty end)
+              end' "$file" || echo "実行記録を読めなかった"
+          echo "::$token::"
 
       # Claude には gh api を許さず、書かれた構成図だけをここで公開する。作業ブランチのコードは実行しない。
       - name: 構成図を PR の Artifacts に公開する

@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { typeOnlyAlias } from './localParameterCallers';
+import { standardMethod } from './standardLibrary';
 import { isWritten } from './writeTargets';
 
 import type { SourceContext } from '../source';
@@ -46,33 +47,17 @@ export const staticObjectFields = (literal: ts.ObjectLiteralExpression) => {
   return fields;
 };
 
-/** 名前に加え、標準ライブラリの実宣言を確認する。 */
-export const standardMethod = (
-  { checker, program }: SourceContext,
-  name: ts.Node,
-  owners: readonly string[],
-) => {
-  const declarations = checker.getSymbolAtLocation(name)?.declarations;
-  return (
-    !isNil(declarations) &&
-    declarations.length > 0 &&
-    declarations.every(
-      (node) =>
-        program.isSourceFileDefaultLibrary(node.getSourceFile()) &&
-        ts.isMethodSignature(node) &&
-        ts.isInterfaceDeclaration(node.parent) &&
-        owners.includes(node.parent.name.text),
-    )
-  );
-};
-
 type ConstantReferences = {
   values: Map<ts.Symbol, ts.Node[]>;
   unsafeArrayFiles: Set<ts.SourceFile>;
   unsafeObjectValues: boolean;
 };
 
-const programConstants = new WeakMap<ts.Program, ConstantReferences>();
+// 同じProgramでもcontextごとに見えるファイルが違うため、見えるファイルの一覧を鍵にする。
+const programConstants = new WeakMap<
+  readonly ts.SourceFile[],
+  ConstantReferences
+>();
 const callbackMethods = new Set([
   'map',
   'filter',
@@ -121,7 +106,7 @@ const arrayResultMethods = new Set([
 /** import先の静的な定数と、program内の利用箇所を共有して調べる。 */
 export const createStaticConstantReader = (context: SourceContext) => {
   const { checker, program } = context;
-  const projectFiles = new Set(
+  const indexedSources = new Set(
     context.files.map(({ sourceFile }) => sourceFile),
   );
   const resolve = (symbol: ts.Symbol | undefined) =>
@@ -138,7 +123,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
       : undefined;
   };
   const references = () => {
-    const cached = programConstants.get(program);
+    const cached = programConstants.get(context.projectFiles);
     if (!isNil(cached)) return cached;
     const values = new Map<ts.Symbol, ts.Node[]>();
     const unsafeArrayFiles = new Set<ts.SourceFile>();
@@ -150,7 +135,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
     };
     const isProjectModule = (symbol: ts.Symbol) =>
       symbol.declarations?.some(
-        (node) => ts.isSourceFile(node) && projectFiles.has(node),
+        (node) => ts.isSourceFile(node) && indexedSources.has(node),
       ) === true;
     const escapedModules = new Set<ts.Symbol>();
     const escapeModule = (symbol: ts.Symbol | undefined, node: ts.Node) => {
@@ -238,7 +223,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
         if (
           !isNil(symbol) &&
           !isNil(declaration) &&
-          projectFiles.has(declaration.getSourceFile()) &&
+          indexedSources.has(declaration.getSourceFile()) &&
           !isNil(declaration.initializer) &&
           !ts.isImportSpecifier(parent) &&
           !ts.isImportClause(parent) &&
@@ -259,15 +244,9 @@ export const createStaticConstantReader = (context: SourceContext) => {
       }
       ts.forEachChild(node, visit);
     };
-    for (const source of program.getSourceFiles()) {
-      if (
-        !program.isSourceFileDefaultLibrary(source) &&
-        !program.isSourceFileFromExternalLibrary(source)
-      )
-        visit(source);
-    }
+    for (const source of context.projectFiles) visit(source);
     const result = { values, unsafeArrayFiles, unsafeObjectValues };
-    programConstants.set(program, result);
+    programConstants.set(context.projectFiles, result);
     return result;
   };
   const readonlyArray = (type: ts.Type): boolean => {
@@ -526,7 +505,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
     if (
       isNil(declaration) ||
       isNil(declaration.initializer) ||
-      !projectFiles.has(declaration.getSourceFile())
+      !indexedSources.has(declaration.getSourceFile())
     )
       return false;
     const component = unwrap(declaration.initializer);
@@ -640,7 +619,7 @@ export const createStaticConstantReader = (context: SourceContext) => {
       isNil(symbol) ||
       isNil(declaration) ||
       isNil(declaration.initializer) ||
-      !projectFiles.has(declaration.getSourceFile()) ||
+      !indexedSources.has(declaration.getSourceFile()) ||
       declaration.getSourceFile() === input.getSourceFile() ||
       !ts.isVariableStatement(declaration.parent.parent)
     )
@@ -781,16 +760,36 @@ const enclosingFunction = (node: ts.Node) => {
   return parent;
 };
 
-const spreadUse = (node: ts.Identifier) => {
+/** 括弧・型アサーションなどの透明な包みを外側までたどった式。 */
+const outermostExpression = (node: ts.Identifier) => {
   let expression: ts.Node = node;
   while (
     isTransparent(expression.parent) &&
     expression.parent.expression === expression
   )
     expression = expression.parent;
+  return expression;
+};
+
+export const spreadUse = (node: ts.Identifier) => {
+  const expression = outermostExpression(node);
   return (
     ts.isJsxSpreadAttribute(expression.parent) &&
     expression.parent.expression === expression
+  );
+};
+
+/**
+ * JSXの属性の値として渡す使い方（`filters={filters}`）。
+ * 要素のpropsは描画のその場で作られ、受け取った部品が動くのは親が返したあとなので、
+ * 同じ描画の中で作るほかの要素のspreadの中身を変えない。
+ */
+const jsxAttributeValueUse = (node: ts.Identifier) => {
+  const expression = outermostExpression(node);
+  return (
+    ts.isJsxExpression(expression.parent) &&
+    expression.parent.expression === expression &&
+    ts.isJsxAttribute(expression.parent.parent)
   );
 };
 
@@ -875,7 +874,7 @@ export const createObjectSpreadReader = (
         node !== declaration.name &&
         index.valueSymbol(node) === symbol &&
         (enclosingFunction(node) !== owner ||
-          !spreadUse(node) ||
+          !(spreadUse(node) || jsxAttributeValueUse(node)) ||
           node.getStart() < declaration.getEnd())
       )
         return true;

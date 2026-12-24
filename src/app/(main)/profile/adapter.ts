@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -5,38 +7,12 @@ import { err, ok, type Result } from '@/types/result';
 import type { UserRow } from '@/db/helpers';
 
 /**
- * Supabase Auth UID でユーザーを取得する
- */
-export const getUserByAuthUserId = async (
-  authUserId: string,
-): Promise<Result<UserRow | null>> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('auth_user_id', authUserId)
-      .maybeSingle();
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    return ok(data ? camelCaseKeys(data) : null);
-  } catch (e) {
-    return err(
-      e instanceof Error ? e : new Error('ユーザーの取得に失敗しました'),
-    );
-  }
-};
-
-/**
  * ユーザープロフィールを更新する
  */
 export const updateUserProfile = async (
   userId: string,
   input: { userName: string; nickname: string; bio: string | undefined },
-): Promise<Result<UserRow>> => {
+): Promise<Result<Pick<UserRow, 'userName' | 'nickname' | 'bio'>>> => {
   try {
     const supabase = await createDbClient();
 
@@ -61,7 +37,7 @@ export const updateUserProfile = async (
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId)
-      .select()
+      .select('user_name, nickname, bio')
       .single();
 
     if (error) {
@@ -76,6 +52,23 @@ export const updateUserProfile = async (
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('プロフィールの更新に失敗しました'),
+    );
+  }
+};
+
+/** ログイン中の本人の、Discord DM通知の受信設定と回答日時を保存する。対象の行は DB が本人から決める。 */
+export const saveDiscordDmPreference = async (
+  enabled: boolean,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.rpc('set_current_user_discord_dm', {
+      p_enabled: enabled,
+    });
+    return isNil(error) ? ok(undefined) : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error ? e : new Error('通知の設定の保存に失敗しました'),
     );
   }
 };

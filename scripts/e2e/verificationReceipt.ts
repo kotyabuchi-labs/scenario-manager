@@ -118,6 +118,9 @@ export const validateVerificationArtifacts = (input: {
     inputDigestBefore: inputsStart.digest,
     inputDigestAfter: inputsEnd.digest,
     stages,
+    ...(receipt.mode === 'partial' && plan.requirements.length === 0
+      ? { allowLegacyExtrasOnly: true }
+      : {}),
   });
   if (
     verification.issues.length > 0 ||

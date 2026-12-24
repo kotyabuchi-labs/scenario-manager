@@ -9,28 +9,28 @@ import type { Meta, StoryObj } from '@storybook/react';
 const routeError = new Error('Storybookでエラー画面を表示するためのデータ');
 
 const RouteErrorScreens = () => {
-  const [recruitmentResets, setRecruitmentResets] = useState(0);
-  const [sessionResets, setSessionResets] = useState(0);
-  const [userResets, setUserResets] = useState(0);
+  const [recruitmentRetries, setRecruitmentRetries] = useState(0);
+  const [sessionRetries, setSessionRetries] = useState(0);
+  const [userRetries, setUserRetries] = useState(0);
 
   return (
     <main>
-      <section aria-label="募集" data-reset-count={recruitmentResets}>
+      <section aria-label="募集" data-retry-count={recruitmentRetries}>
         <RecruitmentError
           error={routeError}
-          reset={() => setRecruitmentResets((count) => count + 1)}
+          retry={() => setRecruitmentRetries((count) => count + 1)}
         />
       </section>
-      <section aria-label="セッション" data-reset-count={sessionResets}>
+      <section aria-label="セッション" data-retry-count={sessionRetries}>
         <SessionError
           error={routeError}
-          reset={() => setSessionResets((count) => count + 1)}
+          retry={() => setSessionRetries((count) => count + 1)}
         />
       </section>
-      <section aria-label="公開プロフィール" data-reset-count={userResets}>
+      <section aria-label="公開プロフィール" data-retry-count={userRetries}>
         <UserError
           error={routeError}
-          reset={() => setUserResets((count) => count + 1)}
+          retry={() => setUserRetries((count) => count + 1)}
         />
       </section>
     </main>

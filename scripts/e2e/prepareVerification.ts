@@ -1,10 +1,10 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { createCiCheckError } from './ciCheckFailure';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { captureInputs, compareInputs } from './fingerprint';
 import { createIntegrationExpectations } from './integrationExpectations';
 import { buildInventory } from './inventory';
@@ -19,11 +19,15 @@ import { verifyLegacyOrigins } from './legacyOrigin';
 import { createLegacySelection } from './legacySelection';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
-import { loadSource } from './source';
+import { loadProductAndStorySources } from './source';
 import { withSurfaceNodes } from './surfaceProjection';
 import { createVerificationPlan } from './verificationPlan';
 
 import type { Ledger } from '../../e2e/ledger/schema';
+import type { Discovery } from './discoverySchema';
+import type { InputFingerprint } from './fingerprint';
+import type { IntegrationCollection } from './integrationSchema';
+import type { Inventory } from './inventorySchema';
 import type { VerificationExtraTest } from './verificationSchema';
 
 const fulfilled = <T>(result: PromiseSettledResult<T>): T => {
@@ -61,29 +65,47 @@ const scopeProfile = (ledger: Ledger, profile: string): Ledger => ({
 });
 
 /** DBやアプリの起動前に全collectorの終了を待ち、実行する全集合を固定する。 */
-export const prepareVerificationDetails = async (root: string) => {
+export type StaticCollection = {
+  inventory: Inventory;
+  isolated: Discovery;
+  storybook: Discovery;
+  integration: IntegrationCollection;
+};
+
+/** 同じ固定入力から採取済みの一覧だけを再利用する。
+ * appは静的検査と実行時のconfigが異なるため、常に再列挙する。 */
+export const prepareVerificationDetails = async (
+  root: string,
+  shared?: { inputs: InputFingerprint; collection: Partial<StaticCollection> },
+) => {
   const inputs = await captureInputs(root);
+  if (
+    shared &&
+    Object.values(compareInputs(shared.inputs, inputs)).some(
+      (paths) => paths.length > 0,
+    )
+  )
+    throw createCiCheckError('inputs-changed');
   const results = await Promise.allSettled([
     loadLedger(root),
     discover({
       root,
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     }),
-    discover({
-      root,
-      profile: 'isolated',
-      config: 'playwright.isolated.config.ts',
-      setupProjects: [],
-    }),
-    discover({
-      root,
-      profile: 'storybook',
-      config: '.storybook/playwright.config.ts',
-      setupProjects: [],
-    }),
-    discoverIntegration({ root }),
+    shared?.collection.isolated ??
+      discover({
+        root,
+        profile: 'isolated',
+        config: 'playwright.isolated.config.ts',
+      }),
+    shared?.collection.storybook ??
+      discover({
+        root,
+        profile: 'storybook',
+        config: '.storybook/playwright.config.ts',
+      }),
+    shared?.collection.integration ?? discoverIntegration({ root }),
   ]);
   const ledger = fulfilled(results[0]);
   const app = fulfilled(results[1]);
@@ -94,7 +116,8 @@ export const prepareVerificationDetails = async (root: string) => {
   const bindings = bindDiscovery(ledger, discoveries);
   const validation = validateLedger({
     inventory: withSurfaceNodes(
-      buildInventory(loadSource(root), loadStorySurfaceContext(root)),
+      shared?.collection.inventory ??
+        buildInventory(...loadProductAndStorySources(root)),
     ),
     ledger,
     registrations: bindings.registrations,

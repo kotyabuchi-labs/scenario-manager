@@ -257,7 +257,7 @@ describe('すべて既読にする', () => {
 
   it('失敗すると未読の表示に戻り、画面の上部に既読にできなかったことを出す', async () => {
     vi.mocked(markAllNotificationsReadAction).mockResolvedValue(
-      err(new Error('失敗')),
+      err({ message: '保存の失敗の内部の文' }),
     );
     const user = renderAt('?view=all');
     await user.click(markAll());
@@ -267,4 +267,29 @@ describe('すべて既読にする', () => {
     // 未読の表示が戻るのは保存の処理が終わったあと（エラーの表示より後）なので、出るまで待つ
     expect(await screen.findByText('未読 2件')).toBeInTheDocument();
   });
+
+  it(
+    '利用者を確認できずに失敗すると、既読にできなかったことに続けて理由を出す',
+    { meta: { criteria: ['notifications.read.error-reason'] } },
+    async () => {
+      const expired = 'ログインが必要です';
+      const unavailable = '時間をおいて再度お試しください';
+      vi.mocked(markAllNotificationsReadAction)
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: expired }),
+        )
+        .mockResolvedValueOnce(
+          err({ reason: 'unavailable', message: unavailable }),
+        );
+      const user = renderAt('?view=all');
+      for (const reason of [expired, unavailable]) {
+        await user.click(markAll());
+        expect(
+          await screen.findByText(`通知を既読にできませんでした。${reason}`),
+        ).toBeInTheDocument();
+        // 未読に戻ってから、もう一度押す
+        expect(await screen.findByText('未読 2件')).toBeInTheDocument();
+      }
+    },
+  );
 });

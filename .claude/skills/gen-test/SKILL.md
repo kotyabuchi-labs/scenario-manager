@@ -28,7 +28,8 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、内側の TDD で1本ずつ書く。受け入れテストは case の `satisfies` または test の options の `meta.criteria` に ID を書いて結ぶ。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
 2. **実装が壊れたら落ちるテストにする。** 自分で作ったスタブやモックの戻り値を確かめるだけのテストは書かない（実装後も成功し続け、何も保証しない）。対象の関数・部品は本物を import する。まだ無ければ、import できないこと自体が Red になる。
 3. **約束が観測できる一番下の層で確かめる。** 下の層で確かめられるものを E2E に上げない。逆に、DB の制約・RLS・権限は DB を通さないと確かめられないので、単体テストで代わりにしない。
-4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを旧 app の profile（`playwright.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
+4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを旧 app の profile（`playwright.legacy-local.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
+5. **消した・変えた振る舞いが無いことは確かめない。** 機能を削除する・変えるときに、「読み込みの案内は出ない」「消したページは 404」「ダイアログは開かない」のような、元の実装が無ければ意味をなさないテストを書かない。古い振る舞いを確かめていたテストは、消すか、新しい約束を確かめる形に書き換える。今もある規則による「出さない」（権限の無い人にボタンを出さない、など）は約束なので、これまでどおり書く。
 
 ## 手順
 
@@ -70,11 +71,11 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 | constraint のアクセシビリティ | component / Storybook |
 | constraint の対応環境（スマホなど） | Storybook か isolated の project（`mobile-chrome`） |
 
-**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す（別の計画 `docs/plans/pgtap-quality-gate.md` で足す予定）。仕組みが無いうちは、この層の criteria は不足として残す。
+**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す。仕組みが無いうちは、この層の criteria は不足として残す。
 
 アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
 
-**統合テストは、今は日程（`schedule`）・参加申請（`session-application`）・通知（`notification`）の fixture でしか書けない。** 実行時の照合が actor のそろった所有 fixture を要求し、その呼び出し口が `withIntegrationFixture`・`withApplicationIntegrationFixture`・`withNotificationIntegrationFixture` の3つだけだから（`fixtures.json` に載っている他の fixture、例えば `feedback-vote` は isolated 用で、統合には使えない）。通知の fixture は actor 7種類（運営の `moderator` を含む）で、セッション・参加者・フィードバックを options で指定して作る（`e2e/fixtures/notification.ts`）。通知の case を足すときは、case の ID ごとの期待値（操作する actor・セッションの作り方・参加者・フィードバック・状態の履歴の有無）を `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` に1行足す（無いと実行時の照合で `FIXTURE_KIND_MISMATCH` になる）。それ以外の機能の invariant・authorization は、受け入れテストを書かずに終え、fixture と照合の基盤を広げる別の計画が要ることをユーザーに伝える（その criteria は不足のまま残る）。
+**統合テストは、今は日程（`schedule`）・参加申請（`session-application`）・通知（`notification`）・シナリオ検索（`scenario-search`）の fixture でしか書けない。** 実行時の照合が actor のそろった所有 fixture を要求し、その呼び出し口が `withIntegrationFixture`・`withApplicationIntegrationFixture`・`withNotificationIntegrationFixture`・`withScenarioSearchIntegrationFixture` の4つだけだから（`fixtures.json` に載っている他の fixture、例えば `feedback-vote` は isolated 用で、統合には使えない）。通知の fixture は actor 7種類（運営の `moderator` を含む）で、セッション・参加者・フィードバックを options で指定して作る（`e2e/fixtures/notification.ts`）。通知の case を足すときは、case の ID ごとの期待値（操作する actor・セッションの作り方・参加者・フィードバック・状態の履歴の有無）を `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` に1行足す（無いと実行時の照合で `FIXTURE_KIND_MISMATCH` になる）。シナリオ検索の fixture は、シナリオ・タグ・お気に入りとプレイ済み・関連セッションと参加者（`sessions`）を、確かめたい組み合わせで書いて渡す。検索のほか、シナリオ詳細の case にも使う（`e2e/fixtures/scenarioSearch.ts`）。case を足すときは、variant ごとの操作する actor を `scripts/e2e/scenarioSearchIntegrationPolicy.ts` の `SCENARIO_SEARCH_CASES` に足す。それ以外の機能の invariant・authorization は、受け入れテストを書かずに終え、fixture と照合の基盤を広げる別の計画が要ることをユーザーに伝える（その criteria は不足のまま残る）。
 
 決めた層・テストファイル・台帳の入口（target）を1行で示して、そのまま書く。次のときだけ書く前にユーザーに聞く: 層の選び方が kind の表で1つに決まらない、新しい fixture が要る、統合の fixture が無い。
 ### Step 3. テストを書く
@@ -86,7 +87,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 | 単体（DB を使わない） | `src/app/(main)/scenarios/new/__tests__/schema.test.ts` | 境界値は「ちょうど」と「1つ超え」の両方。criteria を結ぶテストは修飾なしの `it` / `test` で書く |
 | コンポーネント | 部品の隣の `*.test.tsx` | `composeStories` で Story を再利用し、Testing Library の role とアクセシブル名で探す。部品や Story がまだ無ければ、stories の import が失敗すること自体が Red になる |
 | Storybook | `.storybook/tests/*.spec.ts` | Story ID を開いて操作する。Server Action は `sb.mock` の既定（待ってから成功）か、Story の `beforeEach` で変えた戻り値を使う。Story ID はタイトルと書き出し名から作られるので、Story がまだ無ければ、`react-rules.md` の Story Title の形式で決めたタイトルと名前から ID を作って書く（Story が無いことが Red の理由になり、内側の TDD で Story を作る）。部品が新しい `actions.ts` を使うなら、`__mocks__/actions.ts` と `.storybook/preview.ts` の `sb.mock` の登録も内側の TDD で足す（無いと実際の Server Action を呼んで、期待と違う理由で落ちる） |
-| 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` / `withNotificationIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
+| 統合 | `src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts` | `withIntegrationFixture` / `withApplicationIntegrationFixture` / `withNotificationIntegrationFixture` / `withScenarioSearchIntegrationFixture` の中で、`withIntegrationRequest` で利用者の JWT を付けて Action を直接呼び、DB を読み直して確かめる。作る行は操作の前に `journal.reserve`、作った後に `journal.record`。test の options に `meta: { ledger: { caseId, variant, binding } }` を付ける。**assertion の後に、case の `checks` の観点（target と aspect の組）ごとに `completeIntegrationCheck(evidence, target, aspect)` を1回ずつ呼ぶ**（足りなくても重複しても実行時の照合で止まる）。`db-test-files.json` の `verifiedFiles` に登録する（旧い `files` には入れない） |
 | isolated E2E | `e2e/isolated/feedback-vote.spec.ts` | `e2e/fixtures/test.ts` から、その fixture の test（例: `feedbackVoteTest`）を `test` として import する。`asActor` で利用者を選び、`e2e/pages/` の page object を使う。作る行は操作の前に `fixtureJournal.reserve`、確かめた後に `record`。`tag: ['@case:…', '@variant:…', '@binding:…']` を付け、再読み込みして永続化まで確かめる |
 
 共通の決まり:
@@ -95,11 +96,15 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 - セレクタは role とアクセシブル名を第一にする。PandaCSS のクラスは使わない（`testing-patterns.md` の 2 節）。
 - 固定の待ち時間（`waitForTimeout`）を使わず、期待する状態を待つ。
 - 失敗の分岐（Result の `err`、拒否、エラー表示）も、約束にある分は必ず書く。
-- isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の3つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
+- isolated では、まず `e2e/ledger/fixtures.json` の既存の fixture と actor で足りるかを確かめる（統合は上の4つに限られる）。足りなければ新しい fixture が要る。fixture は専用 DB の行の所有と後始末まで作るものなので、テストを書く作業に混ぜず、ユーザーに伝えて別の作業（計画）にする。
 
 ### Step 4. 台帳を書く・結び付きを確かめる
 
 unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。書いたら、その場で `pnpm typecheck` を流す。
+
+`scope` 付きの共通要件は、`meta.criteria` や `satisfies` では結ばない。確かめる入口を1つ決め、`e2e/ledger/common-criteria/{機能}.json` のその入口に条件と証拠（case の variant か、テストの `meta.commonEvidence` の ID）を書く（[共通要件を入口ごとに確かめる](../../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
+
+新しい入口を足したときも、同じファイルにその入口の判定を書く。
 
 結ぶ前に、statement を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を表にする。欠けた句があるテストは結ばず、足りない句のテストを足す（例: 「日本時間の同じ日付で1回」は、UTC の実装なら必ず落ちる時刻の組が要る）。
 
@@ -110,7 +115,7 @@ storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「�
 3. `e2e/ledger/scenarios/{機能}.json` に case を書き、`checks` で契約の要件を指す。`satisfies` に criteria の ID を書く。Red の段階では test を結んでから `status: "implemented"` にする（test の無い case は `planned`）。
 4. spec の tag、または統合テストの `meta.ledger` で test を case に結ぶ。
 
-契約の `basis` には要件定義書・テスト・実装のファイルを書き、計画書は書かない（完了で `docs/plans/done/` に移ると、書き換えに移行の理由が要る）。既存の契約の `expectation` を書き換えたときの理由の記録（`migrations.json`）は、その Batch で文章を書き終えてから締めの前に1回だけ書く（文章を変えるたびに `deltaId` が変わる）。
+契約の `basis` には要件定義書・テスト・実装のファイルを書き、計画書は書かない（計画書は完了すると消すので参照が切れ、書き換えるにも移行の理由が要る）。既存の契約の `expectation` を書き換えたときの理由の記録（`migrations.json`）は、その Batch で文章を書き終えてから締めの前に1回だけ書く（文章を変えるたびに `deltaId` が変わる）。
 
 結び付きは、台帳の対象外の受け入れテストも含めて検査する。
 
@@ -119,7 +124,7 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較元の SHA>
 ```
 
-結んだ ID が `e2e/ledger/criteria-pending.json` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
+結んだ ID が `e2e/ledger/criteria-pending/` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
 
 ### Step 5. 失敗することを確かめる
 
@@ -139,6 +144,7 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 1. criteria の ID、層、テストファイル、台帳・`db-test-files.json` の変更
 2. 失敗の内容（何が足りなくて落ちているか）
 3. 書かなかった場合はその理由（要件の不足で `/requirements` に回した、統合の fixture が無い、など）
+4. テストを書いて約束を足した・変えたなら、関連する定義書も直したこと（`tdd-workflow.md` の「決め事・仕様が変わったら」）
 
 続けて、同じセッションで内側の TDD を回す（`.claude/rules/tdd-workflow.md` の「内側の TDD の決まり」）。受け入れテストが通ったら全体を整え、次の criteria に進む。品質ゲートと `/review-diff` は Batch の締めで行う（`plan-mode.md`）。
 
@@ -149,6 +155,6 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 ## しないこと
 
 - 自分のスタブ・モックの戻り値を確かめるテスト（大原則 2）
-- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（旧設定の調査用で、品質ゲートの証拠にならない）
+- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（`test:e2e:legacy:local` が旧 E2E のために作るもの）
 - `vitest.config.ts` や Playwright の設定を、テストを通すために書き換えること
 - テストを通すための `skip`・`fixme`・`retry`

@@ -75,7 +75,7 @@ Planエージェントを挟むことで：
 
 **テンプレート**: `.claude/templates/plan-template.md`
 **出力先**: `docs/plans/{機能名}.md`
-**完了した計画**: すべての Batch が終わった計画書は `docs/plans/done/` に移す（`git mv`）
+**完了した計画**: すべての Batch が終わったら、計画書を消す（`git rm`）。経緯はコミットの本文と要件定義書の decisions に残すので、計画書を経緯の置き場にしない。消すコミットの本文に、計画の名前と、決定事項のうち要件定義書に移していないもの（技術選定・道具の設計など）を書く。要件定義書の「関連する計画」は「名前（計画を最後に変えたコミット）」にし、`git show <コミット>:docs/plans/<名前>.md` で読めるようにする（2026-12 より前に完了した計画は `docs/plans/done/<名前>.md`）
 
 ### 構造ルール
 
@@ -117,13 +117,13 @@ Batch 単位で小さくレビュー・コミットすることで、問題を�
 
 ```
 Batch 1 実装（criteria を1件ずつ: 受け入れテスト → 内側の TDD）
-  → pnpm check + pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow
+  → 軽い検査（下の「品質ゲートは区切りでまとめる」）。区切りの Batch なら品質ゲートも流す
   → /review-diff（未コミット差分をレビュー）
   → 指摘修正
   → git commit（レビュー通過後にコミット）
   ↓
 Batch 2 実装
-  → pnpm check + pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow
+  → 軽い検査（下の「品質ゲートは区切りでまとめる」）。区切りの Batch なら品質ゲートも流す
   → /review-diff（未コミット差分をレビュー）
   → 指摘修正
   → git commit（レビュー通過後にコミット）
@@ -139,17 +139,16 @@ Batch 2 実装
 | Batch のファイル数 > 5 または変更行数 > 100 | **必須**（コミット前に実施） |
 | 最終 Batch 完了後 | **必須**（全体の最終レビュー） |
 
-### 準備の Batch のゲートを区切りでまとめる
+### 品質ゲートは区切りでまとめる
 
-品質ゲート（`pnpm quality:changed`）は、fixture・照合の道具・台帳を変えると全件の検査（full-required）になり、1回に45分前後かかる。準備の Batch（criteria の無い Batch: 契約・fixture・照合・マイグレーションのファイル）が続く計画では、Batch ごとに流さず区切りでまとめてよい。
+品質ゲート（`pnpm quality:changed`）は1回が長く（fixture・照合の道具・台帳を変えると全件の検査になり45分前後）、順番待ちでほかの worktree も待たせる。Batch ごとには流さず、計画で決めた区切りでまとめて流す。全件の検査（全件 shadow）は手元で流さず、PR の CI に任せる。
 
 | Batch | 締めの確かめ方 |
 |-------|---------------|
-| 準備の Batch（区切りの手前） | `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・（入口や契約を変えたら）`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>`・`/review-diff` で確かめてコミットする。比較元を直前の HEAD にすると、前の Batch から続く変更（契約から観点を外したときの `MISSING_POLICY_MIGRATION` など）を区切りのゲートまで拾えない |
-| 区切り（計画で決めた準備の Batch の最後） | 上に加えて、`pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を流す。落ちたら直すコミットを足して流し直し、通るまで次の Batch に進まない |
-| criteria の Batch | 従来どおり Batch ごとにゲートを流す |
+| 区切りの手前 | 軽い検査: `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・この Batch の受け入れテストと関係するテスト・（入口・契約・criteria を変えたら）`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>`。そのうえで `/review-diff` を通してコミットする。比較元を直前の HEAD にすると、前の Batch から続く変更（契約から観点を外したときの `MISSING_POLICY_MIGRATION` など）を区切りのゲートまで拾えない |
+| 区切り | 上に加えて、`pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を流す。落ちたら直すコミットを足して流し直し、通るまで次の Batch に進まない |
 
-- 区切りは計画で決め、各 Batch の Review Checkpoint に「区切りでまとめる（区切り: Batch N）」と書く。区切りは、次の criteria の Batch の直前に置く。
+- 区切りは計画で決め、各 Batch の Review Checkpoint に「区切りでまとめる（区切り: Batch N）」と書く。最終 Batch は必ず区切りにする。
 - まとめる Batch は多くても4つにする。ゲートが落ちたとき、どの Batch のコミットが原因かを追える範囲に保つため。
 - ゲートの実行中は、作業ツリーのファイル（docs を含む）を書き換えない。入力が変わると `INPUT_UNSTABLE` で止まる。
 
@@ -162,11 +161,11 @@ Batch 2 実装
 `/exec-plan` スキルは Batch 完了ごとに以下を自動実行する:
 
 1. `pnpm check` でlint/format確認
-2. `pnpm quality:changed --base <Batch 開始時の HEAD> --no-shadow` で品質ゲートを実行（全件 shadow は計367登録と本番ビルドを流して重いので、PR の前に1回だけ。`tdd-workflow.md` の⑥）。準備の Batch で区切りでまとめると計画に書いてあれば、区切りの Batch でだけ流す（上の「準備の Batch のゲートを区切りでまとめる」）
+2. 軽い検査を流し、区切りの Batch なら品質ゲートも流す（上の「品質ゲートは区切りでまとめる」）
 3. レビュールール判定（ファイル数・行数の閾値チェック）
 4. 閾値超えの場合 `/review-diff` を実行（未コミット状態で）
 5. 指摘があれば修正
-6. レビュー通過後にコミット（Batch 単位の Conventional Commits）
+6. レビュー通過後に、`commit` スキルで承認を得てコミット（Batch 単位の Conventional Commits）
 7. 次の Batch に進む
 
 ### Batch の粒度ガイドライン

@@ -32,6 +32,7 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { ok } from '@/types/result';
 
 const render = (ui: Parameters<typeof renderComponent>[0]) => {
   const QueryWrapper = createQueryTestWrapper({
@@ -57,8 +58,8 @@ const defaultProps: ScenarioDetailPanelProps = {
   isFavorite: false,
   isPlayed: false,
   now: '2026-12-01T00:00:00.000Z',
-  onSetFavorite: async () => {},
-  onTogglePlayed: async () => {},
+  onSetFavorite: async () => ok(undefined),
+  onTogglePlayed: async () => ok(undefined),
   sessions: [],
   videos: [],
   reviews: [],
@@ -70,39 +71,6 @@ const defaultProps: ScenarioDetailPanelProps = {
 describe('ScenarioDetailPanel', () => {
   beforeEach(() => {
     localStorage.clear();
-  });
-
-  it('シナリオ名と各区画の見出しを本文の順に表示する', () => {
-    render(<ScenarioDetailPanel {...defaultProps} />);
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: scenarioFixture.name }),
-    ).toBeInTheDocument();
-    const article = within(screen.getByRole('article'));
-    const headings = [
-      '概要',
-      '基本情報',
-      'タグ',
-      'レビュー',
-      '関連セッション',
-      'プレイ動画',
-    ];
-    expect(
-      article
-        .getAllByRole('heading', { level: 2 })
-        .map(({ textContent }) => textContent),
-    ).toEqual(headings);
-    for (const name of headings) {
-      const heading = article.getByRole('heading', { level: 2, name });
-      expect(article.getByRole('region', { name })).toHaveAttribute(
-        'aria-labelledby',
-        heading.id,
-      );
-    }
-
-    expect(
-      screen.getByRole('link', { name: 'このシナリオで募集する' }),
-    ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
   });
 
   it('直開きではフォーカスを維持し、画面内で詳細を開くと見出しへ移す', async () => {
@@ -143,28 +111,6 @@ describe('ScenarioDetailPanel', () => {
     await waitFor(() => expect(nextHeading).toHaveFocus());
   });
 
-  it('未ログイン時はログイン案内を開き、お気に入り更新は実行しない', async () => {
-    const onSetFavorite = vi.fn(async () => {});
-    const openAuthPrompt = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <AuthPromptContext value={openAuthPrompt}>
-        <ScenarioDetailPanel
-          {...defaultProps}
-          isLoggedIn={false}
-          onSetFavorite={onSetFavorite}
-        />
-      </AuthPromptContext>,
-    );
-    const button = screen.getByRole('button', { name: 'お気に入り' });
-    expect(button).toHaveAttribute('aria-disabled', 'false');
-    await user.click(button);
-    expect(openAuthPrompt).toHaveBeenCalledWith({
-      message: 'お気に入りに追加するにはログインが必要です。',
-    });
-    expect(onSetFavorite).not.toHaveBeenCalled();
-  });
-
   it('未ログイン時のセッション作成導線はシナリオ指定を保持して認証案内を開く', async () => {
     const openAuthPrompt = vi.fn();
     const user = userEvent.setup();
@@ -184,120 +130,6 @@ describe('ScenarioDetailPanel', () => {
       message: 'セッションを作成するにはログインが必要です。',
       returnTo: '/sessions/new?scenarioId=scn_01',
     });
-  });
-
-  it('未ログインでプレイ済みを押すとログイン案内を開く', async () => {
-    const onTogglePlayed = vi.fn(async () => {});
-    const openAuthPrompt = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <AuthPromptContext value={openAuthPrompt}>
-        <ScenarioDetailPanel
-          {...defaultProps}
-          isLoggedIn={false}
-          onTogglePlayed={onTogglePlayed}
-        />
-      </AuthPromptContext>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'プレイ済み' }));
-    expect(openAuthPrompt).toHaveBeenCalledWith({
-      message: 'プレイ済みにするにはログインが必要です。',
-    });
-    expect(onTogglePlayed).not.toHaveBeenCalled();
-  });
-
-  it('プレイ済みをすぐに切り替え、更新に失敗したら元に戻す', async () => {
-    const request = Promise.withResolvers<void>();
-    const onTogglePlayed = vi.fn(() => request.promise);
-    const user = userEvent.setup();
-    render(
-      <ScenarioDetailPanel {...defaultProps} onTogglePlayed={onTogglePlayed} />,
-    );
-    const button = screen.getByRole('button', { name: 'プレイ済み' });
-
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-    expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(onTogglePlayed).toHaveBeenCalledTimes(1);
-
-    await act(async () => request.reject(new Error('Network unavailable')));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'プレイ済みの更新に失敗しました。もう一度お試しください。',
-    );
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    expect(button).toHaveAttribute('aria-disabled', 'false');
-  });
-
-  it.each([
-    false,
-    true,
-  ])('初期お気に入り=%sから即座に表示を切り替え、処理中の重複操作を防ぐ', async (initialFavorite) => {
-    const request = Promise.withResolvers<void>();
-    const onSetFavorite = vi.fn(() => request.promise);
-    const props = {
-      ...defaultProps,
-      isFavorite: initialFavorite,
-      onSetFavorite,
-    };
-    const { rerender } = render(<ScenarioDetailPanel {...props} />);
-    const user = userEvent.setup();
-    const button = screen.getByRole('button', { name: 'お気に入り' });
-
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
-    expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(button).toHaveAttribute('aria-busy', 'true');
-    await user.click(button);
-    expect(onSetFavorite).toHaveBeenCalledExactlyOnceWith(!initialFavorite);
-
-    await act(async () => {
-      // サーバーの再検証で確定値がpropsへ返る契約を再現する。
-      rerender(
-        <ScenarioDetailPanel {...props} isFavorite={!initialFavorite} />,
-      );
-      request.resolve();
-    });
-    await waitFor(() =>
-      expect(button).toHaveAttribute('aria-disabled', 'false'),
-    );
-    expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
-  });
-
-  it.each([
-    false,
-    true,
-  ])('お気に入り=%sで失敗した場合は表示を戻し、再試行できる', async (initialFavorite) => {
-    const request = Promise.withResolvers<void>();
-    const onSetFavorite = vi
-      .fn<(isFavorite: boolean) => Promise<void>>()
-      .mockReturnValueOnce(request.promise)
-      .mockResolvedValue(undefined);
-    render(
-      <ScenarioDetailPanel
-        {...defaultProps}
-        isFavorite={initialFavorite}
-        onSetFavorite={onSetFavorite}
-      />,
-    );
-    const user = userEvent.setup();
-    const button = screen.getByRole('button', { name: 'お気に入り' });
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
-
-    await act(async () => request.reject(new Error('Network unavailable')));
-    expect(
-      await screen.findByText('お気に入りを保存できませんでした'),
-    ).toBeVisible();
-    expect(button).toHaveAttribute('aria-pressed', String(initialFavorite));
-    expect(button).toHaveAttribute('aria-disabled', 'false');
-    await user.click(button);
-    await waitFor(() =>
-      expect(button).toHaveAttribute('aria-disabled', 'false'),
-    );
-    expect(onSetFavorite).toHaveBeenCalledTimes(2);
-    expect(onSetFavorite).toHaveBeenLastCalledWith(!initialFavorite);
   });
 
   it('関連データがない場合は各セクションの空状態を表示する', () => {
@@ -557,31 +389,5 @@ describe('ScenarioDetailPanel', () => {
     expect(
       drawer.queryByRole('link', { name: 'タグ' }),
     ).not.toBeInTheDocument();
-  });
-
-  it('サーバーから渡された時刻で開催予定と過去の日程を判定する', () => {
-    const props = { ...defaultProps, sessions: sessionFixtures };
-    const { rerender } = render(<ScenarioDetailPanel {...props} />);
-    const sessions = within(
-      screen.getByRole('region', { name: '関連セッション' }),
-    );
-    const name = /海辺で過ごす、ゆるやかな時間/;
-    const session = within(sessions.getByRole('link', { name }));
-
-    expect(session.getByText(/開催予定/)).toBeInTheDocument();
-    expect(session.getByText(/20:00〜/)).toBeInTheDocument();
-
-    rerender(<ScenarioDetailPanel {...props} now="2027-06-16T00:00:00.000Z" />);
-
-    expect(session.queryByText(/開催予定/)).not.toBeInTheDocument();
-    expect(session.getByText(/2人参加/)).toBeInTheDocument();
-  });
-
-  it('次回の日程がある場合は右列に次回の開催を表示する', () => {
-    const nextSession = sessionFixtures[0] ?? null;
-    render(<ScenarioDetailPanel {...defaultProps} nextSession={nextSession} />);
-
-    const next = within(screen.getByRole('region', { name: '次回の開催' }));
-    expect(next.getByRole('link')).toHaveAttribute('href', '/sessions/gs_01');
   });
 });

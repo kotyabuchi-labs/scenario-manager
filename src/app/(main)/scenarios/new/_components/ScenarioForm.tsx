@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { uploadScenarioImage } from '../../uploadScenarioImage';
 import { createScenarioAction } from '../actions';
 import { BasicSection } from './BasicSection';
 import { DistributionSection } from './DistributionSection';
@@ -85,33 +86,12 @@ export const ScenarioForm = ({
 
       // 選択された画像があればアップロード
       if (!isNil(data.scenarioImage)) {
-        try {
-          const formData = new FormData();
-          formData.append('file', data.scenarioImage);
-
-          const response = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData,
-          });
-
-          const uploadResult = (await response.json()) as {
-            url?: string;
-            error?: string;
-          };
-
-          if (!response.ok) {
-            addMessage(
-              'danger',
-              uploadResult.error ?? '画像のアップロードに失敗しました',
-            );
-            return;
-          }
-
-          imageUrl = uploadResult.url ?? '';
-        } catch {
-          addMessage('danger', '画像のアップロードに失敗しました');
+        const uploadResult = await uploadScenarioImage(data.scenarioImage);
+        if (!uploadResult.success) {
+          addMessage('danger', uploadResult.error.message);
           return;
         }
+        imageUrl = uploadResult.data;
       }
 
       const result = await createScenarioAction({

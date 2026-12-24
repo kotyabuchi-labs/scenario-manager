@@ -87,7 +87,7 @@ describe('SessionActionCard', () => {
   it('承認待ちでは既存の確認ダイアログから参加申請を取り消す', async () => {
     const user = userEvent.setup();
     vi.mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err(new Error('取り消しに失敗しました')),
+      err({ message: '取り消しに失敗しました' }),
     );
     render(
       <SessionActionCard
