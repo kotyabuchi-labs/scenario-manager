@@ -1,6 +1,10 @@
-import { fn } from 'storybook/test';
+import { expect, fn, mocked } from 'storybook/test';
 
+import { searchUsersAction } from '../../actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
 import { MemberSearchInput } from './MemberSearchInput';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -43,5 +47,22 @@ export const WithExclusions: Story = {
   name: '除外あり',
   args: {
     excludeUserIds: ['01HTESTUSER00000001AAA', '01HTESTUSER00000002BBB'],
+  },
+};
+
+/**
+ * 検索に失敗した状態
+ */
+export const SearchFailed: Story = {
+  name: '検索の失敗',
+  args: { excludeUserIds: [] },
+  beforeEach: () => {
+    mocked(searchUsersAction).mockResolvedValueOnce(
+      err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('combobox'), 'haruka');
+    await expect(await canvas.findByRole('alert')).toBeVisible();
   },
 };

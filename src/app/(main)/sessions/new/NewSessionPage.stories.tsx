@@ -1,14 +1,23 @@
-import { expect, mocked, screen, waitFor } from 'storybook/test';
+import { expect, fn, mocked, screen, waitFor } from 'storybook/test';
 
 import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
+import ErrorPage from '../error';
 import { filledSessionValues, mockSystems } from './__mocks__/sessionFormMocks';
 import { scenarioFixture } from './_components/ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './_components/SessionFormContainer';
-import { createSessionAction } from './actions';
+import {
+  createSessionAction,
+  searchScenariosForSessionAction,
+  searchUsersAction,
+} from './actions';
 import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
+import {
+  MEMBER_SEARCH_FAILED_MESSAGE,
+  SCENARIO_SEARCH_FAILED_MESSAGE,
+} from './searchFailedMessages';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { clearFormDrafts, saveFormDraft } from '@/lib/formDraft';
@@ -157,6 +166,35 @@ export const Restored: Story = {
     await expect(
       canvas.getByRole('textbox', { name: 'セッション名' }),
     ).toHaveValue(filledSessionValues.sessionName);
+  },
+};
+
+export const LoadFailed: Story = {
+  name: '取得失敗',
+  render: () => (
+    <ErrorPage
+      error={new Error('システムの一覧の取得に失敗しました')}
+      retry={fn()}
+    />
+  ),
+};
+
+export const MobileLoadFailed: Story = {
+  ...LoadFailed,
+  name: '取得失敗（スマホ）',
+  globals: mobile,
+};
+
+/** 参加者とシナリオの検索が、それぞれ最初の1回だけ失敗する。再試行すると候補が出る。 */
+export const SearchFailed: Story = {
+  name: '検索の失敗',
+  beforeEach: () => {
+    mocked(searchUsersAction).mockResolvedValueOnce(
+      err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),
+    );
+    mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
+      err({ message: SCENARIO_SEARCH_FAILED_MESSAGE }),
+    );
   },
 };
 

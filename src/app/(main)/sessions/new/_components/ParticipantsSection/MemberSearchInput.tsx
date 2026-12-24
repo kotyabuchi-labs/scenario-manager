@@ -9,13 +9,17 @@ import {
   useTransition,
 } from 'react';
 import { MagnifyingGlassIcon, SpinnerGapIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { searchUsersAction } from '../../actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
+import { SearchFailure } from '../SearchFailure';
 import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
+import { err } from '@/types/result';
 
 import type { UserSummary } from '../../actions';
 
@@ -39,9 +43,14 @@ export const MemberSearchInput = ({
   const [results, setResults] = useState<UserSummary[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // 待っている間に入力が変わったら、前の語の結果や失敗を出さない
+  const latestQueryRef = useRef('');
+  const shouldFocusInputRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -49,8 +58,41 @@ export const MemberSearchInput = ({
     };
   }, []);
 
+  // 候補を選ぶか入力を消して欄が空になったら、待っている検索を取り消し、あとから候補や失敗を出さない
+  useEffect(() => {
+    if (query !== '') return;
+    latestQueryRef.current = '';
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setFailureMessage(null);
+  }, [query]);
+
+  const search = useCallback(
+    (value: string) => {
+      setFailureMessage(null);
+      startTransition(async () => {
+        let result: Awaited<ReturnType<typeof searchUsersAction>>;
+        try {
+          result = await searchUsersAction(value);
+        } catch {
+          result = err({ message: MEMBER_SEARCH_FAILED_MESSAGE });
+        }
+        if (latestQueryRef.current !== value) return;
+
+        const users = result.success
+          ? result.data.filter((u) => !excludeUserIds.includes(u.user_id))
+          : [];
+        setResults(users);
+        setIsOpen(users.length > 0);
+        setActiveIndex(-1);
+        setFailureMessage(result.success ? null : result.error.message);
+      });
+    },
+    [excludeUserIds],
+  );
+
   const handleSearch = useCallback(
     (value: string) => {
+      latestQueryRef.current = value;
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -59,25 +101,26 @@ export const MemberSearchInput = ({
         setResults([]);
         setIsOpen(false);
         setActiveIndex(-1);
+        setFailureMessage(null);
         return;
       }
 
-      timerRef.current = setTimeout(() => {
-        startTransition(async () => {
-          const result = await searchUsersAction(value);
-          if (result.success) {
-            const filtered = result.data.filter(
-              (u) => !excludeUserIds.includes(u.user_id),
-            );
-            setResults(filtered);
-            setIsOpen(filtered.length > 0);
-            setActiveIndex(-1);
-          }
-        });
-      }, DEBOUNCE_MS);
+      timerRef.current = setTimeout(() => search(value), DEBOUNCE_MS);
     },
-    [excludeUserIds],
+    [search],
   );
+
+  const handleRetry = () => {
+    shouldFocusInputRef.current = true;
+    search(query);
+  };
+
+  // 押した「再試行」は検索の間に消えるので、結果を選べる入力欄へフォーカスを戻す
+  useEffect(() => {
+    if (!isNil(failureMessage) || !shouldFocusInputRef.current) return;
+    shouldFocusInputRef.current = false;
+    inputRef.current?.focus();
+  }, [failureMessage]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -147,6 +190,7 @@ export const MemberSearchInput = ({
       <div ref={containerRef} className={styles.memberSearch}>
         <div className={styles.memberSearch_inputWrapper}>
           <Input
+            ref={inputRef}
             id={inputId}
             size="form"
             focusStyle="field"
@@ -219,6 +263,9 @@ export const MemberSearchInput = ({
               </div>
             ))}
           </div>
+        )}
+        {isNil(failureMessage) ? null : (
+          <SearchFailure message={failureMessage} onRetry={handleRetry} />
         )}
       </div>
     </FormField>

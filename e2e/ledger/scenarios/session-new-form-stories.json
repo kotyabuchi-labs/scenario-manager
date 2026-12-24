@@ -287,6 +287,36 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-new-search-failed",
+        "title": "参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d55eeb9c1b224f952c15205c7e55d4774528aa0f61dac5002b6202cf10124676",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c7eda9a0b28685d95ecc1e04581d128d8923eefd106e2af5c8d4a2cac7026ce5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

@@ -29,6 +29,7 @@ import { searchScenariosForSessionAction } from '@/app/(main)/sessions/new/actio
 import { err, ok } from '@/types/result';
 
 import type { SessionLink } from '../../interface';
+import type { ScenarioSummary } from '../../new/interface';
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -68,6 +69,21 @@ beforeEach(() => {
     vi.resetAllMocks();
   };
 });
+
+/** 検索で見つかるシナリオ */
+const scenario = {
+  scenarioId: '01HTESTSCENARIO002BBBB',
+  name: '剣と灯火の街道',
+  author: null,
+  systemName: 'ソード・ワールド2.5',
+  systemColor: 'oklch(0.674 0.103 153)',
+  minPlayer: 2,
+  maxPlayer: 4,
+  minPlaytime: 60,
+  maxPlaytime: 90,
+  handoutType: 'PUBLIC',
+  scenarioImageUrl: null,
+} satisfies ScenarioSummary;
 
 describe('基本情報の編集', () => {
   const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -222,21 +238,7 @@ describe('基本情報の編集', () => {
       const user = userEvent.setup();
       vi.mocked(updateBasicInfoAction).mockResolvedValue(ok(undefined));
       vi.mocked(searchScenariosForSessionAction).mockResolvedValue(
-        ok([
-          {
-            scenarioId: '01HTESTSCENARIO002BBBB',
-            name: '剣と灯火の街道',
-            author: null,
-            systemName: 'ソード・ワールド2.5',
-            systemColor: 'oklch(0.674 0.103 153)',
-            minPlayer: 2,
-            maxPlayer: 4,
-            minPlaytime: 60,
-            maxPlaytime: 90,
-            handoutType: 'PUBLIC',
-            scenarioImageUrl: null,
-          },
-        ]),
+        ok([scenario]),
       );
       const savedScenario = () =>
         vi.mocked(updateBasicInfoAction).mock.lastCall?.[2].scenarioId;
@@ -283,6 +285,58 @@ describe('基本情報の編集', () => {
         expect(reopened.getByText('シナリオ未設定')).toBeVisible();
         await user.click(reopened.getByRole('button', { name: '保存' }));
         await waitFor(() => expect(savedScenario()).toBeNull());
+      }
+    },
+  );
+
+  it(
+    'シナリオの検索に失敗すると、入力を残したままダイアログに理由を出し、再試行で候補を出す',
+    { meta: { commonEvidence: ['session-detail-scenario-search-retry'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const reason of [
+        '時間をおいて再度お試しください',
+        '利用者を確認できませんでした。時間をおいて再度お試しください',
+        'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+      ]) {
+        vi.mocked(searchScenariosForSessionAction)
+          .mockReset()
+          .mockResolvedValue(ok([scenario]));
+        await openAsManager({ sessionPhase: 'RECRUITING' });
+        const form = await openForm(user);
+        await user.click(form.getByRole('button', { name: 'シナリオを変更' }));
+        const search = within(
+          await screen.findByRole('dialog', { name: 'シナリオを選ぶ' }),
+        );
+        const candidate = { name: new RegExp(scenario.name) };
+        expect(await search.findByRole('radio', candidate)).toBeVisible();
+
+        vi.mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
+          err({ message: `シナリオを検索できませんでした。${reason}` }),
+        );
+        const nameInput = search.getByRole('searchbox', {
+          name: 'シナリオ名で検索',
+        });
+        await user.type(nameInput, '灯火');
+        const alert = await search.findByRole(
+          'alert',
+          {},
+          // 検索は入力が止まってから始まる
+          { timeout: 5_000 },
+        );
+        expect(alert).toHaveTextContent(
+          `シナリオを検索できませんでした。${reason}再試行`,
+        );
+        expect(search.queryByRole('radio')).toBeNull();
+        expect(search.queryByText(/見つかりません/)).toBeNull();
+        expect(nameInput).toHaveValue('灯火');
+
+        await user.click(within(alert).getByRole('button', { name: '再試行' }));
+        expect(await search.findByRole('radio', candidate)).toBeVisible();
+        expect(search.queryByRole('alert')).toBeNull();
+        expect(searchScenariosForSessionAction).toHaveBeenLastCalledWith(
+          expect.objectContaining({ scenarioName: '灯火' }),
+        );
       }
     },
   );

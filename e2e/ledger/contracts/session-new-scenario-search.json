@@ -1,0 +1,57 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "招待した人が未プレイのシナリオだけに絞って返す。招待した人のプレイ状況を取得できないときは、未プレイ・保有・GM可能のどの絞り込みでも、名前で探しても ID で探しても、条件を確認できなかった失敗を返し、シナリオを返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-new.md",
+          "src/app/(main)/sessions/new/__tests__/scenarioSearchForSession.integration.test.ts",
+          "src/app/(main)/sessions/new/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインの呼び出しは、ログインが要る理由を付けた失敗を返し、シナリオを返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-new.md",
+          "src/app/(main)/sessions/new/__tests__/scenarioSearchForSession.integration.test.ts",
+          "src/app/(main)/sessions/new/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
