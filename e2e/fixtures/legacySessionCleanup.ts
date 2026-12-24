@@ -214,6 +214,8 @@ export const cleanupLegacySession = async (
         Number(right.table === 'game_sessions'),
     );
     await receipt.save('running', targets, null);
+    // GM の参加の行を消すと、DB のトリガーがセッションの GM を空にする。その変化だけを見込む。
+    let expectedSession = session;
     for (const target of targets) {
       // 記録先の差替えや保存不能も、次の削除を始める前に検出する。
       await receipt.save('running', targets, null);
@@ -221,7 +223,7 @@ export const cleanupLegacySession = async (
       if (
         !isDeepStrictEqual(
           await readSession(connection, context, sessionId),
-          session,
+          expectedSession,
         )
       )
         throw new Error('legacy sessionの所有者が削除前に変更されています。');
@@ -238,9 +240,9 @@ export const cleanupLegacySession = async (
           .from('game_sessions')
           .delete()
           .match(parentIdentity);
-        query = isNil(session.keeper_id)
+        query = isNil(expectedSession.keeper_id)
           ? query.is('keeper_id', null)
-          : query.eq('keeper_id', session.keeper_id);
+          : query.eq('keeper_id', expectedSession.keeper_id);
         const deleted = await query;
         if (!isNil(deleted.error))
           throw new Error('legacy sessionの削除に失敗しました。');
@@ -260,6 +262,11 @@ export const cleanupLegacySession = async (
         .maybeSingle();
       if (!isNil(remaining.error) || !isNil(remaining.data))
         throw new Error('legacy削除後の行が残っています。');
+      if (
+        target.table === 'session_participants' &&
+        target.identity.user_id === expectedSession.keeper_id
+      )
+        expectedSession = { ...expectedSession, keeper_id: null };
       target.status = 'removed';
       await receipt.save('running', targets, null);
     }

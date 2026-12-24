@@ -21,7 +21,11 @@ test(
     tag: ['@case:profile-logout', '@variant:recipient', '@binding:main'],
   },
   async ({ seedNotificationInbox, asActor }) => {
-    await seedNotificationInbox();
+    await seedNotificationInbox({
+      notifications: [
+        { type: 'APPLICATION_APPROVED', isRead: false, minutesAgo: 5 },
+      ],
+    });
     const page = await (await asActor('applicant')).newPage();
     const profile = new ProfilePage(page);
     await profile.goto();
@@ -50,7 +54,11 @@ test(
     ],
   },
   async ({ seedNotificationInbox, asActor }) => {
-    await seedNotificationInbox();
+    await seedNotificationInbox({
+      notifications: [
+        { type: 'APPLICATION_APPROVED', isRead: false, minutesAgo: 5 },
+      ],
+    });
     const page = await (await asActor('applicant')).newPage();
     await page.goto('/scenarios');
 

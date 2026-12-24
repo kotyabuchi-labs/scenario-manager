@@ -144,11 +144,26 @@ const setup = async () => {
         );
         if (deleting) {
           deleted.push(query);
-          if (!controls.noOp.has(table))
+          if (!controls.noOp.has(table)) {
             rows.set(
               table,
               current.filter((row) => !matches.includes(row)),
             );
+            // GM の参加の行が消えるとセッションの GM を空にする、DB のトリガーを再現する
+            if (table === 'session_participants')
+              rows.set(
+                'game_sessions',
+                (rows.get('game_sessions') ?? []).map((row) =>
+                  matches.some(
+                    ({ session_id, user_id }) =>
+                      session_id === row.game_session_id &&
+                      user_id === row.keeper_id,
+                  )
+                    ? { ...row, keeper_id: null }
+                    : row,
+                ),
+              );
+          }
         }
         const data = controls.override?.(query, matches);
         return {
@@ -339,6 +354,27 @@ describe('local専用UI session cleanup', () => {
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
       status: 'failed',
     });
+  });
+
+  it('GM の参加の行を消して GM が空になっても、session まで削除する', async () => {
+    const value = await setup();
+    await cleanupLegacySession(value.connection, value.context, ID);
+    expect(value.rows.get('game_sessions')).toEqual([]);
+    expect(value.deleted.at(-1)?.filters).toMatchObject({ keeper_id: null });
+  });
+
+  it('GM の参加の行を消す前に GM が空になったら、所有の変更として止める', async () => {
+    const value = await setup();
+    value.controls.hook = (query) => {
+      if (query.deleting && query.table === 'session_links')
+        value.rows.set('game_sessions', [
+          { ...value.session, keeper_id: null },
+        ]);
+    };
+    await expect(
+      cleanupLegacySession(value.connection, value.context, ID),
+    ).rejects.toThrow('delete:session_participants');
+    expect(value.rows.get('game_sessions')).toHaveLength(1);
   });
 
   it('keeper=nullの所有sessionも削除できる', async () => {
