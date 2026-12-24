@@ -32,9 +32,20 @@ test(
       const admin = page.getByRole('region', { name: '管理者設定' });
       await expect(admin).toBeVisible({ timeout: 30_000 });
       const save = admin.getByRole('button', { name: /保存/ });
+      // 保存中の表示は 0.8 秒で消える。押したあとに見に行くと、遅い環境では消えてから見ることがあるので、
+      // 押す前から描画のたびに見張る
+      const saving = page.waitForFunction(() =>
+        [...document.querySelectorAll('button[aria-disabled="true"]')].some(
+          (button) => button.textContent === '保存中...',
+        ),
+      );
       await save.click();
-      await expect(save).toHaveAttribute('aria-disabled', 'true');
-      await expect(save).toHaveText('保存', { timeout: 15_000 });
+      await saving;
+      await expect(admin.getByText('保存しました')).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(save).toHaveText('保存');
+      await expect(save).toHaveAttribute('aria-disabled', 'false');
     });
 
     await test.step('重複のフィードバックから統合先の詳細へのリンクを出す', async () => {

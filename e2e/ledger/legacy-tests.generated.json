@@ -8258,7 +8258,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-card-actions.spec.ts\",[\"フィードバック詳細でコメントを送り、運営は管理者設定を保存し、重複は統合先へ案内する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6d57fc11bc0a1ac68fec722f29481bb0f63d55dbb1ea925adefff79bb903d3fa",
+      "fingerprint": "026ec4367e3574255ff76e4d2803551c2eab65e34ab22443ffb3cffdba7dbc65",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-card-actions",
       "variant": "feedback-1920",
