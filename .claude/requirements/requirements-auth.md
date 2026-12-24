@@ -296,6 +296,10 @@
   kind: behavior
   status: active
   statement: 共通のヘッダーで認証または登録済みの利用者情報の問い合わせに失敗した場合、未ログインや新規登録の状態に切り替わらず、確認できなかった旨と再試行が表示される
+- id: auth.error.no-login-prompt
+  kind: behavior
+  status: active
+  statement: 利用者を確認できなかったときは、ログインを必要とする操作を選んでもログインの案内は開かず、確認できなかった旨が表示され、クイック操作にも「ログイン」は出ない
 ```
 
 ## 8. 非機能要件
@@ -340,6 +344,12 @@
   reason: 既定の行き先をホームに統一すると決めた（ユーザー確認 2026-12-20）
   rejected:
     - シナリオ一覧（/scenarios）: 旧要件の一部に残っていたが、今後の既定の行き先にはしない
+- id: auth.decision.unavailable-header
+  status: accepted
+  decision: 利用者を確認できないときは、ヘッダーのログインのボタンの場所に知らせと再試行を出し、再試行では画面ごと読み直す。PC より狭い幅では、その間だけ配色の切り替えを出さない
+  reason: ログイン済みかもしれない人にログインや新規登録を案内しないため。画面の中身も利用者が分からないまま描かれているので、ヘッダーだけでなく全体を取り直す。狭い幅では知らせと配色の切り替えが並ばない
+  rejected:
+    - ヘッダーだけを取り直す: 画面の中身のエラーが残り、もう一度再試行を押すことになる
 - id: auth.decision.removed-routes
   status: accepted
   decision: /login と /signup は廃止したままにし、直接開くと404を表示する

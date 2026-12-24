@@ -11,6 +11,7 @@ import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { NotificationBellLink } from '@/components/blocks/NotificationBell';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
@@ -39,7 +40,8 @@ const navItems: NavItem[] = [
  */
 export const GlobalHeader = () => {
   const pathname = usePathname();
-  const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
+  const { user, discordMeta, isLoading, isAuthenticated, isUnavailable } =
+    useAuth();
   const { login } = useDiscordAuth();
   const openAuthPrompt = useAuthPrompt();
 
@@ -106,7 +108,8 @@ export const GlobalHeader = () => {
 
       {/* ユーザー操作 */}
       <div className={styles.userArea}>
-        <ToneToggle />
+        {/* 知らせと再試行を収める幅を空けるため、確認できないときは配色の切り替えを出さない */}
+        {isUnavailable ? null : <ToneToggle />}
         {isLoggedIn ? (
           <>
             {showScenarioRegisterButton && (
@@ -146,6 +149,8 @@ export const GlobalHeader = () => {
               </Link>
             )}
           </>
+        ) : isUnavailable ? (
+          <ViewerUnavailable />
         ) : (
           <Button
             type="button"

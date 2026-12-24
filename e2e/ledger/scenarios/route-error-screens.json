@@ -1,11 +1,11 @@
 [
   {
     "scenarioId": "route-error-screens",
-    "title": "3ルートのエラー表示と再試行",
+    "title": "4ルートのエラー表示と再試行",
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
-        "title": "募集、セッション、公開プロフィールのエラーを表示し、各再試行からretryを呼ぶ",
+        "title": "ホーム、募集、セッション、公開プロフィールのエラーを表示し、各再試行からretryを呼ぶ",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",
@@ -38,6 +38,16 @@
           },
           {
             "target": "error:src/app/(main)/users/[id]/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2997ae977e70997efc7c67b137470bdec16c114e31ce82aee19e0143b93c43fd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/home/error.tsx",
             "aspect": "render",
             "layer": "storybook"
           }

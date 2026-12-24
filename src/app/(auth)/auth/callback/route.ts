@@ -64,9 +64,10 @@ export const GET = async (request: Request) => {
         const cookieStore = await cookies();
         cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
 
-        const { data: existingUser } = await selectCurrentUser(supabase)
-          .select('user_id, nickname, image')
-          .maybeSingle();
+        const { data: existingUser, error: lookupError } =
+          await selectCurrentUser(supabase)
+            .select('user_id, nickname, image')
+            .maybeSingle();
 
         const discordMeta = {
           avatarUrl: authUser.user_metadata?.avatar_url ?? undefined,
@@ -94,6 +95,16 @@ export const GET = async (request: Request) => {
             redirectTo: '/home',
             isNewUser: false,
             nickname: existingUser.nickname,
+          });
+        }
+
+        // 登録済みか分からない。ログインはできているので画面に戻し、共通のヘッダーで知らせる
+        if (!isNil(lookupError)) {
+          logger.error`利用者情報の取得に失敗しました: ${lookupError}`;
+          return createPopupResponse({
+            type: 'success',
+            redirectTo: '/home',
+            isNewUser: false,
           });
         }
 

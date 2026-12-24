@@ -37,7 +37,7 @@
 
 - 画面ごとの失敗の表示: 機能ごとの要件定義書の ## 7
 - ログインと初回の登録の流れ: [requirements-auth.md](requirements-auth.md)、[requirements-profile.md](requirements-profile.md) の 5.4
-- ログインした直後に登録済みかどうかを調べる処理の失敗: GitHub Issue #218
+- ログインした直後に登録済みかどうかを調べる処理の失敗と、共通のヘッダー・ホームの表示: [requirements-auth.md](requirements-auth.md) の `auth.signup.lookup-failure`・`auth.error.*`
 
 ## 4. 利用者の流れ
 

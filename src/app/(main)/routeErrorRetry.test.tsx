@@ -4,6 +4,7 @@ import { ErrorBoundary } from 'next/dist/client/components/error-boundary';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import HomeError from './home/error';
 import NotificationsError from './notifications/error';
 import RecruitmentsError from './recruitments/error';
 import SessionsError from './sessions/error';
@@ -33,6 +34,7 @@ describe('画面を取得できなかったときの「再試行」', () => {
 
   // 取得に失敗するのはサーバー側なので、境界の状態を戻すだけでは同じ失敗を描き直すことになる
   it.each<[string, ErrorComponent]>([
+    ['ホーム', HomeError as ErrorComponent],
     ['通知', NotificationsError as ErrorComponent],
     ['募集', RecruitmentsError as ErrorComponent],
     ['セッション', SessionsError as ErrorComponent],

@@ -2,6 +2,7 @@ import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
+import HomeError from '../error';
 import HomeLoading from '../loading';
 import {
   mockActivities,
@@ -14,7 +15,6 @@ import {
 } from './_mocks';
 import { HomeDashboard } from './HomeDashboard';
 import { HomeGuest } from './HomeGuest';
-import { HomeUnavailable } from './HomeUnavailable';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -109,7 +109,7 @@ export const Medium: Story = {
 
 export const Unavailable: Story = {
   name: 'ホームの取得失敗',
-  render: () => <HomeUnavailable />,
+  render: () => <HomeError error={null} retry={() => {}} />,
 };
 
 export const Loading: Story = {

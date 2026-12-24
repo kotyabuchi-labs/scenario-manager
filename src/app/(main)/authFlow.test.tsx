@@ -56,21 +56,32 @@ const avatarPath = (userId: string, hash: string) =>
 const ANSWERED_AT = '2026-12-24T00:00:00Z';
 const AUTHORIZE_URL = 'https://auth.example/authorize';
 
-const { bucket, cookieJar, router, server, signInWithOAuth } = vi.hoisted(
-  () => ({
-    /** ブラウザーが持つ Cookie。コールバックが残し、共通の外枠が読む */
-    cookieJar: new Map<string, string>(),
-    bucket: { put: vi.fn(), delete: vi.fn() },
-    router: { push: vi.fn(), refresh: vi.fn() },
-    signInWithOAuth: vi.fn(),
-    /** 認証サーバーと users テーブルの代わり */
-    server: {
-      isSignedIn: false,
-      discordAvatarUrl: null as string | null,
-      row: null as UserRow | null,
-    },
-  }),
-);
+const {
+  authListeners,
+  bucket,
+  cookieJar,
+  reloadPage,
+  router,
+  server,
+  signInWithOAuth,
+} = vi.hoisted(() => ({
+  /** ブラウザーが持つ Cookie。コールバックが残し、共通の外枠が読む */
+  cookieJar: new Map<string, string>(),
+  bucket: { put: vi.fn(), delete: vi.fn() },
+  router: { push: vi.fn(), refresh: vi.fn() },
+  reloadPage: vi.fn(),
+  signInWithOAuth: vi.fn(),
+  /** 認証サーバーと users テーブルの代わり */
+  server: {
+    isSignedIn: false,
+    discordAvatarUrl: null as string | null,
+    row: null as UserRow | null,
+    /** 問い合わせを失敗させる相手 */
+    failing: null as 'auth' | 'users' | null,
+  },
+  /** 画面を開いたあとの、認証状態の変化を受け取る関数 */
+  authListeners: new Set<(event: string) => void>(),
+}));
 
 const buildClient = () => ({
   auth: {
@@ -81,23 +92,29 @@ const buildClient = () => ({
     },
     getUser: async () => ({
       data: {
-        user: server.isSignedIn
-          ? {
-              id: 'auth-1',
-              identities: [],
-              user_metadata: {
-                avatar_url: server.discordAvatarUrl,
-                full_name: 'haruka',
-                custom_claims: { global_name: 'はるか' },
-              },
-            }
-          : null,
+        user:
+          server.isSignedIn && server.failing !== 'auth'
+            ? {
+                id: 'auth-1',
+                identities: [],
+                user_metadata: {
+                  avatar_url: server.discordAvatarUrl,
+                  full_name: 'haruka',
+                  custom_claims: { global_name: 'はるか' },
+                },
+              }
+            : null,
       },
-      error: null,
+      error: server.failing === 'auth' ? new Error('fetch failed') : null,
     }),
-    onAuthStateChange: () => ({
-      data: { subscription: { unsubscribe: () => {} } },
-    }),
+    onAuthStateChange: (listener: (event: string) => void) => {
+      authListeners.add(listener);
+      return {
+        data: {
+          subscription: { unsubscribe: () => authListeners.delete(listener) },
+        },
+      };
+    },
   },
   rpc: (name: string, params?: RegisterParams) => {
     if (name === 'register_current_user') {
@@ -115,10 +132,10 @@ const buildClient = () => ({
       return Promise.resolve({ error: null });
     return {
       select: () => ({
-        maybeSingle: async () => ({
-          data: server.isSignedIn ? server.row : null,
-          error: null,
-        }),
+        maybeSingle: async () =>
+          server.failing === 'users'
+            ? { data: null, error: { message: 'db', code: '57014' } }
+            : { data: server.isSignedIn ? server.row : null, error: null },
       }),
     };
   },
@@ -154,6 +171,7 @@ vi.mock('next/headers', () => ({
       cookieJar.set(name, value),
   }),
 }));
+vi.mock('@/lib/reloadPage', () => ({ reloadPage }));
 vi.mock('next/navigation', () => ({
   usePathname: () => window.location.pathname,
   useRouter: () => router,
@@ -268,7 +286,9 @@ beforeEach(() => {
     isSignedIn: false,
     discordAvatarUrl: null,
     row: null,
+    failing: null,
   });
+  authListeners.clear();
   cookieJar.clear();
   window.sessionStorage.clear();
   signInWithOAuth.mockResolvedValue({
@@ -546,6 +566,141 @@ describe('認証のあと', () => {
       expect(await userMenu()).toBeVisible();
     },
   );
+});
+
+describe('利用者を確認できないとき', () => {
+  const FAILURE = '利用者を確認できませんでした';
+  const expectUnavailableHeaders = async () => {
+    expect(headers()).toHaveLength(2);
+    for (const header of headers()) {
+      expect(await within(header).findByText(FAILURE)).toBeVisible();
+      expect(
+        within(header).getByRole('button', { name: '再試行' }),
+      ).toBeVisible();
+      expect(
+        within(header).queryByRole('button', { name: 'ログイン' }),
+      ).toBeNull();
+    }
+    expect(screen.queryByRole('dialog')).toBeNull();
+  };
+  const retry = async (user: ReturnType<typeof userEvent.setup>) => {
+    const [button] = screen.getAllByRole('button', { name: '再試行' });
+    if (isNil(button)) throw new Error('再試行のボタンがありません');
+    await user.click(button);
+    expect(reloadPage).toHaveBeenCalledOnce();
+    reloadPage.mockClear();
+    cleanup();
+    await openPage(currentUrl());
+  };
+
+  it(
+    '認証から戻ったあとに登録済みか調べられなければ、登録も DM の確認も開かず、再試行で続きへ進める',
+    { meta: { criteria: ['auth.signup.lookup-failure'] } },
+    async () => {
+      for (const isRegistered of [true, false]) {
+        cleanup();
+        server.isSignedIn = false;
+        server.row = null;
+        if (isRegistered) register(null, null);
+        const user = await openPage('/scenarios');
+        server.failing = 'users';
+
+        await returnFromDiscord('discord-auth');
+
+        await expectUnavailableHeaders();
+        await retry(user);
+        await expectUnavailableHeaders();
+
+        server.failing = null;
+        await retry(user);
+        expect(
+          await screen.findByRole('dialog', {
+            name: isRegistered ? 'Discordの通知' : 'プロフィール設定',
+          }),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText(FAILURE)).toBeNull());
+      }
+    },
+  );
+
+  it(
+    '認証か利用者情報の問い合わせに失敗しても、外枠は未ログインの表示にならず、ログインを案内しない',
+    {
+      meta: {
+        criteria: [
+          'auth.error.global-state-unknown',
+          'auth.error.no-login-prompt',
+        ],
+      },
+    },
+    async () => {
+      register();
+      signIn();
+      for (const failing of ['auth', 'users'] as const) {
+        cleanup();
+        server.failing = failing;
+        const user = await openPage('/scenarios');
+        await expectUnavailableHeaders();
+
+        // ログインが要る操作でも、ログインは案内しない
+        const [home] = screen.getAllByRole('link', { name: 'ホーム' });
+        if (isNil(home)) throw new Error('ホームのリンクがありません');
+        await user.click(home);
+        expect(
+          await screen.findByText(
+            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          ),
+        ).toBeVisible();
+        await expectUnavailableHeaders();
+
+        // PC とスマホのクイック操作
+        const quickActions = screen.getAllByRole('button', {
+          name: 'メニューを開く',
+        });
+        expect(quickActions).toHaveLength(2);
+        for (const quickAction of quickActions) {
+          await user.click(quickAction);
+          expect(
+            await screen.findByRole('button', { name: 'シナリオ検索' }),
+          ).toBeInTheDocument();
+          expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull();
+          await user.keyboard('{Escape}');
+        }
+
+        server.failing = null;
+        await retry(user);
+        expect(await userMenu()).toBeInTheDocument();
+        expect(screen.queryByText(FAILURE)).toBeNull();
+      }
+    },
+  );
+
+  it('画面を開いたあとの取り直しに失敗しても、分かっていた利用者の表示は変えず、分からなければ確認できなかったと出す', async () => {
+    const refetch = () =>
+      act(async () => {
+        for (const listener of authListeners) listener('SIGNED_IN');
+      });
+    for (const failing of ['auth', 'users'] as const) {
+      cleanup();
+      server.failing = null;
+      server.isSignedIn = false;
+      register();
+      await openPage('/scenarios');
+      signIn();
+      server.failing = failing;
+      await refetch();
+      await expectUnavailableHeaders();
+
+      server.failing = null;
+      await refetch();
+      expect(await userMenu()).toBeInTheDocument();
+
+      server.failing = failing;
+      await refetch();
+      expect(await userMenu()).toBeInTheDocument();
+      expect(screen.queryByText(FAILURE)).toBeNull();
+    }
+  });
 });
 
 describe('Discord のアイコン', () => {

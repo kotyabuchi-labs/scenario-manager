@@ -11,6 +11,7 @@ import {
 import { isNil } from 'ramda';
 
 import { selectCurrentUser } from '@/db/helpers';
+import { isAuthUnavailable } from '@/lib/authError';
 import { createClient } from '@/lib/supabase/client';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 
@@ -39,6 +40,8 @@ type AuthContextType = {
   isLoading: boolean;
   isAuthenticated: boolean;
   isNewUser: boolean;
+  /** 認証か利用者情報の問い合わせに失敗し、ログインしているか・登録済みかが分からない */
+  isUnavailable: boolean;
   setUser: (user: AuthUser) => void;
   clearUser: () => void;
 };
@@ -49,12 +52,14 @@ type AuthProviderProps = {
   children: ReactNode;
   initialUser?: AuthUser | null;
   initialDiscordMeta?: DiscordMeta | null;
+  initialIsUnavailable?: boolean;
 };
 
 export const AuthProvider = ({
   children,
   initialUser = null,
   initialDiscordMeta = null,
+  initialIsUnavailable = false,
 }: AuthProviderProps) => {
   const [user, setUserState] = useState<AuthUser | null>(initialUser);
   const [discordMeta, setDiscordMeta] = useState<DiscordMeta | null>(
@@ -64,16 +69,28 @@ export const AuthProvider = ({
     isNil(initialUser) && isNil(initialDiscordMeta),
   );
 
+  const [isLookupFailed, setIsLookupFailed] = useState(initialIsUnavailable);
+
   // 認証状態からユーザー情報を取得する関数
   const fetchUserFromAuth = useCallback(async () => {
     const supabase = createClient();
     const {
       data: { user: authUser },
+      error: authError,
     } = await supabase.auth.getUser();
+
+    // 未ログインとも未登録とも確認できていないので、分かっていた利用者の表示は変えない。
+    // ログの出力先はサーバー側だけなので（instrumentation.ts）、ここでは記録しない
+    if (isAuthUnavailable(authError)) {
+      setIsLookupFailed(true);
+      setIsLoading(false);
+      return;
+    }
 
     if (!authUser) {
       setUserState(null);
       setDiscordMeta(null);
+      setIsLookupFailed(false);
       setIsLoading(false);
       return;
     }
@@ -83,9 +100,8 @@ export const AuthProvider = ({
       .select('user_id, discord_account_id, nickname, image, role')
       .maybeSingle();
 
-    // 登録済みか確認できていないので、初回の登録を案内せず、今の表示を保つ。
-    // ログの出力先はサーバー側だけなので（instrumentation.ts）、ここでは記録しない
     if (!isNil(error)) {
+      setIsLookupFailed(true);
       setIsLoading(false);
       return;
     }
@@ -110,11 +126,13 @@ export const AuthProvider = ({
         displayName: authUser.user_metadata?.full_name ?? null,
       });
     }
+    setIsLookupFailed(false);
     setIsLoading(false);
   }, []);
 
   // 初期値がある場合は設定、ない場合は認証状態を監視
   useEffect(() => {
+    setIsLookupFailed(initialIsUnavailable);
     if (!isNil(initialUser) || !isNil(initialDiscordMeta)) {
       setUserState(initialUser);
       setDiscordMeta(initialDiscordMeta);
@@ -132,6 +150,7 @@ export const AuthProvider = ({
       } else if (event === 'SIGNED_OUT') {
         setUserState(null);
         setDiscordMeta(null);
+        setIsLookupFailed(false);
         setIsLoading(false);
       }
     });
@@ -139,7 +158,12 @@ export const AuthProvider = ({
     return () => {
       subscription.unsubscribe();
     };
-  }, [initialUser, initialDiscordMeta, fetchUserFromAuth]);
+  }, [
+    initialUser,
+    initialDiscordMeta,
+    initialIsUnavailable,
+    fetchUserFromAuth,
+  ]);
 
   const setUser = (newUser: AuthUser) => {
     setUserState(newUser);
@@ -157,6 +181,7 @@ export const AuthProvider = ({
     isLoading,
     isAuthenticated: !isNil(user),
     isNewUser: isNil(user) && !isNil(discordMeta),
+    isUnavailable: isLookupFailed && isNil(user) && isNil(discordMeta),
     setUser,
     clearUser,
   };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import HomeError from './home/error';
 import RecruitmentError from './recruitments/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
@@ -9,12 +10,19 @@ import type { Meta, StoryObj } from '@storybook/react';
 const routeError = new Error('Storybookでエラー画面を表示するためのデータ');
 
 const RouteErrorScreens = () => {
+  const [homeRetries, setHomeRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
   return (
     <main>
+      <section aria-label="ホーム" data-retry-count={homeRetries}>
+        <HomeError
+          error={routeError}
+          retry={() => setHomeRetries((count) => count + 1)}
+        />
+      </section>
       <section aria-label="募集" data-retry-count={recruitmentRetries}>
         <RecruitmentError
           error={routeError}
