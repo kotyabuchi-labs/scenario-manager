@@ -1,4 +1,4 @@
-# セッション履歴（取得失敗時の振る舞い） 要件定義書
+# セッション履歴（取得失敗時の振る舞いと完了日） 要件定義書
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
@@ -16,11 +16,11 @@
 
 ### 対象
 
-過去のセッションの一覧・履歴の集計・詳細の取得失敗。
+過去のセッションの一覧・履歴の集計・詳細の取得失敗と、詳細の完了日の年の表示。
 
 ### 範囲外
 
-通常の履歴表示は [旧 v1 要件](requirements-v1.md) を参照する。セッションの閲覧権限は [セッションの共通要件](requirements-sessions.md) が持つ。
+そのほかの通常の履歴表示は [旧 v1 要件](requirements-v1.md) を参照する。セッションの閲覧権限は [セッションの共通要件](requirements-sessions.md) が持つ。
 
 ## 4. 利用者の流れ
 
@@ -29,6 +29,13 @@
 ## 5. 機能要件
 
 失敗時の振る舞いは ## 7 が正本。
+
+```criteria
+- id: sessions.history.detail.completed-date-year
+  kind: behavior
+  status: active
+  statement: 完了したセッションの詳細で、完了した日が日本時間で今年でないときは、年も付けて「2025年11月22日に完了」の形で表示する
+```
 
 ## 6. 業務ルールと不変条件
 
@@ -55,7 +62,16 @@
 
 ## 9. 決定事項
 
-共通の判断は [共通エラーハンドリング](requirements-common.md) を参照する。
+エラーの共通の判断は [共通エラーハンドリング](requirements-common.md) を参照する。
+
+```decisions
+- id: sessions.decision.history-completed-date-year
+  status: accepted
+  decision: 完了日は、今年でないときだけ年も出す
+  reason: 月日だけだと、1年以上前のセッションが最近のものに見える（ユーザー確認 2026-12-24）
+  rejected:
+    - いつも年を出す: ほとんどの日付は今年なので、表示が長くなるだけになる
+```
 
 ## 10. 未決定事項
 

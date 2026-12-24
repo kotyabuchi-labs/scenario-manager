@@ -14,6 +14,11 @@ const mergeGroupRef = z
   .regex(
     /^refs\/heads\/gh-readonly-queue\/(main|develop)\/pr-[1-9]\d*-[0-9a-f]{40}(?:[0-9a-f]{24})?$/,
   );
+/** キューの取り込み先で決まる実行方針。main は本番に出るので全件を流す。 */
+export const mergeGroupExecution = (eventRef: string) =>
+  eventRef.startsWith('refs/heads/gh-readonly-queue/develop/')
+    ? 'static-only'
+    : 'full-required';
 const gitRef = z
   .string()
   .refine(
@@ -103,7 +108,8 @@ export const githubEventPolicySchema = z
       eventRef: pullRef,
       staticBase: comparison,
       impactBase: gitShaSchema,
-      execution: z.literal('changed-plus-smoke'),
+      // develop 向けは、関係を判断できない分を定期の全件に回す（direct-plus-smoke）。
+      execution: z.enum(['changed-plus-smoke', 'direct-plus-smoke']),
     }),
     z.strictObject({
       ...policyCommon,
@@ -119,7 +125,8 @@ export const githubEventPolicySchema = z
       eventRef: mergeGroupRef,
       staticBase: comparison,
       impactBase: z.null(),
-      execution: z.literal('full-required'),
+      // develop のキューは台帳・lint・型だけを確かめ、全件は定期実行に任せる（static-only）。
+      execution: z.enum(['full-required', 'static-only']),
     }),
     z.strictObject({
       ...selfPolicy,
@@ -150,6 +157,14 @@ export const githubEventPolicySchema = z
         code: 'custom',
         message: 'GitHubイベントの比較SHAが不正です',
       });
+    if (
+      policy.event === 'merge_group' &&
+      policy.execution !== mergeGroupExecution(policy.eventRef)
+    )
+      context.addIssue({
+        code: 'custom',
+        message: 'マージキューの実行方針が取り込み先と一致しません',
+      });
   });
 
 export const githubPushBootstrapApprovalSchema = z.strictObject({
@@ -162,4 +177,10 @@ export const githubPushBootstrapApprovalSchema = z.strictObject({
 });
 
 type GithubEventPolicy = z.infer<typeof githubEventPolicySchema>;
+
+/** 差分を選ばず、計画を全件で組み立てる実行方針か。static-only で流さないことは分割の側で決める。 */
+export const isFullPlanExecution = (
+  execution: GithubEventPolicy['execution'] | undefined,
+) => execution === 'full-required' || execution === 'static-only';
+
 export type { GithubEventPolicy };

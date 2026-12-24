@@ -1,11 +1,22 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reviewForScenario, spoilerReviewForScenario } from './fixtures';
 import { ReviewCard } from './ReviewCard';
 
 describe('ReviewCard（ユーザー詳細）', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      now: new Date('2026-12-10T03:00:00Z'),
+      toFake: ['Date'],
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('シナリオへのリンクと星評価、役割、投稿した月日を表示する', () => {
     render(<ReviewCard {...reviewForScenario} />);
 

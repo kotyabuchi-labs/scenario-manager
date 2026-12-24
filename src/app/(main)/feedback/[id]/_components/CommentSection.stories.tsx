@@ -1,8 +1,13 @@
+import { expect, mocked } from 'storybook/test';
+
 import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
+import { createCommentAction } from '../../actions';
+import { COMMENT_FAILED_MESSAGE } from '../../messages';
 import { CommentSection } from './CommentSection';
 
 import { AuthProvider } from '@/context';
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthUser } from '@/context';
@@ -53,3 +58,38 @@ export const NotLoggedIn: Story = {
 };
 
 export const Empty: Story = { name: '空', args: { comments: [] } };
+
+export const Sending: Story = {
+  name: '送信中',
+  beforeEach: () => {
+    mocked(createCommentAction).mockReturnValueOnce(
+      new Promise(() => undefined),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'コメント' });
+    await userEvent.type(input, '応援しています');
+    await userEvent.click(canvas.getByRole('button', { name: 'コメントする' }));
+    await expect(await canvas.findByText('応援しています')).toBeVisible();
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveAttribute('readonly');
+  },
+};
+
+export const SendFailed: Story = {
+  name: '送信に失敗',
+  beforeEach: () => {
+    mocked(createCommentAction).mockResolvedValueOnce(
+      err({ message: COMMENT_FAILED_MESSAGE }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'コメント' });
+    await userEvent.type(input, '応援しています');
+    await userEvent.click(canvas.getByRole('button', { name: 'コメントする' }));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      COMMENT_FAILED_MESSAGE,
+    );
+    await expect(input).toHaveValue('応援しています');
+  },
+};

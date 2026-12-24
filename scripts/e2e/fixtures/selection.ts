@@ -51,9 +51,16 @@ export const impactRulesFixture: ImpactRules = {
       paths: [
         { kind: 'directory', path: 'src/components/elements/Button' },
         { kind: 'directory', path: 'e2e/ledger' },
+        { kind: 'file', path: 'pnpm-lock.yaml' },
+      ],
+    },
+    {
+      id: 'environment',
+      reason: 'テストの環境そのものの変更を全件確認する。',
+      isEnvironment: true,
+      paths: [
         { kind: 'directory', path: 'e2e/fixtures' },
         { kind: 'file', path: 'tsconfig.json' },
-        { kind: 'file', path: 'pnpm-lock.yaml' },
       ],
     },
   ],
@@ -61,6 +68,7 @@ export const impactRulesFixture: ImpactRules = {
     {
       id: 'database',
       reason: 'DBと利用側の動作を確認する。',
+      isEnvironment: true,
       paths: [{ kind: 'directory', path: 'supabase/migrations' }],
     },
   ],

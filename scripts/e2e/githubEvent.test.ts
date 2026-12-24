@@ -41,8 +41,12 @@ const pullRequest = (
     },
   });
 
-const mergeGroup = (base: string, head: string, pr = 42) => {
-  const ref = `refs/heads/gh-readonly-queue/main/pr-${pr}-${'b'.repeat(40)}`;
+const mergeGroup = (
+  base: string,
+  head: string,
+  branch: 'main' | 'develop' = 'main',
+) => {
+  const ref = `refs/heads/gh-readonly-queue/${branch}/pr-42-${'b'.repeat(40)}`;
   return parseGithubEvent({
     name: 'merge_group',
     context: { ...events.merge_group.context, sha: head, ref },
@@ -52,6 +56,7 @@ const mergeGroup = (base: string, head: string, pr = 42) => {
         ...events.merge_group.payload.merge_group,
         head_sha: head,
         head_ref: ref,
+        base_ref: `refs/heads/${branch}`,
         base_sha: base,
       },
     },
@@ -366,6 +371,44 @@ describe('GitHubイベントを実Gitへ固定する', { timeout: 30_000 }, () =
         event: mergeGroup('f'.repeat(40), head),
       }),
     ).toThrow();
+  });
+
+  it('developのキューは全件を流さず、静的検査だけの方針にする', () => {
+    const { root, commit } = createRepo();
+    const base = commit('develop tip');
+    const head = commit('queue group');
+    const policy = resolveGithubEventPolicy({
+      root,
+      event: mergeGroup(base, head, 'develop'),
+    });
+    expect(policy).toMatchObject({
+      event: 'merge_group',
+      staticBase: { kind: 'comparison', sha: base },
+      impactBase: null,
+      execution: 'static-only',
+    });
+    // 保存した方針の書き換えで、mainのキューを軽い検査にすり替えられない。
+    expect(() =>
+      githubEventPolicySchema.parse({
+        ...policy,
+        eventRef: policy.eventRef.replace('/develop/', '/main/'),
+      }),
+    ).toThrow('実行方針');
+    expect(() =>
+      githubEventPolicySchema.parse({ ...policy, execution: 'full-required' }),
+    ).toThrow('実行方針');
+  });
+
+  it('develop向けのPRだけを、直接関係するテストの方針にする', () => {
+    const { root, commit } = createRepo();
+    const base = commit('base');
+    const head = commit('PR branch');
+    const execution = (ref: string) =>
+      resolveGithubEventPolicy({ root, event: pullRequest(base, head, ref) })
+        .execution;
+    expect(execution('develop')).toBe('direct-plus-smoke');
+    expect(execution('main')).toBe('changed-plus-smoke');
+    expect(execution(prerequisiteBranch)).toBe('changed-plus-smoke');
   });
 
   it('壊れたpush before objectをmissingとして扱わない', () => {

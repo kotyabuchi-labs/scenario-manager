@@ -128,7 +128,11 @@
 - id: users.profile.last-login
   kind: behavior
   status: active
-  statement: 左の面の利用開始の後ろに、最後にログインした日を日本時間で「・最終ログイン 12月3日」の形で表示する
+  statement: 左の面の利用開始の後ろに、最後にログインした日を日本時間で「・最終ログイン 12月3日」（今年の日付のとき）の形で表示する
+- id: users.profile.last-login-year
+  kind: behavior
+  status: active
+  statement: 最後にログインした日が、日本時間で今年でないときは、年も付けて「・最終ログイン 2025年12月3日」の形で表示する
 - id: users.profile.last-login-none
   kind: behavior
   status: active
@@ -216,6 +220,10 @@
   kind: behavior
   status: active
   statement: 「書いたレビュー」の節に、本人が書いたレビューが書いた日時の新しい順に、件数と一緒に表示される。各レビューにはシナリオ名・星の評価・書いた日付・本文が表示される
+- id: users.reviews.date-year
+  kind: behavior
+  status: active
+  statement: レビューを書いた日が、日本時間で今年でないときは、年も付けて「2025年11月9日」の形で表示する
 - id: users.reviews.role
   kind: behavior
   status: active
@@ -383,6 +391,18 @@
   reason: モックにあり、募集の主催者が相手が最近使っているかを判断する材料になる。今は記録する処理が無いので作る（ユーザー確認 2026-12-19）
   rejected:
     - 表示をやめる: 判断の材料が無くなる
+- id: users.decision.last-login-year
+  status: accepted
+  decision: 最終ログインの日付は、今年でないときだけ年も出す
+  reason: 月日だけだと、1年以上前のログインが最近のものに見える（ユーザー確認 2026-12-24）
+  rejected:
+    - いつも年を出す: ほとんどの日付は今年なので、表示が長くなるだけになる
+- id: users.decision.review-date-year
+  status: accepted
+  decision: 書いたレビューの日付も、最終ログインと同じく、今年でないときだけ年も出す
+  reason: 月日だけだと、1年以上前の感想が最近のものに見える（ユーザー確認 2026-12-24）
+  rejected:
+    - いつも年を出す: ほとんどの日付は今年なので、表示が長くなるだけになる
 - id: users.decision.last-login-recording
   status: accepted
   decision: 最終ログインは、Discord の認証が終わるたびに今の時刻へ書き換える。初回は、登録で行を作った時を最初のログインとする。記録に失敗してもログインは成功させ、失敗はログにだけ残す。記録を始める前から登録していた人は、次にログインするまで最終ログインを出さない
