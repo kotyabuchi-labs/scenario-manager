@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
+import { mockShellWidth, WIDE } from './mockShellWidth';
 import { createQueryTestWrapper, createTestQueryClient } from './queryClient';
 
 import {
@@ -26,9 +27,9 @@ import type {
 /** サーバーが決めた日本時間の今日 */
 export const TODAY = '2026-12-10';
 
-/** 2ペインに切り替わる本体の幅（1072px）の境目 */
-export const WIDE = 1072;
-export const NARROW = 1071;
+/** 2ペインに切り替わる幅（WIDE）の1px 手前 */
+export const NARROW = WIDE - 1;
+export { WIDE };
 
 /** テストの中で番号から作る、URL に使える形のセッション ID */
 export const sessionId = (number: number) =>
@@ -173,13 +174,7 @@ export const setupSessionsBrowse = ({
       (await respond?.(new URL(String(input), 'http://localhost'))) ??
       defaultApi(input),
   );
-  // 幅を測るのは外枠だけ。ほかの要素は jsdom の既定（大きさ0）のままにする
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
-    function (this: Element) {
-      const isShell = !isNil(this.querySelector(':scope > [data-pane-open]'));
-      return new DOMRect(0, 0, isShell ? width : 0, 0);
-    },
-  );
+  mockShellWidth(width);
 
   let close: (() => void) | undefined;
   /** URL を開き直す。画面の状態も取得の結果も残らない */
