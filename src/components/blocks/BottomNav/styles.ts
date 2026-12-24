@@ -6,7 +6,7 @@ export const navWrapper = css({
   bottom: '[var(--mobile-bottom-nav-gap)]',
   left: '4',
   right: '4',
-  zIndex: 'modal',
+  zIndex: 'fixed',
   display: 'flex',
   alignItems: 'center',
   gap: '2.5',
@@ -289,7 +289,8 @@ export const speedDial_overlay = cva({
   base: {
     position: 'fixed',
     inset: '0',
-    zIndex: 'overlay',
+    // navWrapper と同じ段に置き、DOM で後に来る navWrapper を手前に出す
+    zIndex: 'fixed',
     bg: 'overlay.backdrop',
     border: 'none',
     appearance: 'none',
