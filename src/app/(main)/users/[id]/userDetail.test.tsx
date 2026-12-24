@@ -282,6 +282,7 @@ const setUp = () => {
   Element.prototype.scrollIntoView = vi.fn();
 };
 const tearDown = () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 };
 beforeEach(setUp);
@@ -518,11 +519,37 @@ describe('プロフィールの面', () => {
       },
     },
     async () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
       // どちらも UTC では前日（前月）にあたる時刻
       await openPage();
       expect(
         profile().getByText('2026年11月から利用・最終ログイン 12月3日'),
       ).toBeVisible();
+    },
+  );
+
+  it(
+    '最終ログインが今年でなければ年も表示し、今年かどうかは日本時間で決める',
+    { meta: { criteria: ['users.profile.last-login-year'] } },
+    async () => {
+      // 日本時間では 2027年1月1日 0:30
+      const now = new Date('2026-12-31T15:30:00Z');
+      await forEachCase(
+        [
+          ['2026-12-31T14:59:00', '2026年12月31日'],
+          ['2026-12-31T15:00:00', '1月1日'],
+        ] as const,
+        async ([lastlogin_at, date]) => {
+          vi.useFakeTimers({ now, toFake: ['Date'] });
+          await openPage({ user: { lastlogin_at } });
+          expect(
+            profile().getByText(`2026年11月から利用・最終ログイン ${date}`),
+          ).toBeVisible();
+        },
+      );
     },
   );
 
