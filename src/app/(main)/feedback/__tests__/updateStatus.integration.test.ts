@@ -5,12 +5,18 @@ import { describe, expect, test, vi } from 'vitest';
 import { updateStatusAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import {
+  feedbackIdOf,
+  readFeedbackRows,
+} from '@/__tests__/helpers/integrationFeedback';
 import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
 const TARGET = 'action:src/app/(main)/feedback/actions.ts#updateStatusAction';
+/** 履歴の日時が保存した時刻とみなせる差。 */
+const SAVED_WITHIN_MS = 60_000;
 const FEEDBACK = { feedback: { status: 'NEW' } } as const;
 const denied = [
   { variant: 'anonymous', message: 'ログインが必要です' },
@@ -19,22 +25,15 @@ const denied = [
 ] as const;
 
 /** 運営のJWTで、投稿とその状態の履歴を読む。 */
-const snapshot = async ({
-  actors,
-  feedback,
-}: NotificationIntegrationFixture) => {
-  if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
-  const { client } = actors.moderator;
+const snapshot = async (fixture: NotificationIntegrationFixture) => {
+  const feedbackId = feedbackIdOf(fixture);
+  const { client } = fixture.actors.moderator;
   const [row, history] = await Promise.all([
-    client
-      .from('feedbacks')
-      .select('*')
-      .eq('feedback_id', feedback.feedbackId)
-      .single(),
+    client.from('feedbacks').select('*').eq('feedback_id', feedbackId).single(),
     client
       .from('feedback_status_history')
       .select('*')
-      .eq('feedback_id', feedback.feedbackId),
+      .eq('feedback_id', feedbackId),
   ]);
   if (
     !isNil(row.error) ||
@@ -44,11 +43,6 @@ const snapshot = async ({
   )
     throw new Error('利用者JWTによるフィードバックの観測に失敗しました');
   return { feedback: row.data, history: history.data };
-};
-
-const feedbackIdOf = ({ feedback }: NotificationIntegrationFixture) => {
-  if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
-  return feedback.feedbackId;
 };
 
 describe.sequential('フィードバックの状態の変更Actionの利用者JWT境界', () => {
@@ -175,4 +169,108 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
       );
     },
   );
+
+  test(
+    '状態が変わるたびに履歴が1件増え、状態の変わらない更新では増えない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-status-history',
+          variant: 'history',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'moderator' }],
+        async (fixture, evidence) => {
+          const feedbackId = feedbackIdOf(fixture);
+          const changed: string[] = [];
+          const save = async (status: string, note?: string) => {
+            const startedAt = Date.now();
+            const before = (await readFeedbackRows(feedbackId)).history;
+            const result = await withIntegrationRequest(
+              fixture.actors.moderator,
+              fixture.journal.ownerTag,
+              () => updateStatusAction(feedbackId, status, null, note),
+            );
+            expect(result.success).toBe(true);
+            const { history } = await readFeedbackRows(feedbackId);
+            expect(history.slice(0, before.length)).toEqual(before);
+            expect(history.map((row) => row.status)).toEqual(changed);
+            // 変わった日時は、保存した時刻になる
+            for (const { changed_at } of history.slice(before.length))
+              expect(Math.abs(Date.parse(changed_at) - startedAt)).toBeLessThan(
+                SAVED_WITHIN_MS,
+              );
+          };
+
+          const edited = await fixture.actors['creator-only'].client
+            .from('feedbacks')
+            .update({ title: '書き直した題名' })
+            .eq('feedback_id', feedbackId)
+            .select('title')
+            .single();
+          expect(edited.data).toEqual({ title: '書き直した題名' });
+          expect((await readFeedbackRows(feedbackId)).history).toEqual([]);
+
+          await save('NEW', '確認しました');
+          changed.push('IN_PROGRESS');
+          await save('IN_PROGRESS');
+          await save('IN_PROGRESS', '担当を決めました');
+          changed.push('DONE');
+          await save('DONE');
+          changed.push('IN_PROGRESS');
+          await save('IN_PROGRESS');
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+        FEEDBACK,
+      );
+    },
+  );
+
+  for (const variant of ['creator-only', 'outsider'] as const) {
+    test(
+      `${variant}は、DB を直接呼んでも状態・優先度・運営メモを変えられない`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'feedback-status-direct-deny',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withNotificationIntegrationFixture(
+          context,
+          [{ role: 'operator', actor: variant }],
+          async (fixture, evidence) => {
+            const feedbackId = feedbackIdOf(fixture);
+            const before = await readFeedbackRows(feedbackId);
+            for (const change of [
+              { status: 'DONE' },
+              { priority: 'HIGH' },
+              { admin_note: '自分で書いたメモ' },
+            ] as const) {
+              const direct = await fixture.actors[variant].client
+                .from('feedbacks')
+                .update(change)
+                .eq('feedback_id', feedbackId)
+                .select('feedback_id');
+              // 投稿者は列の変更を拒否され、ほかの利用者には変えられる行が無い
+              if (variant === 'creator-only')
+                expect(direct.error?.code).toBe('42501');
+              else expect(direct).toMatchObject({ error: null, data: [] });
+            }
+            expect(await readFeedbackRows(feedbackId)).toEqual(before);
+            completeIntegrationCheck(evidence, TARGET, 'rls');
+          },
+          FEEDBACK,
+        );
+      },
+    );
+  }
 });

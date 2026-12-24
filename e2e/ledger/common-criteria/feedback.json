@@ -141,22 +141,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "投票の存在確認後、追加または削除の片方を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/app/(main)/feedback/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
@@ -331,22 +320,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "画像保存とフィードバックINSERT、失敗時の画像削除を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/components/blocks/FeedbackModal/actions.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {

@@ -6,11 +6,12 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "一般の利用者が1000文字のコメントを付けると公式ではないコメント、運営が付けると公式のコメントとして保存され、投稿のコメント数が1増える。投稿者の新規リクエストからの再取得、ほかの列の保持、詳細の再検証を確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿に運営が公式のコメントを書くと、投稿者にだけそのコメントを指す通知（FEEDBACK_COMMENT）が1件でき、投票した人とほかの利用者にはできないこと、運営でない利用者のコメントでは誰にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "expectation": "一般の利用者が1000文字のコメントを付けると公式ではないコメント、運営が付けると公式のコメントとして保存され、投稿のコメント数が1増える。投稿者の新規リクエストからの再取得、ほかの列の保持、詳細の再検証を確認する。Action境界の観測とする。通知のfixtureでは、投票した人がいる投稿に運営が公式のコメントを書くと、投稿者にだけそのコメントを指す通知（FEEDBACK_COMMENT）が1件でき、投票した人とほかの利用者にはできないこと、運営でない利用者のコメントでは誰にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。コメントが増えても減っても、投稿のコメント数はコメントの件数と同じになる。",
         "basis": [
           "docs/plans/notifications.md#step-16-1-createcommentaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:72",
-          "src/app/(main)/feedback/adapter.ts:355"
+          "src/app/(main)/feedback/adapter.ts:355",
+          ".claude/requirements/requirements-feedback.md"
         ],
         "executions": [
           {
@@ -54,6 +55,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "no-notice-on-unofficial-comment",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "count",
             "actorBindings": [
               {
                 "role": "operator",
@@ -138,6 +151,42 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Action が書く feedback_comments は、運営以外の利用者のJWTで表を直接呼んでも、運営のコメントを作ると 42501 で拒否され、投稿とコメントは変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/feedback/__tests__/createComment.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
             "actorBindings": [
               {
                 "role": "operator",

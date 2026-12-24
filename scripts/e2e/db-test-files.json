@@ -69,19 +69,23 @@
   "verifiedFiles": [
     {
       "path": "src/app/(main)/feedback/__tests__/createComment.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、コメントの作成Actionの保存と公式かどうかの判定、未ログインと不正な本文の拒否を検証する。"
+      "reason": "所有fixtureと実利用者JWTで、コメントの作成Actionの保存と公式かどうかの判定、未ログインと不正な本文の拒否、投稿のコメント数、運営のコメントの直接の作成の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/deleteFeedback.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否を検証する。"
+      "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否、票・コメント・履歴の連鎖の削除を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
+      "reason": "投票の Action を利用者JWTで呼び、票と票数の保存・拒否・削除の連鎖を専用DBで検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更Actionの保存と状態の履歴、運営以外と知らない状態の拒否を検証する。"
+      "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更Actionの保存と状態の履歴、運営以外と知らない状態の拒否、直接の書き換えの拒否を検証する。"
     },
     {
       "path": "src/app/(main)/notifications/__tests__/notificationAccess.integration.test.ts",
@@ -174,6 +178,10 @@
     {
       "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
+      "reason": "投稿の Action と表への直接の書き込みを利用者JWTで呼び、保存される値と拒否を専用DBで検証する。"
     },
     {
       "path": "src/db/__tests__/recordLogin.integration.test.ts",
