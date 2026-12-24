@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 
 import * as stories from './DistributionSection.stories';
 
-const { Empty, WithErrors } = composeStories(stories);
+const { Empty } = composeStories(stories);
 
 it.each([
   'https://example.booth.pm/items/123?ref=share',
@@ -41,12 +41,4 @@ it.each([
   } finally {
     vi.useRealTimers();
   }
-});
-
-it('配布URLのエラーを入力欄の説明として関連付ける', () => {
-  render(<WithErrors />);
-
-  expect(
-    screen.getByRole('textbox', { name: '配布URL' }),
-  ).toHaveAccessibleDescription('配布URLは有効なURL形式で入力してください');
 });

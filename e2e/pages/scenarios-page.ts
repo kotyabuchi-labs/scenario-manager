@@ -123,6 +123,40 @@ export class ScenariosPage extends BasePage {
     }
   }
 
+  /** 絞り込みの項目を、見出しと選択肢の並びで取得する（パネルとシートの見比べ用）。 */
+  async getFilterItems() {
+    const groups = this.filters
+      .getByRole('radiogroup')
+      .or(this.filters.getByRole('group'));
+    // 分類は件数と一緒に後から出るため、そろってから読む。
+    await this.filters
+      .getByRole('radio', { name: /^すべて \d+件$/ })
+      .waitFor({ state: 'visible' });
+    return Promise.all(
+      (await groups.all()).map((group) => group.ariaSnapshot()),
+    );
+  }
+
+  /** アプリの外枠を除いた一覧の領域が、指定した幅になるように画面の幅を変える。 */
+  async resizeListArea(width: number) {
+    const viewport = this.page.viewportSize();
+    if (!viewport) throw new Error('画面の大きさが決まっていません。');
+    const current = await this.listPane.evaluate((pane) => {
+      let element = pane.parentElement;
+      while (
+        element &&
+        getComputedStyle(element).containerType !== 'inline-size'
+      )
+        element = element.parentElement;
+      if (!element) throw new Error('一覧の領域が見つかりません。');
+      return Number.parseFloat(getComputedStyle(element).width);
+    });
+    await this.page.setViewportSize({
+      width: viewport.width - current + width,
+      height: viewport.height,
+    });
+  }
+
   /** この実行が作成した絞り込みタグだけを指す。 */
   getOwnedTagFilter() {
     const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
@@ -144,6 +178,13 @@ export class ScenariosPage extends BasePage {
 
   async clickScenarioCard(index = 0) {
     await this.scenarioCards.nth(index).click();
+  }
+
+  /** 一覧に並んでいるシナリオの ID を、上から順に取得する。 */
+  async getScenarioIds() {
+    return this.scenarioCards.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('data-scenario-id')),
+    );
   }
 
   async getCardCount(): Promise<number> {

@@ -1,4 +1,4 @@
-import { css, cx } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 import { underlineLabel } from '@/styles/interaction';
 
 /**
@@ -158,15 +158,51 @@ export const searchProgress = css({
   color: 'text.secondary',
 });
 
-export const errorNotice = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '2.5',
-  py: '5',
-  textAlign: 'center',
-  fontSize: 'sm',
-  color: 'text.secondary',
+export const errorNotice = cva({
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '2.5',
+    py: '5',
+    textAlign: 'center',
+    fontSize: 'sm',
+    color: 'text.secondary',
+  },
+  variants: {
+    // 残したカードの下に隠れて気づけないことがないよう、見えている範囲の下端に留める
+    isOverCards: {
+      true: {
+        position: 'sticky',
+        bottom: '4',
+        // 最後まで送ったとき、留めた分だけ最後の行に重なるのを防ぐ
+        mt: '6',
+        zIndex: 'floatingControl',
+        // カードを隠す面積を抑えるため、文とボタンを横に並べる
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        px: '5',
+        py: '3',
+        bg: 'bg.card',
+        borderRadius: 'xl',
+        boxShadow: 'card.default',
+        // Tab で移った先が、留めた知らせの裏に隠れないようにする。
+        // 移った先の scroll-margin では、枠内に入っている行を送らないブラウザーがある。
+        '*:has(&)': { scrollPaddingBottom: '40' },
+        // スマホでは、画面の下に浮かぶナビの上に留める
+        mdDown: {
+          bottom:
+            '[calc(var(--mobile-bottom-nav-offset, 0px) + token(spacing.4))]',
+          // ページ全体を送るので、html からも参照できるナビの高さを使う
+          '*:has(&)': {
+            scrollPaddingBottom:
+              '[calc(var(--mobile-bottom-nav-height) + token(spacing.40))]',
+          },
+        },
+      },
+    },
+  },
 });
 
 export const loadMoreContainer = css({

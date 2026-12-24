@@ -1,0 +1,41 @@
+[
+  {
+    "target": "page:src/app/(main)/scenarios/new/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "ログインした利用者が登録画面で必須の項目と任意の項目を入れて登録すると、シナリオ一覧に出て、詳細を開き直しても入力した内容がすべて表示される。選んだ表紙の画像は詳細に表示され、選んでから外した画像は付かない。「キャンセル」と「一覧に戻る」を押すと、登録されずに一覧へ移る。",
+        "basis": ["e2e/isolated/scenario-create.spec.ts"],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

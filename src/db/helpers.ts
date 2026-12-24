@@ -82,12 +82,19 @@ export type SessionAvailabilityTimeBlockInsert = CamelCaseKeys<
 
 type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 
+/**
+ * ログイン中の本人の行を、公開しない列も含めて問い合わせる。
+ * Supabase の API の入口は、DB の API との接続が切れたとき、GET だけを取り直し、POST は 502 で返す。
+ * 読み取りだけの関数なので GET で送る。
+ */
+export const selectCurrentUser = (supabase: DbClientLike) =>
+  supabase.rpc('get_current_user', undefined, { get: true });
+
 /** ログイン中の本人の、アプリ内部の user_id（ULID）を解決する。未登録なら null。 */
 export const resolveCurrentAppUserId = async (
   supabase: DbClientLike,
 ): Promise<Result<string | null>> => {
-  const { data, error } = await supabase
-    .rpc('get_current_user')
+  const { data, error } = await selectCurrentUser(supabase)
     .select('user_id')
     .maybeSingle();
 

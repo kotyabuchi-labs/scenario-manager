@@ -2,7 +2,6 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { isNil } from 'ramda';
 
 import {
-  AVATAR_EXTENSIONS,
   AVATAR_KEY_PREFIX,
   getDiscordAvatarHash,
   isAvatarContentType,
@@ -11,6 +10,7 @@ import {
   toAvatarKey,
   toAvatarPath,
 } from './discordAvatarRules';
+import { IMAGE_EXTENSIONS } from './imageType';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
@@ -84,7 +84,7 @@ const copyToBucket = async (
     throw new Error('Discord のアイコンが大きすぎます');
   }
 
-  const key = `${AVATAR_KEY_PREFIX}${userId}/${hash}.${AVATAR_EXTENSIONS[contentType]}`;
+  const key = `${AVATAR_KEY_PREFIX}${userId}/${hash}.${IMAGE_EXTENSIONS[contentType]}`;
   await getAvatarBucket().put(key, body, {
     httpMetadata: { contentType },
   });

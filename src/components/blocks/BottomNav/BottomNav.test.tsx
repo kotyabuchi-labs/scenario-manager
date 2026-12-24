@@ -42,30 +42,38 @@ describe('BottomNav', () => {
     mockUseAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
   });
 
-  it('主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける', async () => {
-    const user = userEvent.setup();
-    render(<Default />);
+  it(
+    '主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける',
+    {
+      meta: {
+        criteria: ['scenarios.new.access.guest-entry-hidden-quick-action'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<Default />);
 
-    const nav = screen.getByRole('navigation', {
-      name: 'モバイルナビゲーション',
-    });
-    expect(
-      within(nav)
-        .getAllByRole('link')
-        .map((link) => link.getAttribute('aria-label')),
-    ).toEqual(['ホーム', 'シナリオ', 'セッション', '募集']);
-    expect(within(nav).getByRole('link', { name: 'シナリオ' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+      const nav = screen.getByRole('navigation', {
+        name: 'モバイルナビゲーション',
+      });
+      expect(
+        within(nav)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('aria-label')),
+      ).toEqual(['ホーム', 'シナリオ', 'セッション', '募集']);
+      expect(
+        within(nav).getByRole('link', { name: 'シナリオ' }),
+      ).toHaveAttribute('aria-current', 'page');
 
-    await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
-    const actions = screen.getByRole('region', { name: 'クイック操作' });
-    expect(within(actions).getAllByRole('button')).toHaveLength(5);
-    expect(
-      within(actions).getByRole('button', { name: 'ログイン' }),
-    ).toBeInTheDocument();
-  });
+      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+      const actions = screen.getByRole('region', { name: 'クイック操作' });
+      expect(within(actions).getAllByRole('button')).toHaveLength(5);
+      expect(
+        within(actions).getByRole('button', { name: 'ログイン' }),
+      ).toBeInTheDocument();
+      expect(actions).not.toHaveTextContent('シナリオ登録');
+    },
+  );
 
   it('ログイン中もマイページは下のナビに置かない（ヘッダーのアバターから開く）', () => {
     mockUseAuth.mockReturnValue({

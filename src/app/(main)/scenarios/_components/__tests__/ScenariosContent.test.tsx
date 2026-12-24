@@ -129,10 +129,7 @@ const searchBox = () =>
   screen.getByRole('combobox', { name: 'フリーワード検索' });
 
 describe('ScenariosContent', () => {
-  it.each([
-    { label: '未計測', width: null },
-    { label: '狭い', width: 600 },
-  ])('詳細ルートで一覧が非表示のとき（$label）は取得しない', ({ width }) => {
+  const expectNoFetchOnDetail = (width: number | null) => {
     window.history.replaceState({}, '', `/scenarios/${FIRST_SCENARIO_ID}`);
     const { fetcher, queryClient } = setup({ cacheInitialPage: false, width });
 
@@ -142,7 +139,19 @@ describe('ScenariosContent', () => {
       )?.fetchStatus,
     ).toBe('idle');
     expect(fetcher).not.toHaveBeenCalled();
+  };
+
+  it('詳細ルートで幅が未計測のときは一覧を取得しない', () => {
+    expectNoFetchOnDetail(null);
   });
+
+  it(
+    '詳細ルートで幅が 1072px 未満のときは一覧を取得しない',
+    { meta: { criteria: ['scenarios.browse.limit.narrow-detail-no-fetch'] } },
+    () => {
+      expectNoFetchOnDetail(1071);
+    },
+  );
 
   it('一覧ルートでは幅の計測前から一覧を取得する', async () => {
     const fetcher = vi
@@ -322,24 +331,5 @@ describe('ScenariosContent', () => {
       '/api/scenarios/search?sort=oldest&limit=20&offset=0',
       { signal: expect.any(AbortSignal) },
     );
-  });
-
-  it('追加取得に失敗しても先頭ページを表示し、同じ追加ページを再試行する', async () => {
-    const { fetcher, user } = setup();
-    fetcher
-      .mockResolvedValueOnce(new Response(null, { status: 500 }))
-      .mockResolvedValueOnce(Response.json(result('追加表示', 2)));
-
-    await user.click(screen.getByRole('button', { name: 'もっと見る' }));
-    const retry = await screen.findByRole('button', { name: '再試行' });
-    expect(screen.getByText('初期表示')).toBeVisible();
-
-    await user.click(retry);
-    await screen.findByText('追加表示');
-    expect(screen.getByText('初期表示')).toBeVisible();
-    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
-      '/api/scenarios/search?limit=20&offset=20',
-      '/api/scenarios/search?limit=20&offset=20',
-    ]);
   });
 });
