@@ -147,6 +147,8 @@ main には**マージキュー**を通ったコミットだけが入ります�
 | [Full Test Report](.github/workflows/full-test-report.yml) | develop の全件テストの終了 | 落ちたら Issue にまとめ、通ったら閉じる |
 | [Release Gate](.github/workflows/release-gate.yml) | `release/`・`hotfix/` から main への PR | 全件テストの証拠、main とのマージ結果、本番用のビルドを確かめる |
 
+Discord Bot は自動ではデプロイしません。[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します（手元の `pnpm bot:deploy` と同じ）。
+
 このほか、メンテナが確認した issue は、GitHub Actions 上の Claude Code が調査と実装を進め、PR を作ります。PR のマージは人が判断します。
 
 ## ディレクトリ構成
