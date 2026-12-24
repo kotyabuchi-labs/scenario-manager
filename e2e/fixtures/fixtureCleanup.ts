@@ -32,6 +32,8 @@ const ORDER: FixtureResource['kind'][] = [
   'game_schedule_time_blocks',
   'session_availability_time_blocks',
   'session_participants',
+  'user_reviews',
+  'video_links',
   'game_sessions',
   'user_scenario_preferences',
   'scenario_tags',
@@ -70,6 +72,10 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { session_id: resource.sessionId, user_id: resource.userId };
     case 'user_scenario_preferences':
       return { scenario_id: resource.scenarioId, user_id: resource.userId };
+    case 'user_reviews':
+      return { user_review_id: resource.id };
+    case 'video_links':
+      return { video_link_id: resource.id };
     case 'session_availability_time_blocks':
       return { availability_time_block_id: resource.id };
     case 'game_schedule_time_blocks':
@@ -103,6 +109,19 @@ const identity = (resource: RowResource): Record<string, string> => {
         feedback_id: resource.feedbackId,
         user_id: resource.userId,
       };
+    case 'user_reviews':
+      return {
+        ...key,
+        scenario_id: resource.scenarioId,
+        user_id: resource.userId,
+      };
+    case 'video_links':
+      return {
+        ...key,
+        scenario_id: resource.scenarioId,
+        session_id: resource.sessionId,
+        created_by_id: resource.createdBy,
+      };
     case 'session_availability_time_blocks':
       return {
         ...key,
@@ -127,7 +146,14 @@ const dependencies = (resource: FixtureResource): string[] => {
     case 'scenario_tags':
       return [`scenarios:${resource.scenarioId}`, `tags:${resource.tagId}`];
     case 'user_scenario_preferences':
+    case 'user_reviews':
       return [`scenarios:${resource.scenarioId}`, `users:${resource.userId}`];
+    case 'video_links':
+      return [
+        `scenarios:${resource.scenarioId}`,
+        `game_sessions:${resource.sessionId}`,
+        `users:${resource.createdBy}`,
+      ];
     case 'users':
       return [`auth-user:${resource.authUserId}`];
     case 'feedbacks':

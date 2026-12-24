@@ -1,0 +1,180 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "createScenarioAction。隔離DBの利用者JWTで登録すると、必須の3つだけでも、任意の項目とタグをすべて入れても、入力どおりのシナリオの行が1件増え、登録者は操作した利用者になり、作った行のIDを返す。登録者の利用者を削除すると、登録したシナリオは登録者だけが空になり、ほかの列は変わらない。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/(main)/scenarios/new/actions.ts",
+          "src/app/(main)/scenarios/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "createScenarioAction。未ログインでは「ログインが必要です」で拒否し、シナリオの行を増やさない。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/(main)/scenarios/scenarioCreationCheck.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由で拒否して行を増やさない。名前が同じでもシステムが違えば登録する。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/(main)/scenarios/new/actions.ts",
+          "src/app/(main)/scenarios/scenarioCreationCheck.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Actionが書く scenarios と scenario_tags は、ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否し、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-new.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "api:src/app/api/upload/route.ts#POST",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "画像のアップロード。未ログインでは 401 と「ログインが必要です」を返して保存先を呼ばず、同じ画像はログインしていれば1回だけ保存する。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/api/upload/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "画像のアップロード。ログインした利用者の PNG を、scenarios/ から始まるキーと元の形式で保存先に1回だけ渡し、そのキーの公開URLを返す。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/api/upload/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "画像のアップロード。SVG と5MBを超える画像は 400 で拒否し、保存先を呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "src/app/api/upload/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

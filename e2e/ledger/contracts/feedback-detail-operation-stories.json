@@ -544,5 +544,57 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "運営が「送ったときの情報」のページとコミットのリンクを押すと、記録された URL と、GitHub の同じコミットのページが、それぞれ別タブで開く。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "運営が「送ったときの情報」のページとコミットのリンクを押すと、記録された URL と、GitHub の同じコミットのページが、それぞれ別タブで開く。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          ".storybook/tests/feedback-detail-operations.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

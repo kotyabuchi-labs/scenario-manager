@@ -1,15 +1,13 @@
 import { isNil } from 'ramda';
 
 import { FEEDBACK_IMAGE_TYPES } from './feedbackImageRules';
-import {
-  detectFeedbackImageType,
-  getFeedbackImageBucket,
-} from './feedbackImages';
+import { getFeedbackImageBucket } from './feedbackImages';
 import {
   FEEDBACK_SCREENSHOT_EXTENSIONS,
   FEEDBACK_SCREENSHOT_MAX_SIZE,
   FEEDBACK_SCREENSHOT_PREFIX,
 } from './feedbackScreenshotRules';
+import { detectImageType } from './imageType';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
@@ -53,7 +51,7 @@ export const putScreenshot = async (file: File): Promise<Result<string>> => {
   try {
     const arrayBuffer = await file.arrayBuffer();
     // 申告された形式と中身が食い違うもの（拡張子を変えただけのファイルなど）は保存しない
-    if (detectFeedbackImageType(new Uint8Array(arrayBuffer)) !== file.type) {
+    if (detectImageType(new Uint8Array(arrayBuffer)) !== file.type) {
       return err(new Error(INVALID_TYPE_MESSAGE));
     }
     const bucket = getFeedbackImageBucket();

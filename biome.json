@@ -99,6 +99,7 @@
     {
       "includes": [
         "e2e/ledger/*.generated.json",
+        "e2e/ledger/criteria-pending/*.json",
         "e2e/ledger/surface-pending.json",
         "e2e/ledger/surface-migration.json",
         "e2e/legacy/*.generated.json"

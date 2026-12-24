@@ -108,7 +108,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 - [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `supabase/migrations/<着手日>_add_feedback_elements.sql`（番号は `20261223140000` 以降）
+- 対象ファイル: `supabase/migrations/<着手日>_add_feedback_elements.sql`（番号は `20261223150000`。`20261223140000` は main の検索のマイグレーションが使っている）
 - 変更内容:
   - `feedback_elements`、CHECK、RLS のポリシー2件、GRANT・REVOKE
   - `feedbacks.app_version` と CHECK、`GRANT INSERT (app_version)`（`feedbacks` の INSERT は列単位の GRANT）

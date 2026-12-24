@@ -1,8 +1,11 @@
-import { FEEDBACK_ELEMENT_IMAGE_MAX_SIZE } from './feedbackImageRules';
+import { isNil } from 'ramda';
+
 import {
-  detectFeedbackImageType,
-  getFeedbackImageBucket,
-} from './feedbackImages';
+  FEEDBACK_ELEMENT_IMAGE_MAX_SIZE,
+  FEEDBACK_IMAGE_TYPES,
+} from './feedbackImageRules';
+import { getFeedbackImageBucket } from './feedbackImages';
+import { detectImageType } from './imageType';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
@@ -27,8 +30,9 @@ export const putElementImage = async (
 
   try {
     const body = await image.arrayBuffer();
-    const contentType = detectFeedbackImageType(new Uint8Array(body));
-    if (contentType !== image.type) {
+    const detected = detectImageType(new Uint8Array(body));
+    const contentType = FEEDBACK_IMAGE_TYPES.find((type) => type === detected);
+    if (isNil(contentType) || contentType !== image.type) {
       return err(new Error('要素の画像の形式が正しくありません'));
     }
     const key = elementImageKey(feedbackId);

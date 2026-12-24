@@ -115,7 +115,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.detail.favorite.add-persists",
+          "scenarios.detail.favorite.remove-persists",
+          "scenarios.detail.recruit.link"
+        ]
       },
       {
         "caseId": "redesign-auth-scenario-played-toggle",
@@ -145,7 +150,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.detail.played.count-follows",
+          "scenarios.detail.played.persists"
+        ]
       }
     ]
   }

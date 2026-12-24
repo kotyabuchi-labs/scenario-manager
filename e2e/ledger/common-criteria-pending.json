@@ -164,7 +164,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction": [
@@ -622,7 +621,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions": [

@@ -267,6 +267,36 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-detail-context-links",
+        "title": "運営は「送ったときの情報」から、ページと GitHub のコミットを別タブで開ける",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

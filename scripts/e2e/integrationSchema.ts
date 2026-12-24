@@ -126,7 +126,12 @@ export const integrationExpectationSchema = z.strictObject({
   claim: integrationClaimSchema,
   options: integrationOptionsSchema,
   actorBindings: executionSchema.shape.actorBindings,
-  fixture: z.enum(['schedule', 'session-application', 'notification']),
+  fixture: z.enum([
+    'schedule',
+    'session-application',
+    'notification',
+    'scenario-search',
+  ]),
   checks: z.array(integrationCompletedCheckSchema).min(1),
 });
 

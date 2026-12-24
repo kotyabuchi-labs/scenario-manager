@@ -1288,7 +1288,7 @@
         "id": "common.error.action-reason",
         "notApplicable": {
           "reason": "RPCは直接画面から呼び出す更新Actionではない",
-          "reference": "supabase/migrations/20261223140000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
         }
       },
       {
@@ -1310,7 +1310,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createFeedbackAction が分ける",
-          "reference": "supabase/migrations/20261223140000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
         }
       },
       {
@@ -1332,7 +1332,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "単一トランザクションで投稿と要素を足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
-          "reference": "supabase/migrations/20261223140000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
         }
       },
       {
@@ -1353,7 +1353,7 @@
         "id": "common.error.precondition-read",
         "notApplicable": {
           "reason": "保存の前に存在・状態・重複を読む処理がない。IDの重複・本人・形式は、保存と同じトランザクションの制約とポリシーで確かめる",
-          "reference": "supabase/migrations/20261223140000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
         }
       },
       {
@@ -1404,7 +1404,7 @@
         "id": "common.error.zero-affected",
         "notApplicable": {
           "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
-          "reference": "supabase/migrations/20261223140000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
         }
       }
     ]
@@ -2407,6 +2407,20 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
+    }
+  },
+  {
+    "target": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
     }
   },
   {

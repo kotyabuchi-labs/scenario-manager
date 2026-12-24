@@ -9,12 +9,14 @@ import {
   createCaseActors,
   createFeedbackVoteActors,
   createNotificationInboxActors,
+  createScenarioCreateActors,
 } from './actors';
 import { closeActorContexts } from './closeActorContexts';
 import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
 import { createNotificationInboxFixture } from './notificationInbox';
+import { createScenarioCreateFixture } from './scenarioCreate';
 import { createSessionApplicationFixture } from './sessionApplication';
 import { createSessionFixture } from './sessions';
 
@@ -232,6 +234,31 @@ export const notificationInboxTest = withActors(
         input,
       );
     });
+  },
+});
+
+type ScenarioCreate = Awaited<ReturnType<typeof createScenarioCreateFixture>>;
+
+/** 登録する利用者と選べるタグを渡し、画面から登録したシナリオも後始末する。 */
+export const scenarioCreateTest = withActors(
+  createScenarioCreateActors,
+).extend<{
+  scenarioCreateFixture: Pick<ScenarioCreate, 'tagName' | 'findCreated'>;
+}>({
+  scenarioCreateFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    const { ownCreated, ...fixture } = await createScenarioCreateFixture(
+      fixtureConnection,
+      fixtureJournal,
+      actors,
+    );
+    try {
+      await use(fixture);
+    } finally {
+      await ownCreated();
+    }
   },
 });
 

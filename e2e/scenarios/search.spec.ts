@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { ScenarioDetailPage } from '../pages/scenario-detail-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 
 /**
@@ -45,6 +46,15 @@ test.describe('シナリオ検索', () => {
         .getByRole('button', { name: `「${name}」をお気に入り`, exact: true })
         .first();
       await expect(favorite).toBeVisible();
+      const authPrompt = page.getByRole('dialog', {
+        name: 'ログイン / 新規登録',
+      });
+      await expect(authPrompt).toHaveCount(0);
+
+      // お気に入りはカードのリンクの外にあるので、押しても一覧に留まる
+      await favorite.click();
+      await expect(authPrompt).toBeVisible();
+      await expect(page).toHaveURL((url) => url.pathname === '/scenarios');
     },
   );
 
@@ -140,8 +150,14 @@ test.describe('シナリオ検索', () => {
       ],
     },
     async ({ page }) => {
-      await scenariosPage.clickScenarioCard(0);
-      await expect(page).toHaveURL(/\/scenarios\/[A-Za-z0-9]+(?:\?.*)?$/);
+      const card = scenariosPage.scenarioCards.nth(1);
+      const name = (await card.innerText()).trim();
+      const scenarioId = await card.getAttribute('data-scenario-id');
+      await card.click();
+      await expect(page).toHaveURL(
+        (url) => url.pathname === `/scenarios/${scenarioId}`,
+      );
+      await expect(new ScenarioDetailPage(page).title).toHaveText(name);
     },
   );
 

@@ -52,6 +52,10 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 - 前の実行の心拍が10分以上途絶えると、待っている実行は自分の札を外し、`GATE_QUEUE_STALLED` で終わる。表示された worktree・pid・最後の心拍・段を `pnpm gate:queue --json` と持ち主の実行ログで確かめる。ほかのセッションの process は止めず、持ち主に状況を伝える。待つのを自分でやめるときは Ctrl+C。
 - `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
 
+## CI でのイメージの取得
+
+CI の Supabase を使う job は、環境を起動する前に `scripts/ci/pull-supabase-images.sh` で5つのイメージを取る。public.ecr.aws と ghcr.io を替えながら4回まで取り直し、失敗の理由をログに出す。取得できなければ、この step で job が落ちる。この step が通ったあとに `starting` で落ちたら、イメージの取得ではなく、DB の起動待ち（`health_timeout`）や migration を疑う。イメージの一覧は `scripts/lib/supabase-images.sh` にあり、下のクラウド用のスクリプトと共有する。
+
 ## クラウドのコンテナで回す
 
 Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
