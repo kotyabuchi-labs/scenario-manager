@@ -28,6 +28,8 @@ const RESOURCE_KINDS = new Set<FixtureResource['kind']>([
   'session_availability_time_blocks',
   'user_reviews',
   'video_links',
+  // 参加の辞退などの操作でトリガーが作る。件数は数えない。
+  'notifications',
 ]);
 
 /** シナリオ検索fixtureのactorとjournalの資源を、caseの表と照合する。 */
