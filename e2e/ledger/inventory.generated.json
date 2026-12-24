@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "eb6173a6c5f6060b8a03516b8b52e122339daa1ce6e40375c861911fa3b5bfef",
+    "fingerprint": "5db4b2201ffadf7dd9443fe375b30ec7bf5490d1b250e34b9f19e9a7b69f0218",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1894,8 +1894,7 @@
       {"path": "styled-system/types/static-css.d.ts", "hash": "532a61e1bc826812ddf5b670c3e832ea9fe875c95a9d3be33e4c2a176b5f71f0"},
       {"path": "styled-system/types/style-props.d.ts", "hash": "e08a90c09f2d98b8cb9d5d630f3daf660db08527a298bf5b8d4f740e6b09987b"},
       {"path": "styled-system/types/system-types.d.ts", "hash": "4b04d5af7b125092c6435bd0261ba56a4ec9d0d338b666832acf8da2e2d34125"},
-      {"path": "tsconfig.json", "hash": "1ca1723f5a85f71dc799f7cf5e107b3d42af470cea5a359f5cdcc30f993cc3b4"},
-      {"path": "vitest.shims.d.ts", "hash": "84341edd0b1c6d86577d5dc1b5e0145a7f1396c593d91d86e08c5ebe7a5938c8"}
+      {"path": "tsconfig.json", "hash": "1ca1723f5a85f71dc799f7cf5e107b3d42af470cea5a359f5cdcc30f993cc3b4"}
     ]
   },
   "nodes": [
