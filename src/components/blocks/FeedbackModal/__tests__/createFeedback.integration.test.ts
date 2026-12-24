@@ -21,6 +21,7 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { FeedbackElement } from '../schema';
@@ -41,6 +42,13 @@ const ELEMENT = {
   height: 44,
   image: null,
 } satisfies FeedbackElement;
+
+/** DB を直接呼んで作る投稿の中身 */
+const POST = {
+  category: 'FEATURE',
+  title: '検索の条件を保存したい',
+  description: 'よく使う条件を、次に開いたときも使いたいです。',
+} as const;
 
 type Fields = Record<string, string | File>;
 
@@ -89,10 +97,10 @@ const savedPost = async ({ actors }: NotificationIntegrationFixture) => {
 };
 
 /** ほかの利用者の投稿が増えていないことまで見るため、RLS を通さずに全件を読む。 */
-const readAllPostIds = async () => {
+const readAllPosts = async () => {
   const { data, error } = await createIntegrationAdminClient()
     .from('feedbacks')
-    .select('feedback_id')
+    .select('feedback_id, user_id')
     .order('feedback_id');
   if (!isNil(error) || isNil(data))
     throw new Error('投稿の行を読み取れませんでした');
@@ -540,7 +548,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
         OPERATOR,
         async ({ actors }, evidence) => {
           const { client, identity } = actors['creator-only'];
-          const before = await readAllPostIds();
+          const before = await readAllPosts();
 
           for (const change of [
             { user_id: actors.outsider.identity.appUserId },
@@ -552,15 +560,94 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             const { error } = await client.from('feedbacks').insert({
               feedback_id: ulid(),
               user_id: identity.appUserId,
-              category: 'FEATURE',
-              title: '検索の条件を保存したい',
-              description: 'よく使う条件を、次に開いたときも使いたいです。',
+              ...POST,
               ...change,
             });
             expect(error?.code, Object.keys(change)[0]).toBe('42501');
           }
 
-          expect(await readAllPostIds()).toEqual(before);
+          expect(await readAllPosts()).toEqual(before);
+          completeIntegrationCheck(evidence, TARGET, 'rls');
+        },
+      );
+    },
+  );
+
+  test(
+    'DB を直接呼んでも同時に送っても、日本時間の同じ日に作れる投稿は10件までで、運営は上限にかからない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-create-limit',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          const admin = createIntegrationAdminClient();
+          const { 'creator-only': creator, moderator } = fixture.actors;
+          const buildPost = (userId: string) => ({
+            feedback_id: ulid(),
+            user_id: userId,
+            ...POST,
+          });
+          const insert = ({ client, identity }: typeof creator, count = 1) =>
+            client
+              .from('feedbacks')
+              .insert(
+                Array.from({ length: count }, () =>
+                  buildPost(identity.appUserId),
+                ),
+              );
+          const countOf = async ({ identity }: typeof creator) =>
+            (await readAllPosts()).filter(
+              ({ user_id }) => user_id === identity.appUserId,
+            ).length;
+          const today = Date.parse(`${getTokyoDate()}T00:00:00+09:00`);
+          const seed = async (count: number, createdAt: number) => {
+            const { error } = await admin.from('feedbacks').insert(
+              Array.from({ length: count }, () => ({
+                ...buildPost(creator.identity.appUserId),
+                created_at: new Date(createdAt).toISOString(),
+              })),
+            );
+            expect(error).toBeNull();
+          };
+
+          try {
+            // 前の日の10件は数えず、0時ちょうどの投稿は数える
+            await seed(10, today - 1);
+            await seed(8, today);
+
+            const bulk = await insert(creator, 3);
+            expect(bulk.error?.code).toBe('PT429');
+            expect(await countOf(creator)).toBe(18);
+
+            const together = await Promise.all(
+              Array.from({ length: 5 }, () => insert(creator)),
+            );
+            expect(
+              together.map(({ error }) => error?.code ?? 'saved').toSorted(),
+            ).toEqual(['PT429', 'PT429', 'PT429', 'saved', 'saved']);
+            expect(await countOf(creator)).toBe(20);
+
+            expect((await insert(moderator, 11)).error).toBeNull();
+            expect(await countOf(moderator)).toBe(11);
+          } finally {
+            const { error } = await admin
+              .from('feedbacks')
+              .delete()
+              .in('user_id', [
+                creator.identity.appUserId,
+                moderator.identity.appUserId,
+              ]);
+            expect(error).toBeNull();
+          }
           completeIntegrationCheck(evidence, TARGET, 'rls');
         },
       );

@@ -311,6 +311,11 @@ export const NOTIFICATION_CASES: Readonly<
     ...FEEDBACK_SESSION,
     feedback: null,
   },
+  'feedback-create-limit': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
   'feedback-create-deny': {
     operators: { anonymous: 'anonymous' },
     ...FEEDBACK_SESSION,
@@ -492,6 +497,64 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { moderator: 'moderator' },
     ...FEEDBACK_SESSION,
     feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-comment-limit': {
+    operators: { outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-count-direct': {
+    operators: {
+      applicant: 'applicant',
+      'creator-only': 'creator-only',
+      moderator: 'moderator',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-save': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'feedback-edit-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+      closed: 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-direct-closed': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-direct-others': {
+    operators: { moderator: 'moderator', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
   },
   // フィードバックの通知。投票した人（outsider）がいる投稿で、投稿者にだけ通知ができることを確かめる。
   'notifications-create-feedback-status-changed': {

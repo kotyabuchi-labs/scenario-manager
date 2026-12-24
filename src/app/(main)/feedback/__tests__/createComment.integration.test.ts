@@ -307,4 +307,85 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
       },
     );
   }
+
+  test(
+    'DB を直接呼んでも同時に送っても、直近1時間に作れるコメントは20件までで、運営は上限にかからない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-comment-limit',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'outsider' }],
+        async (fixture, evidence) => {
+          const feedbackId = feedbackIdOf(fixture);
+          const { outsider, moderator } = fixture.actors;
+          const buildComments = (userId: string, count: number) =>
+            Array.from({ length: count }, () => ({
+              comment_id: ulid(),
+              feedback_id: feedbackId,
+              user_id: userId,
+              content: '同じ要望があります',
+            }));
+          const insert = ({ client, identity }: typeof outsider, count = 1) =>
+            client
+              .from('feedback_comments')
+              .insert(buildComments(identity.appUserId, count));
+          const countOf = async ({ identity }: typeof outsider) =>
+            (await readFeedbackRows(feedbackId)).comments.filter(
+              ({ user_id }) => user_id === identity.appUserId,
+            ).length;
+          const seed = async (count: number, minutesAgo: number) => {
+            const createdAt = new Date(Date.now() - minutesAgo * 60 * 1000);
+            const { error } = await createIntegrationAdminClient()
+              .from('feedback_comments')
+              .insert(
+                buildComments(outsider.identity.appUserId, count).map(
+                  (comment) => ({
+                    ...comment,
+                    created_at: createdAt.toISOString(),
+                  }),
+                ),
+              );
+            expect(error).toBeNull();
+          };
+
+          // 1時間より前の20件は数えない
+          await seed(20, 65);
+          await seed(18, 55);
+
+          const bulk = await insert(outsider, 3);
+          expect(bulk.error?.code).toBe('PT429');
+          expect(await countOf(outsider)).toBe(38);
+
+          // 書いた日時は送る側で決められない
+          const [comment] = buildComments(outsider.identity.appUserId, 1);
+          const dated = await outsider.client.from('feedback_comments').insert({
+            ...comment,
+            created_at: '2026-01-01T00:00:00Z',
+          } as never);
+          expect(dated.error?.code).toBe('42501');
+
+          const together = await Promise.all(
+            Array.from({ length: 5 }, () => insert(outsider)),
+          );
+          expect(
+            together.map(({ error }) => error?.code ?? 'saved').toSorted(),
+          ).toEqual(['PT429', 'PT429', 'PT429', 'saved', 'saved']);
+          expect(await countOf(outsider)).toBe(40);
+
+          expect((await insert(moderator, 21)).error).toBeNull();
+          expect(await countOf(moderator)).toBe(21);
+          completeIntegrationCheck(evidence, TARGET, 'rls');
+        },
+        FEEDBACK,
+      );
+    },
+  );
 });

@@ -57,11 +57,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "投稿者本人だけが、受付中の投稿だけを消せる。投稿者は成功し、匿名はログイン要求、非参加者と運営は削除権限なし、投稿者でも受付中でない投稿は受付中のみ削除可能として拒否する。拒否時は投稿を保持して再検証を要求しない。投稿者でない人は、DB を直接呼んでも投稿を消せない。",
+        "expectation": "投稿者本人だけが、受付中の投稿だけを消せる。投稿者は成功し、匿名はログイン要求、非参加者と運営は削除権限なし、投稿者でも受付中でない投稿は受付中のみ削除可能として拒否する。拒否時は投稿を保持して再検証を要求しない。投稿者でない人は、DB を直接呼んでも投稿を消せない。投稿者でも、受付中でない投稿は DB を直接呼んでも消せない。",
         "basis": [
           "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:171",
-          "src/app/(main)/feedback/adapter.ts:498"
+          "src/app/(main)/feedback/adapter.ts:498",
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
         ],
         "executions": [
           {

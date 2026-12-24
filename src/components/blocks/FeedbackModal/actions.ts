@@ -15,7 +15,7 @@ import {
   checkFeedbackRateLimit,
   updateFeedback,
 } from '@/app/(main)/feedback/adapter';
-import { POSTS_PER_DAY } from '@/app/(main)/feedback/limits';
+import { POST_LIMIT_MESSAGE } from '@/app/(main)/feedback/limits';
 import { Roles } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
@@ -83,9 +83,7 @@ export const createFeedbackAction = async (
       return err({ message: POST_FAILED_MESSAGE });
     }
     if (rateLimitResult.data.isLimited) {
-      return err({
-        message: `1日のフィードバック投稿上限（${POSTS_PER_DAY}件）に達しました。明日またお試しください。`,
-      });
+      return err({ message: POST_LIMIT_MESSAGE });
     }
   }
 

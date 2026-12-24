@@ -64,6 +64,9 @@ export const checkNotificationJournal = (
     users.find((user) => user.kind === kind)?.appUserId;
   const userIds = new Set<string>(users.map(({ appUserId }) => appUserId));
   const creator = idOf('creator-only');
+  const operatesAsCreator = input.actorBindings.some(
+    ({ actor }) => actor === 'creator-only',
+  );
   const sessions = resources.flatMap((resource) =>
     resource.kind === 'game_sessions' ? [resource] : [],
   );
@@ -145,10 +148,11 @@ export const checkNotificationJournal = (
         (resource.kind === 'notifications' &&
           (!userIds.has(resource.recipientId) ||
             (!isNil(resource.actorId) && !userIds.has(resource.actorId)))) ||
-        // 状態を変えるのは運営だけ。退会で null になる。
+        // 状態を変えるのは運営と、検討中の投稿を直した投稿者だけ。退会で null になる。
         (resource.kind === 'feedback_status_history' &&
           !isNil(resource.changedBy) &&
-          resource.changedBy !== idOf('moderator')),
+          resource.changedBy !== idOf('moderator') &&
+          !(resource.changedBy === creator && operatesAsCreator)),
     )
   )
     add('FIXTURE_RESOURCES_MISMATCH');

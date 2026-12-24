@@ -1,7 +1,13 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { COMMENTS_PER_HOUR, POSTS_PER_DAY } from './limits';
+import {
+  COMMENT_LIMIT_MESSAGE,
+  COMMENTS_PER_HOUR,
+  isLimitExceeded,
+  POST_LIMIT_MESSAGE,
+  POSTS_PER_DAY,
+} from './limits';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
@@ -392,6 +398,9 @@ export const createFeedbackComment = async (
     });
 
     if (error) {
+      if (isLimitExceeded(error)) {
+        return err(userFacingError(COMMENT_LIMIT_MESSAGE));
+      }
       return err(new Error(error.message));
     }
 
@@ -558,7 +567,7 @@ export const deleteFeedback = async (
     );
     if (!images.success) return images;
 
-    // ここからは状態が変わっていても消す（画像はもう無い）。投票・コメント・要素などは一緒に消える
+    // この間に状態が変わっていたら DB が消させず、画像の無い投稿が残る。投票・コメント・要素などは一緒に消える
     const { data: deletedFeedback, error } = await supabase
       .from('feedbacks')
       .delete()
@@ -578,6 +587,11 @@ export const deleteFeedback = async (
     );
   }
 };
+
+const NOT_EDITABLE_MESSAGE =
+  '受付中または検討中のフィードバックのみ編集できます';
+/** 権限が足りないときの PostgreSQL のエラーコード */
+const INSUFFICIENT_PRIVILEGE = '42501';
 
 /**
  * フィードバックを更新する（投稿者本人 & ステータス NEW/TRIAGED のみ）
@@ -602,9 +616,7 @@ export const updateFeedback = async (
     if (feedback.user_id !== userId)
       return err(userFacingError('編集権限がありません'));
     if (feedback.status !== 'NEW' && feedback.status !== 'TRIAGED')
-      return err(
-        userFacingError('受付中または検討中のフィードバックのみ編集できます'),
-      );
+      return err(userFacingError(NOT_EDITABLE_MESSAGE));
 
     // TRIAGED で編集した場合は NEW にリセット
     const newStatus = feedback.status === 'TRIAGED' ? 'NEW' : feedback.status;
@@ -619,6 +631,11 @@ export const updateFeedback = async (
       })
       .eq('feedback_id', feedbackId);
 
+    // 上で投稿者と状態を確かめたあとに状態が変わると、DB が断る
+    if (error?.code === INSUFFICIENT_PRIVILEGE) {
+      logger.warn`フィードバックの更新を DB が断りました: ${error}`;
+      return err(userFacingError(NOT_EDITABLE_MESSAGE));
+    }
     if (error) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
@@ -635,7 +652,12 @@ export const createFeedback = async (
   try {
     const supabase = await createDbClient();
     const { error } = await supabase.rpc('create_feedback', args);
-    return isNil(error) ? ok(undefined) : err(new Error(error.message));
+    if (isNil(error)) return ok(undefined);
+    return err(
+      isLimitExceeded(error)
+        ? userFacingError(POST_LIMIT_MESSAGE)
+        : new Error(error.message),
+    );
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('フィードバックの保存に失敗しました'),
