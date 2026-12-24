@@ -1633,30 +1633,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-      "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-      "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-      "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-      "disposition": "existing-fixme",
-      "reason": "既存test.fixme。共有フィードバックの投票状態競合により保留中。隔離fixtureでのcase移行と検証後に解除する。",
-      "expectedAnnotation": {
-        "type": "fixme"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-      "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "31f7fde94a053c1d3f09d8b7efa7610108b87bf63b50183e6dac0fca0a531b48",
       "disposition": "replacement",
@@ -5000,96 +4976,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-      "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-      "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-      "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-      "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-      "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-      "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-      "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-      "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-      "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-      "disposition": "existing-skip",
-      "reason": "既存beforeEachがmobile-chromeを除外する、ビューポート幅を明示したPC専用検証。chromium側はlocal実行する。",
-      "expectedAnnotation": {
-        "type": "skip",
-        "description": "ビューポート幅を明示したPC検証"
-      }
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
       "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
       "disposition": "replacement",
@@ -5773,30 +5659,6 @@
         "variant": "list-vote-button-visible",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-      "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-      "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-      "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-      "disposition": "existing-fixme",
-      "reason": "既存test.fixme。共有フィードバックの投票状態競合により保留中。隔離fixtureでのcase移行と検証後に解除する。",
-      "expectedAnnotation": {
-        "type": "fixme"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-      "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
