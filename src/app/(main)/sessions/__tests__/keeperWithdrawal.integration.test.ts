@@ -42,7 +42,11 @@ describe.sequential('GM の辞退', () => {
               .single();
           const approveAs = (kind: 'creator-only' | 'keeper-only') =>
             withIntegrationRequest(actors[kind], journal.ownerTag, () =>
-              approveApplicationAction(session.sessionId, applicantId),
+              approveApplicationAction(
+                session.sessionId,
+                applicantId,
+                'KEEPER',
+              ),
             );
           // 申請中の人の枠を GM にする
           const changed = await admin

@@ -477,6 +477,7 @@ describe('申請の承認と拒否', () => {
       expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
         id,
         kasumi.userId,
+        kasumi.participantType,
       );
       expect(within(card('かすみ')).getByText('承認済み')).toBeVisible();
       expect(count('承認待ち')).toBe(2);
@@ -654,6 +655,7 @@ describe('申請の承認と拒否', () => {
       expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
         id,
         aoi.userId,
+        aoi.participantType,
       );
     },
   );

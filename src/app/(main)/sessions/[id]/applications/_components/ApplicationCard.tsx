@@ -64,13 +64,13 @@ export const ApplicationCard = ({
 
   const run = (
     status: 'CONFIRMED' | 'REJECTED',
-    action: typeof approveApplicationAction,
+    action: () => ReturnType<typeof approveApplicationAction>,
     successMessage: string,
   ) => {
     setError(null);
     startTransition(async () => {
       onStatusChange?.(userId, status);
-      const result = await action(sessionId, userId);
+      const result = await action();
       if (!result.success) {
         setError(result.error.message);
         return;
@@ -84,7 +84,7 @@ export const ApplicationCard = ({
     if (isApproveBlocked || isPending) return;
     run(
       'CONFIRMED',
-      approveApplicationAction,
+      () => approveApplicationAction(sessionId, userId, participantType),
       `${displayName}さんの申請を承認しました`,
     );
   };
@@ -94,7 +94,7 @@ export const ApplicationCard = ({
     setIsRejectDialogOpen(false);
     run(
       'REJECTED',
-      rejectApplicationAction,
+      () => rejectApplicationAction(sessionId, userId),
       `${displayName}さんの申請を拒否しました`,
     );
   };

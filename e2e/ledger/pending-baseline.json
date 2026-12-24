@@ -581,15 +581,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx#ApplicationCard/run",
-        "syntaxHash": "ca746ed8947cd4344ff877a4010b24f539c81baf57c9c2bd650901ca7f15ab10",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx#CalendarView",
         "syntaxHash": "4d3cd94fb1c02eaa07fef5da02ea5269703be4cab242ca7cb7e319e7b6fb66c9",
         "occurrence": 0

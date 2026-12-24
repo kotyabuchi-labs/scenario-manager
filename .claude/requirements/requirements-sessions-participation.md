@@ -366,11 +366,15 @@
 - id: sessions.participation.rule.keeper-replaced-leaves
   kind: invariant
   status: active
-  statement: GM が置き換わると、前の GM が参加者として登録されていれば、その参加は辞退済みになる
+  statement: GM が置き換わると、前の GM が参加者として登録されていれば、その参加は辞退済みになる。GM の枠で参加しているほかの人の参加は変わらない
 - id: sessions.participation.rule.keeper-replaced-creator-stays
   kind: invariant
   status: active
   statement: GM が置き換わっても、前の GM がセッションの作成者なら、主催者として扱われ続ける
+- id: sessions.participation.rule.approve-seen-role
+  kind: invariant
+  status: active
+  statement: 主催者が参加申請の管理画面を開いたあとに申請の枠が変わると、前の枠のままの画面からの承認は「申請の枠が変わっています。画面を読み込み直して確かめてください」のエラーで受け付けられず、申請は申請中のまま残る
 - id: sessions.participation.rule.review-phase
   kind: invariant
   status: active
@@ -622,6 +626,10 @@
   reason: 2026-12-19 にユーザーが決めた。GM の交代を、申請と承認の流れの中で行えるようにする
   rejected:
     - GM が決まったら残った GM の申請を承認できなくする: GM を交代する手段が無くなる
+- id: sessions.decision.participation-approve-seen-role
+  status: accepted
+  decision: 承認は、主催者が画面で見ていた申請の枠のときだけ受け付ける。申請の枠は、取り消すか辞退してから申請し直すときだけ選び直せる
+  reason: 枠によって承認の結果が違う（GM の枠なら GM が入れ替わる）。確かめた枠と違う枠で承認しないようにする
 - id: sessions.decision.participation-keeper-replaced-leaves
   status: accepted
   decision: GM が置き換わったら、前の GM は参加から外れ（辞退済みと同じ状態）、作成者でなければ管理の権限も失う。前の GM に、GM が交代した通知を1件送る

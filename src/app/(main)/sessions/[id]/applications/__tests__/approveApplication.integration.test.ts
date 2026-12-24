@@ -40,7 +40,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
           const result = await withIntegrationRequest(
             actors['creator-only'],
             journal.ownerTag,
-            () => approveApplicationAction(sessionId, applicantId),
+            () => approveApplicationAction(sessionId, applicantId, 'PLAYER'),
           );
           expect(result.success).toBe(true);
 
@@ -103,6 +103,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
                 approveApplicationAction(
                   session.sessionId,
                   session.applicantId,
+                  'PLAYER',
                 ),
             );
             expect(result).toMatchObject({
@@ -152,8 +153,16 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
               journal.ownerTag,
               () =>
                 input === 'session'
-                  ? approveApplicationAction(MALFORMED_ID, session.applicantId)
-                  : approveApplicationAction(session.sessionId, MALFORMED_ID),
+                  ? approveApplicationAction(
+                      MALFORMED_ID,
+                      session.applicantId,
+                      'PLAYER',
+                    )
+                  : approveApplicationAction(
+                      session.sessionId,
+                      MALFORMED_ID,
+                      'PLAYER',
+                    ),
             );
             expect(result).toMatchObject({
               success: false,

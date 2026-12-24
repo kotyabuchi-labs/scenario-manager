@@ -39,7 +39,7 @@ for (const { variant, viewport } of devices) {
           main.getByRole('heading', { level: 1, name: '通知', exact: true }),
         ).toBeVisible();
         await expect(
-          main.getByText('未読 12件', { exact: true }),
+          main.getByText('未読 14件', { exact: true }),
         ).toBeVisible();
         await expect(
           main.getByRole('heading', { level: 2, name: '通知の種類' }),
@@ -195,7 +195,6 @@ for (const { variant, viewport } of devices) {
       });
       const unreadRows = main
         .getByRole('listitem')
-        .filter({ has: page.getByRole('link') })
         .filter({ hasText: /未読$/ });
 
       await test.step('種類の中ですべて既読にする', async () => {
@@ -236,7 +235,12 @@ for (const { variant, viewport } of devices) {
         const before = await unreadRows.count();
         const opened = unreadRows.first();
         const title = await opened.locator('[data-part="title"]').innerText();
-        await opened.getByRole('link').click();
+        const link = opened.getByRole('link');
+        await expect(link).toHaveAttribute(
+          'href',
+          '/sessions/session-library/applications',
+        );
+        await link.click();
         await expect(unreadRows).toHaveCount(before - 1);
         // 押したその行が、既読の表示（「未読」が付かない）になる
         const openedRow = main.getByRole('listitem').filter({ hasText: title });
@@ -245,6 +249,20 @@ for (const { variant, viewport } of devices) {
         await expect(
           main.getByText(`未読 ${before - 1}件`, { exact: true }),
         ).toBeVisible();
+      });
+
+      await test.step('移る先の無い通知の行は、リンクにもボタンにもしない', async () => {
+        const left = main
+          .getByRole('listitem')
+          .filter({ hasText: '「深海卓」の GM が交代しました' });
+        await expect(left).toHaveCount(2);
+        // 全体公開のセッションの行だけが、詳細へのリンクになる
+        await expect(left.getByRole('link')).toHaveCount(1);
+        await expect(left.getByRole('link')).toHaveAttribute(
+          'href',
+          '/sessions/session-deepsea',
+        );
+        await expect(left.getByRole('button')).toHaveCount(0);
       });
 
       await test.step('既読にできなかったら未読に戻し、上部で知らせる', async () => {

@@ -502,5 +502,71 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:0c305a1e83c387f58fd001cc4b07a62fcaf5404a72636519701867d838d585a1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで「すべて」を選び、参加申請が届いた未読の通知の行を押すと、行は参加申請の画面へのリンクで、その行から「未読」が消えて未読の件数が1件減る。既読にできなかったStoryでは、未読の行と件数が元に戻って失敗を知らせる。移る先の無い、フォロワーのみのセッションの GM が交代した通知の行は、リンクにもボタンにもならない。",
+        "basis": [
+          ".claude/requirements/requirements-notifications.md",
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/components/blocks/NotificationRow/NotificationRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b0a27df3be9d8ec23ff32fe269d20232361bfb6bab16285ba01a38e411eb05c8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの通知の画面のStoryで「すべて」を選び、参加申請が届いた未読の通知の行を押すと、行は参加申請の画面へのリンクで、その行から「未読」が消えて未読の件数が1件減る。既読にできなかったStoryでは、未読の行と件数が元に戻って失敗を知らせる。移る先の無い、フォロワーのみのセッションの GM が交代した通知の行は、リンクにもボタンにもならない。",
+        "basis": [
+          ".claude/requirements/requirements-notifications.md",
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/components/blocks/NotificationRow/NotificationRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

@@ -6,8 +6,6 @@
   "sessions.participation.a11y.review-error-announced",
   "sessions.participation.access.pending-rows-db",
   "sessions.participation.access.private-fields-db",
-  "sessions.participation.access.replaced-keeper-approve-denied",
-  "sessions.participation.access.replaced-keeper-reject-denied",
   "sessions.participation.error.bulk-reject",
   "sessions.participation.error.viewer-reason",
   "sessions.participation.input.bulk-reject-reason-max",
@@ -21,9 +19,5 @@
   "sessions.participation.rule.bulk-reject-atomic",
   "sessions.participation.rule.bulk-reject-phase",
   "sessions.participation.rule.bulk-reject-phase-rejected",
-  "sessions.participation.rule.keeper-approval",
-  "sessions.participation.rule.keeper-approval-replaces",
-  "sessions.participation.rule.keeper-replaced-creator-stays",
-  "sessions.participation.rule.keeper-replaced-leaves",
   "sessions.participation.withdraw.keeper-warning"
 ]

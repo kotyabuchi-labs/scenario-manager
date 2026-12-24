@@ -206,6 +206,7 @@ describe('ApplicationApprovalContent', () => {
     expect(approveApplicationAction).toHaveBeenCalledWith(
       SESSION_ID,
       pendingAlice.userId,
+      pendingAlice.participantType,
     );
     expect(getSeatMeter()).toHaveAttribute('aria-valuenow', '3');
     expect(getApplicationList().getByText('0件')).toBeVisible();
