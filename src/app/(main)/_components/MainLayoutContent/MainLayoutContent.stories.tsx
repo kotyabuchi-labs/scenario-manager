@@ -17,6 +17,7 @@ const meta = {
   },
   args: {
     isAuthenticated: true,
+    discordDmPrompt: null,
     onLogout: async () => {},
     children: <h1>セッション</h1>,
   },

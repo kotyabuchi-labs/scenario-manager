@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ローカルの [画面モック ZIP](../../docs/designs/mocks/シナプレ管理くん%20画面モック（フロストトーン）-project.zip) の `DialogsAccount.dc.html`・`DialogsDiscordDM.dc.html`・`Profile.dc.html`）
-- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
+- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
 
 ## 1. 目的
 
@@ -276,6 +276,10 @@
   kind: behavior
   status: active
   statement: 別のタブで回答済みだと分かった利用者は、確認画面を閉じてアプリの利用を続けられる
+- id: auth.dm.existing-viewer-changed
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者へのDM確認を表示したあとに、別のタブでログアウトしたか別の利用者がログインしていたときは、その確認で回答すると保存しなかったことを示すエラーが表示され、確認を閉じると画面がいまのログインの状態に切り替わる
 - id: auth.avatar.refresh-failure
   kind: behavior
   status: active
@@ -354,10 +358,20 @@
   status: accepted
   decision: 機能の公開時点ですでにログインしている未回答の利用者には、次回のDiscordログインの成功後に確認を表示する
   reason: 公開直後に利用中の画面を中断せず、次のログインで確認すると決めた（ユーザー確認 2026-12-20）
+- id: auth.decision.dm-login-marker
+  status: accepted
+  decision: Discordのログインが成功したときに、本人の認証のIDを入れたCookieを目印として端末に残し、目印がいまの本人のものでDM通知に未回答のときだけ確認を出す。期限は認証のCookieと同じ長さにし、アプリのログアウトのボタンで消す（/logout を直接開いたときは消せず、残る）。目印には署名しない
+  reason: 答えずにブラウザーを閉じても、次に開いたときに確認を出せる。目印で変わるのは本人の画面に確認を出すかどうかだけで、書き換えても回答や他人の情報は変わらない（ユーザー確認 2026-12-23）
+  rejected:
+    - 目印に署名する: 守るものが無いのに、鍵の管理と、鍵が無いときの失敗が増える
 - id: auth.decision.dm-concurrent-answer
   status: accepted
   decision: 未回答者向けの確認の回答は最初の保存だけ受け付ける。別のタブからの遅れた回答はエラーにし、受信設定の変更は設定画面から行える
   reason: 後の操作には保存できなかったことを表示し、すでに記録された回答を上書きしないと決めた（ユーザー確認 2026-12-20）
+- id: auth.decision.dm-viewer-check
+  status: accepted
+  decision: 登録済みの人への確認の回答は、確認を表示した利用者といまログインしている利用者が同じときだけ保存する。違うとき・ログアウトしていたときは保存せず、そのことを知らせ、閉じたあとにページを読み直していまの状態にする
+  reason: 確認を開いたまま別のアカウントでログインし直した人の回答にしないため。ログアウトした人を閉じられない確認に残さないため（ユーザー確認 2026-12-23）
 - id: auth.decision.dm-single-switch
   status: accepted
   decision: 今回はDiscord DM通知全体の受信を一つの設定で切り替えられるようにする
