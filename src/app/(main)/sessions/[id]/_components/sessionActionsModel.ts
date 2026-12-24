@@ -169,21 +169,15 @@ const getParticipantActions = (
       });
     }
 
-    if (
-      phase === SessionPhases.RECRUITING.value ||
-      schedulePhase === SchedulePhases.ADJUSTING.value ||
-      phase === SessionPhases.PREPARATION.value
-    ) {
-      actions.push({
-        id: 'withdraw',
-        placement: 'card',
-        type: 'button',
-        label: '辞退する',
-        icon: 'sign-out',
-        variant: 'danger',
-        dialog: 'withdraw',
-      });
-    }
+    actions.push({
+      id: 'withdraw',
+      placement: 'card',
+      type: 'button',
+      label: '辞退する',
+      icon: 'sign-out',
+      variant: 'danger',
+      dialog: 'withdraw',
+    });
   }
 
   return actions;

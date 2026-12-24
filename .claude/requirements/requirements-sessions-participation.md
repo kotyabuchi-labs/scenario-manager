@@ -509,7 +509,7 @@
 - id: sessions.participation.a11y.cancel-focus
   kind: constraint
   status: active
-  statement: 申請の取り消しの確認が開くと、フォーカスは「キャンセル」にある
+  statement: 申請の取り消しの確認が開くと、フォーカスは「戻る」にある
 - id: sessions.participation.a11y.withdraw-focus
   kind: constraint
   status: active

@@ -10508,6 +10508,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "aca81d5b88fd9ef6ca084b23a4c5bb5308b8d88d17842affed071b08a52a4520",
+      "serialGroup": null,
+      "caseId": "storybook-session-applications-review",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "権限を確認できなかったときは、再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"権限を確認できなかったときは、再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "332c807a597ffca2b1b63beb5319fb850a250a2a8cc9104580730d5d4ac9831e",
+      "serialGroup": null,
+      "caseId": "storybook-session-permission-retry",
+      "variant": "retry-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-detail-dialogs.spec.ts",
       "titlePath": [
         "ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じ、申請を送れる"

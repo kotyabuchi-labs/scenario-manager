@@ -37,7 +37,6 @@ const meta = {
     session: mockSession,
     userRole: 'guest',
     currentUserId: viewerId,
-    confirmedCount: 2,
   },
 } satisfies Meta<typeof SessionActionCard>;
 
@@ -68,5 +67,5 @@ export const AvailabilitySubmitted: Story = {
 
 export const Full: Story = {
   name: '満席',
-  args: { confirmedCount: mockSession.maxParticipantCount },
+  args: { session: { ...mockSession, remainingSeatCount: 0 } },
 };

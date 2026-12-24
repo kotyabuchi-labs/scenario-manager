@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Check } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -28,6 +28,8 @@ type ApplicationCardProps = {
   optimisticStatus?: 'CONFIRMED' | 'REJECTED' | undefined;
   /** プレイヤーの席が埋まっているか（プレイヤーの申請を承認できない） */
   isPlayerSeatFull?: boolean;
+  /** 承認・拒否を受け付けるセッションか（完了・中止では受け付けない） */
+  canReview?: boolean;
   onStatusChange?: (userId: string, status: 'CONFIRMED' | 'REJECTED') => void;
   onSucceeded?: (message: string) => void;
 };
@@ -38,6 +40,7 @@ export const ApplicationCard = ({
   sessionId,
   optimisticStatus,
   isPlayerSeatFull = false,
+  canReview = true,
   onStatusChange,
   onSucceeded,
 }: ApplicationCardProps) => {
@@ -45,6 +48,12 @@ export const ApplicationCard = ({
   const [error, setError] = useState<string | null>(null);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const cardRef = useRef<HTMLElement>(null);
+
+  // 応答を待つ間は押したボタンが消える。失敗してカードが元に戻ったら、エラーの出たカードへ戻す。
+  useEffect(() => {
+    if (!isPending && !isNil(error)) cardRef.current?.focus();
+  }, [isPending, error]);
 
   const { user, userId, participantType, appliedAt, applicationMessage } =
     application;
@@ -91,7 +100,11 @@ export const ApplicationCard = ({
 
   return (
     <Card asChild className={styles.card_root} padding="none">
-      <article aria-label={`${displayName}さんの申請`}>
+      <article
+        ref={cardRef}
+        tabIndex={-1}
+        aria-label={`${displayName}さんの申請`}
+      >
         <div className={styles.card_header}>
           <Avatar
             {...(user.image ? { src: user.image } : {})}
@@ -123,7 +136,7 @@ export const ApplicationCard = ({
           </blockquote>
         ) : null}
 
-        {currentStatus === 'PENDING' ? (
+        {canReview && currentStatus === 'PENDING' ? (
           <div className={styles.card_actions}>
             <span id={noteId} className={styles.card_blockNote}>
               {isApproveBlocked ? 'プレイヤーの席が埋まっています' : null}

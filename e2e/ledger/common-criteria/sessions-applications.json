@@ -345,5 +345,115 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx"
     }
+  },
+  {
+    "target": "surface:1fe7c3ff2cfd5c6aa76356913e43c0d7671d69efdbe1f8b32b2c3c1ca1f1cc96",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "参加申請の管理画面で権限の確認に失敗すると、確認できなかったことが role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "applications-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認に失敗したとき、申請が無いことを示す文は出ず、確認できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "applications-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "「再試行」を押すと、失敗の表示が消えて申請の一覧が出る",
+            "evidence": [
+              {
+                "unit": "applications-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを最初に開いたときの権限の確認の失敗で、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことと時間をおいて再試行する案内だけを出す",
+            "evidence": [
+              {
+                "unit": "applications-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      }
+    ]
   }
 ]
