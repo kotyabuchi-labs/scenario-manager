@@ -169,6 +169,54 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者・GM・確定した PL が検索しても、全体公開のセッションだけを返し、自分が関わるフォロワーのみのセッションを返さない。総件数にも含めない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts",
+          "src/app/(main)/sessions/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

@@ -61,6 +61,18 @@ const resources = (): FixtureResource[] => [
     sessionId: SESSION,
     userId: actor('keeper-only').appUserId,
   },
+  {
+    kind: 'game_schedule_time_blocks',
+    id: '01B00000000000000000000001',
+    sessionId: SESSION,
+    createdBy: actor('creator-only').appUserId,
+  },
+  {
+    kind: 'session_availability_time_blocks',
+    id: '01A00000000000000000000001',
+    sessionId: SESSION,
+    userId: actor('keeper-only').appUserId,
+  },
 ];
 
 const codes = (
@@ -94,7 +106,7 @@ const codes = (
 };
 
 describe('シナリオ検索fixtureのjournalの照合', () => {
-  it('複数のシナリオ・タグ・利用者の設定行・セッションを持つ記録を通す', () => {
+  it('複数のシナリオ・タグ・利用者の設定行・セッション・日程を持つ記録を通す', () => {
     expect(codes()).toEqual([]);
   });
 

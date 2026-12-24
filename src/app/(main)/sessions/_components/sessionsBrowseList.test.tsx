@@ -195,7 +195,116 @@ describe('表示の切り替え', () => {
   );
 });
 
+describe('区画への振り分け', () => {
+  // 選び方は API が決める（sessionList.integration.test.ts）。画面は、区画ごとに取った結果をそのまま並べる。
+  it(
+    '何も指定せずに開くと開催日順を選び、開催日の有無で2つの区画に分けて出す',
+    {
+      meta: {
+        criteria: [
+          'sessions.list.sort.default-date',
+          'sessions.list.sort.unscheduled-oldest-first',
+          'sessions.list.group.scheduled-section',
+          'sessions.list.group.unscheduled-section',
+          'sessions.list.scope.past-date-kept',
+        ],
+      },
+    },
+    async () => {
+      const past = createScheduledSession('日が過ぎた卓', [
+        { date: '2026-12-01', from: '13:00', to: '17:00' },
+      ]);
+      const { fetcher } = setupSessionsBrowse({
+        sessions: [past, ...sessions],
+      });
+      await waitForCards();
+      expect(
+        screen.getByRole('combobox', { name: '各グループ内の並び替え' }),
+      ).toHaveTextContent('開催日順');
+      expect(cardNames(SCHEDULED)).toEqual([
+        '日が過ぎた卓',
+        '決まった卓',
+        'あとの卓',
+      ]);
+      expect(cardNames(UNSCHEDULED)).toEqual([
+        '調整中の卓',
+        '進行中の卓',
+        '調整中の卓その2',
+        '募集中の卓',
+      ]);
+      for (const name of ['scheduled', 'unscheduled'] as const)
+        expect(fetcher).toHaveBeenCalledWith(
+          buildUpcomingListUrl('date_asc', name, 0),
+          expect.anything(),
+        );
+    },
+  );
+
+  it(
+    '「日程調整」は準備中・進行中、「募集中」は募集中のセッションだけを出す',
+    {
+      meta: {
+        criteria: [
+          'sessions.list.group.adjusting',
+          'sessions.list.group.recruiting',
+        ],
+      },
+    },
+    async () => {
+      const { user } = setupSessionsBrowse({ sessions });
+      await waitForCards();
+      await user.click(group('日程調整'));
+      await waitFor(() =>
+        expect(cardNames(UNSCHEDULED)).toEqual([
+          '調整中の卓',
+          '進行中の卓',
+          '調整中の卓その2',
+        ]),
+      );
+      await user.click(group('募集中'));
+      await waitFor(() =>
+        expect(cardNames(UNSCHEDULED)).toEqual(['募集中の卓']),
+      );
+    },
+  );
+});
+
 describe('並び替えと URL の条件', () => {
+  it(
+    '「登録日順」を選ぶと、両方の区画を作成の新しい順に取り直して並べる',
+    { meta: { criteria: ['sessions.list.sort.created-desc'] } },
+    async () => {
+      const { user } = setupSessionsBrowse({
+        sessions,
+        // 登録日順で取ったときだけ、別の並びを返す
+        respond: ({ searchParams }) => {
+          if (searchParams.get('sort') !== 'created_desc') return undefined;
+          const newest =
+            searchParams.get('group') === 'scheduled'
+              ? [decidedLater, decided]
+              : [recruiting, adjustingLater, ongoing, adjusting];
+          return Response.json({
+            sessions: newest,
+            totalCount: newest.length,
+            recruitingCount: newest.filter((session) => session === recruiting)
+              .length,
+          });
+        },
+      });
+      await waitForCards();
+      await chooseSort(user, '登録日順');
+      await waitFor(() => {
+        expect(cardNames(SCHEDULED)).toEqual(['あとの卓', '決まった卓']);
+        expect(cardNames(UNSCHEDULED)).toEqual([
+          '募集中の卓',
+          '調整中の卓その2',
+          '進行中の卓',
+          '調整中の卓',
+        ]);
+      });
+    },
+  );
+
   it(
     '選んだ並び替えは、ページを読み込み直しても残る',
     { meta: { criteria: ['sessions.list.sort.url-persists'] } },
@@ -358,6 +467,22 @@ describe('カードの内容', () => {
       expect(scheduled.getByText('13:00〜17:00')).toBeVisible();
       expect(scheduled.queryByText('未定')).not.toBeInTheDocument();
       expect(scheduled.queryByText(/約/)).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    '募集の上限があれば、確定した人の数と上限を出す',
+    { meta: { criteria: ['sessions.list.card.participant-count'] } },
+    async () => {
+      const limited = within(
+        await showCard(
+          createSession('上限あり', {
+            confirmedCount: 3,
+            maxParticipantCount: 4,
+          }),
+        ),
+      );
+      expect(limited.getByText('3 / 4人')).toBeVisible();
     },
   );
 

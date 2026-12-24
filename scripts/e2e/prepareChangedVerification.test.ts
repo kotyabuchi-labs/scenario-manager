@@ -307,6 +307,37 @@ describe('変更選択の準備境界', () => {
     expect(prepareVerificationDetails).not.toHaveBeenCalled();
   });
 
+  it('指摘のコードごとの件数だけをCLIへ出し、対象と本文は静的証跡に残す', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const result = await checkStaticState({
+      root,
+      state: await collectStaticState(root),
+      revisions,
+    });
+    const issue = (code: string, subject: string) => ({
+      code,
+      subject,
+      message: 'private-message',
+    });
+    const issues = [
+      issue('UNUSED_POLICY_MIGRATION', 'private-first'),
+      issue('STALE_ARTIFACT', 'private-artifact'),
+      issue('UNUSED_POLICY_MIGRATION', 'private-second'),
+    ];
+    vi.mocked(checkStaticState).mockResolvedValueOnce({ ...result, issues });
+
+    await expect(prepare()).rejects.toThrow('全体静的検査に失敗');
+    expect(receipt('static')).toMatchObject({ status: 'failed', issues });
+    expect(stderr).toHaveBeenCalledExactlyOnceWith(
+      `[e2e-static] ${JSON.stringify({
+        failure: 'STATIC_LEDGER_ISSUES',
+        artifactPath: `${prefix}/static.json`,
+        issueCounts: { UNUSED_POLICY_MIGRATION: 2, STALE_ARTIFACT: 1 },
+      })}\n`,
+    );
+    expect(prepareVerificationDetails).not.toHaveBeenCalled();
+  });
+
   it('開始通知の書き込みが失敗しても静的検査をfailedとして保存する', async () => {
     const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const onPhase = vi.fn(() => {

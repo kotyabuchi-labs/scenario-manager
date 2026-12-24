@@ -28,13 +28,25 @@ const FIRST_CREATED_AT = Date.UTC(2026, 0, 1);
 const MINUTE = 60_000;
 const SESSION_CAPACITY = 4;
 
+type TimeRange = Pick<
+  Tables['session_availability_time_blocks']['Insert'],
+  'start_at' | 'end_at'
+>;
+
 /** シナリオの関連セッション1件。作成者は常に creator-only。 */
 type RelatedSessionSeed = Pick<
   Tables['game_sessions']['Insert'],
   'session_name'
 > &
   Partial<
-    Pick<Tables['game_sessions']['Insert'], 'visibility' | 'session_phase'>
+    Pick<
+      Tables['game_sessions']['Insert'],
+      | 'visibility'
+      | 'session_phase'
+      | 'schedule_phase'
+      | 'schedule_date'
+      | 'created_at'
+    >
   > & {
     /** 参加者の行。GM も書く。 */
     participants: readonly {
@@ -46,6 +58,10 @@ type RelatedSessionSeed = Pick<
     videos?: readonly ({ user: UserKind } & Partial<
       Pick<Tables['video_links']['Insert'], 'created_at' | 'spoiler'>
     >)[];
+    /** 確定した日程の枠。早い順に書く。 */
+    scheduleBlocks?: readonly TimeRange[];
+    /** 参加者が出したスケジュールの枠。 */
+    availability?: readonly ({ user: UserKind } & TimeRange)[];
   };
 
 /** シナリオのレビュー1件。 */
@@ -83,7 +99,7 @@ type ScenarioSeed = Partial<
   reviews?: readonly ReviewSeed[];
 };
 
-/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者・レビュー・動画も所有する。 */
+/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者・日程・レビュー・動画も所有する。 */
 export const createScenarioSearchFixture = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
@@ -127,10 +143,16 @@ export const createScenarioSearchFixture = async (
 
   const createdBy = actors['creator-only'].identity.appUserId;
 
-  /** シナリオの関連セッションと、その参加者・動画を作り、セッションの ID を返す。 */
+  /** シナリオの関連セッションと、その参加者・日程・動画を作り、セッションの ID を返す。 */
   const createSession = async (
     scenarioId: string,
-    { participants, videos = [], ...session }: RelatedSessionSeed,
+    {
+      participants,
+      videos = [],
+      scheduleBlocks = [],
+      availability = [],
+      ...session
+    }: RelatedSessionSeed,
   ) => {
     const sessionId = ulid();
     const keeper = participants.find(({ type }) => type === 'KEEPER');
@@ -158,6 +180,34 @@ export const createScenarioSearchFixture = async (
           participant_type: type,
           participant_status: status,
         }),
+      );
+    }
+    for (const [index, range] of scheduleBlocks.entries()) {
+      const id = ulid();
+      await own(
+        { kind: 'game_schedule_time_blocks', id, sessionId, createdBy },
+        () =>
+          admin.from('game_schedule_time_blocks').insert({
+            ...range,
+            game_schedule_time_block_id: id,
+            session_id: sessionId,
+            block_order: index + 1,
+            created_by: createdBy,
+          }),
+      );
+    }
+    for (const { user, ...range } of availability) {
+      const id = ulid();
+      const userId = actors[user].identity.appUserId;
+      await own(
+        { kind: 'session_availability_time_blocks', id, sessionId, userId },
+        () =>
+          admin.from('session_availability_time_blocks').insert({
+            ...range,
+            availability_time_block_id: id,
+            session_id: sessionId,
+            user_id: userId,
+          }),
       );
     }
     for (const { user, ...columns } of videos) {
@@ -197,6 +247,8 @@ export const createScenarioSearchFixture = async (
   };
 
   const nameById = new Map<string, string>();
+  /** 名前からセッションの ID を引く。同じ名前は、最後に作ったものになる。 */
+  const sessionIdByName = new Map<string, string>();
   for (const [index, seed] of seeds.entries()) {
     const {
       system = 'a',
@@ -244,11 +296,11 @@ export const createScenarioSearchFixture = async (
       );
     }
     const sessionIds = new Map<string, string>();
-    for (const session of sessions)
-      sessionIds.set(
-        session.session_name,
-        await createSession(scenarioId, session),
-      );
+    for (const session of sessions) {
+      const sessionId = await createSession(scenarioId, session);
+      sessionIds.set(session.session_name, sessionId);
+      sessionIdByName.set(session.session_name, sessionId);
+    }
     for (const { user, session, ...review } of reviews) {
       const sessionId = isNil(session) ? null : sessionIds.get(session);
       if (sessionId === undefined)
@@ -266,7 +318,7 @@ export const createScenarioSearchFixture = async (
       );
     }
   }
-  return { nameById, tag, tags: [...tags.values()] };
+  return { nameById, sessionIdByName, tag, tags: [...tags.values()] };
 };
 
 export type { RelatedSessionSeed, ScenarioSeed };
