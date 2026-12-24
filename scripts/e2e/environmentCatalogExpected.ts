@@ -16,7 +16,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-23: 20261223120000_restrict_users_private_columns.sql の get_current_user（関数1件）を追加し、users の表単位の SELECT を anon / authenticated から外した。
 // 2026-12-23: 20261223130000_restrict_users_image_to_own_path.sql の users.image の CHECK（制約1件）を追加。
 // 2026-12-24: 20261224100000_record_current_user_login.sql の record_current_user_login（関数1件）と users.lastlogin_at の既定値を追加。
-// 2026-12-24: 20261224110000_restrict_users_profile_input.sql の users の user_name・nickname・bio・favorite_scenarios の CHECK（制約4件）を追加。
+// 2026-12-24: 20261224115000_restrict_users_profile_input.sql の users の user_name・nickname・bio・favorite_scenarios の CHECK（制約4件）を追加。
 // 2026-12-24: 20261224120000_notify_session_keeper.sql の notify_session_managers（関数1件）を追加し、notify_participation の本文を変更。
 // 2026-12-24: 20261224130000_invited_keeper_manages_session.sql の vacate_session_keeper と guard_game_session_managers（関数2件・トリガー3件）を追加し、create_session_transaction の本文を変更。
 // 2026-12-24: pg_cron の定期処理（scheduledJobs）を比べる対象に追加。
