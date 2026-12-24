@@ -1,4 +1,4 @@
-import { isNil } from 'ramda';
+import { countBy, isNil } from 'ramda';
 
 import { baselineDigest } from './baseline';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
@@ -13,6 +13,7 @@ import {
   prepareVerificationDetails,
   type StaticCollection,
 } from './prepareVerification';
+import { writeProgressStderr } from './progressStderr';
 import { projectSelection, selectImpacts } from './select';
 import { selectedPreparation } from './selectedPreparation';
 import { selectionReason } from './selectionSchema';
@@ -99,8 +100,17 @@ export const prepareChangedVerification = async (input: {
     legacyTests: state.legacy.tests.length,
   };
   save('static', staticReport);
-  if (result.issues.length > 0)
+  if (result.issues.length > 0) {
+    // 原因をCIのログから読めるよう、コードごとの件数だけを出す。対象と本文は証跡に残す。
+    writeProgressStderr(
+      `[e2e-static] ${JSON.stringify({
+        failure: 'STATIC_LEDGER_ISSUES',
+        artifactPath: `${prefix}/static.json`,
+        issueCounts: countBy(({ code }) => code, result.issues),
+      })}\n`,
+    );
     throw new Error('変更選択前の全体静的検査に失敗しました。');
+  }
   input.signal?.throwIfAborted();
   input.onPhase?.('collection');
   const prepared = await prepareVerificationDetails(

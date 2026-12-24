@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "57b4565986f5770518690bba2a5db5332c2a05fdd7a8da064db5d4cdc1099692",
+    "fingerprint": "465fd8b593f11d2a9c72b679a1963349b0a358dcdcf9375b2d6220a7a8ab669e",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -10,7 +10,7 @@
       },
       {"path": "node_modules/@tsconfig/strictest/package.json", "hash": "30c11cee325b3788d634c05738d52e4d7dffe42ca12fae0401b229ec8a75179e"},
       {"path": "package.json", "hash": "668bb640de723915c85583fdb0fefd103433a7b85c7e11e249080c9d2fa445c1"},
-      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "433f47d33bbd41581244376dead30a97ba4c6017c30b45846ea617e4629755d2"},
+      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "5f5b0d9b48662767527b13b0380e332202ffbe4551c87b556df59e36ffa3dc77"},
       {"path": "src/app/(auth)/logout/actions.ts", "hash": "0240ba68d016f88f86a2dd0aca508a5bfbca94142cbd31225cf24acb50e7a7ee"},
       {"path": "src/app/(auth)/logout/page.tsx", "hash": "f641298d25d9c943ba12b327bb7292aa5b7d2423e74c6ebf4ef36902d80f1cd7"},
       {"path": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx", "hash": "fa311fe70c15bf072353c6da0b9c56bd180269e18c3fa0f067a11d4c61d379a6"},
@@ -1251,7 +1251,7 @@
       },
       {
         "path": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-        "hash": "01cfe7356ae0c77372885e969d723645257b6270aaf8c558ef88b0aa8c925469"
+        "hash": "74e6f25162b59e5226938a1276d84f8dbba91d97d169470f2c5f9545a348bde3"
       },
       {
         "path": "src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx",
@@ -1666,7 +1666,7 @@
       {"path": "src/components/elements/tabs/tabs.tsx", "hash": "6e2221e860b735e8a5672f0d5c1541ad11dd8c2bcfbc9a9be267e34566c79ca0"},
       {"path": "src/components/elements/tags-input/index.ts", "hash": "06e8c9de90a4d367ff0c74823b909b4601d6042288c16d90ee601201a8a082e8"},
       {"path": "src/components/elements/tags-input/styles.ts", "hash": "3aa1e68e3112f5c4e64f33ed56c2f754f10edb67f72f1191fc88c55271722885"},
-      {"path": "src/components/elements/tags-input/tags-input.tsx", "hash": "b2c68f8eb9e26c51b470eb02c4a5ef096d3d070e71425631d9dacf45ccbfe169"},
+      {"path": "src/components/elements/tags-input/tags-input.tsx", "hash": "091e5747e20bd7a0fd55cbc2ee8cf8da2a18bb0ef38b241c5d301a973d41e066"},
       {"path": "src/components/elements/textarea/index.ts", "hash": "d7e67601fe9cf883941e3fbf608e76aae50d640a9edf861138f90a0b6160b9cb"},
       {"path": "src/components/elements/textarea/textarea.tsx", "hash": "7d4782febbd9d0a70929ed3affb71d6819ea7001d8e5242da1bf51e4e0c8e1ce"},
       {"path": "src/components/elements/toast/index.ts", "hash": "09c847db76b360e4eb56560adf838a48451c75ece9bf6eb05a84bcfc78b21e2b"},
@@ -1684,7 +1684,7 @@
       {"path": "src/db/currentUser.ts", "hash": "f92e0380f82264c5fb201cffad786d58ec7a9086433e15f4f29694aac2bb62ea"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
       {"path": "src/db/helpers.ts", "hash": "c5bd9f048a9d70bf170199493ebc69325be56d683179cb205509d3821bd9ff3d"},
-      {"path": "src/db/types.ts", "hash": "3f1e99ae04e3e6d2d53bd352bbf9701280cf77b0f3829e4ea25726ae7cde106d"},
+      {"path": "src/db/types.ts", "hash": "dc3f08da61c510ae54c29e5ae9f996dacd6ee80b421a1a37cf0c7dcf25bd2205"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
       {"path": "src/hooks/useDebouncedValue.ts", "hash": "0016d7cd8fe1b3e58e609d1d196390e43bab06f076ad9b4fd1ce93cc6102aad4"},
@@ -2189,7 +2189,7 @@
     {
       "id": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14},
       "symbol": "GET",
       "url": "/auth/callback",
       "slots": [],
@@ -2351,15 +2351,22 @@
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 117, "column": 29},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29},
       "symbol": "createPopupResponse",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "function",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21},
+      "symbol": "recordLogin",
       "slots": []
     },
     {
@@ -8625,28 +8632,28 @@
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5},
       "symbol": "handleSearch",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
       "symbol": "handleInputChange",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
       "symbol": "handleKeyDown",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24},
       "symbol": "handleSelect",
       "slots": []
     },
@@ -20335,6 +20342,13 @@
     },
     {"id": "rpc:get_current_user", "kind": "rpc", "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}, "symbol": "get_current_user", "slots": []},
     {
+      "id": "rpc:record_current_user_login",
+      "kind": "rpc",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27},
+      "symbol": "record_current_user_login",
+      "slots": []
+    },
+    {
       "id": "rpc:register_current_user",
       "kind": "rpc",
       "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29},
@@ -20762,7 +20776,7 @@
       "from": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
     },
     {
       "from": "api:src/app/api/avatars/[...key]/route.ts#GET",
@@ -20864,37 +20878,49 @@
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 77, "column": 18}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 104, "column": 10}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 85, "column": 16}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 86, "column": 18}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 95, "column": 10}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 94, "column": 16}
+    },
+    {
+      "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
+      "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "calls",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 79, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 72, "column": 17}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 80, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 55, "column": 46}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 61, "column": 46}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 46, "column": 28}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 52, "column": 28}
+    },
+    {
+      "from": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "to": "rpc:record_current_user_login",
+      "kind": "uses",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
@@ -33100,43 +33126,43 @@
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 79, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 85, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 113, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 119, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection/handleMemberSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
@@ -41615,13 +41641,19 @@
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 117, "column": 29}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29}
+    },
+    {
+      "from": "module:src/app/(auth)/auth/callback/route.ts",
+      "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "contains",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
@@ -67287,43 +67319,43 @@
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 194, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 200, "column": 21}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/actions.ts#searchUsersAction",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 61, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 67, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
@@ -80421,7 +80453,7 @@
       "from": "module:src/components/elements/tags-input/tags-input.tsx",
       "to": "function:src/components/elements/tags-input/tags-input.tsx#TagsInput/handleAddTag",
       "kind": "calls",
-      "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 220, "column": 32}
+      "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 222, "column": 32}
     },
     {
       "from": "module:src/components/elements/tags-input/tags-input.tsx",
@@ -84844,7 +84876,7 @@
       "from": "route:src/app/(auth)/auth/callback/route.ts",
       "to": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
     },
     {
       "from": "route:src/app/(auth)/auth/callback/route.ts",
@@ -93675,10 +93707,10 @@
         "tag": "intrinsic:div",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 191,
+          "line": 197,
           "column": 17,
-          "startLine": 182,
-          "endLine": 213
+          "startLine": 188,
+          "endLine": 219
         },
         "locator": [
           "render",
@@ -94532,7 +94564,7 @@
         "id": "surface-site:4d37e87d1e5e312da38c71f27c09fa80e8b56b47a90ddadcf0ee4e53ef1372ca",
         "ownerId": "function:src/components/elements/tags-input/tags-input.tsx#TagsInput",
         "tag": "intrinsic:button",
-        "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 220, "column": 17, "startLine": 217, "endLine": 224},
+        "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 222, "column": 17, "startLine": 217, "endLine": 226},
         "locator": ["render", "array:[\"@item[*]\",\"render\",\"intrinsic:div\",\"intrinsic:div\",\"logical:right\",\"intrinsic:div\"]"],
         "kind": "interaction",
         "event": "click"
@@ -101398,10 +101430,10 @@
         "tag": "intrinsic:div",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 190,
+          "line": 196,
           "column": 17,
-          "startLine": 182,
-          "endLine": 213
+          "startLine": 188,
+          "endLine": 219
         },
         "locator": [
           "render",
@@ -103589,10 +103621,10 @@
         "tag": "export:src/components/elements/input/input.tsx#Input",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 143,
+          "line": 149,
           "column": 11,
-          "startLine": 143,
-          "endLine": 171
+          "startLine": 149,
+          "endLine": 177
         },
         "locator": ["render", "function:src/components/elements/form-field/form-field.tsx#FormField", "intrinsic:div", "intrinsic:div"],
         "kind": "mount"
@@ -103758,10 +103790,10 @@
         "tag": "array:map:@item[*]",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 181,
+          "line": 187,
           "column": 14,
-          "startLine": 181,
-          "endLine": 214
+          "startLine": 187,
+          "endLine": 220
         },
         "locator": [
           "render",
@@ -104462,10 +104494,10 @@
         "tag": "function:src/components/elements/avatar/avatar.tsx#Avatar",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 198,
+          "line": 204,
           "column": 17,
-          "startLine": 198,
-          "endLine": 204
+          "startLine": 204,
+          "endLine": 210
         },
         "locator": [
           "render",
@@ -106318,10 +106350,10 @@
         "tag": "function:src/components/elements/form-field/form-field.tsx#FormField",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 140,
+          "line": 146,
           "column": 5,
-          "startLine": 140,
-          "endLine": 218
+          "startLine": 146,
+          "endLine": 224
         },
         "locator": ["render"],
         "kind": "mount"
@@ -107061,6 +107093,15 @@
         },
         "locator": ["render"],
         "kind": "mount"
+      },
+      {
+        "id": "surface-site:c6adb4c28ca34b48502a6f4afad083fded6c6c81050f04f1e7eef28d15772dab",
+        "ownerId": "function:src/components/elements/tags-input/tags-input.tsx#TagsInput",
+        "tag": "intrinsic:button",
+        "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 221, "column": 17, "startLine": 217, "endLine": 226},
+        "locator": ["render", "array:[\"@item[*]\",\"render\",\"intrinsic:div\",\"intrinsic:div\",\"logical:right\",\"intrinsic:div\"]"],
+        "kind": "interaction",
+        "event": "mouse-down"
       },
       {
         "id": "surface-site:c6b12404257633736cced1be4e11b6a1f0b3826d9146b6bfdc11634541735de3",
@@ -112018,7 +112059,7 @@
         "id": "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424",
         "ownerId": "function:src/components/elements/tags-input/tags-input.tsx#TagsInput",
         "tag": "array:map:@item[*]",
-        "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 216, "column": 14, "startLine": 216, "endLine": 225},
+        "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 216, "column": 14, "startLine": 216, "endLine": 227},
         "locator": ["render", "intrinsic:div", "intrinsic:div", "logical:right", "intrinsic:div"],
         "kind": "mount"
       },
@@ -127852,10 +127893,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -127870,10 +127911,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -137055,10 +137096,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -137073,10 +137114,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 181,
+                  "line": 187,
                   "column": 14,
-                  "startLine": 181,
-                  "endLine": 214
+                  "startLine": 187,
+                  "endLine": 220
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"}
@@ -137085,23 +137126,23 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 190,
+                  "line": 196,
                   "column": 17,
-                  "startLine": 182,
-                  "endLine": 213
+                  "startLine": 188,
+                  "endLine": 219
                 },
                 "from": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"},
                 "to": {"kind": "site", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 26},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 26},
                 "from": {"kind": "site", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"},
                 "to": {"kind": "handler", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 32},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 32},
                 "from": {"kind": "handler", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"},
                 "to": {
                   "kind": "node",
@@ -137110,7 +137151,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -137136,7 +137177,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -163232,25 +163273,25 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 216, "column": 14, "startLine": 216, "endLine": 225},
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 216, "column": 14, "startLine": 216, "endLine": 227},
                 "from": {"kind": "site", "siteId": "surface-site:61091507f6332a927359276954378ee4ccb87fb8941fe117ee262956d291be49"},
                 "to": {"kind": "site", "siteId": "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 220, "column": 17, "startLine": 217, "endLine": 224},
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 222, "column": 17, "startLine": 217, "endLine": 226},
                 "from": {"kind": "site", "siteId": "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424"},
                 "to": {"kind": "site", "siteId": "surface-site:4d37e87d1e5e312da38c71f27c09fa80e8b56b47a90ddadcf0ee4e53ef1372ca"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 220, "column": 26},
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 222, "column": 26},
                 "from": {"kind": "site", "siteId": "surface-site:4d37e87d1e5e312da38c71f27c09fa80e8b56b47a90ddadcf0ee4e53ef1372ca"},
                 "to": {"kind": "handler", "siteId": "surface-site:4d37e87d1e5e312da38c71f27c09fa80e8b56b47a90ddadcf0ee4e53ef1372ca"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 220, "column": 32},
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 222, "column": 32},
                 "from": {"kind": "handler", "siteId": "surface-site:4d37e87d1e5e312da38c71f27c09fa80e8b56b47a90ddadcf0ee4e53ef1372ca"},
                 "to": {"kind": "node", "nodeId": "function:src/components/elements/tags-input/tags-input.tsx#TagsInput/handleAddTag"}
               },
@@ -174640,6 +174681,48 @@
           }
         ],
         "bindingDigest": "9595d85eb0389fffdc31815869c295a95a5a981259d7f8106686898e83c870a5"
+      },
+      {
+        "id": "surface:87a226b927452e69cd30c76c737475a8a759cf894a6c70031885d45fdbc780c7",
+        "siteId": "surface-site:c6adb4c28ca34b48502a6f4afad083fded6c6c81050f04f1e7eef28d15772dab",
+        "entry": {"kind": "storybook", "id": "src/components/elements/tags-input/tags-input.stories.tsx#Interactive"},
+        "mountSiteIds": [
+          "surface-site:61091507f6332a927359276954378ee4ccb87fb8941fe117ee262956d291be49",
+          "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/components/elements/tags-input/tags-input.stories.tsx", "line": 110, "column": 9, "startLine": 110, "endLine": 122},
+                "from": {"kind": "node", "nodeId": "src/components/elements/tags-input/tags-input.stories.tsx#Interactive"},
+                "to": {"kind": "site", "siteId": "surface-site:61091507f6332a927359276954378ee4ccb87fb8941fe117ee262956d291be49"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 216, "column": 14, "startLine": 216, "endLine": 227},
+                "from": {"kind": "site", "siteId": "surface-site:61091507f6332a927359276954378ee4ccb87fb8941fe117ee262956d291be49"},
+                "to": {"kind": "site", "siteId": "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 221, "column": 17, "startLine": 217, "endLine": 226},
+                "from": {"kind": "site", "siteId": "surface-site:f31a3a286df62a9e0d963246b6bcadaf5f2aa32e00768746dd2276a5d62ba424"},
+                "to": {"kind": "site", "siteId": "surface-site:c6adb4c28ca34b48502a6f4afad083fded6c6c81050f04f1e7eef28d15772dab"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 221, "column": 30},
+                "from": {"kind": "site", "siteId": "surface-site:c6adb4c28ca34b48502a6f4afad083fded6c6c81050f04f1e7eef28d15772dab"},
+                "to": {"kind": "handler", "siteId": "surface-site:c6adb4c28ca34b48502a6f4afad083fded6c6c81050f04f1e7eef28d15772dab"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "5003d7b2a128cfb48360cfd0b0f840057c052926b94a458bdd1bdc8af80fbc85"
       },
       {
         "id": "surface:87be010922338fb6606ab2655c69551d0e1b1c323b4f1250a38b1b378ed6a2cb",
@@ -195419,18 +195502,12 @@
                 "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 207, "column": 19},
                 "from": {"kind": "site", "siteId": "surface-site:5e7c338458d887ae225982a32fd61358a7e239c5b436fde5ff9f5cb904a0278a"},
                 "to": {"kind": "handler", "siteId": "surface-site:5e7c338458d887ae225982a32fd61358a7e239c5b436fde5ff9f5cb904a0278a"}
-              },
-              {
-                "kind": "invoke-handler",
-                "source": {"file": "src/components/elements/tags-input/tags-input.tsx", "line": 207, "column": 25},
-                "from": {"kind": "handler", "siteId": "surface-site:5e7c338458d887ae225982a32fd61358a7e239c5b436fde5ff9f5cb904a0278a"},
-                "to": {"kind": "handler", "siteId": "surface-site:5e7c338458d887ae225982a32fd61358a7e239c5b436fde5ff9f5cb904a0278a"}
               }
             ],
             "resolution": {"kind": "local"}
           }
         ],
-        "bindingDigest": "cccf2d40fe0f54c17f77669de16b882e01485cd2d1b6804693273625436f9238"
+        "bindingDigest": "22987eb10c2d2c34bc34fe26a05386e940b8ba032e48e1b131daea9ad5a51d16"
       },
       {
         "id": "surface:b6d15abc209c4adcfba81600415a229ea063e46c10d403dbfc202644c01e2dbd",
@@ -211652,10 +211729,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -211670,10 +211747,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -211686,7 +211763,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
                 "from": {"kind": "site", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {
                   "kind": "node",
@@ -211695,7 +211772,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 79, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 85, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange"
@@ -211704,19 +211781,19 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 59, "column": 26},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 65, "column": 26},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 60, "column": 9},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 66, "column": 9},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 61, "column": 32},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 67, "column": 32},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "node", "nodeId": "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction"}
               }
@@ -212400,10 +212477,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -212418,10 +212495,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -212434,7 +212511,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
                 "from": {"kind": "site", "siteId": "surface-site:83b86e409bbafc4ffff8d68ccabd0250f3d7b9b47c9ad0665eb5dda66d6601c2"},
                 "to": {
                   "kind": "node",
@@ -212443,7 +212520,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 113, "column": 11},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 119, "column": 11},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown"
@@ -212455,7 +212532,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -212481,7 +212558,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -227717,10 +227794,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -227735,10 +227812,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 181,
+                  "line": 187,
                   "column": 14,
-                  "startLine": 181,
-                  "endLine": 214
+                  "startLine": 187,
+                  "endLine": 220
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"}
@@ -227747,23 +227824,23 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 191,
+                  "line": 197,
                   "column": 17,
-                  "startLine": 182,
-                  "endLine": 213
+                  "startLine": 188,
+                  "endLine": 219
                 },
                 "from": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"},
                 "to": {"kind": "site", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 191, "column": 28},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 197, "column": 28},
                 "from": {"kind": "site", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"},
                 "to": {"kind": "handler", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 194, "column": 21},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 200, "column": 21},
                 "from": {"kind": "handler", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"},
                 "to": {
                   "kind": "node",
@@ -227772,7 +227849,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -227798,7 +227875,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -274605,22 +274682,22 @@
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24},
         "kind": "symbol"
       },
       {

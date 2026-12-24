@@ -43,6 +43,12 @@ export const MemberSearchInput = ({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const handleSearch = useCallback(
     (value: string) => {
       if (timerRef.current) {
