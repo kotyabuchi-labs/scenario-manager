@@ -478,20 +478,15 @@ const getScopedSessionPage = async (
       .in('session_phase', scopedPhases);
     if (group === 'scheduled') query = query.not('schedule_date', 'is', null);
     if (isUnscheduledGroup) query = query.is('schedule_date', null);
-    if (history) {
-      const ascending = sort === 'date_asc';
-      query = query
-        .order('schedule_date', { ascending, nullsFirst: false })
-        .order('created_at', { ascending });
-    } else if (sort === 'created_desc') {
+    if (sort === 'created_desc') {
       query = query.order('created_at', { ascending: false });
     } else if (isUnscheduledGroup) {
       query = query.order('created_at', { ascending: true });
     } else {
-      query = query.order('schedule_date', {
-        ascending: true,
-        nullsFirst: false,
-      });
+      const ascending = sort === 'date_asc';
+      query = query
+        .order('schedule_date', { ascending, nullsFirst: false })
+        .order('created_at', { ascending });
     }
     return query.order('game_session_id', { ascending: true });
   };
@@ -550,13 +545,11 @@ const getScopedSessionPage = async (
         if (compared) return sort === 'date_desc' ? -compared : compared;
       }
     }
-    if (history || sort === 'created_desc' || isUnscheduledGroup) {
-      const compared = compareText(a.created_at, b.created_at);
-      if (compared)
-        return sort === 'created_desc' || sort === 'date_desc'
-          ? -compared
-          : compared;
-    }
+    const compared = compareText(a.created_at, b.created_at);
+    if (compared)
+      return sort === 'created_desc' || sort === 'date_desc'
+        ? -compared
+        : compared;
     return compareText(a.game_session_id, b.game_session_id);
   });
   const sessions = rows

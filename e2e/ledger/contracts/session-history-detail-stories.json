@@ -151,5 +151,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:b3e508a93f088d18d25a633e2d7548b76c6b9d62f22e9069cc9aff7d54a798ab",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "過去のセッションのStory（履歴なし）で、空の表示の「公開卓を探す」のリンクの行き先が /recruitments になり、作成のリンクは出ない。",
+        "basis": [
+          "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx",
+          ".storybook/tests/session-history-detail.spec.ts",
+          "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1280",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

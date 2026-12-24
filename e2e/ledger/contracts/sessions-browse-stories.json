@@ -312,13 +312,39 @@
     "notApplicable": []
   },
   {
-    "target": "surface:ee1f4ab9ba462141994b85c654ce79079a99623bc6faf0fbdea565775fcd2842",
+    "target": "surface:41866d5b80def078f17a46dab32b65de5bee9bd4ef7c6717c69a34fd2abe55d3",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
         "expectation": "1920pxのセッション一覧Story（空）で参加予定のセクションの「公開卓を探す」のリンクの行き先が /recruitments になっている。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/sessions-browse.spec.ts",
+          "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:09391f0414899752e6d0efde1b1b4501f0578d3c4ab492ea48fac95047ee01b8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション一覧Story（空）で参加予定のセクションの「セッションを作成する」のリンクの行き先が /sessions/new になっている。",
         "basis": [
           "src/app/(main)/sessions/SessionsPage.stories.tsx",
           ".storybook/tests/sessions-browse.spec.ts",
