@@ -10494,6 +10494,142 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細のレビューを並べ替え、ネタバレを開き、投稿者のページへ進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細のレビューを並べ替え、ネタバレを開き、投稿者のページへ進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "78712f7a10a345f0c925982bafe5a212658a9b813fbbca3ce241c762cbc332bc",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-reviews",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の目次の項目は節へのリンクで、押すと今いる節になる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の目次の項目は節へのリンクで、押すと今いる節になる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "926803f451442fb28d0fa8455a9e9879e730ede15f0f9ac9e867d962809fed30",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-toc-link",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a1d61b51a9dfa846c75c25ccabd70395b5abcc978e86392dc8ab00396ec58fb6",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-actions",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bc23154518fa8cea1c18b33c945e36e6542b3dd9a55b95f343d6d96421f5bf9b",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-related",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "スマホのシナリオ詳細は目次のダイアログから節へ移ると、ダイアログが閉じる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"スマホのシナリオ詳細は目次のダイアログから節へ移ると、ダイアログが閉じる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e86c27bb7e6d9a3bc38d0adf8496c1cff90a8a41e7facde683696018e3721abd",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-toc-link-mobile",
+      "variant": "mobile-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "ユーザー詳細の書いたレビューからシナリオへ進み、ネタバレを開ける"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"ユーザー詳細の書いたレビューからシナリオへ進み、ネタバレを開ける\"],0]",
+      "profile": "storybook",
+      "fingerprint": "11f1ecaac0b1e1ec73dc930550de8f041d368785749b10c4dd6cacb714d14ea3",
+      "serialGroup": null,
+      "caseId": "storybook-user-detail-reviews",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "未ログインで募集・セッションの作成を押すと、ログインを案内するダイアログが開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"未ログインで募集・セッションの作成を押すと、ログインを案内するダイアログが開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "44847da68e4c1a6b57b51501e74a59e076e7a546a3bbee32f54b530b8516de49",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-guest-create",
+      "variant": "guest-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "関連セッションが無いシナリオ詳細は、そのシナリオを選んだセッションの作成へ案内する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"関連セッションが無いシナリオ詳細は、そのシナリオを選んだセッションの作成へ案内する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ae23ef447679727f09ff74aaae49702a279fc8a218bd80666cfd6f8583eeb5c1",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-no-sessions",
+      "variant": "member-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/scenario-new-form.spec.ts",
       "titlePath": [
         "シナリオ登録の入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る"
