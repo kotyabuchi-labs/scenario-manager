@@ -1265,6 +1265,32 @@
       "legacy": []
     },
     {
+      "base": "4b7fbcc32478661f399546d1891fadee97293ef5",
+      "policy": [
+        {
+          "deltaId": "0c22962bf9f6b64fa653dd36426096e25762e75b27abd987a7e7548e8aee0e28",
+          "reason": "空白で区切った言葉をすべて名前に含むものに絞る期待を書き足した。今ある条件と並び順の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "21732035adef7aa624832608e293be235659ac374b80016fa8fd49b32010ff7f",
+          "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224220000_restrict_video_links_to_visible_sessions.sql"
+        },
+        {
+          "deltaId": "a5a4fe27c12217e65bfb05ec599b9e02b437c6fcbbf3af49c93299177847ba1c",
+          "reason": "評価の範囲と、セッションを削除してもレビューが残る期待を書き足した。今ある拒否と削除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224210000_guard_scenario_reviews.sql"
+        },
+        {
+          "deltaId": "d480b90dea8f54ebeb3e43e10405292a5078b4c277a49833b2897125f7525674",
+          "reason": "検索の関数を作り直したので、根拠を最新の定義に替えた。期待は変えていない。",
+          "reference": "supabase/migrations/20261224230000_search_scenarios_all_words.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {

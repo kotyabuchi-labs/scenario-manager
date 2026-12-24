@@ -5,6 +5,5 @@
   "scenarios.browse.error.category-counts-failed-keeps-list",
   "scenarios.browse.error.favorite-state",
   "scenarios.browse.error.master-failed",
-  "scenarios.browse.error.master-retry",
-  "scenarios.browse.keyword.words-all"
+  "scenarios.browse.error.master-retry"
 ]

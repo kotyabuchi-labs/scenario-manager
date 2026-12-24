@@ -281,10 +281,13 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "詳細ページの表示データの関連セッションは、このシナリオのキャンセルされていないものだけになる。未ログイン・作成しただけの利用者・参加をやめた利用者には公開のセッションだけが、GMと、確定または申請中の参加者には公開と自分のセッションが返る。",
+        "expectation": "詳細ページの表示データの関連セッションは、このシナリオのキャンセルされていないものだけになる。未ログイン・作成しただけの利用者・参加をやめた利用者には公開のセッションだけが、GMと、確定または申請中の参加者には公開と自分のセッションが返る。プレイ動画も、紐づいたセッションを読める人にだけ返り、表を直接読んでも同じになる。",
         "basis": [
           ".claude/requirements/requirements-scenarios-detail.md",
+          ".claude/requirements/requirements-scenarios-video.md",
+          "supabase/migrations/20261224220000_restrict_video_links_to_visible_sessions.sql",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
           "src/app/(main)/scenarios/[id]/viewModel.ts",
           "src/app/(main)/scenarios/[id]/adapter.ts"
         ],
@@ -417,11 +420,12 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "詳細に並ぶレビューは利用者とシナリオの組で1件、動画は URL ごとに1件までで、2件目の追加と付け替えは 23505 で拒否される。セッションを削除するとその動画だけが、シナリオを削除するとそのレビューと動画だけが消える。",
+        "expectation": "詳細に並ぶレビューは利用者とシナリオの組で1件、動画は URL ごとに1件までで、2件目の追加と付け替えは 23505 で拒否される。レビューの評価は1〜5の整数か評価なしだけを保存する。セッションを削除すると、その動画は消え、レビューは紐づけだけが外れて残る。シナリオを削除すると、そのレビューと動画だけが消える。",
         "basis": [
           ".claude/requirements/requirements-scenarios-review.md",
           ".claude/requirements/requirements-scenarios-video.md",
           "supabase/migrations/0000_sleepy_moonstone.sql",
+          "supabase/migrations/20261224210000_guard_scenario_reviews.sql",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts"
         ],
         "executions": [
