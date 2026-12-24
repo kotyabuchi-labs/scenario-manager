@@ -26,6 +26,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => buildClient(browserRow),
 }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 // 外枠のヘッダーやメニューは確かめたいことに関わらないので、登録のダイアログだけを出す
 vi.mock('./_components/MainLayoutContent/MainLayoutContent', () => ({
