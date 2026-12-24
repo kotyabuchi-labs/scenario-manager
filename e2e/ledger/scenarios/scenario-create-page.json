@@ -177,6 +177,53 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["scenarios.new.form.cancel"]
+      },
+      {
+        "caseId": "scenario-create-entry",
+        "title": "合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:6108f1ff38856f3d6d863bff05799c0b22df50346d31c3f133c187a34b39bfd5",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:3b94771ef45e3fbf3265241fa2e56a482255d2e3ce013ef74aaa8d20b879184a",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }
