@@ -1,7 +1,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { resolveCurrentAppUserId } from '@/db/helpers';
+import { type CurrentAppUser, resolveCurrentAppUser } from '@/db/helpers';
 import { isSignedOut, VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
@@ -43,11 +43,11 @@ const fail = (
   err({ reason, message: FAILURE_MESSAGES[reason] });
 
 /**
- * ログイン中のアプリの利用者 ID。確認できなければ、未ログイン・未登録・障害のどれかを返す。
+ * ログイン中のアプリの利用者の ID と役割。確認できなければ、未ログイン・未登録・障害のどれかを返す。
  * 障害の原因はここでログに残すので、呼ぶ側では残さなくてよい。
  */
-export const getCurrentUserId = async (): Promise<
-  Result<string, CurrentUserFailure>
+export const getCurrentViewer = async (): Promise<
+  Result<CurrentAppUser, CurrentUserFailure>
 > => {
   try {
     const supabase = await createClient();
@@ -61,7 +61,7 @@ export const getCurrentUserId = async (): Promise<
       return fail('unavailable');
     }
 
-    const result = await resolveCurrentAppUserId(supabase);
+    const result = await resolveCurrentAppUser(supabase);
     if (!result.success) {
       logger.error`利用者情報の取得に失敗しました: ${result.error}`;
       return fail('unavailable');
@@ -73,6 +73,14 @@ export const getCurrentUserId = async (): Promise<
     logger.error`利用者の確認で例外が発生しました: ${error}`;
     return fail('unavailable');
   }
+};
+
+/** ログイン中のアプリの利用者 ID。確認できない理由の分け方は getCurrentViewer と同じ。 */
+export const getCurrentUserId = async (): Promise<
+  Result<string, CurrentUserFailure>
+> => {
+  const viewer = await getCurrentViewer();
+  return viewer.success ? ok(viewer.data.userId) : viewer;
 };
 
 /** Route Handler で、利用者を確認できなかった理由に応じたステータスを返す。 */
