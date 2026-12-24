@@ -144,6 +144,8 @@ main には**マージキュー**を通ったコミットだけが入ります�
 | [Code Duplication Check](.github/workflows/duplicates.yml) | PR | 似たコードを検出して PR にコメントする（失敗にはしない） |
 | [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイする |
 
+Discord Bot は自動ではデプロイしません。[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します（手元の `pnpm bot:deploy` と同じ）。
+
 このほか、メンテナが確認した issue は、GitHub Actions 上の Claude Code が調査と実装を進め、PR を作ります。PR のマージは人が判断します。
 
 ## ディレクトリ構成
