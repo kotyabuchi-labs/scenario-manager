@@ -8,6 +8,7 @@ import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
@@ -90,12 +91,13 @@ export const searchUsersAction = async (
     return ok([]);
   }
 
-  const escaped = query.replace(/%/g, '\\%').replace(/_/g, '\\_');
+  const { operator, pattern } = containsFilter(query);
+  const filter = `${operator}.${quoteFilterValue(pattern)}`;
 
   const { data, error } = await supabase
     .from('users')
     .select('user_id, user_name, nickname, image')
-    .or(`user_name.ilike.%${escaped}%,nickname.ilike.%${escaped}%`)
+    .or(`user_name.${filter},nickname.${filter}`)
     .limit(10);
 
   if (error) {
