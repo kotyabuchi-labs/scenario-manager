@@ -8434,6 +8434,26 @@
         "variant": "unreferenced-key",
         "binding": "main"
       }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "user-detail-not-found",
+        "variant": "not-found",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "user-detail-not-found",
+        "variant": "not-found",
+        "binding": "main"
+      }
     }
   ]
 }
