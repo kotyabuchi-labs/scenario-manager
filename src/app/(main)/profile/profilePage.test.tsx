@@ -1,3 +1,7 @@
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from '@supabase/supabase-js';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
@@ -51,27 +55,34 @@ type OpenOptions = {
   isLoggedIn?: boolean;
   metadata?: Record<string, unknown>;
   user?: Partial<UserRow>;
-  /** 自分のプロフィールの取得を失敗させる */
-  isFailing?: boolean;
+  /** 失敗させる問い合わせ（認証サーバーか、自分のプロフィールの取得） */
+  failing?: 'auth' | 'profile';
 };
 
 const openPage = async ({
   isLoggedIn = true,
   metadata = {},
   user = {},
-  isFailing = false,
+  failing,
 }: OpenOptions = {}) => {
+  const authFailure =
+    failing === 'auth'
+      ? new AuthRetryableFetchError('Service Unavailable', 503)
+      : new AuthSessionMissingError();
+  const isConfirmed = isLoggedIn && failing !== 'auth';
   vi.spyOn(supabaseServer, 'createClient').mockResolvedValue({
     auth: {
-      getUser: async () => ({
-        data: {
-          user: isLoggedIn ? { id: 'auth-1', user_metadata: metadata } : null,
-        },
-      }),
+      getUser: async () =>
+        isConfirmed
+          ? {
+              data: { user: { id: 'auth-1', user_metadata: metadata } },
+              error: null,
+            }
+          : { data: { user: null }, error: authFailure },
     },
   } as never);
   vi.mocked(getCurrentUser).mockResolvedValue(
-    isFailing
+    failing === 'profile'
       ? err(new Error('canceling statement due to statement timeout'))
       : ok({ ...userRow, ...user }),
   );
@@ -138,17 +149,19 @@ describe('プロフィール設定を開く', () => {
   );
 
   it(
-    '自分のプロフィールの取得に失敗すると、トップへ移らずに、失敗したことと再試行を表示する',
+    '認証かプロフィールの取得に失敗すると、トップへ移らずログインも促さずに、失敗したことと再試行を表示する',
     { meta: { criteria: ['profile.view.load-error'] } },
-    async () => {
-      await openPage({ isFailing: true });
+    () =>
+      forEachCase(['auth', 'profile'] as const, async (failing) => {
+        await openPage({ failing });
 
-      expect(
-        screen.getByText('プロフィールの取得に失敗しました'),
-      ).toBeVisible();
-      expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
-      expect(screen.queryByRole('form')).toBeNull();
-    },
+        expect(
+          screen.getByText('プロフィールの取得に失敗しました'),
+        ).toBeVisible();
+        expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
+        expect(screen.queryByRole('form')).toBeNull();
+        expect(screen.queryByText(/ログインが必要です/)).toBeNull();
+      }),
   );
 
   it(

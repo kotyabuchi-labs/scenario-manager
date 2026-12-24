@@ -1209,6 +1209,7 @@ export type Database = {
         }[];
       };
       current_app_user_id: { Args: never; Returns: string };
+      current_user_session_ids: { Args: never; Returns: string[] };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       get_current_user: {
         Args: never;

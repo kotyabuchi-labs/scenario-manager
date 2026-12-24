@@ -1,23 +1,28 @@
-import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { getCurrentUser } from '@/db/currentUser';
 import { Roles } from '@/db/enum';
+import { isAuthUnavailable } from '@/lib/authError';
 import { formatDateJst } from '@/lib/formatters';
 import { createClient } from '@/lib/supabase/server';
 
-/** プロフィール設定に必要なユーザー情報とアカウントの表示情報を取得する。 */
+/**
+ * プロフィール設定に必要なユーザー情報とアカウントの表示情報を取得する。
+ * 未ログインなら `guest`、初回の登録を終えていなければ `unregistered` を返す。
+ */
 export const getProfileViewModel = async () => {
   const supabase = await createClient();
   const {
     data: { user: authUser },
+    error,
   } = await supabase.auth.getUser();
 
-  if (isNil(authUser)) return null;
+  if (isAuthUnavailable(error)) throw error;
+  if (isNil(authUser)) return { status: 'guest' } as const;
 
   const result = await getCurrentUser();
   if (!result.success) throw result.error;
-  if (isNil(result.data)) redirect('/');
+  if (isNil(result.data)) return { status: 'unregistered' } as const;
 
   const user = result.data;
   const metadata = authUser.user_metadata;
@@ -31,17 +36,19 @@ export const getProfileViewModel = async () => {
   );
 
   return {
+    status: 'registered',
     user,
     account: {
       discordName: discordName ?? null,
       roleLabel: Roles[user.role].label,
       registeredDate: formatDateJst(user.createdAt),
     },
-  };
+  } as const;
 };
 
-type ProfileAccount = NonNullable<
-  Awaited<ReturnType<typeof getProfileViewModel>>
+type ProfileAccount = Extract<
+  Awaited<ReturnType<typeof getProfileViewModel>>,
+  { status: 'registered' }
 >['account'];
 
 export type { ProfileAccount };

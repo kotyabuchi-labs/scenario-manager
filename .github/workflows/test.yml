@@ -8,10 +8,8 @@ on:
   # develop のキューは、台帳の静的検査・lint・型だけを確かめる（scripts/e2e/githubEventSchema.ts の static-only）。
   merge_group:
     types: [checks_requested]
-  push:
-    branches: [develop]
-  schedule:
-    - cron: '30 18 * * 0'
+  # develop の全件（full-test-kick.yml が6時間ごとに起動する）と、hotfix の全件。
+  # 全件をここだけにすると、run の成功がそのまま「その SHA で全件が通った」証拠になる（release-gate.yml が使う）。
   workflow_dispatch:
 
 permissions:

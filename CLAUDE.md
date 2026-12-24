@@ -117,6 +117,7 @@ src/
 | `/exec-plan` | 実装 | 計画の Batch ごとに criteria のループを回し、締めでゲート・レビュー・コミット |
 | `/pr-artifact` | PR | 構成が変わる PR に、変更前後の構成図（Mermaid）を Artifacts タブへ公開する（画面の見比べは CI が自動で付ける） |
 | `/codex-implement` | 実装 | Codex CLIに実装させるハーネスを起動（`codex-harness.md`） |
+| `/release` | リリース | 全件テストが通ったコミットを main（本番）に出す PR を作り、DB の適用と Bot のデプロイの要否を示す |
 | `/find-duplicates` | 保守 | 重複コード検出・リファクタリング提案 |
 | `/serena` | 汎用 | 調査・設計・実装 |
 | `/vibe` | Worktree | git worktree管理 |
