@@ -620,11 +620,12 @@ export const checkFeedbackRateLimit = async (
 
     const { count, error, status } = await supabase
       .from('feedbacks')
-      .select('feedback_id', { count: 'exact', head: true })
+      .select('feedback_id', { count: 'exact' })
+      .limit(0)
       .eq('user_id', userId)
       .gte('created_at', startOfToday);
 
-    // 件数だけの照会は失敗の本文が無く、message が空になることがある
+    // 応答の本文が空の失敗では message も空になるので、status を添える
     if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
     if (isNil(count)) return err(new Error('投稿の件数を取得できませんでした'));
 
@@ -651,11 +652,12 @@ export const checkCommentRateLimit = async (
 
     const { count, error, status } = await supabase
       .from('feedback_comments')
-      .select('comment_id', { count: 'exact', head: true })
+      .select('comment_id', { count: 'exact' })
+      .limit(0)
       .eq('user_id', userId)
       .gte('created_at', oneHourAgo);
 
-    // 件数だけの照会は失敗の本文が無く、message が空になることがある
+    // 応答の本文が空の失敗では message も空になるので、status を添える
     if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
     if (isNil(count)) {
       return err(new Error('コメントの件数を取得できませんでした'));

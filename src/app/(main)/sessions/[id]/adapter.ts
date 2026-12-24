@@ -436,7 +436,8 @@ export const updateSessionBasicInfo = async (
       // 無制限→有限: 現在の参加者数を実カウントして残席を算出
       const { count, error: countError } = await supabase
         .from('session_participants')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact' })
+        .limit(0)
         .eq('session_id', sessionId)
         .in('participant_type', ['PLAYER', 'KEEPER'])
         .eq('participant_status', 'CONFIRMED');

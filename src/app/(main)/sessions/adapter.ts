@@ -498,7 +498,8 @@ const getScopedSessionPage = async (
   const makeCountQuery = (ids: string[]) => {
     const query = supabase
       .from('game_sessions')
-      .select('game_session_id', { count: 'exact', head: true })
+      .select('game_session_id', { count: 'exact' })
+      .limit(0)
       .in('game_session_id', ids)
       .in('session_phase', scopedPhases);
     if (group === 'scheduled') return query.not('schedule_date', 'is', null);

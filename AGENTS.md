@@ -157,8 +157,8 @@ src/
 ## エラーハンドリング
 
 - ファイル: `.claude/rules/error-handling.md`
-- 読むとき: エラーや null/undefined を扱うとき。Result 型、ramda の isNil
-- 節: Result型パターン ／ 使用例 ／ Server Actionsでのエラー ／ Null/Undefinedチェック
+- 読むとき: エラーや null/undefined を扱うとき、DB の件数を取るとき。Result 型、ramda の isNil
+- 節: Result型パターン ／ 使用例 ／ Server Actionsでのエラー ／ 件数の取得 ／ Null/Undefinedチェック
 
 ## Logging（ログ出力）
 

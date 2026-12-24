@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "228c6907e60fd90cc476df4cc6bd714927cbeea96a11024edb1aebfd9fa915e5",
+    "fingerprint": "32b970c36e7ca8e2098915d11166f0eb235cde206d019661134121a51bd36f95",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -115,7 +115,7 @@
       {"path": "src/app/(main)/feedback/_components/feedbackCategoryStyles.ts", "hash": "97bdf605f5889bf6c9e9b3141828a54bb37807157b5748caa18be008304b06c2"},
       {"path": "src/app/(main)/feedback/_components/feedbackStatusStyles.ts", "hash": "a6db71e88241fc7d7b4985890b0cc14fe120278a8fddb5911d4fceb4883525d8"},
       {"path": "src/app/(main)/feedback/actions.ts", "hash": "8a2cf48ecea3af97bfa8247ab3339d770cde5e50af9ab41eb77972a27d469091"},
-      {"path": "src/app/(main)/feedback/adapter.ts", "hash": "1297698f81f7749c658a29c4ef385cc6654cc3317421f86bb7c46c0584e8a7d5"},
+      {"path": "src/app/(main)/feedback/adapter.ts", "hash": "85a537b1e4ca051c61aabcc4b9da6856f6427c34011e813bae3aeea8ddfc4337"},
       {"path": "src/app/(main)/feedback/feedbackQueries.ts", "hash": "1d00bd89c600974638d318e5886bfe192e4f6eacdc44895c30c5bbf4bf79cb1e"},
       {"path": "src/app/(main)/feedback/feedbackSearchUrl.ts", "hash": "701709a0f902fe23231f16c2f55a50c5e2ec4a79d27e35f3986f06278c583236"},
       {"path": "src/app/(main)/feedback/getFeedbackAuth.ts", "hash": "4dbb5f31b2c6c275739a8ff7c32cb7d79edd64efc2ae3904e0a614192f354aad"},
@@ -212,7 +212,7 @@
         "hash": "e312cfdd5f55dd930b62490740870d40a8fba96935eb03833f528044dbc7e353"
       },
       {"path": "src/app/(main)/notifications/actions.ts", "hash": "386147776b5bbd77b77bb7d5a6f4c8f24b80da6849e2f68181d2d5a059474926"},
-      {"path": "src/app/(main)/notifications/adapter.ts", "hash": "ea1bf595f85e059e93a0d2ca6147315534a002592269cda51e6996508df62d4f"},
+      {"path": "src/app/(main)/notifications/adapter.ts", "hash": "b4881fd2acce70bbcf620778e6134f92f5bc848bcce157e8a727f477c4e57f8c"},
       {"path": "src/app/(main)/notifications/buildNotificationView.ts", "hash": "9a6f69e24b958a57879d2c63b6adcd4c72ed25bcf759e894a3e3bed9fc1be7fd"},
       {"path": "src/app/(main)/notifications/error.tsx", "hash": "ad70d9a4ea642d8cd1362c1a28c2842126f15132ac7b451118d04184e241deda"},
       {"path": "src/app/(main)/notifications/filterByCategory.ts", "hash": "d685da97c4891b0f7c038258c84714284a8409e08371874fb007c9dda9195d03"},
@@ -447,7 +447,7 @@
       {"path": "src/app/(main)/scenarios/[id]/_components/index.ts", "hash": "d5ef77b0d187438a140a448bc2de014f56c35299a6760e47161f45f6163a1821"},
       {"path": "src/app/(main)/scenarios/[id]/_components/styles.ts", "hash": "44c91142e4afd271513e09227207a6744e9dfa36e3630b304ceb228977a34308"},
       {"path": "src/app/(main)/scenarios/[id]/actions.ts", "hash": "6cf092eb1c2f714cd7b647d9ce29d0a5a11ba3a9f3966c4b08b48658da04ba9c"},
-      {"path": "src/app/(main)/scenarios/[id]/adapter.ts", "hash": "1a4db74e237e49b7c51094b37f41315e729e579404d8e01a10ca1ec1a632f67d"},
+      {"path": "src/app/(main)/scenarios/[id]/adapter.ts", "hash": "f4ba52971328034ddf6bfbad066257fb054ac5388b1bfbe1424399637d835fd2"},
       {"path": "src/app/(main)/scenarios/[id]/distribution.ts", "hash": "a04b23cc8dfdc64f1ed3b3c14184383d3b69ba56f909a42b28961675e578a279"},
       {"path": "src/app/(main)/scenarios/[id]/interface.ts", "hash": "c53d61b74c03fc6cdaf0c13205f216d4e5241afc5a0dfc32fc7043cadd4a3c35"},
       {"path": "src/app/(main)/scenarios/[id]/messages.ts", "hash": "d4cd8e46d700a49d6417c4f086fb421790dd7436f6026b1c14475e457f284e15"},
@@ -559,7 +559,7 @@
       {"path": "src/app/(main)/scenarios/_components/useRetainedScenarioList.ts", "hash": "af45591dfb751e9cf3ccac48c9111daa363817f8311ae49218acdbbd475edfb5"},
       {"path": "src/app/(main)/scenarios/_components/useScenarioFavorite.ts", "hash": "59ef30da60a09ae369783d67a4b3db6247db010376b38e3f889da66bdbf9ec48"},
       {"path": "src/app/(main)/scenarios/_components/useSearchQueryText.ts", "hash": "6f6ff5554ff6f0bde41479be5d1b932faac7d228640d1090cd0d6b87df8f805d"},
-      {"path": "src/app/(main)/scenarios/adapter.ts", "hash": "aefebae0a16bb31ac44c3199594e8e88ac634c3852b05b1d381961d09e139396"},
+      {"path": "src/app/(main)/scenarios/adapter.ts", "hash": "c5c4cf244067396a7edc0a64c68b1c6903182674550cc6b31943e399e39963f2"},
       {
         "path": "src/app/(main)/scenarios/import/_components/ImportOptionalSection.tsx",
         "hash": "5203e5bdb9db4a484f69228cdb8b6ccad26c68d807c1ba86dfbd20259853621a"
@@ -741,7 +741,7 @@
       {"path": "src/app/(main)/sessions/[id]/_components/sessionActionsModel.ts", "hash": "bad025d618eb297713bf27713c3610cc661eddfddfc30a02791fdf5695ff4a04"},
       {"path": "src/app/(main)/sessions/[id]/_components/styles.ts", "hash": "1102fefb59c0840a85ee647d7d45d3b4f199f150c7079aa1c420a605ab2af33d"},
       {"path": "src/app/(main)/sessions/[id]/actions.ts", "hash": "2b5bb5557d94b38656e1f3329de9521130966d9f21c441ad6bf2fd98db80e7c5"},
-      {"path": "src/app/(main)/sessions/[id]/adapter.ts", "hash": "6e31912f00e39f3077794fe16a1d81a0af04ff90dd7227a9ce0b7e56da79f027"},
+      {"path": "src/app/(main)/sessions/[id]/adapter.ts", "hash": "73176ed82bb24bb9b091329d4761afc6a1cea7ef479c9290cb3a91323252131a"},
       {
         "path": "src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx",
         "hash": "52fdd3f28006a17f07e71035a6a40af298f1661239c03c197785feae75e82ca3"
@@ -977,7 +977,7 @@
         "hash": "f95dd1ee7022eb740ae6ad804add4e221e54068563dbbea713692ea0bb8e9d68"
       },
       {"path": "src/app/(main)/sessions/[id]/schedule/availability/actions.ts", "hash": "3799d12ab239cab120df18e8e27ddbb506b6ba04ce6e2db3fb81eed8c8b2ad27"},
-      {"path": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "hash": "1a229ea46d3417f837f08052c04c56c6cdc2a6194083f8e51c9e07df345721c4"},
+      {"path": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "hash": "bf68a2691794e08912d5baf968ac230f3bfe19d748aedebfcb7ca4c7d74f8411"},
       {"path": "src/app/(main)/sessions/[id]/schedule/availability/interface.ts", "hash": "70fda6a5d4586848f784ee491159f6edf5e1838aaaae54bd75bc85c2a3f4f46b"},
       {"path": "src/app/(main)/sessions/[id]/schedule/availability/loading.tsx", "hash": "1c09c5d17fabcb9642eb186afd2fc6fc150a4324ba1333d2d1d11bba05e43527"},
       {"path": "src/app/(main)/sessions/[id]/schedule/availability/page.tsx", "hash": "91b5f3a71a1d05f7e3c053be5e41d25be0ffe136820feb683c4036678a8a3728"},
@@ -1113,7 +1113,7 @@
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/index.ts", "hash": "22a5b119bd6f80a0a65f2f03a4561dd1a85765ed6a65a2723a24ec3fb94c56bb"},
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts", "hash": "55e74d18d8d3cdb650ee498f42329db2a42a05d15d9629b1bc5c32cf8f0e9b80"},
       {"path": "src/app/(main)/sessions/_components/useUpcomingFilters.ts", "hash": "94697f7607ec08d4847263cd391ae4ccc3f51a4d76a783969fdceab6c265d198"},
-      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "64c8366cfae3fc14ffbcf960ff2a7b16ee661cb5e1f89b816915fede35000eae"},
+      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "c73ff18962b31a6fe1af40f5d924cb5b6cc8253dfa5fd95434b83823eb0f805e"},
       {"path": "src/app/(main)/sessions/calendarMonth.ts", "hash": "95bc1eb41490d64c0d00b749b4f3d9bba7a041948cd30c99b06855119acb6102"},
       {"path": "src/app/(main)/sessions/calendarRange.ts", "hash": "f910dd62dbb27657d006bd5d968562b427a2275817e7d2f79c3eace5d9b6867a"},
       {"path": "src/app/(main)/sessions/error.tsx", "hash": "7023b1d565d16b50d1f3e70ca72c94f390eb13c9bfcd82259e9474d353ca83da"},
@@ -2830,7 +2830,7 @@
     {
       "id": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "kind": "function",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 645, "column": 38},
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 646, "column": 38},
       "symbol": "checkCommentRateLimit",
       "slots": []
     },
@@ -3397,14 +3397,14 @@
     {
       "id": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "kind": "function",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 92, "column": 41},
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 93, "column": 41},
       "symbol": "markAllNotificationsRead",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "kind": "function",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 57, "column": 37},
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 58, "column": 37},
       "symbol": "markNotificationRead",
       "slots": []
     },
@@ -4321,14 +4321,14 @@
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 426, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 427, "column": 29},
       "symbol": "createReview",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 494, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 495, "column": 29},
       "symbol": "deleteReview",
       "slots": []
     },
@@ -4342,7 +4342,7 @@
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 273, "column": 39},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 274, "column": 39},
       "symbol": "getScenarioPlayedCount",
       "slots": []
     },
@@ -4363,42 +4363,42 @@
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 154, "column": 36},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 155, "column": 36},
       "symbol": "getScenarioSessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 236, "column": 38},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 237, "column": 38},
       "symbol": "getScenarioVideoLinks",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 297, "column": 42},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 298, "column": 42},
       "symbol": "getUserScenarioPreference",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 334, "column": 28},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 335, "column": 28},
       "symbol": "setFavorite",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 377, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 378, "column": 29},
       "symbol": "togglePlayed",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 457, "column": 29},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 458, "column": 29},
       "symbol": "updateReview",
       "slots": []
     },
@@ -4902,49 +4902,49 @@
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 372, "column": 44},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 375, "column": 44},
       "symbol": "checkDistributeUrlDuplicate",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 339, "column": 43},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 342, "column": 43},
       "symbol": "checkScenarioNameDuplicate",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 414, "column": 31},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 417, "column": 31},
       "symbol": "createScenario",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 289, "column": 30},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 30},
       "symbol": "getAllSystems",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 314, "column": 27},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 27},
       "symbol": "getAllTags",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 203, "column": 32},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 206, "column": 32},
       "symbol": "getFavoriteScenarioIds",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 257, "column": 32},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 260, "column": 32},
       "symbol": "getScenarioById",
       "slots": []
     },
@@ -4972,7 +4972,7 @@
     {
       "id": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "kind": "function",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 227, "column": 38},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 230, "column": 38},
       "symbol": "withScenarioFavorites",
       "slots": []
     },
@@ -6442,7 +6442,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 599, "column": 34},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 600, "column": 34},
       "symbol": "deleteSessionLink",
       "slots": []
     },
@@ -6456,7 +6456,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 507, "column": 32},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 508, "column": 32},
       "symbol": "getSessionLinks",
       "slots": []
     },
@@ -6470,7 +6470,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 658, "column": 39},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 659, "column": 39},
       "symbol": "requestCharacterSheets",
       "slots": []
     },
@@ -6505,7 +6505,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 628, "column": 40},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 629, "column": 40},
       "symbol": "updateCharacterSheetUrl",
       "slots": []
     },
@@ -6533,7 +6533,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 537, "column": 34},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 538, "column": 34},
       "symbol": "upsertSessionLink",
       "slots": []
     },
@@ -7361,7 +7361,7 @@
     {
       "id": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 263, "column": 46},
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 264, "column": 46},
       "symbol": "replaceAvailabilityTimeBlocks",
       "slots": []
     },
@@ -7858,56 +7858,56 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1128, "column": 30},
       "symbol": "getAllSystems",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1060, "column": 40},
       "symbol": "getCalendarAvailability",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 947, "column": 36},
       "symbol": "getCalendarSessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 772, "column": 43},
       "symbol": "getConfirmedHistoryParticipantIds",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 673, "column": 27},
       "symbol": "getHistoryEntries",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 805, "column": 35},
       "symbol": "getHistoryOverview",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 736, "column": 32},
       "symbol": "getHistoryParticipants",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 860, "column": 35},
       "symbol": "getHistorySessions",
       "slots": []
     },
@@ -7935,7 +7935,7 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 543, "column": 23},
       "symbol": "compareText",
       "slots": []
     },
@@ -7963,7 +7963,7 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 578, "column": 36},
       "symbol": "getUpcomingSessions",
       "slots": []
     },
@@ -20364,7 +20364,7 @@
     {
       "id": "rpc:count_scenario_players",
       "kind": "rpc",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 280, "column": 35},
       "symbol": "count_scenario_players",
       "slots": []
     },
@@ -20393,7 +20393,7 @@
     {
       "id": "rpc:replace_availability_time_blocks",
       "kind": "rpc",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 282, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 283, "column": 35},
       "symbol": "replace_availability_time_blocks",
       "slots": []
     },
@@ -20407,7 +20407,7 @@
     {
       "id": "rpc:request_character_sheets",
       "kind": "rpc",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 663, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 664, "column": 35},
       "symbol": "request_character_sheets",
       "slots": []
     },
@@ -20484,14 +20484,14 @@
     {
       "id": "table:scenario_systems",
       "kind": "table",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 35},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 295, "column": 35},
       "symbol": "scenario_systems",
       "slots": []
     },
     {
       "id": "table:scenario_tags",
       "kind": "table",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 452, "column": 13},
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 455, "column": 13},
       "symbol": "scenario_tags",
       "slots": []
     },
@@ -20519,7 +20519,7 @@
     {
       "id": "table:session_links",
       "kind": "table",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 513, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 514, "column": 35},
       "symbol": "session_links",
       "slots": []
     },
@@ -20530,7 +20530,7 @@
       "symbol": "session_participants",
       "slots": []
     },
-    {"id": "table:tags", "kind": "table", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 35}, "symbol": "tags", "slots": []},
+    {"id": "table:tags", "kind": "table", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 320, "column": 35}, "symbol": "tags", "slots": []},
     {
       "id": "table:user_reviews",
       "kind": "table",
@@ -20541,7 +20541,7 @@
     {
       "id": "table:user_scenario_preferences",
       "kind": "table",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 304, "column": 47},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 305, "column": 47},
       "symbol": "user_scenario_preferences",
       "slots": []
     },
@@ -20555,7 +20555,7 @@
     {
       "id": "table:video_links",
       "kind": "table",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 243, "column": 35},
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 244, "column": 35},
       "symbol": "video_links",
       "slots": []
     }
@@ -21735,37 +21735,37 @@
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 649, "column": 28}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 650, "column": 28}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 659, "column": 31}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 661, "column": 31}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 661, "column": 14}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 663, "column": 14}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 669, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 671, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 664, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 666, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "to": "table:feedback_comments",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 652, "column": 44}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 653, "column": 44}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
@@ -21783,25 +21783,25 @@
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 628, "column": 31}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 629, "column": 31}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 629, "column": 30}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 630, "column": 30}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 636, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 637, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 631, "column": 12}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 632, "column": 12}
     },
     {
       "from": "function:src/app/(main)/feedback/adapter.ts#checkFeedbackRateLimit",
@@ -22971,13 +22971,13 @@
       "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 52, "column": 12}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 53, "column": 12}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 53, "column": 10}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 54, "column": 10}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#countUnread",
@@ -23013,55 +23013,55 @@
       "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 96, "column": 26}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 97, "column": 26}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 103, "column": 29}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 104, "column": 29}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 104, "column": 10}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 105, "column": 10}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "to": "table:notifications",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 97, "column": 27}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 98, "column": 27}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 61, "column": 26}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 62, "column": 26}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 68, "column": 29}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 69, "column": 29}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 70, "column": 12}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 71, "column": 12}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 71, "column": 10}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 72, "column": 10}
     },
     {
       "from": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "to": "table:notifications",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 62, "column": 33}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 63, "column": 33}
     },
     {
       "from": "function:src/app/(main)/notifications/buildNotificationView.ts#buildNotificationView",
@@ -24327,61 +24327,61 @@
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 431, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 432, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 445, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 446, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 450, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 451, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 448, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 449, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "to": "table:user_reviews",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 434, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 435, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 499, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 500, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 509, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 510, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 514, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 515, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 512, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 513, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "to": "table:user_reviews",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 501, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 502, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioDetail",
@@ -24435,31 +24435,31 @@
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 277, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 278, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 284, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 285, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 290, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 291, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 288, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 289, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "to": "rpc:count_scenario_players",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 280, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviewStats",
@@ -24501,19 +24501,19 @@
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviews",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 134, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 135, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviews",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 147, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 148, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviews",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 137, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 138, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviews",
@@ -24525,253 +24525,253 @@
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioReviews",
       "to": "table:user_reviews",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 124, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 125, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 159, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 160, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 189, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 190, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 229, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 230, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 227, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 228, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 160, "column": 19}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 161, "column": 19}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 241, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 242, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 253, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 254, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 263, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 264, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 256, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 257, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "to": "table:video_links",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 243, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 244, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 302, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 303, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 312, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 313, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 327, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 328, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 316, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 317, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 319, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 320, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 304, "column": 47}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 305, "column": 47}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 340, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 341, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 358, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 359, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 368, "column": 20}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 369, "column": 20}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 370, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 371, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 359, "column": 34}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 360, "column": 34}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 368, "column": 52}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 369, "column": 52}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 342, "column": 58}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 343, "column": 58}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 362, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 363, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 382, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 383, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 392, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 393, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 407, "column": 22}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 408, "column": 22}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 417, "column": 20}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 418, "column": 20}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 419, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 420, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 407, "column": 54}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 408, "column": 54}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 417, "column": 52}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 418, "column": 52}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 384, "column": 56}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 385, "column": 56}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 396, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 397, "column": 31}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 411, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 412, "column": 29}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 463, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 464, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 485, "column": 15}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 486, "column": 15}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 478, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 479, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 487, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 488, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 482, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 483, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 485, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 486, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "to": "table:user_reviews",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 465, "column": 44}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 466, "column": 44}
     },
     {
       "from": "function:src/app/(main)/scenarios/[id]/relatedSessions.ts#pickNextSession",
@@ -25515,235 +25515,235 @@
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 388, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 391, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 405, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 408, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 383, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 386, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 396, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 399, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 403, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 406, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "to": "table:scenarios",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 389, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 392, "column": 38}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 344, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 347, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 361, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 364, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 353, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 356, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 359, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 362, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "to": "table:scenarios",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 345, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 348, "column": 38}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 419, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 422, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 447, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 450, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 462, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 465, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 460, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 463, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "table:scenario_tags",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 452, "column": 13}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 455, "column": 13}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "to": "table:scenarios",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 427, "column": 42}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 430, "column": 42}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 291, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 294, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 298, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 301, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 307, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 310, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 301, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 304, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "to": "table:scenario_systems",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 295, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 316, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 319, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 323, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 326, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 332, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 335, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 326, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 329, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "to": "table:tags",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 320, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 210, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 213, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 218, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 221, "column": 31}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 222, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 225, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 207, "column": 40}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 210, "column": 40}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 220, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 223, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 211, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 214, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 261, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 264, "column": 28}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 276, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 279, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 271, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 274, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 282, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 285, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 274, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 277, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "to": "table:scenarios",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 262, "column": 35}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 265, "column": 35}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
@@ -25755,37 +25755,37 @@
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 165, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 166, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 187, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 190, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 191, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 194, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 198, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 201, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 170, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 171, "column": 14}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 196, "column": 12}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 199, "column": 12}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
@@ -25797,13 +25797,13 @@
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 174, "column": 7}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 175, "column": 7}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#getScenarioCategoryCounts",
       "to": "table:user_scenario_preferences",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 179, "column": 7}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 181, "column": 7}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#searchScenarios",
@@ -25887,19 +25887,19 @@
       "from": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 237, "column": 13}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 240, "column": 13}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 243, "column": 5}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 246, "column": 5}
     },
     {
       "from": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 236, "column": 7}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 239, "column": 7}
     },
     {
       "from": "function:src/app/(main)/scenarios/import/_components/ImportPageContent.tsx#ImportPageContent",
@@ -28689,31 +28689,31 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 604, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 605, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 614, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 615, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 620, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 621, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 617, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 618, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "to": "table:session_links",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 606, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 607, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionDetail",
@@ -28833,31 +28833,31 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 511, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 512, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 520, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 521, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 530, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 531, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 527, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 528, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "to": "table:session_links",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 513, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 514, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionPhase",
@@ -28905,55 +28905,55 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 669, "column": 18}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 670, "column": 18}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 674, "column": 18}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 675, "column": 18}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 679, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 680, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 662, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 663, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 669, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 670, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 674, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 675, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 679, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 680, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 676, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 677, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "to": "rpc:request_character_sheets",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 663, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 664, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#transformLinks",
@@ -28995,31 +28995,31 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 634, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 635, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 644, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 645, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 650, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 651, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 647, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 648, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 636, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 637, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
@@ -29031,25 +29031,25 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 454, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 455, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 464, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 465, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 487, "column": 20}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 488, "column": 20}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/lib/actionFailure.ts#userFacingError",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 494, "column": 18}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 495, "column": 18}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
@@ -29073,49 +29073,49 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 446, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 447, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 453, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 454, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 463, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 464, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 487, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 488, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 490, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 491, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 494, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 495, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 500, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 501, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 497, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 498, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
@@ -29127,7 +29127,7 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 469, "column": 52}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 470, "column": 52}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#updateSessionBasicInfo",
@@ -29211,73 +29211,73 @@
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 547, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 548, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 568, "column": 17}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 569, "column": 17}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 589, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 590, "column": 15}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/lib/supabase/transform.ts#toRecord",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 568, "column": 31}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 569, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/lib/supabase/transform.ts#toRecord",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 589, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 590, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 565, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 566, "column": 16}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 586, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 587, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 592, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 593, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 568, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 569, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 589, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 590, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "table:session_links",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 551, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 552, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "to": "table:session_links",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 572, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 573, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx#ApplicationApprovalContent",
@@ -30629,19 +30629,19 @@
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#hasUserAvailabilitySubmission",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 250, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 251, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#hasUserAvailabilitySubmission",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 256, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 257, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#hasUserAvailabilitySubmission",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 253, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 254, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#hasUserAvailabilitySubmission",
@@ -30653,49 +30653,49 @@
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#validateAvailabilityTimeBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 269, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 270, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 274, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 275, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/lib/supabase/transform.ts#toRecordArray",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 297, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 298, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 271, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 272, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 293, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 294, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 303, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 304, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 296, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 297, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "to": "rpc:replace_availability_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 282, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 283, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#validateAvailabilityTimeBlocks",
@@ -31751,373 +31751,373 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1129, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1130, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1136, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1137, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1145, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1146, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1139, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1140, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "table:scenario_systems",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1130, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1131, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1076, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1077, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1069, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1070, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1074, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1075, "column": 42}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1065, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1066, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1068, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1069, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1066, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1067, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1120, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1121, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1072, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1073, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1109, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1110, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "table:session_availability_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1078, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1079, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 967, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1000, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 999, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 968, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1015, "column": 31}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1016, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 956, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 957, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 961, "column": 62}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 962, "column": 62}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 952, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 953, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 955, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 956, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1010, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1011, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1054, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1055, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 953, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 954, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 977, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 978, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 990, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 991, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1052, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1053, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 959, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 960, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 995, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 996, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_schedule_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 969, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 970, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1001, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1002, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 982, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 983, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 779, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 780, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 790, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 800, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 801, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 781, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 782, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 690, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 691, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 676, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 677, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 702, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 703, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 732, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 733, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 692, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 693, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 838, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 839, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 810, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 811, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 838, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/historyOverview.ts#aggregateHistoryOverview",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 852, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 853, "column": 15}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 809, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 810, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 854, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 855, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 852, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 853, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 740, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 741, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 753, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 754, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 768, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 769, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 743, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 744, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 870, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 871, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 911, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 912, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 912, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 913, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 895, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 896, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 869, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 870, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 939, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 940, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 893, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 894, "column": 40}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 907, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 908, "column": 43}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 937, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 938, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
@@ -32213,25 +32213,25 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 515, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 516, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 543, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 516, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 517, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 523, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 524, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
@@ -32243,7 +32243,7 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 536, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 537, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
@@ -32255,19 +32255,19 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 530, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 531, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 537, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 538, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 570, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 571, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
@@ -32315,49 +32315,49 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 614, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 615, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 600, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 601, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 587, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 588, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/getSessionActionData.ts#getSessionActionData",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 615, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 616, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 585, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 586, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 653, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 654, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 591, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 592, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 651, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 652, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
@@ -44538,7 +44538,7 @@
       "from": "module:src/app/(main)/feedback/adapter.ts",
       "to": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 645, "column": 38}
+      "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 646, "column": 38}
     },
     {
       "from": "module:src/app/(main)/feedback/adapter.ts",
@@ -46590,13 +46590,13 @@
       "from": "module:src/app/(main)/notifications/adapter.ts",
       "to": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 92, "column": 41}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 93, "column": 41}
     },
     {
       "from": "module:src/app/(main)/notifications/adapter.ts",
       "to": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 57, "column": 37}
+      "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 58, "column": 37}
     },
     {
       "from": "module:src/app/(main)/notifications/adapter.ts",
@@ -50952,13 +50952,13 @@
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 426, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 427, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 494, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 495, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
@@ -50970,7 +50970,7 @@
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 273, "column": 39}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 274, "column": 39}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
@@ -50988,61 +50988,61 @@
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 154, "column": 36}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 155, "column": 36}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 236, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 237, "column": 38}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 297, "column": 42}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 298, "column": 42}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 334, "column": 28}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 335, "column": 28}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 377, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 378, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 457, "column": 29}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 458, "column": 29}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/lib/reviewRole.ts#getReviewRole",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 141, "column": 17}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 142, "column": 17}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/lib/sessionSchedule.ts#toSessionSchedule",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 220, "column": 11}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 221, "column": 11}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 140, "column": 14}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 141, "column": 14}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 259, "column": 11}
+      "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 260, "column": 11}
     },
     {
       "from": "module:src/app/(main)/scenarios/[id]/adapter.ts",
@@ -53256,43 +53256,43 @@
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 372, "column": 44}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 375, "column": 44}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 339, "column": 43}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 342, "column": 43}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 414, "column": 31}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 417, "column": 31}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 289, "column": 30}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 30}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 314, "column": 27}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 27}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 203, "column": 32}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 206, "column": 32}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 257, "column": 32}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 260, "column": 32}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
@@ -53316,7 +53316,7 @@
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 227, "column": 38}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 230, "column": 38}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
@@ -53328,13 +53328,13 @@
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 303, "column": 16}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 306, "column": 16}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 328, "column": 16}
+      "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 331, "column": 16}
     },
     {
       "from": "module:src/app/(main)/scenarios/adapter.ts",
@@ -58410,7 +58410,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 599, "column": 34}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 600, "column": 34}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58422,7 +58422,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 507, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 508, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58434,7 +58434,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 658, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 659, "column": 39}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58464,7 +58464,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 628, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 629, "column": 40}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58488,7 +58488,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 537, "column": 34}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 538, "column": 34}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58512,7 +58512,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 524, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 525, "column": 14}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -58536,7 +58536,7 @@
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#toRecord",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 524, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 525, "column": 28}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/adapter.ts",
@@ -62104,7 +62104,7 @@
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
       "to": "function:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts#replaceAvailabilityTimeBlocks",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 263, "column": 46}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 264, "column": 46}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
@@ -62128,7 +62128,7 @@
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 298, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts", "line": 299, "column": 24}
     },
     {
       "from": "module:src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
@@ -65086,49 +65086,49 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1128, "column": 30}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1060, "column": 40}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 947, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 772, "column": 43}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 673, "column": 27}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 805, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 736, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 860, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65152,25 +65152,25 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 548, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 549, "column": 26}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 553, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 554, "column": 24}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 559, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 560, "column": 12}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 543, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65194,7 +65194,7 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 578, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65206,19 +65206,19 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/participantCount.ts#countConfirmedParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 566, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 567, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/sessionCardAction.ts#getSessionCardActionLabel",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 647, "column": 22}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 648, "column": 22}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/availability/timeBlockUtils.ts#calcTotalTimeBlockMinutes",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 932, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 933, "column": 15}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65230,19 +65230,19 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1141, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1142, "column": 16}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 564, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 565, "column": 10}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 565, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 566, "column": 42}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -269800,7 +269800,7 @@
       },
       {
         "id": "function:src/app/(main)/feedback/adapter.ts#checkCommentRateLimit",
-        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 645, "column": 38},
+        "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 646, "column": 38},
         "kind": "symbol"
       },
       {
@@ -270230,12 +270230,12 @@
       },
       {
         "id": "function:src/app/(main)/notifications/adapter.ts#markAllNotificationsRead",
-        "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 92, "column": 41},
+        "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 93, "column": 41},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/notifications/adapter.ts#markNotificationRead",
-        "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 57, "column": 37},
+        "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 58, "column": 37},
         "kind": "symbol"
       },
       {
@@ -271045,12 +271045,12 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#createReview",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 426, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 427, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#deleteReview",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 494, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 495, "column": 29},
         "kind": "symbol"
       },
       {
@@ -271060,7 +271060,7 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioPlayedCount",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 273, "column": 39},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 274, "column": 39},
         "kind": "symbol"
       },
       {
@@ -271075,32 +271075,32 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioSessions",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 154, "column": 36},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 155, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getScenarioVideoLinks",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 236, "column": 38},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 237, "column": 38},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#getUserScenarioPreference",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 297, "column": 42},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 298, "column": 42},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#setFavorite",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 334, "column": 28},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 335, "column": 28},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#togglePlayed",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 377, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 378, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/[id]/adapter.ts#updateReview",
-        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 457, "column": 29},
+        "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 458, "column": 29},
         "kind": "symbol"
       },
       {
@@ -271575,37 +271575,37 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#checkDistributeUrlDuplicate",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 372, "column": 44},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 375, "column": 44},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#checkScenarioNameDuplicate",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 339, "column": 43},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 342, "column": 43},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#createScenario",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 414, "column": 31},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 417, "column": 31},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#getAllSystems",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 289, "column": 30},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#getAllTags",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 314, "column": 27},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#getFavoriteScenarioIds",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 203, "column": 32},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 206, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#getScenarioById",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 257, "column": 32},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 260, "column": 32},
         "kind": "symbol"
       },
       {
@@ -271625,7 +271625,7 @@
       },
       {
         "id": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
-        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 227, "column": 38},
+        "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 230, "column": 38},
         "kind": "symbol"
       },
       {
@@ -273065,7 +273065,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#deleteSessionLink",
-        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 599, "column": 34},
+        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 600, "column": 34},
         "kind": "symbol"
       },
       {
@@ -273075,7 +273075,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#getSessionLinks",
-        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 507, "column": 32},
+        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 508, "column": 32},
         "kind": "symbol"
       },
       {
@@ -273085,7 +273085,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#requestCharacterSheets",
-        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 658, "column": 39},
+        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 659, "column": 39},
         "kind": "symbol"
       },
       {
@@ -273110,7 +273110,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#updateCharacterSheetUrl",
-        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 628, "column": 40},
+        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 629, "column": 40},
         "kind": "symbol"
       },
       {
@@ -273130,7 +273130,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/[id]/adapter.ts#upsertSessionLink",
-        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 537, "column": 34},
+        "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 538, "column": 34},
         "kind": "symbol"
       },
       {
@@ -274263,42 +274263,42 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1128, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1060, "column": 40},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 947, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 772, "column": 43},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 673, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 805, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 736, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 860, "column": 35},
         "kind": "symbol"
       },
       {
@@ -274318,7 +274318,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 543, "column": 23},
         "kind": "symbol"
       },
       {
@@ -274338,7 +274338,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 578, "column": 36},
         "kind": "symbol"
       },
       {
@@ -284011,7 +284011,7 @@
         "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 117, "column": 35},
         "kind": "symbol"
       },
-      {"id": "rpc:count_scenario_players", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 279, "column": 35}, "kind": "symbol"},
+      {"id": "rpc:count_scenario_players", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 280, "column": 35}, "kind": "symbol"},
       {"id": "rpc:create_session_transaction", "source": {"file": "src/app/(main)/sessions/new/adapter.ts", "line": 170, "column": 65}, "kind": "symbol"},
       {"id": "rpc:get_current_user", "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}, "kind": "symbol"},
       {"id": "rpc:register_current_user", "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29}, "kind": "symbol"},
@@ -284020,7 +284020,7 @@
         "source": {"file": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts", "line": 94, "column": 35},
         "kind": "symbol"
       },
-      {"id": "rpc:request_character_sheets", "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 663, "column": 35}, "kind": "symbol"},
+      {"id": "rpc:request_character_sheets", "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 664, "column": 35}, "kind": "symbol"},
       {"id": "rpc:search_scenarios", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 106, "column": 19}, "kind": "symbol"},
       {"id": "rpc:set_current_user_discord_dm", "source": {"file": "src/app/(main)/profile/adapter.ts", "line": 65, "column": 29}, "kind": "symbol"},
       {
@@ -291186,21 +291186,21 @@
       {"id": "table:game_schedule_time_blocks", "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 101, "column": 9}, "kind": "symbol"},
       {"id": "table:game_sessions", "source": {"file": "src/app/(main)/home/adapter.ts", "line": 88, "column": 35}, "kind": "symbol"},
       {"id": "table:notifications", "source": {"file": "src/app/(main)/notifications/adapter.ts", "line": 30, "column": 15}, "kind": "symbol"},
-      {"id": "table:scenario_systems", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 292, "column": 35}, "kind": "symbol"},
-      {"id": "table:scenario_tags", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 452, "column": 13}, "kind": "symbol"},
+      {"id": "table:scenario_systems", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 295, "column": 35}, "kind": "symbol"},
+      {"id": "table:scenario_tags", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 455, "column": 13}, "kind": "symbol"},
       {"id": "table:scenarios", "source": {"file": "src/app/(main)/home/adapter.ts", "line": 213, "column": 35}, "kind": "symbol"},
       {
         "id": "table:session_availability_time_blocks",
         "source": {"file": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts", "line": 147, "column": 7},
         "kind": "symbol"
       },
-      {"id": "table:session_links", "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 513, "column": 35}, "kind": "symbol"},
+      {"id": "table:session_links", "source": {"file": "src/app/(main)/sessions/[id]/adapter.ts", "line": 514, "column": 35}, "kind": "symbol"},
       {"id": "table:session_participants", "source": {"file": "src/app/(main)/home/adapter.ts", "line": 69, "column": 71}, "kind": "symbol"},
-      {"id": "table:tags", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 317, "column": 35}, "kind": "symbol"},
+      {"id": "table:tags", "source": {"file": "src/app/(main)/scenarios/adapter.ts", "line": 320, "column": 35}, "kind": "symbol"},
       {"id": "table:user_reviews", "source": {"file": "src/app/(main)/home/adapter.ts", "line": 285, "column": 9}, "kind": "symbol"},
-      {"id": "table:user_scenario_preferences", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 304, "column": 47}, "kind": "symbol"},
+      {"id": "table:user_scenario_preferences", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 305, "column": 47}, "kind": "symbol"},
       {"id": "table:users", "source": {"file": "src/app/(main)/profile/adapter.ts", "line": 20, "column": 42}, "kind": "symbol"},
-      {"id": "table:video_links", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 243, "column": 35}, "kind": "symbol"}
+      {"id": "table:video_links", "source": {"file": "src/app/(main)/scenarios/[id]/adapter.ts", "line": 244, "column": 35}, "kind": "symbol"}
     ]
   }
 }
