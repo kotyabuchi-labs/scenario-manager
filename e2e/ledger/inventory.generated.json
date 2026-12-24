@@ -2,14 +2,14 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "622a9c749895f596e9b20455c4cc2e7979f17d3f65a0bb34f510f316c5815277",
+    "fingerprint": "bfe8d33f78556d9cf11be3b8956f3ff7ad6564282b05626f529c6543c3b6b040",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
         "hash": "47fdc98413c9546327cb3406a7781dcd2725d1592f80a64aa34ee03d59358c38"
       },
       {"path": "node_modules/@tsconfig/strictest/package.json", "hash": "30c11cee325b3788d634c05738d52e4d7dffe42ca12fae0401b229ec8a75179e"},
-      {"path": "package.json", "hash": "d57954fd4b08d1a608bc97cce213b998fc68c508ac52931ed17e8913a2c6ee2c"},
+      {"path": "package.json", "hash": "6bbef0f54071a5c5318cd964a8d1930015fe25352fc7a88edf2bbfa1e2d0b9f3"},
       {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "5f5b0d9b48662767527b13b0380e332202ffbe4551c87b556df59e36ffa3dc77"},
       {"path": "src/app/(auth)/logout/actions.ts", "hash": "0240ba68d016f88f86a2dd0aca508a5bfbca94142cbd31225cf24acb50e7a7ee"},
       {"path": "src/app/(auth)/logout/page.tsx", "hash": "f641298d25d9c943ba12b327bb7292aa5b7d2423e74c6ebf4ef36902d80f1cd7"},

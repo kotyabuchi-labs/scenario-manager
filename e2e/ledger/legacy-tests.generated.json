@@ -10968,22 +10968,7 @@
       "binding": "main"
     }
   ],
-  "setups": [
-    {
-      "file": "e2e/auth.setup.ts",
-      "titlePath": [
-        "テストユーザーで認証"
-      ],
-      "project": "auth-setup",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"auth-setup\",\"e2e/auth.setup.ts\",[\"テストユーザーで認証\"],0]",
-      "profile": "app",
-      "fingerprint": "04e1e65d54ba02836e47b2b4941a19916996692beab67d810e672a9f14f2d731",
-      "serialGroup": null
-    }
-  ],
+  "setups": [],
   "groups": [
     {
       "id": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",

@@ -179,7 +179,6 @@ describe('verification準備の失敗境界', () => {
       root: 'fixture-root',
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.validate).toHaveBeenCalledOnce();
@@ -365,7 +364,6 @@ describe('verification準備の失敗境界', () => {
       root: 'fixture-root',
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
   });
 

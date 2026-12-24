@@ -50,9 +50,7 @@ export const discover = async ({
   config,
   selection,
   setupProjects = isNil(selection)
-    ? profile === 'app'
-      ? ['auth-setup']
-      : []
+    ? []
     : [
         ...new Set(
           selection.expected.tests
