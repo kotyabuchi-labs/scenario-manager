@@ -97,6 +97,15 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'confirmed-player': 'confirmed-player',
     outsider: 'outsider',
   },
+  'session-access-children': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-access-apply-denied': { outsider: 'outsider' },
+  'session-access-withdraw': { 'confirmed-player': 'confirmed-player' },
   'session-access-not-found': { anonymous: 'anonymous', outsider: 'outsider' },
   'session-access-search': {
     'creator-only': 'creator-only',
