@@ -595,5 +595,343 @@
         }
       }
     ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "受け付けない状態のセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-phase-denied",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "applications-bulk-reject-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、先に消した申請も元に戻る",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-reason",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、拒否の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-viewer"
+              },
+              {
+                "unit": "applications-bulk-reject-manager-check"
+              },
+              {
+                "case": "session-bulk-reject-denied",
+                "variants": ["anonymous", "outsider", "applicant"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "承認待ちの申請のDELETEと通知のINSERTを1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225061000_reject_pending_applications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か拒否の関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-manager-check"
+              },
+              {
+                "unit": "applications-bulk-reject-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、拒否の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-manager-check"
+              },
+              {
+                "case": "session-bulk-reject-denied",
+                "variants": ["anonymous", "outsider", "applicant"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "拒否できる状態かどうかは、変更と同じDBの関数の中で確かめ、受け付けない状態なら申請を変えない",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-phase-denied",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "拒否したあとでもう一度実行しても、通知は増えず、承認待ちが残っていないことを返す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-manager-check"
+              },
+              {
+                "unit": "applications-bulk-reject-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "拒否の関数が失敗したときと件数を返さなかったときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "no-pending",
+            "expectation": "承認待ちが残っていなければ、成功ではなく読み込み直しの案内を返す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:7a3bfa8a2fdb6fad680c7b23493678646fc5030b23025cb2bfcbfe06beeeb1b2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/applications/_components/BulkRejectControl.tsx"
+    }
+  },
+  {
+    "target": "surface:0add66551c78b99b0aa90967d9db09c5f9719b7af4b3ee485384a2f0827359b0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:4fd3d1e1747539b19afa6666b67f35749c6f1710020b57dfb21447cfa0f6a026",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:81cfb86ddb561a96ff53bdd3a93e4c149ca01d51eeb16590d575011105164072",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:c98d7c895e18b19a0353236a7be247b79a25bac09504b0ae5c838eb6e73709e3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "一括拒否に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "一括拒否に失敗したあと確認を開き直すと、書いた理由が残っている",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ページがログインと利用者情報を確かめたあとにだけ出る確認。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/applications/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "一括拒否に失敗すると、一覧から外した申請と件数が元に戻る",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで確認も一括拒否のボタンも出ず、拒否は1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して申請の状態を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "applications-bulk-reject-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ページがログインと利用者情報を確かめたあとにだけ出る確認。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/applications/page.tsx"
+        }
+      }
+    ]
   }
 ]

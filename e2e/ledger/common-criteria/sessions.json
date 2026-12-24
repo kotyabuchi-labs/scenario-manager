@@ -1380,5 +1380,149 @@
         ]
       }
     ]
+  },
+  {
+    "target": "rpc:reject_pending_applications",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/applications/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、先に消した申請も元に戻る",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-reason",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225061000_reject_pending_applications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、申請を残す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-denied",
+                "variants": ["anonymous", "outsider", "applicant"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "承認待ちの申請のDELETEと通知のINSERTを1文で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225061000_reject_pending_applications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "reject-pending-applications-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、受け付けない状態なら申請を変えない",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-phase-denied",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "拒否したあとでもう一度呼んでも、対象が無いので通知は増えない",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "reject-pending-applications-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、件数ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-reason",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "no-pending",
+            "expectation": "承認待ちが残っていなければ0を返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

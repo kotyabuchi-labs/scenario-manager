@@ -42,6 +42,16 @@ export const ApplicationApproved: Story = {
   args: { notification: notificationExamples.applicationApproved },
 };
 
+export const ApplicationRejected: Story = {
+  name: '申請が見送られた',
+  args: { notification: notificationExamples.applicationRejected },
+};
+
+export const ApplicationRejectedFollowersOnly: Story = {
+  name: '申請が見送られた（フォロワーのみ・理由なし）',
+  args: { notification: notificationExamples.applicationRejectedFollowersOnly },
+};
+
 export const ParticipantAdded: Story = {
   name: '参加者に追加された',
   args: { notification: notificationExamples.participantAdded },

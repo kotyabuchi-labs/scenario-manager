@@ -1,18 +1,4 @@
 [
-  "sessions.participation.a11y.bulk-reject-error-focus",
-  "sessions.participation.a11y.bulk-reject-focus",
-  "sessions.participation.a11y.review-error-announced",
   "sessions.participation.access.pending-rows-db",
-  "sessions.participation.access.private-fields-db",
-  "sessions.participation.error.bulk-reject",
-  "sessions.participation.error.viewer-reason",
-  "sessions.participation.input.bulk-reject-reason-max",
-  "sessions.participation.review.bulk-reject",
-  "sessions.participation.review.bulk-reject-confirm",
-  "sessions.participation.review.bulk-reject-done",
-  "sessions.participation.review.bulk-reject-in-progress-shown",
-  "sessions.participation.review.bulk-reject-recruiting-hidden",
-  "sessions.participation.rule.bulk-reject-atomic",
-  "sessions.participation.rule.bulk-reject-phase",
-  "sessions.participation.rule.bulk-reject-phase-rejected"
+  "sessions.participation.access.private-fields-db"
 ]

@@ -7,6 +7,8 @@ import * as stories from './NotificationRow.stories';
 const {
   ApplicationReceived,
   ApplicationApproved,
+  ApplicationRejected,
+  ApplicationRejectedFollowersOnly,
   ParticipantAdded,
   ParticipantWithdrawn,
   KeeperReplaced,
@@ -76,6 +78,26 @@ describe('通知の行の文言', () => {
         title: '「深海卓」の GM が交代しました',
         detail: null,
       });
+    },
+  );
+
+  it(
+    '申請がまとめて断られた通知は、1行目に「「深海卓」への参加申請は見送りになりました」、2行目に書かれた理由を出す',
+    { meta: { criteria: ['notifications.display.bulk-rejected'] } },
+    () => {
+      const { unmount } = render(<ApplicationRejected />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」への参加申請は見送りになりました',
+        detail: '席が埋まったため、今回は見送らせてください',
+      });
+      unmount();
+
+      // 理由が無ければ2行目を出さない
+      const { container } = render(<ApplicationRejectedFollowersOnly />);
+      expect(container.querySelector('[data-part="title"]')).toHaveTextContent(
+        '「深海卓」への参加申請は見送りになりました',
+      );
+      expect(container.querySelector('[data-part="detail"]')).toBeNull();
     },
   );
 
@@ -223,22 +245,47 @@ describe('通知の行の移る先', () => {
     },
   );
 
-  it('全体公開のセッションの GM が交代した通知を押すと、そのセッションの詳細に移る', () => {
-    render(<KeeperReplaced />);
-    expect(screen.getByRole('link')).toHaveAttribute(
-      'href',
-      '/sessions/session-deepsea',
-    );
-  });
+  it(
+    '全体公開のセッションの、一括拒否の通知か GM が交代した通知を押すと、そのセッションの詳細に移る',
+    { meta: { criteria: ['notifications.link.left-session-public'] } },
+    () => {
+      for (const Story of [ApplicationRejected, KeeperReplaced]) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute(
+          'href',
+          '/sessions/session-deepsea',
+        );
+        unmount();
+      }
+    },
+  );
 
-  it('フォロワーのみのセッションの GM が交代した通知は、文言だけを出してリンクにもボタンにもしない', () => {
-    render(<KeeperReplacedFollowersOnly />);
-    expect(
-      screen.getByText('「深海卓」の GM が交代しました'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
+  it(
+    'フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知は、文言だけを出してリンクにもボタンにもしない',
+    {
+      meta: {
+        criteria: [
+          'notifications.link.left-session-followers-only',
+          'notifications.a11y.no-link-row',
+        ],
+      },
+    },
+    () => {
+      for (const [Story, title] of [
+        [
+          ApplicationRejectedFollowersOnly,
+          '「深海卓」への参加申請は見送りになりました',
+        ],
+        [KeeperReplacedFollowersOnly, '「深海卓」の GM が交代しました'],
+      ] as const) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByText(title)).toBeVisible();
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
+        unmount();
+      }
+    },
+  );
 
   it(
     'フィードバックの通知を押すと、そのフィードバックの詳細に移る',

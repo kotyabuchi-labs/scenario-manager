@@ -39,7 +39,7 @@ for (const { variant, viewport } of devices) {
           main.getByRole('heading', { level: 1, name: '通知', exact: true }),
         ).toBeVisible();
         await expect(
-          main.getByText('未読 14件', { exact: true }),
+          main.getByText('未読 16件', { exact: true }),
         ).toBeVisible();
         await expect(
           main.getByRole('heading', { level: 2, name: '通知の種類' }),
