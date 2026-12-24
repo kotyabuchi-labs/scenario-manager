@@ -66,7 +66,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "ほかの利用者が使っているユーザーIDを渡すと「このユーザーIDは既に使用されています」のerrを返し、DB の直接の書き込みも 23505 で拒否される。大文字と小文字だけが違うユーザーIDは保存できる。",
+        "expectation": "ほかの利用者が使っているユーザーIDを渡すと「このユーザーIDは既に使用されています」のerrを返し、DB の直接の書き込みも 23505 で拒否される。大文字と小文字だけが違うユーザーIDは保存できる。長さや文字の種類が規則に合わない値は、DB を直接書き込んでも23514で拒否され、元の値のまま変わらない。",
         "basis": [
           ".claude/requirements/requirements-profile.md",
           "src/app/(main)/profile/__tests__/profile.integration.test.ts",
@@ -157,7 +157,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "ほかの利用者が使っているユーザーIDを渡すと、ユーザーIDの欄のエラーとして「このユーザーIDは既に使用されています」を返し、利用者は作られない。",
+        "expectation": "ほかの利用者が使っているユーザーIDを渡すと、ユーザーIDの欄のエラーとして「このユーザーIDは既に使用されています」を返し、利用者は作られない。長さや文字の種類が規則に合わない値は、DB を直接書き込んでも23514で拒否され、利用者は作られない。",
         "basis": [
           ".claude/requirements/requirements-profile.md",
           "src/app/(main)/profile/__tests__/profile.integration.test.ts",

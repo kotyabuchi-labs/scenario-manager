@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の206条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の208条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(206);
+    expect(expected).toHaveLength(208);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -203,6 +203,8 @@ describe('integration必要集合', () => {
     'profile-update-guest-deny',
     'profile-update-direct-deny',
     'profile-user-name-unique',
+    'profile-input-rules',
+    'signup-input-rules',
     'signup-guest-deny',
     'signup-persists',
     'signup-own-account',

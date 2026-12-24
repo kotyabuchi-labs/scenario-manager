@@ -520,6 +520,14 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  'profile-input-rules': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-input-rules': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   'signup-guest-deny': {
     operators: { anonymous: 'anonymous' },
     ...USER_ROW_SESSION,

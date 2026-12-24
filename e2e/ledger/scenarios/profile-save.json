@@ -268,6 +268,80 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["profile.signup.user-name-check-on-blur"]
+      },
+      {
+        "caseId": "profile-input-rules",
+        "title": "規則に合わない値には、画面を通さない更新でも DB の直接の書き込みでも変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.input.nickname-length",
+          "profile.input.user-name-length",
+          "profile.input.user-name-chars",
+          "profile.input.bio-length",
+          "profile.input.favorite-scenarios-length"
+        ]
+      },
+      {
+        "caseId": "signup-input-rules",
+        "title": "規則に合わない値では、画面を通さない登録でも DB の直接の呼び出しでも登録できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.input.nickname-length",
+          "profile.input.user-name-length",
+          "profile.input.user-name-chars",
+          "profile.input.bio-length",
+          "profile.input.favorite-scenarios-length"
+        ]
       }
     ]
   }

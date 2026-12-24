@@ -1,9 +1,4 @@
 [
-  "profile.input.bio-length",
-  "profile.input.favorite-scenarios-length",
-  "profile.input.nickname-length",
-  "profile.input.user-name-chars",
-  "profile.input.user-name-length",
   "profile.signup.after-complete",
   "profile.signup.after-complete-my-page"
 ]

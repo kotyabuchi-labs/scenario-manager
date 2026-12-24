@@ -24,7 +24,7 @@ describe('固定catalogとのschema再現性', () => {
     const catalog = fixture();
     expect(catalog.tables).toHaveLength(21);
     expect(catalog.columns).toHaveLength(192);
-    expect(catalog.constraints).toHaveLength(78);
+    expect(catalog.constraints).toHaveLength(82);
     expect(catalog.policies).toHaveLength(48);
     expect(catalog.functions).toHaveLength(28);
     expect(catalog.triggers).toHaveLength(10);

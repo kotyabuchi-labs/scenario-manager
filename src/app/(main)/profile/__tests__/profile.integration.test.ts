@@ -65,6 +65,37 @@ const openUserPage = async (userId: string) => {
   return result.data?.user;
 };
 
+type ProfileValues = {
+  user_name: string;
+  nickname: string;
+  bio: string | null;
+  favorite_scenarios: string | null;
+};
+
+/** 規則の範囲の端の値。どれも保存できる。 */
+const boundaryValues = (): ProfileValues[] => [
+  {
+    user_name: uniqueUserName().padEnd(32, '_'),
+    nickname: 'あ'.repeat(50),
+    bio: 'あ'.repeat(500),
+    favorite_scenarios: 'あ'.repeat(500),
+  },
+  { user_name: 'Z.', nickname: 'あ', bio: null, favorite_scenarios: null },
+];
+
+/** 規則に1つだけ合わない値。ほかの欄は合っている。 */
+const INVALID_VALUES: readonly Partial<ProfileValues>[] = [
+  { nickname: '' },
+  { nickname: 'あ'.repeat(51) },
+  { user_name: 'a' },
+  { user_name: 'a'.repeat(33) },
+  ...['ひらがな', 'taro-trpg', 'taro trpg', 'taro@trpg', 'taro\n'].map(
+    (user_name) => ({ user_name }),
+  ),
+  { bio: 'あ'.repeat(501) },
+  { favorite_scenarios: 'あ'.repeat(501) },
+];
+
 /** 重ならないユーザーID。ユーザーIDの規則に合わせ、32文字に収める。 */
 const uniqueUserName = () => `T.${ulid()}`;
 
@@ -299,6 +330,61 @@ describe.sequential('プロフィールの更新', () => {
       });
     },
   );
+
+  test(
+    '規則に合わない値には、画面を通さない更新でも DB の直接の書き込みでも変えられない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-input-rules',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'creator-only', async (fixture, evidence) => {
+        const userId = appUserId(fixture, 'creator-only');
+        const write = (values: Partial<ProfileValues>) =>
+          fixture.actors['creator-only'].client
+            .from('users')
+            .update(values)
+            .eq('user_id', userId)
+            .select('user_id');
+        for (const values of boundaryValues()) {
+          expect((await write(values)).data).toEqual([{ user_id: userId }]);
+        }
+        const before = await readUsers();
+
+        for (const invalid of INVALID_VALUES) {
+          const { user_name, nickname, bio, favorite_scenarios } = {
+            user_name: uniqueUserName(),
+            nickname: '名前',
+            bio: '',
+            ...invalid,
+          };
+          // 好きなシナリオは、プロフィールの更新では受け取らない
+          if (isNil(favorite_scenarios)) {
+            expect(
+              await asUser(fixture, 'creator-only', () =>
+                updateProfile({
+                  userName: user_name,
+                  nickname,
+                  bio: bio ?? '',
+                }),
+              ),
+            ).toEqual({
+              success: false,
+              error: { message: expect.any(String) },
+            });
+          }
+          expect((await write(invalid)).error?.code).toBe('23514');
+          expect(await readUsers()).toEqual(before);
+        }
+        completeIntegrationCheck(evidence, UPDATE, 'validation');
+      });
+    },
+  );
 });
 
 describe.sequential('初回の登録', () => {
@@ -396,6 +482,56 @@ describe.sequential('初回の登録', () => {
           expect(await readUsers()).toEqual(registered);
         });
         completeIntegrationCheck(evidence, REGISTER, 'persist');
+        completeIntegrationCheck(evidence, REGISTER, 'validation');
+      });
+    },
+  );
+
+  test(
+    '規則に合わない値では、画面を通さない登録でも DB の直接の呼び出しでも登録できない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-input-rules',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const { client } = fixture.actors.outsider;
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+          for (const invalid of INVALID_VALUES) {
+            const { user_name, nickname, bio, favorite_scenarios } = {
+              user_name: uniqueUserName(),
+              nickname: 'はじめて',
+              bio: '',
+              favorite_scenarios: '',
+              ...invalid,
+            };
+            expect(
+              await registerUser({
+                userName: user_name,
+                nickname,
+                bio: bio ?? '',
+                favoriteScenarios: favorite_scenarios ?? '',
+                discordDmEnabled: false,
+              }),
+            ).toEqual({ success: false, error: expect.any(String) });
+            const direct = await client.rpc('register_current_user', {
+              p_user_id: ulid(),
+              p_user_name: user_name,
+              p_nickname: nickname,
+              p_bio: bio ?? '',
+              p_favorite_scenarios: favorite_scenarios ?? '',
+              p_dm_enabled: false,
+            });
+            expect(direct.error?.code).toBe('23514');
+            expect(await readUsers()).toEqual(before);
+          }
+        });
         completeIntegrationCheck(evidence, REGISTER, 'validation');
       });
     },
