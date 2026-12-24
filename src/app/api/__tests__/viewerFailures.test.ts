@@ -5,6 +5,7 @@ import {
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GET as getElementImage } from '../feedback/elements/[feedbackId]/image/route';
 import { GET as getScreenshot } from '../feedback/screenshots/[...key]/route';
 import { GET as searchFeedbacks } from '../feedback/search/route';
 import { GET as getNotificationSummary } from '../notifications/summary/route';
@@ -68,6 +69,13 @@ const ROUTES: [string, () => Promise<Response>][] = [
     () =>
       getScreenshot(request('feedback/screenshots'), {
         params: Promise.resolve({ key: SCREENSHOT_KEY }),
+      }),
+  ],
+  [
+    'フィードバックの要素の画像',
+    () =>
+      getElementImage(request('feedback/elements'), {
+        params: Promise.resolve({ feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAV' }),
       }),
   ],
 ];

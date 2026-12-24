@@ -5,10 +5,8 @@ import {
   currentUserFailureResponse,
   getCurrentUserId,
 } from '@/lib/currentUser';
-import {
-  FEEDBACK_SCREENSHOT_EXTENSIONS,
-  FEEDBACK_SCREENSHOT_TYPES,
-} from '@/lib/storage/feedbackScreenshotRules';
+import { FEEDBACK_IMAGE_TYPES } from '@/lib/storage/feedbackImageRules';
+import { FEEDBACK_SCREENSHOT_EXTENSIONS } from '@/lib/storage/feedbackScreenshotRules';
 import {
   getScreenshot,
   isScreenshotKey,
@@ -40,7 +38,7 @@ export async function GET(
 
   const contentType =
     object.httpMetadata?.contentType ??
-    FEEDBACK_SCREENSHOT_TYPES.find((type) =>
+    FEEDBACK_IMAGE_TYPES.find((type) =>
       key.endsWith(`.${FEEDBACK_SCREENSHOT_EXTENSIONS[type]}`),
     ) ??
     'application/octet-stream';

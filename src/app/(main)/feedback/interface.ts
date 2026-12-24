@@ -22,6 +22,15 @@ type MergedFeedback = Pick<
   'feedbackId' | 'title' | 'status' | 'createdAt'
 >;
 
+/** 投稿に添えられた画面の要素。運営だけが読める。 */
+type FeedbackElementDetail = Omit<
+  CamelCaseKeys<Tables<'feedback_elements'>>,
+  'feedbackId' | 'hasImage'
+> & {
+  /** 選んだ時点の見た目を取得するための認証付きURL。画像が無い場合は null。 */
+  imageUrl: string | null;
+};
+
 type FeedbackStatusHistory = CamelCaseKeys<
   Pick<Tables<'feedback_status_history'>, 'status' | 'changed_at'>
 >;
@@ -35,6 +44,8 @@ type FeedbackDetail = Omit<FeedbackRow, 'screenshotUrl'> & {
   hasVoted: boolean;
   mergedFeedbacks: MergedFeedback[];
   statusHistory: FeedbackStatusHistory[];
+  /** 運営以外に渡すとき、添えられていないときは null。 */
+  element: FeedbackElementDetail | null;
 };
 
 // 検索結果
@@ -70,6 +81,7 @@ export type {
   FeedbackWithUser,
   CommentWithUser,
   FeedbackDetail,
+  FeedbackElementDetail,
   MergedFeedback,
   FeedbackSearchResult,
   FeedbackSearchResponse,

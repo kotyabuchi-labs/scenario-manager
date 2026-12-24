@@ -11,6 +11,8 @@ export class FeedbackDetailPage extends BasePage {
   readonly voteButton: Locator;
   readonly voteCount: Locator;
   readonly commentInput: Locator;
+  /** 運営だけに出る、添えられた画面の要素。 */
+  readonly elementInfo: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -30,6 +32,10 @@ export class FeedbackDetailPage extends BasePage {
     this.voteCount = this.voteButton.locator('[aria-live="polite"]');
     this.commentInput = detail.getByRole('textbox', {
       name: 'コメント',
+      exact: true,
+    });
+    this.elementInfo = detail.getByRole('region', {
+      name: '選ばれた要素',
       exact: true,
     });
   }

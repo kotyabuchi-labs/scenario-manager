@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildScreenshotKey,
-  deleteScreenshot,
   getScreenshot,
   isScreenshotKey,
   putScreenshot,
   validateScreenshotFile,
 } from '../feedbackScreenshots';
 
-const { getCloudflareContext, put, deleteObject, get } = vi.hoisted(() => ({
+import { imageFile } from '@/__tests__/helpers/imageFile';
+
+const { getCloudflareContext, put, get } = vi.hoisted(() => ({
   getCloudflareContext: vi.fn(),
   put: vi.fn(),
-  deleteObject: vi.fn(),
   get: vi.fn(),
 }));
 
@@ -21,14 +21,6 @@ vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext }));
 const KEY =
   'feedback-screenshots/1735689600000-123e4567-e89b-42d3-a456-426614174000.png';
 const FIVE_MB = 5 * 1024 * 1024;
-
-/** 各形式の先頭バイト（中身はこれだけで足りる） */
-const PNG_BYTES = new Uint8Array([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-]);
-const WEBP_BYTES = new Uint8Array([
-  0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
-]);
 
 describe('スクリーンショットの検証とキー生成', () => {
   it.each([
@@ -78,18 +70,17 @@ describe('スクリーンショットの検証とキー生成', () => {
 });
 
 describe('スクリーンショットのR2操作', () => {
-  const file = new File([WEBP_BYTES], 'capture.png', { type: 'image/webp' });
+  const file = imageFile('image/webp');
 
   beforeEach(() => {
     vi.resetAllMocks();
     getCloudflareContext.mockReturnValue({
-      env: { FEEDBACK_SCREENSHOTS: { put, delete: deleteObject, get } },
+      env: { FEEDBACK_SCREENSHOTS: { put, get } },
     });
   });
 
   it.each([
     ['保存', () => putScreenshot(file)],
-    ['削除', () => deleteScreenshot(KEY)],
     ['取得', () => getScreenshot(KEY)],
   ])('バケットが無ければ%sはエラーを返す', async (_operation, run) => {
     getCloudflareContext.mockReturnValue({ env: {} });
@@ -112,10 +103,7 @@ describe('スクリーンショットのR2操作', () => {
       '中身が画像でない',
       new File(['<svg></svg>'], 'capture.png', { type: 'image/png' }),
     ],
-    [
-      '中身はPNGなのにJPEGと申告',
-      new File([PNG_BYTES], 'capture.jpg', { type: 'image/jpeg' }),
-    ],
+    ['中身はPNGなのにJPEGと申告', imageFile('image/png', 64, 'image/jpeg')],
   ])('%sファイルは保存しない', async (_label, mismatched) => {
     expect(await putScreenshot(mismatched)).toEqual({
       success: false,
@@ -138,20 +126,5 @@ describe('スクリーンショットのR2操作', () => {
       await file.arrayBuffer(),
       { httpMetadata: { contentType: 'image/webp' } },
     );
-  });
-
-  it('指定したスクリーンショットをR2から削除する', async () => {
-    expect(await deleteScreenshot(KEY)).toEqual({
-      success: true,
-      data: undefined,
-    });
-    expect(deleteObject).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
-
-  it('スクリーンショット領域外のキーではR2を削除しない', async () => {
-    expect((await deleteScreenshot('scenarios/capture.png')).success).toBe(
-      false,
-    );
-    expect(deleteObject).not.toHaveBeenCalled();
   });
 });

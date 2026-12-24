@@ -93,10 +93,11 @@ describe('getCurrentUserId', () => {
     ],
   ];
   it(
-    '認証の問い合わせに失敗したときは、未ログインとせず、確認できないことを返す',
+    '認証の問い合わせに失敗したときは、未ログインとせず、確認できないことを返し、原因をログに残す',
     { meta: { commonEvidence: ['current-user-auth-unavailable'] } },
     async () => {
       for (const [name, error] of UNAVAILABLE) {
+        logError.mockClear();
         getUser.mockResolvedValue(signedOut(error));
 
         expect(await getCurrentUserId(), name).toEqual(
@@ -105,6 +106,10 @@ describe('getCurrentUserId', () => {
             message:
               '利用者を確認できませんでした。時間をおいて再度お試しください',
           }),
+        );
+        expect(logError, name).toHaveBeenCalledExactlyOnceWith(
+          expect.anything(),
+          error,
         );
       }
     },

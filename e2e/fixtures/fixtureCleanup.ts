@@ -26,6 +26,7 @@ const ORDER: FixtureResource['kind'][] = [
   'notifications',
   'feedback_comments',
   'feedback_votes',
+  'feedback_elements',
   'feedback_status_history',
   'feedbacks',
   'game_schedule_time_blocks',
@@ -58,6 +59,8 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { comment_id: resource.id };
     case 'feedback_votes':
       return { feedback_id: resource.feedbackId, user_id: resource.userId };
+    case 'feedback_elements':
+      return { feedback_id: resource.feedbackId };
     case 'feedback_status_history':
       return {
         feedback_id: resource.feedbackId,
@@ -94,6 +97,7 @@ const identity = (resource: RowResource): Record<string, string> => {
     case 'scenario_tags':
     case 'session_participants':
     case 'feedback_votes':
+    case 'feedback_elements':
     case 'feedback_status_history':
     case 'user_scenario_preferences':
       return key;
@@ -159,6 +163,7 @@ const dependencies = (resource: FixtureResource): string[] => {
       return [`feedbacks:${resource.feedbackId}`, `users:${resource.userId}`];
     // 履歴はフィードバックのもの。変えた人は別caseの運営でもよい。
     case 'feedback_status_history':
+    case 'feedback_elements':
       return [`feedbacks:${resource.feedbackId}`];
     case 'scenarios':
     case 'game_sessions':
@@ -297,7 +302,8 @@ export const cleanupFixture = async (
     }
   }
   // UI/RPC生成の子は同caseの親・userを照合し、journal保存後だけ削除対象へ加える。
-  for (const resource of [...known.values()]) {
+  // 見つけた子も known に足すので、その子（投稿に付いた要素など）まで続けてたどる。
+  for (const resource of known.values()) {
     if (denied.has(fixtureResourceKey(resource))) continue;
     const discovered = await collectFixtureChildren(client, resource);
     if (discovered.issues.length > 0) {

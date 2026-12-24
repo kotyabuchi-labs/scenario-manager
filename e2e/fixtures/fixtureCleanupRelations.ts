@@ -25,6 +25,7 @@ export const FIXTURE_PARENT_REFERENCES = [
     column: 'feedback_id',
   },
   { parent: 'feedbacks', table: 'feedback_votes', column: 'feedback_id' },
+  { parent: 'feedbacks', table: 'feedback_elements', column: 'feedback_id' },
   { parent: 'users', table: 'feedback_comments', column: 'user_id' },
   { parent: 'users', table: 'feedback_status_history', column: 'changed_by' },
   { parent: 'users', table: 'feedback_votes', column: 'user_id' },

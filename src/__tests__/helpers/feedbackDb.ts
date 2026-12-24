@@ -193,6 +193,18 @@ const insertRow = (table: TableName, values: Row) => {
   return [inserted];
 };
 
+/** 投稿を作る関数。引数の `p_` を外した名前が、そのまま列の名前になる。要素は投稿の列ではないので持たない。 */
+const createPost = async (request: Request) => {
+  const { p_element: _element, ...args } = (await request.json()) as Row;
+  const values = Object.fromEntries(
+    Object.entries(args).map(([name, value]) => [
+      name.replace(/^p_/, ''),
+      value,
+    ]),
+  );
+  insertRow('feedbacks', { ...values, user_id: state.viewer?.userId });
+};
+
 const updatePosts = (matched: Row[], values: Row) => {
   const changedAt = new Date().toISOString();
   const updated = new Map(
@@ -271,6 +283,10 @@ const answer = async (request: Request): Promise<Response> => {
   if (name === 'rpc/count_feedbacks_by_category_and_status') {
     return Response.json(countPosts());
   }
+  if (name === 'rpc/create_feedback') {
+    await createPost(request);
+    return new Response(null, { status: 204 });
+  }
   if (!isTableName(name)) {
     throw new Error(`想定していない要求です: ${request.method} ${name}`);
   }
@@ -326,3 +342,14 @@ const createDbClient = () => {
  * 呼び出すテストで `vi.mock('@/lib/supabase/server', async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer)` とする。
  */
 export const supabaseServer = { createClient: createDbClient, createDbClient };
+
+/** `@/lib/supabase/client` の代わり。ログイン状態は変わらない。 */
+export const supabaseBrowser = {
+  createClient: () => ({
+    auth: {
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => undefined } },
+      }),
+    },
+  }),
+};

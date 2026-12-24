@@ -1,0 +1,577 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { NextRequest } from 'next/server';
+import { isNil } from 'ramda';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { feedbackViewerId } from './__mocks__/feedbackMocks';
+
+import {
+  card,
+  cardTitles,
+  createPost,
+  detailPane,
+  setupFeedback,
+} from '@/__tests__/helpers/feedbackPages';
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { GET as getScreenshotApi } from '@/app/api/feedback/screenshots/[...key]/route';
+import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
+
+const { bucket } = vi.hoisted(() => ({
+  bucket: new Map<string, { body: ArrayBuffer; httpMetadata: unknown }>(),
+}));
+
+vi.mock('@opennextjs/cloudflare', () => ({
+  getCloudflareContext: () => ({
+    env: {
+      FEEDBACK_SCREENSHOTS: {
+        put: async (
+          key: string,
+          body: ArrayBuffer,
+          { httpMetadata }: { httpMetadata: unknown },
+        ) => {
+          bucket.set(key, { body, httpMetadata });
+        },
+        get: async (key: string) => bucket.get(key) ?? null,
+        delete: async (key: string) => {
+          bucket.delete(key);
+        },
+      },
+    },
+  }),
+}));
+// jsdom は画像を描けないので、縮小せずに選んだファイルのまま送る
+vi.mock('@/lib/image', () => ({
+  resizeImageKeepAspect: async (file: File) => file,
+}));
+vi.mock(
+  '@/lib/supabase/server',
+  async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer,
+);
+vi.mock(
+  '@/lib/supabase/client',
+  async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseBrowser,
+);
+vi.mock('next/link', async (importOriginal) =>
+  (await import('@/__tests__/helpers/nextServerMocks')).createLinkMock(
+    await importOriginal(),
+  ),
+);
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  ...(await import('@/__tests__/helpers/nextServerMocks')).navigationMock,
+}));
+vi.mock(
+  'next/cache',
+  async () => (await import('@/__tests__/helpers/nextServerMocks')).cacheMock,
+);
+
+// Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
+vi.setConfig({ testTimeout: 15_000 });
+
+const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const JPEG_BYTES = [0xff, 0xd8, 0xff, 0xe0];
+const WEBP_BYTES = [
+  0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+];
+const FIVE_MB = 5 * 1024 * 1024;
+
+const createFile = (bytes: number[], type: string, name = '画面') =>
+  new File([new Uint8Array(bytes)], name, { type });
+const png = () => createFile(PNG_BYTES, 'image/png', '画面.png');
+
+// jsdom に無い、選んだファイルの表示と読み取りに使う関数を補う
+URL.createObjectURL = () => 'blob:screenshot';
+URL.revokeObjectURL = () => undefined;
+Blob.prototype.arrayBuffer = function (this: Blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(this);
+  });
+};
+
+const setUp = () => {
+  bucket.clear();
+};
+const tearDown = () => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
+};
+beforeEach(setUp);
+afterEach(tearDown);
+const forEachCase = createForEachCase({ setUp, tearDown });
+
+const DIALOG = { name: 'フィードバックを送る' };
+const getDialog = async () => {
+  const element = await screen.findByRole('dialog', DIALOG);
+  const dialog = within(element);
+  return {
+    dialog,
+    title: () => dialog.getByRole('textbox', { name: /タイトル/ }),
+    description: () => dialog.getByRole('textbox', { name: /詳細/ }),
+    submit: () => dialog.getByRole('button', { name: /^送信/ }),
+    fileInput: () => {
+      const input =
+        element.querySelector<HTMLInputElement>('input[type="file"]');
+      if (isNil(input)) throw new Error('添付の欄がありません');
+      return input;
+    },
+  };
+};
+const DEVICES = ['desktop', 'mobile'] as const;
+/** 外枠のクイック操作（PC は右下、スマホは下のナビゲーションの横）を開く */
+const openQuickActions = async (
+  user: Awaited<ReturnType<typeof setupFeedback>>['user'],
+  device: (typeof DEVICES)[number],
+) => {
+  const opener = screen
+    .getAllByRole('button', { name: 'メニューを開く' })
+    .find(
+      (button) =>
+        button.getAttribute('aria-controls') === `${device}-quick-actions`,
+    );
+  if (isNil(opener)) throw new Error(`クイック操作がありません: ${device}`);
+  await user.click(opener);
+  return within(screen.getByRole('region', { name: 'クイック操作' }));
+};
+type SetupOptions = NonNullable<Parameters<typeof setupFeedback>[0]>;
+
+/** 一覧のヘッダーから、送るダイアログを開く */
+const openDialog = async (options: SetupOptions = {}) => {
+  const page = await setupFeedback({
+    url: '/feedback?sort=newest',
+    withLayout: true,
+    ...options,
+  });
+  await page.user.click(screen.getByRole('button', DIALOG));
+  return { ...page, ...(await getDialog()) };
+};
+const THANKS = 'ご意見・ご要望をお送りいただきありがとうございます。';
+
+describe('送るダイアログの入口', () => {
+  it(
+    'どの画面でも、クイック操作の「フィードバック」から開く',
+    // 5つの画面を PC とスマホで描画するので、ほかの test より長くかかる
+    {
+      meta: { criteria: ['feedback.post.entry-quick-action'] },
+      timeout: 30_000,
+    },
+    async () => {
+      const cases = [
+        '/home',
+        '/scenarios',
+        '/sessions',
+        '/users/me',
+        '/feedback',
+      ].flatMap((url) => DEVICES.map((device) => ({ url, device })));
+      await forEachCase(cases, async ({ url, device }) => {
+        const { user } = await setupFeedback({ url, withLayout: true });
+
+        const quickActions = await openQuickActions(user, device);
+        await user.click(
+          quickActions.getByRole('button', { name: 'フィードバック' }),
+        );
+
+        expect((await getDialog()).title()).toBeVisible();
+      });
+    },
+  );
+
+  it(
+    '一覧と詳細では、ヘッダーの「フィードバックを送る」から開く',
+    { meta: { criteria: ['feedback.post.entry-header'] } },
+    async () => {
+      const post = createPost(1, '声');
+      await forEachCase(
+        ['/feedback', `/feedback/${post.feedbackId}`],
+        async (url) => {
+          const { dialog } = await openDialog({ url, posts: [post] });
+          expect(
+            dialog.getByRole('button', { name: '送信する' }),
+          ).toBeVisible();
+        },
+      );
+    },
+  );
+
+  it(
+    '未ログインの人には、どちらの入口も出さない',
+    { meta: { criteria: ['feedback.access.guest-post-entry-hidden'] } },
+    async () => {
+      await forEachCase(DEVICES, async (device) => {
+        const { user } = await setupFeedback({
+          viewer: null,
+          withLayout: true,
+        });
+        expect(
+          screen.queryByRole('button', { ...DIALOG, hidden: true }),
+        ).not.toBeInTheDocument();
+        // ログインの案内のダイアログを閉じてから、下のメニューを開く
+        await user.keyboard('{Escape}');
+        await waitFor(() =>
+          expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+        );
+
+        const quickActions = await openQuickActions(user, device);
+
+        expect(
+          quickActions.getByRole('button', { name: 'シェア' }),
+        ).toBeVisible();
+        expect(
+          quickActions.queryByRole('button', { name: 'フィードバック' }),
+        ).not.toBeInTheDocument();
+      });
+    },
+  );
+
+  it(
+    '自動で送る情報を伝え、「みんなのフィードバックを見る」で一覧に移れる',
+    {
+      meta: {
+        criteria: [
+          'feedback.post.context-notice',
+          'feedback.post.see-list-link',
+        ],
+      },
+    },
+    async () => {
+      const { user, follow } = await setupFeedback({
+        url: '/home',
+        withLayout: true,
+        posts: [createPost(1, 'みんなの声')],
+      });
+      const quickActions = await openQuickActions(user, 'desktop');
+      await user.click(
+        quickActions.getByRole('button', { name: 'フィードバック' }),
+      );
+      const { dialog } = await getDialog();
+      expect(
+        dialog.getByText('現在のページURLやブラウザの情報が自動で送信されます'),
+      ).toBeVisible();
+
+      await follow(
+        dialog.getByRole('link', { name: 'みんなのフィードバックを見る' }),
+      );
+
+      await waitFor(() => expect(cardTitles()).toEqual(['みんなの声']));
+    },
+  );
+});
+
+describe('フィードバックを送る', () => {
+  it(
+    '送るとお礼を出し、一覧の新着順の先頭に「新規」で並ぶ',
+    {
+      meta: {
+        criteria: ['feedback.post.success', 'feedback.post.appears-in-list'],
+      },
+    },
+    async () => {
+      const { user, dialog, title, description, submit, reload } =
+        await openDialog({
+          posts: [createPost(1, '前の声', { voteCount: 9 })],
+        });
+
+      await user.click(dialog.getByText('不具合'));
+      await user.type(title(), '送った声');
+      await user.type(description(), '送った本文');
+      await user.click(submit());
+
+      expect(await dialog.findByText(THANKS)).toBeVisible();
+      await reload();
+      await waitFor(() => expect(cardTitles()).toEqual(['送った声', '前の声']));
+      expect(card('送った声').getByText('新規')).toBeVisible();
+      expect(card('送った声').getByText('不具合')).toBeVisible();
+      expect(card('送った声').getByText('送った本文')).toBeVisible();
+    },
+  );
+
+  it(
+    '応答を待つ間に、もう一度押しても Enter を押しても、1件しか作らない',
+    { meta: { criteria: ['feedback.post.no-double-submit'] } },
+    async () => {
+      const { promise, resolve } = Promise.withResolvers<undefined>();
+      const { user, dialog, title, description, submit, reload } =
+        await openDialog({
+          respond: (request) =>
+            request.method === 'POST' &&
+            new URL(request.url).pathname.endsWith('/rpc/create_feedback')
+              ? promise
+              : undefined,
+        });
+      await user.type(title(), '1件だけの声');
+      await user.type(description(), '本文');
+
+      const button = submit();
+      await user.click(button);
+      await user.click(button);
+      // 欄で Enter を押したときと同じ、フォームの送信。user-event は、フォームの外にある送信ボタンを見つけられない
+      const form = title().closest('form');
+      if (isNil(form)) throw new Error('フォームがありません');
+      act(() => form.requestSubmit());
+      await act(async () => resolve(undefined));
+
+      expect(await dialog.findByText(THANKS)).toBeVisible();
+      await reload();
+      await waitFor(() => expect(cardTitles()).toEqual(['1件だけの声']));
+    },
+  );
+
+  it(
+    '送れなかったときは、入力を残して知らせ、もう一度送れる',
+    { meta: { criteria: ['feedback.error.post-failed'] } },
+    async () => {
+      let isDown = true;
+      const { user, dialog, title, description, submit, reload } =
+        await openDialog({
+          respond: ({ method }) =>
+            isDown && method === 'POST'
+              ? Response.json({ message: 'down' }, { status: 500 })
+              : undefined,
+        });
+      await user.type(title(), '送り直す声');
+      await user.type(description(), '残る本文');
+
+      await user.click(submit());
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title()).toHaveValue('送り直す声');
+      expect(description()).toHaveValue('残る本文');
+
+      isDown = false;
+      // 送信中の表示が終わるのを待つ
+      await user.click(await dialog.findByRole('button', { name: '送信する' }));
+      expect(await dialog.findByText(THANKS)).toBeVisible();
+      await reload();
+      await waitFor(() => expect(cardTitles()).toEqual(['送り直す声']));
+    },
+  );
+
+  it(
+    '1日の上限に達していると、フォームの代わりにその旨と一覧へのリンクを出す',
+    { meta: { criteria: ['feedback.error.post-limit-on-open'] } },
+    async () => {
+      const today = new Date().toISOString();
+      const { dialog } = await openDialog({
+        posts: Array.from({ length: 10 }, (_, index) =>
+          createPost(index + 1, `今日の声${index + 1}`, {
+            userId: feedbackViewerId,
+            createdAt: today,
+          }),
+        ),
+      });
+
+      expect(
+        await dialog.findByText(
+          '1日のフィードバック投稿上限（10件）に達しました。',
+        ),
+      ).toBeVisible();
+      expect(dialog.getByText('明日またお試しください。')).toBeVisible();
+      expect(
+        dialog.getByRole('link', { name: 'みんなのフィードバックを見る' }),
+      ).toHaveAttribute('href', '/feedback');
+      expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('スクリーンショットの添付', () => {
+  const REMOVE = { name: 'スクリーンショットを外す' };
+  /** 添付してから送り、その投稿の詳細を開く */
+  const sendAndOpen = async ({
+    user,
+    dialog,
+    title,
+    description,
+    submit,
+    reload,
+    follow,
+  }: Awaited<ReturnType<typeof openDialog>>) => {
+    await user.type(title(), '画像の声');
+    await user.type(description(), '本文');
+    await user.click(submit());
+    await dialog.findByText(THANKS);
+    await reload();
+    await waitFor(() => expect(cardTitles()).toEqual(['画像の声']));
+    await follow(card('画像の声').getByRole('link'));
+  };
+  const screenshot = () =>
+    detailPane().queryByAltText('添付されたスクリーンショット');
+
+  it(
+    '選んだ画像を送ると、その投稿の詳細に同じ画像が出る',
+    { meta: { criteria: ['feedback.screenshot.attach'] } },
+    async () => {
+      const page = await openDialog();
+      await page.user.upload(page.fileInput(), png());
+      await page.dialog.findByRole('button', REMOVE);
+      await sendAndOpen(page);
+
+      const src = screenshot()?.getAttribute('src') ?? '';
+      const key = src.replace('/api/feedback/screenshots/', '').split('/');
+      const response = await getScreenshotApi(
+        new NextRequest(new URL(src, 'http://localhost')),
+        { params: Promise.resolve({ key }) },
+      );
+      expect(response.headers.get('content-type')).toBe('image/png');
+      expect([...new Uint8Array(await response.arrayBuffer())]).toEqual(
+        PNG_BYTES,
+      );
+    },
+  );
+
+  it(
+    '「外す」を押してから送ると、画像の無い投稿になる',
+    { meta: { criteria: ['feedback.screenshot.remove'] } },
+    async () => {
+      const page = await openDialog();
+      await page.user.upload(page.fileInput(), png());
+      await page.user.click(await page.dialog.findByRole('button', REMOVE));
+      await sendAndOpen(page);
+
+      expect(
+        detailPane().getByRole('heading', { level: 1, name: '画像の声' }),
+      ).toBeVisible();
+      expect(screenshot()).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    'どの種類でも添付の欄を出す',
+    { meta: { criteria: ['feedback.screenshot.any-category'] } },
+    async () => {
+      const { user, dialog } = await openDialog();
+      for (const name of ['不具合', '機能要望', '画面・操作性', 'その他']) {
+        await user.click(dialog.getByText(name));
+        expect(dialog.getByRole('radio', { name })).toBeChecked();
+        expect(
+          dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
+        ).toBeVisible();
+      }
+    },
+  );
+
+  it(
+    '画像でないファイルや、ほかの形式の画像を選ぶと、理由を出して添付しない',
+    { meta: { criteria: ['feedback.validation.screenshot-type-message'] } },
+    async () => {
+      const files = [
+        createFile([1], 'image/gif', '動く画面.gif'),
+        createFile([1], 'application/pdf', '資料.pdf'),
+      ];
+      await forEachCase(files, async (file) => {
+        const { user, dialog, fileInput } = await openDialog();
+        // 選択画面で「すべてのファイル」に変えると、対象外の形式も選べる
+        fileInput().removeAttribute('accept');
+
+        await user.upload(fileInput(), file);
+
+        expect(
+          await dialog.findByText('PNG・JPEG・WebP 形式の画像を選んでください'),
+        ).toBeVisible();
+        expect(dialog.queryByRole('button', REMOVE)).not.toBeInTheDocument();
+        expect(dialog.queryByText(file.name)).not.toBeInTheDocument();
+      });
+    },
+  );
+});
+
+describe('サーバーでの検証', () => {
+  /** 画面を通さずに送り、受け付けられたかと、一覧にある投稿の数を返す */
+  const send = async (fields: Record<string, string | File>) => {
+    const { reload } = await setupFeedback();
+    const formData = new FormData();
+    for (const [name, value] of Object.entries({
+      category: 'BUG',
+      title: '題名',
+      description: '詳細',
+      ...fields,
+    })) {
+      formData.set(name, value);
+    }
+    let isAccepted: boolean | undefined;
+    await act(async () => {
+      isAccepted = (await createFeedbackAction(formData, null)).success;
+    });
+    await reload();
+    await screen.findByText(isAccepted ? '1件' : '0件', {
+      selector: '[aria-live="polite"]',
+    });
+    return { isAccepted, postCount: cardTitles().length };
+  };
+  const accepted = { isAccepted: true, postCount: 1 };
+  const rejected = { isAccepted: false, postCount: 0 };
+
+  it(
+    '題名は100文字まで受け付ける',
+    { meta: { criteria: ['feedback.validation.title-max'] } },
+    async () => {
+      await forEachCase(
+        [
+          { length: 100, expected: accepted },
+          { length: 101, expected: rejected },
+        ],
+        async ({ length, expected }) => {
+          expect(await send({ title: 'あ'.repeat(length) })).toEqual(expected);
+        },
+      );
+    },
+  );
+
+  it(
+    '詳細は2000文字まで受け付ける',
+    { meta: { criteria: ['feedback.validation.description-max'] } },
+    async () => {
+      await forEachCase(
+        [
+          { length: 2000, expected: accepted },
+          { length: 2001, expected: rejected },
+        ],
+        async ({ length, expected }) => {
+          expect(await send({ description: 'あ'.repeat(length) })).toEqual(
+            expected,
+          );
+        },
+      );
+    },
+  );
+
+  it(
+    '画像は PNG・JPEG・WebP の5MB以下だけを受け付ける',
+    { meta: { criteria: ['feedback.validation.screenshot-type'] } },
+    async () => {
+      const sized = (size: number) => {
+        const bytes = new Uint8Array(size);
+        bytes.set(PNG_BYTES);
+        return new File([bytes], '大きい画面.png', { type: 'image/png' });
+      };
+      const cases = [
+        { name: 'PNG', file: png(), expected: accepted },
+        {
+          name: 'JPEG',
+          file: createFile(JPEG_BYTES, 'image/jpeg'),
+          expected: accepted,
+        },
+        {
+          name: 'WebP',
+          file: createFile(WEBP_BYTES, 'image/webp'),
+          expected: accepted,
+        },
+        { name: '5MB', file: sized(FIVE_MB), expected: accepted },
+        { name: '5MBを超える', file: sized(FIVE_MB + 1), expected: rejected },
+        { name: 'GIF', file: createFile([1], 'image/gif'), expected: rejected },
+        {
+          name: '中身が画像でない',
+          file: createFile([1], 'image/png'),
+          expected: rejected,
+        },
+      ];
+      await forEachCase(cases, async ({ file, expected }) => {
+        expect(await send({ screenshot: file })).toEqual(expected);
+      });
+    },
+  );
+});
