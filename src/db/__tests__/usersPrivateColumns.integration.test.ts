@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
@@ -6,7 +5,7 @@ import { getCurrentUser } from '../currentUser';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
-  readIntegrationConnection,
+  createIntegrationAdminClient,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
@@ -14,7 +13,6 @@ import { updateUserProfile } from '@/app/(main)/profile/adapter';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { Database } from '@/db/types';
 
 const RPC = 'rpc:get_current_user';
 const PRIVATE_COLUMNS = [
@@ -32,13 +30,7 @@ type Fixture = NotificationIntegrationFixture;
 
 /** 正解と比べるため、RLS と列の権限を通さずに利用者の行を読む。 */
 const readUser = async (userId: string) => {
-  const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
-    connection.manifest.apiUrl,
-    connection.serviceRoleKey,
-    { auth: { autoRefreshToken: false, persistSession: false } },
-  );
-  const { data } = await admin
+  const { data } = await createIntegrationAdminClient()
     .from('users')
     .select('*')
     .eq('user_id', userId)
