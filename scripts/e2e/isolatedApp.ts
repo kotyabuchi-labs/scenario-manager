@@ -24,6 +24,9 @@ const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
 const READINESS_TIMEOUT_MS = 90_000;
 const OPERATION_TIMEOUT_MS = 20 * 60_000;
 const REQUEST_TIMEOUT_MS = 2_000;
+// 既定では使われない接続を約6秒で閉じる。Playwright の request は接続を使い回すので、
+// 閉じる瞬間と重なると ECONNRESET で落ちる。テストの間に閉じない長さにする。
+const KEEP_ALIVE_TIMEOUT_MS = 10 * 60_000;
 const POLL_INTERVAL_MS = 250;
 const lockFileSchema = z.object({
   path: z.string(),
@@ -241,6 +244,8 @@ export const withIsolatedApp = async (
         '127.0.0.1',
         '--port',
         String(APP_PORT),
+        '--keepAliveTimeout',
+        String(KEEP_ALIVE_TIMEOUT_MS),
       ],
       {
         cwd: manifest.worktreeRoot,
