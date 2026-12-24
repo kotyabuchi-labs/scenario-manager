@@ -9865,6 +9865,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/privacy-page.spec.ts",
+      "titlePath": [
+        "プライバシーポリシーと、そこへ移るリンクを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bc75ec8f6b8f2529334891ae724ac66941672334f1265f05441157af0fb4c2c2",
+      "serialGroup": null,
+      "caseId": "storybook-privacy-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/privacy-page.spec.ts",
+      "titlePath": [
+        "プライバシーポリシーと、そこへ移るリンクを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bc75ec8f6b8f2529334891ae724ac66941672334f1265f05441157af0fb4c2c2",
+      "serialGroup": null,
+      "caseId": "storybook-privacy-page",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/profile-settings.spec.ts",
       "titlePath": [
         "PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる"
