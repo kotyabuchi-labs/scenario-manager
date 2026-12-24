@@ -292,6 +292,33 @@ type NotificationIntegrationFixture = Awaited<
 
 type NotificationUser = Exclude<keyof NotificationActors, 'anonymous'>;
 
+/** fixture の利用者全員の行を、他人の行が変わっていないことまで見るため RLS を通さずに読む。 */
+export const readFixtureUsers = async ({
+  actors,
+}: NotificationIntegrationFixture) => {
+  const ids = Object.values(actors).flatMap(({ identity }) =>
+    identity.kind === 'anonymous' ? [] : [identity.appUserId],
+  );
+  const { data, error } = await createIntegrationAdminClient()
+    .from('users')
+    .select('*')
+    .in('user_id', ids)
+    .order('user_id');
+  if (!isNil(error) || data?.length !== ids.length)
+    throw new Error('fixtureの利用者の行を読み取れませんでした');
+  return data;
+};
+
+/** 本人の行と、それ以外の利用者の行に分ける。 */
+export const splitFixtureUsers = (
+  users: Awaited<ReturnType<typeof readFixtureUsers>>,
+  userId: string,
+) => {
+  const own = users.find(({ user_id }) => user_id === userId);
+  if (isNil(own)) throw new Error('本人の行がありません');
+  return { own, others: users.filter((user) => user !== own) };
+};
+
 /**
  * 利用者JWTで、本人に見える通知を新しい順に読む。RLSで本人の通知だけが返る。
  * 1つの操作で作った通知は作成日時が同じになる。その間の並びに意味は無く、IDで並べて毎回同じ順にするだけ。
