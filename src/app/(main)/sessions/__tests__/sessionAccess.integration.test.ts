@@ -3,6 +3,7 @@ import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
 import { buildPublicListUrl } from '../listQueries';
+import { withdrawFromSession } from '../participantAdapter';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
@@ -25,6 +26,9 @@ const DETAIL = 'page:src/app/(main)/sessions/(browse)/[id]/page.tsx';
 const RECRUITMENT = 'page:src/app/(main)/recruitments/[id]/page.tsx';
 const HISTORY = 'page:src/app/(main)/sessions/history/[id]/page.tsx';
 const SEARCH = 'api:src/app/api/sessions/search/route.ts#GET';
+
+/** 行のポリシーが書き込みを拒否したときの Postgres のコード */
+const INSUFFICIENT_PRIVILEGE = '42501';
 
 const FOLLOWERS_ONLY = {
   visibility: 'FOLLOWERS_ONLY',
@@ -147,6 +151,204 @@ describe.sequential('セッションの閲覧の範囲', () => {
       load: () => import('@/app/(main)/sessions/history/[id]/page'),
     },
   ];
+
+  for (const variant of [
+    'anonymous',
+    'creator-only',
+    'keeper-only',
+    'confirmed-player',
+    'outsider',
+  ] as const)
+    test(
+      `参加者とリンクは、セッションを読める人にだけ返る（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-access-children',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withSessions(
+          context,
+          variant,
+          // どのセッションにも参加者とリンクを付け、読めるときに空でないことを確かめる。
+          SESSIONS.map((session) => ({
+            ...session,
+            participants: [
+              ...session.participants,
+              // 作成者の参加の行は、作成者以外が読める範囲を変えない。
+              participant('creator-only'),
+            ],
+            links: [session.session_name],
+          })),
+          async ({ actors, search }, evidence) => {
+            const { client } = actors[variant];
+            const nameById = new Map(
+              [...search.sessionIdByName].map(([name, id]) => [id, name]),
+            );
+            const ids = [...nameById.keys()];
+            const namesOf = (rows: readonly { session_id: string }[] | null) =>
+              [
+                ...new Set(rows?.map((row) => nameById.get(row.session_id))),
+              ].sort();
+            const expected = [...READABLE_SESSIONS[variant]].sort();
+
+            const participants = await client
+              .from('session_participants')
+              .select('session_id')
+              .in('session_id', ids);
+            expect(participants.error).toBeNull();
+            expect(namesOf(participants.data)).toEqual(expected);
+
+            const embedded = await client
+              .from('users')
+              .select('participants:session_participants(session_id)')
+              .in('participants.session_id', ids);
+            expect(embedded.error).toBeNull();
+            expect(
+              namesOf(
+                embedded.data?.flatMap((user) => user.participants) ?? [],
+              ),
+            ).toEqual(expected);
+
+            const links = await client
+              .from('session_links')
+              .select('session_id, label')
+              .in('session_id', ids);
+            expect(links.error).toBeNull();
+            expect(namesOf(links.data)).toEqual(expected);
+            expect(links.data?.map(({ label }) => label).sort()).toEqual(
+              expected,
+            );
+            completeIntegrationCheck(evidence, DETAIL, 'authorization');
+          },
+        );
+      },
+    );
+
+  test(
+    '読めないフォロワーのみのセッションには申請できず、読めないままになる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-apply-denied',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [{ session_name: '限定', participants: [], ...FOLLOWERS_ONLY }],
+        async ({ actors, search }, evidence) => {
+          const [sessionId] = search.sessionIdByName.values();
+          if (isNil(sessionId))
+            throw new Error('申請するセッションを作っていません。');
+          const { client, identity } = actors.outsider;
+          const applied = await client.from('session_participants').insert({
+            session_id: sessionId,
+            user_id: identity.appUserId,
+            participant_type: 'PLAYER',
+            participant_status: 'PENDING',
+          });
+          expect(applied.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+
+          const session = await client
+            .from('game_sessions')
+            .select('session_name')
+            .eq('game_session_id', sessionId);
+          expect(session).toMatchObject({ error: null, data: [] });
+          // 行が作られていないことは、読める作成者の側で確かめる。
+          const rows = await actors['creator-only'].client
+            .from('session_participants')
+            .select('user_id')
+            .eq('session_id', sessionId);
+          expect(rows).toMatchObject({ error: null, data: [] });
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    'フォロワーのみのセッションの参加者は辞退でき、そのあとは読むことも申請し直すこともできなくなる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-withdraw',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'confirmed-player',
+        [
+          {
+            session_name: '限定',
+            participants: [PLAYER],
+            links: ['限定'],
+            ...FOLLOWERS_ONLY,
+          },
+        ],
+        async ({ actors, search, journal }, evidence) => {
+          const [sessionId] = search.sessionIdByName.values();
+          if (isNil(sessionId))
+            throw new Error('辞退するセッションを作っていません。');
+          const actor = actors['confirmed-player'];
+          const result = await withIntegrationRequest(
+            actor,
+            journal.ownerTag,
+            () => withdrawFromSession(sessionId, actor.identity.appUserId),
+          );
+          expect(result.success).toBe(true);
+
+          const saved = await actors['creator-only'].client
+            .from('session_participants')
+            .select('participant_status')
+            .eq('session_id', sessionId);
+          expect(saved.data).toEqual([{ participant_status: 'WITHDRAWN' }]);
+
+          const [session, participants, links] = await Promise.all([
+            actor.client
+              .from('game_sessions')
+              .select('session_name')
+              .eq('game_session_id', sessionId),
+            actor.client
+              .from('session_participants')
+              .select('user_id')
+              .eq('session_id', sessionId),
+            actor.client
+              .from('session_links')
+              .select('label')
+              .eq('session_id', sessionId),
+          ]);
+          for (const rows of [session, participants, links])
+            expect(rows).toMatchObject({ error: null, data: [] });
+
+          // 辞退した参加を申請中に戻して、読めるようになることもできない。
+          await actor.client
+            .from('session_participants')
+            .update({ participant_status: 'PENDING' })
+            .eq('session_id', sessionId)
+            .eq('user_id', actor.identity.appUserId);
+          const reapplied = await actors['creator-only'].client
+            .from('session_participants')
+            .select('participant_status')
+            .eq('session_id', sessionId);
+          expect(reapplied.data).toEqual([{ participant_status: 'WITHDRAWN' }]);
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
 
   for (const variant of ['anonymous', 'outsider'] as const)
     test(

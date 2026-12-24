@@ -62,6 +62,11 @@ const resources = (): FixtureResource[] => [
     userId: actor('keeper-only').appUserId,
   },
   {
+    kind: 'session_links',
+    id: '01C00000000000000000000001',
+    sessionId: SESSION,
+  },
+  {
     kind: 'game_schedule_time_blocks',
     id: '01B00000000000000000000001',
     sessionId: SESSION,

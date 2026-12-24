@@ -26,7 +26,7 @@ describe('固定catalogとのschema再現性', () => {
     expect(catalog.columns).toHaveLength(202);
     expect(catalog.constraints).toHaveLength(89);
     expect(catalog.policies).toHaveLength(50);
-    expect(catalog.functions).toHaveLength(33);
+    expect(catalog.functions).toHaveLength(34);
     expect(catalog.triggers).toHaveLength(13);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);

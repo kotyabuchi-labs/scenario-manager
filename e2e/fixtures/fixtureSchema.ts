@@ -102,6 +102,11 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     createdBy: ulid,
   }),
   z.strictObject({
+    kind: z.literal('session_links'),
+    id: ulid,
+    sessionId: ulid,
+  }),
+  z.strictObject({
     kind: z.literal('session_availability_time_blocks'),
     id: ulid,
     sessionId: ulid,
@@ -218,6 +223,8 @@ export const fixtureManifestSchema = z
           resource.kind === 'session_availability_time_blocks') &&
           has('game_sessions', resource.sessionId) &&
           has('users', resource.userId)) ||
+        (resource.kind === 'session_links' &&
+          has('game_sessions', resource.sessionId)) ||
         (resource.kind === 'tags' &&
           ((manifest.owner.caseId === 'legacy-suite' &&
             resource.name === legacyFilterTagName(manifest.ownerTag)) ||
