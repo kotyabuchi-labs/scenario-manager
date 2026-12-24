@@ -10,6 +10,7 @@
         "layer": "browser",
         "fixture": "legacy-guest-seed",
         "roles": ["visitor"],
+        "satisfies": ["auth.login.landing"],
         "checks": [
           {
             "target": "surface:840da5a33f34f378ba2fcdd355abcaf87a6303c3a0634fe72cbe6172e2c8b752",
@@ -119,6 +120,7 @@
         "layer": "browser",
         "fixture": "legacy-seed",
         "roles": ["operator"],
+        "satisfies": ["auth.login.landing-signed-in"],
         "checks": [
           {
             "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",

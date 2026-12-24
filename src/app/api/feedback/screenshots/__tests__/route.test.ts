@@ -1,3 +1,4 @@
+import { AuthApiError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../[...key]/route';
@@ -44,6 +45,23 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
     expect(getCloudflareContext).not.toHaveBeenCalled();
   });
+
+  it(
+    'ログインの期限が切れていれば401を返し、DBやR2にアクセスしない',
+    { meta: { commonEvidence: ['feedback-screenshot-expired-session'] } },
+    async () => {
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: new AuthApiError('expired', 400, 'session_expired'),
+      });
+
+      const response = await requestScreenshot();
+
+      expect(response.status).toBe(401);
+      expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
+      expect(getCloudflareContext).not.toHaveBeenCalled();
+    },
+  );
 
   it('スクリーンショット領域外のキーでは404を返し、DBやR2にアクセスしない', async () => {
     const response = await requestScreenshot(
@@ -99,21 +117,30 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(response.headers.get('content-type')).toBe(contentType);
   });
 
-  it('参照先の画像がR2に無ければ404を返す', async () => {
-    get.mockResolvedValue(null);
+  it(
+    '参照先の画像がR2に無ければ404を返す',
+    { meta: { commonEvidence: ['feedback-screenshot-object-missing'] } },
+    async () => {
+      get.mockResolvedValue(null);
 
-    const response = await requestScreenshot();
+      const response = await requestScreenshot();
 
-    expect(response.status).toBe(404);
-    expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
+      expect(response.status).toBe(404);
+      expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
+    },
+  );
 
-  it('R2で読み取りに失敗したら500を返す', async () => {
-    get.mockRejectedValue(new Error('R2への接続に失敗'));
+  it(
+    'R2で読み取りに失敗したら、エラーの中身を含まない500を返す',
+    { meta: { commonEvidence: ['feedback-screenshot-storage-failure'] } },
+    async () => {
+      get.mockRejectedValue(new Error('R2への接続に失敗'));
 
-    const response = await requestScreenshot();
+      const response = await requestScreenshot();
 
-    expect(response.status).toBe(500);
-    expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
+      expect(response.status).toBe(500);
+      expect(await response.text()).toBe('');
+      expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
+    },
+  );
 });
