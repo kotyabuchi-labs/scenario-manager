@@ -10407,6 +10407,23 @@
     {
       "file": ".storybook/tests/session-history-detail.spec.ts",
       "titlePath": [
+        "参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-detail.spec.ts\",[\"参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "cdd772cabe35f8c19b26e30594a8c61a2a74c45bff97cff8b15b93b388f9c277",
+      "serialGroup": null,
+      "caseId": "storybook-session-history-empty",
+      "variant": "empty-1280",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-detail.spec.ts",
+      "titlePath": [
         "完了したセッションの詳細はGM・シナリオ・セッション詳細へのリンクを出す（desktop-1920）"
       ],
       "project": "",
@@ -10662,15 +10679,15 @@
     {
       "file": ".storybook/tests/sessions-browse.spec.ts",
       "titlePath": [
-        "参加予定が空のときは公開卓を探すリンクを出す"
+        "参加予定が空のときは公開卓を探すリンクと作成のリンクを出す"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"参加予定が空のときは公開卓を探すリンクを出す\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"参加予定が空のときは公開卓を探すリンクと作成のリンクを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "c6c90e9518d0a1ff61e6204a5b7a6d8ae846f82ddef940a47bc8e6de09ee2906",
+      "fingerprint": "63f171da5a58f01b2035c9356ff38284e525345942a52364add0d26ae93477c1",
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-empty",
       "variant": "empty-1920",

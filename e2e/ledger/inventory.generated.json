@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "1f8b2b3444ad5522efc3155217a2a6e0044f2dfdb711338b7c610328aa9ecbb0",
+    "fingerprint": "353fa0b84a3c5d7b7cfc669c9e5e6543857cb32d02410b683f4fa292c9520484",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1029,8 +1029,9 @@
         "path": "src/app/(main)/sessions/_components/CalendarView/useMonthGesture.ts",
         "hash": "a09fbd14f8bf6048f4526d1417dcdb2c644be5049eb26828b305b987e1aa7161"
       },
-      {"path": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "hash": "e9f9688e304c56d24d32908693d57f691c4be76997814c955f6e5a16ed19ab08"},
+      {"path": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "hash": "5fe422fe635b10d9b0bfe10464f1f7ca8e800ab2565cd8c84c9355601db2aaab"},
       {"path": "src/app/(main)/sessions/_components/EmptyState/index.ts", "hash": "245be0a915ac87b89b3e54a908c968589cd10981cc32717807b834cf9e62a70b"},
+      {"path": "src/app/(main)/sessions/_components/EmptyState/styles.ts", "hash": "6c66d5545d40ef36a962312234f9325400cb75f433c97abd6990ac856b8086cc"},
       {"path": "src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx", "hash": "9178096280580ac31efb87d4d2e6b579fc9279a6b2a1fa4858fd6981af57d3a9"},
       {"path": "src/app/(main)/sessions/_components/LoginPrompt/index.ts", "hash": "a106fd842ded4da906186ab899ba940e1d20b5c8ad9d4b1d1c8a8ffcd15a3180"},
       {"path": "src/app/(main)/sessions/_components/LoginPrompt/styles.ts", "hash": "0f905f196d17b2d456c7bf74c02c8b2a18080294516b6df727721ca0dbd4eaeb"},
@@ -1112,7 +1113,7 @@
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/index.ts", "hash": "22a5b119bd6f80a0a65f2f03a4561dd1a85765ed6a65a2723a24ec3fb94c56bb"},
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts", "hash": "55e74d18d8d3cdb650ee498f42329db2a42a05d15d9629b1bc5c32cf8f0e9b80"},
       {"path": "src/app/(main)/sessions/_components/useUpcomingFilters.ts", "hash": "94697f7607ec08d4847263cd391ae4ccc3f51a4d76a783969fdceab6c265d198"},
-      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "875ca621d3be4c012110aaed78630ca24bd1b94885ab9d5fbddbdf597bc4d824"},
+      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "2d5d02e0d64bdd83c5fce48dcefc891d83efb65435ca1be0f5fa1d89f745b7f5"},
       {"path": "src/app/(main)/sessions/calendarMonth.ts", "hash": "95bc1eb41490d64c0d00b749b4f3d9bba7a041948cd30c99b06855119acb6102"},
       {"path": "src/app/(main)/sessions/calendarRange.ts", "hash": "f910dd62dbb27657d006bd5d968562b427a2275817e7d2f79c3eace5d9b6867a"},
       {"path": "src/app/(main)/sessions/error.tsx", "hash": "7023b1d565d16b50d1f3e70ca72c94f390eb13c9bfcd82259e9474d353ca83da"},
@@ -1320,7 +1321,7 @@
       {"path": "src/app/(main)/sessions/publicSearchPhases.ts", "hash": "a87c72b0de7b5cb5754ad1ad3166b10682d09f74db3fd7fc71522c92d1dddb87"},
       {"path": "src/app/(main)/sessions/revalidateSession.ts", "hash": "d9abc552dbf9c4a7f2300c4fc419da38ee00281b416e8000fc01dde53d869a77"},
       {"path": "src/app/(main)/sessions/routeState.ts", "hash": "74501f6aee2756707e99210e67010ffa0e654cc7925ad9871f9446adaa97ba2f"},
-      {"path": "src/app/(main)/sessions/searchParams.ts", "hash": "92d8d0af39435fa5dcc713d296e4ef580aee0b3a6d1a7a220c8dbcbbe5ce2cd0"},
+      {"path": "src/app/(main)/sessions/searchParams.ts", "hash": "59ecd067fdc5a47b42acafd66fcef88249dbeaa7ac102e9faef39610abf75eb6"},
       {"path": "src/app/(main)/sessions/sessionCardAction.ts", "hash": "863720a59d65cf47ae492e3de824033df9350a652bc70bc65a3e30c01a775da4"},
       {"path": "src/app/(main)/sessions/sessionCardLabels.ts", "hash": "e29855ed64bbb41e64bf9738457303a7d95b0045a03e27afe30666be307f75e2"},
       {"path": "src/app/(main)/sessions/sessionVisibilitySchema.ts", "hash": "5a5378ea7a0ddbcf8c65683d3f292066a63f45ae800e1990634337355d7ccccc"},
@@ -7631,7 +7632,7 @@
     {
       "id": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 29, "column": 27},
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 27},
       "symbol": "EmptyState",
       "slots": []
     },
@@ -7869,56 +7870,56 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1105, "column": 30},
       "symbol": "getAllSystems",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1037, "column": 40},
       "symbol": "getCalendarAvailability",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 924, "column": 36},
       "symbol": "getCalendarSessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 749, "column": 43},
       "symbol": "getConfirmedHistoryParticipantIds",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 650, "column": 27},
       "symbol": "getHistoryEntries",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 782, "column": 35},
       "symbol": "getHistoryOverview",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 713, "column": 32},
       "symbol": "getHistoryParticipants",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 35},
       "symbol": "getHistorySessions",
       "slots": []
     },
@@ -7946,14 +7947,14 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 23},
       "symbol": "compareText",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 478, "column": 26},
       "symbol": "makeCountQuery",
       "slots": []
     },
@@ -7974,7 +7975,7 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 555, "column": 36},
       "symbol": "getUpcomingSessions",
       "slots": []
     },
@@ -16734,6 +16735,12 @@
       "id": "module:src/app/(main)/sessions/_components/EmptyState/index.ts",
       "kind": "module",
       "source": {"file": "src/app/(main)/sessions/_components/EmptyState/index.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/sessions/_components/EmptyState/styles.ts",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/styles.ts", "line": 1, "column": 1},
       "slots": []
     },
     {
@@ -31716,373 +31723,373 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1114, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1107, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1121, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1114, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1130, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1123, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1124, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1117, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "table:scenario_systems",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1115, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1108, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1061, "column": 25}
-    },
-    {
-      "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
-      "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
       "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1054, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
+      "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1047, "column": 25}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1052, "column": 42}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1050, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1043, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1053, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1046, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1051, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1105, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1098, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1057, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1050, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1094, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1087, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "table:session_availability_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1063, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1056, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 952, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 945, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 984, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 977, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1000, "column": 31}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 993, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 941, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 934, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 62}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 939, "column": 62}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 937, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 930, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 940, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 933, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1039, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1032, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 938, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 962, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 955, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 975, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 968, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 995, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 988, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1037, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1030, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 944, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 937, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 980, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 973, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_schedule_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 954, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 947, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 967, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 960, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 986, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 979, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 764, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 757, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 774, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 767, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 785, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 778, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 766, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 759, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 675, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 668, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 661, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 654, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 687, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 680, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 717, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 710, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 677, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 670, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 823, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 816, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 795, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 788, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 822, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 815, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/historyOverview.ts#aggregateHistoryOverview",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 830, "column": 15}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 794, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 787, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 839, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 832, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 830, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 725, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 718, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 738, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 731, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 753, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 746, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 728, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 721, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 855, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 848, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 896, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 889, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 897, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 890, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 880, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 873, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 854, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 847, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 924, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 917, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 878, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 871, "column": 40}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 892, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 885, "column": 43}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 922, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 915, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
@@ -32178,37 +32185,37 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 500, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 495, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 501, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 496, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 508, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 503, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 478, "column": 26}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 521, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 516, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
@@ -32220,25 +32227,25 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 515, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 510, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 517, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 555, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 548, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 484, "column": 19}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 479, "column": 19}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
@@ -32280,49 +32287,49 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 599, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 592, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 585, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 578, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 572, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 565, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/getSessionActionData.ts#getSessionActionData",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 600, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 593, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 570, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 563, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 638, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 631, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 576, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 569, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 636, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 629, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
@@ -63563,25 +63570,43 @@
       "from": "module:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx",
       "to": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 29, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 27}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx",
+      "to": "module:src/app/(main)/sessions/_components/EmptyState/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx",
       "to": "module:src/components/blocks/EmptyState/index.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 8, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx",
       "to": "module:src/components/elements/button/button.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 9, "column": 1}
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/_components/EmptyState/index.ts",
       "to": "module:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx",
       "kind": "exports",
       "source": {"file": "src/app/(main)/sessions/_components/EmptyState/index.ts", "line": 1, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/_components/EmptyState/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/styles.ts", "line": 3, "column": 35}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/_components/EmptyState/styles.ts",
+      "to": "module:styled-system/css/index.d.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/_components/EmptyState/styles.ts", "line": 1, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/_components/LoginPrompt/LoginPrompt.tsx",
@@ -64949,49 +64974,49 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1105, "column": 30}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1037, "column": 40}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 924, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 749, "column": 43}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 650, "column": 27}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 782, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 713, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65015,31 +65040,31 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 533, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 528, "column": 26}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 538, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 532, "column": 22}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 544, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 537, "column": 12}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 478, "column": 26}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65057,7 +65082,7 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 555, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65069,19 +65094,19 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/participantCount.ts#countConfirmedParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 551, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 544, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/sessionCardAction.ts#getSessionCardActionLabel",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 632, "column": 22}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 625, "column": 22}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/availability/timeBlockUtils.ts#calcTotalTimeBlockMinutes",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 917, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 910, "column": 15}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65093,19 +65118,19 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1126, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1119, "column": 16}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 549, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 10}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 550, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 543, "column": 42}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -94606,6 +94631,21 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:4e0755865feedc9fa2174c98ad626dd074c22a3a9b15f2ca4037ac5016d81b92",
+        "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
+        "tag": "package:next/link#default",
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 43, "column": 17, "startLine": 43, "endLine": 46},
+        "locator": [
+          "render",
+          "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
+          "intrinsic:div",
+          "when:true",
+          "export:src/components/elements/button/button.tsx#Button"
+        ],
+        "kind": "interaction",
+        "event": "navigate"
+      },
+      {
         "id": "surface-site:4e1b34fa947fb62abb7842f876118fdf0d69341db8102dbfd7ac00f380ad89fa",
         "ownerId": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
         "tag": "array:map:@import:src/app/(main)/notifications/searchParams.ts",
@@ -99098,7 +99138,7 @@
         "id": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
         "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
         "tag": "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
-        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 30, "column": 3, "startLine": 30, "endLine": 37},
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 3, "startLine": 33, "endLine": 50},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -104385,6 +104425,20 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db",
+        "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
+        "tag": "package:next/link#default",
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 36, "column": 15, "startLine": 36, "endLine": 39},
+        "locator": [
+          "render",
+          "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
+          "intrinsic:div",
+          "export:src/components/elements/button/button.tsx#Button"
+        ],
+        "kind": "interaction",
+        "event": "navigate"
+      },
+      {
         "id": "surface-site:aa75d0749f739b70699344231a94df33c246c6b68be4176c525adaa0c2ac2c50",
         "ownerId": "function:src/app/(main)/sessions/history/_components/HistoryCompactList/HistoryCompactList.tsx#HistoryCompactList",
         "tag": "function:src/app/(main)/sessions/history/_components/HistoryCompactList/HistoryCompactRowSkeleton.tsx#HistoryCompactRowSkeleton",
@@ -107322,15 +107376,6 @@
         "source": {"file": "src/components/elements/avatar/avatar.stories.tsx", "line": 126, "column": 9, "startLine": 126, "endLine": 126},
         "locator": ["render", "intrinsic:div", "intrinsic:div", "nth:3"],
         "kind": "mount"
-      },
-      {
-        "id": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8",
-        "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
-        "tag": "package:next/link#default",
-        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 13, "startLine": 32, "endLine": 35},
-        "locator": ["render", "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState", "export:src/components/elements/button/button.tsx#Button"],
-        "kind": "interaction",
-        "event": "navigate"
       },
       {
         "id": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb",
@@ -117470,6 +117515,192 @@
           }
         ],
         "bindingDigest": "ffd6449f5e0fe5dd77b730c8130e159568260c205d8416d07a6037b4b4fcf6c7"
+      },
+      {
+        "id": "surface:09391f0414899752e6d0efde1b1b4501f0578d3c4ab492ea48fac95047ee01b8",
+        "siteId": "surface-site:4e0755865feedc9fa2174c98ad626dd074c22a3a9b15f2ca4037ac5016d81b92",
+        "entry": {"kind": "product", "id": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
+        "mountSiteIds": [
+          "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19",
+          "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453",
+          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
+          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
+          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
+          "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1",
+          "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5",
+          "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb",
+          "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db",
+          "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751",
+          "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599",
+          "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080",
+          "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a",
+          "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f",
+          "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
+          "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 11, "column": 5, "startLine": 11, "endLine": 20},
+                "from": {"kind": "node", "nodeId": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 56},
+                "from": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"},
+                "to": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 45, "column": 5, "startLine": 45, "endLine": 65},
+                "from": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"},
+                "to": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneStateContext.tsx", "line": 57, "column": 8, "startLine": 57, "endLine": 57},
+                "from": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"},
+                "to": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 60, "column": 14, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"},
+                "to": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 30, "column": 13, "startLine": 30, "endLine": 30},
+                "from": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"},
+                "to": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 16},
+                "from": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"},
+                "to": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 15, "column": 11, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"},
+                "to": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 15, "column": 5, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"},
+                "to": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
+                  "line": 61,
+                  "column": 7,
+                  "startLine": 61,
+                  "endLine": 87
+                },
+                "from": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"},
+                "to": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx", "line": 59, "column": 5, "startLine": 59, "endLine": 140},
+                "from": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"},
+                "to": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"},
+                "to": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 43, "column": 47, "startLine": 43, "endLine": 43},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx",
+                  "line": 117,
+                  "column": 15,
+                  "startLine": 117,
+                  "endLine": 124
+                },
+                "from": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"},
+                "to": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx",
+                  "line": 124,
+                  "column": 13,
+                  "startLine": 124,
+                  "endLine": 124
+                },
+                "from": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"},
+                "to": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 3, "startLine": 33, "endLine": 50},
+                "from": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"},
+                "to": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 23, "column": 6, "startLine": 23, "endLine": 23},
+                "from": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"},
+                "to": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 43, "column": 17, "startLine": 43, "endLine": 46},
+                "from": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"},
+                "to": {"kind": "site", "siteId": "surface-site:4e0755865feedc9fa2174c98ad626dd074c22a3a9b15f2ca4037ac5016d81b92"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 43, "column": 22},
+                "from": {"kind": "site", "siteId": "surface-site:4e0755865feedc9fa2174c98ad626dd074c22a3a9b15f2ca4037ac5016d81b92"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/new/page.tsx"}
+              }
+            ],
+            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/sessions/new/page.tsx"]}
+          }
+        ],
+        "bindingDigest": "f4a9a14bdebed614c4a9c36a96d00d7652039616a4d7b04a57c8d0e471c979ac"
       },
       {
         "id": "surface:0978c02476a75bb884291fe072d715ed111d3675beaa3e1cff3e68ad08769332",
@@ -141342,6 +141573,192 @@
           }
         ],
         "bindingDigest": "6e932cdd2bdc4cf88ba0911946868259be5639dc365d7c10a68b86a66d963da7"
+      },
+      {
+        "id": "surface:41866d5b80def078f17a46dab32b65de5bee9bd4ef7c6717c69a34fd2abe55d3",
+        "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db",
+        "entry": {"kind": "product", "id": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
+        "mountSiteIds": [
+          "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19",
+          "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453",
+          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
+          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
+          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
+          "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1",
+          "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5",
+          "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb",
+          "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db",
+          "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751",
+          "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599",
+          "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080",
+          "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a",
+          "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f",
+          "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
+          "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 11, "column": 5, "startLine": 11, "endLine": 20},
+                "from": {"kind": "node", "nodeId": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 56},
+                "from": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"},
+                "to": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 45, "column": 5, "startLine": 45, "endLine": 65},
+                "from": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"},
+                "to": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneStateContext.tsx", "line": 57, "column": 8, "startLine": 57, "endLine": 57},
+                "from": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"},
+                "to": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 60, "column": 14, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"},
+                "to": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 30, "column": 13, "startLine": 30, "endLine": 30},
+                "from": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"},
+                "to": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 16},
+                "from": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"},
+                "to": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 15, "column": 11, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"},
+                "to": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 15, "column": 5, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"},
+                "to": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
+                  "line": 61,
+                  "column": 7,
+                  "startLine": 61,
+                  "endLine": 87
+                },
+                "from": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"},
+                "to": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx", "line": 59, "column": 5, "startLine": 59, "endLine": 140},
+                "from": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"},
+                "to": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"},
+                "to": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 43, "column": 47, "startLine": 43, "endLine": 43},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx",
+                  "line": 117,
+                  "column": 15,
+                  "startLine": 117,
+                  "endLine": 124
+                },
+                "from": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"},
+                "to": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx",
+                  "line": 124,
+                  "column": 13,
+                  "startLine": 124,
+                  "endLine": 124
+                },
+                "from": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"},
+                "to": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 3, "startLine": 33, "endLine": 50},
+                "from": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"},
+                "to": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 23, "column": 6, "startLine": 23, "endLine": 23},
+                "from": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"},
+                "to": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 36, "column": 15, "startLine": 36, "endLine": 39},
+                "from": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"},
+                "to": {"kind": "site", "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 36, "column": 20},
+                "from": {"kind": "site", "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
+              }
+            ],
+            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/recruitments/page.tsx"]}
+          }
+        ],
+        "bindingDigest": "cacf4c22299a3d6d0c32b4a2b9cf11adb4c8aa174e2e65cbe872fac4cd2ce42a"
       },
       {
         "id": "surface:41ad319a5226b65cec8a5b6a379bbbee706dc41837c004d2ac0de941908fe41c",
@@ -194871,6 +195288,185 @@
         "bindingDigest": "781db1728a71b6aef3f208a19677031647450a93d42ab34e62c94dcb7e1aeeac"
       },
       {
+        "id": "surface:b3e508a93f088d18d25a633e2d7548b76c6b9d62f22e9069cc9aff7d54a798ab",
+        "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db",
+        "entry": {"kind": "product", "id": "layout:src/app/(main)/sessions/history/layout.tsx"},
+        "mountSiteIds": [
+          "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8",
+          "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453",
+          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
+          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
+          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
+          "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1",
+          "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560",
+          "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e",
+          "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8",
+          "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e",
+          "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16",
+          "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080",
+          "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7",
+          "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
+          "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 11, "column": 5, "startLine": 11, "endLine": 20},
+                "from": {"kind": "node", "nodeId": "layout:src/app/(main)/sessions/history/layout.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 56},
+                "from": {"kind": "site", "siteId": "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8"},
+                "to": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 45, "column": 5, "startLine": 45, "endLine": 65},
+                "from": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"},
+                "to": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneStateContext.tsx", "line": 57, "column": 8, "startLine": 57, "endLine": 57},
+                "from": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"},
+                "to": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 60, "column": 14, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"},
+                "to": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 30, "column": 13, "startLine": 30, "endLine": 30},
+                "from": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"},
+                "to": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 16},
+                "from": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"},
+                "to": {"kind": "site", "siteId": "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 15, "column": 11, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560"},
+                "to": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
+                "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
+                "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx",
+                  "line": 93,
+                  "column": 7,
+                  "startLine": 93,
+                  "endLine": 119
+                },
+                "from": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"},
+                "to": {"kind": "site", "siteId": "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx",
+                  "line": 111,
+                  "column": 7,
+                  "startLine": 111,
+                  "endLine": 234
+                },
+                "from": {"kind": "site", "siteId": "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e"},
+                "to": {"kind": "site", "siteId": "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16"},
+                "to": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 43, "column": 47, "startLine": 43, "endLine": 43},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"}
+              },
+              {
+                "kind": "render",
+                "source": {
+                  "file": "src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx",
+                  "line": 211,
+                  "column": 17,
+                  "startLine": 211,
+                  "endLine": 211
+                },
+                "from": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"},
+                "to": {"kind": "site", "siteId": "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 3, "startLine": 33, "endLine": 50},
+                "from": {"kind": "site", "siteId": "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7"},
+                "to": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 23, "column": 6, "startLine": 23, "endLine": 23},
+                "from": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"},
+                "to": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 36, "column": 15, "startLine": 36, "endLine": 39},
+                "from": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"},
+                "to": {"kind": "site", "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db"}
+              },
+              {
+                "kind": "navigate-to",
+                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 36, "column": 20},
+                "from": {"kind": "site", "siteId": "surface-site:aa5be338ff87d965a678e95b740b806b91e5410e0874acdc17d4dfa58481a2db"},
+                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
+              }
+            ],
+            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/recruitments/page.tsx"]}
+          }
+        ],
+        "bindingDigest": "2c446e1d7c44a7e031909e800cc093d2f650c1778050f6eaafe6ab4e9c8635cf"
+      },
+      {
         "id": "surface:b40ad9605e1fc47c42e2c76648f6b5e55255e5efcd4756953e6253c8900f80fe",
         "siteId": "surface-site:ad1feba11e9fd4cae96bd01a86385e792ff9440e6a5d4b323f464ae947c8b91f",
         "entry": {"kind": "product", "id": "page:src/app/(main)/about/page.tsx"},
@@ -209752,185 +210348,6 @@
         "bindingDigest": "74de09b34a64dd2a37b4b70df9e4770bd81ec9e1904117465749d3cc3fbbbf15"
       },
       {
-        "id": "surface:d740b0ebb654f1a13e9db73364196b7b6c40a005c7210caa820d39e140176a63",
-        "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8",
-        "entry": {"kind": "product", "id": "layout:src/app/(main)/sessions/history/layout.tsx"},
-        "mountSiteIds": [
-          "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8",
-          "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1",
-          "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560",
-          "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e",
-          "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8",
-          "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e",
-          "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16",
-          "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f",
-          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
-          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
-          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
-          "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080",
-          "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7",
-          "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
-          "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"
-        ],
-        "branches": [
-          {
-            "role": "handler",
-            "flow": [
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 11, "column": 5, "startLine": 11, "endLine": 20},
-                "from": {"kind": "node", "nodeId": "layout:src/app/(main)/sessions/history/layout.tsx"},
-                "to": {"kind": "site", "siteId": "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 56},
-                "from": {"kind": "site", "siteId": "surface-site:3a8887cf9847a73660c003b32844709fc8b9b01ecf18a6dbb43ff1fc5d8651a8"},
-                "to": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 45, "column": 5, "startLine": 45, "endLine": 65},
-                "from": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"},
-                "to": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneStateContext.tsx", "line": 57, "column": 8, "startLine": 57, "endLine": 57},
-                "from": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"},
-                "to": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 60, "column": 14, "startLine": 60, "endLine": 60},
-                "from": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"},
-                "to": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 30, "column": 13, "startLine": 30, "endLine": 30},
-                "from": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"},
-                "to": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 16},
-                "from": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"},
-                "to": {"kind": "site", "siteId": "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/layout.tsx", "line": 15, "column": 11, "startLine": 15, "endLine": 15},
-                "from": {"kind": "site", "siteId": "surface-site:8dcfd692a867dc0dd83bf3b8ef0dd66836fede3a2f97f2a3e12eb95dcd1fe560"},
-                "to": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/history/SessionHistoryRoute.tsx", "line": 15, "column": 10, "startLine": 15, "endLine": 15},
-                "from": {"kind": "site", "siteId": "surface-site:78042beafcae71b9c3ee4c625f07cd226c00010263f0a1a9b21b8c4bb4bfda9e"},
-                "to": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/history/_components/HistoryBrowse/HistoryBrowse.tsx",
-                  "line": 93,
-                  "column": 7,
-                  "startLine": 93,
-                  "endLine": 119
-                },
-                "from": {"kind": "site", "siteId": "surface-site:e3dbea0205f9312f15d43e817f08072961d9797d95006168ef755b2402a2b8e8"},
-                "to": {"kind": "site", "siteId": "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx",
-                  "line": 111,
-                  "column": 7,
-                  "startLine": 111,
-                  "endLine": 234
-                },
-                "from": {"kind": "site", "siteId": "surface-site:5e8c62fca85fa78db738d086eec0564d325a7360cfc6bf04d825dd075096939e"},
-                "to": {"kind": "site", "siteId": "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 45},
-                "from": {"kind": "site", "siteId": "surface-site:ce8079752b08537e5e3f24702c51874e2c2848dabc2a2a095e40cbb300c07a16"},
-                "to": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
-                "from": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"},
-                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
-                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
-                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
-                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
-                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 43, "column": 47, "startLine": 43, "endLine": 43},
-                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
-                "to": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx",
-                  "line": 211,
-                  "column": 17,
-                  "startLine": 211,
-                  "endLine": 211
-                },
-                "from": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"},
-                "to": {"kind": "site", "siteId": "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 30, "column": 3, "startLine": 30, "endLine": 37},
-                "from": {"kind": "site", "siteId": "surface-site:f74f37d8c449cfd02bb7a7ce74bcb05ca375ba6e52e6b940b95da72b0a359fb7"},
-                "to": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 23, "column": 6, "startLine": 23, "endLine": 23},
-                "from": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"},
-                "to": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 13, "startLine": 32, "endLine": 35},
-                "from": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"},
-                "to": {"kind": "site", "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8"}
-              },
-              {
-                "kind": "navigate-to",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 18},
-                "from": {"kind": "site", "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8"},
-                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
-              }
-            ],
-            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/recruitments/page.tsx"]}
-          }
-        ],
-        "bindingDigest": "2c836f4da820a6ff74fc368fb7233b06494fe57dd5861225a8d84e226fcba08f"
-      },
-      {
         "id": "surface:d7420c127bc4be9df6dabc2130baf964a376d81f79cb6fd357207728e3ed8e93",
         "siteId": "surface-site:6e95207adac79821f9a345cdc83c63a4896682b3fe6c43cf5b0b4c30e6f9dd41",
         "entry": {"kind": "product", "id": "page:src/app/(main)/sessions/new/page.tsx"},
@@ -219360,192 +219777,6 @@
           }
         ],
         "bindingDigest": "f34755fd52c8ff17cd64591a3d75f328cc658d8b2aa626e7f8655356c150b05c"
-      },
-      {
-        "id": "surface:ee1f4ab9ba462141994b85c654ce79079a99623bc6faf0fbdea565775fcd2842",
-        "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8",
-        "entry": {"kind": "product", "id": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
-        "mountSiteIds": [
-          "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19",
-          "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453",
-          "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858",
-          "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab",
-          "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670",
-          "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1",
-          "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5",
-          "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb",
-          "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db",
-          "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751",
-          "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599",
-          "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f",
-          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
-          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
-          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
-          "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080",
-          "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a",
-          "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f",
-          "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3",
-          "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"
-        ],
-        "branches": [
-          {
-            "role": "handler",
-            "flow": [
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 11, "column": 5, "startLine": 11, "endLine": 20},
-                "from": {"kind": "node", "nodeId": "layout:src/app/(main)/sessions/(browse)/layout.tsx"},
-                "to": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 26, "column": 5, "startLine": 26, "endLine": 56},
-                "from": {"kind": "site", "siteId": "surface-site:5cbb9a9786ffa2369e4eda760c8550e13f17705f8b0169ebbcd0715574749c19"},
-                "to": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 45, "column": 5, "startLine": 45, "endLine": 65},
-                "from": {"kind": "site", "siteId": "surface-site:f7ec17df841810330b91d0f35558c19f20067d775815f0ff30d53e7a87484453"},
-                "to": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneStateContext.tsx", "line": 57, "column": 8, "startLine": 57, "endLine": 57},
-                "from": {"kind": "site", "siteId": "surface-site:a25f170f5aee841dc57e6c3d8238d69facf674d38888a9c5f0bc66404b1e3858"},
-                "to": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/TwoPaneLayout/TwoPaneShell.tsx", "line": 60, "column": 14, "startLine": 60, "endLine": 60},
-                "from": {"kind": "site", "siteId": "surface-site:1455e8149a6646910b0cdc2af3778be689d7145b26b9d2e8c06d053c2eed1cab"},
-                "to": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionShell.tsx", "line": 30, "column": 13, "startLine": 30, "endLine": 30},
-                "from": {"kind": "site", "siteId": "surface-site:d8103e5c2338a11fcf07c63a68b4a333057c3651606c0e7bd946699d3de3f670"},
-                "to": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 16},
-                "from": {"kind": "site", "siteId": "surface-site:0c387cc1521f721e6a5b912fa5059b8187d48613329b6145700e45dbf48e8de1"},
-                "to": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/(browse)/layout.tsx", "line": 15, "column": 11, "startLine": 15, "endLine": 15},
-                "from": {"kind": "site", "siteId": "surface-site:5854f6ad3aecaf2244ea879d0fac10e32f1b0987718544ccf2c8975bcbb7bfe5"},
-                "to": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx", "line": 15, "column": 5, "startLine": 15, "endLine": 15},
-                "from": {"kind": "site", "siteId": "surface-site:a5c6e7feeff9fbbea9be38742d9774a2b9e32736158f35af99c266d7000affbb"},
-                "to": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/_components/SessionsBrowse/SessionsBrowse.tsx",
-                  "line": 61,
-                  "column": 7,
-                  "startLine": 61,
-                  "endLine": 87
-                },
-                "from": {"kind": "site", "siteId": "surface-site:c0f3ca40d7227124ddbd2e2623ebc1f7ab241b264c2297a9a4f5c078b21764db"},
-                "to": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx", "line": 59, "column": 5, "startLine": 59, "endLine": 140},
-                "from": {"kind": "site", "siteId": "surface-site:379376c63cf62f3c5e09561541e15ee4e798b8ff530bead166459c7e4c7f3751"},
-                "to": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 45},
-                "from": {"kind": "site", "siteId": "surface-site:d80a6969b83f9afefbd7183cf6461bcf26dd860c9c802a65622da00af8355599"},
-                "to": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
-                "from": {"kind": "site", "siteId": "surface-site:61eab0f7d8ece7fbb732a4f173982c87ea592bf4e4c88211bd574652aac26a9f"},
-                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
-                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
-                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
-                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
-                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/sessions/_components/SessionPagePanel.tsx", "line": 43, "column": 47, "startLine": 43, "endLine": 43},
-                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
-                "to": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingTab.tsx",
-                  "line": 117,
-                  "column": 15,
-                  "startLine": 117,
-                  "endLine": 124
-                },
-                "from": {"kind": "site", "siteId": "surface-site:22132c7c660a7e4d7e951727ac6ececc78875b34a93f722e6c71025e9137e080"},
-                "to": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"}
-              },
-              {
-                "kind": "render",
-                "source": {
-                  "file": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx",
-                  "line": 124,
-                  "column": 13,
-                  "startLine": 124,
-                  "endLine": 124
-                },
-                "from": {"kind": "site", "siteId": "surface-site:df050573c50685068b6726f4eab906973ee185034a83f153377c855f7628d90a"},
-                "to": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 30, "column": 3, "startLine": 30, "endLine": 37},
-                "from": {"kind": "site", "siteId": "surface-site:0fc57feb057b716e6f38e053f1d9ca97305f3b53b1ff89abee57b0af5541855f"},
-                "to": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"}
-              },
-              {
-                "kind": "pass-prop",
-                "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 23, "column": 6, "startLine": 23, "endLine": 23},
-                "from": {"kind": "site", "siteId": "surface-site:79782b102d8e774ee5f0252df473e2ca4c640046a8fa6e89b8f152dedf8141a3"},
-                "to": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"}
-              },
-              {
-                "kind": "render",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 13, "startLine": 32, "endLine": 35},
-                "from": {"kind": "site", "siteId": "surface-site:ca8a89a5d92637ac9716fb58f029b7debe26fa89aaf54d90cb85e222e6bf9297"},
-                "to": {"kind": "site", "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8"}
-              },
-              {
-                "kind": "navigate-to",
-                "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 18},
-                "from": {"kind": "site", "siteId": "surface-site:c7f150c2fe30705caa387e1950eb5ed36161dea2949f1e5afebdf22eb2b6b4e8"},
-                "to": {"kind": "node", "nodeId": "page:src/app/(main)/recruitments/page.tsx"}
-              }
-            ],
-            "resolution": {"kind": "resolved", "targetIds": ["page:src/app/(main)/recruitments/page.tsx"]}
-          }
-        ],
-        "bindingDigest": "b7862f2ccd951f6b8608967e226648144cd3bac631713fd86509d8f6db4391ef"
       },
       {
         "id": "surface:ee84c74cfeef366b1c6aca3ad634a3b56097f36bd9386adc46044e9c2f5f2fa5",
@@ -251602,7 +251833,7 @@
       {
         "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
         "message": "描画値を静的に解決できません。",
-        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 30, "column": 20},
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 20},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
           "syntaxHash": "127b4b829ac14cae619999259cd8e74b169d6c4fce830b8de223b834e1ef8b14",
@@ -251634,7 +251865,7 @@
       {
         "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
         "message": "描画値を静的に解決できません。",
-        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 30, "column": 20},
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 33, "column": 20},
         "anchor": {
           "ownerId": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
           "syntaxHash": "127b4b829ac14cae619999259cd8e74b169d6c4fce830b8de223b834e1ef8b14",
@@ -273768,7 +273999,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx#EmptyState",
-        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 29, "column": 27},
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx", "line": 32, "column": 27},
         "kind": "symbol"
       },
       {
@@ -274023,42 +274254,42 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1105, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1037, "column": 40},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 924, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 749, "column": 43},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 650, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 782, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 713, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 35},
         "kind": "symbol"
       },
       {
@@ -274078,12 +274309,12 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 23},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 478, "column": 26},
         "kind": "symbol"
       },
       {
@@ -274098,7 +274329,7 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 555, "column": 36},
         "kind": "symbol"
       },
       {
@@ -280856,6 +281087,11 @@
       {
         "id": "module:src/app/(main)/sessions/_components/EmptyState/index.ts",
         "source": {"file": "src/app/(main)/sessions/_components/EmptyState/index.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/sessions/_components/EmptyState/styles.ts",
+        "source": {"file": "src/app/(main)/sessions/_components/EmptyState/styles.ts", "line": 1, "column": 1},
         "kind": "symbol"
       },
       {

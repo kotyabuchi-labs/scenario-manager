@@ -298,7 +298,7 @@ describe.sequential('セッション一覧の DB の結果', () => {
   );
 
   test(
-    '開催日順は開催日の早い順・作成の古い順、登録日順は作成の新しい順に並ぶ',
+    '開催日順は開催日と開始時刻の早い順・作成の古い順、登録日順は作成の新しい順に並ぶ',
     {
       meta: {
         ledger: {
@@ -336,6 +336,25 @@ describe.sequential('セッション一覧の DB の結果', () => {
             ...createdOn('02'),
             ...confirmedOn('2030-06-15', '20:00', '23:00'),
           },
+          // 開催日が同じ3件。作る順は、開始時刻とも作成の順とも逆にする。
+          {
+            session_name: '同じ日の夜',
+            participants,
+            ...createdOn('07'),
+            ...confirmedOn('2030-07-10', '20:00', '23:00'),
+          },
+          {
+            session_name: '同じ日の昼・あとに作成',
+            participants,
+            ...createdOn('09'),
+            ...confirmedOn('2030-07-10', '13:00', '17:00'),
+          },
+          {
+            session_name: '同じ日の昼・先に作成',
+            participants,
+            ...createdOn('08'),
+            ...confirmedOn('2030-07-10', '13:00', '15:00'),
+          },
           { session_name: '未定・2番目', participants, ...createdOn('05') },
           {
             session_name: '未定・3番目',
@@ -355,6 +374,9 @@ describe.sequential('セッション一覧の DB の結果', () => {
             '開催1番目',
             '開催2番目',
             '開催3番目',
+            '同じ日の昼・先に作成',
+            '同じ日の昼・あとに作成',
+            '同じ日の夜',
           ]);
           expect(await names('unscheduled', 'date_asc')).toEqual([
             '未定・1番目',
@@ -362,6 +384,9 @@ describe.sequential('セッション一覧の DB の結果', () => {
             '未定・3番目',
           ]);
           expect(await names('scheduled', 'created_desc')).toEqual([
+            '同じ日の昼・あとに作成',
+            '同じ日の昼・先に作成',
+            '同じ日の夜',
             '開催3番目',
             '開催1番目',
             '開催2番目',

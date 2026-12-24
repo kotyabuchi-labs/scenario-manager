@@ -678,6 +678,7 @@ describe('セッション一覧の取得契約', () => {
       [
         [
           ['schedule_date', true],
+          ['created_at', true],
           ['game_session_id', true],
         ],
         [0, 1],
