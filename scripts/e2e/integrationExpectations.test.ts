@@ -10,7 +10,7 @@ describe('integration必要集合', () => {
   it('実台帳の320条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(320);
+    expect(expected).toHaveLength(335);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -238,6 +238,18 @@ describe('integration必要集合', () => {
     'session-cancel-ended',
     'session-detail-invalid-input',
     'session-detail-sheet-invalid',
+    'session-participation-others-denied',
+    'session-apply-not-recruiting',
+    'session-apply-once',
+    'session-close-keeps-pending',
+    'session-withdraw-phase',
+    'session-review-phase',
+    'session-review-ended',
+    'session-reject-denied',
+    'session-reject-invalid',
+    'session-self-confirm-denied',
+    'session-review-seats',
+    'session-review-unlimited',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)

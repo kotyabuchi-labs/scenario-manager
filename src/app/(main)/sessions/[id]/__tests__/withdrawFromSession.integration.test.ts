@@ -18,12 +18,12 @@ const denied = [
 const invalid = [
   {
     variant: 'empty-reason',
-    reason: '   ',
+    reasons: ['', '   '],
     message: '辞退理由を入力してください',
   },
   {
     variant: 'reason-too-long',
-    reason: `${REASON}辞`,
+    reasons: [`${REASON}辞`],
     message: '辞退理由は200文字以内で入力してください',
   },
 ] as const;
@@ -124,7 +124,7 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
     );
   }
 
-  for (const { variant, reason, message } of invalid) {
+  for (const { variant, reasons, message } of invalid) {
     test(
       `${variant}の辞退理由を拒否し、参加を保持する`,
       {
@@ -141,16 +141,18 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
           context,
           [{ role: 'operator', actor: 'confirmed-player' }],
           async ({ actors, session, journal, initial, snapshot }, evidence) => {
-            const result = await withIntegrationRequest(
-              actors['confirmed-player'],
-              journal.ownerTag,
-              () => withdrawFromSessionAction(session.sessionId, { reason }),
-            );
-            expect(result).toMatchObject({
-              success: false,
-              error: { message },
-            });
-            expect(await snapshot()).toEqual(initial);
+            for (const reason of reasons) {
+              const result = await withIntegrationRequest(
+                actors['confirmed-player'],
+                journal.ownerTag,
+                () => withdrawFromSessionAction(session.sessionId, { reason }),
+              );
+              expect(result).toMatchObject({
+                success: false,
+                error: { message },
+              });
+              expect(await snapshot()).toEqual(initial);
+            }
             expect(revalidatePath).not.toHaveBeenCalled();
             completeIntegrationCheck(evidence, TARGET, 'validation');
           },

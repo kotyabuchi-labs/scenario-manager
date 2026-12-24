@@ -323,6 +323,10 @@
   kind: invariant
   status: active
   statement: 参加上限のあるセッションで、確定したプレイヤーの数は上限を超えない。残りの席が無いときにプレイヤーの申請を承認すると「残りのプレイヤー募集席がありません」のエラーになり、申請は申請中のまま残る
+- id: sessions.participation.rule.seat-unlimited
+  kind: invariant
+  status: active
+  statement: 参加上限が0（制限なし）のセッションでは、確定したプレイヤーの数にかかわらず、プレイヤーの申請を承認できる
 - id: sessions.participation.rule.seat-concurrent
   kind: invariant
   status: active

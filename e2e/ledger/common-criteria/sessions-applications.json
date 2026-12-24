@@ -89,22 +89,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "申請行のDELETEを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/app/(main)/sessions/participantAdapter.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
