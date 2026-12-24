@@ -10,7 +10,16 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 // legacyのservice-role互換setupを継承せず、本物の利用者JWTで実行する。
 export default defineConfig({
   root,
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  // ページの Server Component を呼ぶテストが、部品のスタイルと JSX を読む。
+  resolve: {
+    alias: {
+      '@/styled-system': fileURLToPath(
+        new URL('./styled-system', import.meta.url),
+      ),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  esbuild: { jsx: 'automatic' },
   test: {
     name: 'integration',
     include: integrationRuntimeFiles(root, process.env).map(
