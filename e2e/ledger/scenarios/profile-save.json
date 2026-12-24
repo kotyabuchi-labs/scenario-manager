@@ -237,6 +237,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["profile.access.signup-own-account"]
+      },
+      {
+        "caseId": "signup-user-name-check",
+        "title": "登録の前に、ユーザーIDをほかの利用者が使っているかを確かめられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.signup.user-name-check-on-blur"]
       }
     ]
   }

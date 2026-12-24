@@ -56,7 +56,7 @@ describe('getTestProjects', () => {
   it('同名adapterも内容と登録に従い、全テストを一度だけ分類する', () => {
     const root = createFixture();
     const unit = 'src/app/(main)/home/__tests__/adapter.test.ts';
-    const stub = 'src/components/blocks/SignupModal/__tests__/adapter.test.ts';
+    const stub = 'src/components/blocks/SignupModal/__tests__/actions.test.ts';
     const unitDom =
       'src/components/blocks/SpeedDialFAB/__tests__/focus.test.ts';
     const component = 'src/components/Button/Button.test.tsx';
@@ -253,7 +253,7 @@ describe('getTestProjects', () => {
       'src/app/(main)/home/__tests__/adapter.test.ts',
     );
     expect(projects.unit).toContain(
-      'src/components/blocks/SignupModal/__tests__/adapter.test.ts',
+      'src/components/blocks/SignupModal/__tests__/actions.test.ts',
     );
     expect(new Set(Object.values(projects).flat()).size).toBe(
       Object.values(projects).flat().length,

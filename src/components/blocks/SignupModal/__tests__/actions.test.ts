@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { registerUser } from '../actions';
+import { checkUserNameAvailability, registerUser } from '../actions';
 
 import { PROFILE_TEXT_MAX_LENGTH } from '@/lib/profileFields';
 
 const {
   createClient,
+  findUser,
   getUser,
   rpc,
   logError,
@@ -13,6 +14,7 @@ const {
   deleteAvatar,
 } = vi.hoisted(() => ({
   createClient: vi.fn(),
+  findUser: vi.fn(),
   getUser: vi.fn(),
   rpc: vi.fn(),
   logError: vi.fn(),
@@ -20,7 +22,14 @@ const {
   deleteAvatar: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/server', () => ({ createClient }));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient,
+  createDbClient: async () => ({
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: findUser }) }),
+    }),
+  }),
+}));
 vi.mock('@/lib/storage/discordAvatar', () => ({
   syncDiscordAvatar,
   deleteAvatar,
@@ -38,6 +47,48 @@ const DISCORD_AVATAR_URL =
   'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
 const RPC = 'register_current_user';
 const COPIED_AVATAR = '/api/avatars/01JABCDEFGHJKMNPQRSTVWXYZ0/x.png';
+
+describe('checkUserNameAvailability', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('規則に合わない値は、DB に問い合わせずに失敗にする', async () => {
+    expect(await checkUserNameAvailability('taro trpg')).toEqual({
+      success: false,
+      error: null,
+    });
+    expect(findUser).not.toHaveBeenCalled();
+  });
+
+  it(
+    'DB の失敗は、使えるとも使えないとも返さず、理由を記録にだけ残す',
+    {
+      meta: {
+        commonEvidence: [
+          'user-name-check-read-result',
+          'user-name-check-safe-response',
+          'user-name-check-log',
+        ],
+      },
+    },
+    async () => {
+      const error = {
+        code: '57014',
+        message: 'canceling statement due to timeout',
+      };
+      findUser.mockResolvedValue({ data: null, error });
+      expect(await checkUserNameAvailability('taro')).toEqual({
+        success: false,
+        error: null,
+      });
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        ['ユーザーIDの確認に失敗しました: ', ''],
+        error,
+      );
+    },
+  );
+});
 
 describe('registerUser', () => {
   beforeEach(() => {

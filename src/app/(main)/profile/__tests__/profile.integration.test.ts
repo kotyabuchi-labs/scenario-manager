@@ -12,7 +12,10 @@ import {
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
-import { registerUser } from '@/components/blocks/SignupModal/actions';
+import {
+  checkUserNameAvailability,
+  registerUser,
+} from '@/components/blocks/SignupModal/actions';
 
 import type { TestContext } from 'vitest';
 import type {
@@ -24,6 +27,8 @@ import type { Database } from '@/db/types';
 const UPDATE = 'action:src/app/(main)/profile/actions.ts#updateProfile';
 const REGISTER =
   'action:src/components/blocks/SignupModal/actions.ts#registerUser';
+const CHECK =
+  'action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability';
 const TAKEN = 'このユーザーIDは既に使用されています';
 
 type UserRow = Database['public']['Tables']['users']['Row'];
@@ -392,6 +397,43 @@ describe.sequential('初回の登録', () => {
         });
         completeIntegrationCheck(evidence, REGISTER, 'persist');
         completeIntegrationCheck(evidence, REGISTER, 'validation');
+      });
+    },
+  );
+
+  test(
+    '登録の前に、ユーザーIDをほかの利用者が使っているかを確かめられる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-user-name-check',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const taken = uniqueUserName();
+        expect(
+          await asUser(fixture, 'creator-only', () =>
+            updateProfile({ userName: taken, nickname: '名前', bio: '' }),
+          ),
+        ).toEqual({ success: true, data: undefined });
+
+        await withoutUserRow(fixture, 'outsider', async () => {
+          for (const [userName, isAvailable] of [
+            [taken, false],
+            [taken.toLowerCase(), true],
+            [uniqueUserName(), true],
+          ] as const) {
+            expect(await checkUserNameAvailability(userName)).toEqual({
+              success: true,
+              data: isAvailable,
+            });
+          }
+        });
+        completeIntegrationCheck(evidence, CHECK, 'response');
       });
     },
   );

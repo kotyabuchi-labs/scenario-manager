@@ -7,9 +7,10 @@ import { registerUserSchema } from './schema';
 
 import { isUserNameTakenError } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
-import { USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
+import { USER_NAME_TAKEN_MESSAGE, userNameSchema } from '@/lib/profileFields';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createDbClient } from '@/lib/supabase/server';
+import { err, ok, type Result } from '@/types/result';
 
 import type { RegisterUserInput } from './schema';
 
@@ -18,6 +19,28 @@ const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
 type RegisterUserResult =
   | { success: true; userId: string }
   | { success: false; error: string; field?: 'userName' };
+
+/** ユーザーIDを、ほかの利用者が使っていないか。登録のときの重複の判定は registerUser が行う。 */
+export const checkUserNameAvailability = async (
+  userName: string,
+): Promise<Result<boolean, null>> => {
+  const parsed = userNameSchema.safeParse(userName);
+  if (!parsed.success) return err(null);
+
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('users')
+      .select('user_id')
+      .eq('user_name', parsed.data)
+      .maybeSingle();
+    if (!isNil(error)) throw error;
+    return ok(isNil(data));
+  } catch (error) {
+    logger.error`ユーザーIDの確認に失敗しました: ${error}`;
+    return err(null);
+  }
+};
 
 export const registerUser = async (
   input: RegisterUserInput,

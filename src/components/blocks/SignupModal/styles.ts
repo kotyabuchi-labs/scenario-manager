@@ -86,18 +86,20 @@ export const fieldHint = css({
   color: 'text.secondary',
 });
 
-export const usernameStatusAvailable = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-  color: 'text.success',
-  fontSize: 'xs-plus',
-  fontWeight: 'semibold',
-});
-
-export const errorText = css({
-  color: 'text.error',
-  fontSize: 'xs-plus',
+export const userNameStatus = cva({
+  // 欄を離れたときに行が増えて「次へ」の位置がずれないよう、結果の高さを空けておく
+  base: { display: 'flex', alignItems: 'center', gap: '1.5', minH: '5' },
+  variants: {
+    status: {
+      checking: { color: 'text.secondary', fontSize: 'xs' },
+      available: {
+        color: 'text.success',
+        fontSize: 'xs-plus',
+        fontWeight: 'semibold',
+      },
+      taken: { color: 'text.error', fontSize: 'xs-plus' },
+    },
+  },
 });
 
 export const charCounter = css({

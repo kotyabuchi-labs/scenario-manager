@@ -1,7 +1,9 @@
 import { expect, fn, mocked, userEvent, within } from 'storybook/test';
 
-import { registerUser } from './actions';
+import { checkUserNameAvailability, registerUser } from './actions';
 import { SignupModal } from './SignupModal';
+
+import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -31,6 +33,14 @@ const STEP3_ARGS = {
   ...STEP2_ARGS,
   initialStep: 3,
 } as const;
+
+/** ユーザーIDの欄からフォーカスを外し、使えるかを確かめる。 */
+const leaveUserName = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement.ownerDocument.body);
+  await userEvent.click(canvas.getByRole('textbox', { name: /^ユーザーID/ }));
+  await userEvent.tab();
+  return canvas;
+};
 
 /**
  * Step 1: 基本情報入力（デフォルト）
@@ -73,7 +83,18 @@ export const Step1Checking: Story = {
     defaultUserName: 'checking_name',
     defaultNickname: '太郎',
     avatarUrl: '/storybook/avatar-ren.jpg',
-    isCheckingUserName: true,
+  },
+  beforeEach: () => {
+    const check =
+      Promise.withResolvers<
+        Awaited<ReturnType<typeof checkUserNameAvailability>>
+      >();
+    mocked(checkUserNameAvailability).mockReturnValueOnce(check.promise);
+    return () => check.resolve(ok(true));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await leaveUserName(canvasElement);
+    await expect(await canvas.findByText('確認中...')).toBeVisible();
   },
 };
 
@@ -87,7 +108,13 @@ export const Step1Available: Story = {
     defaultUserName: 'unique_name',
     defaultNickname: '太郎',
     avatarUrl: '/storybook/avatar-ren.jpg',
-    userNameAvailable: true,
+  },
+  beforeEach: () => {
+    mocked(checkUserNameAvailability).mockResolvedValueOnce(ok(true));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await leaveUserName(canvasElement);
+    await expect(await canvas.findByText('使用可能')).toBeVisible();
   },
 };
 
@@ -101,7 +128,15 @@ export const Step1Taken: Story = {
     defaultUserName: 'existing_user',
     defaultNickname: '太郎',
     avatarUrl: '/storybook/avatar-ren.jpg',
-    userNameAvailable: false,
+  },
+  beforeEach: () => {
+    mocked(checkUserNameAvailability).mockResolvedValueOnce(ok(false));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await leaveUserName(canvasElement);
+    await expect(
+      await canvas.findByText('このユーザーIDは既に使用されています'),
+    ).toBeVisible();
   },
 };
 

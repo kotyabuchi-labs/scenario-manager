@@ -180,5 +180,47 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "利用者の行がまだ無い本人が、ほかの利用者のユーザーIDを渡すと使えない、誰も使っていないユーザーIDや大文字と小文字だけが違うユーザーIDを渡すと使えると返る。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "authorization",
+        "reason": "使われているユーザーIDは利用者のページで誰でも見られる情報で、見る人による違いが無い。",
+        "reference": "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+      },
+      {
+        "aspect": "validation",
+        "reason": "何も保存しない確認で、規則に合わない値は問い合わせずに失敗にする。登録のときの規則は registerUser が確かめる。",
+        "reference": "src/components/blocks/SignupModal/actions.ts"
+      }
+    ]
   }
 ]

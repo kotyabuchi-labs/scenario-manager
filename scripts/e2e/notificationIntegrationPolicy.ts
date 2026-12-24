@@ -528,6 +528,10 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  'signup-user-name-check': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   'signup-own-account': {
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,

@@ -1,5 +1,6 @@
 import { composeStories } from '@storybook/react';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -11,20 +12,21 @@ import { isNil } from 'ramda';
 import { fn } from 'storybook/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { registerUser } from './actions';
+import { checkUserNameAvailability, registerUser } from './actions';
 import * as stories from './SignupModal.stories';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+import { err, ok } from '@/types/result';
 
-vi.mock('./actions', () => ({ registerUser: vi.fn() }));
+vi.mock('./actions', () => ({
+  checkUserNameAvailability: vi.fn(),
+  registerUser: vi.fn(),
+}));
 
 const {
   Closed,
   Completion,
-  Step1Available,
-  Step1Checking,
   Step1Default,
-  Step1Taken,
   Step1WithErrors,
   Step2Default,
   Step2Filled,
@@ -37,6 +39,8 @@ const QUESTION = 'DiscordのDMで通知を受け取りますか？';
 describe('SignupModal', () => {
   beforeEach(() => {
     mockVisibleClientRects();
+    vi.mocked(checkUserNameAvailability).mockReset();
+    vi.mocked(checkUserNameAvailability).mockResolvedValue(ok(true));
     vi.mocked(registerUser).mockReset();
     vi.mocked(registerUser).mockResolvedValue({
       success: true,
@@ -177,9 +181,14 @@ describe('SignupModal', () => {
     { meta: { criteria: ['profile.a11y.signup-labels'] } },
     async () => {
       const user = userEvent.setup();
-      const { unmount } = render(<Step1Taken />);
+      vi.mocked(checkUserNameAvailability).mockResolvedValueOnce(ok(false));
+      const { unmount } = render(<Step1Default />);
       const taken = screen.getByRole('textbox', { name: /^ユーザーID/ });
-      expect(taken).toHaveAttribute('aria-invalid', 'true');
+      await user.click(taken);
+      await user.tab();
+      await waitFor(() =>
+        expect(taken).toHaveAttribute('aria-invalid', 'true'),
+      );
       expect(taken).toHaveAccessibleDescription(
         `${USER_NAME_RULE} このユーザーIDは既に使用されています`,
       );
@@ -237,15 +246,166 @@ describe('SignupModal', () => {
     },
   );
 
-  it.each([
-    [Step1Checking, '確認中...'],
-    [Step1Available, '使用可能'],
-    [Step1Taken, 'このユーザーIDは既に使用されています'],
-  ] as const)('ユーザーIDの確認結果を通知する（%#）', (Story, message) => {
-    render(<Story />);
+  /** ユーザーIDの欄の下に出る、確認の結果。 */
+  const userNameStatus = () => {
+    const field = screen.getByLabelText(/ユーザーID/).closest('form');
+    if (isNil(field)) throw new Error('基本情報フォームが見つかりません');
+    return within(field).getByRole('status');
+  };
+  const TAKEN = 'このユーザーIDは既に使用されています';
+  type Availability = Awaited<ReturnType<typeof checkUserNameAvailability>>;
 
-    expect(screen.getByRole('status')).toHaveTextContent(message);
+  it(
+    'ユーザーIDの欄からフォーカスを外すと、使えるかを確かめて結果を表示する',
+    {
+      meta: {
+        criteria: [
+          'profile.signup.user-name-check-on-blur',
+          'profile.a11y.signup-announced',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step1Default />);
+      const userName = screen.getByLabelText(/ユーザーID/);
+      // 要素ごと入れ替わると読み上げられないので、最初に取った要素を最後まで見る
+      const announced = userNameStatus();
+      expect(announced).toBeEmptyDOMElement();
+
+      for (const [value, isAvailable, message] of [
+        ['new_user', true, '使用可能'],
+        ['Existing.user', false, TAKEN],
+      ] as const) {
+        const check = Promise.withResolvers<Availability>();
+        vi.mocked(checkUserNameAvailability).mockReturnValueOnce(check.promise);
+        await user.clear(userName);
+        await user.type(userName, value);
+        expect(announced).toBeEmptyDOMElement();
+        expect(checkUserNameAvailability).not.toHaveBeenCalledWith(value);
+
+        await user.tab();
+        expect(checkUserNameAvailability).toHaveBeenLastCalledWith(value);
+        await waitFor(() => expect(announced).toHaveTextContent('確認中...'));
+
+        check.resolve(ok(isAvailable));
+        await waitFor(() => expect(announced).toHaveTextContent(message));
+        expect(announced).toBeInTheDocument();
+      }
+      expect(checkUserNameAvailability).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('規則に合わないユーザーIDや、確かめたばかりのユーザーIDは問い合わせない', async () => {
+    const user = userEvent.setup();
+    render(<Step1Default />);
+    const userName = screen.getByLabelText(/ユーザーID/);
+
+    await user.clear(userName);
+    await user.type(userName, 'taro trpg');
+    await user.tab();
+    expect(checkUserNameAvailability).not.toHaveBeenCalled();
+
+    await user.clear(userName);
+    await user.type(userName, 'taro');
+    await user.tab();
+    await waitFor(() => expect(userNameStatus()).toHaveTextContent('使用可能'));
+    await user.click(userName);
+    await user.tab();
+    expect(checkUserNameAvailability).toHaveBeenCalledOnce();
   });
+
+  it('確かめている間に値を直すと、前の値の結果は表示しない', async () => {
+    const user = userEvent.setup();
+    const first = Promise.withResolvers<Availability>();
+    vi.mocked(checkUserNameAvailability).mockReturnValueOnce(first.promise);
+    render(<Step1Default />);
+    const userName = screen.getByLabelText(/ユーザーID/);
+
+    await user.click(userName);
+    await user.tab();
+    await user.type(userName, '2');
+    await user.tab();
+    await waitFor(() => expect(userNameStatus()).toHaveTextContent('使用可能'));
+
+    await act(async () => first.resolve(ok(false)));
+    expect(userNameStatus()).toHaveTextContent('使用可能');
+  });
+
+  it(
+    'ユーザーIDを確かめられなくても次へ進め、重複は登録を押したときに分かる',
+    { meta: { criteria: ['profile.signup.user-name-check-failed'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const fail of [
+        () =>
+          vi.mocked(checkUserNameAvailability).mockResolvedValueOnce(err(null)),
+        () =>
+          vi
+            .mocked(checkUserNameAvailability)
+            .mockRejectedValueOnce(new Error('TypeError: Failed to fetch')),
+      ]) {
+        fail();
+        vi.mocked(registerUser).mockResolvedValueOnce({
+          success: false,
+          error: TAKEN,
+          field: 'userName',
+        });
+        const { unmount } = render(<Step1Default />);
+        await user.click(screen.getByLabelText(/ユーザーID/));
+        await user.tab();
+        await waitFor(() => expect(userNameStatus()).toBeEmptyDOMElement());
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: '次へ' }));
+        await user.click(
+          await screen.findByRole('button', { name: 'スキップ' }),
+        );
+        await user.click(
+          await screen.findByRole('button', { name: '受け取る' }),
+        );
+
+        const userName = await screen.findByLabelText(/ユーザーID/);
+        expect(screen.getByRole('alert')).toHaveTextContent(TAKEN);
+        expect(userName).toHaveValue('taro_trpg');
+        expect(userName).toHaveFocus();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    'スキップと登録の結果を、読み上げられる1つの要素の文言で知らせ、登録の失敗は警告にする',
+    { meta: { criteria: ['profile.a11y.signup-announced'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(registerUser).mockResolvedValueOnce({
+        success: false,
+        error: 'ユーザー登録に失敗しました',
+      });
+      render(<Step2Default />);
+      const announced = screen.getByRole('status');
+      expect(announced).toBeEmptyDOMElement();
+
+      await user.click(screen.getByRole('button', { name: 'スキップ' }));
+      await waitFor(() =>
+        expect(announced).toHaveTextContent('追加情報をスキップしました'),
+      );
+
+      await user.click(await screen.findByRole('button', { name: '受け取る' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'ユーザー登録に失敗しました',
+      );
+      // 同じ文のままだと、もう一度スキップしても読み上げられない
+      expect(announced).toBeEmptyDOMElement();
+
+      await user.click(await screen.findByRole('button', { name: '受け取る' }));
+      await waitFor(() =>
+        expect(announced).toHaveTextContent('登録が完了しました！'),
+      );
+      expect(announced).toBeInTheDocument();
+    },
+  );
 
   it('追加情報に自己紹介と好きなシナリオだけを表示する', () => {
     render(<Step2Default />);
@@ -365,9 +525,13 @@ describe('SignupModal', () => {
         favoriteScenarios: '狂気山脈、悪霊の家',
         discordDmEnabled: true,
       });
-      expect(screen.getByRole('status')).toHaveTextContent(
-        '登録が完了しました！プロフィールはいつでも編集できます',
-      );
+      const dialog = screen.getByRole('dialog');
+      expect(
+        within(dialog).getByText('プロフィールはいつでも編集できます'),
+      ).toBeVisible();
+      expect(
+        within(dialog).getAllByText('登録が完了しました！').at(-1),
+      ).toBeVisible();
       await waitFor(() => expect(start).toHaveFocus());
     },
   );

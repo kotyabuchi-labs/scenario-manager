@@ -14,6 +14,7 @@ import { SignupNotification } from './SignupNotification';
 import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
 import { signupFormSchema, signupStep2Schema } from './schema';
+import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
@@ -31,8 +32,6 @@ type SignupModalProps = {
   defaultUserName?: string;
   defaultNickname?: string;
   avatarUrl?: string;
-  isCheckingUserName?: boolean;
-  userNameAvailable?: boolean;
   initialStep?: 1 | 2 | 3 | 4;
   defaultBio?: string;
   defaultFavoriteScenarios?: string;
@@ -63,8 +62,6 @@ export const SignupModal = ({
   defaultUserName = '',
   defaultNickname = '',
   avatarUrl,
-  isCheckingUserName = false,
-  userNameAvailable,
   initialStep = 1,
   defaultBio = '',
   defaultFavoriteScenarios = '',
@@ -72,6 +69,8 @@ export const SignupModal = ({
 }: SignupModalProps) => {
   const [step, setStep] = useState(initialStep);
   const [serverError, setServerError] = useState<string | null>(null);
+  /** 画面が変わったことを、フォーカスの移動とは別に読み上げる文。 */
+  const [announcement, setAnnouncement] = useState('');
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [isSubmitting, startTransition] = useTransition();
   const previousStep = useRef(step);
@@ -110,16 +109,19 @@ export const SignupModal = ({
   });
 
   const handleStep2Submit = step2Form.handleSubmit(() => {
+    setAnnouncement('');
     setStep(3);
   });
   const handleSkip = () => {
     step2Form.reset({ bio: '', favoriteScenarios: '' });
+    setAnnouncement('追加情報をスキップしました');
     setStep(3);
   };
 
   const handleAnswer = (discordDmEnabled: boolean) => {
     if (isSubmitting) return;
     setServerError(null);
+    setAnnouncement('');
     setAnswer(discordDmEnabled);
 
     startTransition(async () => {
@@ -138,6 +140,7 @@ export const SignupModal = ({
           }
           return;
         }
+        setAnnouncement('登録が完了しました！');
         setStep(4);
       } catch {
         setServerError('ユーザー登録に失敗しました');
@@ -147,6 +150,7 @@ export const SignupModal = ({
 
   const handleNotificationBack = () => {
     setServerError(null);
+    setAnnouncement('');
     setStep(2);
   };
 
@@ -165,8 +169,6 @@ export const SignupModal = ({
             formId={formId}
             onSubmit={handleStep1Submit}
             avatarUrl={avatarUrl}
-            isCheckingUserName={isCheckingUserName}
-            userNameAvailable={userNameAvailable}
           />
         );
       case 2:
@@ -224,6 +226,7 @@ export const SignupModal = ({
       alert={serverError}
       footer={renderFooter()}
     >
+      <output className={styles.visuallyHidden}>{announcement}</output>
       {step !== 4 && <SignupSteps step={step} />}
       {renderContent()}
     </Modal>
