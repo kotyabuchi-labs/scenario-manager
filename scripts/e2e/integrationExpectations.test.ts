@@ -10,7 +10,7 @@ describe('integration必要集合', () => {
   it('実台帳の286条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(286);
+    expect(expected).toHaveLength(288);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -210,6 +210,7 @@ describe('integration必要集合', () => {
     'signup-input-rules',
     'signup-guest-deny',
     'signup-persists',
+    'signup-atomic',
     'signup-own-account',
     'signup-user-name-check',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
