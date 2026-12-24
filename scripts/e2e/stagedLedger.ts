@@ -22,7 +22,6 @@ const EXCLUDED_FILES = new Set([
   'README.md',
   'schema.ts',
   'impact-rules.json',
-  'inventory.generated.json',
   'legacy-execution.json',
   'legacy-tests.generated.json',
   'migrations.json',
