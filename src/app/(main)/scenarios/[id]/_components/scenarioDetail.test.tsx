@@ -35,12 +35,11 @@ import { setupScenarioBrowse } from '@/__tests__/helpers/scenarioBrowse';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { getCurrentUser } from '@/db/currentUser';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
-import type { UserRow } from '@/db/helpers';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type {
   ReviewWithUser,
@@ -49,21 +48,17 @@ import type {
   VideoLinkWithSession,
 } from '../interface';
 
-const { useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
+const { useAuth, signInWithOAuth } = vi.hoisted(() => ({
   useAuth: vi.fn(),
-  getUser: vi.fn(),
   signInWithOAuth: vi.fn(),
 }));
 vi.mock('../adapter');
 vi.mock('../actions');
-vi.mock('@/db/currentUser');
+vi.mock('@/lib/currentUser');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-}));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
@@ -111,8 +106,11 @@ const buildDetail = ({
     isAuthenticated: isLoggedIn,
     isNewUser: false,
   });
-  getUser.mockResolvedValue({ data: { user: viewer }, error: null });
-  vi.mocked(getCurrentUser).mockResolvedValue(ok(viewer as UserRow | null));
+  vi.mocked(getCurrentUserId).mockResolvedValue(
+    isNil(viewer)
+      ? err({ reason: 'unauthenticated', message: 'ログインが必要です' })
+      : ok(viewer.userId),
+  );
   vi.mocked(adapter.getScenarioDetail).mockResolvedValue(
     ok({ ...scenarioFixture, ...scenario }),
   );

@@ -4,10 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
-import { checkScenarioCreation } from '../scenarioCreationCheck';
+import {
+  checkScenarioCreation,
+  failScenarioCreation,
+} from '../scenarioCreationCheck';
 
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioFormValues } from './_components/schema';
 
 type CreateScenarioResult = {
@@ -19,11 +23,9 @@ type CreateScenarioResult = {
  */
 export const createScenarioAction = async (
   input: ScenarioFormValues,
-): Promise<Result<CreateScenarioResult>> => {
+): Promise<Result<CreateScenarioResult, SaveFailure>> => {
   const checkResult = await checkScenarioCreation(input, 'manual');
-  if (!checkResult.success) {
-    return err(checkResult.error);
-  }
+  if (!checkResult.success) return checkResult;
 
   const { userId, data } = checkResult.data;
 
@@ -34,11 +36,11 @@ export const createScenarioAction = async (
     });
 
     if (!urlDuplicateResult.success) {
-      return err(urlDuplicateResult.error);
+      return failScenarioCreation(urlDuplicateResult.error);
     }
 
     if (urlDuplicateResult.data.isDuplicate) {
-      return err(new Error('この配布URLのシナリオは既に登録されています'));
+      return err({ message: 'この配布URLのシナリオは既に登録されています' });
     }
   }
 
@@ -62,7 +64,7 @@ export const createScenarioAction = async (
   );
 
   if (!createResult.success) {
-    return err(createResult.error);
+    return failScenarioCreation(createResult.error);
   }
 
   // キャッシュの再検証

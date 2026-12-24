@@ -6,6 +6,7 @@ import {
 } from './talto-parser';
 import { validateScenarioUrl } from './url-validator';
 
+import { userFacingError } from '@/lib/actionFailure';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ParsedScenario } from './types';
@@ -57,7 +58,7 @@ export const fetchAndParseScenario = async (
 const parseTalto = async (url: URL): Promise<Result<ParsedScenario>> => {
   const projectId = extractTaltoProjectId(url.href);
   if (!projectId) {
-    return err(new Error('TALTOのシナリオURLの形式が正しくありません'));
+    return err(userFacingError('TALTOのシナリオURLの形式が正しくありません'));
   }
 
   const data = await fetchTaltoProject(projectId);

@@ -2,6 +2,7 @@ import { expect, mocked, waitFor, within } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
+import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
 import {
   boothParsed,
   emptyParsed,
@@ -13,6 +14,7 @@ import {
   createImportedScenarioAction,
   parseScenarioUrlAction,
 } from './actions';
+import { SCENARIO_PARSE_FAILED_MESSAGE } from './parseFailedMessage';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { err, ok } from '@/types/result';
@@ -122,13 +124,13 @@ export const AutoParseFailed: Story = {
   args: { initialUrl: boothUrl },
   beforeEach: () => {
     mocked(parseScenarioUrlAction).mockResolvedValue(
-      err(new Error('ページを読み込めませんでした')),
+      err({ message: SCENARIO_PARSE_FAILED_MESSAGE }),
     );
   },
   play: async ({ canvas }) => {
     const alert = await canvas.findByTestId('auto-parse-error');
     await expect(alert).toBeVisible();
-    await expect(alert).toHaveTextContent('ページを読み込めませんでした');
+    await expect(alert).toHaveTextContent(SCENARIO_PARSE_FAILED_MESSAGE);
     await waitFor(() => expect(alert).toHaveFocus());
     const input = canvas.getByRole('textbox', { name: /^シナリオURL/ });
     await expect(input).toHaveValue(boothUrl);
@@ -218,7 +220,7 @@ export const SubmitFailed: Story = {
   beforeEach: () => {
     mockBoothParse();
     mocked(createImportedScenarioAction).mockResolvedValue(
-      err(new Error('登録に失敗しました')),
+      err({ message: SCENARIO_CREATE_FAILED_MESSAGE }),
     );
   },
   play: async (context) => {
@@ -233,7 +235,7 @@ export const SubmitFailed: Story = {
     await userEvent.click(form.getByRole('radio', { name: '秘匿' }));
     await userEvent.click(form.getByRole('button', { name: 'この内容で登録' }));
 
-    const message = await canvas.findByText('登録に失敗しました');
+    const message = await canvas.findByText(SCENARIO_CREATE_FAILED_MESSAGE);
     await waitFor(() => expect(message).toBeVisible());
   },
 };
