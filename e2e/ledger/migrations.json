@@ -1120,6 +1120,22 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "b230e108196566595240dc7165bd79d350112ac2",
+      "policy": [
+        {
+          "deltaId": "6bf96e444877daa8a5f461a53a09f810b94198179f6526c379d7a56b694ef33d",
+          "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        },
+        {
+          "deltaId": "f6184ed29b785728c46f83537c8eecf315cff11c6f737d76da40f12a4dc528c7",
+          "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        }
+      ],
+      "legacy": []
     }
   ]
 }
