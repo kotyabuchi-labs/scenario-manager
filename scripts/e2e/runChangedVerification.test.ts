@@ -7,6 +7,7 @@ import { emptyCriteriaCoverage } from './fixtures/criteria';
 import {
   calendarFile,
   impactFixture,
+  inventoryFixture,
   snapshotFixture,
 } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
@@ -143,6 +144,7 @@ const prepare = (path: string, forceFull = false) => {
     },
     eventPolicy: undefined,
     prepared,
+    inventory: inventoryFixture(),
     capture: { snapshot },
     graph: fixture.graph,
     rules: fixture.rules,

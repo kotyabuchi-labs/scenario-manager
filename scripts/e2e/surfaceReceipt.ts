@@ -8,7 +8,7 @@ import {
 } from './baseline';
 import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import { gitShaSchema } from './gitObjects';
-import { inventorySchema, inventoryV1Schema } from './inventorySchema';
+import { inventoryV1Schema } from './inventorySchema';
 import { parseArtifact } from './ledgerArtifacts';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
 import { legacyManifestSchema } from './legacy';
@@ -39,6 +39,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { InputFingerprint } from './fingerprint';
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { Inventory } from './inventorySchema';
 import type { SurfaceV1Artifacts } from './surfaceMigrationObservation';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
@@ -59,12 +60,13 @@ export const surfaceReceiptSchema = z.strictObject({
 
 type SurfaceReceipt = z.infer<typeof surfaceReceiptSchema>;
 
-/** plannerのVFS再抽出を重ねず、固定Git成果物・承認と静的証跡を独立照合する。 */
+/** 固定Git成果物・承認と静的証跡を独立照合する。inventoryは呼び出し側が固定checkoutから抽出して渡す。 */
 export const assertSurfaceReceipt = ({
   root,
   policy,
   report,
   artifacts,
+  inventory,
   inputs,
   bootstrapApproval,
   ledgerRebaselineApproval,
@@ -73,6 +75,7 @@ export const assertSurfaceReceipt = ({
   policy: GithubEventPolicy;
   report: SurfaceReceipt & { base: string; baselineDigest: string };
   artifacts: SurfaceV1Artifacts;
+  inventory: Inventory;
   inputs?: InputFingerprint;
   bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
@@ -91,7 +94,6 @@ export const assertSurfaceReceipt = ({
     saved.migration.ruleDigest !== SURFACE_RULE_DIGEST
   )
     throw new Error('CI静的証跡と固定HEADのUI不足・移行記録が一致しません。');
-  const current = inventorySchema.parse(read(head, artifacts.inventory));
   const previous = readSurfaceStateAtRevision(root, base);
   if (!isNil(previous)) {
     if (
@@ -100,7 +102,6 @@ export const assertSurfaceReceipt = ({
       !isNil(report.surfaceMigrationHistory)
     )
       throw new Error('移行済みの比較元をUI初期移行として扱えません。');
-    if (base !== head) inventorySchema.parse(read(base, artifacts.inventory));
     if (policy.event === 'push' && staticBase.kind === 'push-bootstrap') {
       verifyGithubPushBootstrapApproval(
         {
@@ -129,7 +130,7 @@ export const assertSurfaceReceipt = ({
         root,
         base,
         head,
-        analysis: current.surfaceAnalysis,
+        analysis: inventory.surfaceAnalysis,
       }),
     });
     const previousCore = baselineSchema.parse(read(base, artifacts.baseline));
@@ -172,7 +173,7 @@ export const assertSurfaceReceipt = ({
       throw new Error('通常のUI初期移行に履歴証跡を指定できません。');
     if (
       saved.migration.newObservationDigest !==
-        surfaceObservationDigest(current) ||
+        surfaceObservationDigest(inventory) ||
       saved.migration.newPendingDigest !== pendingDigest
     )
       throw new Error('CI初期UI移行の現在の観測が一致しません。');
