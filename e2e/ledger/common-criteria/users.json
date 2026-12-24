@@ -169,6 +169,13 @@
     }
   },
   {
+    "target": "surface:91eb3805be815595a0eae2f1f7957edf24aa808a15d3c5a16c72ec15dcd64502",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx"
+    }
+  },
+  {
     "target": "surface:b8efdf908e3d131593efdeea1713acf551659f3231f8cd4258a05b11d3aba890",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",

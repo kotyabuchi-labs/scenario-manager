@@ -1,0 +1,35 @@
+[
+  {
+    "target": "surface:91eb3805be815595a0eae2f1f7957edf24aa808a15d3c5a16c72ec15dcd64502",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "利用者の詳細Storyを1920px・390pxで開き、「役割で絞り込む」にTabで入って矢印キーを押すと、Enterを押さなくても隣の役割が選ばれ、その役割の記録だけになる。項目を押しても選べる。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-history-filter.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

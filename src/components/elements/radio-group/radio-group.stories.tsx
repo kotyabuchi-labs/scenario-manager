@@ -78,6 +78,24 @@ export const Controlled: Story = {
 };
 
 /**
+ * 1つの帯の中の切り替え
+ */
+export const Segment: Story = {
+  name: '帯の切り替え',
+  args: {
+    'aria-label': '役割で絞り込む',
+    items: [
+      { label: 'すべて', value: 'all' },
+      { label: 'GM', value: 'GM' },
+      { label: 'PL', value: 'PL' },
+    ],
+    defaultValue: 'all',
+    variant: 'segment',
+    name: 'role',
+  },
+};
+
+/**
  * 一部無効な選択肢
  */
 export const WithDisabledItems: Story = {

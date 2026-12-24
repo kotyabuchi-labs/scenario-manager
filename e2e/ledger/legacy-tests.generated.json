@@ -11359,6 +11359,40 @@
       "caseId": "storybook-sessions-browse-compact-retry",
       "variant": "detail-open-retry-1920",
       "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-history-filter.spec.ts",
+      "titlePath": [
+        "遊んだセッションの役割は、矢印キーだけでも、押しても選べる（desktop-1920）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-history-filter.spec.ts\",[\"遊んだセッションの役割は、矢印キーだけでも、押しても選べる（desktop-1920）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "43ac84a16d83b02b1ff14893ebe3d90c38af93fff9ba806fe0d2e8f79bf050a8",
+      "serialGroup": null,
+      "caseId": "storybook-user-history-role-filter",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-history-filter.spec.ts",
+      "titlePath": [
+        "遊んだセッションの役割は、矢印キーだけでも、押しても選べる（mobile-390）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-history-filter.spec.ts\",[\"遊んだセッションの役割は、矢印キーだけでも、押しても選べる（mobile-390）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "43ac84a16d83b02b1ff14893ebe3d90c38af93fff9ba806fe0d2e8f79bf050a8",
+      "serialGroup": null,
+      "caseId": "storybook-user-history-role-filter",
+      "variant": "mobile-390",
+      "binding": "main"
     }
   ],
   "setups": [],
