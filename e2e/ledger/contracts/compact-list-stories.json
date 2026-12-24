@@ -106,7 +106,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの募集の縮めた一覧Storyで「絞り込み」を押すと絞り込みのダイアログが開き、Escか下のボタンで閉じるとボタンが閉じた状態に戻る。1920pxの募集詳細Storyでは、ダイアログが左の一覧と同じ位置に重なって右の詳細を操作でき、Esc・閉じるボタン・「この条件で表示」・外側の余白のどれで閉じても「絞り込み」にフォーカスが戻る。Tabで詳細へ移ったときは閉じず、選んだ条件が残る。",
+        "expectation": "1920pxの募集の縮めた一覧Storyで「絞り込み」を押すと絞り込みのダイアログが開き、Escか下のボタンで閉じるとボタンが閉じた状態に戻る。1920pxの募集詳細Storyでは、ダイアログが左の一覧と同じ位置に重なり、Esc・閉じるボタン・「この条件で表示」のどれで閉じても「絞り込み」にフォーカスが戻る。右の詳細の余白を押す・入力欄に入力する・Tabで詳細へ移るときは閉じず、選んだ条件が残る。",
         "basis": [
           ".claude/requirements/requirements-recruitments.md",
           ".storybook/tests/recruitment-compact-filter.spec.ts",

@@ -6,6 +6,7 @@ import {
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
@@ -35,8 +36,7 @@ export const getDashboardUser = cache(
   > => {
     try {
       const supabase = await createDbClient();
-      const { data, error } = await supabase
-        .rpc('get_current_user')
+      const { data, error } = await selectCurrentUser(supabase)
         .select('user_id, nickname, image')
         .single();
 

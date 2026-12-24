@@ -8,9 +8,17 @@ import {
   approvalRequestSchema,
 } from './ledgerRebaseline';
 import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
-import { verificationContextSchema } from './verificationSchema';
+import { verificationTestKey } from './verificationPlan';
+import {
+  verificationAttemptSchema,
+  verificationContextSchema,
+  verificationReportSchema,
+} from './verificationSchema';
 
-import type { VerificationPlan } from './verificationSchema';
+import type {
+  VerificationPlan,
+  VerificationStageResult,
+} from './verificationSchema';
 
 export const ciJobSchema = z.enum([
   'plan',
@@ -47,6 +55,9 @@ const failedTestSchema = z.strictObject({
   // 実行環境の場所を出さないよう、プロジェクト内の相対パスだけを受け入れる。
   file: failedTestText.regex(/^(?![\\/])(?![A-Za-z]:)/u),
   titlePath: z.array(failedTestText).min(1).max(MAX_FAILED_TEST_TITLES),
+  // 時間切れか途中の失敗かと、どの行で落ちたか。分からないときは出さない。
+  status: verificationAttemptSchema.shape.status.optional(),
+  failedAt: verificationAttemptSchema.shape.failedAt,
 });
 const ciProgressSchema = z.strictObject({
   phase: ciPhaseSchema,
@@ -122,14 +133,38 @@ export const advanceCiProgress = (
 const clipText = (value: string) =>
   [...value].slice(0, MAX_FAILED_TEST_TEXT).join('');
 
+const findFailedAttempts = (
+  stages: readonly Pick<VerificationStageResult, 'report'>[],
+) =>
+  new Map(
+    stages.flatMap(({ report }) => {
+      const parsed = verificationReportSchema.safeParse(report);
+      if (!parsed.success) return [];
+      return parsed.data.tests.flatMap((test) => {
+        const attempt = test.results.find(({ errorCount }) => errorCount > 0);
+        return isNil(attempt)
+          ? []
+          : [
+              [
+                verificationTestKey(parsed.data.profile, test),
+                attempt,
+              ] as const,
+            ];
+      });
+    }),
+  );
+
 /**
  * 実行して落ちたテストを、計画で宣言済みのものに限って公開診断の形にする。
- * 名前は列挙時の宣言（リポジトリのテスト定義）から取り、実行時の出力やエラー本文は使わない。
+ * 名前は列挙時の宣言（リポジトリのテスト定義）から取る。
+ * 実行結果からは終わり方と落ちた行だけを取り、出力やエラー本文は使わない。
  */
 export const toPublicFailedTests = (
   issues: readonly { code: string; subject: string }[],
   plan: Pick<VerificationPlan, 'requirements' | 'allowedExtraTests'>,
+  stages: readonly Pick<VerificationStageResult, 'report'>[],
 ) => {
+  const attempts = findFailedAttempts(stages);
   const declared = new Map(
     [...plan.requirements, ...plan.allowedExtraTests].map((entry) => [
       entry.key,
@@ -144,6 +179,7 @@ export const toPublicFailedTests = (
     const entry = declared.get(subject);
     if (!failure.success || isNil(entry) || reported.has(subject)) continue;
     reported.add(subject);
+    const attempt = attempts.get(subject);
     const failedTest = failedTestSchema.safeParse({
       code: failure.data,
       profile: entry.profile,
@@ -152,6 +188,8 @@ export const toPublicFailedTests = (
       titlePath: entry.test.titlePath
         .slice(-MAX_FAILED_TEST_TITLES)
         .map(clipText),
+      status: attempt?.status,
+      failedAt: attempt?.failedAt,
     });
     if (failedTest.success) failedTests.push(failedTest.data);
   }

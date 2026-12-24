@@ -25,14 +25,29 @@ test.describe('シナリオ詳細 認証済みアクション', () => {
         '@binding:main',
       ],
     },
-    async ({ page }) => {
-      const detail = new ScenarioDetailPage(page);
-      const favoriteButton = detail.article.getByRole('button', {
-        name: 'お気に入り',
-        exact: true,
-      });
-      await expect(favoriteButton).toBeVisible();
-      await expect(favoriteButton).toBeEnabled();
+    async ({ page }, testInfo) => {
+      // PC とスマホは同じ利用者で同時に流れるので、押下状態が競合しないよう別のシナリオを開く
+      if (testInfo.project.name.startsWith('mobile')) {
+        const scenariosPage = new ScenariosPage(page);
+        await scenariosPage.goto('?sort=oldest');
+        await scenariosPage.clickScenarioCard(0);
+        await page.waitForURL(/\/scenarios\/01[A-Za-z0-9]{24}/);
+      }
+      const { favoriteToggle } = new ScenarioDetailPage(page);
+      await expect(favoriteToggle).toBeVisible();
+      await expect(favoriteToggle).toBeEnabled();
+
+      // 付ける・外すの両方向で、再読み込み後も押下状態が残ることを確かめる。最後は元に戻る
+      const initialPressed = await favoriteToggle.getAttribute('aria-pressed');
+      for (const pressed of initialPressed === 'true'
+        ? ['false', 'true']
+        : ['true', 'false']) {
+        await favoriteToggle.click();
+        await expect(favoriteToggle).toHaveAttribute('aria-pressed', pressed);
+        await expect(favoriteToggle).toHaveAttribute('aria-busy', 'false');
+        await page.reload();
+        await expect(favoriteToggle).toHaveAttribute('aria-pressed', pressed);
+      }
     },
   );
 
@@ -53,6 +68,13 @@ test.describe('シナリオ詳細 認証済みアクション', () => {
         'href',
         `/sessions/new?scenarioId=${scenarioId}`,
       );
+      await createSessionLink.click();
+      await expect(page).toHaveURL(
+        new RegExp(`/sessions/new\\?scenarioId=${scenarioId}$`),
+      );
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'セッションを作成' }),
+      ).toBeVisible();
     },
   );
 
@@ -136,9 +158,7 @@ test.describe('シナリオ詳細 認証済みアクション', () => {
     },
     async ({ page }) => {
       // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
-      await expect(
-        page.getByRole('status', { name: /読み込み中/ }),
-      ).toHaveCount(0);
+      await expect(new ScenarioDetailPage(page).title).toBeVisible();
       const results = await new AxeBuilder({ page })
         .include('header')
         .include('main')

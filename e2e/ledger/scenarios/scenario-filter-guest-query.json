@@ -231,7 +231,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.access.guest-category-prompts-login",
+          "scenarios.browse.access.guest-category-counts",
+          "scenarios.browse.access.guest-category-url"
+        ]
       }
     ]
   }

@@ -12,6 +12,7 @@ import { assertActorIdentity } from '../../../e2e/fixtures/authState';
 import { cleanupFixture } from '../../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
 import { createNotificationFixture } from '../../../e2e/fixtures/notification';
+import { createScenarioSearchFixture } from '../../../e2e/fixtures/scenarioSearch';
 import { createSessionApplicationFixture } from '../../../e2e/fixtures/sessionApplication';
 import { createSessionFixture } from '../../../e2e/fixtures/sessions';
 import { readEnvironmentCredentials } from '../../../scripts/e2e/environmentCredentials';
@@ -40,17 +41,10 @@ export const readIntegrationConnection = () => {
   return readEnvironmentCredentials(process.cwd(), file);
 };
 
-/**
- * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
- * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
- */
-export const setSessionNotificationsCreatedAt = async (
-  sessionId: string,
-  type: Database['public']['Enums']['notification_type'],
-  createdAt: Date,
-) => {
+/** 利用者の権限を通さずに専用 DB を読み書きする、管理用の接続。 */
+export const createIntegrationAdminClient = () => {
   const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
+  return createClient<Database>(
     connection.manifest.apiUrl,
     connection.serviceRoleKey,
     {
@@ -61,7 +55,18 @@ export const setSessionNotificationsCreatedAt = async (
       },
     },
   );
-  const { data, error } = await admin
+};
+
+/**
+ * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
+ * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
+ */
+export const setSessionNotificationsCreatedAt = async (
+  sessionId: string,
+  type: Database['public']['Enums']['notification_type'],
+  createdAt: Date,
+) => {
+  const { data, error } = await createIntegrationAdminClient()
     .from('notifications')
     .update({ created_at: createdAt.toISOString() })
     .eq('session_id', sessionId)
@@ -339,6 +344,27 @@ export const readOtherUsersNotifications = async (
   return notifications.flat();
 };
 
+const createScenarioSearchRuntimeFixture = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+  seed: Parameters<typeof createScenarioSearchFixture>[3],
+  evidence: IntegrationAttemptMeta,
+) => {
+  const actors = await createCaseActors(connection, journal);
+  evidence.actors = Object.values(actors).map((actor) => actor.identity);
+  const search = await createScenarioSearchFixture(
+    connection,
+    journal,
+    actors,
+    seed,
+  );
+  return { actors, search, journal };
+};
+
+type ScenarioSearchIntegrationFixture = Awaited<
+  ReturnType<typeof createScenarioSearchRuntimeFixture>
+>;
+
 type IntegrationOperator = Parameters<typeof withIntegrationRequest>[0];
 /**
  * 台帳の execution の actorBindings と同じ組。役割（role）を、どの利用者（actor）が受け持つか。
@@ -513,8 +539,24 @@ export const withNotificationIntegrationFixture = (
       createNotificationRuntimeFixture(connection, journal, options, evidence),
   );
 
+/** シナリオ検索integrationを既存の所有・認証・証跡境界で実行する。 */
+export const withScenarioSearchIntegrationFixture = (
+  context: TestContext,
+  bindings: IntegrationBindings<keyof CaseActors>,
+  seed: Parameters<typeof createScenarioSearchFixture>[3],
+  operation: IntegrationOperation<ScenarioSearchIntegrationFixture>,
+) =>
+  withOwnedIntegrationFixture(
+    context,
+    bindings,
+    operation,
+    (connection, journal, evidence) =>
+      createScenarioSearchRuntimeFixture(connection, journal, seed, evidence),
+  );
+
 export type {
   IntegrationFixture,
   NotificationIntegrationFixture,
   NotificationUser,
+  ScenarioSearchIntegrationFixture,
 };

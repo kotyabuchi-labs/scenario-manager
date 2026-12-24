@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test } from '@playwright/test';
 
+import { ScenarioDetailPage } from './pages/scenario-detail-page';
 import { ScenariosPage } from './pages/scenarios-page';
 
 /**
@@ -118,9 +119,7 @@ test.describe('アクセシビリティ', () => {
       await scenariosPage.clickScenarioCard(0);
       await page.waitForURL(/\/scenarios\/01[A-Za-z0-9]{24}/);
       // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
-      await expect(
-        page.getByRole('status', { name: /読み込み中/ }),
-      ).toHaveCount(0);
+      await expect(new ScenarioDetailPage(page).title).toBeVisible();
       const results = await a11yScope(page).analyze();
       expect(results.violations).toEqual([]);
     },

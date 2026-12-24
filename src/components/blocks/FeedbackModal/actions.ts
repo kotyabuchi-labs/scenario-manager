@@ -15,6 +15,7 @@ import {
   updateFeedback,
 } from '@/app/(main)/feedback/adapter';
 import { Roles } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 import {
   deleteScreenshot,
@@ -64,8 +65,7 @@ export const createFeedbackAction = async (
   }
 
   // ユーザーIDとロールを取得
-  const { data: user } = await supabase
-    .rpc('get_current_user')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id, role')
     .maybeSingle();
 
@@ -166,8 +166,7 @@ export const updateFeedbackAction = async (
   }
 
   // ユーザーIDを取得
-  const { data: user } = await supabase
-    .rpc('get_current_user')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id')
     .maybeSingle();
 
@@ -206,8 +205,7 @@ export const checkRateLimitAction = async (): Promise<
     return err(new Error('ログインが必要です'));
   }
 
-  const { data: user } = await supabase
-    .rpc('get_current_user')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id, role')
     .maybeSingle();
 

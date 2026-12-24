@@ -14,7 +14,7 @@
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
-| `criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 満たすテストがない active の criteria の ID |
+| `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
 | `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
 | `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
 
@@ -394,13 +394,13 @@ it(
 - テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。
 - 必ず流れるテストだけを数える。置けるのは、ファイルの直下か、`describe('名前', () => { … })` の直下だけ。修飾した suite（`describe.each`・`describe.skip` など）や別名の suite（`const describeIfKey = … ? describe : describe.skip`）の中、条件・繰り返し・ほかの関数の中、suite の途中で `return` したあと、options の `skip`・`only`・`todo`・`fails` は使えない。実行関数はその場に書き、中で `ctx.skip()` を呼ばない（`ctx` をほかの関数へ渡す・分解するのも、skip しないと読み取れないので使えない）。
 
-### 不足の基準を更新する（`criteria-pending.json`）
+### 不足の基準を更新する（`criteria-pending/`）
 
-`pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending.json` から取り除く。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
+`pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending/` から取り除く。要件定義書 `requirements-<名前>.md` の不足は `criteria-pending/<名前>.json` に入る。並行の PR が別の要件定義書を変えても衝突しないように分けている。active の criteria（共通要件を除く）がある文書は、不足が0件でも空の配列のファイルを残す。文書を消した・名前を変えたときや、対象の criteria が無くなったときは、更新がファイルを消す。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
 
-比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準ファイルがないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
+比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準のファイルが1つもないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
 
-更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending.ids` に出る。
+更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending` に要件定義書の名前ごとに出る。
 
 ### 共通要件を入口ごとに確かめる（`common-criteria/`）
 

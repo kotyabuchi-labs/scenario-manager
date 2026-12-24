@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PUBLIC_SEARCH_KEYWORD_MAX_LENGTH } from '@/app/(main)/sessions/publicSearchKeyword';
 import {
   PUBLIC_SEARCH_PHASES,
   publicSessionPhaseSchema,
@@ -11,7 +12,12 @@ export const searchFormSchema = z
     phases: z.array(publicSessionPhaseSchema),
     dateFrom: z.string().optional(),
     dateTo: z.string().optional(),
-    q: z.string(),
+    q: z
+      .string()
+      .max(
+        PUBLIC_SEARCH_KEYWORD_MAX_LENGTH,
+        `キーワードは${PUBLIC_SEARCH_KEYWORD_MAX_LENGTH}文字以内で入力してください`,
+      ),
   })
   .refine(
     (data) => {
@@ -30,6 +36,9 @@ export const searchFormSchema = z
       path: ['dateFrom'],
     },
   );
+
+/** URL の条件を API が受け付けず、一覧を取得できないときの案内。 */
+export const INVALID_SEARCH_MESSAGE = `この検索条件では一覧を表示できません。キーワード（${PUBLIC_SEARCH_KEYWORD_MAX_LENGTH}文字以内）や開催日などの条件を見直してください。`;
 
 export type SearchFormValues = z.infer<typeof searchFormSchema>;
 

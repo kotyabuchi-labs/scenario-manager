@@ -4,7 +4,10 @@ import {
   readVerificationContext,
   verificationStagePath,
 } from '../verificationContext';
-import { verificationReportSchema } from '../verificationSchema';
+import {
+  failureLocationSchema,
+  verificationReportSchema,
+} from '../verificationSchema';
 
 import { realpathSync, writeFileSync } from 'node:fs';
 import { isAbsolute, relative, sep } from 'node:path';
@@ -94,6 +97,18 @@ export default class ResultsReporter implements Reporter {
     );
   }
 
+  /** 時間切れのエラーは場所を持たないことがあるため、場所の分かる最初のエラーを使う。 */
+  private failedAt(attempt: TestResult) {
+    const location = attempt.errors.find(
+      (error) => !isNil(error.location),
+    )?.location;
+    if (isNil(location)) return undefined;
+    return failureLocationSchema.safeParse({
+      file: relative(this.root, location.file).split(sep).join('/'),
+      line: location.line,
+    }).data;
+  }
+
   async onEnd(
     result: FullResult,
   ): Promise<{ status: FullResult['status'] } | undefined> {
@@ -139,6 +154,7 @@ export default class ResultsReporter implements Reporter {
               ...(this.isAssertionFailure(attempt)
                 ? { failureKind: 'assertion' }
                 : {}),
+              failedAt: this.failedAt(attempt),
             })),
           };
         }),

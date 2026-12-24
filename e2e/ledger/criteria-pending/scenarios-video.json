@@ -1,0 +1,6 @@
+[
+  "scenarios.video.access.follows-session",
+  "scenarios.video.access.read-follows-session",
+  "scenarios.video.list.empty",
+  "scenarios.video.list.load-failed"
+]

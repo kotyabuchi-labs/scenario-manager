@@ -85,6 +85,11 @@ export const Empty: Story = {
   args: { sessions: [], totalCount: 0 },
 };
 
+export const InvalidSearch: Story = {
+  name: '受け付けられない条件',
+  args: { sessions: [], totalCount: undefined, isInvalidSearch: true },
+};
+
 export const Loading: Story = {
   name: '読み込み中',
   args: {
