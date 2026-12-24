@@ -8,10 +8,7 @@
   "scenarios.browse.error.master-retry",
   "scenarios.browse.filter.lower-only-unbounded",
   "scenarios.browse.filter.slider-max-unbounded",
-  "scenarios.browse.filter.slider-on-release",
   "scenarios.browse.filter.upper-only-unbounded",
-  "scenarios.browse.keyword.unknown-name-excluded",
-  "scenarios.browse.keyword.unknown-name-included",
   "scenarios.browse.keyword.words-all",
   "scenarios.browse.limit.page-size",
   "scenarios.browse.url.back-restores-conditions"

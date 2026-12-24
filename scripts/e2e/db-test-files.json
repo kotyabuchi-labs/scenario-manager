@@ -202,6 +202,10 @@
       "reason": "Supabase SDKのfetchをスタブに固定し、利用者詳細と関連一覧の読み取り条件を検証する。"
     },
     {
+      "path": "src/app/(main)/users/[id]/userDetail.test.tsx",
+      "reason": "HTTPの応答をfetchで決めたSupabaseクライアントに差し替え、画面の表示を検証する。"
+    },
+    {
       "path": "src/lib/__tests__/currentUser.test.ts",
       "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
     },
