@@ -29,19 +29,17 @@ const DM_NOTICES = [
   },
 ] as const;
 
-type SignupNotificationProps = {
+type DiscordDmExplanationProps = {
   headingRef: Ref<HTMLHeadingElement>;
 };
 
 /** Discord の DM で届くお知らせを説明し、受け取るかを尋ねる。 */
-export const SignupNotification = ({ headingRef }: SignupNotificationProps) => (
-  <>
-    <div className={styles.notificationIntro}>
-      <h3
-        ref={headingRef}
-        tabIndex={-1}
-        className={styles.notificationQuestion}
-      >
+export const DiscordDmExplanation = ({
+  headingRef,
+}: DiscordDmExplanationProps) => (
+  <div className={styles.explanation}>
+    <div className={styles.intro}>
+      <h3 ref={headingRef} tabIndex={-1} className={styles.question}>
         DiscordのDMで通知を受け取りますか？
       </h3>
       <p>
@@ -61,13 +59,13 @@ export const SignupNotification = ({ headingRef }: SignupNotificationProps) => (
         </li>
       ))}
     </ul>
-    <p className={styles.notificationNote}>
-      <Info size={16} className={styles.notificationNoteIcon} aria-hidden />
+    <p className={styles.note}>
+      <Info size={16} className={styles.noteIcon} aria-hidden />
       <span>
         受け取らなくても、アプリはすべての機能を使えます。あとから
-        <strong className={styles.notificationNoteStrong}>設定</strong>
+        <strong className={styles.noteStrong}>設定</strong>
         の「通知」でいつでも切り替えられます。Discordのプライバシー設定によっては、DMが届かないことがあります。
       </span>
     </p>
-  </>
+  </div>
 );
