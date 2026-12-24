@@ -716,13 +716,6 @@
     "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
     "criteria": [
       {
-        "id": "common.error.action-reason",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
-      },
-      {
         "id": "common.error.api-conflict",
         "notApplicable": {
           "reason": "読み取り専用APIに要求された変更の競合はない",
@@ -837,13 +830,6 @@
         ]
       },
       {
-        "id": "common.error.atomic-operation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
-      },
-      {
         "id": "common.error.auth-distinction",
         "conditions": []
       },
@@ -852,33 +838,12 @@
         "conditions": []
       },
       {
-        "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
-      },
-      {
         "id": "common.error.diagnostic-log",
         "conditions": []
       },
       {
-        "id": "common.error.precondition-read",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
-      },
-      {
         "id": "common.error.read-result",
         "conditions": []
-      },
-      {
-        "id": "common.error.retry-duplicate",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
       },
       {
         "id": "common.error.safe-response",
@@ -887,20 +852,6 @@
       {
         "id": "common.error.visibility-unknown",
         "conditions": []
-      },
-      {
-        "id": "common.error.write-result",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
-      },
-      {
-        "id": "common.error.zero-affected",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/api/sessions/upcoming/route.ts"
-        }
       }
     ]
   },
