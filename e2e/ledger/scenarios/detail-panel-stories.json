@@ -114,6 +114,58 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "storybook-user-detail-layout-desktop",
+        "title": "PC のユーザー詳細はプロフィールを左、節を右に並べ、節の右に目次を出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.layout.pc"]
+      },
+      {
+        "caseId": "storybook-user-detail-layout-mobile",
+        "title": "スマホのユーザー詳細はプロフィールのあとに節を1列で並べ、目次を下から開く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.layout.mobile"]
+      },
+      {
         "caseId": "storybook-session-detail-scenario-link",
         "title": "セッション詳細の見出しの下にシナリオへのリンクを出す",
         "status": "implemented",

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { publicEnvironmentFailureSchema } from './environmentStartFailure';
 import { changesSchema } from './fingerprint';
 import {
   verificationContextSchema,
@@ -49,6 +50,8 @@ export const verificationReceiptSchema = z.strictObject({
           stageId: verificationContextSchema.shape.stageId,
           runId: verificationContextSchema.shape.verificationId.nullable(),
           status: text,
+          // 専用環境がテストの前に失敗したときだけ付く。
+          environmentFailure: publicEnvironmentFailureSchema.optional(),
         }),
       ),
     })
