@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LandingPage } from '../_components/landing';
 import MainLayout from './layout';
+import ProfilePage from './profile/page';
 import UserProfilePage from './users/[id]/page';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
@@ -41,16 +42,20 @@ import type { Database } from '@/db/types';
 type UserRow = Pick<
   Database['public']['Tables']['users']['Row'],
   | 'user_id'
+  | 'user_name'
   | 'discord_account_id'
   | 'nickname'
   | 'image'
   | 'role'
   | 'discord_dm_answered_at'
+  | 'discord_dm_enabled'
+  | 'bio'
+  | 'created_at'
 >;
 
 type RegisterParams = Pick<
   Database['public']['Functions']['register_current_user']['Args'],
-  'p_user_id' | 'p_nickname' | 'p_image'
+  'p_user_id' | 'p_user_name' | 'p_nickname' | 'p_image'
 >;
 
 const USER_ID = '01JABCDEFGHJKMNPQRSTVWXYZ0';
@@ -61,6 +66,12 @@ const discordAvatarUrl = (hash: string) =>
 const avatarPath = (userId: string, hash: string) =>
   `/api/avatars/${userId}/${hash}.png`;
 const ANSWERED_AT = '2026-12-24T00:00:00Z';
+/** この流れでは変わらない列 */
+const REGISTERED_FIELDS = {
+  bio: null,
+  discord_dm_enabled: false,
+  created_at: '2026-10-31T15:00:00',
+} as const satisfies Partial<UserRow>;
 const PC_WIDTH = 1280;
 const PHONE_WIDTH = 390;
 const AUTHORIZE_URL = 'https://auth.example/authorize';
@@ -130,7 +141,9 @@ const buildClient = () => ({
   rpc: (name: string, params?: RegisterParams) => {
     if (name === 'register_current_user') {
       server.row = {
+        ...REGISTERED_FIELDS,
         user_id: params?.p_user_id ?? '',
+        user_name: params?.p_user_name ?? '',
         discord_account_id: '100',
         nickname: params?.p_nickname ?? '',
         image: params?.p_image ?? null,
@@ -141,14 +154,13 @@ const buildClient = () => ({
     }
     if (name === 'record_current_user_login')
       return Promise.resolve({ error: null });
-    return {
-      select: () => ({
-        maybeSingle: async () =>
-          server.failing === 'users'
-            ? { data: null, error: { message: 'db', code: '57014' } }
-            : { data: server.isSignedIn ? server.row : null, error: null },
-      }),
+    const currentUser = {
+      maybeSingle: async () =>
+        server.failing === 'users'
+          ? { data: null, error: { message: 'db', code: '57014' } }
+          : { data: server.isSignedIn ? server.row : null, error: null },
     };
+    return { ...currentUser, select: () => currentUser };
   },
   from: () => ({
     update: (values: Partial<UserRow>) => ({
@@ -161,6 +173,7 @@ const buildClient = () => ({
 });
 vi.mock('@/lib/supabase/server', () => ({
   createClient: () => buildClient(),
+  createDbClient: () => buildClient(),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => buildClient(),
@@ -232,7 +245,12 @@ const openPage = async (url: string) => {
       {window.location.pathname === '/' ? (
         <LandingPage isAuthenticated={server.isSignedIn} />
       ) : (
-        await MainLayout({ children: readPage() })
+        await MainLayout({
+          children:
+            window.location.pathname === '/profile'
+              ? await ProfilePage()
+              : readPage(),
+        })
       )}
     </JotaiProvider>
   );
@@ -293,7 +311,9 @@ const register = (
   answeredAt: string | null = ANSWERED_AT,
 ) => {
   server.row = {
+    ...REGISTERED_FIELDS,
     user_id: USER_ID,
+    user_name: 'haruka',
     discord_account_id: '100',
     nickname: 'はるか',
     image,
@@ -630,6 +650,37 @@ describe('認証のあと', () => {
       expect(await screen.findByText('はるかの内容')).toBeVisible();
       expect(currentUrl()).toBe('/sessions?view=list');
       expect(await userMenu()).toBeVisible();
+    },
+  );
+
+  it(
+    '登録前にプロフィール設定を開くと、同じ URL で登録のダイアログが開き、登録を終えると編集の欄に登録した内容が入っている',
+    { meta: { criteria: ['profile.view.unregistered'] } },
+    async () => {
+      signIn();
+      const user = await openPage('/profile?from=menu#notification');
+      expect(
+        await screen.findByRole('dialog', { name: 'プロフィール設定' }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole('form', {
+          name: 'プロフィールを編集',
+          hidden: true,
+        }),
+      ).toBeNull();
+
+      await completeSignup(user);
+
+      const form = within(
+        await screen.findByRole('form', { name: 'プロフィールを編集' }),
+      );
+      expect(form.getByRole('textbox', { name: /^表示名/ })).toHaveValue(
+        'はるか',
+      );
+      expect(form.getByRole('textbox', { name: /^ユーザーID/ })).toHaveValue(
+        'haruka',
+      );
+      expect(currentUrl()).toBe('/profile?from=menu#notification');
     },
   );
 

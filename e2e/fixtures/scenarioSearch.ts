@@ -61,6 +61,8 @@ type RelatedSessionSeed = Pick<
     videos?: readonly ({ user: UserKind } & Partial<
       Pick<Tables['video_links']['Insert'], 'created_at' | 'spoiler'>
     >)[];
+    /** このセッションのリンクの表示名。URL は1件ごとに変える。 */
+    links?: readonly string[];
     /** 確定した日程の枠。早い順に書く。 */
     scheduleBlocks?: readonly TimeRange[];
     /** 参加者が出したスケジュールの枠。 */
@@ -153,6 +155,7 @@ export const createScenarioSearchFixture = async (
       participants,
       keeper = participants.find(({ type }) => type === 'KEEPER')?.user,
       videos = [],
+      links = [],
       scheduleBlocks = [],
       availability = [],
       ...session
@@ -180,6 +183,17 @@ export const createScenarioSearchFixture = async (
           user_id: userId,
           participant_type: type,
           participant_status: status,
+        }),
+      );
+    }
+    for (const label of links) {
+      const id = ulid();
+      await own({ kind: 'session_links', id, sessionId }, () =>
+        admin.from('session_links').insert({
+          link_id: id,
+          session_id: sessionId,
+          label,
+          url: `https://example.com/links/${id}`,
         }),
       );
     }

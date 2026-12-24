@@ -156,7 +156,7 @@ describe.sequential('プロフィールの更新', () => {
             'creator-only',
             getProfileViewModel,
           );
-          expect(settings?.user).toMatchObject(saved);
+          expect(settings).toMatchObject({ status: 'registered', user: saved });
           expect(
             await asUser(fixture, 'creator-only', () => openUserPage(userId)),
           ).toMatchObject(saved);
