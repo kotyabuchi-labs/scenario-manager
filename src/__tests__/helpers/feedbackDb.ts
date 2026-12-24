@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
@@ -67,6 +68,11 @@ export const seedFeedbackDb = ({
     },
     ...(isNil(respond) ? {} : { respond }),
   };
+};
+
+/** 画面を開いたまま、ログインの期限だけが切れた状態にする */
+export const expireSession = () => {
+  state = { ...state, viewer: null };
 };
 
 /** 件数だけの照会（行を求めない `.limit(0)`）か */
@@ -330,7 +336,7 @@ const buildClient = async () => {
   client.auth.getUser = async () =>
     ({
       data: { user: isNil(state.viewer) ? null : { id: 'auth-user' } },
-      error: null,
+      error: isNil(state.viewer) ? new AuthSessionMissingError() : null,
     }) as Awaited<ReturnType<typeof client.auth.getUser>>;
   return client;
 };

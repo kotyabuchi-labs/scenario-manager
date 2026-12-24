@@ -29,6 +29,11 @@ const statusItems = Object.values(FeedbackStatuses).map(({ value, label }) => ({
   label,
 }));
 
+const SAVE_RESULT_MESSAGES = {
+  success: '保存しました',
+  error: '保存に失敗しました',
+};
+
 const UNSET_PRIORITY = 'unset';
 
 const priorityItems = [
@@ -64,9 +69,9 @@ export const AdminSection = ({
   const noteId = useId();
   const isSavingRef = useRef(false);
   const [isPending, startTransition] = useTransition();
-  const [saveResult, setSaveResult] = useState<'success' | 'error' | null>(
-    null,
-  );
+  const [saveResult, setSaveResult] = useState<
+    keyof typeof SAVE_RESULT_MESSAGES | null
+  >(null);
   const {
     control,
     register,
@@ -187,16 +192,13 @@ export const AdminSection = ({
           </FormField>
 
           <div className={styles.adminSection_actions}>
-            <div>
-              <div aria-live="polite" className={styles.adminSection_result()}>
-                {saveResult === 'success' ? '保存しました' : null}
-              </div>
-              <div
-                role="alert"
-                className={styles.adminSection_result({ isError: true })}
-              >
-                {saveResult === 'error' ? '保存に失敗しました' : null}
-              </div>
+            <div
+              aria-live="polite"
+              className={styles.adminSection_result({
+                isError: saveResult === 'error',
+              })}
+            >
+              {isNil(saveResult) ? null : SAVE_RESULT_MESSAGES[saveResult]}
             </div>
             <Button
               type="submit"

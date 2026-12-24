@@ -27,10 +27,12 @@ export const feedbackTextSchema = z.object({
   ),
   title: z
     .string()
+    .trim()
     .min(1, 'タイトルを入力してください')
     .max(100, 'タイトルは100文字以内で入力してください'),
   description: z
     .string()
+    .trim()
     .min(1, '詳細を入力してください')
     .max(2000, '詳細は2000文字以内で入力してください'),
 });

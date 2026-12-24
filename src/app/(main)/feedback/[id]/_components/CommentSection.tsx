@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { createCommentAction } from '../../actions';
+import { COMMENT_FAILED_MESSAGE } from '../../messages';
 import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
 
@@ -37,27 +38,35 @@ export const CommentSection = ({
   const isModerator = user?.role === Roles.MODERATOR.value;
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [optimisticComments, addOptimisticComment] = useOptimistic(
-    comments,
-    (current, newComment: CommentWithUser) => [...current, newComment],
-  );
-  const sortedComments = [...optimisticComments].sort(
+  const sortedComments = comments.toSorted(
     (first, second) =>
       Date.parse(first.createdAt) - Date.parse(second.createdAt),
+  );
+  // 端末の時計がずれていても送ったコメントが最後に出るよう、並べたあとに足す
+  const [displayedComments, addOptimisticComment] = useOptimistic(
+    sortedComments,
+    (current, newComment: CommentWithUser) => [...current, newComment],
   );
 
   const {
     register,
     handleSubmit,
-    reset,
+    setValue,
     formState: { errors },
   } = useForm<CommentFormValues>({
     resolver: zodResolver(commentFormSchema),
     defaultValues: { content: '' },
   });
 
+  /** 送れなかった内容を入力欄に戻す */
+  const restoreContent = (content: string, message: string) => {
+    setValue('content', content);
+    setSubmitError(message);
+  };
+
   const onSubmit = ({ content }: CommentFormValues) => {
     setSubmitError(null);
+    setValue('content', '');
 
     startTransition(async () => {
       const createdAt = new Date().toISOString();
@@ -65,7 +74,7 @@ export const CommentSection = ({
         commentId: `temp-${createdAt}`,
         feedbackId,
         userId: user?.userId ?? '',
-        content: content.trim(),
+        content,
         isOfficial: isModerator,
         createdAt,
         updatedAt: createdAt,
@@ -76,11 +85,11 @@ export const CommentSection = ({
         },
       });
 
-      const result = await createCommentAction(feedbackId, content);
-      if (result.success) {
-        reset();
-      } else {
-        setSubmitError(result.error.message);
+      try {
+        const result = await createCommentAction(feedbackId, content);
+        if (!result.success) restoreContent(content, result.error.message);
+      } catch {
+        restoreContent(content, COMMENT_FAILED_MESSAGE);
       }
     });
   };
@@ -92,15 +101,15 @@ export const CommentSection = ({
           コメント
         </h2>
         <Badge size="sm" variant="muted">
-          {optimisticComments.length}件
+          {displayedComments.length}件
         </Badge>
       </div>
 
-      {sortedComments.length === 0 ? (
+      {displayedComments.length === 0 ? (
         <p className={styles.commentSection_help}>まだコメントはありません</p>
       ) : (
         <ol className={styles.commentList}>
-          {sortedComments.map((comment) => (
+          {displayedComments.map((comment) => (
             <Card asChild key={comment.commentId} padding="md" radius="md">
               <li>
                 <div className={styles.commentCard_inner}>
@@ -154,6 +163,8 @@ export const CommentSection = ({
               placeholder="議論に参加したり、応援コメントを書きましょう..."
               rows={3}
               maxLength={1000}
+              // 送れなかったときに内容を戻すので、待つ間に書いたものを上書きしない
+              readOnly={isPending}
             />
             <FieldError error={errors.content} />
             {submitError ? (

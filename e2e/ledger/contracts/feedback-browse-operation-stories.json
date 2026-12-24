@@ -32,7 +32,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのフィードバック一覧Storyで、カードの「投票する」を押すと投票済み（aria-pressed=true）になり、票数が1増える。",
+        "expectation": "1920pxのフィードバック一覧Storyで、カードの「投票する」を押すと投票済み（aria-pressed=true）になり、票数が1増える。1920pxと390pxの一覧・詳細のStoryで、押せる範囲は幅・高さとも44px以上。",
         "basis": [
           "src/app/(main)/feedback/FeedbackPage.stories.tsx",
           ".storybook/tests/feedback-browse-operations.spec.ts",
@@ -44,6 +44,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "vote-target-size",
             "actorBindings": []
           }
         ]

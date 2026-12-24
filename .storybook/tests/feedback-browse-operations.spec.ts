@@ -229,3 +229,34 @@ test(
     });
   },
 );
+
+test(
+  '投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上',
+  {
+    tag: [
+      '@case:storybook-feedback-vote-target-size',
+      '@variant:vote-target-size',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const stories = [
+      { id: 'pages-feedback-一覧--default', viewport: desktop },
+      { id: 'pages-feedback-一覧--mobile', viewport: smartphone },
+      { id: 'pages-feedback-詳細--as-user', viewport: desktop },
+      { id: 'pages-feedback-詳細--mobile', viewport: smartphone },
+    ];
+    for (const { id, viewport } of stories) {
+      await test.step(`${id}（幅${viewport.width}px）`, async () => {
+        await openStory(page, id, viewport);
+        const vote = page
+          .getByRole('button', { name: '投票する', exact: true })
+          .first();
+        await expect(vote).toBeVisible({ timeout: 15_000 });
+        const box = await vote.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+      });
+    }
+  },
+);

@@ -319,6 +319,53 @@ describe('フィードバックを送る', () => {
   );
 
   it(
+    '題名か詳細が空や空白だけだと、その欄に理由を出して最初の誤りの欄に移り、送らない',
+    { meta: { criteria: ['feedback.validation.post-required'] } },
+    async () => {
+      const TITLE_REQUIRED = 'タイトルを入力してください';
+      const DESCRIPTION_REQUIRED = '詳細を入力してください';
+      const cases = [
+        { messages: [TITLE_REQUIRED, DESCRIPTION_REQUIRED] },
+        {
+          titleText: '   ',
+          descriptionText: '本文',
+          messages: [TITLE_REQUIRED],
+        },
+        {
+          titleText: '題名',
+          descriptionText: ' {Enter} ',
+          messages: [DESCRIPTION_REQUIRED],
+        },
+      ];
+      await forEachCase(
+        cases,
+        async ({ titleText, descriptionText, messages }) => {
+          const { user, dialog, title, description, submit, reload } =
+            await openDialog();
+          if (!isNil(titleText)) await user.type(title(), titleText);
+          if (!isNil(descriptionText)) {
+            await user.type(description(), descriptionText);
+          }
+
+          await user.click(submit());
+
+          await dialog.findByText(messages[0] ?? '');
+          expect(
+            [TITLE_REQUIRED, DESCRIPTION_REQUIRED].filter(
+              (message) => !isNil(dialog.queryByText(message)),
+            ),
+          ).toEqual(messages);
+          expect(
+            messages[0] === TITLE_REQUIRED ? title() : description(),
+          ).toHaveFocus();
+          await reload();
+          await screen.findByText('0件', { selector: '[aria-live="polite"]' });
+        },
+      );
+    },
+  );
+
+  it(
     '送れなかったときは、入力を残して知らせ、もう一度送れる',
     { meta: { criteria: ['feedback.error.post-failed'] } },
     async () => {
@@ -504,6 +551,19 @@ describe('サーバーでの検証', () => {
   };
   const accepted = { isAccepted: true, postCount: 1 };
   const rejected = { isAccepted: false, postCount: 0 };
+
+  it(
+    '空白だけの題名と詳細は受け付けない',
+    { meta: { criteria: ['feedback.validation.post-required'] } },
+    async () => {
+      await forEachCase(
+        [{ title: ' \n' }, { description: '　\n ' }],
+        async (fields) => {
+          expect(await send(fields)).toEqual(rejected);
+        },
+      );
+    },
+  );
 
   it(
     '題名は100文字まで受け付ける',
