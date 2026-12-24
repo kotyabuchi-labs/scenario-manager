@@ -313,3 +313,36 @@ export const ciPartitionFixture = (
     isolatedRow,
   };
 };
+
+/** develop のキュー（static-only）の入力。差分判断は持たない。 */
+export const developQueueFixture = () => {
+  const input = ciPartitionFixture();
+  const eventPolicy = githubEventPolicySchema.parse({
+    ...input.eventPolicy,
+    event: 'merge_group',
+    eventRef: `refs/heads/gh-readonly-queue/develop/pr-42-${'b'.repeat(40)}`,
+    impactBase: null,
+    execution: 'static-only',
+  });
+  return { ...input, eventPolicy, changeDecision: null };
+};
+
+/** develop 向けの PR（direct-plus-smoke）の入力。広げなかった理由を1件持つ。 */
+export const directFixture = () => {
+  const input = ciPartitionFixture();
+  const eventPolicy = githubEventPolicySchema.parse({
+    ...input.eventPolicy,
+    execution: 'direct-plus-smoke',
+  });
+  const gap = selectionReason('UNKNOWN_DEPENDENCY', {
+    changedPaths: ['src/view.ts'],
+  });
+  const changeDecision = selectionDecisionSchema.parse({
+    ...input.changeDecision,
+    mode: 'direct',
+    reasons: [],
+    coverageGaps: [gap],
+    coverageStatus: 'insufficient',
+  });
+  return { ...input, eventPolicy, changeDecision };
+};

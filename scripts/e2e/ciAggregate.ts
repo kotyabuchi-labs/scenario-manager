@@ -27,7 +27,7 @@ export const aggregateCiVerification = async (
   onProgress?.({ phase: 'aggregate' });
   // shardのjobは、空の計画でskipした場合を集約側で作り直した計画と照合する。
   if (
-    [env.CI_PLANNER_RESULT, env.CI_FIXTURES_RESULT, env.CI_QUALITY_RESULT].some(
+    [env.CI_PLANNER_RESULT, env.CI_QUALITY_RESULT].some(
       (result) => result !== 'success',
     )
   )
@@ -42,6 +42,13 @@ export const aggregateCiVerification = async (
   };
   onProgress?.({ phase: 'context' });
   const context = await readCiContext(root, env);
+  onProgress?.({ phase: 'aggregate' });
+  // fixturesを流さないのはdevelopのキューだけ。jobの条件が崩れて両者がずれたら、どちらの向きでも失敗にする。
+  if (
+    env.CI_FIXTURES_RESULT !==
+    (context.eventPolicy.execution === 'static-only' ? 'skipped' : 'success')
+  )
+    throw new Error('CIの必須jobが成功していません。');
   onProgress?.({ phase: 'inputs' });
   const initial = await captureCiInputs(root, context.eventPolicy);
   onProgress?.({ phase: 'manifest' });

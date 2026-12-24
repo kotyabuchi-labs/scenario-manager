@@ -151,6 +151,12 @@ describe('CI planner', () => {
       workflow: setup.context.workflow,
       head: setup.context.eventPolicy.head,
       activeShards: ['storybook'],
+      selection: {
+        mode: 'docs-only',
+        requiredCount: 1,
+        coverageStatus: 'no-known-gaps',
+        coverageGapCodes: [],
+      },
     });
     expect(order).toEqual([
       'prepare',
