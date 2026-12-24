@@ -23,7 +23,7 @@ import {
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
-  recordUnconfirmedCategory,
+  recordCategoryName,
   releaseCreationLock,
 } from './repository';
 import { appIdSchema, createSessionChannelsInputSchema } from './schema';
@@ -219,8 +219,8 @@ const loadCreationContext = async (
 type CreationProgress = {
   categoryId: string | null;
   isCategoryRecorded: boolean;
-  /** 作成の応答が届かず、作れたか分からないカテゴリの名前 */
-  unconfirmedCategoryName: string | null;
+  /** 作成の応答が届かず、カテゴリを作れたか分からない */
+  isCategoryUnconfirmed: boolean;
 };
 
 /**
@@ -228,7 +228,7 @@ type CreationProgress = {
  * 作成に使った残りで、Workers 無料プランのサブリクエスト上限（50/回）に収め、
  * 利用者への返信の分を残すため
  */
-const MAX_IMMEDIATE_DELETIONS = 9;
+const MAX_IMMEDIATE_DELETIONS = 8;
 
 /**
  * 作ったカテゴリと、その中のチャンネルをすべて消せたら true。
@@ -269,19 +269,9 @@ const abandonCreation = async (
   progress: CreationProgress,
   now: Date,
 ): Promise<void> => {
-  const { categoryId, isCategoryRecorded, unconfirmedCategoryName } = progress;
-  if (!isNil(unconfirmedCategoryName)) {
-    const recorded = await recordUnconfirmedCategory(
-      env,
-      sessionId,
-      unconfirmedCategoryName,
-      now,
-    );
-    if (!recorded.success) {
-      logger.error`作れたか分からないカテゴリの記録に失敗: ${sessionId} ${recorded.error}`;
-    }
-    return;
-  }
+  const { categoryId, isCategoryRecorded, isCategoryUnconfirmed } = progress;
+  // 作る前に記録した名前で、定期処理が探して片付ける
+  if (isCategoryUnconfirmed) return;
   if (!isNil(categoryId)) {
     const recorded = await recordCategory(env, sessionId, categoryId, now);
     if (!recorded.success) {
@@ -305,15 +295,21 @@ const createChannels = async (
   progress: CreationProgress,
   now: Date,
 ): Promise<Result<{ categoryId: string; channels: StoredChannel[] }>> => {
+  // 作った後の記録も片付けもできなかったときに、定期処理が探せるように、先に名前を残す
+  const named = await recordCategoryName(
+    env,
+    input.sessionId,
+    layout.categoryName,
+    now,
+  );
+  if (!named.success) return named;
   const category = await createGuildChannel(env, input.guildId, {
     name: layout.categoryName,
     type: ChannelType.GuildCategory,
     permission_overwrites: layout.categoryOverwrites,
   });
   if (!category.success) {
-    if (isOutcomeUnknown(category.error)) {
-      progress.unconfirmedCategoryName = layout.categoryName;
-    }
+    progress.isCategoryUnconfirmed = isOutcomeUnknown(category.error);
     return category;
   }
   progress.categoryId = category.data;
@@ -469,7 +465,7 @@ export const createSessionChannels = async (
   const progress: CreationProgress = {
     categoryId: null,
     isCategoryRecorded: false,
-    unconfirmedCategoryName: null,
+    isCategoryUnconfirmed: false,
   };
   let result: Result<CreatedSessionChannels, ChannelError> = err(UNAVAILABLE);
   try {

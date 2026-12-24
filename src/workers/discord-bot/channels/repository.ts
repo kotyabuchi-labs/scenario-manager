@@ -223,10 +223,10 @@ export const recordCategory = (
   );
 
 /**
- * 作れたか分からないカテゴリの名前を記録する。
- * 定期処理が同じ名前のカテゴリを探して片付けられるようにするため
+ * これから作るカテゴリの名前を記録する。
+ * ID を記録できなくても、定期処理が同じ名前のカテゴリを探して片付けられるようにするため
  */
-export const recordUnconfirmedCategory = (
+export const recordCategoryName = (
   env: DiscordBotEnv,
   sessionId: string,
   categoryName: string,

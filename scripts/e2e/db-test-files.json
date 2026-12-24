@@ -189,6 +189,14 @@
     {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
     }
   ],
   "mockedFiles": [

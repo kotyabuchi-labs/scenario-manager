@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "6bd1cd977b753d727c7fb4e9b68ac81ee74498c1ea22af69a14ef86d583cfff5",
+    "fingerprint": "511257358d26362481c47524cfdd0d6b38eec83ab2a56bec1ce9ed2ef0c9774e",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1790,9 +1790,9 @@
       {"path": "src/workers/discord-bot/channels/maintenanceRepository.ts", "hash": "d9067cbff1959c097927b7424c56ca53a05c0adb473482b08935aa3c5a36ab38"},
       {"path": "src/workers/discord-bot/channels/members.ts", "hash": "91307816adb6793a5fc748ced2dbb35799d029ea2eb9780a202663b87b0314f7"},
       {"path": "src/workers/discord-bot/channels/permissionSync.ts", "hash": "204f131f98a85efc83ec54b7973f8e7ad3afa6b371f42ce0c2a4d8ab51e732a6"},
-      {"path": "src/workers/discord-bot/channels/repository.ts", "hash": "081a6ce0babd34d1fe7dedd390ec8ff901a7dd086b3d4fc2f40403c94fbb5158"},
+      {"path": "src/workers/discord-bot/channels/repository.ts", "hash": "853e3f8efd3852a8efb909cc43a7cf4ebcefb2faf4e7e6295f3d9fb5e92db8d0"},
       {"path": "src/workers/discord-bot/channels/schema.ts", "hash": "9ab2a19d35fab3154e3fb8df0ab40dfac2535c7f77e72c72d4bb5535769d84d8"},
-      {"path": "src/workers/discord-bot/channels/service.ts", "hash": "530d33659146c17c022e3b43ae01aa147d0fb3f7110a3bd1a54ed55a07e93f4b"},
+      {"path": "src/workers/discord-bot/channels/service.ts", "hash": "da0b8bf4b0adec2cc528933b8e2d88a382ac0198b6c2c287d2993a718350d84a"},
       {"path": "src/workers/discord-bot/channels/sync.ts", "hash": "a03f48d8bed805797c5b88c55b23c1a583e56231e1d9f34a153d2cb8ff96b76a"},
       {"path": "src/workers/discord-bot/channels/templates.ts", "hash": "98325efb698c0dea16839a0c10116d5a142ade247048b8dba4f36db9931254ee"},
       {"path": "src/workers/discord-bot/channels/types.ts", "hash": "07ee1871110952d38012ed322f481296f7a30d5f4abe1aed77cfdb7f05b95ecc"},
@@ -13270,10 +13270,10 @@
       "slots": []
     },
     {
-      "id": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
+      "id": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
       "kind": "function",
-      "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 229, "column": 42},
-      "symbol": "recordUnconfirmedCategory",
+      "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 229, "column": 35},
+      "symbol": "recordCategoryName",
       "slots": []
     },
     {
@@ -13300,28 +13300,28 @@
     {
       "id": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "kind": "function",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 352, "column": 25},
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 348, "column": 25},
       "symbol": "createAndRecord",
       "slots": []
     },
     {
       "id": "function:src/workers/discord-bot/channels/service.ts#createAndRecord/isInGuild",
       "kind": "function",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 377, "column": 21},
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 373, "column": 21},
       "symbol": "isInGuild",
       "slots": []
     },
     {
       "id": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "kind": "function",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 301, "column": 24},
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 291, "column": 24},
       "symbol": "createChannels",
       "slots": []
     },
     {
       "id": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "kind": "function",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 445, "column": 38},
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 441, "column": 38},
       "symbol": "createSessionChannels",
       "slots": []
     },
@@ -40462,19 +40462,19 @@
       "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 215, "column": 5}
     },
     {
-      "from": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
+      "from": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
       "to": "function:src/workers/discord-bot/db.ts#createBotDbClient",
       "kind": "calls",
       "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 236, "column": 5}
     },
     {
-      "from": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
+      "from": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
       "to": "function:src/workers/discord-bot/dbResult.ts#toVoidResult",
       "kind": "calls",
       "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 235, "column": 3}
     },
     {
-      "from": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
+      "from": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
       "to": "table:session_discord_channels",
       "kind": "uses",
       "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 236, "column": 5}
@@ -40507,175 +40507,175 @@
       "from": "function:src/workers/discord-bot/channels/service.ts#abandonCreation",
       "to": "function:src/workers/discord-bot/channels/repository.ts#recordCategory",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 286, "column": 28}
-    },
-    {
-      "from": "function:src/workers/discord-bot/channels/service.ts#abandonCreation",
-      "to": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
-      "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 274, "column": 28}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 276, "column": 28}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#abandonCreation",
       "to": "function:src/workers/discord-bot/channels/repository.ts#releaseCreationLock",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 294, "column": 26}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 284, "column": 26}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#abandonCreation",
       "to": "function:src/workers/discord-bot/channels/service.ts#deleteCreated",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 292, "column": 17}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 282, "column": 17}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 376, "column": 37}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 372, "column": 37}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 404, "column": 12}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 400, "column": 12}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 420, "column": 12}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 416, "column": 12}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 433, "column": 10}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 429, "column": 10}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/guildAccess.ts#fetchGuildMemberIds",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 371, "column": 30}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 367, "column": 30}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/layout.ts#buildChannelLayout",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 385, "column": 18}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 381, "column": 18}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/members.ts#resolveMemberSets",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 359, "column": 20}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 355, "column": 20}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/repository.ts#completeCreation",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 407, "column": 23}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 403, "column": 23}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/service.ts#createAndRecord/isInGuild",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 377, "column": 21}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 373, "column": 21}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 401, "column": 25}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 397, "column": 25}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/service.ts#toChannelError",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 376, "column": 41}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 372, "column": 41}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "to": "function:src/workers/discord-bot/channels/service.ts#toChannelError",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 404, "column": 16}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 400, "column": 16}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 348, "column": 10}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 344, "column": 10}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "to": "function:src/workers/discord-bot/channels/repository.ts#recordCategory",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 321, "column": 26}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 317, "column": 26}
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
+      "to": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
+      "kind": "calls",
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 299, "column": 23}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "to": "function:src/workers/discord-bot/discordApi.ts#createGuildChannel",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 308, "column": 26}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 306, "column": 26}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "to": "function:src/workers/discord-bot/discordApi.ts#createGuildChannel",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 332, "column": 27}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 328, "column": 27}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "to": "function:src/workers/discord-bot/discordApi.ts#isOutcomeUnknown",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 314, "column": 9}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 312, "column": 38}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 451, "column": 31}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 447, "column": 31}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 466, "column": 29}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 462, "column": 29}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 467, "column": 40}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 463, "column": 40}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 474, "column": 62}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 470, "column": 62}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/workers/discord-bot/channels/repository.ts#acquireCreationLock",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 457, "column": 22}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 453, "column": 22}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/workers/discord-bot/channels/service.ts#abandonCreation",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 480, "column": 30}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 476, "column": 30}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 476, "column": 20}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 472, "column": 20}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "to": "function:src/workers/discord-bot/channels/service.ts#loadCreationContext",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 454, "column": 25}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 450, "column": 25}
     },
     {
       "from": "function:src/workers/discord-bot/channels/service.ts#deleteCreated",
@@ -84340,9 +84340,9 @@
     },
     {
       "from": "module:src/workers/discord-bot/channels/repository.ts",
-      "to": "function:src/workers/discord-bot/channels/repository.ts#recordUnconfirmedCategory",
+      "to": "function:src/workers/discord-bot/channels/repository.ts#recordCategoryName",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 229, "column": 42}
+      "source": {"file": "src/workers/discord-bot/channels/repository.ts", "line": 229, "column": 35}
     },
     {
       "from": "module:src/workers/discord-bot/channels/repository.ts",
@@ -84396,7 +84396,7 @@
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/members.ts#discordIdOf",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 430, "column": 23}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 426, "column": 23}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",
@@ -84408,31 +84408,31 @@
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/service.ts#createAndRecord",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 352, "column": 25}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 348, "column": 25}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/service.ts#createAndRecord/isInGuild",
       "kind": "calls",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 431, "column": 33}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 427, "column": 33}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/service.ts#createAndRecord/isInGuild",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 377, "column": 21}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 373, "column": 21}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/service.ts#createChannels",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 301, "column": 24}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 291, "column": 24}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",
       "to": "function:src/workers/discord-bot/channels/service.ts#createSessionChannels",
       "kind": "contains",
-      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 445, "column": 38}
+      "source": {"file": "src/workers/discord-bot/channels/service.ts", "line": 441, "column": 38}
     },
     {
       "from": "module:src/workers/discord-bot/channels/service.ts",

@@ -590,6 +590,19 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
+  'discord-channel-recovery': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-notification-prerequisite': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-delivery-record': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {
     operators: {

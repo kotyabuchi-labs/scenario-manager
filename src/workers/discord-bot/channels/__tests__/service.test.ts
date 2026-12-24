@@ -17,7 +17,7 @@ import {
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
-  recordUnconfirmedCategory,
+  recordCategoryName,
   releaseCreationLock,
 } from '../repository';
 import { createSessionChannels, listManageableGuilds } from '../service';
@@ -37,7 +37,7 @@ vi.mock('../repository', () => ({
   fetchSetupGuildIds: vi.fn(),
   fetchUserDiscordId: vi.fn(),
   recordCategory: vi.fn(),
-  recordUnconfirmedCategory: vi.fn(),
+  recordCategoryName: vi.fn(),
   releaseCreationLock: vi.fn(),
 }));
 vi.mock('../guildAccess', () => ({
@@ -130,7 +130,7 @@ const resetMocks = () => {
     }
     return ok(undefined);
   });
-  vi.mocked(recordUnconfirmedCategory).mockImplementation(
+  vi.mocked(recordCategoryName).mockImplementation(
     async (_env, _id, categoryName) => {
       if (creationRecord) creationRecord = { ...creationRecord, categoryName };
       return ok(undefined);
@@ -411,26 +411,37 @@ describe('createSessionChannels', () => {
     },
   );
 
-  it('その場で消しきれない数のチャンネルは、記録を残して定期処理に任せる', async () => {
-    vi.mocked(fetchChannelSession).mockResolvedValue(
-      ok({
-        game_session_id: SESSION,
-        session_name: '卓A',
-        session_phase: 'RECRUITING',
-        schedule_phase: 'ADJUSTING',
-        keeper_id: GM,
-        created_by_id: GM,
-        recruited_player_count: 8,
-        max_participant_count: 9,
-      }),
-    );
-    vi.mocked(completeCreation).mockResolvedValue(err(new Error('db down')));
-    await createSessionChannels(env, request(), now);
-    expect(deleteChannel).not.toHaveBeenCalled();
-    expect(creationRecord).toMatchObject({
-      isReady: false,
-      categoryId: '500000000000000001',
-    });
+  it('カテゴリを含めて8件まではその場で消し、9件からは記録を残して定期処理に任せる', async () => {
+    // カテゴリ・一般・全体会議の3件に、PC 別のチャンネルが加わる
+    for (const [playerCount, isDeleted] of [
+      [5, true],
+      [6, false],
+    ] as const) {
+      resetMocks();
+      vi.mocked(fetchChannelSession).mockResolvedValue(
+        ok({
+          game_session_id: SESSION,
+          session_name: '卓A',
+          session_phase: 'RECRUITING',
+          schedule_phase: 'ADJUSTING',
+          keeper_id: GM,
+          created_by_id: GM,
+          recruited_player_count: playerCount,
+          max_participant_count: 9,
+        }),
+      );
+      vi.mocked(completeCreation).mockResolvedValue(err(new Error('db down')));
+      await createSessionChannels(env, request(), now);
+      expect(deleteChannel).toHaveBeenCalledTimes(isDeleted ? 8 : 0);
+      if (isDeleted) {
+        expect(creationRecord).toBeNull();
+      } else {
+        expect(creationRecord).toMatchObject({
+          isReady: false,
+          categoryId: '500000000000000001',
+        });
+      }
+    }
   });
 
   it('片付けの記録もできなければ、作成済みかもしれないチャンネルを消さない', async () => {
@@ -441,6 +452,17 @@ describe('createSessionChannels', () => {
     await createSessionChannels(env, request(), now);
     expect(deleteChannel).not.toHaveBeenCalled();
     expect(releaseCreationLock).not.toHaveBeenCalled();
+  });
+
+  it('カテゴリの名前を記録できなければ、カテゴリを作らずに失敗にする', async () => {
+    vi.mocked(recordCategoryName).mockResolvedValue(err(new Error('timeout')));
+    const result = await createSessionChannels(env, request(), now);
+    expect(result).toMatchObject({
+      success: false,
+      error: { code: 'UNAVAILABLE' },
+    });
+    expect(createGuildChannel).not.toHaveBeenCalled();
+    expect(creationRecord).toBeNull();
   });
 });
 

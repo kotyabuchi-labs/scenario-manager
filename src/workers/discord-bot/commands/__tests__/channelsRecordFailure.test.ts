@@ -18,6 +18,7 @@ import {
   fetchDiscordIds,
   fetchUserDiscordId,
   recordCategory,
+  recordCategoryName,
   releaseCreationLock,
 } from '../../channels/repository';
 import { routeInteraction } from '../../interactions';
@@ -86,6 +87,7 @@ describe('/channels の作成結果の返信', () => {
       vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
       vi.mocked(acquireCreationLock).mockResolvedValue(ok('ACQUIRED'));
       vi.mocked(recordCategory).mockResolvedValue(ok(undefined));
+      vi.mocked(recordCategoryName).mockResolvedValue(ok(undefined));
       vi.mocked(releaseCreationLock).mockResolvedValue(ok(undefined));
       vi.mocked(completeCreation)
         .mockResolvedValueOnce(ok(undefined))
