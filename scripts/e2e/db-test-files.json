@@ -71,6 +71,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/feedbackElements.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、要素の情報の読み書きの権限と、投稿と要素を作るRPCの保存・原子性・拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
@@ -179,6 +183,14 @@
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
     },
     {
+      "path": "src/app/api/feedback/elements/[feedbackId]/image/__tests__/route.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、要素の画像を取得できるのが運営だけであることと、返る内容を検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
     },
@@ -200,6 +212,18 @@
     }
   ],
   "mockedFiles": [
+    {
+      "path": "src/app/(main)/feedback/feedbackList.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、一覧の画面の表示と操作を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/feedbackPost.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、送るダイアログの表示・送信・サーバーでの検証を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、詳細の画面の表示と、投票・コメント・編集・削除・管理者設定の操作を検証する。"
+    },
     {
       "path": "src/app/(main)/feedback/__tests__/rateLimit.test.ts",
       "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、投稿とコメントの回数の上限を、Actionから件数の問い合わせまでつなげて検証する。"

@@ -149,6 +149,48 @@ describe('通知fixtureのjournalの照合', () => {
     expect(codes(input())).toEqual([]);
   });
 
+  describe('画面の要素を添えた投稿', () => {
+    const withElement = definition({
+      feedback: { vote: true, officialComment: true, element: true },
+    });
+    const element: FixtureResource = {
+      kind: 'feedback_elements',
+      feedbackId: FEEDBACK,
+    };
+
+    it('定義が要素を持つなら、投稿に付いた要素の行を通す', () => {
+      expect(
+        codes(
+          input({
+            definition: withElement,
+            resources: [...resources(), element],
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ['定義に無い要素の行', definition(), [...resources(), element]],
+      ['要素の行が無いこと', withElement, resources()],
+      [
+        '別の投稿に付いた要素の行',
+        withElement,
+        [
+          ...resources(),
+          { ...element, feedbackId: '01F99999999999999999999999' },
+        ],
+      ],
+    ] satisfies [
+      string,
+      NotificationCaseDefinition,
+      FixtureResource[],
+    ][])('%sを拒否する', (_, value, list) => {
+      expect(codes(input({ definition: value, resources: list }))).toContain(
+        'FIXTURE_RESOURCES_MISMATCH',
+      );
+    });
+  });
+
   it('退会でnullになった通知の相手と、状態を変えた人を通す', () => {
     expect(
       codes(

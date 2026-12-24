@@ -1,0 +1,103 @@
+[
+  {
+    "scenarioId": "feedback-element-image",
+    "title": "要素の画像の取得",
+    "cases": [
+      {
+        "caseId": "feedback-element-image",
+        "title": "運営以外は要素の画像を取得できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.access.image-moderator-only"]
+      },
+      {
+        "caseId": "feedback-element-image-moderator",
+        "title": "運営は、送ったときと同じ要素の画像を取得できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "route:src/app/api/feedback/elements/[feedbackId]/image/route.ts",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

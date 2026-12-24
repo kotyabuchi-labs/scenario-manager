@@ -40,7 +40,15 @@ export const getFeedbackDetailViewModel = async (
   return {
     feedback: isModerator
       ? feedback
-      : { ...feedback, adminNote: null, priority: null },
+      : {
+          ...feedback,
+          adminNote: null,
+          priority: null,
+          pageUrl: null,
+          browserInfo: null,
+          appVersion: null,
+          element: null,
+        },
     isAuthor: user?.user_id === feedback.userId,
     isLoggedIn: !isNil(user),
     isModerator,

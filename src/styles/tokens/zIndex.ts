@@ -16,4 +16,6 @@ export const zIndex = defineTokens.zIndex({
   overlay: { value: 1200 },
   /** モーダル、ダイアログ */
   modal: { value: 1300 },
+  /** 画面の要素を選ぶ間の案内と枠。画面のどの要素よりも手前に出す */
+  picker: { value: 1400 },
 });

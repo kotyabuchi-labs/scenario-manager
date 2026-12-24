@@ -32,6 +32,8 @@ const feedbackSchema = z.strictObject({
   status: z.enum(Constants.public.Enums.feedback_status).default('NEW'),
   vote: z.boolean().default(false),
   officialComment: z.boolean().default(false),
+  // 画面から選んだ要素を付ける。見た目の画像は付けない。
+  element: z.boolean().default(false),
 });
 const optionsSchema = z.strictObject({
   // 'reserve-for-rpc' は create_session_transaction で作るcase用で、行を作らずIDだけを持つ。
@@ -58,6 +60,20 @@ const MINUTE = 60_000;
 const HALF_HOUR = 30 * MINUTE;
 const WEEK = 7 * 24 * 60 * MINUTE;
 const PENDING_MESSAGE = 'E2E pending application';
+/** 要素を付けた投稿の、選ばれた要素の情報。 */
+export const FIXTURE_ELEMENT = {
+  label: 'E2E 申請する',
+  kind: 'BUTTON',
+  selector: 'main > button:nth-of-type(1)',
+  position_x: 120,
+  position_y: 340,
+  width: 160,
+  height: 44,
+  has_image: false,
+} as const satisfies Omit<
+  Database['public']['Tables']['feedback_elements']['Insert'],
+  'feedback_id'
+>;
 type Admin = SupabaseClient<Database>;
 type Ids = Record<(typeof ACTORS)[number], string>;
 type SessionFixture = {
@@ -322,6 +338,19 @@ const createFeedback = async (
           .single(),
       { feedback_id: feedbackId, user_id: ids.outsider },
       '通知fixtureの投票の作成に失敗しました。',
+    );
+  if (options.element)
+    await createOwnedRow(
+      journal,
+      { kind: 'feedback_elements', feedbackId },
+      () =>
+        admin
+          .from('feedback_elements')
+          .insert({ feedback_id: feedbackId, ...FIXTURE_ELEMENT })
+          .select('feedback_id, selector')
+          .single(),
+      { feedback_id: feedbackId, selector: FIXTURE_ELEMENT.selector },
+      '通知fixtureの要素の作成に失敗しました。',
     );
   const commentId = options.officialComment ? ulid() : null;
   if (!isNil(commentId))

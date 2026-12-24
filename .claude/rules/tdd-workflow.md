@@ -104,7 +104,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 計画では次を決めておく。
 
 1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
-2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程・参加申請・通知・シナリオ検索しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
+2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程・参加申請・通知・シナリオ検索だけで、通知の fixture（運営を含む6人）はフィードバックの統合テストでも使う。それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
 3. page object（`e2e/pages/`）は、その画面を最初に使う Step で作る。画面ができる前の準備の Step で作ると、セレクタを推測で書くことになる
 4. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、最後の1回にまとめてユーザーに確認してから行う（`plan-mode.md` の「リモートの DB への適用は最後にまとめる」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
 

@@ -32,6 +32,7 @@ const FEEDBACK_KINDS = new Set<FixtureResource['kind']>([
   'feedbacks',
   'feedback_votes',
   'feedback_comments',
+  'feedback_elements',
 ]);
 
 /**
@@ -99,6 +100,7 @@ export const checkNotificationJournal = (
   const children = resources.flatMap((resource) =>
     resource.kind === 'feedback_votes' ||
     resource.kind === 'feedback_comments' ||
+    resource.kind === 'feedback_elements' ||
     resource.kind === 'feedback_status_history'
       ? [resource]
       : [],
@@ -128,6 +130,7 @@ export const checkNotificationJournal = (
       voters,
       feedback?.vote === true ? [idOf('outsider')] : [],
     ) ||
+    count('feedback_elements') !== (feedback?.element === true ? 1 : 0) ||
     // Action がサーバーで作ったコメントは数えないので、公式コメントは1件以上を求める。
     (feedback?.officialComment === true && official.length === 0) ||
     // 数えない行も、作った人・受け取った人はこの case の利用者に限る。

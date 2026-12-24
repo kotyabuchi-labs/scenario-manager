@@ -140,5 +140,9 @@
   {
     "id": "scenario-create",
     "actors": ["creator-only"]
+  },
+  {
+    "id": "feedback-element",
+    "actors": ["creator-only", "outsider", "moderator"]
   }
 ]
