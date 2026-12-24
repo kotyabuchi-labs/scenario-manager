@@ -807,6 +807,17 @@
       "legacy": []
     },
     {
+      "base": "28f647e20b02663766017886508e9a05f06e2509",
+      "policy": [
+        {
+          "deltaId": "458491710224a8f77f35e7942ac7d26daddb1a11729bfc1a02c80a2d7b2fea11",
+          "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
       "policy": [
         {

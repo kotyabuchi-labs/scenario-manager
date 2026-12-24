@@ -29,6 +29,7 @@ const ORDER: FixtureResource['kind'][] = [
   'feedback_elements',
   'feedback_status_history',
   'feedbacks',
+  'session_links',
   'game_schedule_time_blocks',
   'session_availability_time_blocks',
   'session_participants',
@@ -76,6 +77,8 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { user_review_id: resource.id };
     case 'video_links':
       return { video_link_id: resource.id };
+    case 'session_links':
+      return { link_id: resource.id };
     case 'session_availability_time_blocks':
       return { availability_time_block_id: resource.id };
     case 'game_schedule_time_blocks':
@@ -122,6 +125,8 @@ const identity = (resource: RowResource): Record<string, string> => {
         session_id: resource.sessionId,
         created_by_id: resource.createdBy,
       };
+    case 'session_links':
+      return { ...key, session_id: resource.sessionId };
     case 'session_availability_time_blocks':
       return {
         ...key,
@@ -168,6 +173,8 @@ const dependencies = (resource: FixtureResource): string[] => {
     case 'scenarios':
     case 'game_sessions':
       return [`users:${resource.createdBy}`];
+    case 'session_links':
+      return [`game_sessions:${resource.sessionId}`];
     case 'session_participants':
     case 'session_availability_time_blocks':
       return [
