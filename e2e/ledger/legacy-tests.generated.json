@@ -8503,6 +8503,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/feedback-browse-operations.spec.ts",
+      "titlePath": [
+        "投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-browse-operations.spec.ts\",[\"投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7c421b7ae42b558575e6453ddce3240ed02a6db253e93ee803adce0fcc46a68d",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-vote-target-size",
+      "variant": "vote-target-size",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-detail-operations.spec.ts",
       "titlePath": [
         "コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる"

@@ -771,6 +771,10 @@
   status: accepted
   decision: 空白（スペースや改行）だけの題名・詳細は、空として受け付けない
   reason: 中身の無い投稿が一覧に並ぶのを防ぐため。コメントの扱いとそろえる
+- id: feedback.decision.comment-input-readonly-while-sending
+  status: accepted
+  decision: コメントを送っている間は、空にした入力欄を編集できないようにし、応答が来たら書けるようにする
+  reason: 送れなかったときは書いた内容を入力欄に戻すので、待つ間に書いたものを上書きしてしまうため
 - id: feedback.decision.withdrawn-user-keeps-posts
   status: accepted
   decision: 投稿やコメントを書いた利用者が退会しても、その投稿とコメントは残し、名前の代わりに「退会した利用者」と表示する

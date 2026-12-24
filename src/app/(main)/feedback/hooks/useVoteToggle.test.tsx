@@ -1,4 +1,3 @@
-import { Component } from 'react';
 import {
   QueryClient,
   QueryClientProvider,
@@ -16,7 +15,11 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { toggleVoteAction } from '../actions';
 import { feedbackListKey } from '../feedbackQueries';
+import { VOTE_FAILED_MESSAGE } from '../messages';
 import { useVoteToggle } from './useVoteToggle';
+
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { PropsWithChildren } from 'react';
 
@@ -109,38 +112,10 @@ it('検索開始後の投票が古い初回検索結果で上書きされない'
   client.clear();
 });
 
-class VoteErrorBoundary extends Component<
-  PropsWithChildren,
-  { failed: boolean }
-> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    if (this.state.failed)
-      return (
-        <button type="button" onClick={() => this.setState({ failed: false })}>
-          再試行
-        </button>
-      );
-    return this.props.children;
-  }
-}
-
-it('投票失敗時は optimistic 値を破棄し、再表示後に再操作できる', async () => {
-  let finish:
-    | ((value: Awaited<ReturnType<typeof toggleVoteAction>>) => void)
-    | undefined;
-  vi.mocked(toggleVoteAction).mockReturnValueOnce(
-    new Promise((resolve) => {
-      finish = resolve;
-    }),
-  );
-  vi.mocked(toggleVoteAction).mockResolvedValueOnce({
-    success: true,
-    data: { hasVoted: true },
-  });
+it('通信が途切れても画面を保ち、押す前の値に戻して知らせ、もう一度押せる', async () => {
+  vi.mocked(toggleVoteAction)
+    .mockRejectedValueOnce(new Error('network'))
+    .mockResolvedValueOnce({ success: true, data: { hasVoted: true } });
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   const Vote = () => {
@@ -153,28 +128,23 @@ it('投票失敗時は optimistic 値を破棄し、再表示後に再操作で�
   };
   const view = render(
     <QueryClientProvider client={client}>
-      <VoteErrorBoundary>
+      <JotaiProvider>
+        <SystemMessage />
         <Vote />
-      </VoteErrorBoundary>
+      </JotaiProvider>
     </QueryClientProvider>,
-    { onCaughtError: () => undefined },
   );
-  fireEvent.click(screen.getByRole('button', { name: '0' }));
-  expect(
-    screen.getByRole('button', { name: '1' }).getAttribute('aria-pressed'),
-  ).toBe('true');
-  await act(async () => {
-    if (!finish) throw new Error('未開始');
-    finish({ success: false, error: new Error('vote failed') });
-  });
-  expect(screen.getByRole('button', { name: '再試行' })).toBeTruthy();
+  const button = screen.getByRole('button', { name: '0' });
+
+  fireEvent.click(button);
+
+  expect(await screen.findByText(VOTE_FAILED_MESSAGE)).toBeVisible();
+  await waitFor(() => expect(button).toHaveTextContent(/^0$/));
+  expect(button).toHaveAttribute('aria-pressed', 'false');
   expect(invalidate).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '再試行' }));
-  expect(
-    screen.getByRole('button', { name: '0' }).getAttribute('aria-pressed'),
-  ).toBe('false');
-  fireEvent.click(screen.getByRole('button', { name: '0' }));
-  await waitFor(() => expect(toggleVoteAction).toHaveBeenCalledTimes(2));
+
+  fireEvent.click(button);
+  await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
   view.unmount();
   client.clear();
 });

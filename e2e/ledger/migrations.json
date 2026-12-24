@@ -1254,6 +1254,17 @@
       "legacy": []
     },
     {
+      "base": "1849aae65f7debb94b8d95ebf4ad064b329ee1a9",
+      "policy": [
+        {
+          "deltaId": "e1c1c75e719e1028af7088939d6454c9ee83dceee3a4f49e48677a23f93e8886",
+          "reason": "投票ボタンの描画の契約に、押せる範囲の大きさの期待と、それを測る実行を書き足した。今ある期待と実行はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {

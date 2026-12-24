@@ -10,8 +10,10 @@ import {
   readCiLedgers,
   writeCiArtifact,
 } from './ciContext';
+import { createCiPartitionManifest } from './ciPartition';
 import { runCiShard } from './ciShard';
 import { assertCiStaticReport } from './ciStaticReport';
+import { developQueueFixture } from './fixtures/ciPartition';
 import {
   ciRuntimeFixture,
   ciRuntimeSkippedLegacyFixture,
@@ -459,6 +461,46 @@ describe('CI aggregate', () => {
       aggregateCiVerification(root, { ...env, [name]: 'skipped' }, signal),
     ).rejects.toThrow();
     expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['skipped', true],
+    ['success', false],
+    ['failure', false],
+    ['cancelled', false],
+  ] as const)('developのキューはfixturesが飛ばされたときだけ合格にする (%s)', async (fixtures, isAccepted) => {
+    const queue = developQueueFixture();
+    const { manifest } = createCiPartitionManifest(queue);
+    artifacts.set('plan/manifest.json', manifest);
+    vi.mocked(readCiLedgers).mockResolvedValue(setup.ledgers);
+    vi.mocked(readCiContext).mockResolvedValue({
+      ...setup.context,
+      eventPolicy: queue.eventPolicy,
+    });
+    vi.mocked(captureCiInputs).mockResolvedValue({
+      inputs: { ...setup.initial.inputs, digest: manifest.inputsDigest },
+      snapshot: { ...setup.initial.snapshot, digest: manifest.snapshotDigest },
+    });
+    const run = aggregateCiVerification(
+      root,
+      {
+        ...env,
+        CI_FIXTURES_RESULT: fixtures,
+        CI_STORYBOOK_RESULT: 'skipped',
+        CI_LEGACY_DESKTOP_RESULT: 'skipped',
+        CI_LEGACY_MOBILE_RESULT: 'skipped',
+      },
+      signal,
+    );
+    if (isAccepted)
+      await expect(run).resolves.toMatchObject({
+        status: 'passed',
+        shards: [],
+      });
+    else {
+      await expect(run).rejects.toThrow('必須job');
+      expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
+    }
   });
 
   it('片方のshard artifact欠落または自身の入力変化なら合格を保存しない', async () => {

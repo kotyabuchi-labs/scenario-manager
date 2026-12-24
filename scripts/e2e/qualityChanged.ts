@@ -11,6 +11,7 @@ import {
   reportGateStage,
   reportGateStep,
 } from './gateQueue';
+import { isFullPlanExecution } from './githubEventSchema';
 import { captureGitSnapshot } from './gitSnapshot';
 import { hostSessionId } from './hostSession';
 import { writeArtifact } from './ledgerArtifacts';
@@ -371,7 +372,7 @@ export const runQualityChanged = async (
         forceFull:
           forceFull ||
           (revisions.mode === 'ci' &&
-            revisions.eventPolicy.execution === 'full-required'),
+            isFullPlanExecution(revisions.eventPolicy.execution)),
         shadow,
       });
     } finally {

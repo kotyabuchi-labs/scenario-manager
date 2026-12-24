@@ -1,14 +1,9 @@
 [
-  "feedback.a11y.admin-result-announced",
   "feedback.access.admin-note-private",
   "feedback.access.context-private",
   "feedback.access.guest-cannot-read",
-  "feedback.comment.add-immediate",
-  "feedback.error.comment-failed",
   "feedback.error.comments-load",
   "feedback.error.detail-load",
   "feedback.error.merged-load",
-  "feedback.error.vote-state-load",
-  "feedback.validation.admin-note-max",
-  "feedback.validation.post-required"
+  "feedback.error.vote-state-load"
 ]

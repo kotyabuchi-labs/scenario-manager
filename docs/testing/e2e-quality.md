@@ -45,8 +45,10 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 | イベント | 静的比較 | runtime |
 | --- | --- | --- |
-| PR → main/develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
-| merge_group（マージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local （PRのCIが同じ中身・同じ比較元で全件を通っていれば省く。下の `reuse`） |
+| PR → main | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
+| PR → develop | PR → main と同じ | 直接関係するrequired（appを除く）＋固定smoke。legacy-localは流さない。関係を決められない分は、developへのpushと定期実行の全件に回す（[差分選択](e2e-selection.md) の「develop向けのPR」） |
+| merge_group（developのマージキュー） | 組の親。mainと同じ確かめ方 | 流さない（`static-only`）。台帳・lint・型だけ |
+| merge_group（mainのマージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local （PRのCIが同じ中身・同じ比較元で全件を通っていれば省く。下の `reuse`） |
 | push → develop（mainはキューが検査したコミットがそのまま入るので流さない） | event.before | 全required＋全legacy-local |
 | schedule | default branchのイベントSHA自身 | 全required＋全legacy-local |
 | workflow_dispatch | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
@@ -59,9 +61,11 @@ merge_groupとpushで、headが「比較元を第1親とするマージコミッ
 
 同じPRに新しいpushが来ると、古い実行を止める（`concurrency`）。止めた実行では最終ゲートも飛ばし、次の実行をすぐ始める。PR以外の実行は互いに止めず、手で止めたときも最終ゲートが合否を出す。
 
+developのキュー（`static-only`）では、`quality` は `check:ci` と `typecheck` だけを流し、`reuse`・`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。実行方針は組のref（`gh-readonly-queue/develop/`）から決め、refと食い違う方針の計画は拒否する。
+
 実行は次のjobに分ける。
 
-0. `reuse`（merge_groupだけ）: 組が「組の親へのマージコミット」で、中身（tree）がPRのheadと同じで、PRのheadで成功したTest workflowの計画（`e2e-plan` artifact）が組の親を比較元にした全件（`effectivePlanDigest` が `fullPlanDigest` と同じ）なら、`reuse=true` を出す（`scripts/e2e/mergeQueueReuse.ts`）。このとき1〜5を飛ばし、6は照合せずに成功だけを返す。PRのCIは普段は差分で絞った実行なので、多くの組は全件を流す。前に別のPRがある、最新のmainを取り込んでいない、判断に失敗した、のいずれも全件に倒す。
+0. `reuse`（mainのmerge_groupだけ）: 組が「組の親へのマージコミット」で、中身（tree）がPRのheadと同じで、PRのheadで成功したTest workflowの計画（`e2e-plan` artifact）が組の親を比較元にした全件（`effectivePlanDigest` が `fullPlanDigest` と同じ）なら、`reuse=true` を出す（`scripts/e2e/mergeQueueReuse.ts`）。このとき1〜5を飛ばし、6は照合せずに成功だけを返す。PRのCIは普段は差分で絞った実行なので、多くの組は全件を流す。前に別のPRがある、最新のmainを取り込んでいない、判断に失敗した、のいずれも全件に倒す。
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
@@ -75,9 +79,9 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 失敗したworkflowを再実行するときはActionsの **Re-run all jobs** を選ぶ。失敗jobだけを再実行すると、新しいattemptに成功済みjobの成果物がないため照合できない。
 
-PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、マージキュー・developへのpush・定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
+PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、mainのマージキュー・developへのpush・定期実行の全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
-PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をmainへのマージ後の全件実行で初めて見つけることがある。不明な変更は従来どおり全件へ広げる。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
+PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をマージキュー以降の全件実行で初めて見つけることがある。main向けのPRでは、不明な変更を全件へ広げる。develop向けのPRでは広げず、後の全件実行に回す（[差分選択](e2e-selection.md) の「develop向けのPR」）。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
 
 ## 成果物と合否の限界
 

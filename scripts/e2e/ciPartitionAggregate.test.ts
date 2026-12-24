@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { digestCiPartitionManifest } from './ciPartition';
+import {
+  createCiPartitionManifest,
+  digestCiPartitionManifest,
+} from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
+import { ciShardIdSchema } from './ciPartitionSchema';
+import { developQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedLegacyFixture,
@@ -80,6 +85,35 @@ describe('CIの分割結果の集約', () => {
         'legacy-mobile',
       ],
     });
+  });
+
+  it('developのキューは全shardのskipだけを受け入れ、1つでも動いていれば拒否する', () => {
+    const input = developQueueFixture();
+    const { manifest } = createCiPartitionManifest(input);
+    const run = {
+      ...input,
+      manifest,
+      jobResults: {
+        planner: 'success',
+        integration: 'skipped',
+        isolated: 'skipped',
+        storybook: 'skipped',
+        'legacy-desktop': 'skipped',
+        'legacy-mobile': 'skipped',
+      },
+      shards: {},
+    };
+    expect(aggregateCiPartition(run)).toMatchObject({
+      status: 'passed',
+      shards: [],
+      skippedShards: ciShardIdSchema.options,
+    });
+    expect(() =>
+      aggregateCiPartition({
+        ...run,
+        jobResults: { ...run.jobResults, storybook: 'success' },
+      }),
+    ).toThrow(/必須job/u);
   });
 
   it.each([

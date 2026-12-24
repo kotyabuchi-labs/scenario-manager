@@ -10,7 +10,7 @@ import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { SessionPhases } from '@/db/enum';
-import { formatMonthDayJst } from '@/lib/formatters';
+import { formatCompactDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { systemColorStyle } from '@/lib/systemColor';
 
@@ -88,7 +88,7 @@ export const EndedSessionHeader = ({
         ) : null}
         {!isNil(completedOn) ? (
           <time dateTime={completedOn}>
-            {formatMonthDayJst(completedOn)}に完了
+            {formatCompactDateJst(completedOn)}に完了
           </time>
         ) : null}
       </div>

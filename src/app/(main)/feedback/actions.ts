@@ -3,7 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import { feedbackPrioritySchema, feedbackStatusSchema } from './[id]/schema';
+import {
+  adminSectionSchema,
+  feedbackPrioritySchema,
+  feedbackStatusSchema,
+} from './[id]/schema';
 import {
   checkCommentRateLimit,
   createFeedbackComment,
@@ -12,19 +16,18 @@ import {
   updateFeedbackStatus,
 } from './adapter';
 import { COMMENT_LIMIT_MESSAGE } from './limits';
+import { COMMENT_FAILED_MESSAGE, VOTE_FAILED_MESSAGE } from './messages';
 
 import { Roles } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { type CurrentUserFailure, getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 const logger = getAppLogger(['app', 'feedback']);
-
-const COMMENT_FAILED_MESSAGE =
-  'コメントを送れませんでした。時間をおいてもう一度お試しください。';
 
 /** 認証済みユーザーのアプリ内userId + roleを取得 */
 const getAuthUser = async () => {
@@ -42,26 +45,34 @@ const getAuthUser = async () => {
   return user;
 };
 
+/** ログインや登録で直せる理由はその文言を、障害はその操作の固定の文言を返す */
+const toViewerFailure = (
+  { reason, message }: CurrentUserFailure,
+  fallback: string,
+): ActionFailure => ({
+  message: reason === 'unavailable' ? fallback : message,
+});
+
 /**
  * 投票をトグルする
  */
 export const toggleVoteAction = async (
   feedbackId: string,
-): Promise<Result<{ hasVoted: boolean }>> => {
+): Promise<Result<{ hasVoted: boolean }, ActionFailure>> => {
   if (!isValidUlid(feedbackId)) {
-    return err(new Error('無効なフィードバックIDです'));
+    return err({ message: '無効なフィードバックIDです' });
   }
 
-  const user = await getAuthUser();
-  if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, VOTE_FAILED_MESSAGE));
   }
 
-  const result = await toggleFeedbackVote(feedbackId, user.user_id);
+  const result = await toggleFeedbackVote(feedbackId, viewer.data);
 
   if (!result.success) {
     logger.error`投票トグル失敗: ${result.error}`;
-    return err(result.error);
+    return err({ message: VOTE_FAILED_MESSAGE });
   }
 
   revalidatePath('/feedback');
@@ -80,9 +91,16 @@ export const createCommentAction = async (
     return err({ message: '無効なフィードバックIDです' });
   }
 
-  const user = await getAuthUser();
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, COMMENT_FAILED_MESSAGE));
+  }
+  const { data: user, error } = await selectCurrentUser(await createClient())
+    .select('role')
+    .maybeSingle();
   if (isNil(user)) {
-    return err({ message: 'ログインが必要です' });
+    logger.error`コメントを送る利用者の権限を確認できませんでした: ${error}`;
+    return err({ message: COMMENT_FAILED_MESSAGE });
   }
 
   // サーバーサイドバリデーション
@@ -98,7 +116,7 @@ export const createCommentAction = async (
 
   // レート制限チェック（MODERATORは対象外）
   if (!isOfficial) {
-    const rateLimitResult = await checkCommentRateLimit(user.user_id);
+    const rateLimitResult = await checkCommentRateLimit(viewer.data);
     if (!rateLimitResult.success) {
       logger.error`コメントの件数を確認できませんでした: ${rateLimitResult.error}`;
       return err({ message: COMMENT_FAILED_MESSAGE });
@@ -110,7 +128,7 @@ export const createCommentAction = async (
 
   const result = await createFeedbackComment(
     feedbackId,
-    user.user_id,
+    viewer.data,
     trimmed,
     isOfficial,
   );
@@ -156,11 +174,18 @@ export const updateStatusAction = async (
     return err(new Error('無効な優先度です'));
   }
 
+  const parsedNote = adminSectionSchema.shape.adminNote
+    .optional()
+    .safeParse(adminNote);
+  if (!parsedNote.success) {
+    return err(new Error('無効な運営メモです'));
+  }
+
   const result = await updateFeedbackStatus(
     feedbackId,
     parsedStatus.data,
     parsedPriority.data,
-    adminNote,
+    parsedNote.data,
   );
 
   if (!result.success) {

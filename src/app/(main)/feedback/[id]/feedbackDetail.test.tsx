@@ -3,8 +3,13 @@ import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from '../__mocks__/feedbackMocks';
-import { createCommentAction, toggleVoteAction } from '../actions';
+import {
+  createCommentAction,
+  toggleVoteAction,
+  updateStatusAction,
+} from '../actions';
 
+import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
   card,
   cardTitles,
@@ -86,13 +91,17 @@ const openDetail = async (
   return setupFeedback({ url: hrefOf(post), posts: [post], ...options });
 };
 
-/** `path` への書き込みの応答を、`release` を呼ぶまで返さない */
+/** `path` への書き込みの応答を、`release` か `fail` を呼ぶまで返さない */
 const holdWrites = (path: string) => {
-  const { promise, resolve } = Promise.withResolvers<undefined>();
+  const { promise, resolve } = Promise.withResolvers<Response | undefined>();
   const writes: string[] = [];
   return {
     writes,
     release: () => act(async () => resolve(undefined)),
+    fail: () =>
+      act(async () =>
+        resolve(Response.json({ message: 'down' }, { status: 500 })),
+      ),
     respond: (request: Request) => {
       const { pathname } = new URL(request.url);
       if (request.method === 'GET' || !pathname.endsWith(path)) return;
@@ -504,6 +513,41 @@ describe('投票', () => {
   );
 
   it(
+    '詳細で投票・取り消しをすると、移動しなくても一覧の同じ投稿が同じ票数になり、一覧に戻っても同じ選択になる',
+    { meta: { criteria: ['feedback.vote.display.list-follows-detail'] } },
+    async () => {
+      await forEachCase(
+        [
+          { hasVoted: false, voteCount: 3, after: 4 },
+          { hasVoted: true, voteCount: 3, after: 2 },
+        ],
+        async ({ after, ...vote }) => {
+          const { user, follow } = await openDetail(vote);
+          const row = within(
+            await screen.findByRole('navigation', { name: 'フィードバック' }),
+          );
+          await row.findByText(`投票 ${vote.voteCount}票`);
+
+          await user.click(voteButton());
+
+          expect(await row.findByText(`投票 ${after}票`)).toBeInTheDocument();
+          expect(window.location.pathname).not.toBe('/feedback');
+
+          await follow(detailPane().getByRole('link', { name: '一覧に戻る' }));
+          const button = await waitFor(() =>
+            card('開いた声').getByRole('button', { name: '投票する' }),
+          );
+          expect(button).toHaveAttribute(
+            'aria-pressed',
+            String(!vote.hasVoted),
+          );
+          expect(within(button).getByText(String(after))).toBeVisible();
+        },
+      );
+    },
+  );
+
+  it(
     '一覧のカードで投票しても、詳細へは移らない',
     { meta: { criteria: ['feedback.vote.display.button-outside-link'] } },
     async () => {
@@ -570,6 +614,91 @@ describe('投票', () => {
   );
 });
 
+describe('投票の失敗', () => {
+  const failed = '投票できませんでした。時間をおいてもう一度お試しください。';
+
+  it(
+    '失敗すると、一覧でも詳細でも票数と選択が押す前に戻り、画面のほかの部分は残る',
+    { meta: { criteria: ['feedback.vote.error.reverts'] } },
+    async () => {
+      const post = createPost(1, '開いた声', { voteCount: 3 });
+      const cases = [
+        {
+          url: hrefOf(post),
+          vote: voteButton,
+          rest: () => header().getByRole('heading', { name: '開いた声' }),
+        },
+        {
+          url: '/feedback',
+          vote: () =>
+            card('開いた声').getByRole('button', { name: '投票する' }),
+          rest: () => card('開いた声').getByRole('heading'),
+        },
+      ];
+      await forEachCase(cases, async ({ url, vote, rest }) => {
+        const { fail, respond } = holdWrites('/feedback_votes');
+        const { user } = await setupFeedback({ url, posts: [post], respond });
+        const button = await waitFor(vote);
+
+        await user.click(button);
+        await waitFor(() =>
+          expect(button).toHaveAttribute('aria-pressed', 'true'),
+        );
+        expect(within(button).getByText('4')).toBeVisible();
+        await fail();
+
+        await waitFor(() =>
+          expect(button).toHaveAttribute('aria-disabled', 'false'),
+        );
+        expect(button).toHaveAttribute('aria-pressed', 'false');
+        expect(within(button).getByText('3')).toBeVisible();
+        expect(button).toBeInTheDocument();
+        expect(rest()).toBeVisible();
+      });
+    },
+  );
+
+  it(
+    'ログインの期限が切れていたら「ログインが必要です」と知らせる',
+    { meta: { criteria: ['feedback.vote.error.toast-login'] } },
+    async () => {
+      const { user } = await openDetail();
+      expireSession();
+
+      await user.click(voteButton());
+
+      expect(await screen.findByText('ログインが必要です')).toBeVisible();
+    },
+  );
+
+  it(
+    'DB の失敗では、内部の事情を出さずに時間をおくよう知らせる',
+    { meta: { criteria: ['feedback.vote.error.toast-other'] } },
+    async () => {
+      await forEachCase(
+        ['/feedback_votes', '/rpc/get_current_user'],
+        async (path) => {
+          let isDown = false;
+          const { user } = await openDetail(
+            {},
+            {
+              respond: (request) =>
+                isDown && new URL(request.url).pathname.endsWith(path)
+                  ? Response.json({ message: 'down' }, { status: 500 })
+                  : undefined,
+            },
+          );
+          isDown = true;
+
+          await user.click(voteButton());
+
+          expect(await screen.findByText(failed)).toBeVisible();
+        },
+      );
+    },
+  );
+});
+
 describe('投票のサーバーでの検証', () => {
   it(
     '投稿の ID の形式が違うと、エラーを返して票を記録しない',
@@ -581,7 +710,7 @@ describe('投票のサーバーでの検証', () => {
 
       expect(await toggleVoteAction('abc')).toEqual({
         success: false,
-        error: new Error('無効なフィードバックIDです'),
+        error: { message: '無効なフィードバックIDです' },
       });
       expect(writes).toEqual([]);
     },
@@ -680,6 +809,87 @@ describe('コメント', () => {
   );
 
   it(
+    '送ると応答を待たずに最後に加わり、入力欄が空になる',
+    { meta: { criteria: ['feedback.comment.add-immediate'] } },
+    async () => {
+      const { writes, release, respond } = holdWrites('/feedback_comments');
+      const { user } = await openDetail(
+        {
+          comments: [
+            createComment(1, '前からあるコメント'),
+            // 端末の時計が遅れていても、送ったコメントを最後に出す
+            createComment(2, '時計より先のコメント', {
+              createdAt: '2999-01-01T00:00:00.000Z',
+            }),
+          ],
+        },
+        { respond },
+      );
+
+      await user.type(commentInput(), '新しいコメント');
+      await user.click(sendComment());
+
+      await waitFor(() => expect(writes).toEqual(['POST']));
+      expect(comments()).toEqual([
+        '前からあるコメント',
+        '時計より先のコメント',
+        '新しいコメント',
+      ]);
+      expect(commentInput()).toHaveValue('');
+      await release();
+    },
+  );
+
+  it(
+    '送れなかったら、加えたコメントを消し、書いた内容を戻して知らせる',
+    { meta: { criteria: ['feedback.error.comment-failed'] } },
+    async () => {
+      const { fail, respond } = holdWrites('/feedback_comments');
+      const { user } = await openDetail({}, { respond });
+      await user.type(commentInput(), '届かないコメント');
+      await user.click(sendComment());
+      await waitFor(() => expect(comments()).toEqual(['届かないコメント']));
+      // 待つ間に書いたものを、戻す内容で上書きしない
+      expect(commentInput()).toHaveAttribute('readonly');
+
+      await fail();
+
+      expect(await region('コメント').findByRole('alert')).toHaveTextContent(
+        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+      );
+      await waitFor(() => expect(comments()).toEqual([]));
+      expect(commentInput()).toHaveValue('届かないコメント');
+      expect(commentInput()).not.toHaveAttribute('readonly');
+    },
+  );
+
+  it(
+    '利用者を確認できない障害でも、ログインを求めずに送れなかったと知らせる',
+    { meta: { criteria: ['feedback.error.comment-failed'] } },
+    async () => {
+      let isDown = false;
+      const { user } = await openDetail(
+        {},
+        {
+          respond: (request) =>
+            isDown &&
+            new URL(request.url).pathname.endsWith('/get_current_user')
+              ? Response.json({ message: 'down' }, { status: 500 })
+              : undefined,
+        },
+      );
+      await user.type(commentInput(), '届かないコメント');
+      isDown = true;
+      await user.click(sendComment());
+
+      expect(await region('コメント').findByRole('alert')).toHaveTextContent(
+        /^コメントを送れませんでした。/,
+      );
+      expect(commentInput()).toHaveValue('届かないコメント');
+    },
+  );
+
+  it(
     '運営が送ると「運営チーム」のコメントになる',
     { meta: { criteria: ['feedback.comment.moderator-is-official'] } },
     async () => {
@@ -707,13 +917,18 @@ describe('コメント', () => {
     { meta: { criteria: ['feedback.validation.comment-blank'] } },
     async () => {
       await forEachCase(['', '   '], async (content) => {
-        const { user, reload } = await openDetail();
+        const { writes, release, respond } = holdWrites('/feedback_comments');
+        await release();
+        const { user, reload } = await openDetail({}, { respond });
         if (content) await user.type(commentInput(), content);
         await user.click(sendComment());
 
         expect(
           await region('コメント').findByText('コメントを入力してください'),
         ).toBeVisible();
+        // 空のコメントを一度見せてから取り消すこともしない
+        expect(comments()).toEqual([]);
+        expect(writes).toEqual([]);
         await reload();
         expect(comments()).toEqual([]);
       });
@@ -1060,6 +1275,59 @@ describe('運営の管理者設定', () => {
       ).toBeVisible();
       expect(saveButton()).toHaveAttribute('aria-disabled', 'false');
       expect(saveButton()).toHaveFocus();
+    },
+  );
+
+  it(
+    '保存の成功と失敗のどちらも、割り込まずに読み上げる欄に出す',
+    { meta: { criteria: ['feedback.a11y.admin-result-announced'] } },
+    async () => {
+      const cases = [
+        { message: '保存しました' },
+        { message: '保存に失敗しました', respond: failWrites('/feedbacks') },
+      ];
+      await forEachCase(cases, async ({ message, ...options }) => {
+        await openDetail(before, { viewer: MODERATOR, ...options });
+        // 保存する前からある、まだ空の欄
+        const live = region('管理者設定')
+          .getAllByText('', { selector: '[aria-live="polite"]' })
+          .at(0);
+
+        await act(async () => saveButton().click());
+
+        // 読み上げられるよう、先にある欄の中身だけを変える
+        await waitFor(() => expect(live).toHaveTextContent(message));
+        expect(live).toHaveAttribute('aria-live', 'polite');
+        expect(live).toBeInTheDocument();
+      });
+    },
+  );
+
+  it(
+    '運営メモは2000文字まで受け付ける',
+    { meta: { criteria: ['feedback.validation.admin-note-max'] } },
+    async () => {
+      const cases = [
+        { length: 2000, isAccepted: true },
+        { length: 2001, isAccepted: false },
+      ];
+      await forEachCase(cases, async ({ length, isAccepted }) => {
+        const { reload } = await openDetail(before, { viewer: MODERATOR });
+        const adminNote = 'あ'.repeat(length);
+
+        const result = await act(() =>
+          updateStatusAction(
+            createPost(1, '').feedbackId,
+            before.status,
+            before.priority,
+            adminNote,
+          ),
+        );
+
+        expect(result.success).toBe(isAccepted);
+        await reload();
+        expect(note()).toHaveValue(isAccepted ? adminNote : before.adminNote);
+      });
     },
   );
 

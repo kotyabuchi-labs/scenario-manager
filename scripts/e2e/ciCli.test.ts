@@ -217,6 +217,7 @@ it.each([
     workflow: { runId: '123456', attempt: 2 },
     head: 'a'.repeat(40),
     activeShards: ['storybook', 'legacy-desktop', 'legacy-mobile'],
+    selection: null,
   } satisfies Awaited<ReturnType<typeof planCiVerification>>;
   vi.mocked(planCiVerification).mockImplementationOnce(
     async (_root, _env, _signal, onProgress) => {
@@ -362,6 +363,7 @@ it.each([
       activeShards: legacyLocal
         ? ['storybook', 'legacy-desktop', 'legacy-mobile']
         : ['storybook'],
+      selection: null,
     });
     await expect(
       runCiCli(['plan'], root, {

@@ -9,7 +9,7 @@ import {
 } from './adapter';
 import { getPlayStats, groupPlayRecordsByMonth } from './playStats';
 
-import { formatMonthDayJst, formatYearMonthJst } from '@/lib/formatters';
+import { formatCompactDateJst, formatYearMonthJst } from '@/lib/formatters';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { ok, type Result } from '@/types/result';
@@ -62,7 +62,7 @@ export const getUserViewModel = async (
     memberSince: formatYearMonthJst(withUtcOffsetFallback(createdAt)),
     lastLoginDate: isNil(lastloginAt)
       ? null
-      : formatMonthDayJst(withUtcOffsetFallback(lastloginAt)),
+      : formatCompactDateJst(withUtcOffsetFallback(lastloginAt)),
     playStats: getPlayStats(plays.data),
     playHistory: {
       months: groupPlayRecordsByMonth(history.data.records),

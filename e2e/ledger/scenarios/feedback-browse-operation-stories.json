@@ -142,6 +142,32 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-vote-target-size",
+        "title": "投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "vote-target-size",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.vote.a11y.target-size"]
       }
     ]
   }

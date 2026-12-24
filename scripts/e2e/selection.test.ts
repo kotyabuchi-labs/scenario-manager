@@ -6,6 +6,7 @@ import {
   impactFixture,
   newAdapter,
   oldAdapter,
+  scenarioPath,
   scenariosFile,
   scenarioTarget,
   snapshotFixture,
@@ -18,6 +19,7 @@ import {
 } from './loadImpactRules';
 import { projectSelection, selectImpacts } from './select';
 import { assertNoOpDecision } from './selectionNoOp';
+import { selectionDecisionSchema } from './selectionSchema';
 import {
   compareSelectionShadow,
   type ShadowObservation,
@@ -211,6 +213,166 @@ describe('差分影響選択', () => {
         input.ledger,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('develop向けのPRの直接関係だけの選択', () => {
+  const direct = (input: ReturnType<typeof impactFixture>, path: string) =>
+    selectImpacts({
+      ...input,
+      snapshot: snapshotFixture([changed(path)]),
+      isDirect: true,
+    });
+  const nonAppKeys = (input: ReturnType<typeof impactFixture>) =>
+    input.fullPlan.requirements
+      .filter(({ profile }) => profile !== 'app')
+      .map(({ key }) => key)
+      .sort();
+
+  it.each([
+    [button, 'BROAD_CHANGE'],
+    ['pnpm-lock.yaml', 'BROAD_CHANGE'],
+    ['e2e/ledger/scenarios/scenario.json', 'BROAD_CHANGE'],
+    ['docs/unknown.md', 'UNKNOWN_CHANGE'],
+  ])('%sでは広げず、理由を定期の全件に回す分として残す', (path, code) => {
+    const input = impactFixture();
+    const decision = direct(input, path);
+    expect(decision).toMatchObject({
+      mode: 'direct',
+      requestedRequiredKeys: [],
+      legacyPolicy: 'omit',
+      coverageStatus: 'insufficient',
+    });
+    expect(decision.coverageGaps).toContainEqual(
+      expect.objectContaining({ code, changedPaths: [path] }),
+    );
+  });
+
+  it('依存をたどれないファイルがあっても、たどれたケースだけを選ぶ', () => {
+    const input = impactFixture();
+    input.graph.unresolvedPaths.add('src/unrelated.ts');
+    input.graph.sourcePaths.add(oldAdapter);
+    const decision = direct(input, oldAdapter);
+    expect(decision.requestedRequiredKeys).toEqual([
+      'scenario',
+      'scenario-repeat',
+    ]);
+    expect(decision.coverageGaps).toContainEqual(
+      expect.objectContaining({ code: 'UNKNOWN_DEPENDENCY' }),
+    );
+  });
+
+  it.each([
+    'e2e/fixtures/actor.ts',
+    'tsconfig.json',
+    'supabase/migrations/new.sql',
+  ])('テストの環境である%sの変更は、app以外の全件に広げる', (path) => {
+    const input = impactFixture();
+    const decision = direct(input, path);
+    expect(decision.mode).toBe('direct');
+    expect(decision.requestedRequiredKeys).toEqual(nonAppKeys(input));
+  });
+
+  it.each([
+    'unavailable',
+    'incomplete',
+  ] as const)('依存の追跡が%sなら、smokeだけにせずapp以外の全件に戻す', (kind) => {
+    const input = impactFixture();
+    const graph =
+      kind === 'unavailable'
+        ? mergeImpactGraphs(null)
+        : { ...input.graph, hasErrors: true };
+    const decision = direct({ ...input, graph }, scenarioPath);
+    expect(decision.requestedRequiredKeys).toEqual(nonAppKeys(input));
+  });
+
+  it('appのケースと未移行の旧テストは流さず、回した分を残す', () => {
+    const input = impactFixture();
+    const app = direct(input, 'e2e/sample.spec.ts');
+    expect(app).toMatchObject({
+      requestedRequiredKeys: [],
+      caseIds: [],
+      legacyPolicy: 'omit',
+    });
+    const appCases = input.fullPlan.requirements.flatMap(
+      ({ profile, claim }) =>
+        profile === 'app' && claim ? [claim.caseId] : [],
+    );
+    expect(app.coverageGaps).toContainEqual(
+      expect.objectContaining({
+        code: 'APP_DEFERRED',
+        caseIds: [...new Set(appCases)].sort(),
+      }),
+    );
+    expect(direct(input, 'e2e/old.spec.ts')).toMatchObject({
+      requestedRequiredKeys: [],
+      legacyPolicy: 'omit',
+      coverageGaps: expect.arrayContaining([
+        expect.objectContaining({ code: 'LEGACY_UNMIGRATED' }),
+      ]),
+    });
+  });
+
+  it('広い変更では、全体に残る不足と未移行の旧テストも回した分として残す', () => {
+    const { coverageGaps } = direct(impactFixture(), button);
+    const codes = coverageGaps.map(({ code }) => code);
+    expect(codes).toContain('LEGACY_UNMIGRATED');
+    expect(new Set(coverageGaps.map((gap) => JSON.stringify(gap))).size).toBe(
+      coverageGaps.length,
+    );
+  });
+
+  it('理由も回した分も無い選択と、direct以外で理由の無い選択を拒否する', () => {
+    const decision = direct(impactFixture(), button);
+    expect(selectionDecisionSchema.safeParse(decision).success).toBe(true);
+    expect(
+      selectionDecisionSchema.safeParse({
+        ...decision,
+        reasons: [],
+        coverageGaps: [],
+      }).success,
+    ).toBe(false);
+    expect(
+      selectionDecisionSchema.safeParse({
+        ...decision,
+        mode: 'partial',
+        reasons: [],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('同じcaseやexecutionGroupの先にappがあるときも、実行計画にしない', () => {
+    const input = impactFixture();
+    const app = input.fullPlan.requirements.find(
+      ({ profile, claim }) => profile === 'app' && claim !== null,
+    );
+    if (!app?.claim) throw new Error('fixture不足');
+    const decision = direct(input, oldAdapter);
+    input.ledger.executionGroups.push({
+      id: 'mixed',
+      caseIds: ['scenario', app.claim.caseId],
+      dependsOn: [],
+    });
+    expect(() => projectSelection({ ...input, decision })).toThrow(/app/u);
+  });
+
+  it('文書だけの変更は、回す分が無いと記録する', () => {
+    expect(direct(impactFixture(), 'README.md')).toMatchObject({
+      mode: 'direct',
+      requestedRequiredKeys: [],
+      coverageStatus: 'no-known-gaps',
+    });
+  });
+
+  it('appの登録が混ざった選択は、実行計画にしない', () => {
+    const input = impactFixture();
+    const decision = direct(input, scenarioPath);
+    const app = input.fullPlan.requirements.find(
+      ({ profile }) => profile === 'app',
+    );
+    if (app === undefined) throw new Error('fixture不足');
+    decision.requestedRequiredKeys.push(app.key);
+    expect(() => projectSelection({ ...input, decision })).toThrow(/app/u);
   });
 });
 

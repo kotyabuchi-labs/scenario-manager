@@ -5,6 +5,7 @@ on:
     branches: [main, develop, feat/ui-local-test-prerequisite]
   # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
   # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
+  # develop のキューは、台帳の静的検査・lint・型だけを確かめる（scripts/e2e/githubEventSchema.ts の static-only）。
   merge_group:
     types: [checks_requested]
   push:
@@ -28,8 +29,8 @@ jobs:
   # PR の CI は普段は差分で絞った実行なので、多くの組は従来どおり全件を流す。判断できないときも全件に倒す。
   reuse:
     name: Merge queue reuse
-    # merge_group 以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
-    if: github.event_name == 'merge_group'
+    # main のキュー以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
+    if: github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -134,7 +135,8 @@ jobs:
       fail-fast: false
       matrix:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
-        checks: ['check:ci typecheck', 'test:unit', 'test:e2e-tools']
+        # develop のキューは lint と型だけ流し、残りは PR の CI と全件の定期実行に任せる。
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop' && '["check:ci typecheck"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup
@@ -154,7 +156,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     needs: reuse
-    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    # develop のキューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' && !(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop') }}
     strategy:
       fail-fast: false
       matrix:
