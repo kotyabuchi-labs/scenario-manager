@@ -1,0 +1,348 @@
+[
+  {
+    "scenarioId": "profile-save",
+    "title": "プロフィールの更新と初回の登録",
+    "cases": [
+      {
+        "caseId": "profile-update-persists",
+        "title": "保存した値が、開き直したプロフィール設定と自分の利用者のページに出て、ほかの人の行は変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.update.persists",
+          "profile.update.reflects-user-page",
+          "profile.update.bio-cleared"
+        ]
+      },
+      {
+        "caseId": "profile-update-guest-deny",
+        "title": "ログインしていない呼び出しは拒否され、どの利用者のプロフィールも変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.access.update-requires-login"]
+      },
+      {
+        "caseId": "profile-update-direct-deny",
+        "title": "DB を直接呼んでも、他人のプロフィールと、自分の権限・認証の情報は書き換えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.access.update-own-only",
+          "profile.access.account-fields-locked"
+        ]
+      },
+      {
+        "caseId": "profile-user-name-unique",
+        "title": "使われているユーザーIDには、画面からも DB の直接の書き込みでも変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.user-name.unique",
+          "profile.user-name.case-sensitive"
+        ]
+      },
+      {
+        "caseId": "signup-guest-deny",
+        "title": "ログインしていない呼び出しは拒否され、利用者は作られない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.access.signup-requires-login"]
+      },
+      {
+        "caseId": "signup-persists",
+        "title": "登録した値が自分の利用者のページに出て、もう一度登録しても2人目は作られない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.signup.persists",
+          "profile.account.one-per-login"
+        ]
+      },
+      {
+        "caseId": "signup-own-account",
+        "title": "DB を直接呼んでも、他人の Discord のアカウント ID や、一般以外の権限を持つ利用者は作れない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.access.signup-own-account"]
+      },
+      {
+        "caseId": "signup-user-name-check",
+        "title": "登録の前に、ユーザーIDをほかの利用者が使っているかを確かめられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.signup.user-name-check-on-blur"]
+      },
+      {
+        "caseId": "profile-input-rules",
+        "title": "規則に合わない値には、画面を通さない更新でも DB の直接の書き込みでも変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.input.nickname-length",
+          "profile.input.user-name-length",
+          "profile.input.user-name-chars",
+          "profile.input.bio-length",
+          "profile.input.favorite-scenarios-length"
+        ]
+      },
+      {
+        "caseId": "signup-input-rules",
+        "title": "規則に合わない値では、画面を通さない登録でも DB の直接の呼び出しでも登録できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.input.nickname-length",
+          "profile.input.user-name-length",
+          "profile.input.user-name-chars",
+          "profile.input.bio-length",
+          "profile.input.favorite-scenarios-length"
+        ]
+      }
+    ]
+  }
+]

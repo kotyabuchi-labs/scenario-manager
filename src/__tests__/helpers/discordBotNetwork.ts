@@ -1,0 +1,171 @@
+import { isNil } from 'ramda';
+import { vi } from 'vitest';
+import { z } from 'zod';
+
+import { readIntegrationConnection } from './integrationFixture';
+
+import type { DiscordBotEnv } from '@/workers/discord-bot/env';
+
+/** Bot が送るリクエスト1件。db は専用 DB の REST、discord は Discord API */
+type BotRequest = {
+  service: 'db' | 'discord';
+  method: string;
+  /** db は「/テーブル名?条件」、discord は「/api/v10」より後ろ */
+  path: string;
+  body: string;
+};
+/** fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない */
+type BotRequestFault = 'fail' | 'lose-response';
+
+type GuildChannel = { id: string; name: string; parent_id: string | null };
+
+const createChannelSchema = z.object({
+  name: z.string(),
+  parent_id: z.string().nullable().default(null),
+});
+const openDmSchema = z.object({ recipient_id: z.string() });
+
+const DISCORD_API = 'https://discord.com/api/v10';
+const DISCORD_EPOCH_MS = BigInt(1420070400000);
+
+/** その時刻に Discord が付ける ID（Snowflake）。同じ時刻の ID は sequence で分ける */
+export const toSnowflake = (now: Date, sequence: number): string =>
+  (
+    ((BigInt(now.getTime()) - DISCORD_EPOCH_MS) << BigInt(22)) +
+    BigInt(sequence)
+  ).toString();
+
+const json = (value: unknown, status = 200): Response =>
+  Response.json(value, { status });
+
+/**
+ * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord だけを、
+ * チャンネルと届いた DM を覚えておく偽物に置き換える。どちらも fault で失敗させられる。
+ */
+export const installDiscordBotNetwork = (options: {
+  /** 偽のサーバーの持ち主（すべての権限を持つ） */
+  guildOwnerDiscordId: string;
+  /** Discord 側の現在時刻。作ったチャンネルの ID に入る */
+  now: Date;
+  /** Bot が作る前からサーバーにあるチャンネル */
+  existingChannels?: GuildChannel[];
+}) => {
+  const connection = readIntegrationConnection();
+  const databaseUrl = `${connection.manifest.apiUrl}/rest/v1`;
+  const originalFetch = globalThis.fetch;
+  const channels = new Map(
+    options.existingChannels?.map((channel) => [channel.id, channel]),
+  );
+  const deliveredTo: string[] = [];
+  let sequence = 0;
+  let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
+
+  const respondAsDiscord = ({ method, path, body }: BotRequest): Response => {
+    const [resource, id, child] = path.slice(1).split('/');
+    if (method === 'GET' && resource === 'guilds') {
+      if (child === 'channels') return json([...channels.values()]);
+      if (child === 'members') return json({ roles: [] });
+      return json({
+        name: 'E2E サーバー',
+        owner_id: options.guildOwnerDiscordId,
+        roles: [],
+      });
+    }
+    if (method === 'POST' && resource === 'guilds' && child === 'channels') {
+      const { name, parent_id } = createChannelSchema.parse(JSON.parse(body));
+      sequence += 1;
+      const channel = {
+        id: toSnowflake(options.now, sequence),
+        name,
+        parent_id,
+      };
+      channels.set(channel.id, channel);
+      return json(channel);
+    }
+    if (method === 'POST' && path === '/users/@me/channels') {
+      return json({ id: openDmSchema.parse(JSON.parse(body)).recipient_id });
+    }
+    if (method === 'POST' && resource === 'channels' && child === 'messages') {
+      deliveredTo.push(id ?? '');
+      return json({});
+    }
+    if (method === 'DELETE' && resource === 'channels' && !isNil(id)) {
+      return channels.delete(id)
+        ? json({})
+        : json({ message: 'Unknown Channel', code: 10003 }, 404);
+    }
+    throw new Error(`偽の Discord が知らない操作です: ${method} ${path}`);
+  };
+
+  const spy = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const service = url.startsWith(DISCORD_API)
+        ? 'discord'
+        : url.startsWith(databaseUrl)
+          ? 'db'
+          : null;
+      if (isNil(service)) return originalFetch(input, init);
+      const request: BotRequest = {
+        service,
+        method: init?.method ?? 'GET',
+        path: url.slice(
+          (service === 'discord' ? DISCORD_API : databaseUrl).length,
+        ),
+        body: typeof init?.body === 'string' ? init.body : '',
+      };
+      const failure = fault?.(request) ?? null;
+      if (failure === 'fail') return json({ message: 'E2E の失敗' }, 500);
+      const response =
+        service === 'discord'
+          ? respondAsDiscord(request)
+          : await originalFetch(input, init);
+      if (failure === 'lose-response') {
+        throw new TypeError('E2E の通信断');
+      }
+      return response;
+    });
+
+  const env: DiscordBotEnv = {
+    DISCORD_BOT_TOKEN: 'e2e-bot-token',
+    DISCORD_PUBLIC_KEY: '',
+    DISCORD_APPLICATION_ID: '200000000000000001',
+    SUPABASE_URL: connection.manifest.apiUrl,
+    SUPABASE_SERVICE_ROLE_KEY: connection.serviceRoleKey,
+    APP_BASE_URL: 'https://e2e.example',
+  };
+  return {
+    env,
+    /** Discord に残っているチャンネル（カテゴリを含む） */
+    channels: () => [...channels.values()],
+    /** 前に呼んでから DM が届いた Discord ユーザー */
+    takeDelivered: () => deliveredTo.splice(0).toSorted(),
+    /** operation の間だけ、当てはまるリクエストを失敗させる */
+    withFault: async <T>(
+      next: (request: BotRequest) => BotRequestFault | null,
+      operation: () => Promise<T>,
+    ): Promise<T> => {
+      fault = next;
+      try {
+        return await operation();
+      } finally {
+        fault = null;
+      }
+    },
+    restore: () => spy.mockRestore(),
+  };
+};
+
+/** 現在時刻を now に止めて Bot を動かす。Bot は時刻を自分で読むため、時計のほうを動かす */
+export const runBotAt = async <T>(
+  now: Date,
+  operation: () => Promise<T>,
+): Promise<T> => {
+  vi.useFakeTimers({ toFake: ['Date'], now });
+  try {
+    return await operation();
+  } finally {
+    vi.useRealTimers();
+  }
+};

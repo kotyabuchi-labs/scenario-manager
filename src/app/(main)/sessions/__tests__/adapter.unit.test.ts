@@ -27,16 +27,15 @@ class Query {
   orders: string[] = [];
   group: string | null = null;
   page: [number, number] | null = null;
-  head = false;
+  maxRows: number | undefined;
   ids: string[] | null = null;
   filters: ((row: Row) => boolean)[] = [];
   selection = '';
   constructor(table: string) {
     this.table = table;
   }
-  select(columns: string, options?: { head?: boolean }) {
+  select(columns: string) {
     this.selection = columns;
-    this.head = options?.head ?? false;
     return this;
   }
   eq(column: string, value: string) {
@@ -71,7 +70,8 @@ class Query {
     this.page = [start, end];
     return this;
   }
-  limit() {
+  limit(value: number, options?: { referencedTable: string }) {
+    if (options === undefined) this.maxRows = value;
     return this;
   }
   // biome-ignore lint/suspicious/noThenProperty: SupabaseクエリのPromiseLikeを再現するため
@@ -80,7 +80,7 @@ class Query {
       | ((value: {
           data: Row[];
           error: null;
-          count: number | null;
+          count: number;
         }) => TResult1 | PromiseLike<TResult1>)
       | null,
     reject?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
@@ -115,9 +115,9 @@ class Query {
     const count = rows.length;
     if (this.page) rows = rows.slice(this.page[0], this.page[1] + 1);
     return Promise.resolve({
-      data: this.head ? [] : rows,
+      data: rows.slice(0, this.maxRows),
       error: null,
-      count: this.head ? count : null,
+      count,
     }).then(resolve, reject);
   }
 }

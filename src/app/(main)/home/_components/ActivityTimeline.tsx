@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { Check, Stack, Star, UserPlus } from '@phosphor-icons/react/ssr';
 
-import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
+import { SectionLoadError } from './SectionLoadError';
 
 import {
   BrowsePanel,
@@ -125,7 +125,7 @@ export const ActivityTimeline = ({ activities }: ActivityTimelineProps) => {
             items={getActivityTabs(activities)}
           />
         ) : (
-          <p className={styles.activity_empty}>{SECTION_LOAD_ERROR}</p>
+          <SectionLoadError subject="アクティビティ" />
         )}
       </div>
     </BrowsePanel>

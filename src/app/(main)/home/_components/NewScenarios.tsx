@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { BookOpen, CaretRight } from '@phosphor-icons/react/ssr';
 
-import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
+import { SectionLoadError } from './SectionLoadError';
 
 import { ScenarioCard } from '@/app/(main)/scenarios/_components/ScenarioCard';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
@@ -31,7 +31,7 @@ export const NewScenarios = ({ scenarios }: NewScenariosProps) => {
       />
 
       {!scenarios ? (
-        <p className={styles.emptyStateText}>{SECTION_LOAD_ERROR}</p>
+        <SectionLoadError subject="新着おすすめシナリオ" />
       ) : scenarios.length === 0 ? (
         <div className={styles.emptyState}>
           <BookOpen className={styles.emptyStateIcon} aria-hidden="true" />

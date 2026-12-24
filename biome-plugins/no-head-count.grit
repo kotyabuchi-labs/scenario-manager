@@ -1,0 +1,9 @@
+language js
+
+// Supabase の件数取得で `head: true`（HEAD の要求）を使わない。
+// PostgREST は HEAD に応えたあと接続をすぐ閉じるが、間の Kong はその接続を使い回すため、
+// あとに続く無関係の書き込みが 502 になることがある。件数だけが要るときは `.limit(0)` を付ける。
+`$k: true` where {
+  $k <: r"^head$",
+  register_diagnostic(span=$k, message="件数だけを取るときは head: true ではなく .limit(0) を付けてください（.claude/rules/error-handling.md の「件数の取得」）", severity="error")
+}

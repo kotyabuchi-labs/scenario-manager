@@ -143,6 +143,8 @@ describe('所有Next production process', () => {
           '127.0.0.1',
           '--port',
           '23100',
+          '--keepAliveTimeout',
+          '600000',
         ],
         expect.objectContaining({
           env,

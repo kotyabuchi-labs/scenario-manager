@@ -98,6 +98,15 @@
     },
     {
       "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "e2e/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "plugins": ["./biome-plugins/no-head-count.grit"]
+    },
+    {
+      "includes": [
         "e2e/ledger/*.generated.json",
         "e2e/ledger/criteria-pending/*.json",
         "e2e/ledger/surface-pending.json",

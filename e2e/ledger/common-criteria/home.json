@@ -12,15 +12,63 @@
       },
       {
         "id": "common.error.partial-read",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "section-failed",
+            "expectation": "5つの区画のどれか1つだけ取得に失敗しても、ほかの4つの区画は取得した内容を表示する",
+            "evidence": [
+              {
+                "unit": "home-section-failures"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "section-failed",
+            "expectation": "区画の取得に失敗したとき、0件のときの表示を出さない",
+            "evidence": [
+              {
+                "unit": "home-section-failures"
+              }
+            ]
+          },
+          {
+            "id": "profile-failed",
+            "expectation": "利用者情報の取得に失敗したとき、未ログインの案内を出さない",
+            "evidence": [
+              {
+                "unit": "home-page-profile-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "section-failed",
+            "expectation": "区画の取得に失敗したとき、取得できなかったことと「再試行」を出す",
+            "evidence": [
+              {
+                "unit": "home-section-failures"
+              }
+            ]
+          },
+          {
+            "id": "profile-failed",
+            "expectation": "利用者情報の取得に失敗したとき、取得できなかったことと「再試行」を出す",
+            "evidence": [
+              {
+                "unit": "home-page-profile-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
@@ -28,7 +76,26 @@
       },
       {
         "id": "common.error.safe-message",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "section-failed",
+            "expectation": "区画の取得に失敗したとき、失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "home-section-failures"
+              }
+            ]
+          },
+          {
+            "id": "profile-failed",
+            "expectation": "利用者情報の取得に失敗したとき、失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "home-page-profile-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.unregistered-prompt",
@@ -51,6 +118,250 @@
     }
   },
   {
+    "target": "surface:0832b3afff9978998e151c37fb7a765acca2d9e90fcc157dad79be15dd2d4334",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-activity-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-activity-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:0dc8e1cff5c3820f1f0d76058fc640c60c38353d300aafdfe2fb9fcf7eda69d2",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-scenarios-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-scenarios-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
     "target": "surface:0fd315e38c8436b595114238de0b5ade405a42d1dee1e314b8b60b86b9afff36",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
@@ -58,11 +369,255 @@
     }
   },
   {
+    "target": "surface:27f8cfacf5809cafbc6370f0615af5ec51b3c952e258e4ddb293f6514177f8af",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "利用者情報の取得に失敗したとき、未ログインの案内ではなく失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-profile-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-profile-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
     "target": "surface:614dfe5788ce9baa75263d338c0b979113231ed9c2875e08f4038dea1a516b30",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/SessionCard/SessionCard.tsx"
     }
+  },
+  {
+    "target": "surface:6d8f30242d5dc4dacd43f71dd2d1391688057dd1dce832d18f7bf7fc2831a56b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-calendar-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-calendar-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
   },
   {
     "target": "surface:6fac0e54874a4b124de63bba8f09501222301d35100436d5cb8181a2501766d7",
@@ -84,6 +639,128 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/home/_components/HomeGuest.tsx"
     }
+  },
+  {
+    "target": "surface:8f9d03064de1393161389a8d932a080790bb15c3d6ddbc15d9b5d697539060a4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-todo-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-todo-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
   },
   {
     "target": "surface:91a98ee51df3f574d2769056fdb28ffa736ec80ce26ce8ed3f72f3809c1fd85c",
@@ -282,6 +959,128 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/home/_components/UpcomingSessions.tsx"
     }
+  },
+  {
+    "target": "surface:fd2494ce59a583a9f77eb084e0da0aea65ac9afe41726f62fd08d59382a203e3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "home-upcoming-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとホームを取り直す",
+            "evidence": [
+              {
+                "unit": "home-upcoming-failure"
+              },
+              {
+                "unit": "home-section-retry"
+              },
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した区画には表示済みのデータが無い。ほかの区画の表示済みのデータが残ることは、page.tsx の同じ要件で不足として残している",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "evidence": [
+              {
+                "case": "storybook-home-load-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "ホームの取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/home/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
   },
   {
     "target": "surface:fd339a18a8edd8fe698e85c560315be9ccfaff6912626e6cd87e5588bedae31d",

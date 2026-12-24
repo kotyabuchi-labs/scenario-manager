@@ -24,10 +24,10 @@ describe('固定catalogとのschema再現性', () => {
     const catalog = fixture();
     expect(catalog.tables).toHaveLength(22);
     expect(catalog.columns).toHaveLength(202);
-    expect(catalog.constraints).toHaveLength(85);
+    expect(catalog.constraints).toHaveLength(89);
     expect(catalog.policies).toHaveLength(50);
-    expect(catalog.functions).toHaveLength(30);
-    expect(catalog.triggers).toHaveLength(10);
+    expect(catalog.functions).toHaveLength(33);
+    expect(catalog.triggers).toHaveLength(13);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);
     expect(report.issues).toEqual([]);
@@ -158,6 +158,13 @@ describe('固定catalogとのschema再現性', () => {
       subject: 'triggers:',
       change: (c: EnvironmentCatalog) => {
         c.triggers.pop();
+      },
+    },
+    {
+      title: '定期処理',
+      subject: 'scheduledJobs:',
+      change: (c: EnvironmentCatalog) => {
+        c.scheduledJobs.pop();
       },
     },
   ])('$titleが1件不足すれば拒否する', ({ subject, change }) => {

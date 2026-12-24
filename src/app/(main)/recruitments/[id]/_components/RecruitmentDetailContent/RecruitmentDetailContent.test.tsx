@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recruitmentDetailPath } from '../../../__mocks__/RecruitmentsStoryFrame';
 import * as stories from './RecruitmentDetailContent.stories';
 
+import { mockSession } from '@/app/(main)/sessions/[id]/__mocks__/detailMocks';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ActionFailure } from '@/lib/actionFailure';
@@ -72,6 +73,21 @@ describe('募集詳細の本文', () => {
     ]) {
       expect(screen.getByText(value, { exact: true })).toBeVisible();
     }
+  });
+
+  it('GM が辞退しても、PL の定員は変わらない', () => {
+    render(
+      <Default
+        session={{
+          ...mockSession,
+          maxParticipantCount: 4,
+          remainingSeatCount: 2,
+          keeper: null,
+        }}
+      />,
+    );
+
+    expect(screen.getByText('PL 3人まで', { exact: true })).toBeVisible();
   });
 
   it('本文に確定した参加者と残り席を出し、右の案内に申請カードと各セクションへの目次を表示する', () => {

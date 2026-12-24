@@ -58,7 +58,7 @@ const REMIND_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
-/** 利用者の行だけを見る case（DM通知の設定、公開しない列）のセッション。 */
+/** セッションの中身に触れない case（DM通知の設定、公開しない列、通知の削除）のセッション。 */
 const USER_ROW_SESSION = {
   session: 'created',
   participants: ['creator-only', 'keeper-only', 'confirmed-player'],
@@ -99,11 +99,33 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 作成者がプレイヤーになり、キーパーと承認済み参加者の2人を GM として招待する。
+  'session-create-invited-keeper': {
+    operators: { 'invited-keepers': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者でない GM が辞退する。GM の枠で申請中の人の行は fixture が作る。
+  'session-keeper-withdrawal': {
+    operators: { 'keeper-vacates': 'keeper-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
   // 申請者が申請し、作成者に参加申請が届いた通知ができる。申請者の参加の行は Action が作る。
   'notifications-create-application-received': {
     operators: {
       'notify-creator': 'applicant',
       'notify-creator-on-reapply': 'applicant',
+      'notify-creator-keeper-once': 'applicant',
     },
     session: 'created',
     participants: [
@@ -150,7 +172,10 @@ export const NOTIFICATION_CASES: Readonly<
   },
   // 確定した参加者が辞退し、作成者に辞退の通知ができる。
   'notifications-create-participant-withdrawn': {
-    operators: { 'notify-creator-on-withdrawal': 'confirmed-player' },
+    operators: {
+      'notify-creator-on-withdrawal': 'confirmed-player',
+      'no-self-notice-on-keeper-withdrawal': 'keeper-only',
+    },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: null,
@@ -498,6 +523,27 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
   },
+  // 対象のセッション・コメントが消えると通知も消える。準備で参加者が辞退し、運営が状態を変えて公式のコメントを書く。
+  'notifications-lifecycle-target-deleted': {
+    operators: {
+      'session-deleted': 'creator-only',
+      'comment-deleted': 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  // 受け手の利用者が消えると、その人あての通知も消える。
+  'notifications-lifecycle-recipient-deleted': {
+    operators: { 'recipient-deleted': 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // 作られてから180日を過ぎた通知を消す。
+  'notifications-lifecycle-retention': {
+    operators: { 'expired-only': 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   // 通知の要約の読み出し。準備で運営が状態を変え、投稿者あての通知を1件作る。
   'notifications-summary-read': {
     operators: { 'creator-only': 'creator-only' },
@@ -711,6 +757,60 @@ export const NOTIFICATION_CASES: Readonly<
   },
   'profile-dm-atomic': {
     operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
+  'profile-update-persists': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-direct-deny': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-user-name-unique': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-input-rules': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-input-rules': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-persists': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-user-name-check': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-own-account': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
+  'discord-channel-recovery': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-notification-prerequisite': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-delivery-record': {
+    operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },
   // 登録済みで未回答の利用者の、DM通知の確認への回答

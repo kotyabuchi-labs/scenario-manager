@@ -16,7 +16,8 @@ export const getProfileViewModel = async () => {
   if (isNil(authUser)) return null;
 
   const result = await getCurrentUser();
-  if (!result.success || isNil(result.data)) redirect('/');
+  if (!result.success) throw result.error;
+  if (isNil(result.data)) redirect('/');
 
   const user = result.data;
   const metadata = authUser.user_metadata;

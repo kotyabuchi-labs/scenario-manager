@@ -24,6 +24,7 @@ const SESSION_KINDS = new Set<FixtureResource['kind']>([
   'game_sessions',
   'session_participants',
   'game_schedule_time_blocks',
+  'session_availability_time_blocks',
   // 操作でトリガーが作る。件数は数えない。
   'notifications',
 ]);
@@ -78,7 +79,8 @@ export const checkNotificationJournal = (
           resource.createdBy !== creator) ||
         (resource.kind === 'feedbacks' && resource.userId !== creator) ||
         ((resource.kind === 'session_participants' ||
-          resource.kind === 'game_schedule_time_blocks') &&
+          resource.kind === 'game_schedule_time_blocks' ||
+          resource.kind === 'session_availability_time_blocks') &&
           resource.sessionId !== sessionId),
     ) ||
     expectedParticipants.some(isNil) ||
@@ -138,6 +140,8 @@ export const checkNotificationJournal = (
           !userIds.has(resource.userId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           !userIds.has(resource.createdBy)) ||
+        (resource.kind === 'session_availability_time_blocks' &&
+          !userIds.has(resource.userId)) ||
         (resource.kind === 'notifications' &&
           (!userIds.has(resource.recipientId) ||
             (!isNil(resource.actorId) && !userIds.has(resource.actorId)))) ||

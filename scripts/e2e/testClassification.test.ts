@@ -56,7 +56,7 @@ describe('getTestProjects', () => {
   it('同名adapterも内容と登録に従い、全テストを一度だけ分類する', () => {
     const root = createFixture();
     const unit = 'src/app/(main)/home/__tests__/adapter.test.ts';
-    const stub = 'src/components/blocks/SignupModal/__tests__/adapter.test.ts';
+    const stub = 'src/components/blocks/SignupModal/__tests__/actions.test.ts';
     const unitDom =
       'src/components/blocks/SpeedDialFAB/__tests__/focus.test.ts';
     const component = 'src/components/Button/Button.test.tsx';
@@ -244,16 +244,16 @@ describe('getTestProjects', () => {
     expect(() => getTestProjects(root)).toThrow();
   });
 
-  it('基準リポジトリの旧DB11件、検証済みDB34件とpureの例外を分類できる', () => {
+  it('基準リポジトリの旧DB10件、検証済みDB39件とpureの例外を分類できる', () => {
     const root = fileURLToPath(new URL('../..', import.meta.url));
     const projects = getTestProjects(root);
-    expect(projects.integration).toHaveLength(11);
-    expect(projects['integration-verified']).toHaveLength(34);
+    expect(projects.integration).toHaveLength(10);
+    expect(projects['integration-verified']).toHaveLength(39);
     expect(projects.unit).toContain(
       'src/app/(main)/home/__tests__/adapter.test.ts',
     );
     expect(projects.unit).toContain(
-      'src/components/blocks/SignupModal/__tests__/adapter.test.ts',
+      'src/components/blocks/SignupModal/__tests__/actions.test.ts',
     );
     expect(new Set(Object.values(projects).flat()).size).toBe(
       Object.values(projects).flat().length,

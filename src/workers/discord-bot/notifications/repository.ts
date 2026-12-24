@@ -1,13 +1,17 @@
 import { createBotDbClient } from '../db';
-import { MAX_DETAIL_ROWS, toCompleteResult, toResult } from '../dbResult';
+import {
+  MAX_DETAIL_ROWS,
+  toCompleteResult,
+  toResult,
+  toVoidResult,
+} from '../dbResult';
 
-import { err, ok, type Result } from '@/types/result';
+import { ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
 import type {
   AvailabilityRow,
   GuildRow,
-  NotificationLogEntry,
   ParticipantRow,
   ScenarioRow,
   ScheduleBlockRow,
@@ -127,18 +131,42 @@ export const fetchSentKeys = async (
   return ok(new Set(result.data.map((row) => row.notification_key)));
 };
 
-/** 送信結果を記録する（同じキーは二度と送らない） */
-export const recordNotifications = async (
+/**
+ * 送る前に、これから送る通知として記録し、記録できたキーを返す。
+ * 送ったあとの記録に失敗しても、このキーが残るので二度送らない。
+ * ほかの実行が先に記録したキーは返さない
+ */
+export const claimNotifications = async (
   env: DiscordBotEnv,
-  entries: NotificationLogEntry[],
-): Promise<Result<void>> => {
-  try {
-    const { error } = await createBotDbClient(env)
+  keys: string[],
+): Promise<Result<Set<string>>> => {
+  const result = await toResult<{ notification_key: string }>(
+    createBotDbClient(env)
       .from('discord_notification_log')
-      .upsert(entries, { onConflict: 'notification_key' });
-    if (error) return err(new Error(error.message));
-    return ok(undefined);
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('通知記録の保存で例外'));
-  }
+      .upsert(
+        keys.map((key) => ({ notification_key: key, is_delivered: false })),
+        { onConflict: 'notification_key', ignoreDuplicates: true },
+      )
+      .select('notification_key'),
+  );
+  if (!result.success) return result;
+  return ok(new Set(result.data.map((row) => row.notification_key)));
 };
+
+/** 届いた通知として記録する */
+export const recordDelivered = (env: DiscordBotEnv, keys: string[]) =>
+  toVoidResult(
+    createBotDbClient(env)
+      .from('discord_notification_log')
+      .update({ is_delivered: true })
+      .in('notification_key', keys),
+  );
+
+/** 送らなかった通知の記録を消し、次回に送れるようにする */
+export const releaseNotifications = (env: DiscordBotEnv, keys: string[]) =>
+  toVoidResult(
+    createBotDbClient(env)
+      .from('discord_notification_log')
+      .delete()
+      .in('notification_key', keys),
+  );

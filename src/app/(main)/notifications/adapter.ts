@@ -45,7 +45,8 @@ export const countUnread = async (userId: string): Promise<Result<number>> => {
   const supabase = await createDbClient();
   const { count, error } = await supabase
     .from('notifications')
-    .select('notification_id', { count: 'exact', head: true })
+    .select('notification_id', { count: 'exact' })
+    .limit(0)
     .eq('recipient_id', userId)
     .eq('is_read', false);
   if (!isNil(error) || isNil(count))

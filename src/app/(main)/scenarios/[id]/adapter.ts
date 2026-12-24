@@ -110,7 +110,8 @@ export const getScenarioReviews = async (
     // 件数取得
     const { count } = await supabase
       .from('user_reviews')
-      .select('user_review_id', { count: 'exact', head: true })
+      .select('user_review_id', { count: 'exact' })
+      .limit(0)
       .eq('scenario_id', scenarioId);
 
     const totalCount = count ?? 0;

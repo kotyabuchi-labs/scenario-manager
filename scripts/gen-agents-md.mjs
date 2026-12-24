@@ -58,7 +58,7 @@ const RULES = [
   },
   {
     file: 'error-handling.md',
-    when: 'エラーや null/undefined を扱うとき。Result 型、ramda の isNil',
+    when: 'エラーや null/undefined を扱うとき、DB の件数を取るとき。Result 型、ramda の isNil',
   },
   {
     file: 'logging.md',

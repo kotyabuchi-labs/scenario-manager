@@ -24,8 +24,17 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
     variant: 'recipient',
     projects: ['chromium'],
   },
+  // 通知が6件以上あると、パネルには新しい順に5件だけが並ぶ（notifications.bell.panel-latest-five）
+  'notification-bell-panel-latest-five': {
+    variant: 'recipient',
+    projects: ['chromium'],
+  },
   // プロフィール設定で切り替えた Discord DM通知が、開き直しても残る（profile.dm.persists）
   'profile-dm-persists': { variant: 'recipient' },
+  // 自分のログインだけを消すので、共有のログイン状態を使わずに確かめる（profile.account.logout）
+  'profile-logout': { variant: 'recipient' },
+  // ヘッダーのユーザーメニューは PC の幅だけで出す
+  'header-logout': { variant: 'recipient', projects: ['chromium'] },
   // DM通知の確認は、次のDiscordのログインで出て、どちらで答えても再ログインで出ない（auth.dm.existing-prompt など）
   'dm-prompt-accept': { variant: 'recipient' },
   'dm-prompt-decline': { variant: 'recipient' },

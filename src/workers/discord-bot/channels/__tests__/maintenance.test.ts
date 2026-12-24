@@ -480,7 +480,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
       BigInt(22)
     ).toString();
     vi.mocked(listGuildChannels).mockResolvedValue(
-      ok([{ id: 'pc1', parentId: 'cat', lastMessageId: recentId }]),
+      ok([{ id: 'pc1', name: '', parentId: 'cat', lastMessageId: recentId }]),
     );
     await runChannelMaintenance(env, early);
     expect(deleteChannel).not.toHaveBeenCalled();
@@ -577,9 +577,9 @@ describe('runChannelMaintenance: 作成途中の片付け', () => {
     vi.mocked(fetchStaleCreations).mockResolvedValue(ok([record()]));
     vi.mocked(listGuildChannels).mockResolvedValue(
       ok([
-        { id: 'cat', parentId: null, lastMessageId: null },
-        { id: 'child', parentId: 'cat', lastMessageId: null },
-        { id: 'other', parentId: 'elsewhere', lastMessageId: null },
+        { id: 'cat', name: '', parentId: null, lastMessageId: null },
+        { id: 'child', name: '', parentId: 'cat', lastMessageId: null },
+        { id: 'other', name: '', parentId: 'elsewhere', lastMessageId: null },
       ]),
     );
     const summary = await runChannelMaintenance(env, now);
@@ -597,17 +597,55 @@ describe('runChannelMaintenance: 作成途中の片付け', () => {
 
   it('カテゴリ未作成なら記録だけ消す', async () => {
     vi.mocked(fetchStaleCreations).mockResolvedValue(
-      ok([record({ category_id: null })]),
+      ok([record({ category_id: null, category_name: null })]),
     );
     await runChannelMaintenance(env, now);
     expect(listGuildChannels).not.toHaveBeenCalled();
     expect(deleteStaleCreation).toHaveBeenCalled();
   });
 
+  it('作れたか分からないカテゴリは、作成の記録と名前・時刻が合う空のものだけを消す', async () => {
+    const name = '[日程調整中]卓A';
+    const createdAt = '2026-12-01T00:00:00Z';
+    /** 作成日時から Discord の ID を作る */
+    const idAt = (iso: string, sequence: number) =>
+      String(
+        (BigInt(Date.parse(iso) - 1420070400000) << BigInt(22)) +
+          BigInt(sequence),
+      );
+    const lost = idAt('2026-12-01T00:00:05Z', 1);
+    const inUse = idAt('2026-12-01T00:00:05Z', 2);
+    const older = idAt('2026-11-01T00:00:00Z', 3);
+    const renamed = idAt('2026-12-01T00:00:05Z', 4);
+    vi.mocked(fetchStaleCreations).mockResolvedValue(
+      ok([
+        record({
+          category_id: null,
+          category_name: name,
+          created_at: createdAt,
+        }),
+      ]),
+    );
+    vi.mocked(listGuildChannels).mockResolvedValue(
+      ok([
+        { id: inUse, name, parentId: null, lastMessageId: null },
+        { id: 'child', name: '一般', parentId: inUse, lastMessageId: null },
+        { id: older, name, parentId: null, lastMessageId: null },
+        { id: renamed, name: '別の卓', parentId: null, lastMessageId: null },
+        { id: lost, name, parentId: null, lastMessageId: null },
+      ]),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(vi.mocked(deleteChannel).mock.calls.map((c) => c[1])).toEqual([
+      lost,
+    ]);
+    expect(summary.cleaned).toBe(1);
+  });
+
   it('削除に失敗したら記録を残して次回やり直す', async () => {
     vi.mocked(fetchStaleCreations).mockResolvedValue(ok([record()]));
     vi.mocked(listGuildChannels).mockResolvedValue(
-      ok([{ id: 'cat', parentId: null, lastMessageId: null }]),
+      ok([{ id: 'cat', name: '', parentId: null, lastMessageId: null }]),
     );
     vi.mocked(deleteChannel).mockResolvedValue(
       err(new DiscordApiError(500, '')),

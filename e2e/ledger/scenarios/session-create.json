@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "session-create",
-    "title": "セッション作成RPCの本人拘束と原子性",
+    "title": "セッション作成RPCの本人拘束・原子性・招待した GM",
     "cases": [
       {
         "caseId": "session-create-rpc",
@@ -109,6 +109,37 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-create-invited-keeper",
+        "title": "GM として招待した人をセッションの GM にし、主催者の操作を許す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:create_session_transaction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "invited-keepers",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.new.rule.invited-keeper"]
       }
     ]
   }

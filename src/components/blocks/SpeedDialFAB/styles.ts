@@ -5,7 +5,7 @@ export const speedDialFAB_container = css({
   position: 'fixed',
   bottom: '8',
   right: '8',
-  zIndex: 'modal',
+  zIndex: 'fixed',
   display: 'none',
   md: {
     display: 'block',

@@ -23,7 +23,7 @@ type ChannelUserRow = Pick<
 >;
 type SessionChannelsRow = Pick<
   Tables['session_discord_channels']['Row'],
-  'session_id' | 'is_ready' | 'created_at' | 'category_id'
+  'session_id' | 'is_ready' | 'created_at' | 'category_id' | 'category_name'
 >;
 
 /** 定期メンテナンスで扱う作成記録 */

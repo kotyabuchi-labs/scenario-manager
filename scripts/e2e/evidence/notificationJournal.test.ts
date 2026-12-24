@@ -71,6 +71,12 @@ const resources = (): FixtureResource[] => [
     sessionId: SESSION,
     createdBy: actor('creator-only').appUserId,
   },
+  {
+    kind: 'session_availability_time_blocks',
+    id: '01T00000000000000000000002',
+    sessionId: SESSION,
+    userId: actor('confirmed-player').appUserId,
+  },
   { kind: 'feedbacks', id: FEEDBACK, userId: actor('creator-only').appUserId },
   {
     kind: 'feedback_votes',
@@ -328,6 +334,13 @@ describe('通知fixtureのjournalの照合', () => {
           : resource,
     ],
     [
+      'availability-session',
+      (resource: FixtureResource): FixtureResource =>
+        resource.kind === 'session_availability_time_blocks'
+          ? { ...resource, sessionId: '01K99999999999999999999999' }
+          : resource,
+    ],
+    [
       'session-creator',
       (resource: FixtureResource): FixtureResource =>
         resource.kind === 'game_sessions'
@@ -444,6 +457,15 @@ describe('通知fixtureのjournalの照合', () => {
       resources().map((resource) =>
         resource.kind === 'game_schedule_time_blocks'
           ? { ...resource, createdBy: '01J99999999999999999999999' }
+          : resource,
+      ),
+    ],
+    [
+      'availability-by-stranger',
+      definition(),
+      resources().map((resource) =>
+        resource.kind === 'session_availability_time_blocks'
+          ? { ...resource, userId: '01J99999999999999999999999' }
           : resource,
       ),
     ],
