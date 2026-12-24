@@ -17,6 +17,7 @@ import {
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import * as supabaseServer from '@/lib/supabase/server';
+import { err, ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
 
@@ -236,7 +237,9 @@ describe('Feedback Adapter の単体テスト', () => {
     ])('screenshot_urlが一致する行の有無を返す (%s)', async (rows, expected) => {
       const fetch = mockDbFetch().mockResolvedValueOnce(Response.json(rows));
 
-      expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toBe(expected);
+      expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toEqual(
+        ok(expected),
+      );
       expect(fetch).toHaveBeenCalledTimes(1);
       const url = new URL(String(fetch.mock.calls[0]?.[0]));
       expect(url.pathname).toBe('/rest/v1/feedbacks');
@@ -247,14 +250,16 @@ describe('Feedback Adapter の単体テスト', () => {
       expect(url.searchParams.get('limit')).toBe('1');
     });
 
-    it('DBの照会に失敗したら警告し、参照なしとして扱う', async () => {
-      const warn = vi.spyOn(getAppLogger(['app', 'feedback']), 'warn');
+    it('DBの照会に失敗したら、参照なしとせずに失敗を返す', async () => {
+      const logError = vi.spyOn(getAppLogger(['app', 'feedback']), 'error');
       const fetch = mockDbFetch().mockResolvedValueOnce(
         Response.json({ message: '照会エラー' }, { status: 500 }),
       );
 
-      expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toBe(false);
-      expect(warn).toHaveBeenCalledTimes(1);
+      expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toEqual(
+        err(new Error('スクリーンショットの参照を確認できませんでした')),
+      );
+      expect(logError).toHaveBeenCalledTimes(1);
       expect(fetch).toHaveBeenCalledTimes(1);
     });
   });

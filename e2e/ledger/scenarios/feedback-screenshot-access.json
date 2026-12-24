@@ -1,0 +1,132 @@
+[
+  {
+    "scenarioId": "feedback-screenshot-access",
+    "title": "添付の画像の取得",
+    "cases": [
+      {
+        "caseId": "feedback-screenshot-login",
+        "title": "未ログインは、投稿に添付された画像を取得できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.access.screenshot-login-only"]
+      },
+      {
+        "caseId": "feedback-screenshot-member",
+        "title": "投稿からの参照を確かめられたときだけ、添付の画像を返す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.error.screenshot-reference"]
+      },
+      {
+        "caseId": "feedback-screenshot-unreferenced",
+        "title": "どの投稿にも添付されていない画像は取得できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unreferenced",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.access.screenshot-referenced-only"]
+      },
+      {
+        "caseId": "feedback-screenshot-deleted",
+        "title": "投稿を消すと、添付されていた画像は取得できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "deleted-post",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.screenshot-gone-on-delete"]
+      }
+    ]
+  }
+]

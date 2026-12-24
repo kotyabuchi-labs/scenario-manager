@@ -498,6 +498,26 @@ export const NOTIFICATION_CASES: Readonly<
     ...FEEDBACK_SESSION,
     feedback: { vote: false, officialComment: false, element: true },
   },
+  'feedback-screenshot-login': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-screenshot-member': {
+    operators: { outsider: 'outsider' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-screenshot-unreferenced': {
+    operators: { unreferenced: 'outsider' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-screenshot-deleted': {
+    operators: { 'deleted-post': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
   'feedback-comment-limit': {
     operators: { outsider: 'outsider' },
     session: 'created',

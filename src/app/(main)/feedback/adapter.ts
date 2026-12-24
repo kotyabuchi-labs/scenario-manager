@@ -480,7 +480,7 @@ const logger = getAppLogger(['app', 'feedback']);
 /** キーを参照しているフィードバックがあるかを確認する。 */
 export const isScreenshotKeyReferenced = async (
   key: string,
-): Promise<boolean> => {
+): Promise<Result<boolean>> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
@@ -489,10 +489,10 @@ export const isScreenshotKeyReferenced = async (
       .eq('screenshot_url', key)
       .limit(1);
     if (!isNil(error)) throw error;
-    return !isNil(data) && data.length > 0;
+    return ok(!isNil(data) && data.length > 0);
   } catch (error) {
-    logger.warn`スクリーンショットの参照を確認できませんでした: ${error}`;
-    return false;
+    logger.error`スクリーンショットの参照を確認できませんでした: ${error}`;
+    return err(new Error('スクリーンショットの参照を確認できませんでした'));
   }
 };
 

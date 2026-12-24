@@ -890,6 +890,15 @@
                 "unit": "feedback-screenshot-unavailable"
               }
             ]
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照の取得に失敗したとき 503 を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
+              }
+            ]
           }
         ]
       },
@@ -1024,7 +1033,11 @@
           {
             "id": "reference-unavailable",
             "expectation": "投稿からの参照を確かめられないとき、応答にエラーの中身を含めない",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
+              }
+            ]
           }
         ]
       },
@@ -1052,6 +1065,15 @@
               },
               {
                 "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照の取得に失敗したとき、画像を読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
               }
             ]
           }

@@ -195,6 +195,10 @@
       "reason": "所有fixtureと実利用者JWTで、要素の画像を取得できるのが運営だけであることと、返る内容を検証する。"
     },
     {
+      "path": "src/app/api/feedback/screenshots/[...key]/__tests__/route.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、添付の画像を取得できるのがログイン済みで投稿から参照されているときだけであることと、投稿の削除後・参照を確かめられないときの拒否を検証する。"
+    },
+    {
       "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否と、運営だけが使う項目を利用者が決められないことを検証する。"
     },
