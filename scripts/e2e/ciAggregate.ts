@@ -11,6 +11,8 @@ import {
   ciPartitionManifestSchema,
   ciShardIdSchema,
 } from './ciPartitionSchema';
+import { buildInventory } from './inventory';
+import { loadProductAndStorySources } from './source';
 
 import type { CiProgress } from './ciDiagnostics';
 import type { CiShardId } from './ciPartitionSchema';
@@ -46,6 +48,15 @@ export const aggregateCiVerification = async (
   const manifest = ciPartitionManifestSchema.parse(
     readCiArtifact(root, 'plan/manifest.json'),
   );
+  if (
+    initial.inputs.digest !== manifest.inputsDigest ||
+    initial.snapshot.digest !== manifest.snapshotDigest
+  )
+    throw new Error('CI aggregateのcheckoutがplannerと一致しません。');
+  onProgress?.({ phase: 'collection' });
+  // plannerの成果物を使わず、照合済みのcheckoutから独立に抽出する。
+  const inventory = buildInventory(...loadProductAndStorySources(root));
+  onProgress?.({ phase: 'manifest' });
   const ledgers = await readCiLedgers(
     root,
     context.eventPolicy,
@@ -55,13 +66,9 @@ export const aggregateCiVerification = async (
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
+      inventory,
     },
   );
-  if (
-    initial.inputs.digest !== manifest.inputsDigest ||
-    initial.snapshot.digest !== manifest.snapshotDigest
-  )
-    throw new Error('CI aggregateのcheckoutがplannerと一致しません。');
   const shard = (id: CiShardId) => ({
     envelope: readCiArtifact(root, `${id}/envelope.json`),
     verification: {

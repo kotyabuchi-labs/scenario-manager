@@ -6,7 +6,6 @@
 
 | ファイル | 書き方 | 役割 |
 | --- | --- | --- |
-| `inventory.generated.json` | 自動（`pnpm e2e:ledger:update`） | コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`） |
 | `contracts/*.json` | 手書き | 入口ごとに、確かめる観点・期待・実行条件 |
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
@@ -17,6 +16,10 @@
 | `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
 | `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
 | `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
+
+コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。main を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
+
+目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、main を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
@@ -84,13 +87,13 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 
 まず `pnpm e2e:ledger:update` で抽出結果を最新にする。
 
-page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`inventory.generated.json` の `nodes[].id` で確かめる。
+page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
 
 画面の操作（`surface`）の ID はハッシュなので、操作を書いたファイルから引く。
 
 ```bash
 node -e '
-const { surfaceAnalysis: s } = require("./e2e/ledger/inventory.generated.json");
+const { surfaceAnalysis: s } = require("./test-results/ledger/inventory.json");
 const sites = new Map(s.sites.map((site) => [site.id, site]));
 for (const b of s.bindings) {
   const site = sites.get(b.siteId);
@@ -482,7 +485,7 @@ it(
 
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
-| `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
+| `STALE_ARTIFACT` | `legacy-tests.generated.json` が旧 test と合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |

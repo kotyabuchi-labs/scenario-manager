@@ -610,6 +610,7 @@ describe('変更選択の準備境界', () => {
       env,
       deferRunnerSelection,
     });
+    expect(result.inventory).toBe(staticState.inventory);
     expect(
       vi.mocked(prepareVerificationDetails),
     ).toHaveBeenCalledExactlyOnceWith(
